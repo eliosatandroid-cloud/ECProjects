@@ -1,0 +1,58 @@
+{
+  "id": "proj_venom_spit",
+  "note": "Projectile of a skill (made from a template_* model). +X is the flight direction. Spitter.",
+  "parts": [
+    {
+      "name": "blob",
+      "shape": "sphere",
+      "radius": 0.18,
+      "scale": [
+        1.3,
+        0.9,
+        0.9
+      ],
+      "detail": 8,
+      "glow": 0.5,
+      "color": "#9be33a"
+    },
+    {
+      "name": "shine",
+      "shape": "sphere",
+      "radius": 0.063,
+      "pos": [
+        0.072,
+        0.081,
+        0
+      ],
+      "detail": 5,
+      "glow": 1,
+      "color": "#d8ff8a"
+    },
+    {
+      "name": "drop1",
+      "shape": "sphere",
+      "radius": 0.072,
+      "pos": [
+        -0.27,
+        0.036,
+        0.054
+      ],
+      "detail": 5,
+      "glow": 0.5,
+      "color": "#9be33a"
+    },
+    {
+      "name": "drop2",
+      "shape": "sphere",
+      "radius": 0.0504,
+      "pos": [
+        -0.414,
+        -0.036,
+        -0.036
+      ],
+      "detail": 5,
+      "glow": 0.5,
+      "color": "#9be33a"
+    }
+  ]
+}

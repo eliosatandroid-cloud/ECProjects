@@ -1,0 +1,371 @@
+// A very small WebGL 1 renderer: flat-shaded meshes with a hemisphere + sun light,
+// planar (stencil-masked) shadows, additive point-sprite particles.
+// It is deliberately tiny and dependency free; swap it for three.js later if you wish.
+import { mat4 } from './math.js';
+
+const VS_MAIN = `
+attribute vec3 a_pos;
+attribute vec3 a_nrm;
+attribute vec4 a_col;
+uniform mat4 u_viewProj;
+uniform mat4 u_model;
+varying vec3 v_nrm;
+varying vec4 v_col;
+void main() {
+  v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * a_nrm;
+  v_col = a_col;
+  gl_Position = u_viewProj * u_model * vec4(a_pos, 1.0);
+}`;
+
+const FS_MAIN = `
+precision mediump float;
+varying vec3 v_nrm;
+varying vec4 v_col;
+uniform vec3 u_color;
+uniform vec3 u_flash;
+uniform float u_glow;
+uniform float u_alpha;
+uniform vec3 u_sky;
+uniform vec3 u_bounce;
+uniform vec3 u_sun;
+uniform vec3 u_lightDir;
+void main() {
+  vec3 n = normalize(v_nrm);
+  float d = max(dot(n, u_lightDir), 0.0);
+  vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
+  vec3 base = v_col.rgb * u_color;
+  vec3 lit = base * (amb + u_sun * d);
+  float g = max(u_glow, v_col.a);
+  gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
+}`;
+
+const VS_SHADOW = `
+attribute vec3 a_pos;
+uniform mat4 u_viewProj;
+uniform mat4 u_model;
+uniform mat4 u_shadow;
+void main() { gl_Position = u_viewProj * u_shadow * u_model * vec4(a_pos, 1.0); }`;
+
+const FS_SHADOW = `
+precision mediump float;
+uniform float u_alpha;
+void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, u_alpha); }`;
+
+const VS_POINTS = `
+attribute vec3 a_pos;
+attribute vec4 a_col;
+attribute float a_size;
+uniform mat4 u_viewProj;
+uniform float u_scale;
+varying vec4 v_col;
+void main() {
+  v_col = a_col;
+  gl_Position = u_viewProj * vec4(a_pos, 1.0);
+  gl_PointSize = min(a_size * u_scale, 120.0);
+}`;
+
+const FS_POINTS = `
+precision mediump float;
+varying vec4 v_col;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float a = clamp(1.0 - d, 0.0, 1.0);
+  a *= a;
+  gl_FragColor = vec4(v_col.rgb, a * v_col.a);
+}`;
+
+function compile(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error('Shader error: ' + gl.getShaderInfoLog(sh));
+  return sh;
+}
+
+function program(gl, vs, fs, attribs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+  attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Program link error: ' + gl.getProgramInfoLog(p));
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(p, i);
+    u[info.name] = gl.getUniformLocation(p, info.name);
+  }
+  return { p, u };
+}
+
+export class Renderer {
+  constructor(canvas, options = {}) {
+    const opts = { antialias: true, stencil: true, alpha: !!options.alpha, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.preserve };
+    this.transparent = !!options.alpha;
+    const gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+    if (!gl) throw new Error('WebGL is not available in this browser.');
+    this.gl = gl;
+    this.canvas = canvas;
+    this.main = program(gl, VS_MAIN, FS_MAIN, ['a_pos', 'a_nrm', 'a_col']);
+    this.shadow = program(gl, VS_SHADOW, FS_SHADOW, ['a_pos']);
+    this.points = program(gl, VS_POINTS, FS_POINTS, ['a_pos', 'a_col', 'a_size']);
+    this.pointBuf = gl.createBuffer();
+
+    this.view = mat4.create();
+    this.proj = mat4.create();
+    this.viewProj = mat4.create();
+    this.invViewProj = mat4.create();
+    this.shadowMat = mat4.create();
+    this.identity = mat4.create();
+    this.zoom = 11;
+    this.cam = { x: 0, z: 0 };
+    this.camY = 0;
+    this.yaw = Math.PI / 4;
+    this.width = 1;
+    this.height = 1;
+    this.cssW = 1;
+    this.cssH = 1;
+    this.lastGeo = null;
+    this.light = { sky: [0.8, 0.85, 0.9], bounce: [0.4, 0.38, 0.3], sun: [0.8, 0.75, 0.6], dir: [-0.4, 0.8, 0.4], shadow: 0.35 };
+    this.setLight({});
+    this.clear = [0.5, 0.6, 0.7];
+    this.stats = { draws: 0 };
+    this.shadowCasting = true;
+  }
+
+  resize(cssW, cssH, dpr) {
+    this.cssW = cssW; this.cssH = cssH;
+    this.width = Math.max(1, Math.floor(cssW * dpr));
+    this.height = Math.max(1, Math.floor(cssH * dpr));
+    this.canvas.width = this.width;
+    this.canvas.height = this.height;
+    this.gl.viewport(0, 0, this.width, this.height);
+    this.updateCamera();
+  }
+
+  setLight(l) {
+    const L = this.light;
+    if (l.sky) L.sky = l.sky;
+    if (l.bounce) L.bounce = l.bounce;
+    if (l.sun) L.sun = l.sun;
+    if (l.dir) { const d = l.dir, n = Math.hypot(...d) || 1; L.dir = [d[0] / n, d[1] / n, d[2] / n]; }
+    if (l.shadow !== undefined) L.shadow = l.shadow;
+    // planar shadow matrix: projects points onto y = 0.03 along the light direction
+    const d = L.dir, m = this.shadowMat;
+    mat4.identity(m);
+    m[4] = -d[0] / d[1]; m[5] = 0; m[6] = -d[2] / d[1];
+    m[13] = 0.03;
+  }
+
+  setCamera(x, z, zoom) {
+    this.cam.x = x; this.cam.z = z;
+    if (zoom) this.zoom = zoom;
+    this.updateCamera();
+  }
+
+  updateCamera() {
+    const aspect = this.cssW / this.cssH;
+    const hh = this.zoom, hw = this.zoom * aspect;
+    const D = 60;
+    const k = D / Math.sqrt(3);
+    const hk = k * Math.SQRT2, a = this.yaw; // yaw: the camera turns around the target (PI/4 = the classic view from +X+Z)
+    const eye = [this.cam.x + hk * Math.sin(a), this.camY + k, this.cam.z + hk * Math.cos(a)];
+    mat4.lookAt(this.view, eye, [this.cam.x, this.camY, this.cam.z], [0, 1, 0]);
+    mat4.ortho(this.proj, -hw, hw, -hh, hh, 1, 200);
+    mat4.multiply(this.viewProj, this.proj, this.view);
+    mat4.invert(this.invViewProj, this.viewProj);
+  }
+
+  /** World -> CSS pixel position. */
+  project(x, y, z) {
+    const c = mat4.transform(this.viewProj, x, y, z);
+    return [(c[0] / c[3] * 0.5 + 0.5) * this.cssW, (1 - (c[1] / c[3] * 0.5 + 0.5)) * this.cssH];
+  }
+
+  /** CSS pixel -> point on the ground plane (y = 0). */
+  unprojectGround(sx, sy) {
+    const nx = (sx / this.cssW) * 2 - 1, ny = 1 - (sy / this.cssH) * 2;
+    const a = mat4.transform(this.invViewProj, nx, ny, -1), b = mat4.transform(this.invViewProj, nx, ny, 1);
+    const ax = a[0] / a[3], ay = a[1] / a[3], az = a[2] / a[3];
+    const bx = b[0] / b[3], by = b[1] / b[3], bz = b[2] / b[3];
+    const t = ay / (ay - by);
+    return { x: ax + (bx - ax) * t, z: az + (bz - az) * t };
+  }
+
+  /** Pixels per world unit at the current zoom. */
+  get pixelsPerUnit() { return this.height / (2 * this.zoom); }
+
+  /** Upload a geometry. `col` (optional) is an RGBA float array, 4 per vertex. */
+  createGeometry(g) {
+    const gl = this.gl;
+    const mk = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
+    return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null };
+  }
+
+  freeGeometry(geo) {
+    const gl = this.gl;
+    gl.deleteBuffer(geo.vPos); gl.deleteBuffer(geo.vNrm); if (geo.vCol) gl.deleteBuffer(geo.vCol);
+  }
+
+  /* -------------------------------------------------------------- frame */
+
+  begin() {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.width, this.height);
+    gl.clearColor(this.clear[0], this.clear[1], this.clear[2], this.transparent ? 0 : 1);
+    gl.clearStencil(0);
+    gl.depthMask(true);
+    gl.colorMask(true, true, true, true);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.STENCIL_TEST);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    this.stats.draws = 0;
+    this.useMain();
+  }
+
+  useMain() {
+    const gl = this.gl, u = this.main.u, L = this.light;
+    gl.useProgram(this.main.p);
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+    gl.uniform3fv(u.u_sky, L.sky);
+    gl.uniform3fv(u.u_bounce, L.bounce);
+    gl.uniform3fv(u.u_sun, L.sun);
+    gl.uniform3fv(u.u_lightDir, L.dir);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.disableVertexAttribArray(3);
+    this.lastGeo = null;
+  }
+
+  bindMain(geo) {
+    if (this.lastGeo === geo) return;
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, geo.vNrm);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    if (geo.vCol) {
+      gl.enableVertexAttribArray(2);
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.vCol);
+      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+    } else {
+      gl.disableVertexAttribArray(2);
+      gl.vertexAttrib4f(2, 1, 1, 1, 0);
+    }
+    this.lastGeo = geo;
+  }
+
+  /** Draw a lit mesh. opts: flash [r,g,b] added colour, glow 0..1 self light, alpha. */
+  draw(geo, model, color, opts) {
+    const gl = this.gl, u = this.main.u;
+    this.bindMain(geo);
+    gl.uniformMatrix4fv(u.u_model, false, model || this.identity);
+    gl.uniform3fv(u.u_color, color || [1, 1, 1]);
+    if (opts) {
+      gl.uniform3fv(u.u_flash, opts.flash || [0, 0, 0]);
+      gl.uniform1f(u.u_glow, opts.glow || 0);
+      gl.uniform1f(u.u_alpha, opts.alpha === undefined ? 1 : opts.alpha);
+    } else {
+      gl.uniform3f(u.u_flash, 0, 0, 0);
+      gl.uniform1f(u.u_glow, 0);
+      gl.uniform1f(u.u_alpha, 1);
+    }
+    // opts.solidBlend: inside the (additive) effects pass, blend normally so a colour keeps its own hue on a bright ground
+    if (opts && opts.solidBlend) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLES, 0, geo.count);
+    if (opts && opts.solidBlend) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    this.stats.draws++;
+  }
+
+  /** Shadow pass: call begin, draw, end. Shadows are stencil-masked so overlaps do not darken twice. */
+  shadowBegin() {
+    const gl = this.gl;
+    gl.useProgram(this.shadow.p);
+    const u = this.shadow.u;
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+    gl.uniformMatrix4fv(u.u_shadow, false, this.shadowMat);
+    gl.uniform1f(u.u_alpha, this.light.shadow);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.STENCIL_TEST);
+    gl.stencilFunc(gl.EQUAL, 0, 0xff);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+    gl.enableVertexAttribArray(0);
+    gl.disableVertexAttribArray(1);
+    gl.disableVertexAttribArray(2);
+    this.shadowGeo = null;
+  }
+
+  drawShadow(geo, model) {
+    const gl = this.gl;
+    if (this.shadowGeo !== geo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      this.shadowGeo = geo;
+    }
+    gl.uniformMatrix4fv(this.shadow.u.u_model, false, model || this.identity);
+    gl.drawArrays(gl.TRIANGLES, 0, geo.count);
+    this.stats.draws++;
+  }
+
+  shadowEnd() {
+    const gl = this.gl;
+    gl.disable(gl.STENCIL_TEST);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    this.useMain();
+  }
+
+  /** Transparent / additive pass for effect meshes. */
+  effectsBegin() {
+    const gl = this.gl;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    this.useMain();
+  }
+
+  effectsEnd() {
+    const gl = this.gl;
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+  }
+
+  /** data = Float32Array of [x,y,z, r,g,b,a, size] per point (additive). */
+  drawPoints(data, count) {
+    if (!count) return;
+    const gl = this.gl, u = this.points.u;
+    gl.useProgram(this.points.p);
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+    gl.uniform1f(u.u_scale, this.pixelsPerUnit * (this.width / this.cssW));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pointBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count * 8), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.enableVertexAttribArray(2);
+    gl.disableVertexAttribArray(3);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+    gl.drawArrays(gl.POINTS, 0, count);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    this.lastGeo = null;
+    this.stats.draws++;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "tower-defense",
+  "version": "0.1.0",
+  "description": "Isometric 3D survival tower defense - installable offline web app (PWA), data-driven (JSON)",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "node tools/build.js && node tools/serve.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

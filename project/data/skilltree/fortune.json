@@ -1,0 +1,22 @@
+{
+  "id": "fortune",
+  "name": "Fortune",
+  "icon": "🪙",
+  "pos": [
+    6,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "goldFind",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% gold from monsters per point."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "arrow_shot",
+  "name": "Arrow Shot",
+  "icon": "➳",
+  "type": "projectile",
+  "damage": 12,
+  "damageType": "physical",
+  "cooldown": 0.55,
+  "range": 11,
+  "speed": 20,
+  "radius": 0.25,
+  "color": "#f2e6c8",
+  "size": 0.15,
+  "model": "proj_arrow",
+  "anim": [
+    "draw_bow"
+  ],
+  "sound": "bow",
+  "critChance": 0.1,
+  "critMultiplier": 1.6,
+  "description": "A single well-aimed arrow."
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_aftershock",
+  "evolution": true,
+  "name": "Aftershock",
+  "icon": "〰",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "aftershock",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "The ground heaves again 0.45 s after each impact, in a 35% wider area: 15% of the damage per point.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sorcerer",
+  "name": "Mad Sorcerer",
+  "model": "monster_mad_sorcerer",
+  "scale": 1,
+  "radius": 0.42,
+  "hp": 24,
+  "speed": 1.9,
+  "focus": "cavern",
+  "aggro": 7,
+  "attack": {
+    "type": "projectile",
+    "damage": 12,
+    "range": 8,
+    "cooldown": 2.8,
+    "windup": 0.55,
+    "model": "proj_fireball",
+    "color": "#ff8a3d",
+    "speed": 8,
+    "sound": "fire",
+    "damageType": "fire",
+    "explode": 1.2
+  },
+  "gold": [
+    4,
+    6
+  ],
+  "xp": 10,
+  "cost": 2,
+  "minWave": 5
+}

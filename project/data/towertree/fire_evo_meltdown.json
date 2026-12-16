@@ -1,0 +1,27 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_meltdown",
+  "evolution": true,
+  "name": "Meltdown",
+  "icon": "🫠",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "shred",
+      "mode": "add",
+      "perPoint": 3
+    }
+  ],
+  "description": "Each hit melts 3 armour per point off the monster (it stays off).",
+  "requires": [
+    "fire_evo_inferno"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "frost_nova",
+  "name": "Frost Nova",
+  "icon": "❄",
+  "type": "melee",
+  "damage": 22,
+  "damageType": "cold",
+  "cooldown": 7,
+  "range": 4,
+  "arc": 360,
+  "knockback": 0.5,
+  "slow": {
+    "amount": 0.5,
+    "duration": 3
+  },
+  "freeze": {
+    "chance": 0.35,
+    "duration": 1.2
+  },
+  "color": "#7fc4ff",
+  "hitEffect": "ring",
+  "anim": [
+    "cast_summon"
+  ],
+  "sound": "ice",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A ring of frost: damages, slows and may freeze everything near you."
+}

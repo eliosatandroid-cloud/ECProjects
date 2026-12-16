@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_tremor",
+  "name": "Tremor",
+  "icon": "💫",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "stunChance",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% Rock Tower stun chance per point.",
+  "requires": [
+    "rock_crush",
+    "rock_shatter"
+  ]
+}

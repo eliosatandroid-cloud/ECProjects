@@ -1,0 +1,8 @@
+{
+  "id": "rock_spire",
+  "parts": [
+    { "pos": [0, 1.4, 0],           "rot": [0, 20, 4], "shape": "cone", "radius": 0.75, "height": 2.8, "detail": 5, "color": "#6b6f78" },
+    { "pos": [0.65, 0.7, 0.3],      "rot": [6, 40, -8], "shape": "cone", "radius": 0.45, "height": 1.4, "detail": 5, "color": "#7a7e87" },
+    { "pos": [-0.55, 0.5, -0.4],    "shape": "ico", "radius": 0.4, "detail": 0, "color": "#5f636b" }
+  ]
+}

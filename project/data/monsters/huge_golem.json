@@ -1,0 +1,40 @@
+{
+  "id": "huge_golem",
+  "name": "Huge Golem",
+  "tier": "boss",
+  "model": "monster_huge_golem",
+  "scale": 1.8,
+  "radius": 1.3,
+  "hp": 1400,
+  "speed": 1.4,
+  "armour": 25,
+  "knockbackResist": 1,
+  "focus": "cavern",
+  "aggro": 4,
+  "attack": {
+    "type": "melee",
+    "damage": 30,
+    "range": 2.8,
+    "cooldown": 2.8,
+    "windup": 0.9,
+    "sound": "swing_heavy",
+    "color": "#d8c39a",
+    "arc": 160,
+    "anim": [
+      "golem_slam"
+    ]
+  },
+  "slam": {
+    "radius": 4,
+    "damage": 1.6,
+    "cooldown": 8,
+    "windup": 1.1,
+    "color": "#d8c39a"
+  },
+  "gold": [
+    60,
+    80
+  ],
+  "xp": 200,
+  "cost": 0
+}

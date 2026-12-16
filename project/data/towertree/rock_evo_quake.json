@@ -1,0 +1,28 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_quake",
+  "evolution": true,
+  "name": "Quake",
+  "icon": "🌋",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "stunChance",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% stun chance per point.",
+  "requires": [
+    "rock_evo_aftershock",
+    "rock_evo_rockfall"
+  ]
+}

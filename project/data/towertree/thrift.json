@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "thrift",
+  "name": "Thrift",
+  "icon": "🪙",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "upgradeCost",
+      "mode": "mult",
+      "perPoint": -0.04
+    }
+  ],
+  "description": "-4% gold upgrade cost per point.",
+  "requires": [
+    "engineering"
+  ]
+}

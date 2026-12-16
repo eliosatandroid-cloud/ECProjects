@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_colossus",
+  "evolution": true,
+  "name": "Colossus",
+  "icon": "🗿",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+6% range and +8% impact area per point.",
+  "requires": [
+    "rock_evo_quake"
+  ]
+}

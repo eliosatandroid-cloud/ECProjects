@@ -1,0 +1,27 @@
+{
+  "id": "quiver",
+  "name": "Quiver",
+  "slot": "quiver",
+  "kind": "quiver",
+  "model": "item_quiver",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.05
+    }
+  ],
+  "description": "A plain leather quiver."
+}

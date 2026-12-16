@@ -1,0 +1,28 @@
+{
+  "id": "lute",
+  "name": "Lute",
+  "slot": "mainHand",
+  "kind": "instrument",
+  "twoHanded": true,
+  "model": "item_lute",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      -12,
+      0,
+      -28
+    ]
+  },
+  "stats": [
+    {
+      "stat": "cooldown",
+      "mode": "mult",
+      "value": -0.1
+    }
+  ],
+  "description": "A plain travelling lute."
+}

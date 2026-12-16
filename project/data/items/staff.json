@@ -1,0 +1,33 @@
+{
+  "id": "staff",
+  "name": "Staff",
+  "slot": "mainHand",
+  "kind": "staff",
+  "twoHanded": true,
+  "model": "item_staff",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "cooldown",
+      "mode": "mult",
+      "value": -0.05
+    }
+  ],
+  "description": "A plain wooden staff."
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_zero",
+  "evolution": true,
+  "name": "Absolute Zero",
+  "icon": "🥶",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "freezeChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+3% freeze chance and +4% ring size per point.",
+  "requires": [
+    "ice_evo_echo"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "precision",
+  "name": "Precision",
+  "icon": "🎯",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% critical strike chance per point.",
+  "requires": [
+    "power"
+  ]
+}

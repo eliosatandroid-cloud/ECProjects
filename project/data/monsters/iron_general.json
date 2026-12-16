@@ -1,0 +1,40 @@
+{
+  "id": "iron_general",
+  "name": "Iron General",
+  "tier": "boss",
+  "model": "monster_iron_general",
+  "scale": 1.5,
+  "radius": 0.85,
+  "hp": 1800,
+  "speed": 2.1,
+  "armour": 30,
+  "knockbackResist": 1,
+  "focus": "mixed",
+  "aggro": 8,
+  "attack": {
+    "type": "melee",
+    "damage": 36,
+    "range": 3.2,
+    "cooldown": 2.6,
+    "windup": 0.75,
+    "sound": "swing_heavy",
+    "color": "#ffe0b0",
+    "arc": 170,
+    "anim": [
+      "brute_swing"
+    ]
+  },
+  "slam": {
+    "radius": 4.5,
+    "damage": 1.5,
+    "cooldown": 8,
+    "windup": 1,
+    "color": "#ffcf70"
+  },
+  "gold": [
+    70,
+    90
+  ],
+  "xp": 220,
+  "cost": 0
+}

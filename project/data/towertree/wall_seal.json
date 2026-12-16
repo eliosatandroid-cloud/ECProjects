@@ -1,0 +1,23 @@
+{
+  "tree": "wall",
+  "id": "wall_seal",
+  "name": "Sealant",
+  "icon": "☣",
+  "pos": [
+    6,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistPoison",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% Stone Wall poison resistance per point."
+}

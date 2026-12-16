@@ -1,0 +1,23 @@
+{
+  "tree": "arrow",
+  "id": "arrow_draw",
+  "name": "Quick Draw",
+  "icon": "⚡",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% Arrow Tower firing rate per point."
+}

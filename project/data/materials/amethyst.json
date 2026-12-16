@@ -1,0 +1,11 @@
+{
+  "id": "amethyst",
+  "order": 6,
+  "name": "Amethyst",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#b65cff",
+  "shape": "octa",
+  "description": "A gem of fortune. Kept forever.",
+  "persist": true
+}

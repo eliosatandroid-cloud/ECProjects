@@ -1,0 +1,25 @@
+{
+  "id": "scholar",
+  "name": "Scholar",
+  "icon": "📖",
+  "pos": [
+    6,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "xpGain",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% experience per point.",
+  "requires": [
+    "magnet"
+  ]
+}

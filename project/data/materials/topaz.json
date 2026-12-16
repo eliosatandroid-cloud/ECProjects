@@ -1,0 +1,11 @@
+{
+  "id": "topaz",
+  "order": 5,
+  "name": "Topaz",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#ffb020",
+  "shape": "octa",
+  "description": "A gem of speed. Kept forever.",
+  "persist": true
+}

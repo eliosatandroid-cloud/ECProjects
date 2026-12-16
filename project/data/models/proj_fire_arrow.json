@@ -1,0 +1,100 @@
+{
+  "id": "proj_fire_arrow",
+  "note": "Projectile: a burning arrow (made from template_arrow). +X = flight direction.",
+  "parts": [
+    {
+      "name": "shaft",
+      "shape": "cylinder",
+      "radiusTop": 0.018,
+      "radiusBottom": 0.018,
+      "height": 0.85,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        -90
+      ],
+      "color": "#6b4a2b"
+    },
+    {
+      "name": "head",
+      "shape": "cone",
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        -90
+      ],
+      "pos": [
+        0.5,
+        0,
+        0
+      ],
+      "glow": 0.8,
+      "color": "#ffb347"
+    },
+    {
+      "name": "flame",
+      "shape": "ico",
+      "radius": 0.11,
+      "pos": [
+        0.38,
+        0.02,
+        0
+      ],
+      "glow": 1,
+      "color": "#ff6a1a"
+    },
+    {
+      "name": "flame2",
+      "shape": "cone",
+      "radius": 0.08,
+      "height": 0.3,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "pos": [
+        0.2,
+        0.02,
+        0
+      ],
+      "glow": 1,
+      "color": "#ffd24a"
+    },
+    {
+      "name": "fletchA",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.08,
+        0.008
+      ],
+      "pos": [
+        -0.33,
+        0.04,
+        0
+      ],
+      "color": "#e8e2cc"
+    },
+    {
+      "name": "fletchB",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.08,
+        0.008
+      ],
+      "pos": [
+        -0.33,
+        -0.04,
+        0
+      ],
+      "color": "#e8e2cc"
+    }
+  ]
+}

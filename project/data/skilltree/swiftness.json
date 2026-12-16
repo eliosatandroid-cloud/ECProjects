@@ -1,0 +1,22 @@
+{
+  "id": "swiftness",
+  "name": "Swiftness",
+  "icon": "⚡",
+  "pos": [
+    4,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% attack speed per point."
+}

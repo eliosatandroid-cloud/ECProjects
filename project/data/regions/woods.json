@@ -1,0 +1,199 @@
+{
+  "id": "woods",
+  "order": 1,
+  "name": "Whispering Woods",
+  "music": "woods_loop.mid",
+  "description": "Your cavern sits in a clearing in the middle of the forest. Monsters come out of the trees on all four sides, one or two at a time.",
+  "size": {
+    "base": 36,
+    "perDifficulty": 3,
+    "max": 62
+  },
+  "start": [
+    0,
+    0
+  ],
+  "ground": {
+    "color": "#3e6b34",
+    "color2": "#548a42",
+    "edge": "#243d1f",
+    "dirt": "#7a5e3c"
+  },
+  "sky": "#8fb8c9",
+  "light": {
+    "sky": "#cfe6ff",
+    "bounce": "#5b6b3a",
+    "sun": "#fff0c8",
+    "sunDir": [
+      -0.55,
+      0.85,
+      0.4
+    ],
+    "ambient": 0.62,
+    "sunStrength": 0.78
+  },
+  "gates": {
+    "n": [
+      0,
+      -1
+    ],
+    "e": [
+      1,
+      0
+    ],
+    "s": [
+      0,
+      1
+    ],
+    "w": [
+      -1,
+      0
+    ]
+  },
+  "patterns": [
+    {
+      "name": "One side",
+      "weight": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "n"
+        ],
+        [
+          "e"
+        ],
+        [
+          "s"
+        ],
+        [
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Pincer",
+      "weight": 2,
+      "minWave": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "s"
+        ],
+        [
+          "e",
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Corner",
+      "weight": 2,
+      "minWave": 6,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "e"
+        ],
+        [
+          "e",
+          "s"
+        ],
+        [
+          "s",
+          "w"
+        ],
+        [
+          "w",
+          "n"
+        ]
+      ]
+    },
+    {
+      "name": "Surrounded",
+      "weight": 1,
+      "minWave": 12,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "e",
+          "s",
+          "w"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "grunt",
+      "weight": 6
+    },
+    {
+      "type": "spitter",
+      "weight": 3,
+      "minWave": 1
+    },
+    {
+      "type": "brute",
+      "weight": 1
+    }
+  ],
+  "bosses": [
+    "huge_golem"
+  ],
+  "gems": {
+    "emerald": 4,
+    "ruby": 2,
+    "topaz": 1.5,
+    "sapphire": 1,
+    "amethyst": 1,
+    "diamond": 0.4
+  },
+  "props": [
+    {
+      "model": "tree_pine",
+      "zone": "inside",
+      "density": 0.05,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.3
+      ],
+      "jitter": 0.18
+    },
+    {
+      "model": "bush",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": false,
+      "scale": [
+        0.6,
+        1
+      ],
+      "jitter": 0.15
+    },
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.012,
+      "blocks": true,
+      "scale": [
+        0.5,
+        0.75
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "tree_pine",
+      "zone": "outside",
+      "count": 160,
+      "scale": [
+        0.9,
+        1.6
+      ],
+      "jitter": 0.2
+    }
+  ]
+}

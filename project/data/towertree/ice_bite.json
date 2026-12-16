@@ -1,0 +1,23 @@
+{
+  "tree": "ice",
+  "id": "ice_bite",
+  "name": "Frostbite",
+  "icon": "❄",
+  "pos": [
+    0,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% Ice Tower damage per point."
+}

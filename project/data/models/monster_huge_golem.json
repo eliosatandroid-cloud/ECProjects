@@ -1,0 +1,542 @@
+{
+  "id": "monster_huge_golem",
+  "note": "Boss. Axes: +X forward, +Z right, +Y up. The stone clubs are part of the arms, so the arm motions swing them.",
+  "parts": [
+    {
+      "name": "legL",
+      "anim": "legL",
+      "pos": [
+        0,
+        0.9,
+        -0.36
+      ],
+      "shape": "box",
+      "size": [
+        0.44,
+        0.9,
+        0.44
+      ],
+      "offset": [
+        0,
+        -0.45,
+        0
+      ],
+      "color": "#5d5852",
+      "children": [
+        {
+          "name": "footL",
+          "shape": "box",
+          "size": [
+            0.62,
+            0.22,
+            0.5
+          ],
+          "pos": [
+            0.08,
+            -0.8,
+            0
+          ],
+          "color": "#77716a"
+        }
+      ]
+    },
+    {
+      "name": "legR",
+      "anim": "legR",
+      "pos": [
+        0,
+        0.9,
+        0.36
+      ],
+      "shape": "box",
+      "size": [
+        0.44,
+        0.9,
+        0.44
+      ],
+      "offset": [
+        0,
+        -0.45,
+        0
+      ],
+      "color": "#5d5852",
+      "children": [
+        {
+          "name": "footR",
+          "shape": "box",
+          "size": [
+            0.62,
+            0.22,
+            0.5
+          ],
+          "pos": [
+            0.08,
+            -0.8,
+            0
+          ],
+          "color": "#77716a"
+        }
+      ]
+    },
+    {
+      "name": "hips",
+      "pos": [
+        0,
+        1.02,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.72,
+        0.36,
+        1.05
+      ],
+      "color": "#5d5852"
+    },
+    {
+      "name": "torso",
+      "pos": [
+        0,
+        1.62,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.92,
+        0.92,
+        1.32
+      ],
+      "color": "#77716a"
+    },
+    {
+      "name": "belly",
+      "pos": [
+        0.3,
+        1.4,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.4,
+        0.5,
+        0.9
+      ],
+      "color": "#8d877e"
+    },
+    {
+      "name": "moss",
+      "pos": [
+        0.47,
+        1.78,
+        -0.18
+      ],
+      "shape": "box",
+      "size": [
+        0.06,
+        0.38,
+        0.62
+      ],
+      "color": "#5b7a3e"
+    },
+    {
+      "name": "mossBack",
+      "pos": [
+        -0.4,
+        2.1,
+        0.2
+      ],
+      "shape": "ico",
+      "radius": 0.3,
+      "color": "#5b7a3e"
+    },
+    {
+      "name": "crack",
+      "pos": [
+        0.47,
+        1.55,
+        0.3
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.5,
+        0.06
+      ],
+      "glow": 0.8,
+      "color": "#ff9a3c"
+    },
+    {
+      "name": "shoulderL",
+      "pos": [
+        0,
+        2.08,
+        -0.76
+      ],
+      "shape": "ico",
+      "radius": 0.36,
+      "color": "#8d877e"
+    },
+    {
+      "name": "shoulderR",
+      "pos": [
+        0,
+        2.08,
+        0.76
+      ],
+      "shape": "ico",
+      "radius": 0.36,
+      "color": "#8d877e"
+    },
+    {
+      "name": "head",
+      "pos": [
+        0.18,
+        2.3,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.52,
+        0.44,
+        0.56
+      ],
+      "color": "#8d877e"
+    },
+    {
+      "name": "brow",
+      "pos": [
+        0.42,
+        2.44,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.12,
+        0.1,
+        0.6
+      ],
+      "color": "#5d5852"
+    },
+    {
+      "name": "jaw",
+      "pos": [
+        0.38,
+        2.14,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.14,
+        0.12,
+        0.42
+      ],
+      "color": "#5d5852"
+    },
+    {
+      "name": "eyeL",
+      "pos": [
+        0.45,
+        2.34,
+        -0.13
+      ],
+      "shape": "box",
+      "size": [
+        0.05,
+        0.08,
+        0.11
+      ],
+      "glow": 1,
+      "color": "#ffb347"
+    },
+    {
+      "name": "eyeR",
+      "pos": [
+        0.45,
+        2.34,
+        0.13
+      ],
+      "shape": "box",
+      "size": [
+        0.05,
+        0.08,
+        0.11
+      ],
+      "glow": 1,
+      "color": "#ffb347"
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [
+        0,
+        2.0,
+        -0.84
+      ],
+      "shape": "box",
+      "size": [
+        0.38,
+        0.95,
+        0.38
+      ],
+      "offset": [
+        0,
+        -0.47,
+        0
+      ],
+      "color": "#77716a",
+      "children": [
+        {
+          "name": "elbowRock",
+          "shape": "ico",
+          "radius": 0.24,
+          "pos": [
+            0,
+            -0.5,
+            -0.06
+          ],
+          "color": "#5d5852"
+        },
+        {
+          "name": "fist",
+          "shape": "box",
+          "size": [
+            0.48,
+            0.4,
+            0.48
+          ],
+          "pos": [
+            0,
+            -1.0,
+            0
+          ],
+          "color": "#8d877e"
+        },
+        {
+          "name": "club",
+          "pos": [
+            0,
+            -1.0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -120
+          ],
+          "children": [
+            {
+              "name": "shaft",
+              "shape": "cylinder",
+              "radiusTop": 0.1,
+              "radiusBottom": 0.12,
+              "height": 1.15,
+              "detail": 7,
+              "pos": [
+                0,
+                0.45,
+                0
+              ],
+              "color": "#4f4a44"
+            },
+            {
+              "name": "head",
+              "shape": "box",
+              "size": [
+                0.55,
+                0.7,
+                0.55
+              ],
+              "pos": [
+                0,
+                1.15,
+                0
+              ],
+              "color": "#8d877e"
+            },
+            {
+              "name": "spike1",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0,
+                1.15,
+                0.3
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "spike2",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0,
+                1.15,
+                -0.3
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "spike3",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0.3,
+                1.25,
+                0
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "tip",
+              "shape": "octa",
+              "radius": 0.2,
+              "pos": [
+                0,
+                1.55,
+                0
+              ],
+              "color": "#5d5852"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "anim": "armR",
+      "pos": [
+        0,
+        2.0,
+        0.84
+      ],
+      "shape": "box",
+      "size": [
+        0.38,
+        0.95,
+        0.38
+      ],
+      "offset": [
+        0,
+        -0.47,
+        0
+      ],
+      "color": "#77716a",
+      "children": [
+        {
+          "name": "elbowRock",
+          "shape": "ico",
+          "radius": 0.24,
+          "pos": [
+            0,
+            -0.5,
+            0.06
+          ],
+          "color": "#5d5852"
+        },
+        {
+          "name": "fist",
+          "shape": "box",
+          "size": [
+            0.48,
+            0.4,
+            0.48
+          ],
+          "pos": [
+            0,
+            -1.0,
+            0
+          ],
+          "color": "#8d877e"
+        },
+        {
+          "name": "club",
+          "pos": [
+            0,
+            -1.0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -120
+          ],
+          "children": [
+            {
+              "name": "shaft",
+              "shape": "cylinder",
+              "radiusTop": 0.1,
+              "radiusBottom": 0.12,
+              "height": 1.15,
+              "detail": 7,
+              "pos": [
+                0,
+                0.45,
+                0
+              ],
+              "color": "#4f4a44"
+            },
+            {
+              "name": "head",
+              "shape": "box",
+              "size": [
+                0.55,
+                0.7,
+                0.55
+              ],
+              "pos": [
+                0,
+                1.15,
+                0
+              ],
+              "color": "#8d877e"
+            },
+            {
+              "name": "spike1",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0,
+                1.15,
+                0.3
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "spike2",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0,
+                1.15,
+                -0.3
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "spike3",
+              "shape": "octa",
+              "radius": 0.17,
+              "pos": [
+                0.3,
+                1.25,
+                0
+              ],
+              "color": "#5d5852"
+            },
+            {
+              "name": "tip",
+              "shape": "octa",
+              "radius": 0.2,
+              "pos": [
+                0,
+                1.55,
+                0
+              ],
+              "color": "#5d5852"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

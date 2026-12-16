@@ -1,0 +1,29 @@
+{
+  "id": "skeleton_archer",
+  "name": "Skeleton Archer",
+  "model": "monster_skeleton_archer",
+  "scale": 1.1,
+  "radius": 0.42,
+  "hp": 28,
+  "speed": 2.2,
+  "focus": "hero",
+  "aggro": 8,
+  "attack": {
+    "type": "projectile",
+    "damage": 9,
+    "range": 7.5,
+    "cooldown": 2.2,
+    "windup": 0.5,
+    "model": "proj_bone_arrow",
+    "color": "#efe8d0",
+    "speed": 15,
+    "sound": "bow"
+  },
+  "gold": [
+    2,
+    4
+  ],
+  "xp": 7,
+  "cost": 1.5,
+  "minWave": 2
+}

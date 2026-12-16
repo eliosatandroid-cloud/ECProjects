@@ -1,0 +1,27 @@
+{
+  "id": "sword",
+  "name": "Sword",
+  "slot": "mainHand",
+  "kind": "sword",
+  "model": "item_sword",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "stats": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A plain, balanced blade."
+}

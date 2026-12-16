@@ -1,0 +1,227 @@
+{
+  "id": "item_lute",
+  "note": "Instrument (two-handed). The grip (origin) is where the neck meets the body, the neck runs along +Y, the strings face +X.",
+  "parts": [
+    {
+      "name": "body",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.2,
+        0
+      ],
+      "radius": 0.2,
+      "detail": 12,
+      "color": "#b8783a",
+      "scale": [
+        0.42,
+        1.2,
+        1
+      ]
+    },
+    {
+      "name": "back",
+      "shape": "sphere",
+      "pos": [
+        -0.03,
+        -0.2,
+        0
+      ],
+      "radius": 0.19,
+      "detail": 10,
+      "color": "#8a5428",
+      "scale": [
+        0.38,
+        1.15,
+        0.95
+      ]
+    },
+    {
+      "name": "rose",
+      "shape": "sphere",
+      "pos": [
+        0.083,
+        -0.14,
+        0
+      ],
+      "radius": 0.05,
+      "detail": 8,
+      "color": "#2a1a10",
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "bridge",
+      "shape": "box",
+      "pos": [
+        0.085,
+        -0.33,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.13
+      ],
+      "color": "#3a2418"
+    },
+    {
+      "name": "neck",
+      "shape": "box",
+      "pos": [
+        0.04,
+        0.22,
+        0
+      ],
+      "size": [
+        0.04,
+        0.48,
+        0.065
+      ],
+      "color": "#5a3b22"
+    },
+    {
+      "name": "fretboard",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.22,
+        0
+      ],
+      "size": [
+        0.006,
+        0.48,
+        0.06
+      ],
+      "color": "#2a1a10"
+    },
+    {
+      "name": "pegbox",
+      "shape": "box",
+      "pos": [
+        0.0,
+        0.5,
+        0
+      ],
+      "size": [
+        0.05,
+        0.15,
+        0.07
+      ],
+      "color": "#3a2418",
+      "rot": [
+        0,
+        0,
+        40
+      ]
+    },
+    {
+      "name": "peg0",
+      "shape": "box",
+      "pos": [
+        -0.01,
+        0.47,
+        0.05
+      ],
+      "size": [
+        0.015,
+        0.015,
+        0.04
+      ],
+      "color": "#e8dcb0"
+    },
+    {
+      "name": "peg1",
+      "shape": "box",
+      "pos": [
+        -0.03,
+        0.495,
+        0.05
+      ],
+      "size": [
+        0.015,
+        0.015,
+        0.04
+      ],
+      "color": "#e8dcb0"
+    },
+    {
+      "name": "peg2",
+      "shape": "box",
+      "pos": [
+        -0.05,
+        0.52,
+        0.05
+      ],
+      "size": [
+        0.015,
+        0.015,
+        0.04
+      ],
+      "color": "#e8dcb0"
+    },
+    {
+      "name": "string0",
+      "shape": "box",
+      "pos": [
+        0.07,
+        0.06,
+        -0.02
+      ],
+      "size": [
+        0.006,
+        0.78,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string1",
+      "shape": "box",
+      "pos": [
+        0.07,
+        0.06,
+        -0.007
+      ],
+      "size": [
+        0.006,
+        0.78,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string2",
+      "shape": "box",
+      "pos": [
+        0.07,
+        0.06,
+        0.007
+      ],
+      "size": [
+        0.006,
+        0.78,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string3",
+      "shape": "box",
+      "pos": [
+        0.07,
+        0.06,
+        0.02
+      ],
+      "size": [
+        0.006,
+        0.78,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    }
+  ]
+}

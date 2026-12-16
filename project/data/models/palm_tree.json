@@ -1,0 +1,298 @@
+{
+  "id": "palm_tree",
+  "note": "Beach palm.",
+  "parts": [
+    {
+      "name": "base",
+      "shape": "cylinder",
+      "radiusTop": 0.16,
+      "radiusBottom": 0.24,
+      "height": 0.3,
+      "detail": 7,
+      "pos": [
+        0,
+        0.15,
+        0
+      ],
+      "color": "#8a6a40"
+    },
+    {
+      "name": "trunk0",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.0,
+        0.57,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#86683c"
+    },
+    {
+      "name": "trunk1",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.045,
+        1.09,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -4
+      ],
+      "color": "#9a7a4a"
+    },
+    {
+      "name": "trunk2",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.135,
+        1.61,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -8
+      ],
+      "color": "#86683c"
+    },
+    {
+      "name": "trunk3",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.27,
+        2.13,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -12
+      ],
+      "color": "#9a7a4a"
+    },
+    {
+      "name": "trunk4",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.45,
+        2.65,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -16
+      ],
+      "color": "#86683c"
+    },
+    {
+      "name": "trunk5",
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.16,
+      "height": 0.55,
+      "detail": 7,
+      "pos": [
+        0.675,
+        3.17,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -20
+      ],
+      "color": "#9a7a4a"
+    },
+    {
+      "name": "frond0",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        1.475,
+        3.22,
+        0.0
+      ],
+      "rot": [
+        0,
+        -0.0,
+        -24
+      ],
+      "color": "#4f9a42"
+    },
+    {
+      "name": "frond1",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        1.211,
+        3.22,
+        0.547
+      ],
+      "rot": [
+        0,
+        -51.4,
+        -24
+      ],
+      "color": "#3f8a3a"
+    },
+    {
+      "name": "frond2",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        0.619,
+        3.22,
+        0.682
+      ],
+      "rot": [
+        0,
+        -102.9,
+        -24
+      ],
+      "color": "#4f9a42"
+    },
+    {
+      "name": "frond3",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        0.144,
+        3.22,
+        0.304
+      ],
+      "rot": [
+        0,
+        -154.3,
+        -24
+      ],
+      "color": "#3f8a3a"
+    },
+    {
+      "name": "frond4",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        0.144,
+        3.22,
+        -0.304
+      ],
+      "rot": [
+        0,
+        -205.7,
+        -24
+      ],
+      "color": "#4f9a42"
+    },
+    {
+      "name": "frond5",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        0.619,
+        3.22,
+        -0.682
+      ],
+      "rot": [
+        0,
+        -257.1,
+        -24
+      ],
+      "color": "#3f8a3a"
+    },
+    {
+      "name": "frond6",
+      "shape": "box",
+      "size": [
+        1.6,
+        0.04,
+        0.36
+      ],
+      "pos": [
+        1.211,
+        3.22,
+        -0.547
+      ],
+      "rot": [
+        0,
+        -308.6,
+        -24
+      ],
+      "color": "#4f9a42"
+    },
+    {
+      "name": "coconuts",
+      "shape": "sphere",
+      "radius": 0.13,
+      "detail": 6,
+      "pos": [
+        0.775,
+        3.35,
+        0.12
+      ],
+      "color": "#5a3d22"
+    },
+    {
+      "name": "coconut2",
+      "shape": "sphere",
+      "radius": 0.12,
+      "detail": 6,
+      "pos": [
+        0.875,
+        3.3200000000000003,
+        -0.1
+      ],
+      "color": "#5a3d22"
+    }
+  ]
+}

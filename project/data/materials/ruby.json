@@ -1,0 +1,11 @@
+{
+  "id": "ruby",
+  "order": 2,
+  "name": "Ruby",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#ff3b5c",
+  "shape": "octa",
+  "description": "A gem of strength. Spent in the hero and tower trees. Kept forever.",
+  "persist": true
+}

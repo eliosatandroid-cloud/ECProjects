@@ -1,0 +1,223 @@
+{
+  "id": "hero_harlequin",
+  "note": "Axes: +X is forward, +Z is the character's right, +Y is up. Rotations are degrees. Parts with an 'anim' name are animated by the client. Hands carry equipped items through the \"grip\" sockets.",
+  "parts": [
+    {
+      "name": "legL",
+      "anim": "legL",
+      "pos": [0, 0.84, -0.13],
+      "shape": "cylinder",
+      "offset": [0, -0.42, 0],
+      "color": "#ffffff",
+      "radiusTop": 0.1,
+      "radiusBottom": 0.03,
+      "height": 1,
+      "detail": 8,
+      "rot": [-4, 0, 0]
+    },
+    {
+      "name": "legR",
+      "anim": "legR",
+      "pos": [0, 0.84, 0.13],
+      "shape": "cylinder",
+      "offset": [0, -0.42, 0],
+      "color": "#000000",
+      "radiusTop": 0.1,
+      "radiusBottom": 0.03,
+      "height": 1,
+      "detail": 8,
+      "rot": [4, 0, 0]
+    },
+    {
+      "name": "skirt",
+      "pos": [0, 1.07, 0],
+      "shape": "cylinder",
+      "radiusTop": 0.17,
+      "radiusBottom": 0.39,
+      "height": 0.26,
+      "detail": 10,
+      "color": "#000000"
+    },
+    {
+      "name": "skirtTrim",
+      "pos": [0, 0.92, 0],
+      "shape": "cylinder",
+      "radiusTop": 0.39,
+      "radiusBottom": 0.41,
+      "height": 0.05,
+      "detail": 10,
+      "color": "#ff0000"
+    },
+    {
+      "name": "torso",
+      "pos": [0, 1.4, 0],
+      "shape": "sphere",
+      "color": "#ff0019",
+      "radius": 0.24,
+      "detail": 8
+    },
+    {
+      "name": "torso_lower",
+      "pos": [0, 1.01, 0],
+      "shape": "sphere",
+      "color": "#ff8f8f",
+      "radius": 0.22,
+      "detail": 8
+    },
+    {
+      "name": "chest",
+      "pos": [0.13, 1.43, 0],
+      "shape": "cylinder",
+      "color": "#000000",
+      "radiusTop": 0.1,
+      "radiusBottom": 0.1,
+      "height": 0.38,
+      "detail": 8,
+      "rot": [90, 7, 0]
+    },
+    {
+      "name": "head",
+      "pos": [0.02, 1.75, 0],
+      "shape": "sphere",
+      "radius": 0.21,
+      "detail": 10,
+      "color": "#f1c9a5"
+    },
+    {
+      "name": "hair",
+      "pos": [-0.05, 1.8, 0],
+      "shape": "sphere",
+      "radius": 0.235,
+      "scale": [1, 1, 1.05],
+      "detail": 10,
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "hairFringe",
+      "pos": [0.14, 1.88, 0],
+      "shape": "box",
+      "size": [0.1, 0.07, 0.36],
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "eyeL",
+      "pos": [0.2, 1.78, -0.08],
+      "shape": "box",
+      "size": [0.03, 0.04, 0.04],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "eyeR",
+      "pos": [0.2, 1.78, 0.08],
+      "shape": "box",
+      "size": [0.03, 0.04, 0.04],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [0, 1.5, -0.2],
+      "rot": [20, 0, 8],
+      "shape": "cylinder",
+      "offset": [0, -0.25, 0],
+      "color": "#f1c9a5",
+      "children": [
+        {
+          "name": "hand",
+          "shape": "sphere",
+          "pos": [0, -0.55, 0],
+          "color": "#e9b894",
+          "radius": 0.07,
+          "detail": 8
+        },
+        {
+          "name": "gripL",
+          "socket": "offHand",
+          "anim": "offHand",
+          "pos": [0, -0.52, 0]
+        }
+      ],
+      "radiusTop": 0.06,
+      "radiusBottom": 0.04,
+      "height": 0.56,
+      "detail": 8
+    },
+    {
+      "name": "armR",
+      "anim": "armR",
+      "pos": [0, 1.5, 0.2],
+      "shape": "cylinder",
+      "offset": [0, -0.25, 0],
+      "color": "#f1c9a5",
+      "children": [
+        {
+          "name": "hand",
+          "shape": "sphere",
+          "pos": [0, -0.55, 0],
+          "color": "#f1c9a5",
+          "radius": 0.07,
+          "detail": 8
+        },
+        {
+          "name": "gripR",
+          "socket": "mainHand",
+          "anim": "mainHand",
+          "pos": [0, -0.52, 0]
+        }
+      ],
+      "rot": [-20, 0, 0],
+      "radiusTop": 0.06,
+      "radiusBottom": 0.04,
+      "height": 0.56,
+      "detail": 8
+    },
+    {
+      "name": "pigtailL",
+      "pos": [-0.06, 1.58, -0.3],
+      "rot": [14, 0, 0],
+      "shape": "box",
+      "size": [0.13, 0.55, 0.13],
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "pigtailTipL",
+      "pos": [-0.07, 1.27, -0.345],
+      "shape": "sphere",
+      "radius": 0.085,
+      "detail": 6,
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "hairTieL",
+      "pos": [-0.05, 1.85, -0.27],
+      "shape": "sphere",
+      "radius": 0.07,
+      "detail": 6,
+      "color": "#ffd23f"
+    },
+    {
+      "name": "pigtailR",
+      "pos": [-0.06, 1.58, 0.3],
+      "rot": [-14, 0, 0],
+      "shape": "box",
+      "size": [0.13, 0.55, 0.13],
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "pigtailTipR",
+      "pos": [-0.07, 1.27, 0.345],
+      "shape": "sphere",
+      "radius": 0.085,
+      "detail": 6,
+      "color": "#ff7ab8"
+    },
+    {
+      "name": "hairTieR",
+      "pos": [-0.05, 1.85, 0.27],
+      "shape": "sphere",
+      "radius": 0.07,
+      "detail": 6,
+      "color": "#ffd23f"
+    }
+  ]
+}

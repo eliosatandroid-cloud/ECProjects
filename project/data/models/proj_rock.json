@@ -1,0 +1,24 @@
+{
+  "id": "proj_rock",
+  "parts": [
+    {
+      "name": "r",
+      "shape": "ico",
+      "radius": 0.26,
+      "detail": 0,
+      "color": "#8f877b"
+    },
+    {
+      "name": "r2",
+      "pos": [
+        0.1,
+        0.08,
+        0.05
+      ],
+      "shape": "ico",
+      "radius": 0.15,
+      "detail": 0,
+      "color": "#a39a8c"
+    }
+  ]
+}

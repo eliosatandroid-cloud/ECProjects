@@ -1,0 +1,11 @@
+{
+  "id": "emerald",
+  "order": 4,
+  "name": "Emerald",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#2fd36b",
+  "shape": "octa",
+  "description": "A gem of life and growth. Kept forever.",
+  "persist": true
+}

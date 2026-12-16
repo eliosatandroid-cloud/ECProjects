@@ -1,0 +1,60 @@
+{
+  "id": "seashells",
+  "note": "Shells on the sand (no collision).",
+  "parts": [
+    {
+      "name": "shell1",
+      "shape": "cone",
+      "radius": 0.09,
+      "height": 0.07,
+      "detail": 7,
+      "pos": [
+        0,
+        0.03,
+        0
+      ],
+      "color": "#f2d6c8"
+    },
+    {
+      "name": "shell2",
+      "shape": "cone",
+      "radius": 0.07,
+      "height": 0.06,
+      "detail": 7,
+      "pos": [
+        0.25,
+        0.03,
+        0.15
+      ],
+      "color": "#ffe8d8"
+    },
+    {
+      "name": "starfish",
+      "shape": "octa",
+      "radius": 0.12,
+      "scale": [
+        1,
+        0.25,
+        1
+      ],
+      "pos": [
+        -0.2,
+        0.02,
+        -0.18
+      ],
+      "color": "#ff8a5a"
+    },
+    {
+      "name": "pebble",
+      "shape": "sphere",
+      "radius": 0.05,
+      "detail": 4,
+      "pos": [
+        0.1,
+        0.03,
+        -0.25
+      ],
+      "color": "#c8c0b0"
+    }
+  ]
+}

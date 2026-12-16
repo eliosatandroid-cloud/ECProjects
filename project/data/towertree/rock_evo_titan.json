@@ -1,0 +1,24 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_titan",
+  "evolution": true,
+  "name": "Titan Arm",
+  "icon": "💪",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% Rock Tower damage per point."
+}

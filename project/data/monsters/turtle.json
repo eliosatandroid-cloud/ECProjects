@@ -1,0 +1,34 @@
+{
+  "id": "turtle",
+  "name": "Shoreline Turtle",
+  "model": "monster_turtle",
+  "scale": 1.1,
+  "radius": 0.7,
+  "hp": 95,
+  "speed": 1.3,
+  "armour": 20,
+  "focus": "cavern",
+  "aggro": 6,
+  "attack": {
+    "type": "projectile",
+    "damage": 11,
+    "range": 6,
+    "cooldown": 2.6,
+    "windup": 0.7,
+    "model": "proj_water_blob",
+    "color": "#7fd0ff",
+    "speed": 6,
+    "sound": "spit",
+    "damageType": "cold",
+    "anim": [
+      "turtle_spit"
+    ]
+  },
+  "gold": [
+    5,
+    8
+  ],
+  "xp": 16,
+  "cost": 3.5,
+  "minWave": 3
+}

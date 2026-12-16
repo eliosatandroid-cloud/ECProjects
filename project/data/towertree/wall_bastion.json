@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_bastion",
+  "name": "Bastion",
+  "icon": "🏰",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% Stone Wall resistance to every damage type per point.",
+  "requires": [
+    "wall_bulk",
+    "wall_thorns"
+  ]
+}

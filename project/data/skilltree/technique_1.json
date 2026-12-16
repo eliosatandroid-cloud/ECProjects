@@ -1,0 +1,21 @@
+{
+  "id": "technique_1",
+  "name": "First Technique",
+  "icon": "①",
+  "pos": [
+    2,
+    3
+  ],
+  "maxPoints": 1,
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn your class's first skill (button 1).",
+  "requires": [
+    "power"
+  ],
+  "unlockSkill": 0
+}

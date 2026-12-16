@@ -1,0 +1,25 @@
+{
+  "id": "focus",
+  "name": "Focus",
+  "icon": "⌛",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "cooldown",
+      "mode": "mult",
+      "perPoint": -0.04
+    }
+  ],
+  "description": "-4% skill cooldowns per point.",
+  "requires": [
+    "fleet_foot"
+  ]
+}

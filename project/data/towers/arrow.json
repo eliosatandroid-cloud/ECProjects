@@ -1,0 +1,99 @@
+{
+  "id": "arrow",
+  "order": 2,
+  "name": "Arrow Tower",
+  "icon": "🏹",
+  "color": "#d9c08a",
+  "model": "tower_arrow",
+  "cost": 50,
+  "hp": 320,
+  "description": "Fires fast arrows at a single target. Energy stones teach it volleys, splitting and bouncing arrows.",
+  "attack": {
+    "type": "projectile",
+    "damage": 10,
+    "damageType": "physical",
+    "rate": 1.6,
+    "range": 8,
+    "critChance": 0.08,
+    "critMultiplier": 1.6,
+    "projectile": {
+      "model": "proj_arrow",
+      "speed": 22,
+      "homing": true,
+      "scale": 1
+    },
+    "sound": "bow",
+    "hitSound": "hit",
+    "color": "#f2e6c8"
+  },
+  "upgrades": {
+    "damage": {
+      "name": "Damage",
+      "cap": 1,
+      "step": 0.07,
+      "cost": {
+        "base": 20,
+        "growth": 1.14
+      }
+    },
+    "range": {
+      "name": "Range",
+      "cap": 1,
+      "step": 0.06,
+      "cost": {
+        "base": 20,
+        "growth": 1.14
+      }
+    },
+    "rate": {
+      "name": "Firing rate",
+      "cap": 1,
+      "step": 0.06,
+      "cost": {
+        "base": 25,
+        "growth": 1.14
+      }
+    }
+  },
+  "specials": [
+    {
+      "id": "volley",
+      "name": "Volley",
+      "icon": "⇶",
+      "description": "+15% chance per rank to fire an extra arrow at another enemy (over 100%: always one, chance of two).",
+      "cost": {
+        "base": 2,
+        "growth": 1.45
+      },
+      "effects": {
+        "extraProjChance": 0.15
+      }
+    },
+    {
+      "id": "splitting",
+      "name": "Splitting Arrows",
+      "icon": "⑂",
+      "description": "+12% chance per rank that an arrow splits in two when it hits.",
+      "cost": {
+        "base": 2,
+        "growth": 1.55
+      },
+      "effects": {
+        "splitChance": 0.12
+      }
+    },
+    {
+      "id": "ricochet",
+      "name": "Ricochet",
+      "icon": "↯",
+      "description": "+15% chance per rank that an arrow bounces on to a nearby enemy (up to 3 times).",
+      "cost": {
+        "base": 2,
+        "growth": 1.55
+      },
+      "effects": {
+        "bounceChance": 0.15
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_rockfall",
+  "evolution": true,
+  "name": "Rockfall",
+  "icon": "☄",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "shards",
+      "mode": "add",
+      "perPoint": 0.25
+    }
+  ],
+  "description": "Each impact throws a shard at a nearby monster (35% damage): +25% chance per point. Over 100%: more shards.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

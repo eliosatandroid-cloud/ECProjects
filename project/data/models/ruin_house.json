@@ -1,0 +1,279 @@
+{
+  "id": "ruin_house",
+  "note": "Ruin: a small house with no roof, broken walls of uneven height, a doorway on the +X side and fallen beams.",
+  "parts": [
+    {
+      "name": "back",
+      "shape": "box",
+      "pos": [
+        -1.5,
+        0.9,
+        0
+      ],
+      "size": [
+        0.35,
+        1.8,
+        3.2
+      ],
+      "color": "#7a7468"
+    },
+    {
+      "name": "backTop",
+      "shape": "box",
+      "pos": [
+        -1.5,
+        2.0,
+        -0.8
+      ],
+      "size": [
+        0.35,
+        0.4,
+        1.4
+      ],
+      "color": "#8a8478"
+    },
+    {
+      "name": "sideL",
+      "shape": "box",
+      "pos": [
+        0,
+        0.6,
+        -1.6
+      ],
+      "size": [
+        3.2,
+        1.2,
+        0.35
+      ],
+      "color": "#8a8478"
+    },
+    {
+      "name": "sideL2",
+      "shape": "box",
+      "pos": [
+        -0.9,
+        1.45,
+        -1.6
+      ],
+      "size": [
+        1.3,
+        0.5,
+        0.35
+      ],
+      "color": "#9a9486"
+    },
+    {
+      "name": "sideR",
+      "shape": "box",
+      "pos": [
+        -0.6,
+        1.1,
+        1.6
+      ],
+      "size": [
+        2.0,
+        2.2,
+        0.35
+      ],
+      "color": "#9a9486"
+    },
+    {
+      "name": "sideRlow",
+      "shape": "box",
+      "pos": [
+        1.0,
+        0.3,
+        1.6
+      ],
+      "size": [
+        1.2,
+        0.6,
+        0.35
+      ],
+      "color": "#7a7468"
+    },
+    {
+      "name": "frontL",
+      "shape": "box",
+      "pos": [
+        1.5,
+        0.75,
+        -1.05
+      ],
+      "size": [
+        0.35,
+        1.5,
+        1.1
+      ],
+      "color": "#8a8478"
+    },
+    {
+      "name": "frontR",
+      "shape": "box",
+      "pos": [
+        1.5,
+        0.45,
+        1.15
+      ],
+      "size": [
+        0.35,
+        0.9,
+        0.9
+      ],
+      "color": "#7a7468"
+    },
+    {
+      "name": "lintelBroken",
+      "shape": "box",
+      "pos": [
+        1.5,
+        1.55,
+        -0.35
+      ],
+      "size": [
+        0.36,
+        0.22,
+        0.6
+      ],
+      "color": "#9a9486"
+    },
+    {
+      "name": "beam1",
+      "shape": "box",
+      "pos": [
+        0.2,
+        0.5,
+        0.2
+      ],
+      "size": [
+        3.4,
+        0.16,
+        0.16
+      ],
+      "color": "#4a3622",
+      "rot": [
+        0,
+        20,
+        18
+      ]
+    },
+    {
+      "name": "beam2",
+      "shape": "box",
+      "pos": [
+        -0.4,
+        0.15,
+        -0.5
+      ],
+      "size": [
+        2.6,
+        0.14,
+        0.14
+      ],
+      "color": "#3e2e1c",
+      "rot": [
+        0,
+        -35,
+        0
+      ]
+    },
+    {
+      "name": "rubble0",
+      "shape": "ico",
+      "pos": [
+        0.5,
+        0.15,
+        -0.6
+      ],
+      "radius": 0.28114400989394017,
+      "detail": 0,
+      "color": "#8a8478",
+      "scale": [
+        1.2,
+        0.6,
+        1
+      ]
+    },
+    {
+      "name": "rubble1",
+      "shape": "ico",
+      "pos": [
+        -0.6,
+        0.15,
+        0.7
+      ],
+      "radius": 0.20647914718685484,
+      "detail": 0,
+      "color": "#7a7468",
+      "scale": [
+        1.2,
+        0.6,
+        1
+      ]
+    },
+    {
+      "name": "rubble2",
+      "shape": "ico",
+      "pos": [
+        0.9,
+        0.15,
+        0.9
+      ],
+      "radius": 0.3079439612069543,
+      "detail": 0,
+      "color": "#9a9486",
+      "scale": [
+        1.2,
+        0.6,
+        1
+      ]
+    },
+    {
+      "name": "rubble3",
+      "shape": "ico",
+      "pos": [
+        -1.0,
+        0.15,
+        -0.9
+      ],
+      "radius": 0.29359633888472875,
+      "detail": 0,
+      "color": "#8a8478",
+      "scale": [
+        1.2,
+        0.6,
+        1
+      ]
+    },
+    {
+      "name": "tiles",
+      "shape": "box",
+      "pos": [
+        0.3,
+        0.04,
+        0.3
+      ],
+      "size": [
+        1.6,
+        0.08,
+        1.2
+      ],
+      "color": "#7a3a2a"
+    },
+    {
+      "name": "moss",
+      "shape": "box",
+      "pos": [
+        -1.3,
+        0.06,
+        1.2
+      ],
+      "size": [
+        0.6,
+        0.1,
+        0.5
+      ],
+      "color": "#5f7a44"
+    }
+  ]
+}

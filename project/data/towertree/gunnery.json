@@ -1,0 +1,23 @@
+{
+  "tree": "all",
+  "id": "gunnery",
+  "name": "Gunnery",
+  "icon": "🎯",
+  "pos": [
+    4,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% damage of every tower per point."
+}

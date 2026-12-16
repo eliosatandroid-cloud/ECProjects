@@ -1,0 +1,27 @@
+{
+  "id": "shield",
+  "name": "Shield",
+  "slot": "offHand",
+  "kind": "shield",
+  "model": "item_shield",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 12
+    }
+  ],
+  "description": "A plain wooden shield."
+}

@@ -1,0 +1,23 @@
+{
+  "tree": "wall",
+  "id": "wall_fireclay",
+  "name": "Fireclay",
+  "icon": "🔥",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistFire",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% Stone Wall fire resistance per point."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gem_hunter",
+  "name": "Gem Hunter",
+  "icon": "💎",
+  "pos": [
+    6,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "gemFind",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% gem drop chance per point.",
+  "requires": [
+    "prospector"
+  ]
+}

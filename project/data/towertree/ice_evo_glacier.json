@@ -1,0 +1,24 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_glacier",
+  "evolution": true,
+  "name": "Glacier Heart",
+  "icon": "🧊",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% Ice Tower damage per point."
+}

@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_storm",
+  "evolution": true,
+  "name": "Arrow Storm",
+  "icon": "🌧",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% chance per point of an extra arrow at another monster.",
+  "requires": [
+    "arrow_evo_mark",
+    "arrow_evo_ballista"
+  ]
+}

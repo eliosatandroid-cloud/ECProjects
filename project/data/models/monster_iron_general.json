@@ -1,0 +1,1031 @@
+{
+  "id": "monster_iron_general",
+  "note": "Boss: the Iron General. Heavy lamellar armour with a mirror plate, a winged and plumed helmet, a red cape, a giant glaive. +X forward; arms and legs move with the monster motions.",
+  "parts": [
+    {
+      "name": "legL",
+      "shape": "box",
+      "pos": [
+        0,
+        0.86,
+        -0.17
+      ],
+      "size": [
+        0.26,
+        0.86,
+        0.26
+      ],
+      "color": "#2e2a26",
+      "offset": [
+        0,
+        -0.43,
+        0
+      ],
+      "anim": "legL",
+      "children": [
+        {
+          "name": "greaveL",
+          "shape": "box",
+          "pos": [
+            0.02,
+            -0.55,
+            0
+          ],
+          "size": [
+            0.3,
+            0.4,
+            0.3
+          ],
+          "color": "#4e535c"
+        },
+        {
+          "name": "bootL",
+          "shape": "box",
+          "pos": [
+            0.05,
+            -0.78,
+            0
+          ],
+          "size": [
+            0.34,
+            0.16,
+            0.3
+          ],
+          "color": "#1e1a16"
+        }
+      ]
+    },
+    {
+      "name": "legR",
+      "shape": "box",
+      "pos": [
+        0,
+        0.86,
+        0.17
+      ],
+      "size": [
+        0.26,
+        0.86,
+        0.26
+      ],
+      "color": "#2e2a26",
+      "offset": [
+        0,
+        -0.43,
+        0
+      ],
+      "anim": "legR",
+      "children": [
+        {
+          "name": "greaveR",
+          "shape": "box",
+          "pos": [
+            0.02,
+            -0.55,
+            0
+          ],
+          "size": [
+            0.3,
+            0.4,
+            0.3
+          ],
+          "color": "#4e535c"
+        },
+        {
+          "name": "bootR",
+          "shape": "box",
+          "pos": [
+            0.05,
+            -0.78,
+            0
+          ],
+          "size": [
+            0.34,
+            0.16,
+            0.3
+          ],
+          "color": "#1e1a16"
+        }
+      ]
+    },
+    {
+      "name": "tasset-1",
+      "shape": "box",
+      "pos": [
+        0,
+        0.8,
+        -0.3
+      ],
+      "size": [
+        0.42,
+        0.5,
+        0.08
+      ],
+      "color": "#4e535c"
+    },
+    {
+      "name": "tasset1",
+      "shape": "box",
+      "pos": [
+        0,
+        0.8,
+        0.3
+      ],
+      "size": [
+        0.42,
+        0.5,
+        0.08
+      ],
+      "color": "#4e535c"
+    },
+    {
+      "name": "tassetF",
+      "shape": "box",
+      "pos": [
+        0.2,
+        0.78,
+        0
+      ],
+      "size": [
+        0.06,
+        0.5,
+        0.46
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "tassetBand0",
+      "shape": "box",
+      "pos": [
+        0.235,
+        0.6,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.44
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "tassetBand1",
+      "shape": "box",
+      "pos": [
+        0.235,
+        0.72,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.44
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "tassetBand2",
+      "shape": "box",
+      "pos": [
+        0.235,
+        0.84,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.44
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "tassetBand3",
+      "shape": "box",
+      "pos": [
+        0.235,
+        0.96,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.44
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "torso",
+      "shape": "box",
+      "pos": [
+        0,
+        1.32,
+        0
+      ],
+      "size": [
+        0.5,
+        0.66,
+        0.7
+      ],
+      "color": "#4e535c"
+    },
+    {
+      "name": "chestPlate",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.4,
+        0
+      ],
+      "size": [
+        0.06,
+        0.44,
+        0.58
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "mirrorPlate",
+      "shape": "sphere",
+      "pos": [
+        0.3,
+        1.42,
+        0
+      ],
+      "radius": 0.13,
+      "detail": 10,
+      "color": "#c8ccd4",
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "mirrorRim",
+      "shape": "torus",
+      "pos": [
+        0.31,
+        1.42,
+        0
+      ],
+      "radius": 0.13,
+      "tube": 0.02,
+      "detail": 12,
+      "color": "#d9b04a",
+      "rot": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "name": "lame0",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.1,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.66
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "lame1",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.2,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.66
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "lame2",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.3,
+        0
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.66
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "belt",
+      "shape": "box",
+      "pos": [
+        0,
+        1.02,
+        0
+      ],
+      "size": [
+        0.56,
+        0.12,
+        0.76
+      ],
+      "color": "#5a1e16"
+    },
+    {
+      "name": "beltBoss",
+      "shape": "sphere",
+      "pos": [
+        0.29,
+        1.02,
+        0
+      ],
+      "radius": 0.07,
+      "detail": 8,
+      "color": "#d9b04a",
+      "scale": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "pauldronL",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.62,
+        -0.44
+      ],
+      "radius": 0.22,
+      "detail": 10,
+      "color": "#6a707a",
+      "scale": [
+        1.2,
+        0.7,
+        1.1
+      ]
+    },
+    {
+      "name": "pauldronR",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.62,
+        0.44
+      ],
+      "radius": 0.22,
+      "detail": 10,
+      "color": "#6a707a",
+      "scale": [
+        1.2,
+        0.7,
+        1.1
+      ]
+    },
+    {
+      "name": "pBand-1",
+      "shape": "box",
+      "pos": [
+        0,
+        1.58,
+        -0.5
+      ],
+      "size": [
+        0.46,
+        0.04,
+        0.12
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "pBand1",
+      "shape": "box",
+      "pos": [
+        0,
+        1.58,
+        0.5
+      ],
+      "size": [
+        0.46,
+        0.04,
+        0.12
+      ],
+      "color": "#d9b04a"
+    },
+    {
+      "name": "cape",
+      "shape": "box",
+      "pos": [
+        -0.3,
+        1.1,
+        0
+      ],
+      "size": [
+        0.06,
+        1.2,
+        0.78
+      ],
+      "color": "#8e2b1f",
+      "rot": [
+        0,
+        0,
+        -8
+      ]
+    },
+    {
+      "name": "neckGuard",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.72,
+        0
+      ],
+      "radiusTop": 0.16,
+      "radiusBottom": 0.2,
+      "height": 0.12,
+      "detail": 10,
+      "color": "#4e535c"
+    },
+    {
+      "name": "head",
+      "shape": "sphere",
+      "pos": [
+        0.03,
+        1.92,
+        0
+      ],
+      "radius": 0.19,
+      "detail": 10,
+      "color": "#d4a07a"
+    },
+    {
+      "name": "eyeL",
+      "shape": "box",
+      "pos": [
+        0.2,
+        1.95,
+        -0.065
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.04
+      ],
+      "color": "#1a1210"
+    },
+    {
+      "name": "eyeR",
+      "shape": "box",
+      "pos": [
+        0.2,
+        1.95,
+        0.065
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.04
+      ],
+      "color": "#1a1210"
+    },
+    {
+      "name": "brows",
+      "shape": "box",
+      "pos": [
+        0.2,
+        1.99,
+        0
+      ],
+      "size": [
+        0.03,
+        0.03,
+        0.2
+      ],
+      "color": "#1a1210"
+    },
+    {
+      "name": "beard",
+      "shape": "box",
+      "pos": [
+        0.15,
+        1.78,
+        0
+      ],
+      "size": [
+        0.1,
+        0.22,
+        0.16
+      ],
+      "color": "#1a1210",
+      "rot": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "mustache",
+      "shape": "box",
+      "pos": [
+        0.21,
+        1.86,
+        0
+      ],
+      "size": [
+        0.03,
+        0.03,
+        0.22
+      ],
+      "color": "#1a1210"
+    },
+    {
+      "name": "helm",
+      "shape": "sphere",
+      "pos": [
+        0.0,
+        2.03,
+        0
+      ],
+      "radius": 0.22,
+      "detail": 10,
+      "color": "#4e535c",
+      "scale": [
+        1,
+        0.85,
+        1
+      ]
+    },
+    {
+      "name": "helmBand",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.97,
+        0
+      ],
+      "radiusTop": 0.225,
+      "radiusBottom": 0.23,
+      "height": 0.06,
+      "detail": 12,
+      "color": "#d9b04a"
+    },
+    {
+      "name": "helmBrow",
+      "shape": "box",
+      "pos": [
+        0.18,
+        1.99,
+        0
+      ],
+      "size": [
+        0.08,
+        0.05,
+        0.3
+      ],
+      "color": "#6a707a"
+    },
+    {
+      "name": "wing-1",
+      "shape": "box",
+      "pos": [
+        -0.02,
+        2.08,
+        -0.24
+      ],
+      "size": [
+        0.18,
+        0.3,
+        0.03
+      ],
+      "color": "#d9b04a",
+      "rot": [
+        -25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wing1",
+      "shape": "box",
+      "pos": [
+        -0.02,
+        2.08,
+        0.24
+      ],
+      "size": [
+        0.18,
+        0.3,
+        0.03
+      ],
+      "color": "#d9b04a",
+      "rot": [
+        25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "spike",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        2.32,
+        0
+      ],
+      "radiusTop": 0.03,
+      "radiusBottom": 0.05,
+      "height": 0.25,
+      "detail": 6,
+      "color": "#d9b04a"
+    },
+    {
+      "name": "plume0",
+      "shape": "cone",
+      "pos": [
+        -0.06,
+        2.42,
+        0
+      ],
+      "radius": 0.07,
+      "height": 0.42,
+      "detail": 6,
+      "color": "#c8281e",
+      "rot": [
+        0,
+        0,
+        140
+      ]
+    },
+    {
+      "name": "plume1",
+      "shape": "cone",
+      "pos": [
+        -0.1,
+        2.38,
+        0
+      ],
+      "radius": 0.07,
+      "height": 0.42,
+      "detail": 6,
+      "color": "#c8281e",
+      "rot": [
+        0,
+        0,
+        152
+      ]
+    },
+    {
+      "name": "plume2",
+      "shape": "cone",
+      "pos": [
+        -0.14,
+        2.34,
+        0
+      ],
+      "radius": 0.07,
+      "height": 0.42,
+      "detail": 6,
+      "color": "#c8281e",
+      "rot": [
+        0,
+        0,
+        164
+      ]
+    },
+    {
+      "name": "armL",
+      "shape": "box",
+      "pos": [
+        0,
+        1.62,
+        -0.52
+      ],
+      "size": [
+        0.2,
+        0.6,
+        0.2
+      ],
+      "color": "#5a1e16",
+      "offset": [
+        0,
+        -0.3,
+        0
+      ],
+      "anim": "armL",
+      "children": [
+        {
+          "name": "vambraceL",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.4,
+            0
+          ],
+          "size": [
+            0.24,
+            0.26,
+            0.24
+          ],
+          "color": "#6a707a"
+        },
+        {
+          "name": "handL",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.62,
+            0
+          ],
+          "size": [
+            0.16,
+            0.15,
+            0.16
+          ],
+          "color": "#d4a07a"
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "shape": "box",
+      "pos": [
+        0,
+        1.62,
+        0.52
+      ],
+      "size": [
+        0.2,
+        0.6,
+        0.2
+      ],
+      "color": "#5a1e16",
+      "offset": [
+        0,
+        -0.3,
+        0
+      ],
+      "anim": "armR",
+      "children": [
+        {
+          "name": "vambraceR",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.4,
+            0
+          ],
+          "size": [
+            0.24,
+            0.26,
+            0.24
+          ],
+          "color": "#6a707a"
+        },
+        {
+          "name": "handR",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.62,
+            0
+          ],
+          "size": [
+            0.16,
+            0.15,
+            0.16
+          ],
+          "color": "#d4a07a"
+        },
+        {
+          "name": "glaive",
+          "pos": [
+            0.02,
+            -0.6,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -30
+          ],
+          "children": [
+            {
+              "name": "shaft",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                0.7,
+                0
+              ],
+              "radiusTop": 0.04,
+              "radiusBottom": 0.045,
+              "height": 2.9,
+              "detail": 8,
+              "color": "#3a2416"
+            },
+            {
+              "name": "ring0",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                -0.6,
+                0
+              ],
+              "radiusTop": 0.055,
+              "radiusBottom": 0.055,
+              "height": 0.06,
+              "detail": 8,
+              "color": "#d9b04a"
+            },
+            {
+              "name": "ring1",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                0.2,
+                0
+              ],
+              "radiusTop": 0.055,
+              "radiusBottom": 0.055,
+              "height": 0.06,
+              "detail": 8,
+              "color": "#d9b04a"
+            },
+            {
+              "name": "ring2",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                1.0,
+                0
+              ],
+              "radiusTop": 0.055,
+              "radiusBottom": 0.055,
+              "height": 0.06,
+              "detail": 8,
+              "color": "#d9b04a"
+            },
+            {
+              "name": "ring3",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                1.8,
+                0
+              ],
+              "radiusTop": 0.055,
+              "radiusBottom": 0.055,
+              "height": 0.06,
+              "detail": 8,
+              "color": "#d9b04a"
+            },
+            {
+              "name": "butt",
+              "shape": "cone",
+              "pos": [
+                0,
+                -0.82,
+                0
+              ],
+              "radius": 0.05,
+              "height": 0.16,
+              "detail": 6,
+              "color": "#6a707a"
+            },
+            {
+              "name": "socket",
+              "shape": "box",
+              "pos": [
+                0.02,
+                2.2,
+                0
+              ],
+              "size": [
+                0.12,
+                0.2,
+                0.1
+              ],
+              "color": "#d9b04a"
+            },
+            {
+              "name": "blade",
+              "shape": "box",
+              "pos": [
+                0.16,
+                2.68,
+                0
+              ],
+              "size": [
+                0.26,
+                0.9,
+                0.03
+              ],
+              "color": "#d8dde4",
+              "rot": [
+                0,
+                0,
+                -8
+              ]
+            },
+            {
+              "name": "bladeCurve",
+              "shape": "box",
+              "pos": [
+                0.26,
+                3.16,
+                0
+              ],
+              "size": [
+                0.2,
+                0.32,
+                0.03
+              ],
+              "color": "#d8dde4",
+              "rot": [
+                0,
+                0,
+                -32
+              ]
+            },
+            {
+              "name": "edgeBack",
+              "shape": "box",
+              "pos": [
+                0.0,
+                2.62,
+                0
+              ],
+              "size": [
+                0.06,
+                0.7,
+                0.035
+              ],
+              "color": "#a8adb4",
+              "rot": [
+                0,
+                0,
+                -4
+              ]
+            },
+            {
+              "name": "backSpike",
+              "shape": "cone",
+              "pos": [
+                -0.12,
+                2.5,
+                0
+              ],
+              "radius": 0.04,
+              "height": 0.18,
+              "detail": 4,
+              "color": "#a8adb4",
+              "rot": [
+                0,
+                0,
+                90
+              ]
+            },
+            {
+              "name": "dragonHead",
+              "shape": "sphere",
+              "pos": [
+                0.04,
+                2.3,
+                0
+              ],
+              "radius": 0.08,
+              "detail": 6,
+              "color": "#d9b04a",
+              "scale": [
+                1.3,
+                1,
+                0.6
+              ]
+            },
+            {
+              "name": "tassel",
+              "shape": "cylinder",
+              "pos": [
+                0.1,
+                2.08,
+                0
+              ],
+              "radiusTop": 0.03,
+              "radiusBottom": 0.09,
+              "height": 0.3,
+              "detail": 6,
+              "color": "#c8281e"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

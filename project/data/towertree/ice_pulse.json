@@ -1,0 +1,26 @@
+{
+  "tree": "ice",
+  "id": "ice_pulse",
+  "name": "Pulse",
+  "icon": "⏱",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% Ice Tower pulse rate per point.",
+  "requires": [
+    "ice_chill"
+  ]
+}

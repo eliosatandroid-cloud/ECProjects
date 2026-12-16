@@ -1,0 +1,23 @@
+{
+  "tree": "fire",
+  "id": "fire_fuel",
+  "name": "Oil Fuel",
+  "icon": "♨",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "groundDps",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% Fire Tower burning ground damage per point."
+}

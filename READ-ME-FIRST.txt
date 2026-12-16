@@ -1,0 +1,14 @@
+Tower Defense v3
+
+TowerDefense-offline.html
+  The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
+  Co-op from this file: "Direct connect" works on the same Wi-Fi without internet;
+  room codes work when the device has internet.
+
+project/
+  The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open http://localhost:8080.
+  After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/TowerDefense-offline.html).
+  README.md: how co-op, the evolution trees and everything else work. DATA_GUIDE.md: every JSON setting.
+
+vercel-web/
+  The packed web build that is on Vercel (make it again with: node tools/build.js && node tools/pack.js).

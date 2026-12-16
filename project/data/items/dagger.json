@@ -1,0 +1,27 @@
+{
+  "id": "dagger",
+  "name": "Dagger",
+  "slot": "mainHand",
+  "kind": "dagger",
+  "model": "item_dagger",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A plain short blade."
+}

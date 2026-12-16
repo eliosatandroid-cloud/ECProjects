@@ -1,0 +1,32 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_sun",
+  "evolution": true,
+  "name": "Second Sun",
+  "icon": "☀",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+10% blast area and +5% extra fireball chance per point.",
+  "requires": [
+    "fire_evo_napalm"
+  ]
+}

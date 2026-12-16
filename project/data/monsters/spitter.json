@@ -1,0 +1,29 @@
+{
+  "id": "spitter",
+  "name": "Spitter",
+  "model": "monster_ranged1",
+  "scale": 1,
+  "radius": 0.42,
+  "hp": 20,
+  "speed": 2.2,
+  "focus": "mixed",
+  "aggro": 7,
+  "attack": {
+    "type": "projectile",
+    "damage": 7,
+    "range": 6.5,
+    "cooldown": 2,
+    "windup": 0.45,
+    "model": "proj_venom_spit",
+    "color": "#b6ff4d",
+    "speed": 9,
+    "sound": "spit",
+    "damageType": "poison"
+  },
+  "gold": [
+    2,
+    4
+  ],
+  "xp": 6,
+  "cost": 1.3
+}

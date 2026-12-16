@@ -1,0 +1,12 @@
+{
+  "id": "dash",
+  "name": "Dash",
+  "icon": "≫",
+  "type": "dash",
+  "distance": 5,
+  "duration": 0.2,
+  "cooldown": 4,
+  "color": "#bfe6ff",
+  "sound": "dash",
+  "description": "Dash where you are moving. You cannot be hurt while dashing."
+}

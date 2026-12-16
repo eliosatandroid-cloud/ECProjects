@@ -1,0 +1,1193 @@
+{
+  "id": "hero_bard",
+  "note": "Bard (female): a wide feathered hat, a laced corset over a white blouse, a mini skirt, thigh-high boots and a short cape. Same skeleton as base_female (arms and legs animate, hand sockets: she holds her instrument).",
+  "parts": [
+    {
+      "name": "legL",
+      "anim": "legL",
+      "pos": [
+        0,
+        0.86,
+        -0.105
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.085,
+      "radiusBottom": 0.05,
+      "height": 0.84,
+      "detail": 8,
+      "offset": [
+        0,
+        -0.42,
+        0
+      ],
+      "color": "#f2c9a8",
+      "children": [
+        {
+          "name": "kneeL",
+          "shape": "sphere",
+          "radius": 0.058,
+          "detail": 6,
+          "pos": [
+            0.01,
+            -0.44,
+            0
+          ],
+          "color": "#f2c9a8"
+        },
+        {
+          "name": "footL",
+          "shape": "box",
+          "size": [
+            0.22,
+            0.07,
+            0.11
+          ],
+          "pos": [
+            0.04,
+            -0.81,
+            0
+          ],
+          "color": "#5a3520"
+        },
+        {
+          "name": "bootL",
+          "shape": "cylinder",
+          "pos": [
+            0.005,
+            -0.55,
+            0
+          ],
+          "radiusTop": 0.075,
+          "radiusBottom": 0.058,
+          "height": 0.62,
+          "detail": 8,
+          "color": "#5a3520"
+        },
+        {
+          "name": "bootCuffL",
+          "shape": "cylinder",
+          "pos": [
+            0.005,
+            -0.24,
+            0
+          ],
+          "radiusTop": 0.088,
+          "radiusBottom": 0.082,
+          "height": 0.07,
+          "detail": 8,
+          "color": "#7a4a2a"
+        }
+      ]
+    },
+    {
+      "name": "legR",
+      "anim": "legR",
+      "pos": [
+        0,
+        0.86,
+        0.105
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.085,
+      "radiusBottom": 0.05,
+      "height": 0.84,
+      "detail": 8,
+      "offset": [
+        0,
+        -0.42,
+        0
+      ],
+      "color": "#f2c9a8",
+      "children": [
+        {
+          "name": "kneeR",
+          "shape": "sphere",
+          "radius": 0.058,
+          "detail": 6,
+          "pos": [
+            0.01,
+            -0.44,
+            0
+          ],
+          "color": "#f2c9a8"
+        },
+        {
+          "name": "footR",
+          "shape": "box",
+          "size": [
+            0.22,
+            0.07,
+            0.11
+          ],
+          "pos": [
+            0.04,
+            -0.81,
+            0
+          ],
+          "color": "#5a3520"
+        },
+        {
+          "name": "bootR",
+          "shape": "cylinder",
+          "pos": [
+            0.005,
+            -0.55,
+            0
+          ],
+          "radiusTop": 0.075,
+          "radiusBottom": 0.058,
+          "height": 0.62,
+          "detail": 8,
+          "color": "#5a3520"
+        },
+        {
+          "name": "bootCuffR",
+          "shape": "cylinder",
+          "pos": [
+            0.005,
+            -0.24,
+            0
+          ],
+          "radiusTop": 0.088,
+          "radiusBottom": 0.082,
+          "height": 0.07,
+          "detail": 8,
+          "color": "#7a4a2a"
+        }
+      ]
+    },
+    {
+      "name": "hips",
+      "pos": [
+        0,
+        0.93,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.185,
+      "radiusBottom": 0.2,
+      "height": 0.2,
+      "detail": 12,
+      "scale": [
+        0.74,
+        1,
+        1
+      ],
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "seat",
+      "pos": [
+        -0.06,
+        0.92,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.15,
+      "scale": [
+        0.8,
+        0.85,
+        1.25
+      ],
+      "detail": 10,
+      "color": "#f4efe6"
+    },
+    {
+      "name": "waist",
+      "pos": [
+        0,
+        1.12,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.145,
+      "radiusBottom": 0.18,
+      "height": 0.2,
+      "detail": 12,
+      "scale": [
+        0.72,
+        1,
+        1
+      ],
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "ribs",
+      "pos": [
+        0,
+        1.36,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.205,
+      "radiusBottom": 0.15,
+      "height": 0.3,
+      "detail": 12,
+      "scale": [
+        0.66,
+        1,
+        1
+      ],
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "shoulderL",
+      "pos": [
+        0,
+        1.465,
+        -0.2
+      ],
+      "shape": "sphere",
+      "radius": 0.064,
+      "detail": 8,
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "shoulderR",
+      "pos": [
+        0,
+        1.465,
+        0.2
+      ],
+      "shape": "sphere",
+      "radius": 0.064,
+      "detail": 8,
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "collar",
+      "pos": [
+        0,
+        1.505,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.205,
+      "height": 0.06,
+      "detail": 12,
+      "scale": [
+        0.62,
+        1,
+        1
+      ],
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "top",
+      "pos": [
+        0,
+        1.4,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.212,
+      "radiusBottom": 0.2,
+      "height": 0.13,
+      "detail": 12,
+      "scale": [
+        0.7,
+        1,
+        1
+      ],
+      "color": "#f4efe6"
+    },
+    {
+      "name": "bustL",
+      "pos": [
+        0.1,
+        1.395,
+        -0.085
+      ],
+      "shape": "sphere",
+      "radius": 0.088,
+      "scale": [
+        0.85,
+        0.95,
+        1
+      ],
+      "detail": 10,
+      "color": "#f4efe6"
+    },
+    {
+      "name": "bustR",
+      "pos": [
+        0.1,
+        1.395,
+        0.085
+      ],
+      "shape": "sphere",
+      "radius": 0.088,
+      "scale": [
+        0.85,
+        0.95,
+        1
+      ],
+      "detail": 10,
+      "color": "#f4efe6"
+    },
+    {
+      "name": "neck",
+      "pos": [
+        0,
+        1.59,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.052,
+      "radiusBottom": 0.06,
+      "height": 0.12,
+      "detail": 8,
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "head",
+      "pos": [
+        0.02,
+        1.75,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.21,
+      "detail": 10,
+      "color": "#f2c9a8"
+    },
+    {
+      "name": "eyeL",
+      "pos": [
+        0.2,
+        1.78,
+        -0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.03,
+        0.04,
+        0.04
+      ],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "eyeR",
+      "pos": [
+        0.2,
+        1.78,
+        0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.03,
+        0.04,
+        0.04
+      ],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "earL",
+      "pos": [
+        0,
+        1.75,
+        -0.21
+      ],
+      "shape": "box",
+      "size": [
+        0.07,
+        0.09,
+        0.03
+      ],
+      "color": "#e4b590"
+    },
+    {
+      "name": "earR",
+      "pos": [
+        0,
+        1.75,
+        0.21
+      ],
+      "shape": "box",
+      "size": [
+        0.07,
+        0.09,
+        0.03
+      ],
+      "color": "#e4b590"
+    },
+    {
+      "name": "lips",
+      "pos": [
+        0.205,
+        1.67,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.02,
+        0.02,
+        0.07
+      ],
+      "color": "#c9786e"
+    },
+    {
+      "name": "lashL",
+      "pos": [
+        0.21,
+        1.8,
+        -0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.01,
+        0.015,
+        0.06
+      ],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "lashR",
+      "pos": [
+        0.21,
+        1.8,
+        0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.01,
+        0.015,
+        0.06
+      ],
+      "color": "#2a1a12"
+    },
+    {
+      "name": "hair",
+      "pos": [
+        -0.05,
+        1.8,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.23,
+      "scale": [
+        1,
+        1,
+        1.04
+      ],
+      "detail": 10,
+      "color": "#a8482a"
+    },
+    {
+      "name": "hairLong",
+      "pos": [
+        -0.17,
+        1.43,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.17,
+      "radiusBottom": 0.12,
+      "height": 0.8,
+      "detail": 10,
+      "scale": [
+        0.55,
+        1,
+        1
+      ],
+      "color": "#a8482a",
+      "rot": [
+        0,
+        0,
+        -8
+      ]
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [
+        0,
+        1.49,
+        -0.27
+      ],
+      "rot": [
+        8,
+        0,
+        4
+      ],
+      "shape": "cylinder",
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "color": "#f4efe6",
+      "children": [
+        {
+          "name": "puffL",
+          "shape": "sphere",
+          "pos": [
+            0,
+            -0.06,
+            0
+          ],
+          "radius": 0.085,
+          "detail": 8,
+          "color": "#f4efe6",
+          "scale": [
+            1,
+            1.2,
+            1
+          ]
+        },
+        {
+          "name": "cuffL",
+          "shape": "cylinder",
+          "pos": [
+            0,
+            -0.43,
+            0
+          ],
+          "radiusTop": 0.055,
+          "radiusBottom": 0.06,
+          "height": 0.06,
+          "detail": 8,
+          "color": "#e0b34a"
+        },
+        {
+          "name": "forearmL",
+          "shape": "cylinder",
+          "pos": [
+            0,
+            -0.36,
+            0
+          ],
+          "radiusTop": 0.047,
+          "radiusBottom": 0.05,
+          "height": 0.12,
+          "detail": 8,
+          "color": "#f2c9a8"
+        },
+        {
+          "name": "hand",
+          "shape": "box",
+          "size": [
+            0.1,
+            0.13,
+            0.08
+          ],
+          "pos": [
+            0,
+            -0.55,
+            0
+          ],
+          "color": "#e4b590"
+        },
+        {
+          "name": "gripL",
+          "socket": "offHand",
+          "anim": "offHand",
+          "pos": [
+            0,
+            -0.52,
+            0
+          ]
+        }
+      ],
+      "radiusTop": 0.055,
+      "radiusBottom": 0.042,
+      "height": 0.5,
+      "detail": 8
+    },
+    {
+      "name": "armR",
+      "anim": "armR",
+      "pos": [
+        0,
+        1.49,
+        0.27
+      ],
+      "rot": [
+        -8,
+        0,
+        4
+      ],
+      "shape": "cylinder",
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "color": "#f4efe6",
+      "children": [
+        {
+          "name": "puffR",
+          "shape": "sphere",
+          "pos": [
+            0,
+            -0.06,
+            0
+          ],
+          "radius": 0.085,
+          "detail": 8,
+          "color": "#f4efe6",
+          "scale": [
+            1,
+            1.2,
+            1
+          ]
+        },
+        {
+          "name": "cuffR",
+          "shape": "cylinder",
+          "pos": [
+            0,
+            -0.43,
+            0
+          ],
+          "radiusTop": 0.055,
+          "radiusBottom": 0.06,
+          "height": 0.06,
+          "detail": 8,
+          "color": "#e0b34a"
+        },
+        {
+          "name": "forearmR",
+          "shape": "cylinder",
+          "pos": [
+            0,
+            -0.36,
+            0
+          ],
+          "radiusTop": 0.047,
+          "radiusBottom": 0.05,
+          "height": 0.12,
+          "detail": 8,
+          "color": "#f2c9a8"
+        },
+        {
+          "name": "hand",
+          "shape": "box",
+          "size": [
+            0.1,
+            0.13,
+            0.08
+          ],
+          "pos": [
+            0,
+            -0.55,
+            0
+          ],
+          "color": "#e4b590"
+        },
+        {
+          "name": "gripR",
+          "socket": "mainHand",
+          "anim": "mainHand",
+          "pos": [
+            0,
+            -0.52,
+            0
+          ]
+        }
+      ],
+      "radiusTop": 0.055,
+      "radiusBottom": 0.042,
+      "height": 0.5,
+      "detail": 8
+    },
+    {
+      "name": "skirt",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.86,
+        0
+      ],
+      "radius": 0.27,
+      "height": 0.25,
+      "detail": 14,
+      "color": "#8a2a4a",
+      "scale": [
+        0.82,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "skirtHem",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.745,
+        0
+      ],
+      "radiusTop": 0.25,
+      "radiusBottom": 0.255,
+      "height": 0.025,
+      "detail": 14,
+      "color": "#e0b34a",
+      "scale": [
+        0.82,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "skirtTop",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.95,
+        0
+      ],
+      "radiusTop": 0.19,
+      "radiusBottom": 0.2,
+      "height": 0.08,
+      "detail": 12,
+      "color": "#8a2a4a",
+      "scale": [
+        0.75,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "corset",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.18,
+        0
+      ],
+      "radiusTop": 0.17,
+      "radiusBottom": 0.185,
+      "height": 0.3,
+      "detail": 12,
+      "color": "#1f7a6a",
+      "scale": [
+        0.74,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "lace",
+      "shape": "box",
+      "pos": [
+        0.135,
+        1.18,
+        0
+      ],
+      "size": [
+        0.012,
+        0.26,
+        0.035
+      ],
+      "color": "#e0b34a"
+    },
+    {
+      "name": "laceX0",
+      "shape": "box",
+      "pos": [
+        0.14,
+        1.08,
+        0
+      ],
+      "size": [
+        0.008,
+        0.012,
+        0.07
+      ],
+      "color": "#e0b34a",
+      "rot": [
+        -25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "laceX1",
+      "shape": "box",
+      "pos": [
+        0.14,
+        1.145,
+        0
+      ],
+      "size": [
+        0.008,
+        0.012,
+        0.07
+      ],
+      "color": "#e0b34a",
+      "rot": [
+        25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "laceX2",
+      "shape": "box",
+      "pos": [
+        0.14,
+        1.21,
+        0
+      ],
+      "size": [
+        0.008,
+        0.012,
+        0.07
+      ],
+      "color": "#e0b34a",
+      "rot": [
+        -25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "laceX3",
+      "shape": "box",
+      "pos": [
+        0.14,
+        1.275,
+        0
+      ],
+      "size": [
+        0.008,
+        0.012,
+        0.07
+      ],
+      "color": "#e0b34a",
+      "rot": [
+        25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "belt",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.03,
+        0
+      ],
+      "radiusTop": 0.19,
+      "radiusBottom": 0.195,
+      "height": 0.035,
+      "detail": 12,
+      "color": "#5a3520",
+      "scale": [
+        0.76,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "buckle",
+      "shape": "box",
+      "pos": [
+        0.145,
+        1.03,
+        0
+      ],
+      "size": [
+        0.01,
+        0.045,
+        0.05
+      ],
+      "color": "#e0b34a"
+    },
+    {
+      "name": "cape",
+      "shape": "box",
+      "pos": [
+        -0.2,
+        1.18,
+        0
+      ],
+      "size": [
+        0.04,
+        0.62,
+        0.5
+      ],
+      "color": "#5a1e36",
+      "rot": [
+        0,
+        0,
+        -6
+      ]
+    },
+    {
+      "name": "capeCollar",
+      "shape": "cylinder",
+      "pos": [
+        -0.02,
+        1.5,
+        0
+      ],
+      "radiusTop": 0.19,
+      "radiusBottom": 0.24,
+      "height": 0.06,
+      "detail": 12,
+      "color": "#5a1e36",
+      "scale": [
+        0.75,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "clasp",
+      "shape": "sphere",
+      "pos": [
+        0.15,
+        1.47,
+        0
+      ],
+      "radius": 0.03,
+      "detail": 6,
+      "color": "#e0b34a",
+      "glow": 0.3
+    },
+    {
+      "name": "hairBack",
+      "shape": "cylinder",
+      "pos": [
+        -0.2,
+        1.42,
+        0
+      ],
+      "radiusTop": 0.16,
+      "radiusBottom": 0.13,
+      "height": 0.62,
+      "detail": 10,
+      "color": "#a8482a",
+      "rot": [
+        0,
+        0,
+        -6
+      ],
+      "scale": [
+        0.6,
+        1,
+        1.15
+      ]
+    },
+    {
+      "name": "curl0",
+      "shape": "sphere",
+      "pos": [
+        -0.21,
+        1.14,
+        -0.12
+      ],
+      "radius": 0.07,
+      "detail": 7,
+      "color": "#a8482a"
+    },
+    {
+      "name": "curl1",
+      "shape": "sphere",
+      "pos": [
+        -0.21,
+        1.14,
+        0.0
+      ],
+      "radius": 0.07,
+      "detail": 7,
+      "color": "#a8482a"
+    },
+    {
+      "name": "curl2",
+      "shape": "sphere",
+      "pos": [
+        -0.21,
+        1.14,
+        0.12
+      ],
+      "radius": 0.07,
+      "detail": 7,
+      "color": "#a8482a"
+    },
+    {
+      "name": "hat",
+      "pos": [
+        0.0,
+        1.97,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -10
+      ],
+      "children": [
+        {
+          "name": "brim",
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "radiusTop": 0.38,
+          "radiusBottom": 0.38,
+          "height": 0.025,
+          "detail": 18,
+          "color": "#3a1a40",
+          "scale": [
+            1,
+            1,
+            0.95
+          ]
+        },
+        {
+          "name": "crown",
+          "shape": "cylinder",
+          "pos": [
+            -0.02,
+            0.1,
+            0
+          ],
+          "radiusTop": 0.15,
+          "radiusBottom": 0.2,
+          "height": 0.2,
+          "detail": 14,
+          "color": "#3a1a40"
+        },
+        {
+          "name": "band",
+          "shape": "cylinder",
+          "pos": [
+            -0.02,
+            0.025,
+            0
+          ],
+          "radiusTop": 0.205,
+          "radiusBottom": 0.205,
+          "height": 0.04,
+          "detail": 14,
+          "color": "#e0b34a"
+        },
+        {
+          "name": "gem",
+          "shape": "octa",
+          "pos": [
+            0.17,
+            0.03,
+            -0.08
+          ],
+          "radius": 0.035,
+          "color": "#ff4fa0",
+          "glow": 0.8
+        },
+        {
+          "name": "plume0",
+          "shape": "sphere",
+          "pos": [
+            -0.02,
+            0.21,
+            -0.18
+          ],
+          "radius": 0.16,
+          "detail": 8,
+          "color": "#ffffff",
+          "rot": [
+            0,
+            0,
+            125
+          ],
+          "scale": [
+            1,
+            0.32,
+            0.5
+          ]
+        },
+        {
+          "name": "plume1",
+          "shape": "sphere",
+          "pos": [
+            -0.2,
+            0.36,
+            -0.2
+          ],
+          "radius": 0.15,
+          "detail": 8,
+          "color": "#ff8ac8",
+          "rot": [
+            0,
+            0,
+            168
+          ],
+          "scale": [
+            1,
+            0.32,
+            0.5
+          ]
+        },
+        {
+          "name": "plume2",
+          "shape": "sphere",
+          "pos": [
+            -0.42,
+            0.34,
+            -0.21
+          ],
+          "radius": 0.14,
+          "detail": 8,
+          "color": "#ffffff",
+          "rot": [
+            0,
+            0,
+            205
+          ],
+          "scale": [
+            1,
+            0.32,
+            0.5
+          ]
+        },
+        {
+          "name": "plume3",
+          "shape": "sphere",
+          "pos": [
+            -0.58,
+            0.2,
+            -0.21
+          ],
+          "radius": 0.1,
+          "detail": 8,
+          "color": "#ff8ac8",
+          "rot": [
+            0,
+            0,
+            235
+          ],
+          "scale": [
+            1,
+            0.32,
+            0.5
+          ]
+        },
+        {
+          "name": "quill",
+          "shape": "cylinder",
+          "pos": [
+            -0.2,
+            0.3,
+            -0.2
+          ],
+          "radiusTop": 0.006,
+          "radiusBottom": 0.01,
+          "height": 0.5,
+          "detail": 4,
+          "color": "#e8dcb0",
+          "rot": [
+            0,
+            0,
+            100
+          ]
+        }
+      ]
+    }
+  ]
+}

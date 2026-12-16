@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14171f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tower Defense">
+<meta name="description" content="Isometric 3D survival tower defense. Defend your cavern against endless waves.">
+<title>Tower Defense</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="overlay"></canvas>
+<div id="dim"></div>
+
+<!-- loading -->
+<div id="boot" class="screen show"><div class="boot-box"><div class="logo-small">TOWER DEFENSE</div><div id="boot-msg">Loading…</div></div></div>
+
+<!-- title -->
+<div id="title" class="screen">
+  <div class="title-wrap">
+    <div class="logo">TOWER<span>DEFENSE</span></div>
+    <div class="tagline">Hold the cavern. Survive the endless waves.</div>
+    <div class="hello" id="title-hello"></div>
+    <div class="wallet" id="title-wallet"></div>
+    <div class="menu">
+      <button class="btn big primary" data-go="regions">▶ Play solo</button>
+      <button class="btn big primary coop" id="coop-btn">👥 Co-op</button>
+      <button class="btn big" data-go="hero">Hero</button>
+      <button class="btn big" data-go="towers">Towers</button>
+      <button class="btn big" data-go="settings">Settings</button>
+      <button class="btn big ghost hidden" id="install-btn">⬇ Install app</button>
+    </div>
+    <div class="title-foot" id="title-foot"></div>
+  </div>
+</div>
+
+<!-- new player: name and starting class -->
+<div id="newplayer" class="screen">
+  <div class="topbar"><h2>Welcome, commander</h2></div>
+  <div class="np-body">
+    <div class="np-left">
+      <div class="preview-box big" id="np-preview"></div>
+      <label class="np-name">Your name <input id="np-name" maxlength="18" placeholder="Hero name" autocomplete="off"></label>
+      <div class="muted">Your starting class gets one free point in the hero skill tree and one in the tower tree. Spend them before your first battle.</div>
+      <button class="btn big primary" id="np-go">Continue ▶</button>
+    </div>
+    <div class="np-classes" id="np-classes"></div>
+  </div>
+</div>
+
+<!-- co-op: host, join by code, join by direct connect -->
+<div id="coop" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Co-op</h2><span class="muted top-note">2–4 players · each with their own gold and towers</span></div>
+  <div class="pane coop-pane">
+    <div class="coop-card">
+      <h3>🏰 Host a game</h3>
+      <p>You choose the region. Friends join with your room code (over the internet) or by direct connect (same Wi-Fi, no internet needed).</p>
+      <button class="btn big primary" id="coop-host">Host a game</button>
+    </div>
+    <div class="coop-card">
+      <h3>🔑 Join with a room code</h3>
+      <p>Ask the host for the 4-letter code.</p>
+      <div class="code-row"><input id="join-code" class="code-in" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn big primary" id="coop-join">Join</button></div>
+      <div class="status" id="join-status"></div>
+    </div>
+    <div class="coop-card">
+      <h3>📡 Join by direct connect</h3>
+      <p>1. Scan or paste the host's invite code. 2. Show the host the reply code you get.</p>
+      <textarea id="direct-in" class="code-box" placeholder="Invite code from the host" spellcheck="false"></textarea>
+      <div class="row2"><button class="btn" id="direct-scan">📷 Scan</button><button class="btn" id="direct-paste">📋 Paste</button><button class="btn primary" id="direct-go">Reply ▶</button></div>
+      <div id="direct-out"></div>
+    </div>
+  </div>
+</div>
+
+<!-- co-op lobby -->
+<div id="lobby" class="screen">
+  <div class="topbar"><button class="btn back" id="lobby-leave">‹ Leave</button><h2 id="lobby-title">Co-op lobby</h2><div class="room-code" id="lobby-code"></div></div>
+  <div class="pane lobby-pane">
+    <div class="lobby-main">
+      <div class="status" id="lobby-status"></div>
+      <div class="lobby-players" id="lobby-players"></div>
+      <div class="lobby-settings" id="lobby-settings"></div>
+      <div class="hero-pick" id="lobby-class"></div>
+      <div class="lobby-actions"><button class="btn big" id="lobby-ready">I'm ready</button><button class="btn big primary" id="lobby-start">Start ▶</button></div>
+    </div>
+    <div class="lobby-side" id="lobby-direct">
+      <h3>📡 Direct connect</h3>
+      <p class="muted">For a player without internet (same Wi-Fi), or when the room code does not work: make an invite, let them scan or paste it, then enter their reply code here.</p>
+      <button class="btn" id="invite-btn">Make an invite</button>
+      <div id="invite-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR scanner -->
+<div id="scanner" class="modal hidden"><div class="modal-box"><h2>Scan the code</h2><video id="scan-video" playsinline muted></video><div class="muted" id="scan-msg">Point the camera at the QR code</div><button class="btn big" id="scan-cancel">Cancel</button></div></div>
+
+<!-- region select -->
+<div id="regions" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Choose a region</h2><div class="wallet small" id="regions-wallet"></div></div>
+  <div class="region-row" id="region-list"></div>
+  <div class="region-foot">
+    <div class="hero-pick" id="hero-pick"></div>
+    <div class="diff"><span>Difficulty</span><button class="btn round" id="diff-minus">−</button><b id="diff-val">1</b><button class="btn round" id="diff-plus">+</button><small id="diff-note"></small></div>
+    <button class="btn big primary" id="start-btn">Start ▶</button>
+  </div>
+</div>
+
+<!-- hero: class + skill tree -->
+<div id="hero" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Hero</h2><div class="tabs" id="hero-tabs"><button class="tab active" data-tab="class">Class</button><button class="tab" data-tab="tree">Skill tree</button></div><div class="wallet small" id="hero-wallet"></div></div>
+  <div class="pane" id="hero-class"></div>
+  <div class="pane hidden tree-pane" id="hero-tree"><div class="tree-view" id="hero-tree-view"></div><div class="node-info" id="hero-node-info"></div></div>
+</div>
+
+<!-- towers: passive trees -->
+<div id="towers" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Towers</h2><div class="tabs" id="tower-tabs"></div><div class="wallet small" id="towers-wallet"></div></div>
+  <div class="pane tree-pane" id="towers-tree"><div class="tree-view" id="tower-tree-view"></div><div class="node-info" id="tower-node-info"></div></div>
+</div>
+
+<!-- settings -->
+<div id="settings" class="screen">
+  <div class="topbar"><button class="btn back" id="settings-back">‹ Back</button><h2>Settings</h2></div>
+  <div class="pane settings-pane" id="settings-body"></div>
+</div>
+
+<!-- in-game HUD -->
+<div id="hud" class="hidden">
+  <button class="corner left" id="rot-left" title="Rotate view (Q)"><span>⟲</span><small class="key">Q</small></button>
+  <button class="corner right" id="rot-right" title="Rotate view (E)"><span>⟳</span><small class="key">E</small></button>
+  <div class="hud-top">
+    <div class="res" id="hud-res"></div>
+    <div class="wave-box">
+      <div class="wave-line"><b id="hud-wave">Wave 0</b> <span id="hud-pattern"></span></div>
+      <div class="wave-line2"><span id="hud-timer"></span><button class="btn tiny warn" id="next-wave">Next wave ▶</button></div>
+    </div>
+    <div class="cav"><div class="cav-label">Cavern</div><div class="cav-bar"><i id="hud-cavern"></i></div></div>
+    <button class="btn round pause" id="pause-btn" title="Pause (Esc)">❚❚</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="buff hidden" id="hud-buff"></div>
+  <div class="hero-bar">
+    <div class="lvl" id="hud-level">1</div>
+    <div class="hero-name" id="hud-name"></div>
+    <div class="bars"><div class="hp"><i id="hud-hp"></i><span id="hud-hp-txt"></span></div><div class="xp"><i id="hud-xp"></i></div></div>
+  </div>
+  <div class="team hidden" id="hud-team"></div>
+  <div class="actions">
+    <button class="act skill" id="skill-1" data-skill="0"><span class="ic"></span><i class="cd"></i><small class="key">1</small></button>
+    <button class="act skill" id="skill-2" data-skill="1"><span class="ic"></span><i class="cd"></i><small class="key">2</small></button>
+    <button class="act dash" id="dash-btn"><span class="ic">≫</span><i class="cd"></i><small class="key">Space</small></button>
+  </div>
+  <div class="side-btns">
+    <button class="side" id="build-btn" title="Build towers (B)"><span class="ic">🔨</span><span>Build</span><small class="key" id="build-key">B</small></button>
+    <button class="side" id="repair-btn" title="Repair all towers (R)"><span class="ic">🛠</span><span id="repair-cost">Repair</span><small class="key" id="repair-key">R</small></button>
+  </div>
+  <div class="hint" id="build-hint">Press 🔨 Build to place towers</div>
+  <div class="stick hidden" id="stick"><i></i></div>
+  <div class="panel hidden" id="panel"></div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="modal hidden"><div class="modal-box">
+  <h2>Paused</h2>
+  <div id="pause-info" class="muted"></div>
+  <button class="btn big primary" id="resume-btn">Resume</button>
+  <button class="btn big" id="pause-settings">Settings</button>
+  <button class="btn big danger" id="quit-btn">End run (keep gems)</button>
+</div></div>
+
+<!-- game over -->
+<div id="over" class="modal hidden"><div class="modal-box">
+  <h2 id="over-title">The cavern has fallen</h2>
+  <div class="over-stats" id="over-stats"></div>
+  <div class="over-gems" id="over-gems"></div>
+  <button class="btn big primary" id="again-btn">Play again</button>
+  <button class="btn big" id="menu-btn">Main menu</button>
+</div></div>
+
+<div id="rotate-tip"><div>⟳</div><p>Turn your device sideways to play</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

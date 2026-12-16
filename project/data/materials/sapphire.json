@@ -1,0 +1,11 @@
+{
+  "id": "sapphire",
+  "order": 3,
+  "name": "Sapphire",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#3d7bff",
+  "shape": "octa",
+  "description": "A gem of focus and protection. Kept forever.",
+  "persist": true
+}

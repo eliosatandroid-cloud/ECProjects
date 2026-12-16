@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_echo",
+  "evolution": true,
+  "name": "Echoing Frost",
+  "icon": "🔔",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "echo",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% chance per point that a pulse rings out a second time (60% damage).",
+  "requires": [
+    "ice_evo_shatter",
+    "ice_evo_permafrost"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "ice",
+  "id": "ice_reach",
+  "name": "Cold Front",
+  "icon": "◎",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% Ice Tower ring size per point.",
+  "requires": [
+    "ice_bite"
+  ]
+}

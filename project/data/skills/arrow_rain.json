@@ -1,0 +1,23 @@
+{
+  "id": "arrow_rain",
+  "name": "Arrow Rain",
+  "icon": "☔",
+  "type": "rain",
+  "damage": 16,
+  "count": 14,
+  "radius": 3.2,
+  "hitRadius": 1,
+  "duration": 1.4,
+  "damageType": "physical",
+  "cooldown": 9,
+  "range": 12,
+  "color": "#f2e6c8",
+  "anim": [
+    "bow_shoot",
+    "draw_bow"
+  ],
+  "sound": "bow",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "Arrows rain down on the crowd around your target."
+}

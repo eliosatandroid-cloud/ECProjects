@@ -1,0 +1,19 @@
+{
+  "id": "song_valor",
+  "name": "Song of Valor",
+  "icon": "🎶",
+  "type": "buff",
+  "duration": 8,
+  "cooldown": 18,
+  "buff": {
+    "attackSpeed": 0.3,
+    "towerRate": 0.3
+  },
+  "color": "#ffd36b",
+  "anim": [
+    "bard_strum",
+    "cast_summon"
+  ],
+  "sound": "summon",
+  "description": "For 8 s you and every tower attack 30% faster."
+}

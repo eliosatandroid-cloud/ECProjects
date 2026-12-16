@@ -1,0 +1,27 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_pyre",
+  "evolution": true,
+  "name": "Pyre",
+  "icon": "⚱",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "combust",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Monsters that die burning burst into flame: 5% of their max health per point as fire damage around them.",
+  "requires": [
+    "fire_evo_inferno"
+  ]
+}

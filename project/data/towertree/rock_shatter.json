@@ -1,0 +1,26 @@
+{
+  "tree": "rock",
+  "id": "rock_shatter",
+  "name": "Shatter",
+  "icon": "💥",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% Rock Tower impact area per point.",
+  "requires": [
+    "rock_reach"
+  ]
+}

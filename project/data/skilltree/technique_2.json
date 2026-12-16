@@ -1,0 +1,21 @@
+{
+  "id": "technique_2",
+  "name": "Second Technique",
+  "icon": "②",
+  "pos": [
+    4,
+    3
+  ],
+  "maxPoints": 1,
+  "cost": {
+    "gem": "sapphire",
+    "base": 5,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn your class's second skill (button 2).",
+  "requires": [
+    "technique_1"
+  ],
+  "unlockSkill": 1
+}

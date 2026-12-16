@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_split",
+  "name": "Fletching",
+  "icon": "⑂",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "splitChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% Arrow Tower splitting chance per point.",
+  "requires": [
+    "arrow_draw"
+  ]
+}

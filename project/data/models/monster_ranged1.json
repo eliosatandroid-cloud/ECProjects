@@ -1,0 +1,18 @@
+{
+  "id": "monster_ranged1",
+  "parts": [
+    { "name": "legL", "anim": "legL", "pos": [0, 0.55, -0.1], "shape": "box", "size": [0.1, 0.55, 0.1], "offset": [0, -0.27, 0], "color": "#3b2e5a" },
+    { "name": "legR", "anim": "legR", "pos": [0, 0.55,  0.1], "shape": "box", "size": [0.1, 0.55, 0.1], "offset": [0, -0.27, 0], "color": "#3b2e5a" },
+    { "name": "body", "pos": [0, 0.95, 0], "shape": "cylinder", "radiusTop": 0.14, "radiusBottom": 0.27, "height": 0.8, "detail": 8, "color": "#6a4c9c" },
+    { "name": "head", "pos": [0.05, 1.55, 0], "shape": "sphere", "radius": 0.27, "scale": [1, 1.1, 1], "detail": 10, "color": "#b8a1e3" },
+    { "name": "eyeL", "pos": [0.28, 1.6, -0.1], "shape": "sphere", "radius": 0.07, "detail": 5, "glow": 1, "color": "#b6ff4d" },
+    { "name": "eyeR", "pos": [0.28, 1.6,  0.1], "shape": "sphere", "radius": 0.07, "detail": 5, "glow": 1, "color": "#b6ff4d" },
+    { "name": "spikeA", "pos": [-0.2, 1.1, 0], "rot": [0, 0, 70], "shape": "cone", "radius": 0.08, "height": 0.32, "detail": 5, "color": "#8c6bd0" },
+    { "name": "spikeB", "pos": [-0.22, 0.85, 0.1], "rot": [0, 0, 70], "shape": "cone", "radius": 0.07, "height": 0.28, "detail": 5, "color": "#8c6bd0" },
+    { "name": "armL", "anim": "armL", "pos": [0, 1.2, -0.22], "shape": "box", "size": [0.08, 0.5, 0.08], "offset": [0, -0.25, 0], "color": "#8c6bd0" },
+    { "name": "armR", "anim": "weapon", "swing": [10, 85], "pos": [0, 1.2, 0.22],
+      "shape": "box", "size": [0.08, 0.5, 0.08], "offset": [0, -0.25, 0], "color": "#8c6bd0",
+      "children": [ { "name": "sac", "pos": [0.05, -0.58, 0], "shape": "sphere", "radius": 0.13, "detail": 7, "glow": 0.9, "color": "#b6ff4d" } ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "tree": "all",
+  "id": "masonry",
+  "name": "Masonry",
+  "icon": "🧱",
+  "pos": [
+    0,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% health of every tower per point."
+}

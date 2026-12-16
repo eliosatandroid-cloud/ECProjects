@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_spikes",
+  "evolution": true,
+  "name": "Earthspikes",
+  "icon": "⛰",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "spikes",
+      "mode": "add",
+      "perPoint": 0.006
+    }
+  ],
+  "description": "Spikes hurt monsters pressed against the wall: 0.6% of its max health per second per point.",
+  "requires": [
+    "wall_evo_living"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_freeze",
+  "name": "Permafrost",
+  "icon": "🧊",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "freezeChance",
+      "mode": "add",
+      "perPoint": 0.015
+    }
+  ],
+  "description": "+1.5% Ice Tower freeze chance per point.",
+  "requires": [
+    "ice_reach",
+    "ice_pulse"
+  ]
+}

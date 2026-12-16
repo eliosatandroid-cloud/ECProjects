@@ -1,0 +1,70 @@
+{
+  "id": "proj_water_blob",
+  "note": "Projectile: a wobbling ball of icy sea water (made from template_blob). +X = flight direction.",
+  "parts": [
+    {
+      "name": "blob",
+      "shape": "sphere",
+      "radius": 0.3,
+      "scale": [
+        1.25,
+        0.95,
+        0.95
+      ],
+      "detail": 9,
+      "glow": 0.55,
+      "color": "#4fb6e8"
+    },
+    {
+      "name": "shine",
+      "shape": "sphere",
+      "radius": 0.1,
+      "pos": [
+        0.14,
+        0.14,
+        0
+      ],
+      "detail": 5,
+      "glow": 1,
+      "color": "#e8fbff"
+    },
+    {
+      "name": "ice",
+      "shape": "octa",
+      "radius": 0.12,
+      "pos": [
+        0.05,
+        -0.05,
+        0.18
+      ],
+      "glow": 0.8,
+      "color": "#bfefff"
+    },
+    {
+      "name": "drop1",
+      "shape": "sphere",
+      "radius": 0.11,
+      "pos": [
+        -0.42,
+        0.06,
+        0.08
+      ],
+      "detail": 5,
+      "glow": 0.5,
+      "color": "#4fb6e8"
+    },
+    {
+      "name": "drop2",
+      "shape": "sphere",
+      "radius": 0.07,
+      "pos": [
+        -0.6,
+        -0.05,
+        -0.06
+      ],
+      "detail": 5,
+      "glow": 0.5,
+      "color": "#4fb6e8"
+    }
+  ]
+}
