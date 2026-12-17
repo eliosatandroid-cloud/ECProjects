@@ -1,0 +1,27 @@
+{
+  "tree": "arcane",
+  "id": "arcane_critpow",
+  "name": "Spellbreak",
+  "icon": "🧶",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "arcaneCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
+  "requires": [
+    "arcane_critfx"
+  ]
+}

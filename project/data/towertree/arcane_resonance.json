@@ -1,0 +1,31 @@
+{
+  "tree": "arcane",
+  "id": "arcane_resonance",
+  "name": "Resonance",
+  "icon": "〰",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "bounceChance",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+3% damage, +1% chance to bounce on (Arcane Towers) per point.",
+  "requires": [
+    "arcane_rebound"
+  ]
+}

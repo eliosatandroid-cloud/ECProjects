@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_avalanche",
+  "name": "Avalanche",
+  "icon": "🏔",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Capstone. +4% damage, +3% area (Seismic Towers) per point.",
+  "requires": [
+    "rock_concuss",
+    "rock_pierce"
+  ]
+}

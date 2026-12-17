@@ -1,0 +1,32 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_guard",
+  "evolution": true,
+  "name": "Sealed Vats",
+  "icon": "🛡",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+3% resistance to all damage, +4% crit resistance (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_core"
+  ]
+}

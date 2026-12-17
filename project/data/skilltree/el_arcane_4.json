@@ -1,0 +1,26 @@
+{
+  "id": "el_arcane_4",
+  "name": "Storm Weave",
+  "icon": "⚡",
+  "pos": [
+    13,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "gainArcaneLightning",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Arcane hits also deal lightning damage. +6% per point.",
+  "maxPoints": 10,
+  "requires": [
+    "el_arcane_3"
+  ]
+}

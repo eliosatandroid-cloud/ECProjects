@@ -18,7 +18,7 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% movement speed per point.",
+  "description": "+4% move speed per point.",
   "requires": [
     "swiftness"
   ]

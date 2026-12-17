@@ -1,0 +1,31 @@
+{
+  "tree": "all",
+  "id": "all_coating",
+  "name": "Elemental Coating",
+  "icon": "🔥",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistFire",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "resistCold",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% fire resistance, +2% cold resistance (all towers) per point.",
+  "requires": [
+    "all_footing"
+  ]
+}

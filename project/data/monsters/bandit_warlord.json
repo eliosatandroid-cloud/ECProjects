@@ -6,6 +6,9 @@
   "scale": 1.45,
   "radius": 0.85,
   "hp": 1500,
+  "traits": [
+    "armoured"
+  ],
   "speed": 2.4,
   "armour": 20,
   "knockbackResist": 1,

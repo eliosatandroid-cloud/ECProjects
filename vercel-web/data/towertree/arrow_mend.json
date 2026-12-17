@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_mend",
+  "name": "Green Wood",
+  "icon": "🌿",
+  "pos": [
+    4,
+    5
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "regen",
+      "mode": "add",
+      "perPoint": 0.004
+    }
+  ],
+  "description": "+0.4%/s health regeneration out of combat (Arrow Towers) per point.",
+  "requires": [
+    "arrow_steady"
+  ]
+}

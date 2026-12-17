@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_elite",
+  "evolution": true,
+  "name": "Smite",
+  "icon": "🗡",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% damage to elites and bosses (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_crit"
+  ]
+}

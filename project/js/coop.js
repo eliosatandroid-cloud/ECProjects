@@ -127,7 +127,7 @@ export class HostSession {
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
     const seed = (Math.random() * 1e9) | 0;
     this.inGame = true;
-    this.sent = { enemies: new Set(), towers: new Map(), projs: new Set(), groundsKey: '' };
+    this.sent = { enemies: new Set(), towers: new Map(), projs: new Set(), groundsKey: '', cachesKey: '' };
     for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, players, you: L.pid }); }
     // the host plays with its full profile (its gems stay its own)
     players[0].profile = P;
@@ -167,8 +167,9 @@ export class HostSession {
     const en = [];
     s.e = [];
     for (const e of w.enemies.values()) {
-      if (!S.enemies.has(e.id)) { S.enemies.add(e.id); en.push([e.id, e.type, Math.round(e.maxHp), r2(e.r), r2(e.scale), e.boss ? 1 : 0, e.elite ? 1 : 0, r2(e.speed)]); }
-      const fl = (w.t < e.frozenUntil ? 1 : 0) | (w.t < e.slowUntil ? 2 : 0) | (w.t < e.stunUntil ? 4 : 0) | (w.t < e.markUntil ? 8 : 0);
+      if (!S.enemies.has(e.id)) { S.enemies.add(e.id); en.push([e.id, e.type, Math.round(e.maxHp), r2(e.r), r2(e.scale), e.boss ? 1 : 0, e.elite ? 1 : 0, r2(e.speed), e.ench || 0]); }
+      const fl = (w.t < e.frozenUntil ? 1 : 0) | (w.t < e.slowUntil ? 2 : 0) | (w.t < e.stunUntil ? 4 : 0) | (w.t < e.markUntil ? 8 : 0)
+        | (w.t < e.burnUntil && e.burnDps > 0 ? 16 : 0) | (w.t < e.shockUntil ? 32 : 0) | (w.t < e.weakUntil ? 64 : 0) | (w.t < e.disruptUntil ? 128 : 0) | (e.poison && e.poison.length ? 256 : 0);
       s.e.push([e.id, r2(e.x), r2(e.z), r2(e.face), Math.round(e.hp), fl, r1(e.moving || 0), e.windupMax > 0 && e.windup > 0 ? r2(1 - e.windup / e.windupMax) : 0]);
     }
     if (en.length) s.en = en;
@@ -199,6 +200,9 @@ export class HostSession {
     // burning ground: the whole list when it changes
     const gk = w.grounds.map((g) => `${r1(g.x)},${r1(g.z)},${g.dur}`).join('|');
     if (gk !== S.groundsKey) { S.groundsKey = gk; s.gr = w.grounds.map((g) => [r2(g.x), r2(g.z), r2(g.r), r2(g.dur), r2(g.t), g.kind || 'fire']); }
+    // treasure caches: the whole (short) list when it changes
+    const ck = (w.caches || []).map((q) => q.id).join(',');
+    if (ck !== S.cachesKey) { S.cachesKey = ck; s.ca = w.caches.map((q) => [q.id, r2(q.x), r2(q.z)]); }
     // what happened (sounds, hits, effects)
     s.ev = evs.map((e) => { const o = {}; for (const [k, v] of Object.entries(e)) o[k] = typeof v === 'number' ? r2(v) : v; return o; });
     return s;
@@ -348,10 +352,10 @@ export class ClientSession {
     R.gold = s.me.g; R.stones = s.me.st; R.gems = s.me.gm || {}; R.kills = s.me.k;
     w.hero.cd = s.me.cd || {};
     // monsters
-    for (const [id, type, maxHp, r, scale, boss, elite, speed] of s.en || []) {
+    for (const [id, type, maxHp, r, scale, boss, elite, speed, ench] of s.en || []) {
       const def = G.data.monsters[type];
       if (!def) continue;
-      w.enemies.set(id, { id, def, type, maxHp, hp: maxHp, r, scale, boss: !!boss, elite: !!elite, speed, x: NaN, z: NaN, face: 0, moving: 0, frozenUntil: 0, slowUntil: 0, stunUntil: 0, markUntil: 0, windup: 0, windupMax: 0, flash: 0, armour: def.armour || 0 });
+      w.enemies.set(id, { id, def, type, maxHp, hp: maxHp, r, scale, boss: !!boss, elite: !!elite, speed, ench: ench || null, x: NaN, z: NaN, face: 0, moving: 0, frozenUntil: 0, slowUntil: 0, stunUntil: 0, markUntil: 0, burnUntil: 0, shockUntil: 0, weakUntil: 0, disruptUntil: 0, windup: 0, windupMax: 0, flash: 0, armour: def.armour || 0 });
     }
     const live = new Set();
     for (const [id, x, z, face, hp, fl, mv, wf] of s.e) {
@@ -360,6 +364,7 @@ export class ClientSession {
       live.add(id);
       e.hp = hp; e.moving = mv;
       e.frozenUntil = fl & 1 ? w.t + 1 : 0; e.slowUntil = fl & 2 ? w.t + 1 : 0; e.stunUntil = fl & 4 ? w.t + 1 : 0; e.markUntil = fl & 8 ? w.t + 1 : 0;
+      e.burnUntil = fl & 16 ? w.t + 1 : 0; e.burnFlag = !!(fl & 16); e.shockUntil = fl & 32 ? w.t + 1 : 0; e.weakUntil = fl & 64 ? w.t + 1 : 0; e.disruptUntil = fl & 128 ? w.t + 1 : 0; e.poisonFlag = !!(fl & 256);
       e.windupMax = 1; e.windup = wf > 0 ? 1 - wf : 0;
       if (Number.isNaN(e.x)) { e.x = x; e.z = z; e.face = face; e.nx = x; e.nz = z; e.vx = 0; e.vz = 0; e.nface = face; }
       else this.track(e, x, z, face, dtSnap);
@@ -395,6 +400,7 @@ export class ClientSession {
     for (const id of this.looks.keys()) if (!liveP.has(id)) this.looks.delete(id);
     // grounds
     if (s.gr) w.grounds = s.gr.map(([x, z, r, dur, t, kind]) => ({ x, z, r, dur, t, kind }));
+    if (s.ca) w.caches = s.ca.map(([id, x, z]) => ({ id, x, z }));
     // my drops
     const dOld = new Map(w.drops.map((d) => [d.id, d]));
     w.drops = s.d.map(([id, mat, amount, x, z, age]) => { const d = dOld.get(id) || { id, mat, amount, x, z, age }; d.tx = x; d.tz = z; d.age = age; if (!dOld.has(id)) { d.x = x; d.z = z; } return d; });

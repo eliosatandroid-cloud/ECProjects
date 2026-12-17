@@ -1,0 +1,26 @@
+{
+  "id": "el_fire_crit",
+  "name": "Searing Crits",
+  "icon": "♨",
+  "pos": [
+    10,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "fireCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% fire crit power per point: stronger, longer burning.",
+  "maxPoints": 15,
+  "requires": [
+    "el_fire"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "energy_stone",
+  "order": 1,
+  "name": "Energy Stone",
+  "kind": "stone",
+  "icon": "🔷",
+  "color": "#4fe3d0",
+  "model": "drop_stone",
+  "description": "A crystal humming with power. Buys tower specializations (extra projectiles, splitting, freezing ...). Lasts one run.",
+  "persist": false
+}

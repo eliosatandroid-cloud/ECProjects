@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "all_crits",
+  "name": "Critical Study",
+  "icon": "💢",
+  "pos": [
+    5,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Crit effects (stun, burn, chill, shock ...) start from weaker crits. Crits count +3% stronger for their effect (all towers) per point.",
+  "requires": [
+    "all_breaker"
+  ]
+}

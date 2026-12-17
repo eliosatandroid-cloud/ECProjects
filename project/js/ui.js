@@ -1,6 +1,7 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
+import { TYPES, typeName, typeIcon } from './dmg.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,6 +10,20 @@ const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
 const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Attack speed', critChance: 'Crit chance', critDamage: 'Crit damage', cooldown: 'Skill cooldowns', skillDamage: 'Skill damage', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+
+const RES_ICON = { physical: '🛡', fire: '🔥', cold: '❄', poison: '☠', arcane: '✦', lightning: '⚡', seismic: '〰' };
+
+/** "sets on fire, up to 4.0 s (from 10% of the target's health)" plus the tree's bonuses. */
+function critEffectText(D, type, ce) {
+  const T = (D.game.damageTypes || {})[type];
+  if (!T || !T.crit) return '-';
+  const C = T.crit, CE = D.game.critEffects || {}, pow = 1 + ((ce && ce.pow && ce.pow[type]) || 0), dur = (C.max || 1) * (1 + ((ce && ce.dur) || 0)) * pow;
+  let txt = `${C.text || C.effect}, up to ${dur.toFixed(1)} s`;
+  if (type === 'cold' && ce && ce.freeze) txt += ` · ${Math.round(ce.freeze * 100)}% freeze`;
+  if (type === 'seismic' && C.nova) txt += ` · nova chains ${(C.nova.chain || 0) + ((ce && ce.chain) || 0)}×`;
+  if (ce && ce.eff) txt += ` · crits count +${Math.round(ce.eff * 100)}% stronger`;
+  return `${txt} (full at ${Math.round((CE.full || 0.1) * 100)}% of the target's health)`;
+}
 
 export class UI {
   constructor(game) {
@@ -48,6 +63,8 @@ export class UI {
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
     $('np-go').addEventListener('click', () => this.finishNewPlayer());
+    // the phone keyboard's Done/Go key (or Enter) confirms the name too
+    $('np-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('np-name').blur(); this.finishNewPlayer(); } });
     // co-op
     $('coop-btn').addEventListener('click', () => { const step = this.setupStep(); if (step) { this.goSetup(step); return; } this.show('coop'); });
     $('coop-host').addEventListener('click', () => this.game.hostCoop());
@@ -225,7 +242,19 @@ export class UI {
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'skillDamage', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
       v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
       return `<span>${n}</span><span>${v}</span>`;
-    }).join('');
+    }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
+      let o = '';
+      for (const t of TYPES) {
+        if (st[t + 'Damage'] && Math.abs(st[t + 'Damage'] - 1) > 1e-6) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} damage</span><span>${Math.round(st[t + 'Damage'] * 100)}%</span>`;
+        const cp = st[t + 'CritPower']; if (cp) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} crit power</span><span>+${Math.round(cp * 100)}%</span>`;
+      }
+      if (st.critEffect) o += `<span>Crit effect strength</span><span>+${Math.round(st.critEffect * 100)}%</span>`;
+      if (st.critDuration) o += `<span>Crit effect duration</span><span>+${Math.round(st.critDuration * 100)}%</span>`;
+      if (st.critFreeze) o += `<span>Cold crits freeze</span><span>${Math.round(st.critFreeze * 100)}%</span>`;
+      if (st.novaChain) o += `<span>Seismic nova chains</span><span>+${st.novaChain}</span>`;
+      for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${m[1]} → ${m[2].toLowerCase()}</span><span>+${Math.round(v * 100)}%</span>`; }
+      return o;
+    })();
     $('hero-class').innerHTML = `<div class="class-layout"><div class="preview-box big" id="hero-preview"></div><div class="class-grid">${cards.join('')}</div></div><h3 style="font-family:var(--display);margin:12px 0 6px">${esc(D.classes[this.P.classId].name)} — all bonuses</h3><div class="kv" style="max-width:420px;background:var(--panel);padding:10px;border-radius:10px">${summary}</div><p class="muted">Equipment is plain starting gear for now: no item drops yet.</p>`;
     $('hero-class').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { this.P.classId = el.dataset.cls; saveProfile(this.P); this.renderClasses(); }));
     this.game.preview.show($('hero-preview'), 'class', this.P.classId);
@@ -258,7 +287,7 @@ export class UI {
     const info = $(treeKey === 'hero' ? 'hero-node-info' : 'tower-node-info');
     const selKey = treeKey === 'hero' ? 'selHeroNode' : 'selTowerNode';
     const maxX = Math.max(0, ...nodes.map((n) => n.pos[0])), maxY = Math.max(0, ...nodes.map((n) => n.pos[1]));
-    const GX = 92, GY = 92;
+    const small = window.innerHeight < 520 || window.innerWidth < 700, GX = small ? 78 : 92, GY = small ? 80 : 92; // closer together on phones: bigger trees fit better
     const W = maxX * GX + 70, H = maxY * GY + 70;
     const ranks = P[treeKey];
     let lines = '';
@@ -287,9 +316,9 @@ export class UI {
       const evoNote = n.evolution ? `<div class="desc evo-note">⚡ Evolution: every point here also makes your ${esc((D.towers[n.tree] || {}).name || n.tree)}s look a little stronger.</div>` : '';
       ih = `<h3>${n.icon || ''} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + n.maxPoints : ' (no limit)'}</div>` +
         (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">Free starting point: costs no gems</div>` : `<div class="cost">Next point: <span style="color:${gem.color}">${gem.icon || '♦'} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">(you have ${P.gems[n.cost.gem] || 0})</span></div>`) : '') +
-        (c.ok ? `<button class="btn primary" id="learn-btn">Learn</button>` : `<div class="why">${esc(c.reason)}</div>`) +
+        (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">Learn</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`) +
         ((n.requires || []).length ? `<div class="muted">Requires: ${n.requires.map((r) => esc((table[r] || {}).name || r)).join(', ')}</div>` : '');
-    } else ih = `<div class="muted">Tap a node to see what it does. Gems drop from monsters (more on higher difficulty, from elites and from bosses) and are kept forever.</div>`;
+    } else ih = `<div class="muted">Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.</div>`;
     if (treeKey === 'towers' && this.towerTab !== 'all') ih += this.towerInfoHtml(D.towers[this.towerTab]);
     const spent = Object.values(ranks).reduce((a, b) => a + b, 0);
     if (spent) ih += `<button class="btn ghost tiny" id="refund-btn" style="margin-top:auto">Refund all points in this ${treeKey === 'hero' ? 'tree' : 'section'}</button>`;
@@ -302,9 +331,21 @@ export class UI {
       const after = this.setupStep();
       if (before !== after) { if (after) setTimeout(() => this.goSetup(after), 500); else { this.toast('All set!', 'Press Play to start your first battle', 3); setTimeout(() => this.show('title'), 900); } }
     });
+    const l5 = info.querySelector('#learn5-btn');
+    if (l5) l5.addEventListener('click', () => { let k = 0; while (k < 5 && canLearn(D, P, treeKey, n).ok && !canLearn(D, P, treeKey, n).free && learn(D, P, treeKey, n)) k++; this.refreshWallets(); this.renderTree(treeKey); this.game.sfx('levelup'); });
     if (treeKey === 'towers' && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
     const rb = info.querySelector('#refund-btn');
     if (rb) rb.addEventListener('click', () => { if (confirm('Give back every gem spent here?')) { refundTree(D, P, treeKey); this.refreshWallets(); this.renderTree(treeKey); } });
+  }
+
+  /** How many points (up to `most`) the gems on hand would buy for a node right now (free starting points are learned one at a time). */
+  learnMany(treeKey, n, most) {
+    const D = this.data, P = this.P, c0 = canLearn(D, P, treeKey, n);
+    if (!c0.ok || c0.free) return 0;
+    const ranks = P[treeKey], have = P.gems[n.cost.gem] || 0, rk = ranks[n.id] || 0;
+    let k = 0, spent = 0;
+    while (k < most && rk + k < maxOf(n)) { const c = nodeCost(n, rk + k); if (spent + c > have) break; spent += c; k++; }
+    return k;
   }
 
   towerInfoHtml(t) {
@@ -325,6 +366,7 @@ export class UI {
       ['slowInMenus', 'Slow time in the tower panel', 'check', '', 'The game runs at quarter speed while the build / upgrade panel is open.'],
       ['damageNumbers', 'Damage numbers', 'check'],
       ['showGrid', 'Show the tile grid under the mouse', 'check'],
+      ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
       ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
       ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
       ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
@@ -423,6 +465,7 @@ export class UI {
     $('hud-level').textContent = h.level;
     if (this.hudT <= 0) { const rc = w.repairAllCost(); $('repair-cost').textContent = rc ? `🪙 ${fmt(rc)}` : 'Repair'; $('repair-btn').classList.toggle('need', rc > 0); }
     $('hud-cavern').style.width = `${(w.cavern.hp / w.cavern.maxHp) * 100}%`;
+    if (this.game.minimap) this.game.minimap.update(w, dt);
     const ws = w.waveState;
     if (ws.phase === 'break') {
       $('hud-wave').textContent = !w.run.wave ? 'Get ready' : w.enemies.size ? `Wave ${w.run.wave} · ${w.enemies.size} left` : `Wave ${w.run.wave} cleared`;
@@ -485,17 +528,26 @@ export class UI {
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
       const rows = [];
       if (def.attack) {
-        rows.push(['Damage', S.damage.toFixed(1)], ['Rate', `${S.rate.toFixed(2)}/s`]);
+        const dt0 = A.damageType || 'physical';
+        rows.push(['Damage', `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], ['Rate', `${S.rate.toFixed(2)}/s`]);
+        if ((S.extra || []).length) rows.push(['Also deals', S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
         if (A.type === 'nova') rows.push(['Ring', `${S.radius.toFixed(1)} m`]); else rows.push(['Range', `${S.range.toFixed(1)} m`]);
       }
       if (S.splash) rows.push(['Impact area', `${S.splash.toFixed(1)} m`]);
       if (S.explode) rows.push(['Explosion', `${S.explode.toFixed(1)} m`]);
       if (S.ground) rows.push(['Burning', `${S.ground.duration.toFixed(1)} s`]);
       if (S.slow) rows.push(['Slow', `${Math.round(S.slow * 100)}% ${S.slowDur.toFixed(1)}s`]);
-      for (const [k, n] of [['extra', 'Extra shot'], ['split', 'Split'], ['bounce', 'Bounce'], ['freeze', 'Freeze'], ['stun', 'Stun'], ['crit', 'Crit']]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
+      for (const [k, n] of [['extraShots', 'Extra shot'], ['split', 'Split'], ['bounce', 'Bounce'], ['freeze', 'Freeze'], ['stun', 'Stun']]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
+      if (S.chains) rows.push(['Bolt jumps', S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
+      if (def.attack && S.crit) rows.push(['Crit', `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
+      if (def.attack) rows.push(['Crit effect', critEffectText(D, A.damageType || 'physical', S.ce)]);
+      for (const [k, n] of [['elite', 'Vs elites/bosses'], ['execute', 'Vs weakened (<35%)'], ['bounty', 'Gold from kills']]) if (S[k]) rows.push([n, `+${Math.round(S[k] * 100)}%`]);
+      if (S.armourPierce) rows.push(['Ignores armour', `${Math.round(S.armourPierce * 100)}%`]);
       if (S.reflect) rows.push(['Reflect', `${Math.round(S.reflect * 100)}%`]);
       const res = Object.entries(S.resist || {}).filter(([, v]) => v > 0);
-      if (res.length) rows.push(['Resist', res.map(([k, v]) => `${k.slice(0, 4)} ${Math.round(v * 100)}%`).join(', ')]);
+      if (res.length) rows.push(['Resist', res.map(([k, v]) => `${RES_ICON[k] || k.slice(0, 4)} ${Math.round(v * 100)}%`).join(' ')]);
+      if (S.critResist) rows.push(['Crit resist', `${Math.round(S.critResist * 100)}%`]);
+      if (S.regen || S.regenCombat) rows.push(['Regen', `${((S.regen || 0) * 100).toFixed(1)}%/s${S.regenCombat ? ` · ${(S.regenCombat * 100).toFixed(1)}%/s in fights` : ''}`]);
       html += `<div class="tstats">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}<span>Health</span><span id="p-hptxt"></span></div>`;
       const rc = w.repairCost(t);
       html += `<div class="row2"><button class="btn gold" data-act="repair" ${!rc || gold < 1 ? 'disabled' : ''}>🛠 Repair ${rc ? `🪙 ${fmt(rc)}` : '(full)'}</button><button class="btn" data-act="repairAll" ${w.repairAllCost() === 0 || gold < 1 ? 'disabled' : ''}>Repair all 🪙 ${fmt(w.repairAllCost())}</button></div>`;

@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_meteor",
+  "evolution": true,
+  "name": "Meteor Strikes",
+  "icon": "🌠",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "+3% crit chance, +0.15× crit multiplier (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

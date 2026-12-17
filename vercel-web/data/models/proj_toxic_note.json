@@ -1,0 +1,116 @@
+{
+  "id": "proj_toxic_note",
+  "note": "Projectile: Toxic Note, a sickly green ball of music that drips poison. +X is the flight direction.",
+  "parts": [
+    {
+      "name": "ball",
+      "shape": "sphere",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0.32,
+      "detail": 8,
+      "color": "#7dff6a",
+      "glow": 0.7
+    },
+    {
+      "name": "ring",
+      "shape": "torus",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0.4,
+      "tube": 0.025,
+      "detail": 14,
+      "color": "#d8ff7a",
+      "glow": 1,
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "noteHead",
+      "shape": "sphere",
+      "pos": [
+        0.05,
+        -0.08,
+        0.0
+      ],
+      "radius": 0.09,
+      "detail": 6,
+      "color": "#1e3a12",
+      "scale": [
+        1.2,
+        0.9,
+        0.7
+      ]
+    },
+    {
+      "name": "noteStem",
+      "shape": "box",
+      "pos": [
+        0.12,
+        0.07,
+        0
+      ],
+      "size": [
+        0.03,
+        0.3,
+        0.03
+      ],
+      "color": "#1e3a12"
+    },
+    {
+      "name": "noteFlag",
+      "shape": "box",
+      "pos": [
+        0.18,
+        0.2,
+        0
+      ],
+      "size": [
+        0.12,
+        0.05,
+        0.03
+      ],
+      "color": "#1e3a12",
+      "rot": [
+        0,
+        0,
+        -30
+      ]
+    },
+    {
+      "name": "drip1",
+      "shape": "sphere",
+      "pos": [
+        -0.1,
+        -0.3,
+        0.08
+      ],
+      "radius": 0.06,
+      "detail": 5,
+      "color": "#5ae04a",
+      "glow": 0.6
+    },
+    {
+      "name": "drip2",
+      "shape": "sphere",
+      "pos": [
+        -0.2,
+        -0.22,
+        -0.1
+      ],
+      "radius": 0.045,
+      "detail": 5,
+      "color": "#5ae04a",
+      "glow": 0.6
+    }
+  ]
+}

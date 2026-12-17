@@ -1,0 +1,25 @@
+{
+  "id": "magnet",
+  "name": "Magnet",
+  "icon": "🧲",
+  "pos": [
+    6,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "pickupRadius",
+      "mode": "mult",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "+15% pick-up range per point.",
+  "requires": [
+    "gem_hunter"
+  ]
+}

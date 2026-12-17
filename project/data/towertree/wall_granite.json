@@ -8,7 +8,7 @@
     0
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "diamond",
     "base": 1,
     "growth": 1.35
   },
@@ -17,7 +17,12 @@
       "stat": "resistPhysical",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "resistSeismic",
+      "mode": "add",
+      "perPoint": 0.02
     }
   ],
-  "description": "+3% Stone Wall physical resistance per point."
+  "description": "+3% physical resistance, +2% seismic resistance (Stone Walls) per point."
 }

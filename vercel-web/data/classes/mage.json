@@ -1,0 +1,21 @@
+{
+  "id": "mage",
+  "order": 2,
+  "name": "Mage",
+  "title": "Spell caster",
+  "model": "hero_mage",
+  "description": "Fragile, but blasts groups from a safe distance with fire and frost.",
+  "basic": "magic_bolt",
+  "skills": [
+    "fireball",
+    "frost_nova"
+  ],
+  "items": {
+    "mainHand": "staff"
+  },
+  "stats": {
+    "maxHp": 140,
+    "hpRegen": 1.8,
+    "moveSpeed": 5.3
+  }
+}

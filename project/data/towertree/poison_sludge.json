@@ -1,0 +1,23 @@
+{
+  "tree": "poison",
+  "id": "poison_sludge",
+  "name": "Toxic Sludge",
+  "icon": "🫧",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "groundDps",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% burning-ground damage (Venom Towers) per point."
+}

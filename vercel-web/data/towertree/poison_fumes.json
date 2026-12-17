@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_fumes",
+  "name": "Lingering Fumes",
+  "icon": "⏳",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "groundDuration",
+      "mode": "add",
+      "perPoint": 0.3
+    }
+  ],
+  "description": "+0.3s burning time (Venom Towers) per point.",
+  "requires": [
+    "poison_sludge"
+  ]
+}

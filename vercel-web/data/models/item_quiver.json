@@ -1,0 +1,233 @@
+{
+  "id": "item_quiver",
+  "note": "Quiver: plain leather, white fletching. Worn on the back: origin at its middle, opening along +Y.",
+  "parts": [
+    {
+      "name": "body",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radiusTop": 0.075,
+      "radiusBottom": 0.06375,
+      "height": 0.55,
+      "detail": 10,
+      "color": "#7a5230"
+    },
+    {
+      "name": "rimTop",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.255,
+        0
+      ],
+      "radiusTop": 0.087,
+      "radiusBottom": 0.087,
+      "height": 0.05,
+      "detail": 10,
+      "color": "#5a3b22"
+    },
+    {
+      "name": "rimBottom",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        -0.24500000000000002,
+        0
+      ],
+      "radiusTop": 0.0675,
+      "radiusBottom": 0.0675,
+      "height": 0.05,
+      "detail": 10,
+      "color": "#5a3b22"
+    },
+    {
+      "name": "strap",
+      "shape": "box",
+      "pos": [
+        0.0,
+        0,
+        0.08
+      ],
+      "size": [
+        0.03,
+        0.49500000000000005,
+        0.012
+      ],
+      "color": "#3a2a1a"
+    },
+    {
+      "name": "shaft0",
+      "shape": "cylinder",
+      "pos": [
+        0.034,
+        0.35500000000000004,
+        0.0
+      ],
+      "radiusTop": 0.007,
+      "radiusBottom": 0.007,
+      "height": 0.22,
+      "detail": 4,
+      "color": "#c8a878"
+    },
+    {
+      "name": "fletch0",
+      "shape": "box",
+      "pos": [
+        0.034,
+        0.47500000000000003,
+        0.0
+      ],
+      "size": [
+        0.012,
+        0.08,
+        0.05
+      ],
+      "color": "#f2ecdc",
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "shaft1",
+      "shape": "cylinder",
+      "pos": [
+        0.01,
+        0.35500000000000004,
+        0.032
+      ],
+      "radiusTop": 0.007,
+      "radiusBottom": 0.007,
+      "height": 0.22,
+      "detail": 4,
+      "color": "#c8a878"
+    },
+    {
+      "name": "fletch1",
+      "shape": "box",
+      "pos": [
+        0.01,
+        0.47500000000000003,
+        0.032
+      ],
+      "size": [
+        0.012,
+        0.08,
+        0.05
+      ],
+      "color": "#f2ecdc",
+      "rot": [
+        0,
+        72,
+        0
+      ]
+    },
+    {
+      "name": "shaft2",
+      "shape": "cylinder",
+      "pos": [
+        -0.027,
+        0.35500000000000004,
+        0.02
+      ],
+      "radiusTop": 0.007,
+      "radiusBottom": 0.007,
+      "height": 0.22,
+      "detail": 4,
+      "color": "#c8a878"
+    },
+    {
+      "name": "fletch2",
+      "shape": "box",
+      "pos": [
+        -0.027,
+        0.47500000000000003,
+        0.02
+      ],
+      "size": [
+        0.012,
+        0.08,
+        0.05
+      ],
+      "color": "#f2ecdc",
+      "rot": [
+        0,
+        144,
+        0
+      ]
+    },
+    {
+      "name": "shaft3",
+      "shape": "cylinder",
+      "pos": [
+        -0.027,
+        0.35500000000000004,
+        -0.02
+      ],
+      "radiusTop": 0.007,
+      "radiusBottom": 0.007,
+      "height": 0.22,
+      "detail": 4,
+      "color": "#c8a878"
+    },
+    {
+      "name": "fletch3",
+      "shape": "box",
+      "pos": [
+        -0.027,
+        0.47500000000000003,
+        -0.02
+      ],
+      "size": [
+        0.012,
+        0.08,
+        0.05
+      ],
+      "color": "#f2ecdc",
+      "rot": [
+        0,
+        216,
+        0
+      ]
+    },
+    {
+      "name": "shaft4",
+      "shape": "cylinder",
+      "pos": [
+        0.01,
+        0.35500000000000004,
+        -0.032
+      ],
+      "radiusTop": 0.007,
+      "radiusBottom": 0.007,
+      "height": 0.22,
+      "detail": 4,
+      "color": "#c8a878"
+    },
+    {
+      "name": "fletch4",
+      "shape": "box",
+      "pos": [
+        0.01,
+        0.47500000000000003,
+        -0.032
+      ],
+      "size": [
+        0.012,
+        0.08,
+        0.05
+      ],
+      "color": "#f2ecdc",
+      "rot": [
+        0,
+        288,
+        0
+      ]
+    }
+  ]
+}

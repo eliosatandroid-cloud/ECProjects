@@ -1,0 +1,21 @@
+{
+  "id": "twin_slash",
+  "name": "Twin Slash",
+  "icon": "⚔",
+  "type": "melee",
+  "damage": 9,
+  "damageType": "physical",
+  "cooldown": 0.36,
+  "range": 2.1,
+  "arc": 110,
+  "knockback": 0.15,
+  "color": "#ffd1f0",
+  "anim": [
+    "swing_dual",
+    "swing_1h"
+  ],
+  "sound": "swing",
+  "critChance": 0.1,
+  "critMultiplier": 1.6,
+  "description": "Two quick blades, over and over."
+}

@@ -1,0 +1,28 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_gain_fire",
+  "evolution": true,
+  "name": "Magma Stones",
+  "icon": "🌋",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainSeismicFire",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of seismic hits added as fire damage (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_rockfall"
+  ]
+}

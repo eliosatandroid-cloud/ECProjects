@@ -1,0 +1,33 @@
+{
+  "id": "bandit_archer",
+  "name": "Bandit Archer",
+  "model": "monster_bandit_archer",
+  "scale": 1,
+  "radius": 0.4,
+  "hp": 26,
+  "speed": 2.4,
+  "focus": "mixed",
+  "aggro": 8,
+  "attack": {
+    "type": "projectile",
+    "damage": 9,
+    "range": 7.5,
+    "cooldown": 3,
+    "windup": 0.6,
+    "model": "proj_fire_arrow",
+    "color": "#ff8a3d",
+    "speed": 15,
+    "sound": "bow",
+    "damageType": "fire",
+    "anim": [
+      "bow_shoot"
+    ]
+  },
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 8,
+  "cost": 1.6,
+  "minWave": 2
+}

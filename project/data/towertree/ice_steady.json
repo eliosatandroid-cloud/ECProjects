@@ -1,0 +1,26 @@
+{
+  "tree": "ice",
+  "id": "ice_steady",
+  "name": "Cold Anchor",
+  "icon": "⚓",
+  "pos": [
+    4,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% crit resistance (Ice Towers) per point.",
+  "requires": [
+    "ice_warding"
+  ]
+}

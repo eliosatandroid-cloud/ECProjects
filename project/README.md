@@ -46,28 +46,76 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
 ## How a run works
 
 * The **region** decides the map look, where the cavern starts (centre, corner, back of a beach ...), its gates and the **spawn patterns** (one side, pincer, corner rush, high tide, rotating pass, raid ...). Before every wave the gates that will open glow and arrows point at them.
-* The **map grows** with difficulty. Difficulty *n + 1* opens after reaching wave 10 on difficulty *n*; the next region opens after wave 10 in the previous one (Settings → "Unlock all" for testing).
+* **Big maps** (about 76–120 m across, 2× v3): room to run around and fight out in the field, not just at the cavern. The map grows with difficulty and by 10 m for every extra co-op player. Rocks and trees stand in **clumps that give cover**: monster shots and hero shots stop on them (tower shots fly over).
+* **Minimap** (top right): the whole field turned like the camera, with towers, monsters (elites orange, bosses big red), heroes, the gates about to open and treasure caches (✦). Tap it to make it bigger. It can be turned off in Settings.
+* **Treasure caches:** a chest or two turns up somewhere on the map at the start and in most wave breaks. Walk up to one to open it: gold and often energy stones (in co-op the loot is the opener's).
+* The map grows with difficulty. Difficulty *n + 1* opens after reaching wave 10 on difficulty *n*; the next region opens after wave 10 in the previous one (Settings → "Unlock all" for testing).
 * **Waves** come on a timer after a short build break; "Call wave" starts the next one at once for bonus gold. Every wave has more and tougher monsters; every 10th wave brings a boss (slam attack with a red warning circle).
-* Monsters drop **gold** (towers, gold upgrades), **energy stones** (tower specials) and **gems** (permanent trees). Drops fly to the hero when close, or by themselves after a few seconds.
+* Monsters drop **gold** (towers, gold upgrades) and **energy stones** (tower specials). Drops fly to the hero when close, or by themselves after a few seconds.
+* **Gems** (the permanent trees) only come from **enchanted monsters**: glowing, bigger, tougher monsters of one element (fire, cold, poison,
+  arcane, lightning, seismic or physical). Each drops the gem of its element (cold → Sapphire, fire → Ruby, poison → Emerald, arcane → Amethyst,
+  lightning → Topaz, seismic → Onyx, physical → Diamond). They resist their own element, take double from its opposite (fire ↔ cold), hit harder
+  and now and then charge an elemental burst (a crit that **disrupts** them breaks it off). The chance of one per wave is
+  difficulty % + wave % (difficulty 40, wave 70 = 110%: one for sure and a 10% chance of a second). A wave with no enchanted monster gives
+  every player one random gem when it ends. Which elements show up depends on the region.
 * **Towers** (any free tile; monsters walk around them, and break them if walled in):
-  * Rock Tower: heavy rocks, small impact area. Stones: Long Reach (raises the Range limit), Boulders, Quake (stun).
-  * Arrow Tower: fast single shots. Stones: Volley (extra arrows), Splitting Arrows, Ricochet (bouncing).
-  * Fire Tower: exploding fireballs that leave burning ground. Stones: Twin Flames, Blast Radius, Wildfire.
-  * Ice Tower: ring of cold that slows. Stones: Deep Freeze, Frost Reach, Bitter Cold.
+  * Arrow Tower (physical): fast single shots. Stones: Volley (extra arrows), Splitting Arrows, Ricochet (bouncing).
+  * Seismic Tower (seismic, was the Rock Tower): slow, heavy boulders. Stones: Long Reach, Boulders, Aftershocks.
+  * Fire Tower (fire): exploding fireballs that leave burning ground. Stones: Twin Flames, Blast Radius, Wildfire.
+  * Venom Tower (poison, new): globs of venom that burst into toxic pools. Stones: Toxic Pools, Splash Vat, Virulence.
+  * Arcane Tower (arcane, new): homing orbs that ignore armour. Stones: Focus Lens, Twin Orbs, Mana Burn.
+  * Storm Tower (lightning, new): bolts that jump from monster to monster. Stones: Forked Bolts, Capacitor, Overcharge.
+  * Ice Tower (cold): ring of cold that slows. Stones: Deep Freeze, Frost Reach, Bitter Cold.
   * Gold upgrades (Damage, Range, Rate) can be bought forever, but each one only gets closer and closer to +100%.
 * **Hero:** five classes from HeroBuilder (Warrior, Mage, Ranger, Harlequin, Bard) with their plain starting gear. The hero levels up during a run.
 * **Stone Wall:** blocks paths. Monsters work out (about once a second) whether breaking a wall is quicker than walking round it; a walled-in cavern gets attacked at the wall on the shortest path. Ranged monsters shoot over walls when the cavern is in range (the wall in between takes the hits). Gold makes walls thicker; the wall tree adds resistances and damage reflection.
 * **Repairs** cost gold (a share of what the tower cost, for the health missing): one tower from its panel, or all at once.
-* **No level limits:** tree nodes and energy stone specials can be raised forever (costs keep rising). Chances over 100% keep working: 115% crit = always a crit plus 15% for a double crit; extra/split/bounce chances add more projectiles; stun/freeze last longer. Only slows stop at 85% and resistances at 90%.
+* **Few level limits:** most tree nodes and energy stone specials can be raised forever (costs keep rising); nodes that would break the game past a point (stun/freeze length, armour pierce, build-cost cuts, sell refund) show a limit like 0/10. Chances over 100% keep working: 115% crit = always a crit plus 15% for a double crit; extra/split/bounce chances add more projectiles; stun/freeze last longer. Only slows stop at 85% and resistances at 90%.
 * **New players** pick a name and starting class, then spend one free point in the hero tree and one in the tower tree before the first battle.
+* **Seven damage types** (v5), each with its own critical-hit effect:
+  * **Physical**: the basic type the others are added on to. Armoured and ethereal monsters resist it. Crit: **stun**.
+  * **Arcane**: ignores armour and the rocky/armoured traits; ethereal monsters resist it. Crit: **disrupt** (no slams or bursts, and one being wound up is broken off).
+  * **Poison**: damage over time that ignores armour. Tough and rocky monsters resist it a lot, chilled or frozen ones even more. Towers cannot be poisoned. Crit: **weaken** (the monster deals less damage).
+  * **Fire**: weak against cold-enchanted, chilled and frozen monsters. Crit: **burn** (damage over time). A burn melts as many seconds of chill and freeze, and a burning monster resists cold (and the other way round: a cold crit on a burning monster cancels the burn second for second).
+  * **Cold**: crit **chills** (slows); with tree points it can **freeze** instead. Chilled monsters resist fire and barely take poison; weak against burning or fire-enchanted monsters.
+  * **Lightning**: rocky and ethereal monsters resist it. Crit: **shock** (takes more damage from everything for a while).
+  * **Seismic**: big, slow hits, extra strong against armoured and rocky monsters. Crit: **quake**: strong knockback and stun, and the trembling monster sends out a small seismic nova that can chain through a packed crowd.
+  * **How strong a crit effect is** depends on the crit's damage against the target's maximum health: nothing below 1%, full effect at 10% (burn up to 4 s, freeze up to 2 s, and so on). Bosses get half. Tree nodes raise **crit effect** (weaker crits count as stronger), **effect duration**, each type's **crit power**, freeze chance and nova chains.
+  * Monster **traits** (armoured, rocky, ethereal, tough) and **status rules** (chilled, frozen, burning) are all in `data/game.json` and editable in the data editor.
 * **Permanent progress (gems):** the hero **skill tree** (stats, the two class skills, cavern health, drop rates) and the **tower trees** (all towers + one section per tower). Gems are kept even when a run ends early.
+* **v5 trees and gems:** every node costs the gem that matches what it does: a tower's offence costs the gem of its damage type (Arrow → Diamond,
+  Seismic → Onyx, Fire → Ruby, Venom → Emerald, Arcane → Amethyst, Storm → Topaz, Ice → Sapphire); toughness costs Onyx, regeneration Emerald,
+  speed Topaz, thrift Amethyst, cold effects Sapphire, and each resistance the gem of its type. Every attack tower's primary tree has a crit
+  column (crit effect → its type's crit power → duration, freeze or nova chains), and every evolution tree can add **two other damage types**
+  (e.g. Storm Tower: Plasma Arcs adds fire, Thunderclap adds seismic), each with its own resistances and crit effect, plus crit mastery nodes.
+  The hero tree has a column per damage type (more damage of that type, its crit power, an "edge" that adds it to physical hits, and extras:
+  crit effect and duration, Deep Freeze, Storm Weave, Aftershocks), and the class skill nodes cost the gem of the skill's damage type.
+  **Updating from v4 refunds every point once** (a message says how many gems came back).
+* **Tower trees (v4, 180 nodes):** every attack tower's primary tree has an offence side (damage, rate, range, its own specials, crit multiplier → crit chance → **execute** (+damage to monsters under 35% health) → **bounty** (+gold from its kills), **elite/boss damage**, **armour pierce**, a capstone, a build-cost root) and a defence column (health → physical resistance → fire + cold → poison + arcane → **crit resistance** → regeneration). Monsters can now land **critical hits on towers** (more often in later waves, and from elites and bosses); crit resistance makes them rarer and softer. The Stone Wall tree covers every resistance, crit resistance, regeneration, reflection and cheaper building/repairs. The **All towers** tab has smaller versions of all of it for every tower. A **+5** button learns several points at once. The tower panel shows the new numbers (crit chance and multiplier, resistances, crit resist, regen, elite/execute/bounty, armour ignored).
 * **Evolution trees:** each tower has a second, wilder tree (Towers → pick a tower → ⚡ Evolution). It opens once **20 points** are spent
   in that tower's primary tree, is bought with gems, and every point also makes those towers look stronger (bigger, glowing in their
   colour, a ring at the foot, sparks). Rock: Titan Arm, Aftershock, Rockfall (shards), Quake, Colossus. Arrow: Gale Strings,
   Hunter's Mark (marked monsters take more damage from everything), Ballista Bolt (pierces the whole line), Arrow Storm, Eagle Eye.
   Fire: Inferno, Meltdown (melts armour), Pyre (burning monsters explode), Napalm, Second Sun. Ice: Glacier Heart, Shatter (more damage
   to frozen monsters), Permafrost (slowing field), Echoing Frost (second pulse), Absolute Zero. Stone Wall: Living Stone (heals under
-  attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall.
+  attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
+  (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
+
+## Editors
+
+Open `http://localhost:8080/editor/` (after `start.sh` / `start.bat`) or `/editor/` on your deployed site:
+
+* **Skill trees** (`editor/tree-editor.html`): the hero tree and every tower's primary and evolution tree. Drag nodes, Shift+click to link,
+  double-click an empty cell to add; edit gem, cost curve (with the price of every point and the total), effects, limits, classes. Checks
+  for loops, shared cells, unknown gems and stats.
+* **Data** (`editor/data-editor.html`): towers, monsters, hero skills, classes, regions, gems, items, and a **Damage & rules** page for the damage
+  types, traits, status rules, crit-effect strength and enchanted monsters. Shows a 3D preview and, for monsters, the damage taken per type.
+* **Models** (`editor/model-editor.html`): the model editor, now running on the game's own renderer.
+
+No data is packed into the editors: they read the live `data/` folder. In **Chrome or Edge** press *Open game folder…*: saving writes
+into `data/` and also rewrites `data/index.json`, `data/bundle.json` and `sw.js`'s version, so a reload of the game shows the change.
+Opened from a server without a folder, they are read-only and Save downloads the files. The editors need to be opened through a server
+(not by double-clicking the file). `node tools/build.js` is still needed for the single offline HTML file.
 
 ## Everything is JSON
 
@@ -80,7 +128,9 @@ All content lives in `data/` (one file per thing). See **DATA_GUIDE.md**. After 
 ```
 index.html, style.css, manifest.webmanifest, sw.js (generated), icons/
 js/main.js      boot, game loop, input → world; solo / co-op host / co-op joined device
-js/world.js     the rules: map, waves, monsters, heroes, towers, drops (no content)
+js/world.js     the rules: map, waves, monsters, heroes, towers, drops, damage types and crit effects (no content)
+js/dmg.js       the seven damage types and their stat names
+js/legacy.js    v4 tree prices (for the one-time refund)
 js/coop.js      co-op sessions: lobby, what the host sends ~15 times a second, smoothing on joined devices
 js/net.js       connections: room codes (PeerJS) and direct connect (WebRTC codes / QR codes)
 vendor/         peerjs.min.js (MIT), qrcode.js (MIT); the web build fetches them from npm on Vercel
@@ -91,4 +141,6 @@ js/data.js      loads data/ (bundle or single files), "extends", warnings
 js/gl/          the HeroBuilder WebGL renderer (camera yaw added for the 90° rotation)
 data/           all content (JSON)
 tools/build.js  bundle + offline file + service worker     tools/serve.js  local server
+tools/gen_trees.py, tools/gen_hero_tree.py   the generators the v5 trees were made with (optional)
+editor/         skill tree, data and model editors (read and write data/)
 ```

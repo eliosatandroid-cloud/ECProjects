@@ -1,0 +1,26 @@
+{
+  "id": "el_arcane_crit",
+  "name": "Disrupting Crits",
+  "icon": "🧶",
+  "pos": [
+    13,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "arcaneCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% arcane crit power per point: stronger, longer disruption.",
+  "maxPoints": 15,
+  "requires": [
+    "el_arcane"
+  ]
+}

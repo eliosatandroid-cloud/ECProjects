@@ -1,0 +1,23 @@
+{
+  "tree": "lightning",
+  "id": "lightning_quick",
+  "name": "Quick Discharge",
+  "icon": "⏱",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% firing rate (Storm Towers) per point."
+}

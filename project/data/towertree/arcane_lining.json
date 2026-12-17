@@ -1,0 +1,31 @@
+{
+  "tree": "arcane",
+  "id": "arcane_lining",
+  "name": "Salamander Ink",
+  "icon": "🔥",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistFire",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "resistCold",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% fire resistance, +3% cold resistance (Arcane Towers) per point.",
+  "requires": [
+    "arcane_braced"
+  ]
+}

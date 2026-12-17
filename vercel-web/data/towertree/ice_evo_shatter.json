@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_shatter",
+  "evolution": true,
+  "name": "Shatter",
+  "icon": "💎",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "shatter",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "Frozen monsters take +15% damage (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_glacier"
+  ]
+}

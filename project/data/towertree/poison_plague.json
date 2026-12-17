@@ -1,0 +1,32 @@
+{
+  "tree": "poison",
+  "id": "poison_plague",
+  "name": "Plague",
+  "icon": "☣",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Capstone. +4% damage, +3% area (Venom Towers) per point.",
+  "requires": [
+    "poison_miasma",
+    "poison_corrode"
+  ]
+}

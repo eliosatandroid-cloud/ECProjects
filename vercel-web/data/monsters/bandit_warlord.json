@@ -1,0 +1,43 @@
+{
+  "id": "bandit_warlord",
+  "name": "Bandit Warlord",
+  "tier": "boss",
+  "model": "monster_bandit_warlord",
+  "scale": 1.45,
+  "radius": 0.85,
+  "hp": 1500,
+  "traits": [
+    "armoured"
+  ],
+  "speed": 2.4,
+  "armour": 20,
+  "knockbackResist": 1,
+  "focus": "hero",
+  "aggro": 12,
+  "attack": {
+    "type": "melee",
+    "damage": 30,
+    "range": 2.6,
+    "cooldown": 2,
+    "windup": 0.55,
+    "sound": "swing_heavy",
+    "color": "#ffe0b0",
+    "arc": 150,
+    "anim": [
+      "brute_swing"
+    ]
+  },
+  "slam": {
+    "radius": 3.5,
+    "damage": 1.5,
+    "cooldown": 7,
+    "windup": 0.9,
+    "color": "#ffb070"
+  },
+  "gold": [
+    60,
+    80
+  ],
+  "xp": 200,
+  "cost": 0
+}

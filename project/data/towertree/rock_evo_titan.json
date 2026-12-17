@@ -5,11 +5,11 @@
   "name": "Titan Arm",
   "icon": "💪",
   "pos": [
-    1,
+    2,
     0
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -20,5 +20,5 @@
       "perPoint": 0.12
     }
   ],
-  "description": "+12% Rock Tower damage per point."
+  "description": "+12% damage (Seismic Towers) per point."
 }

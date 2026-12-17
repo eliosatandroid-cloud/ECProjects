@@ -5,11 +5,11 @@
   "name": "Quake",
   "icon": "🌋",
   "pos": [
-    1,
+    2,
     2
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,8 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% stun chance per point.",
+  "maxPoints": 8,
+  "description": "+4% stun chance (Seismic Towers) per point.",
   "requires": [
     "rock_evo_aftershock",
     "rock_evo_rockfall"

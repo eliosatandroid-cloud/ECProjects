@@ -1,0 +1,32 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_ball",
+  "evolution": true,
+  "name": "Ball Lightning",
+  "icon": "🔆",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+3% crit chance, +0.1× crit multiplier (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_overload"
+  ]
+}

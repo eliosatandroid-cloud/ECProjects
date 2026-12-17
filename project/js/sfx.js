@@ -107,7 +107,7 @@ export const SOUNDS = {
 };
 
 /** Default impact sound of each damage type (a skill can name its own "hitSound"). */
-export const HIT_BY_TYPE = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat' };
+export const HIT_BY_TYPE = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 // tuning.json "sounds": { variation, files, replace } (see the _readme there)
 let cfg = { variation: { pitch: 0.06, volume: 0.12, brightness: 0.2, noise: 0.03, noiseTone: 3000, start: 0 }, files: {}, replace: {} };

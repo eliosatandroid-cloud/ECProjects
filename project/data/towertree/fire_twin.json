@@ -8,7 +8,7 @@
     2
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "ruby",
     "base": 2,
     "growth": 1.35
   },
@@ -19,7 +19,7 @@
       "perPoint": 0.03
     }
   ],
-  "description": "+3% Fire Tower extra fireball chance per point.",
+  "description": "+3% chance of an extra shot (Fire Towers) per point.",
   "requires": [
     "fire_blast",
     "fire_linger"

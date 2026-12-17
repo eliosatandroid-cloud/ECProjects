@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_permafrost",
+  "evolution": true,
+  "name": "Permafrost",
+  "icon": "❄",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "chillField",
+      "mode": "add",
+      "perPoint": 0.8
+    }
+  ],
+  "description": "Each pulse leaves freezing ground behind. +0.8s freezing ground (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_glacier"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "giant_turtle",
+  "name": "Giant Mad Turtle",
+  "tier": "boss",
+  "model": "monster_mad_turtle",
+  "scale": 2.3,
+  "radius": 1.7,
+  "hp": 1600,
+  "traits": [
+    "rocky",
+    "armoured"
+  ],
+  "speed": 1.1,
+  "armour": 35,
+  "knockbackResist": 1,
+  "focus": "cavern",
+  "aggro": 7,
+  "attack": {
+    "type": "projectile",
+    "damage": 17,
+    "range": 7,
+    "cooldown": 2.2,
+    "windup": 0.7,
+    "model": "proj_water_blob",
+    "color": "#7fd0ff",
+    "speed": 6.5,
+    "sound": "spit",
+    "damageType": "cold",
+    "scale": 1.8,
+    "anim": [
+      "turtle_spit"
+    ]
+  },
+  "slam": {
+    "radius": 4.5,
+    "damage": 1.2,
+    "cooldown": 9,
+    "windup": 1.2,
+    "color": "#7fd0ff"
+  },
+  "gold": [
+    60,
+    80
+  ],
+  "xp": 200,
+  "cost": 0
+}

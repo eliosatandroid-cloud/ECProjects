@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "all_salvage",
+  "name": "Salvage Rights",
+  "icon": "♻",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "sellRefund",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+2% gold back when sold (all towers) per point.",
+  "requires": [
+    "all_repairs"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_critx",
+  "name": "Flash Freeze Crits",
+  "icon": "❄",
+  "pos": [
+    3,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critFreeze",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+4% chance that a cold crit freezes instead of chilling (Ice Towers) per point.",
+  "requires": [
+    "ice_critpow"
+  ]
+}

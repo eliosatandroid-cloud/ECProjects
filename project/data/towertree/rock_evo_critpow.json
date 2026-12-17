@@ -1,0 +1,28 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_critpow",
+  "evolution": true,
+  "name": "Quake Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "seismicCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_gain_fire"
+  ]
+}

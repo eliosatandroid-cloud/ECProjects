@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_hunter",
+  "evolution": true,
+  "name": "Bounty Hunter",
+  "icon": "💰",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "bounty",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+8% gold from monsters it kills, +6% damage to monsters under 35% health (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_deadeye"
+  ]
+}

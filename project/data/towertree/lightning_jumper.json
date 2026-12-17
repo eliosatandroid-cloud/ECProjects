@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_jumper",
+  "name": "Arc Jumper",
+  "icon": "↯",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "chains",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+0.1 bolt jumps (fractions are chances) (Storm Towers) per point.",
+  "requires": [
+    "lightning_volt"
+  ]
+}

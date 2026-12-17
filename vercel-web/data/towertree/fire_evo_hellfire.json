@@ -1,0 +1,32 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_hellfire",
+  "evolution": true,
+  "name": "Hellfire",
+  "icon": "😈",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "+3% crit chance, +0.15× crit multiplier (Fire Towers) per point.",
+  "requires": [
+    "fire_evo_inferno"
+  ]
+}

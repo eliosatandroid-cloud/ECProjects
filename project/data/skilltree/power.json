@@ -7,7 +7,7 @@
     0
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "diamond",
     "base": 1,
     "growth": 1.35
   },
@@ -18,5 +18,5 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% hero damage per point."
+  "description": "+6% hero damage (every type) per point."
 }

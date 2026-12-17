@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_gravedigger",
+  "evolution": true,
+  "name": "Gravedigger",
+  "icon": "⚰",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "bounty",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+12% damage to monsters under 35% health, +6% gold from monsters it kills (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_giantfall"
+  ]
+}

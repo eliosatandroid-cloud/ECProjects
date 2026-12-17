@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_thornmail",
+  "evolution": true,
+  "name": "Thornmail",
+  "icon": "🌵",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "reflect",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "spikes",
+      "mode": "add",
+      "perPoint": 0.002
+    }
+  ],
+  "description": "+4% melee damage reflected, earthspikes deal +0.2%/s of its health (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_bulwark"
+  ]
+}

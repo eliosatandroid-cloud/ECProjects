@@ -1,0 +1,31 @@
+{
+  "tree": "all",
+  "id": "all_wards",
+  "name": "Wardstones",
+  "icon": "✦",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistArcane",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "resistLightning",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% arcane resistance, +2% lightning resistance (all towers) per point.",
+  "requires": [
+    "all_coating"
+  ]
+}

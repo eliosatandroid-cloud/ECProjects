@@ -1,0 +1,28 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_critpow",
+  "evolution": true,
+  "name": "Disruption Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "arcaneCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_gain_cold"
+  ]
+}

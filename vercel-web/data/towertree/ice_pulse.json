@@ -1,0 +1,26 @@
+{
+  "tree": "ice",
+  "id": "ice_pulse",
+  "name": "Pulse",
+  "icon": "⏱",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% firing rate (Ice Towers) per point.",
+  "requires": [
+    "ice_chill"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cavern_walls",
+  "name": "Cavern Walls",
+  "icon": "🏰",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "cavernHp",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% cavern health per point.",
+  "requires": [
+    "iron_skin"
+  ]
+}

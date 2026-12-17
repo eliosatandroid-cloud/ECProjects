@@ -1,0 +1,28 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_gain_seismic",
+  "evolution": true,
+  "name": "Thunderclap",
+  "icon": "〰",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainLightningSeismic",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals seismic damage (with its own resistances and crit effect). +5% of lightning hits added as seismic damage (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_chain"
+  ]
+}

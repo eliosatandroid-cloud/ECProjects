@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_sharp",
+  "name": "Sharpshooting",
+  "icon": "🎯",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+0.05× crit multiplier (all towers) per point.",
+  "requires": [
+    "gunnery"
+  ]
+}

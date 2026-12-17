@@ -1,13 +1,13 @@
 {
   "id": "focus",
   "name": "Focus",
-  "icon": "⌛",
+  "icon": "⏱",
   "pos": [
     4,
     2
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "topaz",
     "base": 1,
     "growth": 1.35
   },
@@ -18,7 +18,7 @@
       "perPoint": -0.04
     }
   ],
-  "description": "-4% skill cooldowns per point.",
+  "description": "-4% skill cooldowns per point (shrinks more and more slowly).",
   "requires": [
     "fleet_foot"
   ]

@@ -1,6 +1,7 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
 import { heroStats, heroSkills, towerTreeMods, factor } from './profile.js';
+import { TYPES, hitExtras, typeDamageStat, GAINS, critPowerStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -26,6 +27,7 @@ export class World {
     if (!Array.isArray(players)) players = [{ pid: 'p1', name: players.name || '', classId: opts.classId || players.classId, profile: players }];
     this.data = data;
     this.G = data.game;
+    this.DT = this.G.damageTypes || {};
     this.region = data.regions[opts.regionId];
     this.difficulty = Math.max(1, opts.difficulty || 1);
     this.coop = !!opts.coop || players.length > 1;
@@ -80,7 +82,9 @@ export class World {
     const R = this.region, G = this.G;
     const T = (this.tile = G.tileSize || 2);
     const sz = R.size || { base: 30 };
-    let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * (this.difficulty - 1));
+    // bigger on higher difficulty, and room to spread out for every extra co-op player (that part may go past "max")
+    const extra = (sz.perPlayer || 0) * (this.players.size - 1);
+    let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * (this.difficulty - 1)) + extra;
     let N = Math.max(10, Math.round(size / T));
     this.N = N;
     this.half = (N * T) / 2;
@@ -117,22 +121,39 @@ export class World {
       }
     }
 
-    // props: blocking ones take a whole tile; they never cut a gate off from the cavern
+    // props: blocking ones take a whole tile; they never cut a gate off from the cavern.
+    // "cluster": [min, max] places blocking props in small clumps (cover to fight behind); "density" counts tiles, not clumps.
     this.props = [];
+    const clear = R.clearRadius === undefined ? 2.5 : R.clearRadius; // tiles kept open around the cavern for building
     const near = (i, j, r) => Math.abs(i - (ci + 0.5)) <= r + 0.5 && Math.abs(j - (cj + 0.5)) <= r + 0.5;
+    const nearGate = (i, j) => this.gates.some((g) => Math.abs(g.i - i) + Math.abs(g.j - j) < 4);
     for (const pr of R.props || []) {
       if (pr.zone === 'outside') { this.scatterOutside(pr, rand); continue; }
       const count = pr.count || Math.round((pr.density || 0) * N * N);
-      for (let n = 0; n < count; n++) {
-        const i = Math.floor(rand() * N), j = Math.floor(rand() * N);
+      const placeRock = (i, j, sc) => {
         const k = j * N + i;
-        if (this.cells[k] !== FREE || near(i, j, 2.5)) continue;
+        if (!this.inGrid(i, j) || this.cells[k] !== FREE || near(i, j, clear) || nearGate(i, j)) return false;
+        this.cells[k] = ROCK;
+        if (!this.gatesReachCavern()) { this.cells[k] = FREE; return false; }
+        this.props.push({ model: pr.model, x: this.tx(i) + (rand() - 0.5) * 0.3, z: this.tx(j) + (rand() - 0.5) * 0.3, rot: rand() * 360, scale: sc * (T / 2), jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
+        return true;
+      };
+      for (let n = 0; n < count;) {
+        let i = Math.floor(rand() * N), j = Math.floor(rand() * N);
+        const k = j * N + i;
         const sc = pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1;
         if (pr.blocks) {
-          this.cells[k] = ROCK;
-          if (!this.gatesReachCavern()) { this.cells[k] = FREE; continue; }
-          this.props.push({ model: pr.model, x: this.tx(i) + (rand() - 0.5) * 0.3, z: this.tx(j) + (rand() - 0.5) * 0.3, rot: rand() * 360, scale: sc * (T / 2), jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
-        } else {
+          // a clump: a short random walk from the first tile
+          const cl = pr.cluster ? pr.cluster[0] + Math.floor(rand() * (pr.cluster[1] - pr.cluster[0] + 1)) : 1;
+          for (let c = 0; c < cl && n < count; c++, n++) {
+            if (c > 0) { const d = Math.floor(rand() * 4); i += [1, -1, 0, 0][d]; j += [0, 0, 1, -1][d]; }
+            placeRock(i, j, c === 0 ? sc : pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1);
+          }
+          continue;
+        }
+        n++;
+        if (this.cells[k] !== FREE || near(i, j, 2.5)) continue;
+        {
           this.props.push({ model: pr.model, x: this.tx(i) + (rand() - 0.5) * T * 0.7, z: this.tx(j) + (rand() - 0.5) * T * 0.7, rot: rand() * 360, scale: sc, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
         }
       }
@@ -144,7 +165,8 @@ export class World {
   /** Decoration beyond the walls (never in the way). */
   scatterOutside(pr, rand) {
     const h = this.half, R = this.region;
-    for (let n = 0; n < (pr.count || 0); n++) {
+    const count = Math.round((pr.count || 0) * Math.max(1, h / 25)); // counts in the data are for a 50 m field: longer edges get more
+    for (let n = 0; n < count; n++) {
       const side = Math.floor(rand() * 4), along = (rand() * 2 - 1) * (h + 12), out = h + 2 + rand() * 13;
       let x, z;
       if (side === 0) { x = along; z = -out; } else if (side === 1) { x = out; z = along; } else if (side === 2) { x = along; z = out; } else { x = -out; z = along; }
@@ -275,6 +297,65 @@ export class World {
     this.waveState = { phase: 'break', timer: (G.waves && G.waves.firstDelay) || 25, queue: [], elapsed: 0, next: null };
     this.waveState.next = this.planWave(1);
     this.markGates(this.waveState.next);
+    this.caches = [];
+    if (!this.remote) this.spawnCaches(((G.caches && G.caches.atStart) || 0));
+  }
+
+  /* =============================================================== treasure caches (a reason to roam the big maps) */
+
+  /** Scatter caches on open, reachable tiles away from the cavern, the gates and each other. */
+  spawnCaches(n) {
+    const C = this.G.caches;
+    if (!C || !n) return;
+    const N = this.N, T = this.tile, c = this.cavern, minD = C.minFromCavern || 14, max = C.max || 4;
+    for (let k = 0; k < n && this.caches.length < max; k++) {
+      for (let tries = 0; tries < 60; tries++) {
+        const i = 1 + Math.floor(Math.random() * (N - 2)), j = 1 + Math.floor(Math.random() * (N - 2)), kk = j * N + i;
+        if (this.cells[kk] !== FREE || !(this.flowDirect[kk] < 1e8)) continue;
+        const x = this.tx(i), z = this.tx(j);
+        if (Math.hypot(x - c.x, z - c.z) < minD) continue;
+        if (this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < T * 5)) continue;
+        if (this.caches.some((q) => Math.hypot(q.x - x, q.z - z) < minD * 0.8)) continue;
+        if (this.heroes().some((h) => Math.hypot(h.x - x, h.z - z) < 6)) continue;
+        const q = { id: this.nextId++, x, z, born: this.t };
+        this.caches.push(q);
+        this.emit({ k: 'cacheSpawn', id: q.id, x, z });
+        break;
+      }
+    }
+  }
+
+  /** A hero who walks up to a cache opens it: the loot is theirs (in co-op only they see it). */
+  updateCaches() {
+    const C = this.G.caches;
+    if (!C || !this.caches.length) return;
+    const rr = C.radius || 1.4;
+    for (let n = this.caches.length - 1; n >= 0; n--) {
+      const q = this.caches[n];
+      for (const P of this.players.values()) {
+        const h = P.hero;
+        if (h.dead || Math.hypot(h.x - q.x, h.z - q.z) > rr + h.r) continue;
+        this.caches.splice(n, 1);
+        this.openCache(P, q);
+        break;
+      }
+    }
+  }
+
+  openCache(P, q) {
+    const C = this.G.caches || {}, Dif = this.G.difficulty || {}, rew = 1 + (Dif.rewards || 0) * (this.difficulty - 1), w = Math.max(1, this.wave);
+    const st = P.stats, gold = Math.round(((C.gold && C.gold.base) || 20) + ((C.gold && C.gold.perWave) || 5) * w) * rew * (st.goldFind || 1);
+    // a few piles so it bursts open
+    const piles = 4;
+    for (let i = 0; i < piles; i++) this.drops.push({ id: this.nextId++, owner: P.pid, mat: 'gold', amount: Math.max(1, Math.round(gold / piles)), x: q.x, z: q.z, vx: Math.cos((i / piles) * TAU) * 2.2, vz: Math.sin((i / piles) * TAU) * 2.2, age: 0, fly: false });
+    const S = C.stones || {}, Gm = C.gem || {};
+    if (Math.random() < (S.chance || 0) * (st.stoneFind || 1)) for (let i = 0, k = rndInt((S.amount || [1, 1])[0], (S.amount || [1, 1])[1]); i < k; i++) this.addDrop('energy_stone', 1, q.x, q.z, P.pid);
+    if (Math.random() < (Gm.chance || 0) * (st.gemFind || 1) * rew) {
+      const gems = this.region.gems || { ruby: 1 };
+      this.addDrop(pickWeighted(Object.keys(gems), (g) => gems[g]), 1, q.x, q.z, P.pid);
+    }
+    if (C.xp) this.heroGainXp(Math.round(C.xp * w));
+    this.emit({ k: 'cacheOpen', id: q.id, pid: P.pid, x: q.x, z: q.z, v: Math.round(gold) });
   }
 
   /** A player leaves a co-op game: their hero goes, their towers stay (anyone may now look after them). */
@@ -321,8 +402,32 @@ export class World {
     const eliteP = Math.min(ec.max || 0, (ec.base || 0) + (ec.perWave || 0) * (w - 1));
     const dur = W.spawnDuration || 12;
     const q = list.map((e, i) => ({ ...e, elite: !e.boss && Math.random() < eliteP, gate: gates[i % gates.length], at: e.boss ? dur * 0.5 : (i / Math.max(1, list.length)) * dur + rnd(-0.3, 0.3) }));
+    // enchanted monsters: (difficulty + wave) % per wave; over 100% = that many for sure plus a chance of one more
+    const En = this.G.enchanted;
+    let ench = 0;
+    if (En) {
+      const p = (En.perDifficulty === undefined ? 0.01 : En.perDifficulty) * this.difficulty + (En.perWave === undefined ? 0.01 : En.perWave) * w;
+      const n = this.rollCount(p);
+      const cands = q.filter((e) => !e.boss);
+      for (let k = 0; k < n && cands.length; k++) { const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0]; c.ench = this.pickElement(); ench++; }
+    }
     q.sort((a, b) => a.at - b.at);
-    return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss };
+    return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss, ench };
+  }
+
+  /** A damage type for an enchanted monster, weighted by the region's gems (each gem belongs to one type). */
+  pickElement() {
+    const gems = this.region.gems || {}, M = this.data.materials;
+    const opts = Object.keys(gems).filter((g) => M[g] && M[g].element && this.DT[M[g].element]);
+    if (!opts.length) return TYPES[Math.floor(Math.random() * TYPES.length)];
+    return M[pickWeighted(opts, (g) => gems[g])].element;
+  }
+
+  /** A random gem by the region's weights (the reward for a wave without an enchanted monster). */
+  pickGem() {
+    const gems = this.region.gems || { diamond: 1 };
+    const ids = Object.keys(gems).filter((g) => this.data.materials[g]);
+    return ids.length ? pickWeighted(ids, (g) => gems[g]) : 'diamond';
   }
 
   markGates(plan) { for (const g of this.gates) g.active = !!plan && plan.gates.includes(g.id); }
@@ -363,12 +468,30 @@ export class World {
     const maxAlive = W.maxAlive || 70;
     while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive) this.spawnEnemy(ws.queue.shift());
     if (!ws.queue.length) {
+      // a wave without an enchanted monster: every player gets one random gem
+      const En = this.G.enchanted;
+      if (En && ws.cur && !ws.cur.ench && En.waveReward) {
+        for (const P of this.players.values()) {
+          const g = this.pickGem();
+          P.run.gems[g] = (P.run.gems[g] || 0) + En.waveReward;
+          this.emit({ k: 'waveGem', pid: P.pid, mat: g, v: En.waveReward, x: P.hero.x, z: P.hero.z, wave: this.wave });
+        }
+      }
       ws.phase = 'break';
       ws.timer = W.breakTime || 15;
       ws.next = this.planWave(this.wave + 1);
       this.markGates(ws.next);
+      const C = this.G.caches; // every break a cache or two turns up somewhere on the map
+      if (C && this.wave >= (C.fromWave || 1)) this.spawnCaches(rndInt((C.perBreak || [1, 1])[0], (C.perBreak || [1, 1])[1]));
       this.emit({ k: 'break', next: ws.next.wave, pattern: ws.next.pattern, gates: ws.next.gates, boss: ws.next.boss });
     }
+  }
+
+  /** Chance of a monster's blow on a tower being a critical hit (towers resist it with crit resistance). */
+  monsterCrit(def, w, elite, boss) {
+    const C = this.G.monsterCrit || {};
+    if (def.critChance !== undefined) return def.critChance;
+    return Math.min(C.max || 0.3, (C.chance || 0) + (C.perWave || 0) * (w - 1)) + (elite ? C.elite || 0 : 0) + (boss ? C.boss || 0 : 0);
   }
 
   spawnEnemy(q) {
@@ -376,24 +499,30 @@ export class World {
     if (!def) return;
     const W = this.G.waves || {}, Dif = this.G.difficulty || {}, w = this.wave, d = this.difficulty - 1;
     const el = q.elite ? (W.elite || {}) : null;
-    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1);
-    const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1);
+    const En = q.ench ? (this.G.enchanted || {}) : null, eh = En ? En.hp || 2.4 : 1, ed = En ? En.damage || 1.3 : 1, eg = En ? En.gold || 3 : 1, ex = En ? En.xp || 3 : 1, es = En ? En.scale || 1.15 : 1;
+    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh;
+    const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1) * ed;
     const spM = Math.min((W.speed && W.speed.max) || 1.3, 1 + ((W.speed && W.speed.perWave) || 0) * (w - 1));
-    const goldM = (1 + ((W.gold && W.gold.perWave) || 0) * (w - 1)) * (1 + (Dif.rewards || 0) * d) * (el ? el.gold || 4 : 1);
+    const goldM = (1 + ((W.gold && W.gold.perWave) || 0) * (w - 1)) * (1 + (Dif.rewards || 0) * d) * (el ? el.gold || 4 : 1) * eg;
     const g = q.gate, spread = this.tile * 0.7;
     const side = (Math.random() - 0.5) * 2 * spread;
     const e = {
       id: this.nextId++, def, type: q.type, boss: !!q.boss, elite: !!q.elite,
       x: g.sx + g.dir[1] * side, z: g.sz + g.dir[0] * side, face: Math.atan2(g.dir[1], g.dir[0]),
-      r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1), scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1),
+      r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1) * es, scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1) * es,
       hp: def.hp * hpM, maxHp: def.hp * hpM, dmgM, speed: (def.speed || 2.5) * spM, armour: def.armour || 0,
-      gold: def.gold ? rnd(def.gold[0], def.gold[1]) * goldM : 0, xp: (def.xp || 5) * (el ? el.xp || 3 : 1) * (1 + 0.04 * (w - 1)),
-      gate: g, inside: false, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: def.slam ? def.slam.cooldown * 0.6 : 0, slamT: 0,
+      gold: def.gold ? rnd(def.gold[0], def.gold[1]) * goldM : 0, xp: (def.xp || 5) * (el ? el.xp || 3 : 1) * ex * (1 + 0.04 * (w - 1)),
+      gate: g, inside: false, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: 0, slamT: 0,
       slowAmt: 0, slowUntil: 0, frozenUntil: 0, stunUntil: 0, kx: 0, kz: 0, target: null, chasing: false, blockTower: 0, flash: 0, moving: 0, lastBurn: 0,
-      markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, chillUntil: 0,
+      markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, burnUntil: 0, burnDps: 0, shockUntil: 0, shockAmp: 0, weakUntil: 0, weakAmt: 0, disruptUntil: 0, poison: [], dotT: 0,
+      crit: this.monsterCrit(def, w, !!q.elite, !!q.boss), lastTower: 0,
+      ench: q.ench || null, atkType: q.ench || null,
     };
+    // the strong skill: a boss slam, or the elemental burst of an enchanted monster
+    e.slam = def.slam ? { ...def.slam, type: def.slam.type || 'physical' } : En ? { ...(En.burst || {}), type: q.ench, color: (this.G.damageColors || {})[q.ench] || '#ffffff' } : null;
+    if (e.slam) e.slamCd = (e.slam.cooldown || 6) * 0.6;
     this.enemies.set(e.id, e);
-    this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite });
+    this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite, ench: e.ench, type: e.type });
   }
 
   /* =============================================================== main update */
@@ -414,6 +543,7 @@ export class World {
     this.updateGrounds(dt);
     this.updatePending(dt);
     this.updateDrops(dt);
+    this.updateCaches();
     this.updateCavern(dt);
     if (this.buff && this.t >= this.buff.until) { this.buff = null; this.emit({ k: 'buffEnd' }); }
     if (!this.over) {
@@ -557,8 +687,9 @@ export class World {
     const cd = isSkill ? sk.cooldown * st.cooldown : sk.cooldown / as;
     h.cd[sk.id] = cd;
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, cd * 0.8)), slow: isSkill ? 0.5 : 0.2 };
-    const dm = this.heroDamageMult(P, sk);
-    const hit = { dmg: (sk.damage || 0) * dm, type: sk.damageType || 'physical', crit: (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id };
+    const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
+    const dm = this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
+    const hit = { dmg: (sk.damage || 0) * dm, type: ty, crit: (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra: hx.extra, ce: hx.ce };
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
       case 'melee': {
@@ -729,6 +860,8 @@ export class World {
     for (const e of list) {
       const def = e.def, A = def.attack || {};
       e.flash = Math.max(0, e.flash - dt);
+      this.updateStatus(e, dt);
+      if (!this.enemies.has(e.id)) continue; // died of poison or burning
       // knockback
       if (e.kx || e.kz) { this.moveCircle(e, e.kx * dt, e.kz * dt, true); e.kx *= Math.max(0, 1 - dt * 8); e.kz *= Math.max(0, 1 - dt * 8); if (Math.abs(e.kx) + Math.abs(e.kz) < 0.05) e.kx = e.kz = 0; }
       if (this.t < e.frozenUntil || this.t < e.stunUntil) { e.windup = 0; e.slamT = 0; e.moving = 0; continue; }
@@ -745,9 +878,10 @@ export class World {
         if (e.slamT <= 0) this.bossSlam(e);
         continue;
       }
-      if (def.slam && e.slamCd <= 0) {
-        const near = (h && heroD < def.slam.radius * 0.8) || this.distTo(e.x, e.z, { kind: 'cavern' }) < def.slam.radius * 0.6 || [...this.towers.values()].some((t) => Math.hypot(t.x - e.x, t.z - e.z) < def.slam.radius * 0.7);
-        if (near) { e.slamT = def.slam.windup; e.slamCd = def.slam.cooldown; e.windup = 0; this.emit({ k: 'tele', id: e.id, x: e.x, z: e.z, r: def.slam.radius * (e.scale / (def.scale || 1)), dur: def.slam.windup, color: def.slam.color }); continue; }
+      const SL = e.slam;
+      if (SL && e.slamCd <= 0 && !(this.t < e.disruptUntil)) { // disrupted (arcane crit): no strong skills
+        const near = (h && heroD < SL.radius * 0.8) || this.distTo(e.x, e.z, { kind: 'cavern' }) < SL.radius * 0.6 || [...this.towers.values()].some((t) => Math.hypot(t.x - e.x, t.z - e.z) < SL.radius * 0.7);
+        if (near) { e.slamT = SL.windup; e.slamCd = SL.cooldown; e.windup = 0; this.emit({ k: 'tele', id: e.id, x: e.x, z: e.z, r: SL.radius * (e.scale / (def.scale || 1)), dur: SL.windup, color: SL.color }); continue; }
       }
 
       // attack in progress
@@ -849,24 +983,25 @@ export class World {
     e.cd = A.cooldown || 1;
     const tg = e.target;
     if (!this.targetAlive(tg)) return;
-    const dmg = (A.damage || 5) * e.dmgM;
+    const dmg = (A.damage || 5) * e.dmgM * this.weakMult(e), type = e.atkType || A.damageType || 'physical';
     this.emit({ k: 'matk', id: e.id, x: e.x, z: e.z, face: e.face, sound: A.sound, color: A.color, range: A.range, arc: A.arc || 120, type: A.type });
     if (A.type === 'projectile') {
       const tp = this.targetPos(tg);
       const ang = Math.atan2(tp.z - e.z, tp.x - e.x);
       const sp = A.speed || 9;
-      this.projs.push({ owner: 'enemy', x: e.x + Math.cos(ang) * (e.r + 0.3), z: e.z + Math.sin(ang) * (e.r + 0.3), y: 1.0 * (e.scale || 1), vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp, left: (A.range || 7) + 3, r: 0.3, dmg, type: A.damageType || 'physical', model: A.model, color: A.color, size: 0.2 * (A.scale || 1), scale: A.scale || 1, explode: A.explode || 0, shooter: e.id, id: this.nextId++, t: 0 });
+      this.projs.push({ owner: 'enemy', x: e.x + Math.cos(ang) * (e.r + 0.3), z: e.z + Math.sin(ang) * (e.r + 0.3), y: 1.0 * (e.scale || 1), vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp, left: (A.range || 7) + 3, r: 0.3, dmg, type, model: A.model, color: e.ench ? (this.G.damageColors || {})[e.ench] || A.color : A.color, size: 0.2 * (A.scale || 1), scale: A.scale || 1, explode: A.explode || 0, shooter: e.id, id: this.nextId++, t: 0 });
       return;
     }
     // melee: the target must still be in reach
-    if (this.distTo(e.x, e.z, tg) - e.r * 0.5 <= (A.range || 1.2) + 0.5) this.hitFriendly(tg, dmg, A.damageType || 'physical', e.x, e.z, e);
+    if (this.distTo(e.x, e.z, tg) - e.r * 0.5 <= (A.range || 1.2) + 0.5) this.hitFriendly(tg, dmg, type, e.x, e.z, e);
   }
 
   bossSlam(e) {
-    const S = e.def.slam, r = S.radius * (e.scale / (e.def.scale || 1)), dmg = (e.def.attack.damage || 20) * (S.damage || 1.5) * e.dmgM;
-    this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color });
-    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r) this.damageHero(P, dmg, 'physical', e.x, e.z); }
-    for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8) this.damageTower(t, dmg, 'physical', e);
+    if (this.t < e.disruptUntil) return; // disrupted while winding up: the skill fizzles
+    const S = e.slam || e.def.slam, ty = S.type || 'physical', r = S.radius * (e.scale / (e.def.scale || 1)), dmg = ((e.def.attack && e.def.attack.damage) || 20) * (S.damage || 1.5) * e.dmgM * this.weakMult(e);
+    this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color, type: ty });
+    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r) this.damageHero(P, dmg, ty, e.x, e.z); }
+    for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8) this.damageTower(t, dmg, ty, e);
     if (this.distTo(e.x, e.z, { kind: 'cavern' }) < r) this.damageCavern(dmg);
   }
 
@@ -889,19 +1024,57 @@ export class World {
     if (c.hp > 0 && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + regen * dt);
   }
 
-  /** hit: { dmg, type, crit, critMul, kb, src, pid?, tower?, mark?, shred?, shatter? } */
+  /** How much damage of one type a monster takes (1 = normal): its traits, its enchantment, its states (chilled, frozen, burning, shocked). */
+  typeMult(e, type) {
+    const G = this.G, TR = G.traits || {}, SR = G.statusRules || {};
+    let m = 1;
+    for (const tr of (e.def && e.def.traits) || []) { const r = TR[tr]; if (r && r[type] !== undefined) m *= r[type]; }
+    if (e.ench) {
+      const En = G.enchanted || {};
+      if (e.ench === type) m *= En.resistOwn === undefined ? 0.5 : En.resistOwn;
+      else if (En.opposite && En.opposite[e.ench] === type) m *= En.oppositeTakes === undefined ? 0.5 : En.oppositeTakes;
+    }
+    const st = (name) => { const r = SR[name]; if (r && r[type] !== undefined) m *= r[type]; };
+    if (this.t < e.frozenUntil) st('frozen'); else if (this.t < e.slowUntil) st('chilled');
+    if (this.t < e.burnUntil && e.burnDps > 0) st('burning');
+    if (this.t < e.shockUntil) m *= 1 + e.shockAmp;
+    return m;
+  }
+
+  /** Weakened monsters (poison crits) hit for less. */
+  weakMult(e) { return this.t < (e.weakUntil || 0) ? 1 - (e.weakAmt || 0) : 1; }
+
+  /**
+   * hit: { dmg, type, crit, critMul, kb, src, pid?, tower?, mark?, shred?, shatter?, extra?: [{type, share}], ce?: crit-effect params }
+   * Each damage type in the hit (the main one plus gained ones) is worked out on its own: resistances, armour, crit effect.
+   */
   damageEnemy(e, hit, fx, fz, opts = {}) {
     if (!this.enemies.has(e.id)) return 0;
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     const cc = opts.noCrit ? 0 : hit.crit || 0;
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
-    let d = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
-    if (this.t < e.frozenUntil && hit.shatter) d *= 1 + hit.shatter;
-    if (this.t < e.markUntil) d *= 1 + e.markAmp; // Hunter's Mark: everything hits it harder
-    const arm = Math.max(0, e.armour - e.shred);
-    d *= 1 - arm / (arm + k);
-    e.hp -= d; e.flash = 0.12;
+    let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
+    if (this.t < e.frozenUntil && hit.shatter) base *= 1 + hit.shatter;
+    if (this.t < e.markUntil) base *= 1 + e.markAmp; // Hunter's Mark: everything hits it harder
+    if (hit.elite && (e.elite || e.boss || e.ench)) base *= 1 + hit.elite;
+    if (hit.execute && e.hp < e.maxHp * 0.35) base *= 1 + hit.execute;
+    if (hit.tower) e.lastTower = hit.tower;
+    const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - e.shred);
+    const comps = [[hit.type || 'physical', 1]];
+    for (const g of hit.extra || []) comps.push([g.type, g.share]);
+    let now = 0, total = 0;
+    for (const [ty, share] of comps) {
+      const T = this.DT[ty] || {};
+      let d = base * share * this.typeMult(e, ty);
+      if (T.armour !== false) d *= 1 - arm / (arm + k);
+      if (!(d > 0)) continue;
+      total += d;
+      if (T.dot && !opts.dot) this.addPoison(e, d, T.dot, hit); // poison works over time
+      else { e.hp -= d; now += d; }
+      if (crit && !opts.noFx) this.critEffect(e, ty, d, hit, fx, fz);
+    }
+    e.flash = 0.12;
     if (hit.kb && fx !== undefined) {
       const res = e.def.knockbackResist || 0, a = Math.atan2(e.z - fz, e.x - fx), f = hit.kb * 9 * (1 - res);
       if (f > 0) { e.kx += Math.cos(a) * f; e.kz += Math.sin(a) * f; }
@@ -909,25 +1082,138 @@ export class World {
     // evolution effects carried by tower hits
     if (hit.mark && Math.random() < hit.mark.chance) { e.markUntil = this.t + hit.mark.dur; e.markAmp = Math.max(this.t < e.markUntil ? e.markAmp : 0, hit.mark.amp); this.emit({ k: 'marked', id: e.id, x: e.x, z: e.z }); }
     if (hit.shred) e.shred = Math.min(e.armour + 40, e.shred + hit.shred);
-    if (hit.combust) e.burnedBy = hit.combust; // Pyre: dies within a moment -> bursts
-    if (hit.combust) e.burnUntil = this.t + 1.5;
-    this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(d), crit, type: hit.type, dot: !!opts.dot, src: hit.src });
+    if (hit.combust) { e.burnedBy = hit.combust; e.pyreUntil = this.t + 1.5; } // Pyre: dies within a moment -> bursts
+    this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(now), crit, type: hit.type, dot: !!opts.dot, src: hit.src, ex: comps.length > 1 ? comps[1][0] : undefined });
     if (e.hp <= 0) this.killEnemy(e);
-    return d;
+    return total;
+  }
+
+  /** Poison: the damage arrives over `dur` seconds (stacks add up). */
+  addPoison(e, d, dur, hit) {
+    e.poison.push({ dps: d / dur, until: this.t + dur, tower: hit.tower || 0 });
+    if (e.poison.length > 12) { e.poison.sort((a, b) => b.dps * (b.until - this.t) - a.dps * (a.until - this.t)); e.poison.length = 12; }
+  }
+
+  /** Damage that ignores resistances again (it was worked out when the effect started): poison and burning ticks. */
+  dealDot(e, d, type, tower) {
+    if (!(d > 0) || !this.enemies.has(e.id)) return;
+    e.hp -= d;
+    if (tower) e.lastTower = tower;
+    this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(d), crit: 0, type, dot: true });
+    if (e.hp <= 0) this.killEnemy(e);
+  }
+
+  /** Poison and burning tick twice a second. */
+  updateStatus(e, dt) {
+    e.dotT += dt;
+    if (e.dotT < 0.5) return;
+    const step = e.dotT; e.dotT = 0;
+    if (e.poison.length) {
+      let d = 0, tw = 0;
+      for (const p of e.poison) { const left = Math.max(0, Math.min(step, p.until - (this.t - step))); d += p.dps * left; tw = p.tower || tw; }
+      e.poison = e.poison.filter((p) => p.until > this.t);
+      this.dealDot(e, d, 'poison', tw);
+    }
+    if (e.burnDps > 0 && this.enemies.has(e.id)) {
+      if (this.t < e.burnUntil) this.dealDot(e, e.burnDps * step, 'fire', e.burnTower || 0);
+      else e.burnDps = 0;
+    }
+  }
+
+  /**
+   * A critical hit's effect, by damage type. Its strength: the damage compared to the target's max health
+   * (under critEffects.min nothing, at critEffects.full or more all of it), raised by the attacker's critEffect.
+   */
+  critEffect(e, type, d, hit, fx, fz) {
+    const T = this.DT[type];
+    if (!T || !T.crit || !this.enemies.has(e.id)) return;
+    const CE = this.G.critEffects || {}, P = hit.ce || {};
+    const s = (d / Math.max(1, e.maxHp)) * (1 + (P.eff || 0));
+    if (s < (CE.min === undefined ? 0.01 : CE.min)) return;
+    const kf = Math.min(1, s / (CE.full || 0.1));
+    const pow = 1 + ((P.pow && P.pow[type]) || 0);
+    const C = T.crit, boss = e.boss ? (CE.bossMult === undefined ? 0.5 : CE.bossMult) : 1;
+    const dur = (C.max || 1) * kf * (1 + (P.dur || 0)) * pow * boss;
+    const now = this.t;
+    switch (C.effect) {
+      case 'stun': e.stunUntil = Math.max(e.stunUntil, now + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); break;
+      case 'disrupt':
+        e.disruptUntil = Math.max(e.disruptUntil, now + dur);
+        if (e.slamT > 0) { e.slamT = 0; this.emit({ k: 'fizzle', id: e.id, x: e.x, z: e.z }); } // a strong skill being wound up is broken off
+        break;
+      case 'weaken': {
+        const amt = Math.min(0.8, (C.amount || 0.3) * kf * pow);
+        e.weakAmt = Math.max(now < e.weakUntil ? e.weakAmt : 0, amt); e.weakUntil = Math.max(e.weakUntil, now + dur);
+        break;
+      }
+      case 'burn': {
+        const dps = d * (C.dps || 0.25) * pow;
+        e.burnDps = Math.max(now < e.burnUntil ? e.burnDps : 0, dps); e.burnUntil = Math.max(e.burnUntil, now + dur); e.burnTower = hit.tower || 0;
+        // the fire melts cold: as many seconds of chill and freeze as the burn lasts
+        if (e.frozenUntil > now) e.frozenUntil = Math.max(now, e.frozenUntil - dur);
+        if (e.slowUntil > now) e.slowUntil = Math.max(now, e.slowUntil - dur);
+        break;
+      }
+      case 'chill': {
+        // a burning monster: the cold and the fire cancel out, second for second
+        let cd = dur;
+        if (e.burnUntil > now && e.burnDps > 0) { const left = e.burnUntil - now, used = Math.min(left, cd); e.burnUntil -= used; cd -= used; if (cd <= 0.05) { this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: 'melt', dur: 0 }); return; } }
+        if (P.freeze > 0 && Math.random() < P.freeze) this.freezeEnemy(e, Math.min(cd, (C.freezeMax || 2) * kf * (1 + (P.dur || 0)) * pow * boss), true);
+        else this.slowEnemy(e, Math.min(0.8, (C.slow || 0.4) * (0.5 + 0.5 * kf) * pow), cd);
+        break;
+      }
+      case 'shock': {
+        const amt = Math.min(0.75, (C.amount || 0.25) * kf * pow);
+        e.shockAmp = Math.max(now < e.shockUntil ? e.shockAmp : 0, amt); e.shockUntil = Math.max(e.shockUntil, now + dur);
+        break;
+      }
+      case 'quake': {
+        if (fx !== undefined) {
+          const res = e.def.knockbackResist || 0, a = Math.atan2(e.z - fz, e.x - fx), f = (C.knockback || 1) * kf * 9 * (1 - res) * (e.boss ? 0.3 : 1);
+          if (f > 0) { e.kx += Math.cos(a) * f; e.kz += Math.sin(a) * f; }
+        }
+        e.stunUntil = Math.max(e.stunUntil, now + dur);
+        if (C.nova) this.quakeNova(e, d * (C.nova.damage || 0.4), C.nova, (C.nova.chain || 0) + this.rollCount(P.chain || 0), new Set([e.id]), hit);
+        break;
+      }
+      default: break;
+    }
+    this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: C.effect, dur });
+  }
+
+  /** A trembling monster sends out a seismic ring; monsters it catches may tremble in turn (a chain through a crowd). */
+  quakeNova(src, dmg, N, chainsLeft, seen, hit) {
+    const x = src.x, z = src.z, r = N.radius || 2.2;
+    this.pending.push({ t: this.t + (N.delay || 0.12), fn: () => {
+      this.emit({ k: 'quake', x, z, r });
+      const caught = [];
+      this.forNear(x, z, r + 1, (q) => { if (!seen.has(q.id) && Math.hypot(q.x - x, q.z - z) < r + q.r) caught.push(q); });
+      const nh = { dmg, type: 'seismic', crit: 0, src: hit.src, tower: hit.tower, pid: hit.pid };
+      for (const q of caught) {
+        seen.add(q.id);
+        this.damageEnemy(q, nh, x, z, { noCrit: true });
+        if (this.enemies.has(q.id)) {
+          const a = Math.atan2(q.z - z, q.x - x), f = 4 * (1 - (q.def.knockbackResist || 0)) * (q.boss ? 0.3 : 1);
+          q.kx += Math.cos(a) * f; q.kz += Math.sin(a) * f;
+          q.stunUntil = Math.max(q.stunUntil, this.t + 0.25);
+          if (chainsLeft > 0) this.quakeNova(q, dmg * (N.falloff || 0.65), N, chainsLeft - 1, seen, hit);
+        }
+      }
+    } });
   }
 
   slowEnemy(e, amount, dur) { if (amount >= e.slowAmt || this.t >= e.slowUntil) e.slowAmt = Math.min(0.85, amount); e.slowUntil = Math.max(e.slowUntil, this.t + dur); }
-  freezeEnemy(e, dur) { if (e.boss) dur *= 0.35; dur = Math.max(0, dur); e.frozenUntil = Math.max(e.frozenUntil, this.t + dur); this.emit({ k: 'freeze', id: e.id, x: e.x, z: e.z }); }
+  freezeEnemy(e, dur, scaled) { if (e.boss && !scaled) dur *= 0.35; dur = Math.max(0, dur); e.frozenUntil = Math.max(e.frozenUntil, this.t + dur); this.emit({ k: 'freeze', id: e.id, x: e.x, z: e.z }); }
   stunEnemy(e, dur) { if (e.boss) dur *= 0.35; e.stunUntil = Math.max(e.stunUntil, this.t + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); }
 
   killEnemy(e) {
     this.enemies.delete(e.id);
     this.kills++;
     for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
-    this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss });
+    this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss, ench: e.ench });
     this.heroGainXp(e.xp);
     // Pyre (Fire Tower evolution): a monster that dies burning bursts into flame
-    if (e.burnedBy && this.t < (e.burnUntil || 0)) {
+    if (e.burnedBy && this.t < (e.pyreUntil || 0)) {
       const c = e.burnedBy, r = c.radius || 2.2;
       this.emit({ k: 'boom', x: e.x, z: e.z, r, color: '#ff7a2a' });
       const hit = { dmg: e.maxHp * c.pct, type: 'fire', crit: 0, src: 'tower', tower: c.tower };
@@ -935,10 +1221,11 @@ export class World {
     }
     // drops: each player gets their own (in co-op a share of the gold; gems and stones as often as alone)
     const Dr = this.G.drops || {}, Dif = this.G.difficulty || {}, rew = 1 + (Dif.rewards || 0) * (this.difficulty - 1);
-    const S = Dr.energy_stone || {}, Gm = Dr.gem || {};
+    const S = Dr.energy_stone || {}, En = this.G.enchanted || {};
+    const killer = e.lastTower && this.towers.get(e.lastTower), bounty = 1 + ((killer && killer.S && killer.S.bounty) || 0); // the tower that landed the last hit
     for (const P of this.players.values()) {
       const st = P.stats;
-      if (e.gold > 0) this.addDrop('gold', Math.max(1, Math.round(e.gold * st.goldFind * this.goldShare)), e.x, e.z, P.pid);
+      if (e.gold > 0) this.addDrop('gold', Math.max(1, Math.round(e.gold * st.goldFind * this.goldShare * bounty)), e.x, e.z, P.pid);
       const roll = (spec, find) => {
         if (e.boss && spec.boss) return rndInt(spec.boss[0], spec.boss[1]);
         const p = (e.elite ? spec.elite || spec.chance : spec.chance || 0) * find * rew * this.lootScale;
@@ -946,11 +1233,11 @@ export class World {
       };
       const ns = roll(S, st.stoneFind || 1);
       for (let i = 0; i < ns; i++) this.addDrop('energy_stone', 1, e.x, e.z, P.pid);
-      const ng = roll(Gm, st.gemFind || 1);
-      for (let i = 0; i < ng; i++) {
-        const gems = this.region.gems || { ruby: 1 };
-        const id = pickWeighted(Object.keys(gems), (g) => gems[g]);
-        this.addDrop(id, 1, e.x, e.z, P.pid);
+      // gems come only from enchanted monsters: the gem of their damage type (Gem Hunter: a chance of one more)
+      if (e.ench) {
+        const gem = (this.DT[e.ench] || {}).gem;
+        const ng = (En.gems || 1) + this.rollCount(Math.max(0, (st.gemFind || 1) - 1));
+        if (gem && this.data.materials[gem]) for (let i = 0; i < ng; i++) this.addDrop(gem, 1, e.x, e.z, P.pid);
       }
     }
   }
@@ -1069,13 +1356,13 @@ export class World {
     S.aoe = (1 + (sp.aoe || 0)) * factor(mult.aoe);
     S.crit = (A.critChance || 0) + (add.critChance || 0);
     S.critMul = (A.critMultiplier || 1.5) + (add.critDamage || 0);
-    S.extra = (sp.extraProjChance || 0) + (add.extraProjChance || 0);
+    S.extraShots = (sp.extraProjChance || 0) + (add.extraProjChance || 0);
     S.split = (sp.splitChance || 0) + (add.splitChance || 0);
     S.bounce = (sp.bounceChance || 0) + (add.bounceChance || 0);
-    S.stun = (sp.stunChance || 0) + (add.stunChance || 0); S.stunDur = sp.stunDuration || 0.8;
-    S.freeze = (sp.freezeChance || 0) + (add.freezeChance || 0); S.freezeDur = sp.freezeDuration || 1.2;
+    S.stun = (sp.stunChance || 0) + (add.stunChance || 0); S.stunDur = (sp.stunDuration || 0.8) + (add.stunDuration || 0);
+    S.freeze = (sp.freezeChance || 0) + (add.freezeChance || 0); S.freezeDur = (sp.freezeDuration || 1.2) + (add.freezeDuration || 0);
     S.slow = A.slow ? Math.min(0.85, A.slow.amount + (sp.slow || 0) + (add.slow || 0)) : 0; // more than 85% slow would be a freeze
-    S.slowDur = A.slow ? A.slow.duration + (sp.slowDuration || 0) : 0;
+    S.slowDur = A.slow ? A.slow.duration + (sp.slowDuration || 0) + (add.slowDuration || 0) : 0;
     S.splash = (A.splash || 0) * S.aoe;
     S.explode = (A.explode || 0) * S.aoe;
     if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe); // Frost Reach grows the ring past the gold limit
@@ -1083,8 +1370,21 @@ export class World {
     // resistances (Stone Walls): per damage type plus "all", never above 90%; reflection of melee damage
     const all = (sp.resistAll || 0) + (add.resistAll || 0);
     S.resist = {};
-    for (const ty of ['physical', 'fire', 'cold', 'poison', 'arcane', 'lightning']) S.resist[ty] = Math.min(0.9, all + (add['resist' + ty[0].toUpperCase() + ty.slice(1)] || 0));
+    for (const ty of TYPES) S.resist[ty] = Math.min(0.9, all + (add['resist' + ty[0].toUpperCase() + ty.slice(1)] || 0));
     S.reflect = (sp.reflect || 0) + (add.reflect || 0);
+    // toughness and the finer points of killing (see DATA_GUIDE.md, "Tower stats")
+    S.critResist = Math.min(0.9, (sp.critResist || 0) + (add.critResist || 0)); // monster crits on it: that much rarer and softer
+    S.regen = add.regen || 0;                                                // extra health per second out of combat (share of max)
+    S.execute = add.execute || 0;                                            // more damage to monsters under 35% health
+    S.elite = add.eliteDamage || 0;                                          // more damage to elites and bosses
+    S.armourPierce = Math.min(1, add.armourPierce || 0);                     // share of monster armour ignored
+    S.bounty = add.bounty || 0;                                              // more gold from monsters it kills
+    S.chains = (A.chains || 0) + (sp.chains || 0) + (add.chains || 0);       // Storm Tower: extra jumps of each bolt
+    // crit effects and gained damage types (tree points: critEffect, critDuration, <type>CritPower, gain<From><To> ...)
+    const crAdd = { ...add };
+    for (const [k, v] of Object.entries(sp)) if (k.startsWith('gain') || k.startsWith('crit') || k.endsWith('CritPower') || k === 'novaChain') crAdd[k] = (crAdd[k] || 0) + v;
+    const hx = hitExtras(crAdd, A.damageType || 'physical');
+    S.ce = hx.ce; S.extra = hx.extra;
     // evolution trees (the wilder side): see DATA_GUIDE.md
     S.mark = add.markChance ? { chance: add.markChance, amp: add.markAmp || 0.15, dur: 3 + (add.markDuration || 0) } : null;
     S.pierce = add.pierceChance || 0;
@@ -1126,7 +1426,7 @@ export class World {
     return '';
   }
 
-  specialCost(t, s) { const rk = t.specials[s.id] || 0; return Math.max(1, Math.round(s.cost.base * Math.pow(s.cost.growth || 1.5, rk))); }
+  specialCost(t, s) { const rk = t.specials[s.id] || 0; return Math.max(1, Math.round(s.cost.base * Math.pow(s.cost.growth || 1.5, rk) * factor(t.mods.mult.specialCost))); }
 
   buySpecial(t, sid, pid = this.me) {
     const P = this.players.get(pid);
@@ -1148,7 +1448,7 @@ export class World {
   repairCost(t) {
     if (t.hp >= t.maxHp - 0.5) return 0;
     const k = (this.G.towers && this.G.towers.repairCost) || 0.5;
-    return Math.max(1, Math.ceil(((t.maxHp - t.hp) / t.maxHp) * t.invested * k));
+    return Math.max(1, Math.ceil(((t.maxHp - t.hp) / t.maxHp) * t.invested * k * factor(t.mods.mult.repairCost)));
   }
 
   /** Anyone may repair any tower (paying from their own gold). */
@@ -1189,7 +1489,7 @@ export class World {
     return refund;
   }
 
-  sellValue(t) { return Math.round(t.invested * ((this.G.towers && this.G.towers.sellRefund) || 0.6) * (t.hp / t.maxHp > 0.5 ? 1 : 0.5 + t.hp / t.maxHp)); }
+  sellValue(t) { return Math.round(t.invested * Math.min(0.95, ((this.G.towers && this.G.towers.sellRefund) || 0.6) + (t.mods.add.sellRefund || 0)) * (t.hp / t.maxHp > 0.5 ? 1 : 0.5 + t.hp / t.maxHp)); }
 
   removeTower(t, destroyed) {
     this.towers.delete(t.id);
@@ -1203,11 +1503,18 @@ export class World {
   /** type: damage type (resistances), attacker: the monster that hit (reflection), ranged: it was a shot. */
   damageTower(t, d, type = 'physical', attacker = null, ranged = false) {
     if (!this.towers.has(t.id)) return;
+    if (type === 'poison') { this.emit({ k: 'immune', id: t.id, x: t.x, z: t.z }); return; } // stone and timber cannot be poisoned
     const S = t.S || {};
+    // a monster's blow can be a critical hit; crit resistance makes that rarer and softer
+    let crit = 0;
+    if (attacker && attacker.crit > 0) {
+      const cr = S.critResist || 0;
+      if (Math.random() < attacker.crit * (1 - cr)) { crit = 1; d *= 1 + (((this.G.monsterCrit && this.G.monsterCrit.multiplier) || 1.5) - 1) * (1 - cr); }
+    }
     d *= 1 - ((S.resist && S.resist[type]) || 0);
     t.hp -= d; t.lastHit = this.t; t.flash = 0.12;
     this.wallsChanged = true;
-    this.emit({ k: 'towerHit', id: t.id, x: t.x, z: t.z, d: Math.round(d) });
+    this.emit({ k: 'towerHit', id: t.id, x: t.x, z: t.z, d: Math.round(d), crit });
     if (S.reflect > 0 && attacker && this.enemies.has(attacker.id)) {
       const near = Math.hypot(attacker.x - t.x, attacker.z - t.z) < 4;
       const share = ranged ? (S.reflectRanged > 0 ? S.reflect * Math.min(1, S.reflectRanged) : 0) : near ? S.reflect : 0; // Mirror Stone: shots bounce back too
@@ -1224,7 +1531,7 @@ export class World {
     for (const t of this.towers.values()) {
       t.flash = Math.max(0, t.flash - dt);
       const S = t.S;
-      if (this.t - t.lastHit > (T.regenAfter || 5) && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * (T.regen || 0.03) * dt);
+      if (this.t - t.lastHit > (T.regenAfter || 5) && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * ((T.regen || 0.03) + (S.regen || 0)) * dt);
       if (S.regenCombat > 0 && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * S.regenCombat * dt); // Living Stone
       if (S.spikes > 0) { // Earthspikes: hurts whatever stands against the wall
         t.spikeT -= dt;
@@ -1258,11 +1565,14 @@ export class World {
 
   towerHit(t) {
     const S = t.S;
-    const h = { dmg: S.damage, type: t.def.attack.damageType, crit: S.crit, critMul: S.critMul, kb: 0, src: 'tower', tower: t.id };
+    const h = { dmg: S.damage, type: t.def.attack.damageType || 'physical', crit: S.crit, critMul: S.critMul, kb: 0, src: 'tower', tower: t.id, ce: S.ce, extra: S.extra };
     if (S.mark) h.mark = S.mark;
     if (S.shred) h.shred = S.shred;
     if (S.shatter) h.shatter = S.shatter;
     if (S.combust) h.combust = { pct: S.combust, radius: 2.2, tower: t.id };
+    if (S.execute) h.execute = S.execute;
+    if (S.elite) h.elite = S.elite;
+    if (S.armourPierce) h.pierceArm = S.armourPierce;
     return h;
   }
 
@@ -1280,7 +1590,7 @@ export class World {
     }
     // the main target plus extra projectiles at other enemies (chance over 100% = guaranteed + chance of one more)
     const targets = [tgt];
-    const extra = this.rollCount(S.extra);
+    const extra = this.rollCount(S.extraShots);
     if (extra > 0) {
       const others = [];
       this.forNear(t.x, t.z, S.range, (e) => { if (e !== tgt && Math.hypot(e.x - t.x, e.z - t.z) - e.r <= S.range) others.push(e); });
@@ -1289,6 +1599,7 @@ export class World {
     }
     targets.forEach((e, n) => {
       const P = A.projectile || {};
+      if (A.type === 'chain') { this.zap(t, e); return; }
       if (A.type === 'lob') {
         const dist = Math.hypot(e.x - t.x, e.z - t.z), fl = Math.max(0.35, dist / (P.speed || 10));
         const sp = e.moving || 0, ex = e.x + Math.cos(e.face) * sp * fl * 0.85, ez = e.z + Math.sin(e.face) * sp * fl * 0.85; // lead the target
@@ -1303,6 +1614,22 @@ export class World {
         this.projs.push({ owner: 'tower', kind: 'homing', tower: t.id, target: e.id, x: t.x + Math.cos(a) * 0.5, z: t.z + Math.sin(a) * 0.5, y: top, vx: Math.cos(a) * (P.speed || 20), vz: Math.sin(a) * (P.speed || 20), speed: P.speed || 20, left: S.range * 1.8 + 4, r: 0.35, model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.4, t.evo * 0.025)), spin: P.spin, color: A.color, size: 0.2, hit: this.towerHit(t), explode: S.explode ? { r: S.explode, mul: 1 } : null, ground: S.ground ? { ...S.ground, dps: S.ground.dps * S.damage } : null, split: S.split, bounce: S.bounce, bounces: 0, hitSet: new Set(), id: this.nextId++, t: 0 });
       }
     });
+  }
+
+  /** Storm Tower: a bolt that jumps from monster to monster, a little weaker each jump. */
+  zap(t, first) {
+    const A = t.def.attack, S = t.S, base = this.towerHit(t);
+    const jumps = this.rollCount(S.chains), seen = new Set(), pts = [[t.x, 2.6, t.z]];
+    let cur = first, fx = t.x, fz = t.z, mul = 1;
+    for (let i = 0; i <= jumps && cur; i++) {
+      seen.add(cur.id);
+      pts.push([cur.x, 1 * (cur.scale || 1), cur.z]);
+      this.damageEnemy(cur, { ...base, dmg: base.dmg * mul }, fx, fz);
+      mul *= A.falloff || 0.75;
+      fx = cur.x; fz = cur.z;
+      cur = this.nearestEnemy(fx, fz, A.chainRange || 3.6, (q) => !seen.has(q.id));
+    }
+    this.emit({ k: 'zap', pts, color: A.color });
   }
 
   novaPulse(t, mul) {

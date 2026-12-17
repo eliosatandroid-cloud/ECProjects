@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_ballista",
+  "evolution": true,
+  "name": "Ballista Bolt",
+  "icon": "➹",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "pierceChance",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Now and then a huge bolt goes through every monster in a line. +4% chance of a piercing ballista bolt (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_gale"
+  ]
+}

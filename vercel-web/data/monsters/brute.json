@@ -1,0 +1,33 @@
+{
+  "id": "brute",
+  "name": "Brute",
+  "model": "monster_big1",
+  "scale": 1.7,
+  "radius": 0.85,
+  "hp": 130,
+  "traits": [
+    "tough"
+  ],
+  "speed": 1.7,
+  "armour": 10,
+  "knockbackResist": 0.8,
+  "focus": "cavern",
+  "aggro": 4,
+  "attack": {
+    "type": "melee",
+    "damage": 22,
+    "range": 2,
+    "cooldown": 2.4,
+    "windup": 0.8,
+    "sound": "swing_heavy",
+    "color": "#ffd08a",
+    "arc": 140
+  },
+  "gold": [
+    6,
+    10
+  ],
+  "xp": 22,
+  "cost": 5,
+  "minWave": 4
+}

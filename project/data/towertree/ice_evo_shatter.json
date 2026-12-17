@@ -5,11 +5,11 @@
   "name": "Shatter",
   "icon": "💎",
   "pos": [
-    0,
+    1,
     1
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "sapphire",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.15
     }
   ],
-  "description": "Frozen monsters take +15% damage per point from this tower.",
+  "description": "Frozen monsters take +15% damage (Ice Towers) per point.",
   "requires": [
     "ice_evo_glacier"
   ]

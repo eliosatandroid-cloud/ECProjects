@@ -1,0 +1,23 @@
+{
+  "tree": "arcane",
+  "id": "arcane_runes",
+  "name": "Quickened Runes",
+  "icon": "⚡",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% firing rate (Arcane Towers) per point."
+}

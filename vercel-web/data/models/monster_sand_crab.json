@@ -1,0 +1,351 @@
+{
+  "id": "monster_sand_crab",
+  "note": "Sand crab. +X forward; legs alternate legL/legR so it scuttles.",
+  "parts": [
+    {
+      "name": "body",
+      "pos": [
+        0,
+        0.32,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.32,
+      "scale": [
+        0.85,
+        0.5,
+        1.25
+      ],
+      "detail": 9,
+      "color": "#d0603a"
+    },
+    {
+      "name": "eyeStalkL",
+      "pos": [
+        0.22,
+        0.46,
+        -0.1
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.02,
+      "radiusBottom": 0.025,
+      "height": 0.16,
+      "detail": 5,
+      "color": "#d0603a"
+    },
+    {
+      "name": "eyeStalkR",
+      "pos": [
+        0.22,
+        0.46,
+        0.1
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.02,
+      "radiusBottom": 0.025,
+      "height": 0.16,
+      "detail": 5,
+      "color": "#d0603a"
+    },
+    {
+      "name": "eyeL",
+      "pos": [
+        0.22,
+        0.56,
+        -0.1
+      ],
+      "shape": "sphere",
+      "radius": 0.04,
+      "detail": 5,
+      "color": "#101010"
+    },
+    {
+      "name": "eyeR",
+      "pos": [
+        0.22,
+        0.56,
+        0.1
+      ],
+      "shape": "sphere",
+      "radius": 0.04,
+      "detail": 5,
+      "color": "#101010"
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [
+        0.18,
+        0.34,
+        -0.32
+      ],
+      "rot": [
+        30,
+        0,
+        -60
+      ],
+      "shape": "box",
+      "size": [
+        0.07,
+        0.26,
+        0.07
+      ],
+      "offset": [
+        0,
+        -0.13,
+        0
+      ],
+      "color": "#e88050",
+      "children": [
+        {
+          "name": "clawL",
+          "pos": [
+            0,
+            -0.3,
+            0
+          ],
+          "shape": "box",
+          "size": [
+            0.16,
+            0.14,
+            0.1
+          ],
+          "color": "#e88050"
+        },
+        {
+          "name": "pincerL",
+          "pos": [
+            0.06,
+            -0.4,
+            0
+          ],
+          "shape": "box",
+          "size": [
+            0.06,
+            0.1,
+            0.06
+          ],
+          "color": "#e88050"
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "anim": "weapon",
+      "swing": [
+        -60,
+        -130
+      ],
+      "pos": [
+        0.18,
+        0.34,
+        0.32
+      ],
+      "rot": [
+        -30,
+        0,
+        -60
+      ],
+      "shape": "box",
+      "size": [
+        0.07,
+        0.26,
+        0.07
+      ],
+      "offset": [
+        0,
+        -0.13,
+        0
+      ],
+      "color": "#e88050",
+      "children": [
+        {
+          "name": "clawR",
+          "pos": [
+            0,
+            -0.3,
+            0
+          ],
+          "shape": "box",
+          "size": [
+            0.18,
+            0.16,
+            0.12
+          ],
+          "color": "#e88050"
+        },
+        {
+          "name": "pincerR",
+          "pos": [
+            0.07,
+            -0.42,
+            0
+          ],
+          "shape": "box",
+          "size": [
+            0.07,
+            0.11,
+            0.07
+          ],
+          "color": "#e88050"
+        }
+      ]
+    },
+    {
+      "name": "leg0L",
+      "anim": "legL",
+      "pos": [
+        -0.12,
+        0.3,
+        -0.34
+      ],
+      "rot": [
+        55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    },
+    {
+      "name": "leg0R",
+      "anim": "legR",
+      "pos": [
+        -0.12,
+        0.3,
+        0.34
+      ],
+      "rot": [
+        -55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    },
+    {
+      "name": "leg1L",
+      "anim": "legR",
+      "pos": [
+        0.0,
+        0.3,
+        -0.34
+      ],
+      "rot": [
+        55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    },
+    {
+      "name": "leg1R",
+      "anim": "legL",
+      "pos": [
+        0.0,
+        0.3,
+        0.34
+      ],
+      "rot": [
+        -55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    },
+    {
+      "name": "leg2L",
+      "anim": "legL",
+      "pos": [
+        0.12,
+        0.3,
+        -0.34
+      ],
+      "rot": [
+        55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    },
+    {
+      "name": "leg2R",
+      "anim": "legR",
+      "pos": [
+        0.12,
+        0.3,
+        0.34
+      ],
+      "rot": [
+        -55,
+        0,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.34,
+        0.04
+      ],
+      "offset": [
+        0,
+        -0.17,
+        0
+      ],
+      "color": "#d0603a"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "el_arcane",
+  "name": "Arcane Affinity",
+  "icon": "✦",
+  "pos": [
+    13,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "arcaneDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% arcane damage per point."
+}

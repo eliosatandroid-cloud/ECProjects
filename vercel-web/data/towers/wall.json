@@ -1,0 +1,51 @@
+{
+  "id": "wall",
+  "order": 9,
+  "name": "Stone Wall",
+  "icon": "🧱",
+  "color": "#a89f90",
+  "model": "tower_wall",
+  "cost": 20,
+  "hp": 900,
+  "wall": true,
+  "description": "Does not attack. Blocks the path: monsters walk around it, or break it when that is quicker. Gold makes it thicker.",
+  "attack": null,
+  "upgrades": {
+    "hp": {
+      "name": "Thickness",
+      "perLevel": 0.25,
+      "cost": {
+        "base": 12,
+        "growth": 1.12
+      }
+    }
+  },
+  "specials": [
+    {
+      "id": "spikes",
+      "name": "Spiked Stones",
+      "icon": "✴",
+      "description": "+5% of melee damage taken is reflected at the attacker per rank.",
+      "cost": {
+        "base": 2,
+        "growth": 1.5
+      },
+      "effects": {
+        "reflect": 0.05
+      }
+    },
+    {
+      "id": "mortar",
+      "name": "Hard Mortar",
+      "icon": "🛡",
+      "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
+      "cost": {
+        "base": 2,
+        "growth": 1.5
+      },
+      "effects": {
+        "resistAll": 0.04
+      }
+    }
+  ]
+}

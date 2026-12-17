@@ -1,0 +1,32 @@
+{
+  "tree": "arcane",
+  "id": "arcane_spire",
+  "name": "Archmage Spire",
+  "icon": "🗼",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Capstone. +4% damage, +3% firing rate (Arcane Towers) per point.",
+  "requires": [
+    "arcane_resonance",
+    "arcane_sigil"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "grunt",
+  "name": "Grunt",
+  "model": "monster_melee1",
+  "scale": 1,
+  "radius": 0.45,
+  "hp": 30,
+  "speed": 2.5,
+  "focus": "mixed",
+  "aggro": 4,
+  "attack": {
+    "type": "melee",
+    "damage": 8,
+    "range": 1.2,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "sound": "swing",
+    "color": "#ffb3a0"
+  },
+  "gold": [
+    2,
+    3
+  ],
+  "xp": 5,
+  "cost": 1
+}

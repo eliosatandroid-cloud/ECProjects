@@ -1,0 +1,28 @@
+{
+  "id": "bow",
+  "name": "Bow",
+  "slot": "mainHand",
+  "kind": "bow",
+  "twoHanded": true,
+  "model": "item_bow",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A plain hunting bow."
+}

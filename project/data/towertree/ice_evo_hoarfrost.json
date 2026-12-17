@@ -1,0 +1,33 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_hoarfrost",
+  "evolution": true,
+  "name": "Hoarfrost",
+  "icon": "🌫",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "slowDuration",
+      "mode": "add",
+      "perPoint": 0.25
+    },
+    {
+      "stat": "slow",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+0.25s slow duration, +1% slow (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_rime"
+  ]
+}

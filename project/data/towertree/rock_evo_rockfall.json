@@ -5,11 +5,11 @@
   "name": "Rockfall",
   "icon": "☄",
   "pos": [
-    2,
+    3,
     1
   ],
   "cost": {
-    "gem": "emerald",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.25
     }
   ],
-  "description": "Each impact throws a shard at a nearby monster (35% damage): +25% chance per point. Over 100%: more shards.",
+  "description": "Shards fly off at nearby monsters. +0.25 rock shards per impact (Seismic Towers) per point.",
   "requires": [
     "rock_evo_titan"
   ]

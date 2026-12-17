@@ -1,0 +1,84 @@
+{
+  "id": "bow_shoot",
+  "name": "Bow shot (monster)",
+  "description": "Monster motion: raises the bow arm forward, draws with the other hand, releases at about t = 0.7.",
+  "duration": 0.9,
+  "tracks": {
+    "armL": [
+      {
+        "t": 0,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 0.3,
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      {
+        "t": 0.85,
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      {
+        "t": 1,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "armR": [
+      {
+        "t": 0,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 0.3,
+        "rot": [
+          0,
+          -30,
+          80
+        ]
+      },
+      {
+        "t": 0.65,
+        "rot": [
+          0,
+          -60,
+          70
+        ]
+      },
+      {
+        "t": 0.72,
+        "rot": [
+          0,
+          -10,
+          85
+        ]
+      },
+      {
+        "t": 1,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

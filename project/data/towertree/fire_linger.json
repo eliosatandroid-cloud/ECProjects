@@ -8,8 +8,8 @@
     1
   ],
   "cost": {
-    "gem": "sapphire",
-    "base": 2,
+    "gem": "ruby",
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.3
     }
   ],
-  "description": "Burning ground lasts +0.3 s per point.",
+  "description": "+0.3s burning time (Fire Towers) per point.",
   "requires": [
     "fire_fuel"
   ]

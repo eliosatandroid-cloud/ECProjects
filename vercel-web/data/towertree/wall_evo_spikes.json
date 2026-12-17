@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_spikes",
+  "evolution": true,
+  "name": "Earthspikes",
+  "icon": "⛰",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "spikes",
+      "mode": "add",
+      "perPoint": 0.006
+    }
+  ],
+  "description": "Spikes burst from the ground at anything that stands against the wall. Earthspikes deal +0.6%/s of its health (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_living"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_mend",
+  "name": "Mossy Mend",
+  "icon": "🌿",
+  "pos": [
+    4,
+    5
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "regen",
+      "mode": "add",
+      "perPoint": 0.004
+    }
+  ],
+  "description": "+0.4%/s health regeneration out of combat (Venom Towers) per point.",
+  "requires": [
+    "poison_steady"
+  ]
+}

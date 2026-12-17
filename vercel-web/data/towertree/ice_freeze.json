@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_freeze",
+  "name": "Flash Freeze",
+  "icon": "🧊",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "freezeChance",
+      "mode": "add",
+      "perPoint": 0.015
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+1.5% freeze chance (Ice Towers) per point.",
+  "requires": [
+    "ice_reach",
+    "ice_pulse"
+  ]
+}

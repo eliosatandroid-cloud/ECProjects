@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_linger",
+  "name": "Lingering Cold",
+  "icon": "⏳",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "slowDuration",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+0.15s slow duration (Ice Towers) per point.",
+  "requires": [
+    "ice_chill"
+  ]
+}

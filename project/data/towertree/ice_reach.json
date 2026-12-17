@@ -9,7 +9,7 @@
   ],
   "cost": {
     "gem": "topaz",
-    "base": 2,
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.03
     }
   ],
-  "description": "+3% Ice Tower ring size per point.",
+  "description": "+3% range (Ice Towers) per point.",
   "requires": [
     "ice_bite"
   ]

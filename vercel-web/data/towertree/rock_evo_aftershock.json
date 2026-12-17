@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_aftershock",
+  "evolution": true,
+  "name": "Aftershock",
+  "icon": "〰",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "aftershock",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "The ground heaves again a moment after each impact. Aftershock deals +15% of the hit (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

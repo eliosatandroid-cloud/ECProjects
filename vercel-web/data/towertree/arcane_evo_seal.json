@@ -1,0 +1,32 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_seal",
+  "evolution": true,
+  "name": "Seal of Doom",
+  "icon": "🎯",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "markChance",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "markAmp",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+6% chance to mark, +2% damage taken by marked monsters (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_core"
+  ]
+}

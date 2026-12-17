@@ -5,11 +5,11 @@
   "name": "Permafrost",
   "icon": "❄",
   "pos": [
-    2,
+    3,
     1
   ],
   "cost": {
-    "gem": "topaz",
+    "gem": "sapphire",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.8
     }
   ],
-  "description": "Each pulse leaves a freezing field that slows for 0.8 s per point.",
+  "description": "Each pulse leaves freezing ground behind. +0.8s freezing ground (Ice Towers) per point.",
   "requires": [
     "ice_evo_glacier"
   ]

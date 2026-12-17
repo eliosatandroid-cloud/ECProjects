@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_critfx",
+  "name": "Crippling Shots",
+  "icon": "🦵",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Weaker crits already stun. Crits count +5% stronger for their effect (Arrow Towers) per point.",
+  "requires": [
+    "arrow_long"
+  ]
+}

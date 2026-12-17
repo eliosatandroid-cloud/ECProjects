@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_coldsnap",
+  "evolution": true,
+  "name": "Cold Snap",
+  "icon": "💔",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Ignores 6% of monster armour (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_hoarfrost"
+  ]
+}

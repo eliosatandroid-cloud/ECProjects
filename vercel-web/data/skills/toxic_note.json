@@ -1,0 +1,33 @@
+{
+  "id": "toxic_note",
+  "name": "Toxic Note",
+  "icon": "☣",
+  "type": "projectile",
+  "damage": 14,
+  "damageType": "poison",
+  "cooldown": 6,
+  "range": 10,
+  "speed": 8,
+  "radius": 0.4,
+  "color": "#7dff6a",
+  "size": 0.3,
+  "model": "proj_toxic_note",
+  "explode": {
+    "radius": 1.6,
+    "damage": 0.6
+  },
+  "ground": {
+    "radius": 2.4,
+    "duration": 4,
+    "dps": 0.45,
+    "kind": "poison"
+  },
+  "anim": [
+    "bard_strum",
+    "cast_thrust"
+  ],
+  "sound": "cast",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A note that bursts into a lingering poison cloud."
+}

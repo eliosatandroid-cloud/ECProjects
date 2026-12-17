@@ -1,0 +1,88 @@
+{
+  "id": "ruin_pillar",
+  "note": "Ruin: a broken column on a square base, with its top lying beside it.",
+  "parts": [
+    {
+      "name": "base",
+      "shape": "box",
+      "pos": [
+        0,
+        0.15,
+        0
+      ],
+      "size": [
+        0.8,
+        0.3,
+        0.8
+      ],
+      "color": "#7a7468"
+    },
+    {
+      "name": "shaft",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.1,
+        0
+      ],
+      "radiusTop": 0.26,
+      "radiusBottom": 0.3,
+      "height": 1.6,
+      "detail": 10,
+      "color": "#9a9486"
+    },
+    {
+      "name": "broken",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        1.98,
+        0
+      ],
+      "radiusTop": 0.2,
+      "radiusBottom": 0.26,
+      "height": 0.18,
+      "detail": 7,
+      "color": "#9a9486",
+      "rot": [
+        8,
+        0,
+        6
+      ]
+    },
+    {
+      "name": "fallen",
+      "shape": "cylinder",
+      "pos": [
+        0.9,
+        0.26,
+        0.3
+      ],
+      "radiusTop": 0.26,
+      "radiusBottom": 0.26,
+      "height": 1.1,
+      "detail": 10,
+      "color": "#9a9486",
+      "rot": [
+        90,
+        0,
+        25
+      ]
+    },
+    {
+      "name": "cap",
+      "shape": "box",
+      "pos": [
+        -0.6,
+        0.12,
+        0.5
+      ],
+      "size": [
+        0.5,
+        0.24,
+        0.5
+      ],
+      "color": "#8a8478"
+    }
+  ]
+}

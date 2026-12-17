@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_stones",
+  "name": "Stone Economy",
+  "icon": "🔷",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "specialCost",
+      "mode": "mult",
+      "perPoint": -0.03
+    }
+  ],
+  "description": "-3% energy stone special cost (all towers) per point.",
+  "requires": [
+    "thrift"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_pestilence",
+  "evolution": true,
+  "name": "Pestilence",
+  "icon": "🦠",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+10% area, +5% chance of an extra shot (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_debilitate"
+  ]
+}

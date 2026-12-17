@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_critpow",
+  "name": "Earthshaker",
+  "icon": "🌋",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "seismicCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point.",
+  "requires": [
+    "rock_critfx"
+  ]
+}

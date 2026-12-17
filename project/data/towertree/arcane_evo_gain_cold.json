@@ -1,0 +1,28 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_gain_cold",
+  "evolution": true,
+  "name": "Frost Glyphs",
+  "icon": "❄",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainArcaneCold",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals cold damage (with its own resistances and crit effect). +5% of arcane hits added as cold damage (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_storm"
+  ]
+}

@@ -5,10 +5,12 @@
   "music": "town_loop.mid",
   "description": "The cavern lies under the old city square. Eight broken gates ring the ruins; bandits and sorcerers pour through two or three of them at once.",
   "size": {
-    "base": 40,
-    "perDifficulty": 3,
-    "max": 66
+    "base": 82,
+    "perDifficulty": 4,
+    "max": 120,
+    "perPlayer": 10
   },
+  "clearRadius": 3.5,
   "start": [
     0,
     0
@@ -144,6 +146,11 @@
     {
       "type": "swordsman",
       "weight": 1.5
+    },
+    {
+      "type": "wraith",
+      "weight": 0.7,
+      "minWave": 4
     }
   ],
   "bosses": [
@@ -157,19 +164,24 @@
     "diamond": 1,
     "sapphire": 1,
     "topaz": 1,
-    "emerald": 1
+    "emerald": 1,
+    "onyx": 1
   },
   "props": [
     {
       "model": "ruin_pillar",
       "zone": "inside",
-      "density": 0.025,
+      "density": 0.03,
       "blocks": true,
       "scale": [
         0.8,
         1.1
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        3
+      ]
     },
     {
       "model": "rubble",
@@ -185,13 +197,17 @@
     {
       "model": "boulder",
       "zone": "inside",
-      "density": 0.015,
+      "density": 0.025,
       "blocks": true,
       "scale": [
         0.5,
         0.7
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
     },
     {
       "model": "bush",

@@ -1,0 +1,10 @@
+{
+  "id": "gold",
+  "order": 0,
+  "name": "Gold",
+  "kind": "currency",
+  "icon": "🪙",
+  "color": "#ffd24a",
+  "description": "Dropped by every monster. Builds towers and raises their damage, range and firing rate. Lasts one run.",
+  "persist": false
+}

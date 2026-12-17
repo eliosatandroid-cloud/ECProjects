@@ -1,0 +1,1787 @@
+// The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
+// Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
+import { heroStats, heroSkills, towerTreeMods, factor } from './profile.js';
+import { TYPES, hitExtras, typeDamageStat, GAINS, critPowerStat } from './dmg.js';
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+const pickWeighted = (list, wf) => { const tot = list.reduce((s, x) => s + wf(x), 0); let r = Math.random() * tot; for (const x of list) { r -= wf(x); if (r <= 0) return x; } return list[list.length - 1]; };
+
+function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// tile kinds
+const FREE = 0, ROCK = 1, CAVERN = 2, TOWER = 3, KEEP = 4; // KEEP: walkable, never buildable (gate mouths)
+
+/** Bonus of a gold upgrade at a level: approaches `cap` (1 = +100%) closer and closer, never reaches it. */
+export function capBonus(level, step, cap) { return cap * (1 - Math.pow(1 - step, level)); }
+
+export class World {
+  /**
+   * players: [{ pid, name, classId, profile }] (one for solo; a profile object alone also works).
+   * opts: { regionId, difficulty, classId, seed, me (local pid), coop (co-op rules), remote (a copy on a joined device: no simulation) }
+   */
+  constructor(data, players, opts) {
+    if (!Array.isArray(players)) players = [{ pid: 'p1', name: players.name || '', classId: opts.classId || players.classId, profile: players }];
+    this.data = data;
+    this.G = data.game;
+    this.DT = this.G.damageTypes || {};
+    this.region = data.regions[opts.regionId];
+    this.difficulty = Math.max(1, opts.difficulty || 1);
+    this.coop = !!opts.coop || players.length > 1;
+    this.remote = !!opts.remote;
+    this.events = [];
+    this.nextId = 1;
+    this.t = 0;
+    this.over = null;
+    this.enemies = new Map();
+    this.towers = new Map();
+    this.projs = [];
+    this.grounds = [];
+    this.drops = [];
+    this.pending = []; // delayed hits (arrow rain, flurry pulses, boss slams)
+    this.buff = null;
+    this.seed = opts.seed !== undefined ? opts.seed : (Math.random() * 1e9) | 0;
+    this.players = new Map();
+    for (const p of players) {
+      const cls = data.classes[p.classId] || Object.values(data.classes)[0];
+      this.players.set(p.pid, { pid: p.pid, name: p.name || '', classId: cls.id, cls, profile: p.profile, input: null, gen: -1 });
+    }
+    this.me = opts.me && this.players.has(opts.me) ? opts.me : players[0].pid;
+    this.hostPid = players[0].pid;
+    // co-op: more monsters and a little more health per extra player; every player gets their own (smaller) share of the loot
+    const C = this.G.coop || {}, n = Math.max(1, players.length);
+    this.budgetMult = 1 + (C.budgetPerPlayer === undefined ? 0.65 : C.budgetPerPlayer) * (n - 1);
+    this.hpMult = 1 + (C.hpPerPlayer === undefined ? 0.12 : C.hpPerPlayer) * (n - 1);
+    this.goldShare = n > 1 ? (C.goldShare === undefined ? 0.6 : C.goldShare) : 1;
+    this.lootScale = 1 / this.budgetMult;
+    this.heroGen = 0; // bumps when walls change: each hero's chase field is worked out again
+    this.grid = new Map(); // monsters by area (cells of 4 m): near-enemy look-ups check only the cells around
+    this.buildMap();
+    this.initRun();
+  }
+
+  /** The local player and the old single-player names for their things. */
+  get P() { return this.players.get(this.me); }
+  get profile() { return this.P.profile; }
+  get hero() { return this.P.hero; }
+  get run() { return this.P.run; }
+  get stats() { return this.P.stats; }
+  get skills() { return this.P.skills; }
+  get cls() { return this.P.cls; }
+  get classId() { return this.P.classId; }
+  heroes() { const out = []; for (const P of this.players.values()) if (P.hero) out.push(P.hero); return out; }
+
+  emit(e) { this.events.push(e); }
+
+  /* =============================================================== map */
+
+  buildMap() {
+    const R = this.region, G = this.G;
+    const T = (this.tile = G.tileSize || 2);
+    const sz = R.size || { base: 30 };
+    // bigger on higher difficulty, and room to spread out for every extra co-op player (that part may go past "max")
+    const extra = (sz.perPlayer || 0) * (this.players.size - 1);
+    let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * (this.difficulty - 1)) + extra;
+    let N = Math.max(10, Math.round(size / T));
+    this.N = N;
+    this.half = (N * T) / 2;
+    this.cells = new Uint8Array(N * N);
+    this.towerAt = new Int32Array(N * N);
+    const rand = mulberry(this.seed);
+    this.rand = rand;
+
+    // cavern (2x2 tiles) at the region's start position
+    const ct = (G.cavern && G.cavern.tiles) || 2;
+    const st = R.start || [0, 0];
+    const ci = clamp(Math.round(((st[0] + 1) / 2) * N - ct / 2), 1, N - ct - 1);
+    const cj = clamp(Math.round(((st[1] + 1) / 2) * N - ct / 2), 1, N - ct - 1);
+    for (let i = ci; i < ci + ct; i++) for (let j = cj; j < cj + ct; j++) this.cells[j * N + i] = CAVERN;
+    const cx = -this.half + (ci + ct / 2) * T, cz = -this.half + (cj + ct / 2) * T;
+    this.cavern = { x: cx, z: cz, ci, cj, n: ct, half: (ct * T) / 2, hp: 1, maxHp: 1, lastHit: -99, face: 0 };
+    // the entrance faces the middle of the map (or +X when the cavern is in the middle)
+    const toMid = Math.atan2(-cz, -cx);
+    this.cavern.face = Math.hypot(cx, cz) < T * 2 ? 0 : Math.round(toMid / (Math.PI / 2)) * (Math.PI / 2);
+
+    // gates on the map edge
+    this.gates = [];
+    for (const [id, p] of Object.entries(R.gates || {})) {
+      const nx = clamp(p[0], -1, 1), nz = clamp(p[1], -1, 1);
+      let gi, gj, dir;
+      if (Math.abs(nx) >= Math.abs(nz)) { gi = nx > 0 ? N - 1 : 0; gj = clamp(Math.round(((nz + 1) / 2) * (N - 1)), 1, N - 2); dir = [nx > 0 ? -1 : 1, 0]; }
+      else { gj = nz > 0 ? N - 1 : 0; gi = clamp(Math.round(((nx + 1) / 2) * (N - 1)), 1, N - 2); dir = [0, nz > 0 ? -1 : 1]; }
+      const x = this.tx(gi), z = this.tx(gj);
+      this.gates.push({ id, i: gi, j: gj, x, z, dir, sx: x - dir[0] * T * 1.6, sz: z - dir[1] * T * 1.6, active: false });
+      // keep the mouth and two tiles inward walkable and unbuildable
+      for (let k = 0; k < 2; k++) {
+        const a = gi + dir[0] * k, b = gj + dir[1] * k;
+        for (const [oi, oj] of [[0, 0], [dir[1], dir[0]], [-dir[1], -dir[0]]]) { const ii = a + oi, jj = b + oj; if (this.inGrid(ii, jj) && this.cells[jj * N + ii] === FREE) this.cells[jj * N + ii] = KEEP; }
+      }
+    }
+
+    // props: blocking ones take a whole tile; they never cut a gate off from the cavern.
+    // "cluster": [min, max] places blocking props in small clumps (cover to fight behind); "density" counts tiles, not clumps.
+    this.props = [];
+    const clear = R.clearRadius === undefined ? 2.5 : R.clearRadius; // tiles kept open around the cavern for building
+    const near = (i, j, r) => Math.abs(i - (ci + 0.5)) <= r + 0.5 && Math.abs(j - (cj + 0.5)) <= r + 0.5;
+    const nearGate = (i, j) => this.gates.some((g) => Math.abs(g.i - i) + Math.abs(g.j - j) < 4);
+    for (const pr of R.props || []) {
+      if (pr.zone === 'outside') { this.scatterOutside(pr, rand); continue; }
+      const count = pr.count || Math.round((pr.density || 0) * N * N);
+      const placeRock = (i, j, sc) => {
+        const k = j * N + i;
+        if (!this.inGrid(i, j) || this.cells[k] !== FREE || near(i, j, clear) || nearGate(i, j)) return false;
+        this.cells[k] = ROCK;
+        if (!this.gatesReachCavern()) { this.cells[k] = FREE; return false; }
+        this.props.push({ model: pr.model, x: this.tx(i) + (rand() - 0.5) * 0.3, z: this.tx(j) + (rand() - 0.5) * 0.3, rot: rand() * 360, scale: sc * (T / 2), jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
+        return true;
+      };
+      for (let n = 0; n < count;) {
+        let i = Math.floor(rand() * N), j = Math.floor(rand() * N);
+        const k = j * N + i;
+        const sc = pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1;
+        if (pr.blocks) {
+          // a clump: a short random walk from the first tile
+          const cl = pr.cluster ? pr.cluster[0] + Math.floor(rand() * (pr.cluster[1] - pr.cluster[0] + 1)) : 1;
+          for (let c = 0; c < cl && n < count; c++, n++) {
+            if (c > 0) { const d = Math.floor(rand() * 4); i += [1, -1, 0, 0][d]; j += [0, 0, 1, -1][d]; }
+            placeRock(i, j, c === 0 ? sc : pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1);
+          }
+          continue;
+        }
+        n++;
+        if (this.cells[k] !== FREE || near(i, j, 2.5)) continue;
+        {
+          this.props.push({ model: pr.model, x: this.tx(i) + (rand() - 0.5) * T * 0.7, z: this.tx(j) + (rand() - 0.5) * T * 0.7, rot: rand() * 360, scale: sc, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
+        }
+      }
+    }
+    this.flowDirty = true;
+    this.computeFlow();
+  }
+
+  /** Decoration beyond the walls (never in the way). */
+  scatterOutside(pr, rand) {
+    const h = this.half, R = this.region;
+    const count = Math.round((pr.count || 0) * Math.max(1, h / 25)); // counts in the data are for a 50 m field: longer edges get more
+    for (let n = 0; n < count; n++) {
+      const side = Math.floor(rand() * 4), along = (rand() * 2 - 1) * (h + 12), out = h + 2 + rand() * 13;
+      let x, z;
+      if (side === 0) { x = along; z = -out; } else if (side === 1) { x = out; z = along; } else if (side === 2) { x = along; z = out; } else { x = -out; z = along; }
+      if (R.sea === 'north' && z < -h && pr.notSea !== false) continue; // nothing grows in the sea
+      if (this.gates.some((g) => Math.hypot(g.sx - x, g.sz - z) < 5)) continue; // keep the paths to the gates clear
+      const sc = pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1;
+      this.props.push({ model: pr.model, x, z, rot: rand() * 360, scale: sc, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0), outside: true });
+    }
+  }
+
+  tx(i) { return -this.half + (i + 0.5) * this.tile; }
+  tileOf(x) { return Math.floor((x + this.half) / this.tile); }
+  inGrid(i, j) { return i >= 0 && j >= 0 && i < this.N && j < this.N; }
+  cellAt(i, j) { return this.inGrid(i, j) ? this.cells[j * this.N + i] : -1; }
+  solid(i, j) { const c = this.cellAt(i, j); return c === ROCK || c === CAVERN || c === TOWER; }
+
+  gatesReachCavern() {
+    const N = this.N, seen = new Uint8Array(N * N), q = [];
+    const { ci, cj, n } = this.cavern;
+    for (let i = ci - 1; i <= ci + n; i++) for (let j = cj - 1; j <= cj + n; j++) {
+      if (!this.inGrid(i, j)) continue; const k = j * N + i;
+      if (this.cells[k] !== ROCK && this.cells[k] !== CAVERN) { seen[k] = 1; q.push(k); }
+    }
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], i = k % N, j = (k / N) | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = i + di, b = j + dj; if (!this.inGrid(a, b)) continue; const kk = b * N + a;
+        if (seen[kk] || this.cells[kk] === ROCK || this.cells[kk] === CAVERN) continue;
+        seen[kk] = 1; q.push(kk);
+      }
+    }
+    return this.gates.every((g) => seen[g.j * N + g.i]);
+  }
+
+  /** Distance field (Dijkstra) towards goal tiles. Towers can be walked "through" at a high price: monsters break them. */
+  /** towerCost(k): extra cost of walking 'through' the tower on tile k (the time to break it, in tiles), or null: towers count as floor. */
+  field(goals, towerCost) {
+    const N = this.N, NN = N * N, cells = this.cells, dist = new Float32Array(NN).fill(1e9);
+    // a binary heap in two flat arrays (no small arrays made per step: the paths are worked out often)
+    const cap = NN * 8 + 16;
+    if (!this._hc || this._hc.length < cap) { this._hc = new Float32Array(cap); this._hk = new Int32Array(cap); }
+    const hc = this._hc, hk = this._hk;
+    let n = 0;
+    const push = (c, k) => { let i = n++; while (i > 0) { const p = (i - 1) >> 1; if (hc[p] <= c) break; hc[i] = hc[p]; hk[i] = hk[p]; i = p; } hc[i] = c; hk[i] = k; };
+    const tcost = new Float32Array(NN); // the break cost of each tower tile, worked out once
+    if (towerCost) for (const t of this.towers.values()) { const k = t.j * N + t.i; tcost[k] = towerCost(k); }
+    for (const k of goals) { dist[k] = 0; push(0, k); }
+    const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1], DW = [1, 1, 1, 1, 1.414, 1.414, 1.414, 1.414];
+    while (n > 0) {
+      const c = hc[0], k = hk[0];
+      // pop
+      n--;
+      if (n > 0) {
+        const lc = hc[n], lk = hk[n];
+        let i = 0;
+        for (;;) { const l = i * 2 + 1, r = l + 1; let m = i, mc = lc; if (l < n && hc[l] < mc) { m = l; mc = hc[l]; } if (r < n && hc[r] < mc) m = r; if (m === i) break; hc[i] = hc[m]; hk[i] = hk[m]; i = m; }
+        hc[i] = lc; hk[i] = lk;
+      }
+      if (c > dist[k]) continue;
+      const i = k % N, j = (k / N) | 0;
+      for (let d = 0; d < 8; d++) {
+        const di = DI[d], dj = DJ[d], a = i + di, b = j + dj;
+        if (a < 0 || b < 0 || a >= N || b >= N) continue;
+        const kk = b * N + a, cell = cells[kk];
+        if (cell === ROCK || cell === CAVERN) continue;
+        if (di && dj) { const s1 = cells[j * N + a], s2 = cells[b * N + i]; if (s1 === ROCK || s2 === ROCK || (towerCost && (s1 === TOWER || s2 === TOWER))) continue; } // no corner cutting
+        const nc = c + DW[d] * (cell === TOWER ? (towerCost ? 1 + tcost[kk] : 1) : 1);
+        if (nc < dist[kk]) { dist[kk] = nc; if (n < cap) push(nc, kk); }
+      }
+    }
+    return dist;
+  }
+
+  computeFlow() {
+    const N = this.N, { ci, cj, n } = this.cavern, goals = [];
+    for (let i = ci; i < ci + n; i++) for (let j = cj; j < cj + n; j++) goals.push(j * N + i); // the cavern itself: walls around it cost their break time
+    this.goals = goals;
+    this.flowCavern = this.field(goals, this.breakCost(false));
+    this.flowHeavy = this.field(goals, this.breakCost(true));
+    this.flowDirect = this.field(goals, null); // ranged monsters: straight at the cavern, walls or not
+    this.flowDirty = false;
+    this.heroGen++;
+  }
+
+  set heroFieldDirty(v) { if (v) this.heroGen++; }
+
+  /** How long breaking the tower on a tile takes, as tiles of walking: monsters go round when that is quicker. */
+  breakCost(heavy) {
+    const P = this.G.pathing || {}, w = Math.max(1, this.wave || 1);
+    const dps = (heavy ? P.heavyBreakDps || 40 : P.breakDps || 12) * this.waveMult(this.G.waves && this.G.waves.damage, w);
+    const sp = P.speed || 2.4, T = this.tile;
+    return (k) => { const t = this.towers.get(this.towerAt[k]); return t ? ((t.hp / dps) * sp) / T : 0; };
+  }
+
+  /** The way to one hero (monsters chasing them), worked out again at most once a second. */
+  heroField(P) {
+    const h = P.hero, i = clamp(this.tileOf(h.x), 0, this.N - 1), j = clamp(this.tileOf(h.z), 0, this.N - 1);
+    if (P.flow && (P.flowAt === j * this.N + i || this.t < P.flowUntil) && P.gen === this.heroGen) return P.flow;
+    P.flow = this.field([j * this.N + i], this.breakCost(false));
+    P.flowUntil = this.t + ((this.G.pathing && this.G.pathing.interval) || 1);
+    P.flowAt = j * this.N + i;
+    P.gen = this.heroGen;
+    return P.flow;
+  }
+
+  /* =============================================================== run setup */
+
+  initRun() {
+    const G = this.G;
+    const c = this.cavern, off = c.half + 1.2;
+    let n = 0;
+    for (const P of this.players.values()) {
+      const st = heroStats(this.data, P.profile, P.classId);
+      P.stats = st;
+      P.skills = heroSkills(this.data, P.profile, P.classId);
+      const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
+      P.hero = {
+        pid: P.pid, x: c.x + Math.cos(a) * off, z: c.z + Math.sin(a) * off, face: c.face, r: 0.4,
+        hp: st.maxHp, maxHp: st.maxHp, level: 1, xp: 0, dead: false, respawn: 0,
+        cd: {}, act: null, dashT: 0, dashVx: 0, dashVz: 0, invuln: 1.5, lastHurt: -9, moveX: 0, moveZ: 0, moving: false, aim: null,
+      };
+      P.run = { gold: Math.round(st.startGold), stones: 0, gems: {}, kills: 0, wave: 0, bossesKilled: 0, earnedGold: 0, startTime: 0 };
+      n++;
+    }
+    const host = this.players.get(this.hostPid);
+    this.cavern.maxHp = this.cavern.hp = Math.round(host.stats.cavernHp * (1 + ((G.coop && G.coop.cavernPerPlayer) || 0) * (this.players.size - 1)));
+    this.kills = 0; this.wave = 0;
+    this.waveState = { phase: 'break', timer: (G.waves && G.waves.firstDelay) || 25, queue: [], elapsed: 0, next: null };
+    this.waveState.next = this.planWave(1);
+    this.markGates(this.waveState.next);
+    this.caches = [];
+    if (!this.remote) this.spawnCaches(((G.caches && G.caches.atStart) || 0));
+  }
+
+  /* =============================================================== treasure caches (a reason to roam the big maps) */
+
+  /** Scatter caches on open, reachable tiles away from the cavern, the gates and each other. */
+  spawnCaches(n) {
+    const C = this.G.caches;
+    if (!C || !n) return;
+    const N = this.N, T = this.tile, c = this.cavern, minD = C.minFromCavern || 14, max = C.max || 4;
+    for (let k = 0; k < n && this.caches.length < max; k++) {
+      for (let tries = 0; tries < 60; tries++) {
+        const i = 1 + Math.floor(Math.random() * (N - 2)), j = 1 + Math.floor(Math.random() * (N - 2)), kk = j * N + i;
+        if (this.cells[kk] !== FREE || !(this.flowDirect[kk] < 1e8)) continue;
+        const x = this.tx(i), z = this.tx(j);
+        if (Math.hypot(x - c.x, z - c.z) < minD) continue;
+        if (this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < T * 5)) continue;
+        if (this.caches.some((q) => Math.hypot(q.x - x, q.z - z) < minD * 0.8)) continue;
+        if (this.heroes().some((h) => Math.hypot(h.x - x, h.z - z) < 6)) continue;
+        const q = { id: this.nextId++, x, z, born: this.t };
+        this.caches.push(q);
+        this.emit({ k: 'cacheSpawn', id: q.id, x, z });
+        break;
+      }
+    }
+  }
+
+  /** A hero who walks up to a cache opens it: the loot is theirs (in co-op only they see it). */
+  updateCaches() {
+    const C = this.G.caches;
+    if (!C || !this.caches.length) return;
+    const rr = C.radius || 1.4;
+    for (let n = this.caches.length - 1; n >= 0; n--) {
+      const q = this.caches[n];
+      for (const P of this.players.values()) {
+        const h = P.hero;
+        if (h.dead || Math.hypot(h.x - q.x, h.z - q.z) > rr + h.r) continue;
+        this.caches.splice(n, 1);
+        this.openCache(P, q);
+        break;
+      }
+    }
+  }
+
+  openCache(P, q) {
+    const C = this.G.caches || {}, Dif = this.G.difficulty || {}, rew = 1 + (Dif.rewards || 0) * (this.difficulty - 1), w = Math.max(1, this.wave);
+    const st = P.stats, gold = Math.round(((C.gold && C.gold.base) || 20) + ((C.gold && C.gold.perWave) || 5) * w) * rew * (st.goldFind || 1);
+    // a few piles so it bursts open
+    const piles = 4;
+    for (let i = 0; i < piles; i++) this.drops.push({ id: this.nextId++, owner: P.pid, mat: 'gold', amount: Math.max(1, Math.round(gold / piles)), x: q.x, z: q.z, vx: Math.cos((i / piles) * TAU) * 2.2, vz: Math.sin((i / piles) * TAU) * 2.2, age: 0, fly: false });
+    const S = C.stones || {}, Gm = C.gem || {};
+    if (Math.random() < (S.chance || 0) * (st.stoneFind || 1)) for (let i = 0, k = rndInt((S.amount || [1, 1])[0], (S.amount || [1, 1])[1]); i < k; i++) this.addDrop('energy_stone', 1, q.x, q.z, P.pid);
+    if (Math.random() < (Gm.chance || 0) * (st.gemFind || 1) * rew) {
+      const gems = this.region.gems || { ruby: 1 };
+      this.addDrop(pickWeighted(Object.keys(gems), (g) => gems[g]), 1, q.x, q.z, P.pid);
+    }
+    if (C.xp) this.heroGainXp(Math.round(C.xp * w));
+    this.emit({ k: 'cacheOpen', id: q.id, pid: P.pid, x: q.x, z: q.z, v: Math.round(gold) });
+  }
+
+  /** A player leaves a co-op game: their hero goes, their towers stay (anyone may now look after them). */
+  removePlayer(pid) {
+    const P = this.players.get(pid);
+    if (!P || pid === this.hostPid) return;
+    this.players.delete(pid);
+    this.drops = this.drops.filter((d) => d.owner !== pid);
+    for (const e of this.enemies.values()) if (e.target && e.target.pid === pid) { e.target = null; e.chasing = false; }
+    this.emit({ k: 'leave', pid, name: P.name });
+  }
+
+  /* =============================================================== waves */
+
+  waveMult(block, w) { return block ? (1 + (block.perWave || 0) * (w - 1)) * Math.pow(block.growth || 1, w - 1) : 1; }
+
+  planWave(w) {
+    const R = this.region, W = this.G.waves || {};
+    const pats = (R.patterns || []).filter((p) => (p.minWave || 0) <= w);
+    const pat = pats.length ? pickWeighted(pats, (p) => p.weight || 1) : { name: 'All gates', sets: [this.gates.map((g) => g.id)] };
+    let set = pat.mode === 'cycle' ? pat.sets[(w - 1) % pat.sets.length] : pat.sets[Math.floor(Math.random() * pat.sets.length)];
+    set = set.slice();
+    if (pat.pick) { for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; } set = set.slice(0, pat.pick); }
+    const gates = this.gates.filter((g) => set.includes(g.id));
+    if (!gates.length) gates.push(...this.gates);
+    // the monsters: spend a budget that grows every wave
+    const B = W.budget || { base: 10, perWave: 3, growth: 1.05 };
+    let budget = (B.base + B.perWave * (w - 1)) * Math.pow(B.growth || 1, w - 1) * (this.budgetMult || 1);
+    const pool = (R.monsters || []).filter((m) => this.data.monsters[m.type] && (m.minWave || this.data.monsters[m.type].minWave || 0) <= w);
+    const list = [];
+    let guard = 0;
+    while (budget > 0 && pool.length && guard++ < 400) {
+      const pick = pickWeighted(pool, (m) => m.weight || 1);
+      const def = this.data.monsters[pick.type];
+      list.push({ type: pick.type });
+      budget -= def.cost || 1;
+    }
+    const isBoss = W.bossEvery && w % W.bossEvery === 0;
+    if (isBoss && (R.bosses || []).length) {
+      const nb = w >= W.bossEvery * 3 ? 2 : 1;
+      for (let i = 0; i < nb; i++) list.push({ type: R.bosses[Math.floor(Math.random() * R.bosses.length)], boss: true });
+    }
+    const ec = W.eliteChance || { base: 0, perWave: 0, max: 0 };
+    const eliteP = Math.min(ec.max || 0, (ec.base || 0) + (ec.perWave || 0) * (w - 1));
+    const dur = W.spawnDuration || 12;
+    const q = list.map((e, i) => ({ ...e, elite: !e.boss && Math.random() < eliteP, gate: gates[i % gates.length], at: e.boss ? dur * 0.5 : (i / Math.max(1, list.length)) * dur + rnd(-0.3, 0.3) }));
+    // enchanted monsters: (difficulty + wave) % per wave; over 100% = that many for sure plus a chance of one more
+    const En = this.G.enchanted;
+    let ench = 0;
+    if (En) {
+      const p = (En.perDifficulty === undefined ? 0.01 : En.perDifficulty) * this.difficulty + (En.perWave === undefined ? 0.01 : En.perWave) * w;
+      const n = this.rollCount(p);
+      const cands = q.filter((e) => !e.boss);
+      for (let k = 0; k < n && cands.length; k++) { const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0]; c.ench = this.pickElement(); ench++; }
+    }
+    q.sort((a, b) => a.at - b.at);
+    return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss, ench };
+  }
+
+  /** A damage type for an enchanted monster, weighted by the region's gems (each gem belongs to one type). */
+  pickElement() {
+    const gems = this.region.gems || {}, M = this.data.materials;
+    const opts = Object.keys(gems).filter((g) => M[g] && M[g].element && this.DT[M[g].element]);
+    if (!opts.length) return TYPES[Math.floor(Math.random() * TYPES.length)];
+    return M[pickWeighted(opts, (g) => gems[g])].element;
+  }
+
+  /** A random gem by the region's weights (the reward for a wave without an enchanted monster). */
+  pickGem() {
+    const gems = this.region.gems || { diamond: 1 };
+    const ids = Object.keys(gems).filter((g) => this.data.materials[g]);
+    return ids.length ? pickWeighted(ids, (g) => gems[g]) : 'diamond';
+  }
+
+  markGates(plan) { for (const g of this.gates) g.active = !!plan && plan.gates.includes(g.id); }
+
+  startWave() {
+    const ws = this.waveState;
+    const plan = ws.next || this.planWave(this.wave + 1);
+    this.wave = plan.wave;
+    for (const P of this.players.values()) P.run.wave = plan.wave;
+    ws.phase = 'spawning'; ws.queue = plan.queue; ws.elapsed = 0; ws.cur = plan; ws.next = null;
+    this.markGates(plan);
+    this.emit({ k: 'wave', wave: plan.wave, pattern: plan.pattern, boss: plan.boss, gates: plan.gates });
+  }
+
+  callEarlyBonus() { const W = this.G.waves || {}; return Math.round(this.waveState.timer * (W.callEarlyGoldPerSecond || 1) * (1 + 0.1 * this.wave)); }
+
+  /** Skip the rest of the break for bonus gold (every player gets it). */
+  callEarly() {
+    const ws = this.waveState;
+    if (ws.phase !== 'break' || this.over) return 0;
+    const bonus = this.callEarlyBonus();
+    for (const P of this.players.values()) {
+      P.run.gold += bonus; P.run.earnedGold += bonus;
+      if (bonus > 0) this.emit({ k: 'gold', pid: P.pid, x: P.hero.x, z: P.hero.z, v: bonus });
+    }
+    this.startWave();
+    return bonus;
+  }
+
+  updateWaves(dt) {
+    const ws = this.waveState, W = this.G.waves || {};
+    if (ws.phase === 'break') {
+      ws.timer -= dt;
+      if (ws.timer <= 0) this.startWave();
+      return;
+    }
+    ws.elapsed += dt;
+    const maxAlive = W.maxAlive || 70;
+    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive) this.spawnEnemy(ws.queue.shift());
+    if (!ws.queue.length) {
+      // a wave without an enchanted monster: every player gets one random gem
+      const En = this.G.enchanted;
+      if (En && ws.cur && !ws.cur.ench && En.waveReward) {
+        for (const P of this.players.values()) {
+          const g = this.pickGem();
+          P.run.gems[g] = (P.run.gems[g] || 0) + En.waveReward;
+          this.emit({ k: 'waveGem', pid: P.pid, mat: g, v: En.waveReward, x: P.hero.x, z: P.hero.z, wave: this.wave });
+        }
+      }
+      ws.phase = 'break';
+      ws.timer = W.breakTime || 15;
+      ws.next = this.planWave(this.wave + 1);
+      this.markGates(ws.next);
+      const C = this.G.caches; // every break a cache or two turns up somewhere on the map
+      if (C && this.wave >= (C.fromWave || 1)) this.spawnCaches(rndInt((C.perBreak || [1, 1])[0], (C.perBreak || [1, 1])[1]));
+      this.emit({ k: 'break', next: ws.next.wave, pattern: ws.next.pattern, gates: ws.next.gates, boss: ws.next.boss });
+    }
+  }
+
+  /** Chance of a monster's blow on a tower being a critical hit (towers resist it with crit resistance). */
+  monsterCrit(def, w, elite, boss) {
+    const C = this.G.monsterCrit || {};
+    if (def.critChance !== undefined) return def.critChance;
+    return Math.min(C.max || 0.3, (C.chance || 0) + (C.perWave || 0) * (w - 1)) + (elite ? C.elite || 0 : 0) + (boss ? C.boss || 0 : 0);
+  }
+
+  spawnEnemy(q) {
+    const def = this.data.monsters[q.type];
+    if (!def) return;
+    const W = this.G.waves || {}, Dif = this.G.difficulty || {}, w = this.wave, d = this.difficulty - 1;
+    const el = q.elite ? (W.elite || {}) : null;
+    const En = q.ench ? (this.G.enchanted || {}) : null, eh = En ? En.hp || 2.4 : 1, ed = En ? En.damage || 1.3 : 1, eg = En ? En.gold || 3 : 1, ex = En ? En.xp || 3 : 1, es = En ? En.scale || 1.15 : 1;
+    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh;
+    const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1) * ed;
+    const spM = Math.min((W.speed && W.speed.max) || 1.3, 1 + ((W.speed && W.speed.perWave) || 0) * (w - 1));
+    const goldM = (1 + ((W.gold && W.gold.perWave) || 0) * (w - 1)) * (1 + (Dif.rewards || 0) * d) * (el ? el.gold || 4 : 1) * eg;
+    const g = q.gate, spread = this.tile * 0.7;
+    const side = (Math.random() - 0.5) * 2 * spread;
+    const e = {
+      id: this.nextId++, def, type: q.type, boss: !!q.boss, elite: !!q.elite,
+      x: g.sx + g.dir[1] * side, z: g.sz + g.dir[0] * side, face: Math.atan2(g.dir[1], g.dir[0]),
+      r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1) * es, scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1) * es,
+      hp: def.hp * hpM, maxHp: def.hp * hpM, dmgM, speed: (def.speed || 2.5) * spM, armour: def.armour || 0,
+      gold: def.gold ? rnd(def.gold[0], def.gold[1]) * goldM : 0, xp: (def.xp || 5) * (el ? el.xp || 3 : 1) * ex * (1 + 0.04 * (w - 1)),
+      gate: g, inside: false, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: 0, slamT: 0,
+      slowAmt: 0, slowUntil: 0, frozenUntil: 0, stunUntil: 0, kx: 0, kz: 0, target: null, chasing: false, blockTower: 0, flash: 0, moving: 0, lastBurn: 0,
+      markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, burnUntil: 0, burnDps: 0, shockUntil: 0, shockAmp: 0, weakUntil: 0, weakAmt: 0, disruptUntil: 0, poison: [], dotT: 0,
+      crit: this.monsterCrit(def, w, !!q.elite, !!q.boss), lastTower: 0,
+      ench: q.ench || null, atkType: q.ench || null,
+    };
+    // the strong skill: a boss slam, or the elemental burst of an enchanted monster
+    e.slam = def.slam ? { ...def.slam, type: def.slam.type || 'physical' } : En ? { ...(En.burst || {}), type: q.ench, color: (this.G.damageColors || {})[q.ench] || '#ffffff' } : null;
+    if (e.slam) e.slamCd = (e.slam.cooldown || 6) * 0.6;
+    this.enemies.set(e.id, e);
+    this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite, ench: e.ench, type: e.type });
+  }
+
+  /* =============================================================== main update */
+
+  /** inputs: { pid: input } (or one input: the local player's). */
+  update(dt, inputs) {
+    if (this.over || this.remote) return;
+    if (!inputs || inputs.mx !== undefined || inputs.dash !== undefined) inputs = { [this.me]: inputs };
+    this.t += dt;
+    this.pathT = (this.pathT || 0) - dt; // paths are worked out again about once a second, not every tick
+    if (this.pathT <= 0) { this.pathT = (this.G.pathing && this.G.pathing.interval) || 1; if (this.flowDirty || this.wallsChanged) { this.wallsChanged = false; this.computeFlow(); } }
+    this.updateWaves(dt);
+    this.updateGrid();
+    for (const P of this.players.values()) this.updateHero(P, dt, inputs[P.pid] || P.input);
+    this.updateEnemies(dt);
+    this.updateTowers(dt);
+    this.updateProjectiles(dt);
+    this.updateGrounds(dt);
+    this.updatePending(dt);
+    this.updateDrops(dt);
+    this.updateCaches();
+    this.updateCavern(dt);
+    if (this.buff && this.t >= this.buff.until) { this.buff = null; this.emit({ k: 'buffEnd' }); }
+    if (!this.over) {
+      const hs = this.heroes();
+      if (!this.coop && hs.some((h) => h.dead)) this.endRun('hero');
+      else if (this.coop && hs.length && hs.every((h) => h.dead)) this.endRun('heroes');
+    }
+    if (!this.over && this.cavern.hp <= 0) this.endRun('cavern');
+  }
+
+  endRun(reason) {
+    const per = {};
+    for (const P of this.players.values()) per[P.pid] = { name: P.name, gems: { ...P.run.gems }, kills: P.run.kills, level: P.hero.level };
+    this.over = { reason, wave: this.wave, kills: this.kills, gems: { ...this.run.gems }, per, time: this.t, region: this.region.id, difficulty: this.difficulty, coop: this.coop };
+    this.emit({ k: 'over', reason });
+  }
+
+  /* =============================================================== monster look-ups by area */
+
+  updateGrid() {
+    const g = this.grid; g.clear();
+    for (const e of this.enemies.values()) {
+      const key = (Math.floor(e.x / 4) + 512) * 4096 + (Math.floor(e.z / 4) + 512);
+      let c = g.get(key); if (!c) { c = []; g.set(key, c); } c.push(e);
+    }
+  }
+
+  /** Calls fn(e) for each monster whose cell is within `range` of (x, z) (a coarse filter: check the distance yourself). */
+  forNear(x, z, range, fn) {
+    if (this.enemies.size < 24) { for (const e of this.enemies.values()) fn(e); return; } // few monsters: a plain loop is cheaper
+    const r = range + 2, i0 = Math.floor((x - r) / 4), i1 = Math.floor((x + r) / 4), j0 = Math.floor((z - r) / 4), j1 = Math.floor((z + r) / 4);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get((i + 512) * 4096 + (j + 512)); if (c) for (const e of c) if (this.enemies.has(e.id)) fn(e); }
+  }
+
+  /* =============================================================== hero */
+
+  heroDamageMult(P, skill) {
+    const lv = (this.G.hero && this.G.hero.perLevel) || {};
+    let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1));
+    if (skill && skill.id !== P.cls.basic) m *= P.stats.skillDamage || 1;
+    return m;
+  }
+
+  nearestEnemy(x, z, range, filter) {
+    let best = null, bd = range;
+    this.forNear(x, z, range, (e) => {
+      if (filter && !filter(e)) return;
+      const d = Math.hypot(e.x - x, e.z - z) - e.r;
+      if (d < bd) { bd = d; best = e; }
+    });
+    return best;
+  }
+
+  /** input: { mx, mz (world move vector, length <= 1), dash, skill: [bool, bool], aim: {x,z}|null } */
+  updateHero(P, dt, input) {
+    const h = P.hero, st = P.stats, data = this.data;
+    if (h.dead) {
+      if (this.coop) { // co-op: back at the cavern after a while
+        h.respawn -= dt;
+        if (h.respawn <= 0) {
+          const c = this.cavern, a = Math.random() * TAU;
+          h.dead = false; h.hp = h.maxHp; h.invuln = 2.5; h.x = c.x + Math.cos(a) * (c.half + 1.2); h.z = c.z + Math.sin(a) * (c.half + 1.2);
+          this.collide(h, false);
+          this.emit({ k: 'respawn', pid: P.pid, x: h.x, z: h.z });
+        }
+      }
+      return;
+    }
+    h.invuln = Math.max(0, h.invuln - dt);
+    for (const k of Object.keys(h.cd)) h.cd[k] = Math.max(0, h.cd[k] - dt);
+    // regen
+    const H = this.G.hero || {};
+    const regen = st.hpRegen + (this.t - h.lastHurt > (H.outOfCombatAfter || 4) ? H.regenOutOfCombat || 0 : 0); // catch your breath between fights
+    if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + regen * dt);
+    if (h.act) { h.act.t += dt; if (h.act.t >= h.act.dur) h.act = null; }
+
+    // dash
+    if (h.dashT > 0) {
+      h.dashT -= dt;
+      this.moveCircle(h, h.dashVx * dt, h.dashVz * dt, false);
+      if (h.dashStrike) this.dashStrikeHits(P);
+      if (h.dashT <= 0) h.dashStrike = null;
+      return;
+    }
+    const mx = input ? input.mx || 0 : 0, mz = input ? input.mz || 0 : 0;
+    const ml = Math.hypot(mx, mz);
+    h.moving = ml > 0.05;
+    const slow = h.act && h.act.slow ? 1 - h.act.slow : 1;
+    if (h.moving) {
+      const sp = st.moveSpeed * slow * Math.min(1, ml);
+      this.moveCircle(h, (mx / ml) * sp * dt, (mz / ml) * sp * dt, false);
+      if (!h.act) h.face = Math.atan2(mz, mx);
+    }
+    if (input && input.dash && !(h.cd.dash > 0)) this.heroDash(P, input);
+
+    // skills 1 and 2
+    for (let s = 0; s < 2; s++) {
+      if (!(input && input.skill && input.skill[s])) continue;
+      const id = P.skills[s];
+      if (!id) continue;
+      const sk = data.skills[id];
+      if (!(h.cd[id] > 0)) this.heroUse(P, sk, input.aim, true);
+    }
+    // basic attack: automatic at the nearest enemy in reach (or wherever the mouse aims while held)
+    const basic = data.skills[P.cls.basic];
+    if (basic && !(h.cd[basic.id] > 0)) {
+      const auto = input ? input.autoAttack !== false : true;
+      if (input && input.aim && input.fire) this.heroUse(P, basic, input.aim, false);
+      else if (auto) {
+        const reach = basic.type === 'melee' ? basic.range + 0.3 : basic.range * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
+        const tgt = this.nearestEnemy(h.x, h.z, reach);
+        if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id }, false);
+      }
+    }
+    this.pushOutOfEnemies(h);
+  }
+
+  heroDash(P, input) {
+    const h = P.hero, sk = this.data.skills.dash || { distance: 5, duration: 0.2, cooldown: 4 };
+    let dx = input.mx || 0, dz = input.mz || 0;
+    if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
+    const l = Math.hypot(dx, dz) || 1;
+    h.dashT = sk.duration; h.dashVx = (dx / l) * sk.distance / sk.duration; h.dashVz = (dz / l) * sk.distance / sk.duration;
+    h.invuln = Math.max(h.invuln, sk.duration + 0.05);
+    h.cd.dash = sk.cooldown * P.stats.cooldown;
+    h.face = Math.atan2(dz, dx);
+    this.emit({ k: 'dash', pid: P.pid, x: h.x, z: h.z, sound: sk.sound });
+  }
+
+  /** Use a hero skill towards aim ({x, z} or null: the nearest enemy, else straight ahead). */
+  heroUse(P, sk, aim, isSkill) {
+    const h = P.hero, st = P.stats;
+    let tx, tz;
+    if (aim) { tx = aim.x; tz = aim.z; } else {
+      const t = this.nearestEnemy(h.x, h.z, (sk.range || 6) + 2);
+      if (t) { tx = t.x; tz = t.z; } else { tx = h.x + Math.cos(h.face) * 3; tz = h.z + Math.sin(h.face) * 3; }
+    }
+    const face = Math.atan2(tz - h.z, tx - h.x);
+    h.face = face;
+    const as = isSkill ? 1 : st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1);
+    const cd = isSkill ? sk.cooldown * st.cooldown : sk.cooldown / as;
+    h.cd[sk.id] = cd;
+    h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, cd * 0.8)), slow: isSkill ? 0.5 : 0.2 };
+    const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
+    const dm = this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
+    const hit = { dmg: (sk.damage || 0) * dm, type: ty, crit: (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra: hx.extra, ce: hx.ce };
+    this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
+    switch (sk.type) {
+      case 'melee': {
+        const pulses = sk.pulses || 1;
+        for (let p = 0; p < pulses; p++) {
+          const fire = () => {
+            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: sk.range, arc: sk.arc, color: sk.color, ring: sk.hitEffect === 'ring' });
+            for (const e of [...this.enemies.values()]) {
+              const d = Math.hypot(e.x - h.x, e.z - h.z);
+              if (d > sk.range + e.r) continue;
+              if (sk.arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (sk.arc * Math.PI) / 360 + 0.15) continue;
+              this.damageEnemy(e, hit, h.x, h.z);
+              if (sk.slow) this.slowEnemy(e, sk.slow.amount, sk.slow.duration);
+              if (sk.freeze && Math.random() < sk.freeze.chance) this.freezeEnemy(e, sk.freeze.duration);
+              if (sk.stun) this.stunEnemy(e, sk.stun);
+            }
+          };
+          if (p === 0) fire(); else this.pending.push({ t: this.t + p * (sk.pulseGap || 0.15), fn: fire });
+        }
+        break;
+      }
+      case 'projectile': {
+        const n = sk.amount || 1, spread = ((sk.spread || 0) * Math.PI) / 180;
+        for (let i = 0; i < n; i++) {
+          const a = face + (n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0);
+          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: sk.range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: sk.explode ? { r: sk.explode.radius, mul: sk.explode.damage } : null, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: sk.pierce || 0, hitSet: new Set(), id: this.nextId++, t: 0 });
+        }
+        break;
+      }
+      case 'rain': {
+        const cx = tx, cz = tz;
+        this.emit({ k: 'mark', x: cx, z: cz, r: sk.radius, color: sk.color, dur: sk.duration + 0.4 });
+        for (let i = 0; i < sk.count; i++) {
+          const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * sk.radius, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+          this.pending.push({ t: this.t + 0.3 + (i / sk.count) * sk.duration, fn: () => {
+            this.emit({ k: 'drop', x, z, color: sk.color, model: 'proj_arrow' });
+            for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - x, e.z - z) < sk.hitRadius + e.r) this.damageEnemy(e, hit, x, z);
+          } });
+        }
+        break;
+      }
+      case 'dash_strike': {
+        const d = Math.min(sk.distance, Math.hypot(tx - h.x, tz - h.z) + 1);
+        const dur = 0.22;
+        h.dashT = dur; h.dashVx = (Math.cos(face) * d) / dur; h.dashVz = (Math.sin(face) * d) / dur; h.invuln = Math.max(h.invuln, dur + 0.1);
+        h.dashStrike = { hit, w: sk.width || 1.4, hitSet: new Set() };
+        this.emit({ k: 'streak', x: h.x, z: h.z, face, len: d, w: sk.width || 1.4, color: sk.color });
+        break;
+      }
+      case 'buff': {
+        this.buff = { until: this.t + sk.duration, ...sk.buff, name: sk.name, color: sk.color };
+        this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: sk.duration });
+        break;
+      }
+      default: break;
+    }
+  }
+
+  dashStrikeHits(P) {
+    const h = P.hero, ds = h.dashStrike;
+    for (const e of [...this.enemies.values()]) {
+      if (ds.hitSet.has(e.id)) continue;
+      if (Math.hypot(e.x - h.x, e.z - h.z) < ds.w + e.r) { ds.hitSet.add(e.id); this.damageEnemy(e, ds.hit, h.x, h.z); }
+    }
+  }
+
+  /** Every hero gains the experience of every kill. */
+  heroGainXp(v) {
+    const X = (this.G.hero && this.G.hero.xp) || { base: 18, growth: 1.22 }, lv = (this.G.hero && this.G.hero.perLevel) || {};
+    for (const P of this.players.values()) {
+      const h = P.hero;
+      h.xp += v * (P.stats.xpGain || 1);
+      let need = X.base * Math.pow(X.growth, h.level - 1);
+      while (h.xp >= need) {
+        h.xp -= need; h.level++;
+        const old = h.maxHp;
+        h.maxHp = P.stats.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1));
+        if (!h.dead) h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - old) + h.maxHp * ((this.G.hero && this.G.hero.levelHeal) || 0.3));
+        this.emit({ k: 'level', pid: P.pid, x: h.x, z: h.z, level: h.level });
+        need = X.base * Math.pow(X.growth, h.level - 1);
+      }
+    }
+  }
+
+  xpNeeded(P = this.P) { const X = (this.G.hero && this.G.hero.xp) || { base: 18, growth: 1.22 }; return X.base * Math.pow(X.growth, P.hero.level - 1); }
+
+  damageHero(P, amount, type, x, z) {
+    const h = P.hero;
+    if (h.dead || h.invuln > 0 || h.dashT > 0) return;
+    const k = (this.G.armour && this.G.armour.k) || 50;
+    const arm = Math.max(0, P.stats.armour || 0);
+    const d = amount * (1 - arm / (arm + k)) * ((this.G.hero && this.G.hero.damageTaken) || 1);
+    h.hp -= d; h.lastHurt = this.t;
+    this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type });
+    if (h.hp <= 0) {
+      h.hp = 0; h.dead = true;
+      const C = this.G.coop || {};
+      h.respawn = Math.min(C.respawnMax || 30, (C.respawnTime || 10) + (C.respawnPerWave || 0.5) * this.wave);
+      this.emit({ k: 'heroDie', pid: P.pid, x: h.x, z: h.z, respawn: this.coop ? h.respawn : 0 });
+    }
+  }
+
+  /* =============================================================== movement & collision */
+
+  /** Move a circle (hero or monster) and keep it out of rocks, towers and the cavern. */
+  moveCircle(o, dx, dz, monster) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.4));
+    for (let s = 0; s < steps; s++) {
+      o.x += dx / steps; o.z += dz / steps;
+      this.collide(o, monster);
+    }
+  }
+
+  collide(o, monster) {
+    const T = this.tile, h = this.half, r = o.r || 0.4;
+    if (!monster || o.inside) {
+      o.x = clamp(o.x, -h + r, h - r); o.z = clamp(o.z, -h + r, h - r);
+    } else if (Math.abs(o.x) < h - r && Math.abs(o.z) < h - r) o.inside = true;
+    const i0 = this.tileOf(o.x - r), i1 = this.tileOf(o.x + r), j0 = this.tileOf(o.z - r), j1 = this.tileOf(o.z + r);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      if (!this.solid(i, j)) continue;
+      const x0 = -h + i * T, z0 = -h + j * T, x1 = x0 + T, z1 = z0 + T;
+      const px = clamp(o.x, x0, x1), pz = clamp(o.z, z0, z1);
+      let ddx = o.x - px, ddz = o.z - pz, d = Math.hypot(ddx, ddz);
+      if (d >= r) continue;
+      if (d < 1e-6) { // centre inside the tile: push out the nearest side
+        const l = o.x - x0, rr = x1 - o.x, t = o.z - z0, b = z1 - o.z, m = Math.min(l, rr, t, b);
+        if (m === l) o.x = x0 - r; else if (m === rr) o.x = x1 + r; else if (m === t) o.z = z0 - r; else o.z = z1 + r;
+        continue;
+      }
+      o.x = px + (ddx / d) * r; o.z = pz + (ddz / d) * r;
+    }
+  }
+
+  pushOutOfEnemies(h) {
+    for (const e of this.enemies.values()) {
+      const dx = h.x - e.x, dz = h.z - e.z, d = Math.hypot(dx, dz), m = h.r + e.r * 0.8;
+      if (d < m && d > 1e-4) { const k = (m - d) * 0.5; h.x += (dx / d) * k; h.z += (dz / d) * k; }
+    }
+    this.collide(h, false);
+  }
+
+  /* =============================================================== monsters */
+
+  /** Distance from a point to the surface of a target ({kind: 'hero'|'cavern'|'tower', ...}). */
+  heroOf(pid) { const P = this.players.get(pid); return P ? P.hero : null; }
+
+  distTo(x, z, tg) {
+    if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return h ? Math.hypot(h.x - x, h.z - z) - h.r : 1e9; }
+    if (tg.kind === 'cavern') { const c = this.cavern; return Math.max(0, Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half))); }
+    const t = this.towers.get(tg.id);
+    if (!t) return 1e9;
+    const hh = this.tile / 2;
+    return Math.hypot(Math.max(0, Math.abs(x - t.x) - hh), Math.max(0, Math.abs(z - t.z) - hh));
+  }
+
+  targetPos(tg) {
+    if (tg.kind === 'hero') return this.heroOf(tg.pid);
+    if (tg.kind === 'cavern') return this.cavern;
+    return this.towers.get(tg.id) || null;
+  }
+
+  targetAlive(tg) { if (!tg) return false; if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return !!h && !h.dead; } return tg.kind === 'cavern' ? this.cavern.hp > 0 : this.towers.has(tg.id); }
+
+  updateEnemies(dt) {
+    const N = this.N, heroes = this.heroes().filter((q) => !q.dead);
+    const list = [...this.enemies.values()];
+    for (const e of list) {
+      const def = e.def, A = def.attack || {};
+      e.flash = Math.max(0, e.flash - dt);
+      this.updateStatus(e, dt);
+      if (!this.enemies.has(e.id)) continue; // died of poison or burning
+      // knockback
+      if (e.kx || e.kz) { this.moveCircle(e, e.kx * dt, e.kz * dt, true); e.kx *= Math.max(0, 1 - dt * 8); e.kz *= Math.max(0, 1 - dt * 8); if (Math.abs(e.kx) + Math.abs(e.kz) < 0.05) e.kx = e.kz = 0; }
+      if (this.t < e.frozenUntil || this.t < e.stunUntil) { e.windup = 0; e.slamT = 0; e.moving = 0; continue; }
+      const slow = this.t < e.slowUntil ? e.slowAmt : 0;
+      e.cd = Math.max(0, e.cd - dt);
+      e.slamCd = Math.max(0, e.slamCd - dt);
+
+      // the nearest living hero
+      let h = null, heroD = 1e9;
+      for (const q of heroes) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (d < heroD) { heroD = d; h = q; } }
+      // boss slam: wind up, then hit everything around
+      if (e.slamT > 0) {
+        e.slamT -= dt;
+        if (e.slamT <= 0) this.bossSlam(e);
+        continue;
+      }
+      const SL = e.slam;
+      if (SL && e.slamCd <= 0 && !(this.t < e.disruptUntil)) { // disrupted (arcane crit): no strong skills
+        const near = (h && heroD < SL.radius * 0.8) || this.distTo(e.x, e.z, { kind: 'cavern' }) < SL.radius * 0.6 || [...this.towers.values()].some((t) => Math.hypot(t.x - e.x, t.z - e.z) < SL.radius * 0.7);
+        if (near) { e.slamT = SL.windup; e.slamCd = SL.cooldown; e.windup = 0; this.emit({ k: 'tele', id: e.id, x: e.x, z: e.z, r: SL.radius * (e.scale / (def.scale || 1)), dur: SL.windup, color: SL.color }); continue; }
+      }
+
+      // attack in progress
+      if (e.windup > 0) {
+        e.windup -= dt;
+        const tp = e.target && this.targetPos(e.target);
+        if (tp) e.face = Math.atan2(tp.z - e.z, tp.x - e.x);
+        if (e.windup <= 0) this.monsterAttack(e);
+        continue;
+      }
+
+      // choose what to go for
+      const aggro = (def.aggro || 5) * (e.chasing ? 1.7 : 1);
+      if (def.focus !== 'cavern' && heroD < aggro && e.inside) e.chasing = true;
+      else if (e.chasing && (heroD > aggro || !h)) e.chasing = false;
+      if (def.focus === 'cavern' && heroD < Math.min(2.2, def.aggro || 2)) e.chasing = true; // even raiders swat at a hero right next to them
+      let tg = e.chasing && h ? { kind: 'hero', pid: h.pid } : { kind: 'cavern' };
+      if (e.blockTower && this.towers.has(e.blockTower)) tg = { kind: 'tower', id: e.blockTower };
+      else e.blockTower = 0;
+      e.target = tg;
+      const reach = A.range || 1.2;
+      const dTarget = this.distTo(e.x, e.z, tg) - e.r * 0.5;
+      if (dTarget <= reach && e.inside) {
+        // turn and swing (or shoot)
+        const tp = this.targetPos(tg);
+        if (tp) e.face = Math.atan2(tp.z - e.z, tp.x - e.x);
+        e.moving = 0;
+        if (e.cd <= 0) { e.windup = e.windupMax = A.windup || 0.3; this.emit({ k: 'windup', id: e.id, anim: A.anim || null, dur: A.windup || 0.3 }); }
+        continue;
+      }
+      // ranged monsters also shoot a tower that stands right in their way
+      // move along the field (or straight at the hero when close and nothing is in between)
+      let dirx = 0, dirz = 0;
+      const i = this.tileOf(e.x), j = this.tileOf(e.z);
+      if (!e.inside || !this.inGrid(i, j)) {
+        dirx = e.gate.x - e.x; dirz = e.gate.z - e.z;
+      } else {
+        let F = e.heavy ? this.flowHeavy : this.flowCavern;
+        // ranged monsters walk straight at the cavern (they shoot over walls) unless a wall keeps them out of range
+        if (tg.kind === 'cavern' && A.type === 'projectile' && !(e.detourUntil > this.t)) F = this.flowDirect;
+        if (tg.kind === 'hero') F = this.heroField(this.players.get(h.pid));
+        if (tg.kind === 'tower') {
+          const t = this.towers.get(tg.id); dirx = t.x - e.x; dirz = t.z - e.z;
+        } else if (tg.kind === 'hero' && heroD < this.tile * 1.5) {
+          dirx = h.x - e.x; dirz = h.z - e.z;
+        } else {
+          let best = F[j * N + i], bi = -1, bj = -1;
+          for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+            if (!di && !dj) continue;
+            const a = i + di, b = j + dj;
+            if (!this.inGrid(a, b)) continue;
+            const c = this.cells[b * N + a];
+            if (c === ROCK || c === CAVERN) continue;
+            if (di && dj && (this.solid(i + di, j) || this.solid(i, j + dj))) continue;
+            const v = F[b * N + a];
+            if (v < best - 1e-3) { best = v; bi = a; bj = b; }
+          }
+          if (bi >= 0) {
+            if (this.cells[bj * N + bi] === TOWER) {
+              if (F === this.flowDirect) { e.detourUntil = this.t + 4; continue; } // out of range behind a wall: find a way round (or through) for a while
+              e.blockTower = this.towerAt[bj * N + bi]; continue;
+            }
+            dirx = this.tx(bi) - e.x; dirz = this.tx(bj) - e.z;
+          } else if (tg.kind === 'cavern') { dirx = this.cavern.x - e.x; dirz = this.cavern.z - e.z; }
+          else { dirx = h.x - e.x; dirz = h.z - e.z; }
+        }
+      }
+      const l = Math.hypot(dirx, dirz);
+      if (l > 1e-3) {
+        const sp = e.speed * (1 - slow) * (e.windup > 0 ? 0 : 1);
+        const want = Math.atan2(dirz, dirx);
+        e.face += angDiff(want, e.face) * Math.min(1, dt * 10);
+        this.moveCircle(e, (dirx / l) * sp * dt, (dirz / l) * sp * dt, true);
+        e.moving = sp;
+      } else e.moving = 0;
+    }
+    // keep monsters from piling into one spot (only neighbours in the same or the next cells are compared)
+    const sep = (e, f) => {
+      const dx = f.x - e.x, dz = f.z - e.z, m = (e.r + f.r) * 0.85;
+      if (Math.abs(dx) > m || Math.abs(dz) > m) return;
+      const d = Math.hypot(dx, dz);
+      if (d >= m || d < 1e-4) return;
+      const k = (m - d) * 0.5, wa = e.boss ? 0.1 : 1, wb = f.boss ? 0.1 : 1;
+      e.x -= (dx / d) * k * wa; e.z -= (dz / d) * k * wa; f.x += (dx / d) * k * wb; f.z += (dz / d) * k * wb;
+    };
+    if (list.length < 24) { for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) sep(list[a], list[b]); }
+    else {
+      this.updateGrid();
+      for (const [key, c] of this.grid) {
+        for (let a = 0; a < c.length; a++) for (let b = a + 1; b < c.length; b++) sep(c[a], c[b]);
+        for (const off of [4096, 1, 4097, 4095]) { const o = this.grid.get(key + off); if (o) for (const e of c) for (const f of o) sep(e, f); } // right, down, and both diagonals: each pair once
+      }
+    }
+    for (const e of list) if (e.inside) this.collide(e, true);
+  }
+
+  monsterAttack(e) {
+    const def = e.def, A = def.attack || {};
+    e.cd = A.cooldown || 1;
+    const tg = e.target;
+    if (!this.targetAlive(tg)) return;
+    const dmg = (A.damage || 5) * e.dmgM * this.weakMult(e), type = e.atkType || A.damageType || 'physical';
+    this.emit({ k: 'matk', id: e.id, x: e.x, z: e.z, face: e.face, sound: A.sound, color: A.color, range: A.range, arc: A.arc || 120, type: A.type });
+    if (A.type === 'projectile') {
+      const tp = this.targetPos(tg);
+      const ang = Math.atan2(tp.z - e.z, tp.x - e.x);
+      const sp = A.speed || 9;
+      this.projs.push({ owner: 'enemy', x: e.x + Math.cos(ang) * (e.r + 0.3), z: e.z + Math.sin(ang) * (e.r + 0.3), y: 1.0 * (e.scale || 1), vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp, left: (A.range || 7) + 3, r: 0.3, dmg, type, model: A.model, color: e.ench ? (this.G.damageColors || {})[e.ench] || A.color : A.color, size: 0.2 * (A.scale || 1), scale: A.scale || 1, explode: A.explode || 0, shooter: e.id, id: this.nextId++, t: 0 });
+      return;
+    }
+    // melee: the target must still be in reach
+    if (this.distTo(e.x, e.z, tg) - e.r * 0.5 <= (A.range || 1.2) + 0.5) this.hitFriendly(tg, dmg, type, e.x, e.z, e);
+  }
+
+  bossSlam(e) {
+    if (this.t < e.disruptUntil) return; // disrupted while winding up: the skill fizzles
+    const S = e.slam || e.def.slam, ty = S.type || 'physical', r = S.radius * (e.scale / (e.def.scale || 1)), dmg = ((e.def.attack && e.def.attack.damage) || 20) * (S.damage || 1.5) * e.dmgM * this.weakMult(e);
+    this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color, type: ty });
+    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r) this.damageHero(P, dmg, ty, e.x, e.z); }
+    for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8) this.damageTower(t, dmg, ty, e);
+    if (this.distTo(e.x, e.z, { kind: 'cavern' }) < r) this.damageCavern(dmg);
+  }
+
+  hitFriendly(tg, dmg, type, x, z, attacker, ranged) {
+    if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z); }
+    else if (tg.kind === 'cavern') this.damageCavern(dmg);
+    else { const t = this.towers.get(tg.id); if (t) this.damageTower(t, dmg, type, attacker, ranged); }
+  }
+
+  damageCavern(d) {
+    const c = this.cavern;
+    c.hp = Math.max(0, c.hp - d); c.lastHit = this.t;
+    this.emit({ k: 'cavernHit', d: Math.round(d), x: c.x, z: c.z });
+  }
+
+  updateCavern(dt) {
+    const c = this.cavern, C = this.G.cavern || {};
+    let regen = this.players.get(this.hostPid).stats.cavernRegen || 0;
+    if (this.t - c.lastHit > 6) regen += C.regenOutOfCombat || 0;
+    if (c.hp > 0 && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + regen * dt);
+  }
+
+  /** How much damage of one type a monster takes (1 = normal): its traits, its enchantment, its states (chilled, frozen, burning, shocked). */
+  typeMult(e, type) {
+    const G = this.G, TR = G.traits || {}, SR = G.statusRules || {};
+    let m = 1;
+    for (const tr of (e.def && e.def.traits) || []) { const r = TR[tr]; if (r && r[type] !== undefined) m *= r[type]; }
+    if (e.ench) {
+      const En = G.enchanted || {};
+      if (e.ench === type) m *= En.resistOwn === undefined ? 0.5 : En.resistOwn;
+      else if (En.opposite && En.opposite[e.ench] === type) m *= En.oppositeTakes === undefined ? 0.5 : En.oppositeTakes;
+    }
+    const st = (name) => { const r = SR[name]; if (r && r[type] !== undefined) m *= r[type]; };
+    if (this.t < e.frozenUntil) st('frozen'); else if (this.t < e.slowUntil) st('chilled');
+    if (this.t < e.burnUntil && e.burnDps > 0) st('burning');
+    if (this.t < e.shockUntil) m *= 1 + e.shockAmp;
+    return m;
+  }
+
+  /** Weakened monsters (poison crits) hit for less. */
+  weakMult(e) { return this.t < (e.weakUntil || 0) ? 1 - (e.weakAmt || 0) : 1; }
+
+  /**
+   * hit: { dmg, type, crit, critMul, kb, src, pid?, tower?, mark?, shred?, shatter?, extra?: [{type, share}], ce?: crit-effect params }
+   * Each damage type in the hit (the main one plus gained ones) is worked out on its own: resistances, armour, crit effect.
+   */
+  damageEnemy(e, hit, fx, fz, opts = {}) {
+    if (!this.enemies.has(e.id)) return 0;
+    const k = (this.G.armour && this.G.armour.k) || 50;
+    // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
+    const cc = opts.noCrit ? 0 : hit.crit || 0;
+    const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
+    let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
+    if (this.t < e.frozenUntil && hit.shatter) base *= 1 + hit.shatter;
+    if (this.t < e.markUntil) base *= 1 + e.markAmp; // Hunter's Mark: everything hits it harder
+    if (hit.elite && (e.elite || e.boss || e.ench)) base *= 1 + hit.elite;
+    if (hit.execute && e.hp < e.maxHp * 0.35) base *= 1 + hit.execute;
+    if (hit.tower) e.lastTower = hit.tower;
+    const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - e.shred);
+    const comps = [[hit.type || 'physical', 1]];
+    for (const g of hit.extra || []) comps.push([g.type, g.share]);
+    let now = 0, total = 0;
+    for (const [ty, share] of comps) {
+      const T = this.DT[ty] || {};
+      let d = base * share * this.typeMult(e, ty);
+      if (T.armour !== false) d *= 1 - arm / (arm + k);
+      if (!(d > 0)) continue;
+      total += d;
+      if (T.dot && !opts.dot) this.addPoison(e, d, T.dot, hit); // poison works over time
+      else { e.hp -= d; now += d; }
+      if (crit && !opts.noFx) this.critEffect(e, ty, d, hit, fx, fz);
+    }
+    e.flash = 0.12;
+    if (hit.kb && fx !== undefined) {
+      const res = e.def.knockbackResist || 0, a = Math.atan2(e.z - fz, e.x - fx), f = hit.kb * 9 * (1 - res);
+      if (f > 0) { e.kx += Math.cos(a) * f; e.kz += Math.sin(a) * f; }
+    }
+    // evolution effects carried by tower hits
+    if (hit.mark && Math.random() < hit.mark.chance) { e.markUntil = this.t + hit.mark.dur; e.markAmp = Math.max(this.t < e.markUntil ? e.markAmp : 0, hit.mark.amp); this.emit({ k: 'marked', id: e.id, x: e.x, z: e.z }); }
+    if (hit.shred) e.shred = Math.min(e.armour + 40, e.shred + hit.shred);
+    if (hit.combust) { e.burnedBy = hit.combust; e.pyreUntil = this.t + 1.5; } // Pyre: dies within a moment -> bursts
+    this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(now), crit, type: hit.type, dot: !!opts.dot, src: hit.src, ex: comps.length > 1 ? comps[1][0] : undefined });
+    if (e.hp <= 0) this.killEnemy(e);
+    return total;
+  }
+
+  /** Poison: the damage arrives over `dur` seconds (stacks add up). */
+  addPoison(e, d, dur, hit) {
+    e.poison.push({ dps: d / dur, until: this.t + dur, tower: hit.tower || 0 });
+    if (e.poison.length > 12) { e.poison.sort((a, b) => b.dps * (b.until - this.t) - a.dps * (a.until - this.t)); e.poison.length = 12; }
+  }
+
+  /** Damage that ignores resistances again (it was worked out when the effect started): poison and burning ticks. */
+  dealDot(e, d, type, tower) {
+    if (!(d > 0) || !this.enemies.has(e.id)) return;
+    e.hp -= d;
+    if (tower) e.lastTower = tower;
+    this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(d), crit: 0, type, dot: true });
+    if (e.hp <= 0) this.killEnemy(e);
+  }
+
+  /** Poison and burning tick twice a second. */
+  updateStatus(e, dt) {
+    e.dotT += dt;
+    if (e.dotT < 0.5) return;
+    const step = e.dotT; e.dotT = 0;
+    if (e.poison.length) {
+      let d = 0, tw = 0;
+      for (const p of e.poison) { const left = Math.max(0, Math.min(step, p.until - (this.t - step))); d += p.dps * left; tw = p.tower || tw; }
+      e.poison = e.poison.filter((p) => p.until > this.t);
+      this.dealDot(e, d, 'poison', tw);
+    }
+    if (e.burnDps > 0 && this.enemies.has(e.id)) {
+      if (this.t < e.burnUntil) this.dealDot(e, e.burnDps * step, 'fire', e.burnTower || 0);
+      else e.burnDps = 0;
+    }
+  }
+
+  /**
+   * A critical hit's effect, by damage type. Its strength: the damage compared to the target's max health
+   * (under critEffects.min nothing, at critEffects.full or more all of it), raised by the attacker's critEffect.
+   */
+  critEffect(e, type, d, hit, fx, fz) {
+    const T = this.DT[type];
+    if (!T || !T.crit || !this.enemies.has(e.id)) return;
+    const CE = this.G.critEffects || {}, P = hit.ce || {};
+    const s = (d / Math.max(1, e.maxHp)) * (1 + (P.eff || 0));
+    if (s < (CE.min === undefined ? 0.01 : CE.min)) return;
+    const kf = Math.min(1, s / (CE.full || 0.1));
+    const pow = 1 + ((P.pow && P.pow[type]) || 0);
+    const C = T.crit, boss = e.boss ? (CE.bossMult === undefined ? 0.5 : CE.bossMult) : 1;
+    const dur = (C.max || 1) * kf * (1 + (P.dur || 0)) * pow * boss;
+    const now = this.t;
+    switch (C.effect) {
+      case 'stun': e.stunUntil = Math.max(e.stunUntil, now + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); break;
+      case 'disrupt':
+        e.disruptUntil = Math.max(e.disruptUntil, now + dur);
+        if (e.slamT > 0) { e.slamT = 0; this.emit({ k: 'fizzle', id: e.id, x: e.x, z: e.z }); } // a strong skill being wound up is broken off
+        break;
+      case 'weaken': {
+        const amt = Math.min(0.8, (C.amount || 0.3) * kf * pow);
+        e.weakAmt = Math.max(now < e.weakUntil ? e.weakAmt : 0, amt); e.weakUntil = Math.max(e.weakUntil, now + dur);
+        break;
+      }
+      case 'burn': {
+        const dps = d * (C.dps || 0.25) * pow;
+        e.burnDps = Math.max(now < e.burnUntil ? e.burnDps : 0, dps); e.burnUntil = Math.max(e.burnUntil, now + dur); e.burnTower = hit.tower || 0;
+        // the fire melts cold: as many seconds of chill and freeze as the burn lasts
+        if (e.frozenUntil > now) e.frozenUntil = Math.max(now, e.frozenUntil - dur);
+        if (e.slowUntil > now) e.slowUntil = Math.max(now, e.slowUntil - dur);
+        break;
+      }
+      case 'chill': {
+        // a burning monster: the cold and the fire cancel out, second for second
+        let cd = dur;
+        if (e.burnUntil > now && e.burnDps > 0) { const left = e.burnUntil - now, used = Math.min(left, cd); e.burnUntil -= used; cd -= used; if (cd <= 0.05) { this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: 'melt', dur: 0 }); return; } }
+        if (P.freeze > 0 && Math.random() < P.freeze) this.freezeEnemy(e, Math.min(cd, (C.freezeMax || 2) * kf * (1 + (P.dur || 0)) * pow * boss), true);
+        else this.slowEnemy(e, Math.min(0.8, (C.slow || 0.4) * (0.5 + 0.5 * kf) * pow), cd);
+        break;
+      }
+      case 'shock': {
+        const amt = Math.min(0.75, (C.amount || 0.25) * kf * pow);
+        e.shockAmp = Math.max(now < e.shockUntil ? e.shockAmp : 0, amt); e.shockUntil = Math.max(e.shockUntil, now + dur);
+        break;
+      }
+      case 'quake': {
+        if (fx !== undefined) {
+          const res = e.def.knockbackResist || 0, a = Math.atan2(e.z - fz, e.x - fx), f = (C.knockback || 1) * kf * 9 * (1 - res) * (e.boss ? 0.3 : 1);
+          if (f > 0) { e.kx += Math.cos(a) * f; e.kz += Math.sin(a) * f; }
+        }
+        e.stunUntil = Math.max(e.stunUntil, now + dur);
+        if (C.nova) this.quakeNova(e, d * (C.nova.damage || 0.4), C.nova, (C.nova.chain || 0) + this.rollCount(P.chain || 0), new Set([e.id]), hit);
+        break;
+      }
+      default: break;
+    }
+    this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: C.effect, dur });
+  }
+
+  /** A trembling monster sends out a seismic ring; monsters it catches may tremble in turn (a chain through a crowd). */
+  quakeNova(src, dmg, N, chainsLeft, seen, hit) {
+    const x = src.x, z = src.z, r = N.radius || 2.2;
+    this.pending.push({ t: this.t + (N.delay || 0.12), fn: () => {
+      this.emit({ k: 'quake', x, z, r });
+      const caught = [];
+      this.forNear(x, z, r + 1, (q) => { if (!seen.has(q.id) && Math.hypot(q.x - x, q.z - z) < r + q.r) caught.push(q); });
+      const nh = { dmg, type: 'seismic', crit: 0, src: hit.src, tower: hit.tower, pid: hit.pid };
+      for (const q of caught) {
+        seen.add(q.id);
+        this.damageEnemy(q, nh, x, z, { noCrit: true });
+        if (this.enemies.has(q.id)) {
+          const a = Math.atan2(q.z - z, q.x - x), f = 4 * (1 - (q.def.knockbackResist || 0)) * (q.boss ? 0.3 : 1);
+          q.kx += Math.cos(a) * f; q.kz += Math.sin(a) * f;
+          q.stunUntil = Math.max(q.stunUntil, this.t + 0.25);
+          if (chainsLeft > 0) this.quakeNova(q, dmg * (N.falloff || 0.65), N, chainsLeft - 1, seen, hit);
+        }
+      }
+    } });
+  }
+
+  slowEnemy(e, amount, dur) { if (amount >= e.slowAmt || this.t >= e.slowUntil) e.slowAmt = Math.min(0.85, amount); e.slowUntil = Math.max(e.slowUntil, this.t + dur); }
+  freezeEnemy(e, dur, scaled) { if (e.boss && !scaled) dur *= 0.35; dur = Math.max(0, dur); e.frozenUntil = Math.max(e.frozenUntil, this.t + dur); this.emit({ k: 'freeze', id: e.id, x: e.x, z: e.z }); }
+  stunEnemy(e, dur) { if (e.boss) dur *= 0.35; e.stunUntil = Math.max(e.stunUntil, this.t + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); }
+
+  killEnemy(e) {
+    this.enemies.delete(e.id);
+    this.kills++;
+    for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
+    this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss, ench: e.ench });
+    this.heroGainXp(e.xp);
+    // Pyre (Fire Tower evolution): a monster that dies burning bursts into flame
+    if (e.burnedBy && this.t < (e.pyreUntil || 0)) {
+      const c = e.burnedBy, r = c.radius || 2.2;
+      this.emit({ k: 'boom', x: e.x, z: e.z, r, color: '#ff7a2a' });
+      const hit = { dmg: e.maxHp * c.pct, type: 'fire', crit: 0, src: 'tower', tower: c.tower };
+      this.pending.push({ t: this.t + 0.05, fn: () => { for (const q of [...this.enemies.values()]) if (Math.hypot(q.x - e.x, q.z - e.z) < r + q.r) this.damageEnemy(q, hit, e.x, e.z, { noCrit: true }); } });
+    }
+    // drops: each player gets their own (in co-op a share of the gold; gems and stones as often as alone)
+    const Dr = this.G.drops || {}, Dif = this.G.difficulty || {}, rew = 1 + (Dif.rewards || 0) * (this.difficulty - 1);
+    const S = Dr.energy_stone || {}, En = this.G.enchanted || {};
+    const killer = e.lastTower && this.towers.get(e.lastTower), bounty = 1 + ((killer && killer.S && killer.S.bounty) || 0); // the tower that landed the last hit
+    for (const P of this.players.values()) {
+      const st = P.stats;
+      if (e.gold > 0) this.addDrop('gold', Math.max(1, Math.round(e.gold * st.goldFind * this.goldShare * bounty)), e.x, e.z, P.pid);
+      const roll = (spec, find) => {
+        if (e.boss && spec.boss) return rndInt(spec.boss[0], spec.boss[1]);
+        const p = (e.elite ? spec.elite || spec.chance : spec.chance || 0) * find * rew * this.lootScale;
+        return Math.random() < p ? 1 : 0;
+      };
+      const ns = roll(S, st.stoneFind || 1);
+      for (let i = 0; i < ns; i++) this.addDrop('energy_stone', 1, e.x, e.z, P.pid);
+      // gems come only from enchanted monsters: the gem of their damage type (Gem Hunter: a chance of one more)
+      if (e.ench) {
+        const gem = (this.DT[e.ench] || {}).gem;
+        const ng = (En.gems || 1) + this.rollCount(Math.max(0, (st.gemFind || 1) - 1));
+        if (gem && this.data.materials[gem]) for (let i = 0; i < ng; i++) this.addDrop(gem, 1, e.x, e.z, P.pid);
+      }
+    }
+  }
+
+  addDrop(mat, amount, x, z, owner = this.me) {
+    if (mat === 'gold') { // coins dropped close together become one pile (fewer things to draw and to send in co-op)
+      for (let i = this.drops.length - 1, n = 0; i >= 0 && n < 40; i--, n++) {
+        const d = this.drops[i];
+        if (d.owner === owner && d.mat === 'gold' && !d.fly && d.age < 4 && Math.abs(d.x - x) < 1.6 && Math.abs(d.z - z) < 1.6) { d.amount += amount; return; }
+      }
+    }
+    const a = Math.random() * TAU, sp = rnd(1, 2.6);
+    this.drops.push({ id: this.nextId++, owner, mat, amount, x, z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, age: 0, fly: false });
+  }
+
+  /** Drops belong to one player and only fly to them. */
+  updateDrops(dt) {
+    const H = this.G.hero || {};
+    const auto = H.autoCollectAfter || 7, ms = H.magnetSpeed || 16;
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i], P = this.players.get(d.owner);
+      if (!P) { this.drops.splice(i, 1); continue; }
+      const h = P.hero, pr = P.stats.pickupRadius || 2.5;
+      d.age += dt;
+      if (!d.fly) {
+        d.x += d.vx * dt; d.z += d.vz * dt; d.vx *= Math.max(0, 1 - dt * 4); d.vz *= Math.max(0, 1 - dt * 4);
+        const dist = Math.hypot(h.x - d.x, h.z - d.z);
+        if (!h.dead && d.age > 0.35 && (dist < pr || d.age > auto)) d.fly = true;
+        continue;
+      }
+      const dx = h.x - d.x, dz = h.z - d.z, dist = Math.hypot(dx, dz);
+      const sp = ms + d.age * 2;
+      if (dist < 0.5) { this.collect(P, d); this.drops.splice(i, 1); continue; }
+      d.x += (dx / dist) * Math.min(dist, sp * dt); d.z += (dz / dist) * Math.min(dist, sp * dt);
+    }
+  }
+
+  collect(P, d) {
+    const R = P.run;
+    if (d.mat === 'gold') { R.gold += d.amount; R.earnedGold += d.amount; }
+    else if (d.mat === 'energy_stone') R.stones += d.amount;
+    else R.gems[d.mat] = (R.gems[d.mat] || 0) + d.amount;
+    this.emit({ k: 'pick', pid: P.pid, mat: d.mat, v: d.amount, x: P.hero.x, z: P.hero.z });
+  }
+
+  /* =============================================================== towers */
+
+  canBuildAt(i, j) {
+    if (!this.inGrid(i, j)) return 'Outside the map';
+    const c = this.cells[j * this.N + i];
+    if (c === ROCK) return 'Blocked';
+    if (c === CAVERN) return 'The cavern is here';
+    if (c === TOWER) return 'A tower is here';
+    if (c === KEEP) return 'Keep the gate clear';
+    const x = this.tx(i), z = this.tx(j), hh = this.tile / 2;
+    for (const e of this.enemies.values()) if (Math.abs(e.x - x) < hh + e.r && Math.abs(e.z - z) < hh + e.r) return 'An enemy is in the way';
+    return '';
+  }
+
+  playerOf(pid) { return this.players.get(pid) || this.P; }
+  /** Your own towers, or towers of a player who has left. */
+  canModify(t, pid = this.me) { return t.owner === pid || !this.players.has(t.owner); }
+
+  buildCost(def, pid = this.me) { const m = towerTreeMods(this.data, this.playerOf(pid).profile, def.id); return Math.round(def.cost * factor(m.mult.buildCost)); }
+
+  build(towerId, i, j, pid = this.me) {
+    const def = this.data.towers[towerId], P = this.players.get(pid);
+    if (!def) return 'Unknown tower';
+    if (!P) return 'Not in this game';
+    const why = this.canBuildAt(i, j);
+    if (why) return why;
+    const cost = this.buildCost(def, pid);
+    if (P.run.gold < cost) return 'Not enough gold';
+    P.run.gold -= cost;
+    const t = this.makeTower({ id: this.nextId++, type: towerId, i, j, owner: pid, invested: cost, built: this.t });
+    this.recalcTower(t, true);
+    this.placeTower(t);
+    // nudge heroes out if standing there
+    for (const h of this.heroes()) this.collide(h, false);
+    this.emit({ k: 'build', id: t.id, pid, x: t.x, z: t.z, type: towerId });
+    return '';
+  }
+
+  /** A tower record (also used by joined devices to rebuild the host's towers). */
+  makeTower(o) {
+    const def = this.data.towers[o.type];
+    const owner = this.players.get(o.owner);
+    const t = { id: o.id, def, type: o.type, i: o.i, j: o.j, x: this.tx(o.i), z: this.tx(o.j), owner: o.owner, ownerName: owner ? owner.name : '',
+      levels: o.levels || Object.fromEntries(Object.keys(def.upgrades || {}).map((k) => [k, 0])), specials: o.specials || {}, invested: o.invested || 0, stones: o.stones || 0,
+      cd: 0.4, aim: o.aim || 0, hp: 1, maxHp: 1, lastHit: -99, built: o.built === undefined ? this.t : o.built, kills: 0, dealt: 0, target: 0, flash: 0, ver: o.ver || 0, scanT: 0, spikeT: 0 };
+    t.mods = towerTreeMods(this.data, (owner || this.players.get(this.hostPid)).profile, o.type);
+    return t;
+  }
+
+  placeTower(t) {
+    this.towers.set(t.id, t);
+    this.cells[t.j * this.N + t.i] = TOWER;
+    this.towerAt[t.j * this.N + t.i] = t.id;
+    this.flowDirty = true; this.heroFieldDirty = true;
+  }
+
+  /** Effective tower stats: base attack, gold levels, energy stone specials, permanent trees (primary + evolution). */
+  recalcTower(t, fresh) {
+    const def = t.def, A = def.attack || {}, U = def.upgrades || {}, M = t.mods, add = M.add, mult = M.mult;
+    const sp = {}; // summed special effects
+    for (const s of def.specials || []) {
+      const rk = t.specials[s.id] || 0;
+      if (rk > 0) { for (const [k, v] of Object.entries(s.effects || {})) sp[k] = (sp[k] || 0) + v * rk; for (const [k, v] of Object.entries(s.base || {})) sp[k] = Math.max(sp[k] || 0, v); }
+    }
+    // gold upgrades: "step"/"cap" = closer and closer to the cap; "perLevel" = a flat bonus per level, no limit
+    const bonus = (key, capAdd = 0) => { const u = U[key], lv = t.levels[key] || 0; if (!u) return 0; return u.perLevel ? u.perLevel * lv : capBonus(lv, u.step, (u.cap || 1) + capAdd); };
+    const S = {};
+    S.damage = (A.damage || 0) * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage);
+    S.range = (A.range || 0) * (1 + bonus('range', sp.rangeCap || 0)) * factor(mult.range);
+    S.rate = (A.rate || 0) * (1 + bonus('rate', sp.rateCap || 0)) * factor(mult.rate);
+    S.aoe = (1 + (sp.aoe || 0)) * factor(mult.aoe);
+    S.crit = (A.critChance || 0) + (add.critChance || 0);
+    S.critMul = (A.critMultiplier || 1.5) + (add.critDamage || 0);
+    S.extraShots = (sp.extraProjChance || 0) + (add.extraProjChance || 0);
+    S.split = (sp.splitChance || 0) + (add.splitChance || 0);
+    S.bounce = (sp.bounceChance || 0) + (add.bounceChance || 0);
+    S.stun = (sp.stunChance || 0) + (add.stunChance || 0); S.stunDur = (sp.stunDuration || 0.8) + (add.stunDuration || 0);
+    S.freeze = (sp.freezeChance || 0) + (add.freezeChance || 0); S.freezeDur = (sp.freezeDuration || 1.2) + (add.freezeDuration || 0);
+    S.slow = A.slow ? Math.min(0.85, A.slow.amount + (sp.slow || 0) + (add.slow || 0)) : 0; // more than 85% slow would be a freeze
+    S.slowDur = A.slow ? A.slow.duration + (sp.slowDuration || 0) + (add.slowDuration || 0) : 0;
+    S.splash = (A.splash || 0) * S.aoe;
+    S.explode = (A.explode || 0) * S.aoe;
+    if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe); // Frost Reach grows the ring past the gold limit
+    S.ground = A.ground ? { radius: A.ground.radius * S.aoe, duration: A.ground.duration + (sp.groundDuration || 0) + (add.groundDuration || 0), dps: A.ground.dps * (1 + (sp.groundDps || 0)) * factor(mult.groundDps), kind: A.ground.kind } : null;
+    // resistances (Stone Walls): per damage type plus "all", never above 90%; reflection of melee damage
+    const all = (sp.resistAll || 0) + (add.resistAll || 0);
+    S.resist = {};
+    for (const ty of TYPES) S.resist[ty] = Math.min(0.9, all + (add['resist' + ty[0].toUpperCase() + ty.slice(1)] || 0));
+    S.reflect = (sp.reflect || 0) + (add.reflect || 0);
+    // toughness and the finer points of killing (see DATA_GUIDE.md, "Tower stats")
+    S.critResist = Math.min(0.9, (sp.critResist || 0) + (add.critResist || 0)); // monster crits on it: that much rarer and softer
+    S.regen = add.regen || 0;                                                // extra health per second out of combat (share of max)
+    S.execute = add.execute || 0;                                            // more damage to monsters under 35% health
+    S.elite = add.eliteDamage || 0;                                          // more damage to elites and bosses
+    S.armourPierce = Math.min(1, add.armourPierce || 0);                     // share of monster armour ignored
+    S.bounty = add.bounty || 0;                                              // more gold from monsters it kills
+    S.chains = (A.chains || 0) + (sp.chains || 0) + (add.chains || 0);       // Storm Tower: extra jumps of each bolt
+    // crit effects and gained damage types (tree points: critEffect, critDuration, <type>CritPower, gain<From><To> ...)
+    const crAdd = { ...add };
+    for (const [k, v] of Object.entries(sp)) if (k.startsWith('gain') || k.startsWith('crit') || k.endsWith('CritPower') || k === 'novaChain') crAdd[k] = (crAdd[k] || 0) + v;
+    const hx = hitExtras(crAdd, A.damageType || 'physical');
+    S.ce = hx.ce; S.extra = hx.extra;
+    // evolution trees (the wilder side): see DATA_GUIDE.md
+    S.mark = add.markChance ? { chance: add.markChance, amp: add.markAmp || 0.15, dur: 3 + (add.markDuration || 0) } : null;
+    S.pierce = add.pierceChance || 0;
+    S.shred = add.shred || 0;
+    S.aftershock = add.aftershock || 0;
+    S.shards = add.shards || 0;
+    S.combust = add.combust || 0;
+    S.shatter = add.shatter || 0;
+    S.chillField = add.chillField || 0;
+    S.echo = add.echo || 0;
+    S.spikes = add.spikes || 0;
+    S.regenCombat = add.regenCombat || 0;
+    S.reflectRanged = add.reflectRanged || 0;
+    t.evo = M.evo || 0;
+    const lv = (t.levels.damage || 0) + (t.levels.range || 0) + (t.levels.rate || 0);
+    const maxHp = def.hp * factor(mult.hp) * (1 + 0.03 * lv) * (1 + bonus('hp'));
+    if (fresh) t.hp = maxHp; else t.hp = Math.min(maxHp, t.hp + Math.max(0, maxHp - t.maxHp));
+    t.maxHp = maxHp;
+    t.S = S;
+  }
+
+  upgradeCost(t, key) {
+    const u = t.def.upgrades[key];
+    return Math.round(u.cost.base * Math.pow(u.cost.growth || 1.14, t.levels[key] || 0) * factor(t.mods.mult.upgradeCost));
+  }
+
+  upgrade(t, key, pid = this.me) {
+    const P = this.players.get(pid);
+    if (!t.def.upgrades[key]) return 'No such upgrade';
+    if (!P || !this.canModify(t, pid)) return `${t.ownerName || 'Another player'}'s tower`;
+    const c = this.upgradeCost(t, key);
+    if (P.run.gold < c) return 'Not enough gold';
+    P.run.gold -= c; t.invested += c;
+    t.levels[key] = (t.levels[key] || 0) + 1;
+    t.ver++;
+    this.recalcTower(t, false);
+    this.wallsChanged = true;
+    this.emit({ k: 'upgrade', id: t.id, x: t.x, z: t.z });
+    return '';
+  }
+
+  specialCost(t, s) { const rk = t.specials[s.id] || 0; return Math.max(1, Math.round(s.cost.base * Math.pow(s.cost.growth || 1.5, rk) * factor(t.mods.mult.specialCost))); }
+
+  buySpecial(t, sid, pid = this.me) {
+    const P = this.players.get(pid);
+    const s = (t.def.specials || []).find((q) => q.id === sid);
+    if (!s) return 'Unknown';
+    if (!P || !this.canModify(t, pid)) return `${t.ownerName || 'Another player'}'s tower`;
+    if (s.max && (t.specials[sid] || 0) >= s.max) return 'Maxed'; // no limit unless the file sets "max"
+    const c = this.specialCost(t, s);
+    if (P.run.stones < c) return 'Not enough energy stones';
+    P.run.stones -= c; t.stones += c;
+    t.specials[sid] = (t.specials[sid] || 0) + 1;
+    t.ver++;
+    this.recalcTower(t, false);
+    this.emit({ k: 'special', id: t.id, x: t.x, z: t.z });
+    return '';
+  }
+
+  /** Gold to bring a tower back to full health: a share of what was spent on it, for the share of health missing. */
+  repairCost(t) {
+    if (t.hp >= t.maxHp - 0.5) return 0;
+    const k = (this.G.towers && this.G.towers.repairCost) || 0.5;
+    return Math.max(1, Math.ceil(((t.maxHp - t.hp) / t.maxHp) * t.invested * k * factor(t.mods.mult.repairCost)));
+  }
+
+  /** Anyone may repair any tower (paying from their own gold). */
+  repair(t, pid = this.me, budget) {
+    const P = this.players.get(pid);
+    if (!P) return 0;
+    if (budget === undefined) budget = P.run.gold;
+    const c = this.repairCost(t);
+    if (!c) return 0;
+    const pay = Math.min(c, Math.floor(budget), Math.floor(P.run.gold));
+    if (pay <= 0) return 0;
+    t.hp = Math.min(t.maxHp, t.hp + (t.maxHp - t.hp) * (pay / c));
+    P.run.gold -= pay;
+    this.wallsChanged = true;
+    this.emit({ k: 'repair', id: t.id, x: t.x, z: t.z });
+    return pay;
+  }
+
+  /** Repair every damaged tower of yours (in co-op: yours and those left behind), the most damaged first, as far as the gold goes. */
+  repairAll(pid = this.me) {
+    const P = this.players.get(pid);
+    if (!P) return 0;
+    const list = [...this.towers.values()].filter((t) => this.canModify(t, pid) && this.repairCost(t) > 0).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    let spent = 0;
+    for (const t of list) { if (P.run.gold <= 0) break; spent += this.repair(t, pid); }
+    return spent;
+  }
+
+  repairAllCost(pid = this.me) { let c = 0; for (const t of this.towers.values()) if (this.canModify(t, pid)) c += this.repairCost(t); return c; }
+
+  sell(t, pid = this.me) {
+    const P = this.players.get(pid);
+    if (!P || !this.canModify(t, pid)) return 0;
+    const refund = this.sellValue(t);
+    P.run.gold += refund;
+    this.removeTower(t, false);
+    this.emit({ k: 'gold', pid, x: t.x, z: t.z, v: refund });
+    return refund;
+  }
+
+  sellValue(t) { return Math.round(t.invested * Math.min(0.95, ((this.G.towers && this.G.towers.sellRefund) || 0.6) + (t.mods.add.sellRefund || 0)) * (t.hp / t.maxHp > 0.5 ? 1 : 0.5 + t.hp / t.maxHp)); }
+
+  removeTower(t, destroyed) {
+    this.towers.delete(t.id);
+    const k = t.j * this.N + t.i;
+    this.cells[k] = FREE; this.towerAt[k] = 0;
+    this.flowDirty = true; this.heroFieldDirty = true; this.pathT = Math.min(this.pathT || 0, 0.15); // a gap opens: paths catch up quickly
+    for (const e of this.enemies.values()) if (e.blockTower === t.id) e.blockTower = 0;
+    this.emit({ k: destroyed ? 'towerDie' : 'towerSold', id: t.id, x: t.x, z: t.z });
+  }
+
+  /** type: damage type (resistances), attacker: the monster that hit (reflection), ranged: it was a shot. */
+  damageTower(t, d, type = 'physical', attacker = null, ranged = false) {
+    if (!this.towers.has(t.id)) return;
+    if (type === 'poison') { this.emit({ k: 'immune', id: t.id, x: t.x, z: t.z }); return; } // stone and timber cannot be poisoned
+    const S = t.S || {};
+    // a monster's blow can be a critical hit; crit resistance makes that rarer and softer
+    let crit = 0;
+    if (attacker && attacker.crit > 0) {
+      const cr = S.critResist || 0;
+      if (Math.random() < attacker.crit * (1 - cr)) { crit = 1; d *= 1 + (((this.G.monsterCrit && this.G.monsterCrit.multiplier) || 1.5) - 1) * (1 - cr); }
+    }
+    d *= 1 - ((S.resist && S.resist[type]) || 0);
+    t.hp -= d; t.lastHit = this.t; t.flash = 0.12;
+    this.wallsChanged = true;
+    this.emit({ k: 'towerHit', id: t.id, x: t.x, z: t.z, d: Math.round(d), crit });
+    if (S.reflect > 0 && attacker && this.enemies.has(attacker.id)) {
+      const near = Math.hypot(attacker.x - t.x, attacker.z - t.z) < 4;
+      const share = ranged ? (S.reflectRanged > 0 ? S.reflect * Math.min(1, S.reflectRanged) : 0) : near ? S.reflect : 0; // Mirror Stone: shots bounce back too
+      if (share > 0) this.damageEnemy(attacker, { dmg: d * share, type: 'physical', crit: 0, src: 'tower', tower: t.id }, t.x, t.z, { noCrit: true });
+    }
+    if (t.hp <= 0) this.removeTower(t, true);
+  }
+
+  towerRateMult() { return this.buff ? 1 + (this.buff.towerRate || 0) : 1; }
+
+  updateTowers(dt) {
+    const T = this.G.towers || {};
+    const rm = this.towerRateMult();
+    for (const t of this.towers.values()) {
+      t.flash = Math.max(0, t.flash - dt);
+      const S = t.S;
+      if (this.t - t.lastHit > (T.regenAfter || 5) && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * ((T.regen || 0.03) + (S.regen || 0)) * dt);
+      if (S.regenCombat > 0 && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * S.regenCombat * dt); // Living Stone
+      if (S.spikes > 0) { // Earthspikes: hurts whatever stands against the wall
+        t.spikeT -= dt;
+        if (t.spikeT <= 0) {
+          t.spikeT = 0.5;
+          const hit = { dmg: S.spikes * t.maxHp * 0.5, type: 'physical', crit: 0, src: 'tower', tower: t.id }, reach = this.tile / 2 + 0.9;
+          let any = false;
+          this.forNear(t.x, t.z, reach + 1, (e) => { if (Math.abs(e.x - t.x) < reach + e.r * 0.5 && Math.abs(e.z - t.z) < reach + e.r * 0.5) { this.damageEnemy(e, hit, t.x, t.z, { noCrit: true, dot: true }); any = true; } });
+          if (any) this.emit({ k: 'spikes', x: t.x, z: t.z });
+        }
+      }
+      if (!t.def.attack) continue; // Stone Walls only stand there
+      const built = this.t - t.built < ((T.buildTime) || 0.6);
+      t.cd -= dt * rm;
+      const A = t.def.attack;
+      const range = A.type === 'nova' ? S.radius : S.range;
+      // keep aiming at the current target; with none, look again 5 times a second (not every tick)
+      let tgt = t.target && this.enemies.get(t.target);
+      if (tgt && Math.hypot(tgt.x - t.x, tgt.z - t.z) - tgt.r > range) tgt = null;
+      if (!tgt) {
+        t.scanT -= dt;
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range); }
+      }
+      t.target = tgt ? tgt.id : 0;
+      if (tgt) t.aim += angDiff(Math.atan2(tgt.z - t.z, tgt.x - t.x), t.aim) * Math.min(1, dt * 12);
+      if (built || t.cd > 0 || !tgt) continue;
+      t.cd = 1 / S.rate;
+      this.towerFire(t, tgt);
+    }
+  }
+
+  towerHit(t) {
+    const S = t.S;
+    const h = { dmg: S.damage, type: t.def.attack.damageType || 'physical', crit: S.crit, critMul: S.critMul, kb: 0, src: 'tower', tower: t.id, ce: S.ce, extra: S.extra };
+    if (S.mark) h.mark = S.mark;
+    if (S.shred) h.shred = S.shred;
+    if (S.shatter) h.shatter = S.shatter;
+    if (S.combust) h.combust = { pct: S.combust, radius: 2.2, tower: t.id };
+    if (S.execute) h.execute = S.execute;
+    if (S.elite) h.elite = S.elite;
+    if (S.armourPierce) h.pierceArm = S.armourPierce;
+    return h;
+  }
+
+  /** Whole number plus a chance of one more (over 100% = guaranteed and a chance of another). */
+  rollCount(v) { return Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); }
+
+  towerFire(t, tgt) {
+    const A = t.def.attack, S = t.S;
+    const top = t.def.attack.type === 'nova' ? 2.9 : 2.3;
+    this.emit({ k: 'shot', id: t.id, type: t.type, sound: A.sound, x: t.x, z: t.z });
+    if (A.type === 'nova') {
+      this.novaPulse(t, 1);
+      if (S.echo && Math.random() < S.echo) this.pending.push({ t: this.t + 0.35, fn: () => { if (this.towers.has(t.id)) this.novaPulse(t, 0.6); } }); // Echoing Frost
+      return;
+    }
+    // the main target plus extra projectiles at other enemies (chance over 100% = guaranteed + chance of one more)
+    const targets = [tgt];
+    const extra = this.rollCount(S.extraShots);
+    if (extra > 0) {
+      const others = [];
+      this.forNear(t.x, t.z, S.range, (e) => { if (e !== tgt && Math.hypot(e.x - t.x, e.z - t.z) - e.r <= S.range) others.push(e); });
+      others.sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z));
+      for (let i = 0; i < extra; i++) targets.push(others[i] || tgt);
+    }
+    targets.forEach((e, n) => {
+      const P = A.projectile || {};
+      if (A.type === 'chain') { this.zap(t, e); return; }
+      if (A.type === 'lob') {
+        const dist = Math.hypot(e.x - t.x, e.z - t.z), fl = Math.max(0.35, dist / (P.speed || 10));
+        const sp = e.moving || 0, ex = e.x + Math.cos(e.face) * sp * fl * 0.85, ez = e.z + Math.sin(e.face) * sp * fl * 0.85; // lead the target
+        this.projs.push({ owner: 'tower', kind: 'lob', tower: t.id, sx: t.x, sz: t.z, sy: top, ex, ez, x: t.x, z: t.z, y: top, t: 0, dur: fl, arc: P.arc || 3, model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.5, t.evo * 0.03)), color: A.color, hit: this.towerHit(t), splash: Math.max(0.6, S.splash), stun: S.stun, stunDur: S.stunDur, aftershock: S.aftershock, shards: S.shards, id: this.nextId++ });
+      } else if (S.pierce && Math.random() < S.pierce) { // Ballista Bolt: a heavy bolt straight through the whole line
+        const a = Math.atan2(e.z - t.z, e.x - t.x), spd = (P.speed || 20) * 1.3;
+        const hit = { ...this.towerHit(t), dmg: S.damage * 1.5 };
+        this.projs.push({ owner: 'tower', kind: 'straight', bolt: true, child: true, tower: t.id, x: t.x + Math.cos(a) * 0.5, z: t.z + Math.sin(a) * 0.5, y: top, vx: Math.cos(a) * spd, vz: Math.sin(a) * spd, speed: spd, left: S.range * 1.7 + 2, r: 0.45, model: P.model, scale: (P.scale || 1) * 1.8, spin: P.spin, color: '#ffe9a8', size: 0.3, hit, pierce: 99, hitSet: new Set(), id: this.nextId++, t: 0 });
+        this.emit({ k: 'bolt', x: t.x, z: t.z });
+      } else {
+        const a = Math.atan2(e.z - t.z, e.x - t.x) + (n ? rnd(-0.1, 0.1) : 0);
+        this.projs.push({ owner: 'tower', kind: 'homing', tower: t.id, target: e.id, x: t.x + Math.cos(a) * 0.5, z: t.z + Math.sin(a) * 0.5, y: top, vx: Math.cos(a) * (P.speed || 20), vz: Math.sin(a) * (P.speed || 20), speed: P.speed || 20, left: S.range * 1.8 + 4, r: 0.35, model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.4, t.evo * 0.025)), spin: P.spin, color: A.color, size: 0.2, hit: this.towerHit(t), explode: S.explode ? { r: S.explode, mul: 1 } : null, ground: S.ground ? { ...S.ground, dps: S.ground.dps * S.damage } : null, split: S.split, bounce: S.bounce, bounces: 0, hitSet: new Set(), id: this.nextId++, t: 0 });
+      }
+    });
+  }
+
+  /** Storm Tower: a bolt that jumps from monster to monster, a little weaker each jump. */
+  zap(t, first) {
+    const A = t.def.attack, S = t.S, base = this.towerHit(t);
+    const jumps = this.rollCount(S.chains), seen = new Set(), pts = [[t.x, 2.6, t.z]];
+    let cur = first, fx = t.x, fz = t.z, mul = 1;
+    for (let i = 0; i <= jumps && cur; i++) {
+      seen.add(cur.id);
+      pts.push([cur.x, 1 * (cur.scale || 1), cur.z]);
+      this.damageEnemy(cur, { ...base, dmg: base.dmg * mul }, fx, fz);
+      mul *= A.falloff || 0.75;
+      fx = cur.x; fz = cur.z;
+      cur = this.nearestEnemy(fx, fz, A.chainRange || 3.6, (q) => !seen.has(q.id));
+    }
+    this.emit({ k: 'zap', pts, color: A.color });
+  }
+
+  novaPulse(t, mul) {
+    const A = t.def.attack, S = t.S;
+    this.emit({ k: 'nova', x: t.x, z: t.z, r: S.radius, color: A.color });
+    const hit = this.towerHit(t);
+    if (mul !== 1) hit.dmg *= mul;
+    for (const e of [...this.enemies.values()]) {
+      if (Math.hypot(e.x - t.x, e.z - t.z) > S.radius + e.r) continue;
+      if (S.slow) this.slowEnemy(e, S.slow, S.slowDur);
+      if (S.freeze && Math.random() < S.freeze) this.freezeEnemy(e, S.freezeDur * Math.max(1, S.freeze)); // over 100%: always, and longer
+      this.damageEnemy(e, hit, t.x, t.z, { tower: t });
+    }
+    if (S.chillField > 0 && mul === 1) this.grounds.push({ x: t.x, z: t.z, r: S.radius * 0.75, t: 0, dur: S.chillField, dps: 0, kind: 'frost', slow: Math.min(0.6, 0.25 + S.slow * 0.5), tick: 0, src: 'tower' }); // Permafrost
+  }
+
+  /* =============================================================== projectiles */
+
+  updateProjectiles(dt) {
+    for (let i = this.projs.length - 1; i >= 0; i--) {
+      const p = this.projs[i];
+      p.t += dt;
+      if (p.kind === 'lob') {
+        const k = Math.min(1, p.t / p.dur);
+        p.x = p.sx + (p.ex - p.sx) * k; p.z = p.sz + (p.ez - p.sz) * k;
+        p.y = p.sy * (1 - k) + 0.2 * k + p.arc * 4 * k * (1 - k);
+        if (k >= 1) {
+          this.lobImpact(p, p.ex, p.ez, p.hit, p.splash);
+          if (p.aftershock > 0) { // Aftershock: the ground heaves again a moment later
+            const ah = { ...p.hit, dmg: p.hit.dmg * p.aftershock };
+            this.pending.push({ t: this.t + 0.45, fn: () => this.lobImpact({ ...p, stun: 0, color: '#a8865a' }, p.ex, p.ez, ah, p.splash * 1.35) });
+          }
+          const ns = this.rollCount(p.shards || 0); // Rockfall: shards fly off at nearby monsters
+          for (let s = 0; s < Math.min(6, ns); s++) {
+            const q = this.nearestEnemy(p.ex + rnd(-2, 2), p.ez + rnd(-2, 2), 5);
+            if (!q) break;
+            const a = Math.atan2(q.z - p.ez, q.x - p.ex);
+            this.projs.push({ owner: 'tower', kind: 'homing', child: true, tower: p.tower, target: q.id, x: p.ex, z: p.ez, y: 0.6, vx: Math.cos(a) * 14, vz: Math.sin(a) * 14, speed: 14, left: 7, r: 0.3, model: p.model, scale: (p.scale || 1) * 0.45, color: p.color, size: 0.15, hit: { ...p.hit, dmg: p.hit.dmg * 0.35 }, hitSet: new Set(), id: this.nextId++, t: 0 });
+          }
+          this.projs.splice(i, 1);
+        }
+        continue;
+      }
+      if (p.kind === 'homing') {
+        const e = this.enemies.get(p.target);
+        if (e) { const a = Math.atan2(e.z - p.z, e.x - p.x); p.vx = Math.cos(a) * p.speed; p.vz = Math.sin(a) * p.speed; }
+      }
+      const sx = p.vx * dt, sz = p.vz * dt;
+      p.x += sx; p.z += sz; p.left -= Math.hypot(sx, sz);
+      let done = p.left <= 0;
+      if (p.owner === 'enemy') {
+        // hits a hero, a tower or the cavern
+        let hitHero = null;
+        for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < h.r + p.r) { hitHero = P; break; } }
+        if (hitHero) { this.enemyProjHit(p, { kind: 'hero', pid: hitHero.pid }); done = true; }
+        else {
+          const ti = this.tileOf(p.x), tj = this.tileOf(p.z), c = this.cellAt(ti, tj);
+          if (c === TOWER) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
+          else if (c === CAVERN) { this.enemyProjHit(p, { kind: 'cavern' }); done = true; }
+          else if (c === ROCK) done = true;
+        }
+      } else {
+        this.forNear(p.x, p.z, p.r + 1.5, (e) => {
+          if (done || (p.hitSet && p.hitSet.has(e.id))) return;
+          if (Math.hypot(e.x - p.x, e.z - p.z) > e.r + p.r) return;
+          if (p.hitSet) p.hitSet.add(e.id);
+          this.friendlyProjHit(p, e);
+          if (p.pierce > 0) { p.pierce--; return; }
+          done = true;
+        });
+        if (!done && p.owner === 'hero' && this.cellAt(this.tileOf(p.x), this.tileOf(p.z)) === ROCK) done = true;
+        if (done && p.left <= 0 && p.explode) this.explode(p, p.x, p.z); // a fireball that reaches the end of its flight still bursts
+      }
+      if (done) this.projs.splice(i, 1);
+    }
+  }
+
+  lobImpact(p, x, z, hit, splash) {
+    this.emit({ k: 'boom', x, z, r: splash, color: p.color, small: true });
+    for (const e of [...this.enemies.values()]) {
+      if (Math.hypot(e.x - x, e.z - z) > splash + e.r) continue;
+      if (p.stun && Math.random() < p.stun) this.stunEnemy(e, p.stunDur * Math.max(1, p.stun));
+      this.damageEnemy(e, hit, x, z);
+    }
+  }
+
+  enemyProjHit(p, tg) {
+    const shooter = p.shooter && this.enemies.get(p.shooter);
+    if (p.explode) {
+      this.emit({ k: 'boom', x: p.x, z: p.z, r: p.explode, color: p.color, small: true });
+      for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < p.explode + h.r) this.damageHero(P, p.dmg, p.type, p.x, p.z); }
+      if (tg.kind !== 'hero') this.hitFriendly(tg, p.dmg, p.type, p.x, p.z, shooter, true);
+      return;
+    }
+    this.hitFriendly(tg, p.dmg, p.type, p.x, p.z, shooter, true);
+    this.emit({ k: 'puff', x: p.x, z: p.z, color: p.color });
+  }
+
+  friendlyProjHit(p, e) {
+    this.damageEnemy(e, p.hit, p.x - p.vx * 0.02, p.z - p.vz * 0.02);
+    if (p.explode) this.explode(p, e.x, e.z, e.id);
+    // arrows: split in two, or bounce on to another enemy
+    if (p.owner === 'tower') {
+      const nSplit = p.child ? 0 : this.rollCount(p.split || 0); // over 100%: more pairs
+      for (let sp = 0; sp < Math.min(4, nSplit); sp++) {
+        const a = Math.atan2(p.vz, p.vx);
+        for (const s of [-0.6 - sp * 0.3, 0.6 + sp * 0.3]) {
+          const near = this.nearestEnemy(e.x + Math.cos(a + s) * 2, e.z + Math.sin(a + s) * 2, 5, (q) => q !== e);
+          this.projs.push({ ...p, id: this.nextId++, child: true, target: near ? near.id : 0, kind: near ? 'homing' : 'straight', x: e.x, z: e.z, vx: Math.cos(a + s) * p.speed, vz: Math.sin(a + s) * p.speed, left: 6, hitSet: new Set([e.id]), hit: { ...p.hit, dmg: p.hit.dmg * 0.6 } });
+        }
+        this.emit({ k: 'split', x: e.x, z: e.z });
+      }
+      if (p.bounce && !p.bolt && p.bounces < 3 + Math.floor(p.bounce) && Math.random() < p.bounce) { // over 100%: always bounces, and more times
+        const next = this.nearestEnemy(e.x, e.z, 5, (q) => q !== e && !p.hitSet.has(q.id));
+        if (next) {
+          const a = Math.atan2(next.z - e.z, next.x - e.x);
+          this.projs.push({ ...p, id: this.nextId++, target: next.id, kind: 'homing', x: e.x, z: e.z, vx: Math.cos(a) * p.speed, vz: Math.sin(a) * p.speed, left: 7, bounces: p.bounces + 1, hitSet: new Set(p.hitSet) });
+          this.emit({ k: 'bounce', x: e.x, z: e.z });
+        }
+      }
+    }
+  }
+
+  explode(p, x, z, skipId) {
+    const r = p.explode.r;
+    this.emit({ k: 'boom', x, z, r, color: p.color });
+    const hit = { ...p.hit, dmg: p.hit.dmg * (p.explode.mul || 1), kb: 0.2 };
+    for (const e of [...this.enemies.values()]) if (e.id !== skipId && Math.hypot(e.x - x, e.z - z) < r + e.r) this.damageEnemy(e, hit, x, z);
+    if (p.ground) this.grounds.push({ x, z, r: p.ground.radius, t: 0, dur: p.ground.duration, dps: p.ground.dps, kind: p.ground.kind, tick: 0, src: p.owner, combust: p.hit && p.hit.combust });
+  }
+
+  updateGrounds(dt) {
+    for (let i = this.grounds.length - 1; i >= 0; i--) {
+      const g = this.grounds[i];
+      g.t += dt; g.tick += dt;
+      if (g.tick >= 0.33) {
+        const step = g.tick; g.tick = 0;
+        if (g.kind === 'frost') { // Permafrost: a cold field that slows, no damage
+          for (const e of this.enemies.values()) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.slowEnemy(e, g.slow, 0.6);
+        } else {
+          const hit = { dmg: g.dps * step, type: g.kind === 'poison' ? 'poison' : 'fire', crit: 0, src: g.src, combust: g.combust };
+          for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: true });
+        }
+      }
+      if (g.t >= g.dur) this.grounds.splice(i, 1);
+    }
+  }
+
+  updatePending() {
+    if (!this.pending.length) return;
+    const now = this.t, keep = [];
+    for (const p of this.pending) { if (p.t <= now) p.fn(); else keep.push(p); }
+    this.pending = keep;
+  }
+}

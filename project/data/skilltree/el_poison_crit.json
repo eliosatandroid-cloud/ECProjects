@@ -1,0 +1,26 @@
+{
+  "id": "el_poison_crit",
+  "name": "Enfeebling Crits",
+  "icon": "🥀",
+  "pos": [
+    12,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "poisonCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% poison crit power per point: stronger, longer weakening.",
+  "maxPoints": 15,
+  "requires": [
+    "el_poison"
+  ]
+}

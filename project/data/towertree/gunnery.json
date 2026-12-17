@@ -8,7 +8,7 @@
     0
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "diamond",
     "base": 1,
     "growth": 1.35
   },
@@ -19,5 +19,5 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% damage of every tower per point."
+  "description": "+4% damage (all towers) per point."
 }

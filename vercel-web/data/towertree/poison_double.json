@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_double",
+  "name": "Double Spit",
+  "icon": "⇶",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% chance of an extra shot (Venom Towers) per point.",
+  "requires": [
+    "poison_splash",
+    "poison_fumes"
+  ]
+}

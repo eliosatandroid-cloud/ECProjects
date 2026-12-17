@@ -1,0 +1,23 @@
+{
+  "tree": "wall",
+  "id": "wall_frost",
+  "name": "Frostproof",
+  "icon": "❄",
+  "pos": [
+    4,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistCold",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% cold resistance (Stone Walls) per point."
+}

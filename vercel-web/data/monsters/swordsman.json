@@ -1,0 +1,34 @@
+{
+  "id": "swordsman",
+  "name": "Armoured Swordsman",
+  "model": "monster_cn_swordsman",
+  "scale": 1.05,
+  "radius": 0.45,
+  "hp": 62,
+  "traits": [
+    "armoured"
+  ],
+  "speed": 2.6,
+  "armour": 15,
+  "focus": "mixed",
+  "aggro": 5,
+  "attack": {
+    "type": "melee",
+    "damage": 14,
+    "range": 1.8,
+    "cooldown": 1.3,
+    "windup": 0.4,
+    "sound": "swing",
+    "color": "#e8ecf2",
+    "anim": [
+      "brute_swing"
+    ]
+  },
+  "gold": [
+    4,
+    6
+  ],
+  "xp": 10,
+  "cost": 2.2,
+  "minWave": 6
+}

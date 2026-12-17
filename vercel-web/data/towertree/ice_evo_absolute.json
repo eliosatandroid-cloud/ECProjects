@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_absolute",
+  "evolution": true,
+  "name": "Ice Age",
+  "icon": "🏔",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 4,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Capstone. +8% damage, +5% area (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_zero"
+  ]
+}

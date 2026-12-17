@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_mark",
+  "evolution": true,
+  "name": "Hunter's Mark",
+  "icon": "🎯",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "markChance",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "markAmp",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Marked monsters take more damage from everything. +6% chance to mark, +2% damage taken by marked monsters (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_gale"
+  ]
+}

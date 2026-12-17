@@ -5,11 +5,11 @@
   "name": "Mirror Stone",
   "icon": "🪞",
   "pos": [
-    2,
+    3,
     1
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -25,7 +25,7 @@
       "perPoint": 0.03
     }
   ],
-  "description": "Shots bounce back too: 20% of the reflection per point (up to all of it), and +3% reflection.",
+  "description": "Reflects +20% of shots too, +3% melee damage reflected (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
   ]

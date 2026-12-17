@@ -1,0 +1,32 @@
+{
+  "tree": "lightning",
+  "id": "lightning_thunderhead",
+  "name": "Thunderhead",
+  "icon": "⛈",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "chains",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "Capstone. +4% damage, +0.1 bolt jumps (fractions are chances) (Storm Towers) per point.",
+  "requires": [
+    "lightning_conductor",
+    "lightning_pierce"
+  ]
+}

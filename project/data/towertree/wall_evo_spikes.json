@@ -5,11 +5,11 @@
   "name": "Earthspikes",
   "icon": "⛰",
   "pos": [
-    0,
+    1,
     1
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.006
     }
   ],
-  "description": "Spikes hurt monsters pressed against the wall: 0.6% of its max health per second per point.",
+  "description": "Spikes burst from the ground at anything that stands against the wall. Earthspikes deal +0.6%/s of its health (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
   ]

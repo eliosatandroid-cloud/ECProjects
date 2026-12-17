@@ -1,0 +1,63 @@
+{
+  "id": "item_shield",
+  "note": "Shield. Origin at the grip, the face points +X.",
+  "parts": [
+    {
+      "name": "rim",
+      "shape": "box",
+      "size": [
+        0.05,
+        0.72,
+        0.56
+      ],
+      "pos": [
+        0.08,
+        0,
+        0
+      ],
+      "color": "#6f7480"
+    },
+    {
+      "name": "face",
+      "shape": "box",
+      "size": [
+        0.07,
+        0.62,
+        0.46
+      ],
+      "pos": [
+        0.1,
+        0,
+        0
+      ],
+      "color": "#3f6bb5"
+    },
+    {
+      "name": "boss",
+      "shape": "sphere",
+      "radius": 0.09,
+      "detail": 6,
+      "pos": [
+        0.16,
+        0,
+        0
+      ],
+      "color": "#d5b04a"
+    },
+    {
+      "name": "handle",
+      "shape": "box",
+      "size": [
+        0.06,
+        0.05,
+        0.2
+      ],
+      "pos": [
+        0.02,
+        0,
+        0
+      ],
+      "color": "#3a2a1a"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_giant",
+  "name": "Giant Slayer",
+  "icon": "🗡",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% damage to elites and bosses (all towers) per point.",
+  "requires": [
+    "all_sharp"
+  ]
+}

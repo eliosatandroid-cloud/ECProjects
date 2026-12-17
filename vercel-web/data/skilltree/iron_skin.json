@@ -1,0 +1,25 @@
+{
+  "id": "iron_skin",
+  "name": "Iron Skin",
+  "icon": "🛡",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "perPoint": 4
+    }
+  ],
+  "description": "+4 armour per point.",
+  "requires": [
+    "regeneration"
+  ]
+}

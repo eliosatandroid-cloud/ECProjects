@@ -1,0 +1,22 @@
+{
+  "id": "el_seismic",
+  "name": "Seismic Affinity",
+  "icon": "〰",
+  "pos": [
+    15,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "seismicDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% seismic damage per point."
+}

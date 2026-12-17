@@ -1,0 +1,11 @@
+{
+  "id": "cactus",
+  "parts": [
+    { "pos": [0, 0.9, 0],       "shape": "cylinder", "radiusTop": 0.2, "radiusBottom": 0.24, "height": 1.8, "detail": 7, "color": "#4f8a3c" },
+    { "pos": [0, 1.85, 0],      "shape": "sphere", "radius": 0.2, "detail": 6, "color": "#5a9a46" },
+    { "pos": [0.32, 1.1, 0],    "rot": [0, 0, 90], "shape": "cylinder", "radiusTop": 0.11, "radiusBottom": 0.11, "height": 0.45, "detail": 6, "color": "#4f8a3c" },
+    { "pos": [0.52, 1.4, 0],    "shape": "cylinder", "radiusTop": 0.11, "radiusBottom": 0.11, "height": 0.6, "detail": 6, "color": "#4f8a3c" },
+    { "pos": [-0.3, 0.8, 0],    "rot": [0, 0, 90], "shape": "cylinder", "radiusTop": 0.1, "radiusBottom": 0.1, "height": 0.4, "detail": 6, "color": "#4f8a3c" },
+    { "pos": [-0.48, 1.05, 0],  "shape": "cylinder", "radiusTop": 0.1, "radiusBottom": 0.1, "height": 0.5, "detail": 6, "color": "#4f8a3c" }
+  ]
+}

@@ -5,7 +5,7 @@
   "name": "Inferno",
   "icon": "🔥",
   "pos": [
-    1,
+    2,
     0
   ],
   "cost": {
@@ -20,5 +20,5 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% Fire Tower damage per point."
+  "description": "+10% damage (Fire Towers) per point."
 }

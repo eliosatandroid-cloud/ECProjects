@@ -1,0 +1,72 @@
+// A small turning 3D preview of a hero class or a tower. One WebGL canvas is moved to wherever a preview is shown.
+import { Renderer } from './gl/renderer.js';
+import { ModelLibrary, updateWorld, animate } from './gl/model.js';
+import { equipInfo, resolveAnim } from './gl/anim.js';
+import { mat4 } from './gl/math.js';
+
+export class Preview {
+  constructor(data) {
+    this.data = data;
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'preview-canvas';
+    this.r = new Renderer(this.canvas, { alpha: true });
+    this.r.setLight({ sky: [0.62, 0.66, 0.72], bounce: [0.3, 0.28, 0.24], sun: [0.85, 0.8, 0.7], dir: [-0.5, 0.85, 0.45], shadow: 0.3 });
+    this.lib = new ModelLibrary(this.r);
+    this.lib.setData(data.models, '');
+    this.model = null; this.key = ''; this.t = 0; this.host = null; this.running = false;
+    this.m = mat4.create();
+  }
+
+  /** host: element to fill; kind: 'class' | 'tower'; id: class or tower id. */
+  show(host, kind, id) {
+    if (!host) return;
+    if (this.canvas.parentNode !== host) host.appendChild(this.canvas);
+    this.host = host;
+    const key = kind + ':' + id;
+    if (key !== this.key) {
+      this.key = key; this.kind = kind; this.t = 0;
+      if (kind === 'class') {
+        const c = this.data.classes[id];
+        this.model = this.lib.build(c ? c.model : null);
+        for (const [slot, it] of Object.entries((c && c.items) || {})) this.lib.attachItem(this.model, slot, this.data.items[it] || null);
+        const sk = c && this.data.skills[c.basic];
+        this.anim = sk ? resolveAnim(this.data, sk, equipInfo(this.data, c.items || {})) : null;
+      } else {
+        const t = this.data.towers[id];
+        this.model = this.lib.build(t ? t.model : null);
+        this.anim = null;
+      }
+    }
+    if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame((t) => this.frame(t)); }
+  }
+
+  hide() { if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas); this.host = null; }
+
+  frame(now) {
+    if (!this.host || !this.canvas.isConnected || !this.host.offsetParent) { this.running = false; return; }
+    requestAnimationFrame((t) => this.frame(t));
+    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.t += dt;
+    const w = this.host.clientWidth || 160, h = this.host.clientHeight || 160;
+    if (w !== this.cw || h !== this.ch) { this.cw = w; this.ch = h; this.r.resize(w, h, Math.min(window.devicePixelRatio || 1, 2)); }
+    const m = this.model;
+    if (!m) return;
+    const H = Math.max(1.2, m.height || 1.8);
+    this.r.camY = H * 0.5; this.r.yaw = Math.PI / 4;
+    this.r.setCamera(0, 0, H * (this.kind === "class" ? 0.95 : 0.85));
+    if (this.kind === 'class') {
+      // a swing every few seconds, idle in between
+      const cyc = this.t % 3.2, act = this.anim && cyc < this.anim.duration ? { anim: this.anim, t: cyc / this.anim.duration } : null;
+      animate(m, { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act, hold: null });
+      const br = m.bodyRot; m.root.rot = br ? br.slice() : [0, 0, 0];
+    } else if (m.sockets && m.sockets.turret) m.sockets.turret.rot[1] = -this.t * 0.8;
+    mat4.compose(this.m, 0, 0, 0, 0, -(this.t * 0.6) + Math.PI / 4, 0, 1, 1, 1);
+    updateWorld(m.root, this.m);
+    const r = this.r;
+    r.begin();
+    r.shadowBegin();
+    const walk = (n, sh) => { if (n.mesh) { if (sh) r.drawShadow(n.mesh.geo, n.world); else r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: 1 }); } for (const c of n.children) walk(c, sh); };
+    walk(m.root, true);
+    r.shadowEnd();
+    walk(m.root, false);
+  }
+}

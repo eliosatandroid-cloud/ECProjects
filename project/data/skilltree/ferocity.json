@@ -1,7 +1,7 @@
 {
   "id": "ferocity",
   "name": "Ferocity",
-  "icon": "☄",
+  "icon": "💢",
   "pos": [
     2,
     2
@@ -18,7 +18,7 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% critical strike damage per point.",
+  "description": "+0.1× critical strike damage per point.",
   "requires": [
     "precision"
   ]

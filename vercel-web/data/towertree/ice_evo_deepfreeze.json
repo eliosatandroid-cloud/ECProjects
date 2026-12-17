@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_deepfreeze",
+  "evolution": true,
+  "name": "Frozen Solid",
+  "icon": "🧊",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "freezeDuration",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+0.12s freeze duration (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_icicles"
+  ]
+}

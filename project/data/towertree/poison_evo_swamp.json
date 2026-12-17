@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_swamp",
+  "evolution": true,
+  "name": "Swamp",
+  "icon": "🐸",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "groundDuration",
+      "mode": "add",
+      "perPoint": 0.4
+    }
+  ],
+  "description": "+0.4s burning time (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_core"
+  ]
+}

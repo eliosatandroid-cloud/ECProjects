@@ -1,0 +1,26 @@
+{
+  "id": "el_seismic_3",
+  "name": "Tremor Edge",
+  "icon": "🗡",
+  "pos": [
+    15,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Physical hits also deal seismic damage. +5% per point.",
+  "maxPoints": 10,
+  "requires": [
+    "el_seismic_crit"
+  ]
+}

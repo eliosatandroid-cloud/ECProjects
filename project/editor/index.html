@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editors - Tower Defense</title>
+<link rel="stylesheet" href="editor.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 900px; margin: 30px auto; padding: 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 18px 0; }
+  .cards a { display: block; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .cards a:hover { border-color: var(--gold); }
+  .cards b { font-size: 16px; display: block; margin-bottom: 4px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="font-size:22px">Tower Defense · Editors</h1>
+  <p class="muted">No game data is packed into these pages: they always work on the game's live <code>data</code> folder.</p>
+  <div class="cards">
+    <a href="tree-editor.html"><b>🌳 Skill trees</b>The hero tree and every tower's primary and evolution tree: drag nodes, link them, set gem costs, effects and limits.</a>
+    <a href="data-editor.html"><b>🗂 Data</b>Towers, monsters, hero skills, classes, regions, gems, items, and the damage rules (damage types, traits, crit effects, enchanted monsters).</a>
+    <a href="model-editor.html"><b>🧊 Models</b>The low-poly 3D models (towers, monsters, heroes, projectiles, props) and the hero motions.</a>
+  </div>
+  <h3>How saving works</h3>
+  <ul>
+    <li><b>Chrome or Edge on a computer:</b> press <i>Open game folder…</i> and pick the game folder (the one with <code>index.html</code> and <code>data</code>). Save writes the changed files into <code>data/</code> and also rewrites <code>data/index.json</code>, <code>data/bundle.json</code> and the version line in <code>sw.js</code>, so the game shows the change on its next reload. <i>Reopen last</i> skips the picking next time.</li>
+    <li><b>Opened from a server</b> (<code>start.sh</code> / <code>start.bat</code>, or your Vercel site at <code>/editor/</code>): the live data is loaded read-only. Save downloads the changed files instead (named like <code>towers__arrow.json</code> = <code>data/towers/arrow.json</code>).</li>
+    <li>The single-file offline game (<code>dist/TowerDefense-offline.html</code>) is only rebuilt by <code>node tools/build.js</code>. Run it before you deploy.</li>
+  </ul>
+  <p class="muted">The file format of every table is described in <code>DATA_GUIDE.md</code>.</p>
+</div>
+</body>
+</html>

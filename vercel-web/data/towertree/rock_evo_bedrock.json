@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_bedrock",
+  "evolution": true,
+  "name": "Bedrock",
+  "icon": "⛰",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+3% resistance to all damage, +4% crit resistance (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

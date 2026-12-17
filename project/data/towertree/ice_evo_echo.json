@@ -5,11 +5,11 @@
   "name": "Echoing Frost",
   "icon": "🔔",
   "pos": [
-    1,
+    2,
     2
   ],
   "cost": {
-    "gem": "emerald",
+    "gem": "sapphire",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% chance per point that a pulse rings out a second time (60% damage).",
+  "description": "+8% chance the pulse echoes (Ice Towers) per point.",
   "requires": [
     "ice_evo_shatter",
     "ice_evo_permafrost"

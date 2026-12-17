@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_tempest",
+  "evolution": true,
+  "name": "Tempest",
+  "icon": "⛈",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 4,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Capstone. +6% firing rate, +4% chance of an extra shot (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_eagle"
+  ]
+}

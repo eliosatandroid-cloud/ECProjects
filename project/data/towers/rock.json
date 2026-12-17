@@ -1,21 +1,21 @@
 {
   "id": "rock",
-  "order": 1,
-  "name": "Rock Tower",
+  "order": 2,
+  "name": "Seismic Tower",
   "icon": "🪨",
   "color": "#b8a58a",
   "model": "tower_rock",
-  "cost": 60,
+  "cost": 65,
   "hp": 420,
-  "description": "Hurls heavy rocks that crush a small area. Slow, but hits very hard.",
+  "description": "Hurls heavy stones that shake the ground: seismic damage. Slow, but each impact hits very hard, and armoured and rocky monsters are especially weak to it. Crits knock back, stun and send a seismic nova that can chain through a crowd.",
   "attack": {
     "type": "lob",
-    "damage": 30,
-    "damageType": "physical",
-    "rate": 0.6,
+    "damage": 34,
+    "damageType": "seismic",
+    "rate": 0.52,
     "range": 6.5,
-    "splash": 0.9,
-    "critChance": 0.05,
+    "splash": 1.0,
+    "critChance": 0.08,
     "critMultiplier": 1.6,
     "projectile": {
       "model": "proj_rock",
@@ -25,7 +25,7 @@
     },
     "sound": "thud",
     "hitSound": "hit_heavy",
-    "color": "#c9b79c"
+    "color": "#d9a35b"
   },
   "upgrades": {
     "damage": {
@@ -85,15 +85,16 @@
     },
     {
       "id": "quake",
-      "name": "Quake",
+      "name": "Aftershocks",
       "icon": "💫",
-      "description": "+6% chance per rank to stun enemies hit for 0.8 s.",
+      "description": "+25% seismic crit power (longer stuns, harder knockback) and +6% chance to stun on any hit per rank.",
       "cost": {
         "base": 3,
         "growth": 1.5
       },
       "effects": {
-        "stunChance": 0.06
+        "stunChance": 0.06,
+        "seismicCritPower": 0.25
       },
       "base": {
         "stunDuration": 0.8

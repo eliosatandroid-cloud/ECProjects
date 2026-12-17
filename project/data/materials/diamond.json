@@ -6,6 +6,7 @@
   "icon": "◆",
   "color": "#e8fbff",
   "shape": "ico",
-  "description": "The rarest gem: precision and mastery. Kept forever.",
-  "persist": true
+  "description": "The gem of physical power and precision. Dropped by physical-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "physical"
 }

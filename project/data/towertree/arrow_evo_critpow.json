@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_critpow",
+  "evolution": true,
+  "name": "Stun Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "physicalCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% physical crit power (stronger, longer stun) (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_gain_poison"
+  ]
+}

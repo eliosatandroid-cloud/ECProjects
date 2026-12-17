@@ -1,0 +1,28 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_fortress",
+  "evolution": true,
+  "name": "Fortress",
+  "icon": "🏰",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "+15% health (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_spikes",
+    "wall_evo_mirror"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_bodkin",
+  "name": "Bodkin Points",
+  "icon": "📌",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Ignores 5% of monster armour (Arrow Towers) per point.",
+  "requires": [
+    "arrow_giant"
+  ]
+}

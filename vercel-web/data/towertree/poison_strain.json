@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_strain",
+  "name": "Virulent Strain",
+  "icon": "💢",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+0.1× crit multiplier (Venom Towers) per point.",
+  "requires": [
+    "poison_potent"
+  ]
+}

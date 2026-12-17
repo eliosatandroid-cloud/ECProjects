@@ -9,7 +9,7 @@
   ],
   "cost": {
     "gem": "diamond",
-    "base": 2,
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.015
     }
   ],
-  "description": "+1.5% tower critical chance per point.",
+  "description": "+1.5% crit chance (all towers) per point.",
   "requires": [
     "gunnery"
   ]

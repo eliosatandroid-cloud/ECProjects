@@ -1,0 +1,23 @@
+{
+  "tree": "fire",
+  "id": "fire_heat",
+  "name": "Searing Heat",
+  "icon": "🔥",
+  "pos": [
+    0,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage (Fire Towers) per point."
+}

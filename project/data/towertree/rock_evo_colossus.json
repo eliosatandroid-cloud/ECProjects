@@ -5,11 +5,11 @@
   "name": "Colossus",
   "icon": "🗿",
   "pos": [
-    1,
+    2,
     3
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "topaz",
     "base": 3,
     "growth": 1.4
   },
@@ -25,7 +25,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+6% range and +8% impact area per point.",
+  "description": "+6% range, +8% area (Seismic Towers) per point.",
   "requires": [
     "rock_evo_quake"
   ]

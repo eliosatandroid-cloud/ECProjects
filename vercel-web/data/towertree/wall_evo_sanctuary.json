@@ -1,0 +1,28 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_sanctuary",
+  "evolution": true,
+  "name": "Sanctuary",
+  "icon": "⛪",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "repairCost",
+      "mode": "mult",
+      "perPoint": -0.06
+    }
+  ],
+  "maxPoints": 10,
+  "description": "-6% repair cost (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_everstone"
+  ]
+}

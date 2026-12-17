@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_critx",
+  "name": "Concussive Heads",
+  "icon": "⏳",
+  "pos": [
+    3,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDuration",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+5% crit effect duration (Arrow Towers) per point.",
+  "requires": [
+    "arrow_critpow"
+  ]
+}

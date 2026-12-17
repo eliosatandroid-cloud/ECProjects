@@ -8,8 +8,8 @@
     2
   ],
   "cost": {
-    "gem": "sapphire",
-    "base": 3,
+    "gem": "onyx",
+    "base": 2,
     "growth": 1.35
   },
   "effects": [
@@ -19,9 +19,10 @@
       "perPoint": 0.02
     }
   ],
-  "description": "+2% Rock Tower stun chance per point.",
+  "maxPoints": 12,
+  "description": "+2% stun chance (Seismic Towers) per point.",
   "requires": [
-    "rock_crush",
-    "rock_shatter"
+    "rock_shatter",
+    "rock_sling"
   ]
 }

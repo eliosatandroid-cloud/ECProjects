@@ -1,0 +1,24 @@
+{
+  "id": "technique_warrior_2",
+  "name": "Ground Slam",
+  "icon": "💥",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 5,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Ground Slam (button 2). Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd.",
+  "maxPoints": 1,
+  "requires": [
+    "technique_warrior_1"
+  ],
+  "unlockSkill": 1,
+  "classes": [
+    "warrior"
+  ]
+}

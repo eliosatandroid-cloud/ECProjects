@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_icicles",
+  "evolution": true,
+  "name": "Icicle Rain",
+  "icon": "🔻",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+3% crit chance, +0.12× crit multiplier (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_glacier"
+  ]
+}

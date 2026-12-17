@@ -1,13 +1,13 @@
 {
   "id": "mastery",
-  "name": "Skill Mastery",
-  "icon": "✪",
+  "name": "Mastery",
+  "icon": "✴",
   "pos": [
     3,
     4
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "diamond",
     "base": 2,
     "growth": 1.35
   },
@@ -18,8 +18,8 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% damage of your class skills per point.",
+  "description": "+10% damage of your two class skills per point.",
   "requires": [
-    "technique_1"
+    "ferocity"
   ]
 }

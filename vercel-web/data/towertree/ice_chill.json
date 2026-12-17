@@ -1,0 +1,23 @@
+{
+  "tree": "ice",
+  "id": "ice_chill",
+  "name": "Chill",
+  "icon": "🌨",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "slow",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% slow (Ice Towers) per point."
+}

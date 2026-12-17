@@ -7,7 +7,7 @@
     2
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "amethyst",
     "base": 2,
     "growth": 1.35
   },
@@ -18,7 +18,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% gem drop chance per point.",
+  "description": "+8% chance per point that an enchanted monster drops one more gem.",
   "requires": [
     "prospector"
   ]

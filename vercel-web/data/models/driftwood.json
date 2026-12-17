@@ -1,0 +1,44 @@
+{
+  "id": "driftwood",
+  "note": "Washed-up branch (no collision).",
+  "parts": [
+    {
+      "name": "log",
+      "shape": "cylinder",
+      "radiusTop": 0.09,
+      "radiusBottom": 0.12,
+      "height": 1.6,
+      "detail": 7,
+      "pos": [
+        0,
+        0.1,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        88
+      ],
+      "color": "#b8a488"
+    },
+    {
+      "name": "branch",
+      "shape": "cylinder",
+      "radiusTop": 0.04,
+      "radiusBottom": 0.06,
+      "height": 0.6,
+      "detail": 6,
+      "pos": [
+        0.3,
+        0.14,
+        0.2
+      ],
+      "rot": [
+        60,
+        0,
+        70
+      ],
+      "color": "#a8947a"
+    }
+  ]
+}

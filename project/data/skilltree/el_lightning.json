@@ -1,0 +1,22 @@
+{
+  "id": "el_lightning",
+  "name": "Lightning Affinity",
+  "icon": "⚡",
+  "pos": [
+    14,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "lightningDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% lightning damage per point."
+}

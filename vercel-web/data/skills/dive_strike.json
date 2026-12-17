@@ -1,0 +1,20 @@
+{
+  "id": "dive_strike",
+  "name": "Dive Strike",
+  "icon": "➹",
+  "type": "dash_strike",
+  "damage": 38,
+  "distance": 7,
+  "width": 1.6,
+  "damageType": "physical",
+  "cooldown": 6,
+  "range": 9,
+  "color": "#ff8ad8",
+  "anim": [
+    "dive_strike"
+  ],
+  "sound": "dash",
+  "critChance": 0.2,
+  "critMultiplier": 1.8,
+  "description": "Dive at a target, cutting through every enemy in the way."
+}

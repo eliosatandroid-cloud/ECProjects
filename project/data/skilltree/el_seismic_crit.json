@@ -1,0 +1,26 @@
+{
+  "id": "el_seismic_crit",
+  "name": "Quaking Crits",
+  "icon": "🌋",
+  "pos": [
+    15,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "seismicCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% seismic crit power per point: stronger, longer quake (knockback, stun and nova).",
+  "maxPoints": 15,
+  "requires": [
+    "el_seismic"
+  ]
+}

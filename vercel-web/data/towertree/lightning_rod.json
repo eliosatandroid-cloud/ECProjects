@@ -1,0 +1,26 @@
+{
+  "tree": "lightning",
+  "id": "lightning_rod",
+  "name": "Tall Rod",
+  "icon": "📏",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% range (Storm Towers) per point.",
+  "requires": [
+    "lightning_quick"
+  ]
+}

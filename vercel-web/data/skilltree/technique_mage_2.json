@@ -1,0 +1,24 @@
+{
+  "id": "technique_mage_2",
+  "name": "Frost Nova",
+  "icon": "❄",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 5,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Frost Nova (button 2). A ring of frost: damages, slows and may freeze everything near you.",
+  "maxPoints": 1,
+  "requires": [
+    "technique_mage_1"
+  ],
+  "unlockSkill": 1,
+  "classes": [
+    "mage"
+  ]
+}

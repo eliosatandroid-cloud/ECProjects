@@ -1,0 +1,32 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_crit",
+  "evolution": true,
+  "name": "Mind Spike",
+  "icon": "💢",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+3% crit chance, +0.12× crit multiplier (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_core"
+  ]
+}

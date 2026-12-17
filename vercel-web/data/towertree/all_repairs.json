@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_repairs",
+  "name": "Field Repairs",
+  "icon": "🛠",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "repairCost",
+      "mode": "mult",
+      "perPoint": -0.04
+    }
+  ],
+  "description": "-4% repair cost (all towers) per point.",
+  "requires": [
+    "engineering"
+  ]
+}

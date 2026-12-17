@@ -1,0 +1,26 @@
+{
+  "tree": "ice",
+  "id": "ice_black",
+  "name": "Black Ice",
+  "icon": "⚫",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+0.1× crit multiplier (Ice Towers) per point.",
+  "requires": [
+    "ice_bite"
+  ]
+}

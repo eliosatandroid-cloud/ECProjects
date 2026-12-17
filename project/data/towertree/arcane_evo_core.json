@@ -1,0 +1,24 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_core",
+  "evolution": true,
+  "name": "Astral Core",
+  "icon": "🌌",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% damage (Arcane Towers) per point."
+}

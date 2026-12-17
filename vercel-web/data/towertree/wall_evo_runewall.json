@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_runewall",
+  "evolution": true,
+  "name": "Rune Wall",
+  "icon": "✦",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% resistance to all damage (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_living"
+  ]
+}

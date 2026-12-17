@@ -1,0 +1,26 @@
+{
+  "id": "el_cold_4",
+  "name": "Deep Freeze",
+  "icon": "🧊",
+  "pos": [
+    11,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critFreeze",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Cold crits may freeze instead of chilling. +5% per point.",
+  "maxPoints": 10,
+  "requires": [
+    "el_cold_3"
+  ]
+}

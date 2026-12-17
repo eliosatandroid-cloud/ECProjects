@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_bounce",
+  "name": "Trick Shots",
+  "icon": "↯",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "bounceChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% chance to bounce on (Arrow Towers) per point.",
+  "requires": [
+    "arrow_volley",
+    "arrow_split"
+  ]
+}

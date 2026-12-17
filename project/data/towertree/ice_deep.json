@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_deep",
+  "name": "Deep Freeze",
+  "icon": "🥶",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "freezeDuration",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+0.1s freeze duration (Ice Towers) per point.",
+  "requires": [
+    "ice_freeze"
+  ]
+}

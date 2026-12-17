@@ -1,0 +1,23 @@
+{
+  "tree": "fire",
+  "id": "fire_frame",
+  "name": "Brick Kiln",
+  "icon": "🧱",
+  "pos": [
+    4,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% health (Fire Towers) per point."
+}

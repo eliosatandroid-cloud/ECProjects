@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_monolith",
+  "evolution": true,
+  "name": "Monolith",
+  "icon": "🗽",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "regen",
+      "mode": "add",
+      "perPoint": 0.003
+    }
+  ],
+  "description": "+12% health, +0.3%/s health regeneration out of combat (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_bedrock"
+  ]
+}

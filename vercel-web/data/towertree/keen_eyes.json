@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "keen_eyes",
+  "name": "Keen Eyes",
+  "icon": "👁",
+  "pos": [
+    5,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.015
+    }
+  ],
+  "description": "+1.5% crit chance (all towers) per point.",
+  "requires": [
+    "gunnery"
+  ]
+}

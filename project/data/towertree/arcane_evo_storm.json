@@ -1,0 +1,27 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_storm",
+  "evolution": true,
+  "name": "Orb Storm",
+  "icon": "🌀",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% chance of an extra shot (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_core"
+  ]
+}

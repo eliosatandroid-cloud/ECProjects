@@ -5,10 +5,12 @@
   "music": "woods_loop.mid",
   "description": "Your cavern sits in a clearing in the middle of the forest. Monsters come out of the trees on all four sides, one or two at a time.",
   "size": {
-    "base": 36,
-    "perDifficulty": 3,
-    "max": 62
+    "base": 76,
+    "perDifficulty": 4,
+    "max": 116,
+    "perPlayer": 10
   },
+  "clearRadius": 3.5,
   "start": [
     0,
     0
@@ -138,6 +140,11 @@
     {
       "type": "brute",
       "weight": 1
+    },
+    {
+      "type": "wraith",
+      "weight": 0.7,
+      "minWave": 8
     }
   ],
   "bosses": [
@@ -149,19 +156,24 @@
     "topaz": 1.5,
     "sapphire": 1,
     "amethyst": 1,
-    "diamond": 0.4
+    "diamond": 0.4,
+    "onyx": 1
   },
   "props": [
     {
       "model": "tree_pine",
       "zone": "inside",
-      "density": 0.05,
+      "density": 0.06,
       "blocks": true,
       "scale": [
         0.8,
         1.3
       ],
-      "jitter": 0.18
+      "jitter": 0.18,
+      "cluster": [
+        1,
+        4
+      ]
     },
     {
       "model": "bush",
@@ -177,13 +189,17 @@
     {
       "model": "boulder",
       "zone": "inside",
-      "density": 0.012,
+      "density": 0.025,
       "blocks": true,
       "scale": [
         0.5,
         0.75
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
     },
     {
       "model": "tree_pine",

@@ -1,0 +1,32 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_reap",
+  "evolution": true,
+  "name": "Oblivion",
+  "icon": "⚰",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "bounty",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_elite"
+  ]
+}

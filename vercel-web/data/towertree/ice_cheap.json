@@ -1,0 +1,24 @@
+{
+  "tree": "ice",
+  "id": "ice_cheap",
+  "name": "Ice House",
+  "icon": "🏠",
+  "pos": [
+    3,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "buildCost",
+      "mode": "mult",
+      "perPoint": -0.03
+    }
+  ],
+  "maxPoints": 10,
+  "description": "-3% build cost (Ice Towers) per point."
+}

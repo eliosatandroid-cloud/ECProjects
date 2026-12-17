@@ -7,7 +7,7 @@
     2
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "onyx",
     "base": 1,
     "growth": 1.35
   },
@@ -18,7 +18,7 @@
       "perPoint": 4
     }
   ],
-  "description": "+4 armour per point (less damage taken).",
+  "description": "+4 armour per point.",
   "requires": [
     "regeneration"
   ]

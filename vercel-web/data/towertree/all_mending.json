@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_mending",
+  "name": "Self-Mending",
+  "icon": "🌿",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "regen",
+      "mode": "add",
+      "perPoint": 0.002
+    }
+  ],
+  "description": "+0.2%/s health regeneration out of combat (all towers) per point.",
+  "requires": [
+    "overclock"
+  ]
+}

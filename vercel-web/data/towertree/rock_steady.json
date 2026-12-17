@@ -1,0 +1,26 @@
+{
+  "tree": "rock",
+  "id": "rock_steady",
+  "name": "Steady Footing",
+  "icon": "⚓",
+  "pos": [
+    4,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% crit resistance (Seismic Towers) per point.",
+  "requires": [
+    "rock_warding"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_critfx",
+  "evolution": true,
+  "name": "Overwhelm",
+  "icon": "💢",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 8,
+  "description": "Crits count +8% stronger for their effect (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_gain_fire"
+  ]
+}

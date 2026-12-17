@@ -1,0 +1,59 @@
+/* Shared look of the Tower Defense editors */
+:root { --bg: #11151d; --panel: #1a202b; --panel2: #222a37; --line: #2e3747; --text: #e6e9ef; --muted: #8b95a7; --gold: #e3b64c; --bad: #ff6b6b; --ok: #6bd68f; --acc: #7aa7ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+a { color: var(--acc); }
+button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button:hover { border-color: #4a5670; }
+button.primary { background: #3b5bd6; border-color: #4f6ee6; }
+button.small { padding: 2px 7px; font-size: 12px; }
+button.danger { color: #ffb3b3; border-color: #6b3540; }
+button.on { background: #463a17; border-color: var(--gold); color: var(--gold); }
+button:disabled { opacity: 0.45; cursor: default; }
+input, select, textarea { background: #0d1118; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; font: inherit; min-width: 0; }
+input[type=checkbox] { width: auto; }
+textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+label { color: var(--muted); }
+h1 { font-size: 16px; margin: 0 10px 0 0; white-space: nowrap; }
+h3 { font-size: 13px; margin: 10px 0 6px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+code { background: #0d1118; padding: 1px 4px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.bad { color: var(--bad); }
+.okc { color: var(--ok); }
+
+#app { display: grid; grid-template-columns: 250px 1fr 380px; grid-template-rows: auto 1fr; height: 100vh; }
+#top { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; padding: 7px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#top .sp { flex: 1; }
+#source { color: var(--muted); font-size: 12px; }
+#source.ok { color: var(--ok); }
+#left { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 0 8px 10px; }
+#center { position: relative; overflow: auto; }
+#right { background: var(--panel); border-left: 1px solid var(--line); overflow: auto; padding: 0 12px 20px; }
+
+.list .it { padding: 4px 6px; border-radius: 5px; cursor: pointer; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.list .it:hover { background: var(--panel2); }
+.list .it.sel { background: #2b3550; }
+.list .it .dirty { color: var(--gold); }
+.list .grp { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin: 8px 0 2px; }
+
+.form { display: grid; grid-template-columns: 120px 1fr; gap: 5px 8px; align-items: center; }
+.form > label { text-align: right; font-size: 12px; }
+.form .full { grid-column: 1 / -1; }
+.rowl { display: grid; gap: 4px; align-items: center; margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { padding: 2px 8px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; font-size: 12px; user-select: none; }
+.chip.on { border-color: var(--gold); color: var(--gold); background: #3a3118; }
+.gemdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; border: 1px solid #0006; }
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.warns { font-size: 12px; max-height: 220px; overflow: auto; }
+.warns div { padding: 2px 0; border-bottom: 1px dashed #2a3240; }
+table.grid { border-collapse: collapse; font-size: 12px; }
+table.grid td, table.grid th { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+table.grid th { background: var(--panel2); color: var(--muted); font-weight: 600; }
+table.grid input { width: 58px; text-align: right; padding: 2px 4px; }
+
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(40px); opacity: 0; background: #23304a; border: 1px solid #3c5180; padding: 9px 16px; border-radius: 8px; max-width: 80vw; transition: all 0.2s; pointer-events: none; z-index: 99; }
+#toast.show { opacity: 1; transform: translateX(-50%); }
+#toast.bad { background: #4a2328; border-color: #80404a; }
+.welcome { max-width: 620px; margin: 40px auto; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 1000px) { #app { grid-template-columns: 200px 1fr 320px; } }

@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_bulwark",
+  "evolution": true,
+  "name": "Unbreakable",
+  "icon": "⚓",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% crit resistance (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_living"
+  ]
+}

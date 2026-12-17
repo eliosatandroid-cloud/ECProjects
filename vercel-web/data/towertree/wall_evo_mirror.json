@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_mirror",
+  "evolution": true,
+  "name": "Mirror Stone",
+  "icon": "🪞",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "reflectRanged",
+      "mode": "add",
+      "perPoint": 0.2
+    },
+    {
+      "stat": "reflect",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Reflects +20% of shots too, +3% melee damage reflected (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_living"
+  ]
+}

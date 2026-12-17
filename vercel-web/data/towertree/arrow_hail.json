@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_hail",
+  "name": "Hail of Arrows",
+  "icon": "🌧",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Capstone. +3% damage, +3% firing rate (Arrow Towers) per point.",
+  "requires": [
+    "arrow_ricochet",
+    "arrow_bodkin"
+  ]
+}

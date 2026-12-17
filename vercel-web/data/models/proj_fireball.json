@@ -1,0 +1,59 @@
+{
+  "id": "proj_fireball",
+  "note": "Projectile of a skill (made from a template_* model). +X is the flight direction. Fire Ball.",
+  "parts": [
+    {
+      "name": "core",
+      "shape": "sphere",
+      "radius": 0.187,
+      "detail": 8,
+      "glow": 1,
+      "color": "#fff3c0",
+      "pos": [
+        0.211,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "shell",
+      "shape": "ico",
+      "radius": 0.34,
+      "detail": 1,
+      "glow": 0.85,
+      "color": "#ff8a3d"
+    },
+    {
+      "name": "tail",
+      "shape": "cone",
+      "radius": 0.272,
+      "height": 0.7,
+      "detail": 8,
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "pos": [
+        -0.62,
+        0,
+        0
+      ],
+      "glow": 1,
+      "color": "#ffb347"
+    },
+    {
+      "name": "flame",
+      "shape": "ico",
+      "radius": 0.22,
+      "detail": 0,
+      "pos": [
+        -0.25,
+        0.1,
+        0
+      ],
+      "glow": 1,
+      "color": "#ff5a1a"
+    }
+  ]
+}

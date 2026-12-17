@@ -1,11 +1,15 @@
 // Permanent progress (kept in this browser): gems, the hero skill tree, the tower passive trees, unlocked regions, records.
 // Also the stat maths shared by the menus and the game: what the hero and each tower end up with.
 
+import { HERO_TYPE_DEFAULTS } from './dmg.js';
+import { LEGACY_COSTS } from './legacy.js';
+
 const KEY = 'towerdefense.profile.v1';
+export const PROFILE_VERSION = 2; // 2 = v5: new damage types and gems; trees were refunded once
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, minimap: true,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
 };
 export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dash'], ['skill1', 'Skill 1'], ['skill2', 'Skill 2'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
@@ -16,7 +20,7 @@ export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : In
 export const factor = (m) => (!m ? 1 : m >= 0 ? 1 + m : 1 / (1 - m));
 
 export function newProfile() {
-  return { version: 1, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, hero: {}, towers: {}, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
+  return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, hero: {}, towers: {}, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
 }
 
 let memory = null; // when localStorage is blocked (private mode on some phones) progress lives for this session only
@@ -25,7 +29,30 @@ export function loadProfile() {
   try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) { p = memory; }
   const base = newProfile();
   if (!p || typeof p !== 'object') return base;
-  return { ...base, ...p, free: { ...base.free, ...(p.free || {}) }, settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}), keys: { ...DEFAULT_SETTINGS.keys, ...((p.settings && p.settings.keys) || {}) } }, totals: { ...base.totals, ...(p.totals || {}) } };
+  return migrate({ ...base, ...p, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}), keys: { ...DEFAULT_SETTINGS.keys, ...((p.settings && p.settings.keys) || {}) } }, totals: { ...base.totals, ...(p.totals || {}) } });
+}
+
+/**
+ * v4 -> v5: the trees now cost the gem of the matching damage type, so every learned node is unlearned once and every
+ * gem spent on it comes back (at the old prices). profile.refunded tells the menus to say so.
+ */
+function migrate(p) {
+  if ((p.version || 1) >= PROFILE_VERSION) return p;
+  const back = {};
+  for (const key of ['hero', 'towers']) {
+    for (const [id, rank] of Object.entries(p[key] || {})) {
+      const c = LEGACY_COSTS[id];
+      if (!c || !(rank > 0)) continue;
+      for (let r = 0; r < rank; r++) back[c[0]] = (back[c[0]] || 0) + Math.max(1, Math.round(c[1] * Math.pow(c[2], r)));
+    }
+    p[key] = {};
+  }
+  p.gems = { ...(p.gems || {}) };
+  for (const [g, n] of Object.entries(back)) p.gems[g] = (p.gems[g] || 0) + n;
+  p.refunded = Object.keys(back).length ? back : null;
+  p.version = PROFILE_VERSION;
+  saveProfile(p);
+  return p;
 }
 
 export function saveProfile(p) {
@@ -81,7 +108,7 @@ export function refundTree(data, profile, treeKey) {
 
 /* ---------------------------------------------------------------- stats */
 
-const HERO_DEFAULTS = { maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1, skillDamage: 1, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
+const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1, skillDamage: 1, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
 
 function apply(acc, stat, mode, v) {
   if (!(stat in acc.base)) acc.base[stat] = 0;
@@ -119,7 +146,7 @@ export function heroSkills(data, profile, classId) {
   const out = [];
   if (!cls) return out;
   for (const n of Object.values(data.skilltree)) {
-    if (typeof n.unlockSkill === 'number' && (profile.hero[n.id] || 0) > 0) {
+    if (typeof n.unlockSkill === 'number' && (profile.hero[n.id] || 0) > 0 && (!n.classes || n.classes.includes(classId))) {
       const id = cls.skills[n.unlockSkill];
       if (id && data.skills[id]) out[n.unlockSkill] = id;
     }

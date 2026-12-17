@@ -1,0 +1,12 @@
+{
+  "id": "onyx",
+  "order": 8,
+  "name": "Onyx",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#c58a4a",
+  "shape": "octa",
+  "element": "seismic",
+  "description": "The gem of the earth: seismic power and toughness. Dropped by seismic-enchanted monsters. Kept forever.",
+  "persist": true
+}

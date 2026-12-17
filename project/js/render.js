@@ -9,7 +9,7 @@ import * as Sfx from './sfx.js';
 const TAU = Math.PI * 2;
 const MAX_PARTICLES = 2200;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
-const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat' };
+const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
 function noise(x, z) {
@@ -40,7 +40,7 @@ export class Scene {
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
     this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = [];
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = [];
     this.parts = { n: 0, px: new Float32Array(MAX_PARTICLES), py: new Float32Array(MAX_PARTICLES), pz: new Float32Array(MAX_PARTICLES), vx: new Float32Array(MAX_PARTICLES), vy: new Float32Array(MAX_PARTICLES), vz: new Float32Array(MAX_PARTICLES), life: new Float32Array(MAX_PARTICLES), max: new Float32Array(MAX_PARTICLES), size: new Float32Array(MAX_PARTICLES), grav: new Float32Array(MAX_PARTICLES), col: new Float32Array(MAX_PARTICLES * 3) };
     this.pbuf = new Float32Array((MAX_PARTICLES + 400) * 8);
     this.emitters = [];
@@ -90,17 +90,20 @@ export class Scene {
     this.r.setLight({ sky: hexToRgb(L.sky || '#cfe6ff').map((v) => v * amb), bounce: hexToRgb(L.bounce || '#6b6a4a').map((v) => v * amb * 0.85), sun: hexToRgb(L.sun || '#fff2d0').map((v) => v * (L.sunStrength === undefined ? 0.8 : L.sunStrength)), dir: L.sunDir || [-0.5, 0.85, 0.4], shadow: 0.3 });
     this.r.clear = hexToRgb(R.sky || '#8fb8c9');
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.parts.n = 0;
-    if (this.groundGeo) this.r.freeGeometry(this.groundGeo);
-    if (this.propGeo) this.r.freeGeometry(this.propGeo);
-    this.groundGeo = this.buildGround(w);
-    const inst = w.props.map((p) => ({ ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter }));
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.parts.n = 0;
+    // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
+    for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
+    if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
+    this.chunks = this.buildGround(w);
+    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter }));
     // gate arches
     for (const g of w.gates) {
-      const ang = Math.atan2(g.dir[1], g.dir[0]);
-      inst.push({ ref: 'portal', matrix: mat4.compose(mat4.create(), g.x - g.dir[0] * w.tile * 0.5, 0, g.z - g.dir[1] * w.tile * 0.5, 0, -ang, 0, 0.75, 0.75, 0.75), jitter: 0 });
+      const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
+      inst.push({ x, z, ref: 'portal', matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, 0.75, 0.75, 0.75), jitter: 0 });
     }
-    this.propGeo = this.lib.bake(inst);
+    const byChunk = new Map();
+    for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
+    for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list);
     this.emitters = [];
     for (const p of w.props) {
       const spec = this.lib.resolve(p.model);
@@ -131,12 +134,37 @@ export class Scene {
 
   heroOf(pid) { const P = this.world.players.get(pid); return P ? P.hero : null; }
 
+  /** Chunk grid over the whole drawn area (the field plus the border outside the walls). */
+  chunkIndex(x, z) {
+    const C = this.chunkGrid;
+    const a = clamp(Math.floor((x - C.lo) / C.size), 0, C.n - 1), b = clamp(Math.floor((z - C.lo) / C.size), 0, C.n - 1);
+    return b * C.n + a;
+  }
+
+  /** Is a chunk (with room for props sticking out of it and up to 9 m tall) anywhere on screen? */
+  chunkVisible(ch, margin = 3) {
+    const r = this.r;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const x of [ch.x0 - margin, ch.x1 + margin]) for (const z of [ch.z0 - margin, ch.z1 + margin]) for (const y of [0, 9]) {
+      const p = r.project(x, y, z);
+      if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+    }
+    return x1 > 0 && x0 < r.cssW && y1 > 0 && y0 < r.cssH;
+  }
+
   buildGround(w) {
-    const R = w.region, g = R.ground || {}, mb = new Mesh();
+    const R = w.region, g = R.ground || {};
+    const CH = 16, hh0 = w.half + 44, n = Math.ceil((hh0 * 2) / CH);
+    this.chunkGrid = { lo: -hh0, size: CH, n };
+    const chunks = [], meshes = [];
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { chunks.push({ x0: -hh0 + a * CH, z0: -hh0 + b * CH, x1: -hh0 + (a + 1) * CH, z1: -hh0 + (b + 1) * CH, ground: null, props: null }); meshes.push(new Mesh()); }
+    const at = (x, z) => meshes[this.chunkIndex(x, z)];
+    const mb = { quad: (x0, z0, x1, z1, y, c) => at((x0 + x1) / 2, (z0 + z1) / 2).quad(x0, z0, x1, z1, y, c) };
+    const walls = new Mesh();
     const c1 = hexToRgb(g.color || '#556b3a'), c2 = hexToRgb(g.color2 || g.color || '#6a8247'), ce = hexToRgb(g.edge || '#2a3a20'), cd = hexToRgb(g.dirt || '#7a5e3c');
     const W = R.water || {}, sea = R.sea === 'north';
     const wc1 = hexToRgb(W.color || '#2f7fb5'), wc2 = hexToRgb(W.color2 || '#3c95c9'), wsh = hexToRgb(W.shallow || '#5fb9c9'), wfo = hexToRgb(W.foam || '#eef8ff');
-    const T = w.tile, h = w.half, pad = 36, cell = 1;
+    const T = w.tile, h = w.half, pad = 44, cell = 1;
     const c = w.cavern;
     const colorAt = (x, z, jit) => {
       const n = noise(x * 0.12, z * 0.12) * 0.7 + noise(x * 0.45, z * 0.45) * 0.3;
@@ -186,7 +214,7 @@ export class Scene {
       ends.sort((p, q) => p[0] - q[0]);
       for (const [g0, g1] of [...ends, [to, to]]) {
         const b = Math.min(g0, to);
-        if (b > a + 0.1) { const mid = (a + b) / 2, len = b - a; if (horizontal) mb.box(mid, hh / 2, fixed, len, hh, th, wallC); else mb.box(fixed, hh / 2, mid, th, hh, len, wallC); }
+        if (b > a + 0.1) { const mid = (a + b) / 2, len = b - a; if (horizontal) walls.box(mid, hh / 2, fixed, len, hh, th, wallC); else walls.box(fixed, hh / 2, mid, th, hh, len, wallC); }
         a = Math.max(a, g1);
       }
     };
@@ -194,7 +222,9 @@ export class Scene {
     wallRun(true, h + th / 2, -h - th, h + th);
     wallRun(false, -h - th / 2, sea ? -h : -h - th, h + th);
     wallRun(false, h + th / 2, sea ? -h : -h - th, h + th);
-    return mb.build(this.r);
+    this.wallGeo = walls.build(this.r);
+    chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); });
+    return chunks;
   }
 
   /** A tower model split in two: the still parts baked into one mesh (cached per model), and the turret part on its own. */
@@ -294,7 +324,7 @@ export class Scene {
           break;
         }
         case 'spawn': {
-          this.burst(e.x, 0.6, e.z, e.boss ? [1, 0.4, 0.3] : [0.75, 0.6, 1], e.boss ? 30 : 8, 2.2, 0.6, 0.18, 1);
+          this.burst(e.x, 0.6, e.z, e.ench ? hexToRgb(dc[e.ench] || '#ffffff') : e.boss ? [1, 0.4, 0.3] : [0.75, 0.6, 1], e.boss || e.ench ? 30 : 8, 2.2, 0.6, 0.18, 1);
           if (e.boss) { Sfx.play('warning'); this.shake = 0.4; }
           break;
         }
@@ -312,7 +342,21 @@ export class Scene {
           if (this.gfx.damageNumbers) this.floaters.push({ x: e.x + (Math.random() - 0.5) * 2, y: 2.8, z: e.z + (Math.random() - 0.5) * 2, text: String(e.d), color: '#ff8a7a', age: 0, life: 0.8, size: 14, dx: 0 });
           break;
         }
-        case 'towerHit': { const v = this.towerViews.get(e.id); if (v) v.flash = 0.12; if (Math.random() < 0.3) Sfx.play('clang', { x: e.x, z: e.z, vol: 0.4 }); break; }
+        case 'towerHit': {
+          const v = this.towerViews.get(e.id); if (v) v.flash = 0.12;
+          if (e.crit) { // a monster's critical hit on a tower
+            if (this.gfx.damageNumbers) this.floaters.push({ x: e.x, y: 3.1, z: e.z, text: `${e.d}!`, color: '#ff5a3d', age: 0, life: 0.9, size: 16, dx: (Math.random() - 0.5) * 16 });
+            Sfx.play('clang', { x: e.x, z: e.z, vol: 0.7 });
+          } else if (Math.random() < 0.3) Sfx.play('clang', { x: e.x, z: e.z, vol: 0.4 });
+          break;
+        }
+        case 'cacheOpen': {
+          this.burst(e.x, 0.8, e.z, [1, 0.85, 0.35], 26, 4, 0.9, 0.2, 2);
+          this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 2.6, color: [1, 0.85, 0.35], t: 0, dur: 0.5, a: 0.9 });
+          if (e.pid === w.me) { this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `Treasure! +${e.v} gold`, color: '#ffd24a', age: 0, life: 1.6, size: 17, dx: 0 }); Sfx.play('levelup'); }
+          break;
+        }
+        case 'cacheSpawn': this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 2, color: [1, 0.85, 0.35], t: 0, dur: 0.8, a: 0.7 }); break;
         case 'towerDie': { this.burst(e.x, 1, e.z, [0.7, 0.6, 0.5], 30, 4.5, 0.8, 0.25); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 2.4, color: [1, 0.6, 0.4], t: 0, dur: 0.45, a: 0.8 }); Sfx.play('explosion', { x: e.x, z: e.z }); this.shake = Math.max(this.shake, 0.3); break; }
         case 'towerSold': { this.burst(e.x, 1, e.z, [1, 0.85, 0.3], 16, 3, 0.6, 0.16); Sfx.play('coin', { x: e.x, z: e.z }); break; }
         case 'build': { this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.6, color: [0.9, 0.95, 1], t: 0, dur: 0.45, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, [0.85, 0.8, 0.7], 18, 3, 0.6, 0.2); Sfx.play('build', { x: e.x, z: e.z }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.7 }); break; }
@@ -321,6 +365,45 @@ export class Scene {
           const v = this.towerViews.get(e.id);
           if (v) v.recoil = 1;
           Sfx.play(e.sound || 'bow', { x: e.x, z: e.z, vol: 0.4 });
+          break;
+        }
+        case 'zap': { // a jagged bolt through every point, re-drawn twice while it lasts
+          const col = hexToRgb(e.color || '#fff36b'), segs = [];
+          for (let i = 0; i + 1 < e.pts.length; i++) {
+            const [ax, ay, az] = e.pts[i], [bx, by, bz] = e.pts[i + 1], n = 4;
+            let px = ax, py = ay, pz = az;
+            for (let k = 1; k <= n; k++) {
+              const f = k / n, j = k < n ? 0.35 : 0;
+              const qx = ax + (bx - ax) * f + (Math.random() - 0.5) * j * 2, qy = ay + (by - ay) * f + (Math.random() - 0.5) * j, qz = az + (bz - az) * f + (Math.random() - 0.5) * j * 2;
+              segs.push([px, py, pz, qx, qy, qz]); px = qx; py = qy; pz = qz;
+            }
+            this.burst(bx, by, bz, col, 5, 2.2, 0.25, 0.12, 0);
+          }
+          this.zaps.push({ segs, color: col, t: 0, dur: 0.2 });
+          Sfx.play('zap', { x: e.pts[0][0], z: e.pts[0][2], vol: 0.45 });
+          break;
+        }
+        case 'quake': {
+          this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: e.r, color: [0.85, 0.62, 0.32], t: 0, dur: 0.35, a: 0.85, solid: true });
+          for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; this.emit(e.x + Math.cos(a) * e.r * 0.7, 0.15, e.z + Math.sin(a) * e.r * 0.7, Math.cos(a) * 1.2, 1.6, Math.sin(a) * 1.2, 0.45, 0.13, [0.72, 0.58, 0.4], 3); }
+          Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 });
+          this.shake = Math.max(this.shake, 0.08);
+          break;
+        }
+        case 'status': {
+          const v = this.enemyViews.get(e.id);
+          const lbl = { stun: ['Stunned', '#ffe680'], disrupt: ['Disrupted', '#d7b8ff'], weaken: ['Weakened', '#9be564'], burn: ['Burning', '#ff9a3d'], chill: ['Chilled', '#8fd8ff'], shock: ['Shocked', '#fff36b'], quake: ['Trembling', '#d9a35b'], melt: ['Steam', '#e8eef2'] }[e.s];
+          if (lbl && v && this.gfx.damageNumbers && (!v.lastStatus || this.time - v.lastStatus > 0.6)) { v.lastStatus = this.time; this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: lbl[0], color: lbl[1], age: 0, life: 0.9, size: 12, dx: 0 }); }
+          break;
+        }
+        case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: 'Interrupted!', color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
+        case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
+        case 'waveGem': {
+          if (other) break;
+          const m = data.materials[e.mat];
+          this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: `Wave reward: +${e.v} ${m ? m.name : e.mat}`, color: m ? m.color : '#fff', age: 0, life: 2, size: 16, dx: 0 });
+          this.burst(e.x, 1.2, e.z, hexToRgb((m && m.color) || '#ffffff'), 16, 2.5, 0.7, 0.15, 1);
+          Sfx.play('pickup', { vol: 0.9 });
           break;
         }
         case 'nova': {
@@ -423,6 +506,8 @@ export class Scene {
     this.sectors = this.sectors.filter((s) => s.t < s.dur);
     for (const l of this.lines) l.t += dt;
     this.lines = this.lines.filter((l) => l.t < l.dur);
+    for (const z of this.zaps) z.t += dt;
+    this.zaps = this.zaps.filter((z) => z.t < z.dur);
     for (const q of this.rings) { q.t += dt; if (q.follow) { const h = this.heroOf(q.follow); if (h) { q.x = h.x; q.z = h.z; } } }
     this.rings = this.rings.filter((q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
@@ -469,6 +554,12 @@ export class Scene {
       if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
       v.flash = Math.max(0, v.flash - dt);
       v.frozen = w.t < e.frozenUntil; v.slowed = w.t < e.slowUntil; v.stunned = w.t < e.stunUntil;
+      v.burning = w.t < (e.burnUntil || 0) && (e.burnDps > 0 || e.burnFlag); v.shocked = w.t < (e.shockUntil || 0); v.weak = w.t < (e.weakUntil || 0); v.disrupted = w.t < (e.disruptUntil || 0); v.poisoned = (e.poison && e.poison.length > 0) || e.poisonFlag;
+      if (e.ench && Math.random() < dt * 7) { const c = v.enchCol || (v.enchCol = hexToRgb((this.data.game.damageColors || {})[e.ench] || '#ffffff')), a = Math.random() * TAU, rr = e.r * 1.1; this.emit(v.x + Math.cos(a) * rr, 0.3 + Math.random() * 1.4 * v.scale, v.z + Math.sin(a) * rr, 0, 0.9, 0, 0.7, 0.13, c, 1); }
+      if (v.burning && Math.random() < dt * 10) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 1.1, v.z + (Math.random() - 0.5) * 0.6, 0, 1.4, 0, 0.45, 0.13, [1, 0.5 + Math.random() * 0.3, 0.15], 1);
+      if (v.shocked && Math.random() < dt * 8) this.emit(v.x + (Math.random() - 0.5) * 0.9, 0.4 + Math.random() * 1.4, v.z + (Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3, 0.15, 0.1, [1, 1, 0.6], 0);
+      if (v.poisoned && Math.random() < dt * 5) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.7 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.5, 0, 0.5, 0, 0.6, 0.1, [0.5, 1, 0.3], 0);
+      if (v.disrupted && Math.random() < dt * 5) { const a = this.time * 4 + v.id; this.emit(v.x + Math.cos(a) * 0.5, (v.model.height || 1.6) * v.scale * 0.8, v.z + Math.sin(a) * 0.5, 0, 0.2, 0, 0.4, 0.1, [0.85, 0.7, 1], 0); }
       v.windup = e.windupMax > 0 ? clamp(1 - e.windup / e.windupMax, 0, 1) * (e.windup > 0 ? 1 : 0) : 0;
       if (v.frozen && Math.random() < dt * 6) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random(), v.z + (Math.random() - 0.5) * 0.6, 0, -0.2, 0, 0.5, 0.12, [0.8, 0.95, 1], 0);
       else if (v.slowed && Math.random() < dt * 4) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.6, 0, -0.2, 0, 0.5, 0.1, [0.7, 0.92, 1], 0);
@@ -538,7 +629,7 @@ export class Scene {
   tint(v) {
     let add = null;
     const f = v.flash > 0 ? 0.55 * (v.flash / 0.12) : 0;
-    let t = v.frozen ? [0.15, 0.35, 0.6] : v.slowed ? [0.04, 0.14, 0.3] : null;
+    let t = v.frozen ? [0.15, 0.35, 0.6] : v.burning ? [0.3, 0.1, 0] : v.slowed ? [0.04, 0.14, 0.3] : v.shocked && Math.floor(this.time * 14 + v.id) % 3 === 0 ? [0.35, 0.35, 0.1] : v.weak ? [0.05, 0.16, 0.02] : null;
     if (v.windup > 0) t = [0.55 * v.windup, 0.1 * v.windup, 0];
     if (f || t) add = [f + (t ? t[0] : 0), f + (t ? t[1] : 0), f + (t ? t[2] : 0)];
     return add;
@@ -547,8 +638,10 @@ export class Scene {
   render() {
     const r = this.r, w = this.world;
     r.begin();
-    if (this.groundGeo) r.draw(this.groundGeo, null, [1, 1, 1]);
-    if (this.propGeo) r.draw(this.propGeo, null, [1, 1, 1]);
+    const vis = (this.visChunks = (this.chunks || []).filter((ch) => this.chunkVisible(ch)));
+    for (const ch of vis) if (ch.ground) r.draw(ch.ground, null, [1, 1, 1]);
+    if (this.wallGeo) r.draw(this.wallGeo, null, [1, 1, 1]);
+    for (const ch of vis) if (ch.props) r.draw(ch.props, null, [1, 1, 1]);
     const m = this._m || (this._m = mat4.create());
 
     // pose everything visible
@@ -595,7 +688,7 @@ export class Scene {
 
     if (this.gfx.shadows) {
       r.shadowBegin();
-      if (this.propGeo) r.drawShadow(this.propGeo, null);
+      for (const ch of this.chunks || []) if (ch.props && this.chunkVisible(ch, 10)) r.drawShadow(ch.props, null); // props just off screen still throw shadows onto it
       if (cv.geo) r.drawShadow(cv.geo, null);
       for (const q of statics) r.drawShadow(q.geo, q.m);
       // monsters cast a soft round blob, not a shadow per body part: one draw each instead of ~12
@@ -627,6 +720,14 @@ export class Scene {
       if (f.t > f.dur) continue;
       const im = this.model(f.model || 'proj_arrow'), k = f.t / f.dur;
       mat4.compose(m, f.x, 6 * (1 - k) + 0.3, f.z, 0, 0, -Math.PI / 2, 1, 1, 1);
+      updateWorld(im.root, m);
+      this.drawTree(im.root, false);
+    }
+    // treasure caches: a chest that bobs a little, with a light beam (drawn with the effects below)
+    for (const q of w.caches || []) {
+      if (!this.inView(q.x, q.z, 60)) continue;
+      const im = this.model((w.G.caches && w.G.caches.model) || 'cache_chest');
+      mat4.compose(m, q.x, 0.05 + Math.abs(Math.sin(this.time * 2.2 + q.id)) * 0.08, q.z, 0, this.time * 0.6 + q.id, 0, 1, 1, 1);
       updateWorld(im.root, m);
       this.drawTree(im.root, false);
     }
@@ -662,6 +763,13 @@ export class Scene {
       r.draw(this.disc, m, w.waveState.phase === 'break' ? [1, 0.55, 0.2] : [1, 0.25, 0.2], { glow: 1, alpha: pulse });
       if (Math.random() < 0.3) this.emit(g.x - g.dir[0] * w.tile * 0.5 + (Math.random() - 0.5) * 2, 0.2, g.z - g.dir[1] * w.tile * 0.5 + (Math.random() - 0.5) * 2, 0, 1.5, 0, 0.8, 0.14, [1, 0.5, 0.3], 0);
     }
+    // treasure caches glow and send up sparkles so they can be spotted from afar
+    for (const q of w.caches || []) {
+      if (!this.inView(q.x, q.z, 80)) continue;
+      mat4.compose(m, q.x, 0.04, q.z, 0, 0, 0, 1.5, 1, 1.5);
+      r.draw(this.disc, m, [1, 0.8, 0.3], { glow: 1, alpha: 0.3 + 0.15 * Math.sin(this.time * 4 + q.id) });
+      if (Math.random() < 0.35) this.emit(q.x + (Math.random() - 0.5) * 0.8, 0.9, q.z + (Math.random() - 0.5) * 0.8, 0, 2.2, 0, 1.1, 0.12, [1, 0.85, 0.4], 0);
+    }
     // the tile grid while building
     if (this.building || this.select || (this.gfx.showGrid && this.hover)) this.drawGrid(m);
     for (const s of this.sectors) {
@@ -684,6 +792,16 @@ export class Scene {
       mat4.compose(m, g.x, 0.1, g.z, 0, 0, 0, g.r, 1, g.r);
       r.draw(this.disc, m, col, { glow: 1, alpha: 0.22 * fade });
     }
+    for (const z of this.zaps) {
+      const k = z.t / z.dur, a = (1 - k) * (k < 0.5 || Math.floor(z.t * 40) % 2 ? 1 : 0.4);
+      for (const [ax, ay, az, bx, by, bz] of z.segs) {
+        const dx = bx - ax, dy = by - ay, dz = bz - az, hl = Math.hypot(dx, dz), len = Math.hypot(hl, dy);
+        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.07, 0.07);
+        r.draw(this.cube, m, z.color, { glow: 1, alpha: 0.9 * a });
+        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.2, 0.2);
+        r.draw(this.cube, m, z.color, { glow: 1, alpha: 0.25 * a });
+      }
+    }
     for (const l of this.lines) {
       const k = l.t / l.dur, len = l.len * Math.min(1, k * 3);
       mat4.compose(m, l.x + Math.cos(l.face) * len / 2, 0.17, l.z + Math.sin(l.face) * len / 2, 0, -l.face, 0, len, 0.02, l.w);
@@ -700,6 +818,7 @@ export class Scene {
     // elite monsters: a golden ring underfoot; marked ones (Hunter's Mark): a red one
     for (const v of this.enemyViews.values()) {
       if (v.e.elite || v.e.boss) { mat4.compose(m, v.x, 0.12, v.z, 0, 0, 0, v.e.r * 1.6, 1, v.e.r * 1.6); r.draw(this.thinRing, m, v.e.boss ? [1, 0.3, 0.2] : [1, 0.82, 0.3], { glow: 1, alpha: 0.6 }); }
+      if (v.e.ench) { const rr = v.e.r * 1.9 + 0.08 * Math.sin(this.time * 5 + v.id); mat4.compose(m, v.x, 0.13, v.z, 0, this.time * 1.5, 0, rr, 1, rr); r.draw(this.thinRing, m, v.enchCol || [1, 1, 1], { glow: 1, alpha: 0.85 }); mat4.compose(m, v.x, 0.11, v.z, 0, 0, 0, v.e.r * 1.5, 1, v.e.r * 1.5); r.draw(this.disc, m, v.enchCol || [1, 1, 1], { glow: 1, alpha: 0.18 }); }
       if (w.t < (v.e.markUntil || 0)) { const rr = v.e.r * 1.25 + 0.1 * Math.sin(this.time * 8); mat4.compose(m, v.x, 0.14, v.z, 0, 0, 0, rr, 1, rr); r.draw(this.thinRing, m, [1, 0.2, 0.15], { glow: 1, alpha: 0.75 }); }
     }
     // evolved towers: a glowing ring at the foot, brighter with more points
@@ -787,13 +906,13 @@ export class Scene {
     // monsters
     for (const v of this.enemyViews.values()) {
       const e = v.e;
-      if (e.hp >= e.maxHp && !e.elite) continue;
+      if (e.hp >= e.maxHp && !e.elite && !e.ench) continue;
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
       const [sx, sy] = r.project(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
       if (e.boss) continue;
       const bw = 26 + v.scale * 10;
-      this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.elite ? '#ffcf4d' : '#e5484d');
+      this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');
     }
     // bosses: a big bar at the top
     let by = 82;

@@ -1,0 +1,28 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_gain_fire",
+  "evolution": true,
+  "name": "Burning Bile",
+  "icon": "🔥",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainPoisonFire",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of poison hits added as fire damage (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_acid"
+  ]
+}

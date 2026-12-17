@@ -8,8 +8,8 @@
     1
   ],
   "cost": {
-    "gem": "topaz",
-    "base": 2,
+    "gem": "ruby",
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.05
     }
   ],
-  "description": "+5% Fire Tower explosion area per point.",
+  "description": "+5% area (Fire Towers) per point.",
   "requires": [
     "fire_heat"
   ]

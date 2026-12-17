@@ -18,7 +18,7 @@
       "perPoint": 0.15
     }
   ],
-  "description": "+15% pick-up radius per point.",
+  "description": "+15% pick-up range per point.",
   "requires": [
     "gem_hunter"
   ]

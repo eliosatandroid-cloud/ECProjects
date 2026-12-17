@@ -6,6 +6,11 @@
   "scale": 1.8,
   "radius": 1.3,
   "hp": 1400,
+  "traits": [
+    "rocky",
+    "armoured",
+    "tough"
+  ],
   "speed": 1.4,
   "armour": 25,
   "knockbackResist": 1,

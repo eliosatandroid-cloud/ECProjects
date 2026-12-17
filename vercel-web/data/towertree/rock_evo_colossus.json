@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_colossus",
+  "evolution": true,
+  "name": "Colossus",
+  "icon": "🗿",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+6% range, +8% area (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_quake"
+  ]
+}

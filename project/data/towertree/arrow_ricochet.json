@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_ricochet",
+  "name": "Ricochet Master",
+  "icon": "🔁",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "bounceChance",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "splitChance",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+2% chance to bounce on, +1% chance to split (Arrow Towers) per point.",
+  "requires": [
+    "arrow_bounce"
+  ]
+}

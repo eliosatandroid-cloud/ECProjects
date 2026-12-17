@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_ricochet",
+  "evolution": true,
+  "name": "Wild Ricochets",
+  "icon": "🔁",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "bounceChance",
+      "mode": "add",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "splitChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+5% chance to bounce on, +3% chance to split (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_bodkin"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "rock",
+  "id": "rock_shatter",
+  "name": "Shatter",
+  "icon": "💥",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% area (Seismic Towers) per point.",
+  "requires": [
+    "rock_reach"
+  ]
+}

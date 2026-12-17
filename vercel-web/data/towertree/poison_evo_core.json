@@ -1,0 +1,24 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_core",
+  "evolution": true,
+  "name": "Black Venom",
+  "icon": "🖤",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% damage (Venom Towers) per point."
+}

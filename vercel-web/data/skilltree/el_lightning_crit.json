@@ -1,0 +1,26 @@
+{
+  "id": "el_lightning_crit",
+  "name": "Shocking Crits",
+  "icon": "🔋",
+  "pos": [
+    14,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "lightningCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% lightning crit power per point: stronger, longer shock.",
+  "maxPoints": 15,
+  "requires": [
+    "el_lightning"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_spout",
+  "name": "Long Spout",
+  "icon": "📏",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% range (Venom Towers) per point.",
+  "requires": [
+    "poison_sludge"
+  ]
+}

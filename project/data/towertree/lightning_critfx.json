@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_critfx",
+  "name": "Static Charge",
+  "icon": "⚡",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Weaker crits already shock. Crits count +5% stronger for their effect (Storm Towers) per point.",
+  "requires": [
+    "lightning_rod"
+  ]
+}

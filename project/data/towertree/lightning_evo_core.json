@@ -1,0 +1,24 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_core",
+  "evolution": true,
+  "name": "Tempest Core",
+  "icon": "🌩",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% damage (Storm Towers) per point."
+}

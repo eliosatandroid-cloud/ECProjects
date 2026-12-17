@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_critpow",
+  "evolution": true,
+  "name": "Chill Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "coldCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% cold crit power (stronger, longer chill) (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_gain_arcane"
+  ]
+}

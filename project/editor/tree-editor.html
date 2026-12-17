@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Tree Editor - Tower Defense</title>
+<link rel="stylesheet" href="editor.css">
+<style>
+  #view { position: relative; margin: 14px; }
+  .cell { position: absolute; width: 64px; height: 64px; border: 1px dashed #263042; border-radius: 10px; }
+  .cell:hover { border-color: #4a5670; background: #ffffff06; }
+  .node { position: absolute; width: 64px; height: 64px; border-radius: 12px; background: #262f3f; border: 2px solid #3f4b60; display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: grab; user-select: none; touch-action: none; }
+  .node .pts { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: #10151e; border-radius: 8px; padding: 0 5px; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .node .gd { position: absolute; top: -5px; right: -5px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #10151e; }
+  .node .cls { position: absolute; top: -8px; left: -6px; font-size: 9px; background: #3a2f55; border-radius: 6px; padding: 0 4px; color: #d7c7ff; }
+  .node.sel { border-color: var(--gold); box-shadow: 0 0 0 3px #e3b64c55; }
+  .node.req { border-color: #6bd68f; }
+  .node.child { border-color: #7aa7ff; }
+  .node.warn { border-color: var(--bad); }
+  .node.dirty::after { content: '•'; position: absolute; top: -12px; left: 50%; color: var(--gold); font-size: 18px; }
+  .node.dragging { opacity: 0.6; cursor: grabbing; z-index: 5; }
+  .node.evo { background: #2c2540; }
+  #view svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #legend { position: sticky; left: 0; top: 0; z-index: 4; background: #11151dee; padding: 6px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+  .costs { font-size: 12px; display: flex; flex-wrap: wrap; gap: 3px 10px; }
+  .eff { grid-template-columns: 1fr 64px 72px 24px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>🌳 Skill Tree Editor</h1>
+    <button id="b-folder" class="primary" title="Pick the game folder (the one with index.html and data/). Chrome / Edge then save straight into data/skilltree and data/towertree.">Open game folder…</button>
+    <button id="b-reopen" title="Open the folder used last time">Reopen last</button>
+    <button id="b-server" title="Reload the live files from the server (read-only)">Reload from server</button>
+    <button id="b-save" class="primary" title="Save every changed node (Ctrl+S)">Save</button>
+    <button id="b-revert" title="Throw away unsaved changes">Revert</button>
+    <button id="b-undo" title="Ctrl+Z">Undo</button><button id="b-redo" title="Ctrl+Y">Redo</button>
+    <span class="sp"></span>
+    <a href="index.html">All editors</a>
+    <span id="source">Data: nothing open</span>
+  </div>
+  <div id="left"><h3>Trees</h3><div id="trees" class="list"></div>
+    <h3>Checks</h3><div id="checks" class="warns muted">-</div></div>
+  <div id="center">
+    <div id="legend">
+      <span id="tree-title" style="font-weight:600"></span>
+      <label id="cls-wrap">Class <select id="cls"></select></label>
+      <button id="b-link" class="small" title="Then click nodes to make them requirements of the selected node (or hold Shift while clicking)">Link mode</button>
+      <span class="muted">Drag to move (drop on a node to swap) · Double-click an empty cell to add · Shift+click a node to add/remove it as a requirement · Label: max points · base cost</span>
+    </div>
+    <div id="view"></div>
+    <div id="welcome" class="welcome" hidden>
+      <h2>Skill Tree Editor</h2>
+      <p>Edits the hero tree (<code>data/skilltree</code>) and the tower trees (<code>data/towertree</code>): node positions, links, gem costs, effects and limits.</p>
+      <p><b>Open the game folder</b> (Chrome or Edge) to save straight into the game. The editor then also rewrites <code>data/index.json</code>, <code>data/bundle.json</code> and the version in <code>sw.js</code>, so the game shows the change on the next reload. Only the single offline HTML file needs <code>node tools/build.js</code>.</p>
+      <p>Opened from the game's server, the live data is loaded read-only and Save downloads the files.</p>
+      <p><button class="primary" id="w-open">Open game folder…</button> <button id="w-reopen">Reopen last</button></p>
+    </div>
+  </div>
+  <div id="right"><div id="pane"><p class="muted" style="margin-top:14px">Select a node.</p></div><div id="summary"></div></div>
+</div>
+<script type="module" src="tree-editor.js"></script>
+</body>
+</html>

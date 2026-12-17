@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_frostbite",
+  "evolution": true,
+  "name": "Killing Cold",
+  "icon": "☠",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+12% damage to monsters under 35% health, +6% damage to elites and bosses (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_deepfreeze"
+  ]
+}

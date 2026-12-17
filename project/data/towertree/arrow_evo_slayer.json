@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_slayer",
+  "evolution": true,
+  "name": "Giant Slayer",
+  "icon": "🗡",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% damage to elites and bosses (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_hunter"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_worldwall",
+  "evolution": true,
+  "name": "World Wall",
+  "icon": "🌍",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 4,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Capstone. +10% health, +2% resistance to all damage (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_titan"
+  ]
+}

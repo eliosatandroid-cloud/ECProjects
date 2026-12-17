@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_grip",
+  "name": "Winter's Grip",
+  "icon": "🫳",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "slow",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Capstone. +4% damage, +1% slow (Ice Towers) per point.",
+  "requires": [
+    "ice_deep",
+    "ice_crack"
+  ]
+}

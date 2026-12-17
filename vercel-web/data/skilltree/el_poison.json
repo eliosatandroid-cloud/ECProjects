@@ -1,0 +1,22 @@
+{
+  "id": "el_poison",
+  "name": "Poison Affinity",
+  "icon": "☠",
+  "pos": [
+    12,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "poisonDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% poison damage per point."
+}

@@ -1,0 +1,27 @@
+{
+  "tree": "ice",
+  "id": "ice_critpow",
+  "name": "Biting Chill",
+  "icon": "❄",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "coldCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% cold crit power (stronger, longer chill) (Ice Towers) per point.",
+  "requires": [
+    "ice_critfx"
+  ]
+}

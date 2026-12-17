@@ -1,14 +1,14 @@
 {
   "tree": "ice",
   "id": "ice_freeze",
-  "name": "Permafrost",
+  "name": "Flash Freeze",
   "icon": "🧊",
   "pos": [
     2,
     2
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "sapphire",
     "base": 2,
     "growth": 1.35
   },
@@ -19,7 +19,8 @@
       "perPoint": 0.015
     }
   ],
-  "description": "+1.5% Ice Tower freeze chance per point.",
+  "maxPoints": 15,
+  "description": "+1.5% freeze chance (Ice Towers) per point.",
   "requires": [
     "ice_reach",
     "ice_pulse"

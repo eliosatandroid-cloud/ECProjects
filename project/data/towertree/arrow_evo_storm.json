@@ -5,11 +5,11 @@
   "name": "Arrow Storm",
   "icon": "🌧",
   "pos": [
-    1,
+    2,
     2
   ],
   "cost": {
-    "gem": "emerald",
+    "gem": "diamond",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% chance per point of an extra arrow at another monster.",
+  "description": "+8% chance of an extra shot (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_mark",
     "arrow_evo_ballista"

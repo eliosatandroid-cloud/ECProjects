@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_barbs",
+  "name": "Barbed Heads",
+  "icon": "🪝",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+0.1× crit multiplier (Arrow Towers) per point.",
+  "requires": [
+    "arrow_sharp"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "skeleton",
+  "name": "Skeleton Warrior",
+  "model": "monster_skeleton_warrior",
+  "scale": 1.1,
+  "radius": 0.45,
+  "hp": 42,
+  "traits": [
+    "tough"
+  ],
+  "speed": 2.4,
+  "armour": 5,
+  "focus": "mixed",
+  "aggro": 4.5,
+  "attack": {
+    "type": "melee",
+    "damage": 11,
+    "range": 1.6,
+    "cooldown": 1.3,
+    "windup": 0.35,
+    "sound": "swing",
+    "color": "#e8e2cc"
+  },
+  "gold": [
+    2,
+    4
+  ],
+  "xp": 7,
+  "cost": 1.4
+}

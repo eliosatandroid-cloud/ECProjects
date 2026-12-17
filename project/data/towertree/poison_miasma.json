@@ -1,0 +1,31 @@
+{
+  "tree": "poison",
+  "id": "poison_miasma",
+  "name": "Miasma",
+  "icon": "🌫",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "groundDps",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "groundDuration",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "+6% burning-ground damage, +0.15s burning time (Venom Towers) per point.",
+  "requires": [
+    "poison_double"
+  ]
+}

@@ -8,7 +8,7 @@
     0
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "onyx",
     "base": 1,
     "growth": 1.35
   },
@@ -19,5 +19,5 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% health of every tower per point."
+  "description": "+10% health (all towers) per point."
 }

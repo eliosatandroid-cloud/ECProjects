@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_chain",
+  "evolution": true,
+  "name": "Chain Storm",
+  "icon": "⛓",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "chains",
+      "mode": "add",
+      "perPoint": 0.2
+    }
+  ],
+  "description": "+0.2 bolt jumps (fractions are chances) (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_core"
+  ]
+}

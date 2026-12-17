@@ -9,7 +9,7 @@
   ],
   "cost": {
     "gem": "amethyst",
-    "base": 2,
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": -0.04
     }
   ],
-  "description": "-4% gold upgrade cost per point.",
+  "description": "-4% gold upgrade cost (all towers) per point.",
   "requires": [
     "engineering"
   ]

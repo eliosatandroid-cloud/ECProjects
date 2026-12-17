@@ -1,0 +1,26 @@
+{
+  "id": "el_physical_crit",
+  "name": "Crushing Crits",
+  "icon": "😵",
+  "pos": [
+    9,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "physicalCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% physical crit power per point: stronger, longer stun.",
+  "maxPoints": 15,
+  "requires": [
+    "el_physical"
+  ]
+}

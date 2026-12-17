@@ -1,0 +1,26 @@
+{
+  "tree": "rock",
+  "id": "rock_execute",
+  "name": "Finishing Blow",
+  "icon": "🔨",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage to monsters under 35% health (Seismic Towers) per point.",
+  "requires": [
+    "rock_eye"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_unshaken",
+  "name": "Unshakeable",
+  "icon": "🗿",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% crit resistance, +4% health (Stone Walls) per point.",
+  "requires": [
+    "wall_mortar",
+    "wall_bastion"
+  ]
+}

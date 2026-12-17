@@ -5,7 +5,7 @@
   "name": "Eagle Eye",
   "icon": "🦅",
   "pos": [
-    1,
+    2,
     3
   ],
   "cost": {
@@ -25,7 +25,7 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+3% crit chance and +10% crit damage per point.",
+  "description": "+3% crit chance, +0.1× crit multiplier (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_storm"
   ]

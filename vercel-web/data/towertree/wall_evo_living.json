@@ -1,0 +1,24 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_living",
+  "evolution": true,
+  "name": "Living Stone",
+  "icon": "🌿",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "regenCombat",
+      "mode": "add",
+      "perPoint": 0.004
+    }
+  ],
+  "description": "+0.4%/s health regeneration, even in fights (Stone Walls) per point."
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "lightning",
+  "id": "lightning_giant",
+  "name": "Giant Fryer",
+  "icon": "🗡",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage to elites and bosses (Storm Towers) per point.",
+  "requires": [
+    "lightning_jumper"
+  ]
+}

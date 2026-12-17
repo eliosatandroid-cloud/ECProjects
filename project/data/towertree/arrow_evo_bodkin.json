@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_bodkin",
+  "evolution": true,
+  "name": "Armour Piercer",
+  "icon": "📌",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Ignores 6% of monster armour (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_windwall"
+  ]
+}

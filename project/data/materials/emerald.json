@@ -6,6 +6,7 @@
   "icon": "♦",
   "color": "#2fd36b",
   "shape": "octa",
-  "description": "A gem of life and growth. Kept forever.",
-  "persist": true
+  "description": "The gem of poison, life and growth. Dropped by poison-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "poison"
 }

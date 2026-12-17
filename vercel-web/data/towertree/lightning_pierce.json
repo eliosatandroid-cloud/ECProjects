@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_pierce",
+  "name": "Penetrating Arc",
+  "icon": "📌",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Ignores 4% of monster armour (Storm Towers) per point.",
+  "requires": [
+    "lightning_giant"
+  ]
+}

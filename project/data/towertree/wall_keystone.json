@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_keystone",
+  "name": "Keystone",
+  "icon": "🔑",
+  "pos": [
+    4,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Capstone. +6% health, +1% resistance to all damage (Stone Walls) per point.",
+  "requires": [
+    "wall_unshaken",
+    "wall_barbs"
+  ]
+}

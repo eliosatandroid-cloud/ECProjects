@@ -5,6 +5,9 @@
   "scale": 1.1,
   "radius": 0.45,
   "hp": 42,
+  "traits": [
+    "tough"
+  ],
   "speed": 2.4,
   "armour": 5,
   "focus": "mixed",

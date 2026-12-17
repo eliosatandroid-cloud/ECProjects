@@ -8,8 +8,8 @@
     1
   ],
   "cost": {
-    "gem": "sapphire",
-    "base": 2,
+    "gem": "onyx",
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,8 +19,9 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% Stone Wall health per point.",
+  "description": "+8% health (Stone Walls) per point.",
   "requires": [
-    "wall_granite"
+    "wall_granite",
+    "wall_fireclay"
   ]
 }

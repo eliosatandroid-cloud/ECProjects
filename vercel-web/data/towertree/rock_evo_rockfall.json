@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_rockfall",
+  "evolution": true,
+  "name": "Rockfall",
+  "icon": "☄",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "shards",
+      "mode": "add",
+      "perPoint": 0.25
+    }
+  ],
+  "description": "Shards fly off at nearby monsters. +0.25 rock shards per impact (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_titan"
+  ]
+}

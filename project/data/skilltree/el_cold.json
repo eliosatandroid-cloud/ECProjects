@@ -1,0 +1,22 @@
+{
+  "id": "el_cold",
+  "name": "Cold Affinity",
+  "icon": "❄",
+  "pos": [
+    11,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "coldDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% cold damage per point."
+}

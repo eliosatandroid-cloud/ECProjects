@@ -1,0 +1,24 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_gale",
+  "evolution": true,
+  "name": "Gale Strings",
+  "icon": "🌬",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% firing rate (Arrow Towers) per point."
+}

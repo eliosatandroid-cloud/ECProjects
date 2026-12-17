@@ -1,0 +1,29 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_quake",
+  "evolution": true,
+  "name": "Quake",
+  "icon": "🌋",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "stunChance",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "maxPoints": 8,
+  "description": "+4% stun chance (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_aftershock",
+    "rock_evo_rockfall"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_rime",
+  "evolution": true,
+  "name": "Rime Armour",
+  "icon": "🛡",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+3% resistance to all damage, +4% crit resistance (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_glacier"
+  ]
+}

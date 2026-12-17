@@ -1,0 +1,33 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_zero",
+  "evolution": true,
+  "name": "Absolute Zero",
+  "icon": "🥶",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "freezeChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+3% freeze chance, +4% range (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_echo"
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "id": "monster_turtle",
+  "note": "Shoreline turtle. +X forward. Front legs use armL/armR, back legs legL/legR, so they walk.",
+  "parts": [
+    {
+      "name": "legL",
+      "anim": "legL",
+      "pos": [
+        -0.35,
+        0.38,
+        -0.42
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.11,
+      "height": 0.4,
+      "detail": 7,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#8aa05a"
+    },
+    {
+      "name": "legR",
+      "anim": "legR",
+      "pos": [
+        -0.35,
+        0.38,
+        0.42
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.11,
+      "height": 0.4,
+      "detail": 7,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#8aa05a"
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [
+        0.38,
+        0.38,
+        -0.45
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.11,
+      "height": 0.4,
+      "detail": 7,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#8aa05a",
+      "children": [
+        {
+          "name": "clawL",
+          "shape": "box",
+          "size": [
+            0.2,
+            0.06,
+            0.16
+          ],
+          "pos": [
+            0.06,
+            -0.38,
+            0
+          ],
+          "color": "#d8d0a8"
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "anim": "armR",
+      "pos": [
+        0.38,
+        0.38,
+        0.45
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.13,
+      "radiusBottom": 0.11,
+      "height": 0.4,
+      "detail": 7,
+      "offset": [
+        0,
+        -0.2,
+        0
+      ],
+      "color": "#8aa05a",
+      "children": [
+        {
+          "name": "clawR",
+          "shape": "box",
+          "size": [
+            0.2,
+            0.06,
+            0.16
+          ],
+          "pos": [
+            0.06,
+            -0.38,
+            0
+          ],
+          "color": "#d8d0a8"
+        }
+      ]
+    },
+    {
+      "name": "belly",
+      "pos": [
+        0,
+        0.36,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.6,
+      "radiusBottom": 0.55,
+      "height": 0.14,
+      "detail": 12,
+      "scale": [
+        1.2,
+        1,
+        1
+      ],
+      "color": "#d9c98a"
+    },
+    {
+      "name": "shell",
+      "pos": [
+        0,
+        0.45,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.62,
+      "scale": [
+        1.25,
+        0.62,
+        1.05
+      ],
+      "detail": 10,
+      "color": "#5a7a3a"
+    },
+    {
+      "name": "rim",
+      "pos": [
+        0,
+        0.44,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.66,
+      "radiusBottom": 0.66,
+      "height": 0.08,
+      "detail": 14,
+      "scale": [
+        1.24,
+        1,
+        1.04
+      ],
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate0",
+      "pos": [
+        0,
+        0.803,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate1",
+      "pos": [
+        0.34,
+        0.764,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate2",
+      "pos": [
+        -0.34,
+        0.764,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate3",
+      "pos": [
+        0.17,
+        0.753,
+        0.3
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate4",
+      "pos": [
+        0.17,
+        0.753,
+        -0.3
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate5",
+      "pos": [
+        -0.17,
+        0.753,
+        0.3
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "plate6",
+      "pos": [
+        -0.17,
+        0.753,
+        -0.3
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.15,
+      "height": 0.06,
+      "detail": 6,
+      "color": "#7a9a4a"
+    },
+    {
+      "name": "neck",
+      "pos": [
+        0.72,
+        0.46,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -70
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.14,
+      "radiusBottom": 0.17,
+      "height": 0.3,
+      "detail": 8,
+      "color": "#8aa05a"
+    },
+    {
+      "name": "head",
+      "pos": [
+        0.92,
+        0.56,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.2,
+      "scale": [
+        1.25,
+        0.9,
+        1
+      ],
+      "detail": 8,
+      "color": "#8aa05a"
+    },
+    {
+      "name": "beak",
+      "pos": [
+        1.13,
+        0.52,
+        0
+      ],
+      "shape": "cone",
+      "radius": 0.09,
+      "height": 0.16,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        -100
+      ],
+      "color": "#c9b870"
+    },
+    {
+      "name": "eyeL",
+      "pos": [
+        1.03,
+        0.64,
+        -0.12
+      ],
+      "shape": "sphere",
+      "radius": 0.045,
+      "detail": 5,
+      "glow": 0,
+      "color": "#1a1a10"
+    },
+    {
+      "name": "eyeR",
+      "pos": [
+        1.03,
+        0.64,
+        0.12
+      ],
+      "shape": "sphere",
+      "radius": 0.045,
+      "detail": 5,
+      "glow": 0,
+      "color": "#1a1a10"
+    },
+    {
+      "name": "tail",
+      "pos": [
+        -0.78,
+        0.38,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        80
+      ],
+      "shape": "cone",
+      "radius": 0.07,
+      "height": 0.22,
+      "detail": 6,
+      "color": "#8aa05a"
+    }
+  ]
+}

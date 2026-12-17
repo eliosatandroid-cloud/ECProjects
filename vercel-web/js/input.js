@@ -1,0 +1,127 @@
+// Keyboard, mouse and touch. Movement is turned into a direction relative to the screen (the view can rotate);
+// main.js turns it into a world direction with the camera axes.
+
+export class Input {
+  constructor(canvas, stickEl) {
+    this.canvas = canvas;
+    this.stickEl = stickEl;
+    this.keys = new Set();
+    this.dashQueued = false;
+    this.skillQueued = [false, false];
+    this.stick = null; // { id, x0, y0, dx, dy }
+    this.taps = []; // { x, y, button }
+    this.hoverPos = null;
+    this.pointers = new Map();
+    this.pinch = null;
+    this.onKey = () => {};
+    this.onWheel = () => {};
+    this.onPinch = () => {};
+    this.enabled = false;
+    this.touch = false;
+    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2' }; // set from Settings
+    this.capture = null; // Settings: the next key press is a new binding
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      const k = e.key.toLowerCase();
+      if (this.capture) { e.preventDefault(); const f = this.capture; this.capture = null; f(k); return; }
+      if (!e.repeat) this.onKey(k, e);
+      if (!this.enabled) return;
+      this.keys.add(k);
+      const km = this.keymap;
+      if (k === km.dash) { this.dashQueued = true; e.preventDefault(); }
+      if (k === km.skill1) this.skillQueued[0] = true;
+      if (k === km.skill2) this.skillQueued[1] = true;
+      if (k === ' ') e.preventDefault();
+      if (k.startsWith('arrow')) e.preventDefault();
+    });
+    window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => { this.keys.clear(); this.stick = null; this.showStick(); });
+
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.onWheel(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('pointerdown', (e) => this.down(e));
+    window.addEventListener('pointermove', (e) => this.move(e));
+    window.addEventListener('pointerup', (e) => this.up(e));
+    window.addEventListener('pointercancel', (e) => this.up(e));
+  }
+
+  down(e) {
+    if (e.pointerType === 'touch') this.touch = true;
+    const p = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), type: e.pointerType, button: e.button, stick: false };
+    this.pointers.set(e.pointerId, p);
+    try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    // touch: the lower-left part of the screen is a floating joystick
+    if (this.enabled && e.pointerType !== 'mouse' && !this.stick && e.clientX < window.innerWidth * 0.42 && e.clientY > window.innerHeight * 0.3) {
+      p.stick = true;
+      this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+      this.showStick();
+    }
+    const touches = [...this.pointers.values()].filter((q) => !q.stick && q.type !== 'mouse');
+    if (touches.length === 2) this.pinch = { d: Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y) };
+  }
+
+  move(e) {
+    if (e.pointerType === 'mouse') this.hoverPos = { x: e.clientX, y: e.clientY };
+    const p = this.pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (this.stick && this.stick.id === e.pointerId) {
+      const R = 50;
+      let dx = e.clientX - this.stick.x0, dy = e.clientY - this.stick.y0;
+      const l = Math.hypot(dx, dy);
+      if (l > R) { // the base follows a finger that drags far
+        this.stick.x0 += (dx / l) * (l - R); this.stick.y0 += (dy / l) * (l - R);
+        dx = (dx / l) * R; dy = (dy / l) * R;
+      }
+      this.stick.dx = dx / R; this.stick.dy = dy / R;
+      this.showStick();
+      return;
+    }
+    if (this.pinch) {
+      const touches = [...this.pointers.values()].filter((q) => !q.stick && q.type !== 'mouse');
+      if (touches.length === 2) {
+        const d = Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y);
+        if (this.pinch.d > 0) this.onPinch(this.pinch.d / d);
+        this.pinch.d = d;
+        for (const q of touches) q.moved = true;
+      }
+    }
+  }
+
+  up(e) {
+    const p = this.pointers.get(e.pointerId);
+    if (!p) return;
+    this.pointers.delete(e.pointerId);
+    if (this.stick && this.stick.id === e.pointerId) { this.stick = null; this.showStick(); return; }
+    if (this.pinch && [...this.pointers.values()].filter((q) => !q.stick && q.type !== 'mouse').length < 2) this.pinch = null;
+    const moved = Math.hypot(p.x - p.x0, p.y - p.y0);
+    if (!p.moved && moved < 14 && performance.now() - p.t0 < 450) this.taps.push({ x: p.x, y: p.y, button: p.button });
+  }
+
+  showStick() {
+    const el = this.stickEl;
+    if (!el) return;
+    if (!this.stick) { el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    el.style.left = this.stick.x0 + 'px'; el.style.top = this.stick.y0 + 'px';
+    el.firstElementChild.style.transform = `translate(${this.stick.dx * 36}px, ${this.stick.dy * 36}px)`;
+  }
+
+  /** Screen-space move direction: x right, y down; length 0..1. */
+  moveVector() {
+    let x = 0, y = 0;
+    const k = this.keys;
+    const km = this.keymap;
+    if (k.has(km.left) || k.has('arrowleft')) x -= 1;
+    if (k.has(km.right) || k.has('arrowright')) x += 1;
+    if (k.has(km.up) || k.has('arrowup')) y -= 1;
+    if (k.has(km.down) || k.has('arrowdown')) y += 1;
+    if (x || y) { const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    if (this.stick) { const l = Math.hypot(this.stick.dx, this.stick.dy); if (l > 0.15) return { x: this.stick.dx, y: this.stick.dy }; }
+    return { x: 0, y: 0 };
+  }
+
+  takeTaps() { const t = this.taps; this.taps = []; return t; }
+  reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false]; this.showStick(); }
+}

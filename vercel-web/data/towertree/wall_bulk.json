@@ -1,0 +1,27 @@
+{
+  "tree": "wall",
+  "id": "wall_bulk",
+  "name": "Bulwark",
+  "icon": "🧱",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% health (Stone Walls) per point.",
+  "requires": [
+    "wall_granite",
+    "wall_fireclay"
+  ]
+}

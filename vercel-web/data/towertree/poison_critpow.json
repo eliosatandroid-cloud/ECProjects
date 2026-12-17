@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_critpow",
+  "name": "Enfeeble",
+  "icon": "🥀",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "poisonCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
+  "requires": [
+    "poison_critfx"
+  ]
+}

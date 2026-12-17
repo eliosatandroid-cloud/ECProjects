@@ -1,0 +1,12 @@
+{
+  "id": "topaz",
+  "order": 5,
+  "name": "Topaz",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#ffb020",
+  "shape": "octa",
+  "description": "The gem of lightning and speed. Dropped by lightning-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "lightning"
+}

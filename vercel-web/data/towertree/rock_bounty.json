@@ -1,0 +1,26 @@
+{
+  "tree": "rock",
+  "id": "rock_bounty",
+  "name": "Quarry Rights",
+  "icon": "💰",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "bounty",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% gold from monsters it kills (Seismic Towers) per point.",
+  "requires": [
+    "rock_execute"
+  ]
+}

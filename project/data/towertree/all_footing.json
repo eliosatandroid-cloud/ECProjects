@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_footing",
+  "name": "Foundations",
+  "icon": "🪨",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistPhysical",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% physical resistance (all towers) per point.",
+  "requires": [
+    "all_absorb"
+  ]
+}

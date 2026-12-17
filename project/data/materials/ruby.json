@@ -6,6 +6,7 @@
   "icon": "♦",
   "color": "#ff3b5c",
   "shape": "octa",
-  "description": "A gem of strength. Spent in the hero and tower trees. Kept forever.",
-  "persist": true
+  "description": "The gem of fire. Dropped by fire-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "fire"
 }

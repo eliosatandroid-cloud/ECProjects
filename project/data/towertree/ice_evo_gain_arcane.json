@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_gain_arcane",
+  "evolution": true,
+  "name": "Rime Glyphs",
+  "icon": "✦",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainColdArcane",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals arcane damage (with its own resistances and crit effect). +5% of cold hits added as arcane damage (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_permafrost"
+  ]
+}

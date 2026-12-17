@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_deadeye",
+  "evolution": true,
+  "name": "Deadeye",
+  "icon": "🎯",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+3% crit chance, +0.12× crit multiplier (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_gale"
+  ]
+}

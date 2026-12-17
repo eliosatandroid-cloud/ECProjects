@@ -1,0 +1,27 @@
+{
+  "tree": "lightning",
+  "id": "lightning_critpow",
+  "name": "High Amps",
+  "icon": "🔋",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "lightningCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
+  "requires": [
+    "lightning_critfx"
+  ]
+}

@@ -6,6 +6,7 @@
   "icon": "♦",
   "color": "#3d7bff",
   "shape": "octa",
-  "description": "A gem of focus and protection. Kept forever.",
-  "persist": true
+  "description": "The gem of cold and steadiness. Dropped by cold-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "cold"
 }

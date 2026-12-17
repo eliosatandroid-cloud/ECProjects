@@ -1,0 +1,32 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_starfall",
+  "evolution": true,
+  "name": "Starfall",
+  "icon": "🌠",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+3% crit chance, +0.1× crit multiplier (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_unravel"
+  ]
+}

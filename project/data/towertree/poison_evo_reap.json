@@ -1,0 +1,32 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_reap",
+  "evolution": true,
+  "name": "Rot",
+  "icon": "⚰",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "execute",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "bounty",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_elite"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_gain_arcane",
+  "evolution": true,
+  "name": "Hex Venom",
+  "icon": "✦",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainPoisonArcane",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals arcane damage (with its own resistances and crit effect). +5% of poison hits added as arcane damage (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_swamp"
+  ]
+}

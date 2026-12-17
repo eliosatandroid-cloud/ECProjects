@@ -5,11 +5,11 @@
   "name": "Ballista Bolt",
   "icon": "➹",
   "pos": [
-    2,
+    3,
     1
   ],
   "cost": {
-    "gem": "sapphire",
+    "gem": "diamond",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% chance per point to fire a heavy bolt (150% damage) straight through every monster in a line.",
+  "description": "Now and then a huge bolt goes through every monster in a line. +4% chance of a piercing ballista bolt (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gale"
   ]

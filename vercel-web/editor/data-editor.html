@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Editor - Tower Defense</title>
+<link rel="stylesheet" href="editor.css">
+<style>
+  #app { grid-template-columns: 250px 1fr 400px; }
+  #center { padding: 0 16px 30px; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+  #tabs button { padding: 3px 8px; font-size: 12px; }
+  .form { grid-template-columns: 150px 1fr; max-width: 820px; }
+  .jf { margin: 6px 0; }
+  .jf summary { cursor: pointer; color: var(--acc); }
+  .jf textarea { min-height: 80px; }
+  #preview { height: 260px; background: #0d1118; border-radius: 8px; margin-top: 10px; position: relative; }
+  #preview canvas { width: 100%; height: 100%; display: block; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 8px; background: var(--panel2); margin: 1px; font-size: 12px; }
+  .mul-hi { color: var(--ok); } .mul-lo { color: var(--bad); }
+  .sect { max-width: 1100px; }
+  .sect table.grid { margin: 6px 0 14px; }
+  .sect input[type=text] { width: 90px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>🗂 Data Editor</h1>
+    <button id="b-folder" class="primary" title="Pick the game folder (the one with index.html and data/). Chrome / Edge then save straight into data/.">Open game folder…</button>
+    <button id="b-reopen">Reopen last</button>
+    <button id="b-server" title="Reload the live files from the server (read-only)">Reload from server</button>
+    <button id="b-save" class="primary" title="Save every changed file (Ctrl+S)">Save</button>
+    <button id="b-revert">Revert</button>
+    <button id="b-undo">Undo</button><button id="b-redo">Redo</button>
+    <span class="sp"></span>
+    <a href="index.html">All editors</a>
+    <span id="source">Data: nothing open</span>
+  </div>
+  <div id="left">
+    <div id="tabs"></div>
+    <h3><span id="list-title">Items</span><span><button class="small" id="n-new">New</button> <button class="small" id="n-copy">Copy</button> <button class="small danger" id="n-del">Delete</button></span></h3>
+    <input type="text" id="filter" placeholder="Filter…" style="width:100%;margin-bottom:6px">
+    <div id="list" class="list"></div>
+  </div>
+  <div id="center"><div id="form"></div>
+    <div id="welcome" class="welcome" hidden>
+      <h2>Data Editor</h2>
+      <p>Edits towers, monsters, hero skills, classes, regions, gems, items and the game rules (damage types, monster traits, crit effects, enchanted monsters).</p>
+      <p><b>Open the game folder</b> (Chrome or Edge) to save straight into the game: <code>data/index.json</code>, <code>data/bundle.json</code> and the version in <code>sw.js</code> are rewritten too, so a reload of the game shows the change. The single offline HTML is only rebuilt by <code>node tools/build.js</code>.</p>
+      <p><button class="primary" id="w-open">Open game folder…</button> <button id="w-reopen">Reopen last</button></p>
+    </div>
+  </div>
+  <div id="right"><div id="preview"></div><div id="info"></div></div>
+</div>
+<script type="module" src="data-editor.js"></script>
+</body>
+</html>

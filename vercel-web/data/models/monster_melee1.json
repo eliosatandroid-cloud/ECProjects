@@ -1,0 +1,24 @@
+{
+  "id": "monster_melee1",
+  "parts": [
+    { "name": "legL", "anim": "legL", "pos": [0, 0.42, -0.12], "shape": "box", "size": [0.16, 0.42, 0.16], "offset": [0, -0.21, 0], "color": "#4f6b2b" },
+    { "name": "legR", "anim": "legR", "pos": [0, 0.42,  0.12], "shape": "box", "size": [0.16, 0.42, 0.16], "offset": [0, -0.21, 0], "color": "#4f6b2b" },
+    { "name": "body", "pos": [0, 0.68, 0], "rot": [0, 0, -14], "shape": "box", "size": [0.4, 0.5, 0.38], "color": "#6b8e3d" },
+    { "name": "loin", "pos": [0.02, 0.5, 0], "shape": "box", "size": [0.42, 0.14, 0.4], "color": "#7a5230" },
+    { "name": "head", "pos": [0.14, 1.04, 0], "shape": "sphere", "radius": 0.22, "scale": [1.1, 1, 1], "detail": 8, "color": "#7ca247" },
+    { "name": "earL", "pos": [0.1, 1.08, -0.2], "rot": [-80, 0, 0], "shape": "cone", "radius": 0.07, "height": 0.3, "detail": 5, "color": "#7ca247" },
+    { "name": "earR", "pos": [0.1, 1.08,  0.2], "rot": [80, 0, 0],  "shape": "cone", "radius": 0.07, "height": 0.3, "detail": 5, "color": "#7ca247" },
+    { "name": "eyeL", "pos": [0.33, 1.08, -0.09], "shape": "sphere", "radius": 0.045, "detail": 5, "glow": 1, "color": "#ffe45c" },
+    { "name": "eyeR", "pos": [0.33, 1.08,  0.09], "shape": "sphere", "radius": 0.045, "detail": 5, "glow": 1, "color": "#ffe45c" },
+    { "name": "armL", "anim": "armL", "pos": [0.08, 0.9, -0.26], "shape": "box", "size": [0.1, 0.4, 0.1], "offset": [0, -0.2, 0], "color": "#6b8e3d" },
+    { "name": "armR", "anim": "weapon", "swing": [140, -25], "pos": [0.08, 0.9, 0.26],
+      "shape": "box", "size": [0.1, 0.4, 0.1], "offset": [0, -0.2, 0], "color": "#6b8e3d",
+      "children": [
+        { "name": "club", "pos": [0, -0.4, 0], "rot": [0, 0, 65],
+          "shape": "box", "size": [0.1, 0.6, 0.1], "offset": [0, -0.2, 0], "color": "#7a5230",
+          "children": [ { "pos": [0, -0.55, 0], "shape": "ico", "radius": 0.14, "detail": 0, "color": "#5d3d22" } ]
+        }
+      ]
+    }
+  ]
+}

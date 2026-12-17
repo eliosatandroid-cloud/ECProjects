@@ -1,0 +1,28 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_critpow",
+  "evolution": true,
+  "name": "Weakening Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "poisonCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_gain_arcane"
+  ]
+}

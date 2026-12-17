@@ -1,0 +1,28 @@
+{
+  "tree": "wall",
+  "id": "wall_granite",
+  "name": "Granite",
+  "icon": "🪨",
+  "pos": [
+    0,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistPhysical",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "resistSeismic",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+3% physical resistance, +2% seismic resistance (Stone Walls) per point."
+}

@@ -6,6 +6,7 @@ import { Scene } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Preview } from './preview.js';
+import { Minimap } from './minimap.js';
 import { HostSession, ClientSession, publicProfile } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
@@ -30,6 +31,7 @@ class Game {
     this.preview = new Preview(this.data);
     this.buildMode = null;
     this.ui = new UI(this);
+    this.minimap = new Minimap($('minimap'), this);
     this.state = 'menu';
     this.world = null;
     this.applySettings();
@@ -37,6 +39,11 @@ class Game {
     this.previewRegion((this.profile.last.region && this.data.regions[this.profile.last.region]) ? this.profile.last.region : firstRegion.id);
     this.ui.show('title');
     this.ui.checkInviteLink();
+    if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
+      const D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
+      setTimeout(() => this.ui.toast('The skill trees were rebuilt', `All your points were refunded: ${list}. Spend them again in the hero and tower trees.`, 7), 600);
+      this.profile.refunded = null; saveProfile(this.profile);
+    }
     window.addEventListener('resize', () => this.scene.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && this.mode === 'solo') this.pause(); });
     window.addEventListener('pagehide', () => saveProfile(this.profile));
@@ -387,6 +394,12 @@ class Game {
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
       if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
+      if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
+      if (e.k === 'spawn' && e.ench) {
+        const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
+        this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
+      }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} reward: ${m ? m.name : e.mat}`, 'No enchanted monster this wave, so a gem comes to you anyway', 2.6); }
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }
     sc.handleEvents(ev);

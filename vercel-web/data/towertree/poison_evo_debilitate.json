@@ -1,0 +1,28 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_debilitate",
+  "evolution": true,
+  "name": "Debilitate",
+  "icon": "🥀",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "poisonCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "Weakened monsters hit even softer. +12% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_acid",
+    "poison_evo_swamp"
+  ]
+}

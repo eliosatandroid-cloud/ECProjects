@@ -1,0 +1,232 @@
+{
+  "id": "beach",
+  "order": 3,
+  "name": "Saltwind Shore",
+  "description": "The cavern guards the dunes at the back of the beach. With the tide, crabs and turtles crawl out of the sea all along the shore.",
+  "size": {
+    "base": 78,
+    "perDifficulty": 4,
+    "max": 118,
+    "perPlayer": 10
+  },
+  "clearRadius": 3.5,
+  "start": [
+    0,
+    0.72
+  ],
+  "sea": "north",
+  "ground": {
+    "color": "#cdb47a",
+    "color2": "#d9c38c",
+    "edge": "#8f7a50",
+    "dirt": "#b89c66"
+  },
+  "sky": "#9fd4ec",
+  "water": {
+    "color": "#2f7fb5",
+    "color2": "#3c95c9",
+    "shallow": "#5fb9c9",
+    "foam": "#eef8ff"
+  },
+  "light": {
+    "sky": "#dff2ff",
+    "bounce": "#8a7a50",
+    "sun": "#fff6dc",
+    "sunDir": [
+      -0.5,
+      0.85,
+      0.35
+    ],
+    "ambient": 0.66,
+    "sunStrength": 0.82
+  },
+  "gates": {
+    "s1": [
+      -0.8,
+      -1
+    ],
+    "s2": [
+      -0.4,
+      -1
+    ],
+    "s3": [
+      0,
+      -1
+    ],
+    "s4": [
+      0.4,
+      -1
+    ],
+    "s5": [
+      0.8,
+      -1
+    ]
+  },
+  "patterns": [
+    {
+      "name": "High tide",
+      "weight": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "s1",
+          "s2"
+        ],
+        [
+          "s2",
+          "s3"
+        ],
+        [
+          "s3",
+          "s4"
+        ],
+        [
+          "s4",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "name": "Flanks",
+      "weight": 2,
+      "minWave": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "s1",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "name": "Centre push",
+      "weight": 2,
+      "mode": "random",
+      "sets": [
+        [
+          "s3"
+        ],
+        [
+          "s2",
+          "s3",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "name": "Flood",
+      "weight": 1,
+      "minWave": 10,
+      "mode": "random",
+      "sets": [
+        [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "crab",
+      "weight": 6
+    },
+    {
+      "type": "turtle",
+      "weight": 2
+    },
+    {
+      "type": "spitter",
+      "weight": 3,
+      "minWave": 1
+    },
+    {
+      "type": "grunt",
+      "weight": 2
+    }
+  ],
+  "bosses": [
+    "giant_turtle"
+  ],
+  "gems": {
+    "sapphire": 4,
+    "emerald": 2,
+    "topaz": 1,
+    "ruby": 1,
+    "amethyst": 1,
+    "diamond": 0.5,
+    "onyx": 1
+  },
+  "props": [
+    {
+      "model": "palm_tree",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "model": "beach_rock",
+      "zone": "inside",
+      "density": 0.035,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.1
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
+    },
+    {
+      "model": "seashells",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "driftwood",
+      "zone": "inside",
+      "density": 0.01,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "palm_tree",
+      "zone": "outside",
+      "count": 60,
+      "scale": [
+        0.9,
+        1.4
+      ],
+      "jitter": 0.15,
+      "notSea": true
+    }
+  ],
+  "unlock": {
+    "region": "desert",
+    "wave": 10
+  }
+}

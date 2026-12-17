@@ -1,0 +1,31 @@
+{
+  "tree": "ice",
+  "id": "ice_warding",
+  "name": "Hex Frost",
+  "icon": "✦",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistArcane",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "resistLightning",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% arcane resistance, +3% lightning resistance (Ice Towers) per point.",
+  "requires": [
+    "ice_lining"
+  ]
+}

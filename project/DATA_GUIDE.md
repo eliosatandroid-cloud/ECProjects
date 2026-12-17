@@ -31,9 +31,26 @@ data/music/        .mid files
   (multiplier = (1 + perWave·(w−1)) · growth^(w−1): endless growth), `speed {perWave, max}`, `maxAlive`, `bossEvery`,
   `eliteChance {base, perWave, max}`, `elite {hp, damage, scale, gold, xp}`.
 * `difficulty`: `levels`, `unlockWave`, `hp`, `damage`, `rewards` (per level above 1).
-* `drops`: `energy_stone` / `gem`: `chance` per normal kill, `elite` chance, `boss` [min, max].
+* `drops`: `energy_stone`: `chance` per normal kill, `elite` chance, `boss` [min, max]. (Gems no longer drop at random: see `enchanted`.)
+* `damageTypes`: one entry per type (`physical, arcane, poison, fire, cold, lightning, seismic`): `name, icon, gem` (the gem its trees and
+  enchanted monsters use), `armour` (false = armour does not reduce it: arcane, poison), `crit { effect, max, text, ... }`:
+  `stun` (max s) · `disrupt` (max s) · `weaken` (max s, `amount`: damage the monster deals is cut by this) · `burn` (max s, `dps` × the crit's damage per s)
+  · `chill` (max s, `slow`, `freezeMax`) · `shock` (max s, `amount`: more damage taken) · `quake` (max s stun, `knockback`, `nova { radius, damage (× the crit), falloff, chain, delay }`).
+  Poison also has `dot` (seconds its damage is spread over).
+* `critEffects`: `min` (crits under this share of the target's max health do nothing, 0.01), `full` (full effect at this share, 0.10), `bossMult`.
+* `traits`: damage taken per type for each monster trait (`armoured, rocky, ethereal, tough`); a monster lists its `traits`.
+* `statusRules`: damage taken per type while `chilled`, `frozen` or `burning`.
+* `enchanted`: `perDifficulty`, `perWave` (chance per wave = perDifficulty × difficulty + perWave × wave; over 1 = that many for sure plus a chance),
+  `hp, damage, gold, xp, scale` (×), `resistOwn` (own element damage taken), `opposite` + `oppositeTakes`, `burst { radius, windup, cooldown, damage }`
+  (its elemental slam), `gems` (dropped), `waveReward` (gems to everyone for a wave without an enchanted monster). The element is picked by the
+  region's `gems` weights (each gem has an `element`).
 * `hero`: pick-up radius, magnet speed, `autoCollectAfter`, `xp {base, growth}`, `perLevel {damage, maxHp}`, `damageTaken`, `regenOutOfCombat`.
 * `cavern`: `hp`, `regenOutOfCombat`. `towers`: `sellRefund`, `regen`, `repairCost`, `evolutionGate` (primary-tree points before a tower's evolution tree opens, 20).
+* `monsterCrit`: monsters' blows on towers can be critical hits: `chance` + `perWave`·(wave−1) up to `max`, plus `elite` / `boss`,
+  `multiplier` (damage ×, before resistances). A monster file can set its own `critChance`. Towers fight it with crit resistance.
+* `caches`: treasure chests that appear on the map (a reason to roam): `atStart`, `perBreak` [min, max] each wave break from `fromWave`,
+  `max` at once, `minFromCavern` (m), `radius` (walk this close to open), `gold {base, perWave}`, `stones {chance, amount}`, `xp` (× wave).
+  The loot goes to whoever opens it. `model` is the chest's model.
 * `coop`: `maxPlayers` (4), `budgetPerPlayer` (+monsters per extra player), `hpPerPlayer`, `cavernPerPlayer`, `goldShare` (each player's share of
   the gold per kill), `respawnTime`, `respawnPerWave`, `respawnMax`, `snapshotRate` (pictures per second the host sends).
 
@@ -42,7 +59,8 @@ data/music/        .mid files
 ```json
 {
   "id": "woods", "order": 1, "name": "Whispering Woods", "description": "...", "music": "woods_loop.mid",
-  "size": { "base": 30, "perDifficulty": 3, "max": 56 },
+  "size": { "base": 76, "perDifficulty": 4, "max": 116, "perPlayer": 10 },  // metres; perPlayer: extra per co-op player beyond the first (may pass max)
+  "clearRadius": 3.5,                   // tiles kept free of blocking props around the cavern (room to build)
   "start": [0, 0],                      // cavern position, -1..1 (x: west→east, z: north→south). [-0.7, 0.7] = south-west corner
   "sea": "north",                       // optional: water beyond the north edge (beach)
   "gates": { "n": [0, -1], "e": [1, 0] },  // spawn gates on the edge, same -1..1 coordinates
@@ -53,16 +71,17 @@ data/music/        .mid files
   ],
   "monsters": [{ "type": "grunt", "weight": 6 }, { "type": "brute", "weight": 1, "minWave": 4 }],
   "bosses": ["huge_golem"],
-  "gems": { "emerald": 4, "ruby": 2 },  // which gem drops here (weights)
+  "gems": { "emerald": 4, "ruby": 2 },  // which elements enchanted monsters have here (weights by gem; each gem has an "element")
   "props": [
-    { "model": "tree_pine", "zone": "inside", "density": 0.05, "blocks": true, "scale": [0.8, 1.3] },  // blocks: takes a tile
-    { "model": "tree_pine", "zone": "outside", "count": 160 }                                         // decoration beyond the wall
+    { "model": "tree_pine", "zone": "inside", "density": 0.06, "blocks": true, "cluster": [1, 4], "scale": [0.8, 1.3] },  // blocks: takes a tile; cluster: clumps of 1-4 (cover)
+    { "model": "tree_pine", "zone": "outside", "count": 160 }   // decoration beyond the wall (count is for a 50 m field; bigger fields get more)
   ],
   "unlock": { "region": "woods", "wave": 10 },
   "ground": { "color": "...", "color2": "...", "edge": "...", "dirt": "..." }, "sky": "...", "light": { ... }
 }
 ```
-Blocking props never cut a gate off from the cavern (the map generator checks).
+Blocking props never cut a gate off from the cavern (the map generator checks), and they are cover: monster shots and hero shots stop
+on them (tower shots fly over). `density` is the share of tiles tried, so clumps do not change how much cover there is.
 
 ## Monsters (`data/monsters/*.json`)
 
@@ -70,13 +89,14 @@ Blocking props never cut a gate off from the cavern (the map generator checks).
 `focus`: `"cavern"` (ignores the hero unless touching), `"hero"` or `"mixed"` (chases the hero inside `aggro` metres),
 `attack`: `{ "type": "melee" | "projectile", damage, range, cooldown, windup, arc, sound, color, anim, model, speed, damageType, explode }`.
 Bosses: `"tier": "boss"` and an optional `slam` `{ radius, damage (× attack), cooldown, windup, color }`.
+`traits`: `["armoured", "rocky", "ethereal", "tough"]` (see `game.json` → `traits`). `fly { height, bob }` for flying monsters.
 
 ## Towers (`data/towers/*.json`)
 
 ```json
 {
   "id": "rock", "name": "Rock Tower", "icon": "🪨", "model": "tower_rock", "cost": 60, "hp": 420,
-  "attack": { "type": "lob" | "projectile" | "nova", "damage": 30, "rate": 0.6, "range": 6.5, "damageType": "physical",
+  "attack": { "type": "lob" | "projectile" | "nova" | "chain", "damage": 30, "rate": 0.6, "range": 6.5, "damageType": "physical",
               "splash": 0.9, "explode": 1.3, "ground": { "radius": 1.1, "duration": 2, "dps": 0.35 },  // dps = × damage
               "slow": { "amount": 0.35, "duration": 2 }, "critChance": 0.05, "critMultiplier": 1.6,
               "projectile": { "model": "proj_rock", "speed": 11, "arc": 3.2, "homing": true } },
@@ -89,6 +109,8 @@ Gold upgrades: bonus at level L = cap × (1 − (1 − step)^L): endless levels 
 Special effects (per rank): `rangeCap, damageCap, rateCap, aoe, extraProjChance, splitChance, bounceChance, stunChance,
 freezeChance, slow, slowDuration, groundDuration, groundDps`; `base` sets fixed values like `stunDuration`, `freezeDuration`.
 The model's part with `"socket": "turret"` turns towards the target.
+`"type": "chain"` (Storm Tower): an instant bolt that jumps `chains` times (fractions are chances) within `chainRange`, keeping `falloff` of its damage per jump.
+Specials can also use the stats `chains`, `<type>CritPower` (e.g. `lightningCritPower`) and `gain<From><To>`.
 
 ## Trees (`data/skilltree`, `data/towertree`)
 
@@ -101,9 +123,26 @@ No `maxPoints` = no limit (the cost still grows by `growth` each point). Negativ
 Tower tree nodes add `"tree": "all" | "rock" | "arrow" | "wall" | ...` (one tab each). Hero nodes may add `"unlockSkill": 0 | 1`
 (learns the class's first / second skill) or `"classes": [...]` (only for those classes).
 Hero stats: `maxHp, hpRegen, moveSpeed, armour, damage, attackSpeed, critChance, critDamage, cooldown, skillDamage, pickupRadius,
-goldFind, stoneFind, gemFind, xpGain, startGold, cavernHp, cavernRegen`.
-Tower stats: `damage, rate, range, hp, aoe, critChance, critDamage, extraProjChance, splitChance, bounceChance, stunChance,
-freezeChance, slow, groundDps, groundDuration, buildCost, upgradeCost, resistPhysical, resistFire, resistCold, resistPoison, resistArcane, resistAll, reflect`.
+goldFind, stoneFind, gemFind` (chance of one more gem from an enchanted monster: +8% = 8%), `xpGain, startGold, cavernHp, cavernRegen`,
+and the damage-type stats below.
+Tower stats: `damage, rate, range, hp, aoe, critChance, critDamage, extraProjChance, splitChance, bounceChance, stunChance, stunDuration,
+freezeChance, freezeDuration, slow, slowDuration, groundDps, groundDuration, buildCost, upgradeCost, repairCost, specialCost, sellRefund,
+resistPhysical, resistFire, resistCold, resistPoison, resistArcane, resistLightning, resistAll, reflect`, and:
+`critResist` (monster crits on the tower are that much rarer and softer; 0.9 at most), `regen` (extra share of max health healed per second
+out of combat), `execute` (more damage to monsters under 35% health), `eliteDamage` (more damage to elites and bosses), `armourPierce`
+(share of monster armour ignored), `bounty` (more gold from monsters this tower finishes off). Resistances stop at 90%.
+`critDamage` adds to the crit multiplier (1.6 + 0.12 = 1.72×). Nodes in the `all` tree count for every tower, so keep their numbers smaller.
+
+**Damage-type stats (hero and towers, v5):** `<type>Damage` (hero, mult: more damage of that type), `<type>CritPower` (add: that type's crit
+effect is stronger and longer, +0.1 = +10%), `gain<From><To>` (add: each hit of type From also deals that share as type To, with To's
+resistances and crit effect, e.g. `gainPhysicalFire: 0.1`), `critEffect` (add: every crit counts as that much stronger when its effect is worked
+out), `critDuration` (add: every crit effect lasts longer), `critFreeze` (add: chance that a cold crit freezes instead of chilling),
+`novaChain` (add: seismic novas chain further; fractions are chances), `chains` (towers: more lightning jumps), `resistSeismic` (towers).
+
+**Gem rule used by the v5 trees:** offence → the gem of the tower's (or skill's) damage type; toughness (health, all-resistance, reflect) → Onyx;
+regeneration → Emerald; speed (rate, range, attack speed, move) → Topaz; thrift (build/upgrade/repair cost, gold, bounty) → Amethyst;
+cold effects → Sapphire; physical resistance → Diamond, crit resistance → Sapphire, each other resistance → the gem of its type;
+a `gain…` node → the gem of the type it adds.
 
 **Evolution trees:** a tower node with `"evolution": true` belongs to that tower's evolution tree (shown under ⚡ Evolution). It can only be
 learned (and only counts) once the tower has `towers.evolutionGate` points in its primary tree; each point also makes the tower look stronger.

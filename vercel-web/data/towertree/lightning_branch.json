@@ -1,0 +1,28 @@
+{
+  "tree": "lightning",
+  "id": "lightning_branch",
+  "name": "Branching",
+  "icon": "🌿",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "chains",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+0.08 bolt jumps (fractions are chances) (Storm Towers) per point.",
+  "requires": [
+    "lightning_jumper",
+    "lightning_twin"
+  ]
+}

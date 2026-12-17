@@ -1,0 +1,26 @@
+{
+  "id": "el_physical_4",
+  "name": "Lasting Effects",
+  "icon": "⏳",
+  "pos": [
+    9,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDuration",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Every crit effect lasts longer. +4% per point.",
+  "maxPoints": 10,
+  "requires": [
+    "el_physical_3"
+  ]
+}

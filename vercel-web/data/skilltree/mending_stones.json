@@ -1,0 +1,25 @@
+{
+  "id": "mending_stones",
+  "name": "Mending Stones",
+  "icon": "💚",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "cavernRegen",
+      "mode": "add",
+      "perPoint": 3
+    }
+  ],
+  "description": "+3 cavern health per second per point.",
+  "requires": [
+    "cavern_walls"
+  ]
+}

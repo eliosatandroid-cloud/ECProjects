@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_giantfall",
+  "evolution": true,
+  "name": "Giantfall",
+  "icon": "🪓",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% damage to elites and bosses (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_meteor"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_splash",
+  "name": "Splash",
+  "icon": "💦",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "aoe",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% area (Venom Towers) per point.",
+  "requires": [
+    "poison_potent"
+  ]
+}

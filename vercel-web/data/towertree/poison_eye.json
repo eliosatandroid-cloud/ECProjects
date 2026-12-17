@@ -1,0 +1,26 @@
+{
+  "tree": "poison",
+  "id": "poison_eye",
+  "name": "Spotter",
+  "icon": "👁",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% crit chance (Venom Towers) per point.",
+  "requires": [
+    "poison_strain"
+  ]
+}

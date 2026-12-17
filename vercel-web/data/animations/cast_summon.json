@@ -1,0 +1,134 @@
+{
+  "id": "cast_summon",
+  "name": "Summon from the sky",
+  "description": "Both arms rise high above the head while casting, then sweep down towards the target when the spell goes off. Used by Blade Rain (0.6 s cast).",
+  "duration": 0.9,
+  "tracks": {
+    "root": [
+      {
+        "t": 0,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 0.45,
+        "rot": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "t": 0.66,
+        "rot": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "t": 0.8,
+        "rot": [
+          0,
+          0,
+          -12
+        ]
+      },
+      {
+        "t": 1,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "armR": [
+      {
+        "t": 0,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 0.4,
+        "rot": [
+          0,
+          10,
+          172
+        ]
+      },
+      {
+        "t": 0.66,
+        "rot": [
+          0,
+          10,
+          172
+        ]
+      },
+      {
+        "t": 0.8,
+        "rot": [
+          0,
+          0,
+          70
+        ]
+      },
+      {
+        "t": 1,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "armL": [
+      {
+        "t": 0,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 0.4,
+        "rot": [
+          0,
+          -10,
+          172
+        ]
+      },
+      {
+        "t": 0.66,
+        "rot": [
+          0,
+          -10,
+          172
+        ]
+      },
+      {
+        "t": 0.8,
+        "rot": [
+          0,
+          0,
+          70
+        ]
+      },
+      {
+        "t": 1,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

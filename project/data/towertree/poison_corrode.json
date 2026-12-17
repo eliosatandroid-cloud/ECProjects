@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_corrode",
+  "name": "Corrosion",
+  "icon": "🫠",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "shred",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit strips 1 armour (Venom Towers) per point.",
+  "requires": [
+    "poison_giant"
+  ]
+}

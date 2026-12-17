@@ -1,0 +1,26 @@
+{
+  "tree": "arcane",
+  "id": "arcane_giant",
+  "name": "Banish Giants",
+  "icon": "🗡",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage to elites and bosses (Arcane Towers) per point.",
+  "requires": [
+    "arcane_twin"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "wall",
+  "id": "wall_mortar",
+  "name": "Mortar Bond",
+  "icon": "🌿",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "regen",
+      "mode": "add",
+      "perPoint": 0.005
+    }
+  ],
+  "description": "+0.5%/s health regeneration out of combat (Stone Walls) per point.",
+  "requires": [
+    "wall_steady"
+  ]
+}

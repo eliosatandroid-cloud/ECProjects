@@ -6,6 +6,7 @@
   "icon": "♦",
   "color": "#b65cff",
   "shape": "octa",
-  "description": "A gem of fortune. Kept forever.",
-  "persist": true
+  "description": "The gem of arcane power and fortune. Dropped by arcane-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "arcane"
 }

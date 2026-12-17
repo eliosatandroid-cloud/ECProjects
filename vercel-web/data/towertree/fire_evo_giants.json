@@ -1,0 +1,27 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_giants",
+  "evolution": true,
+  "name": "Giant Pyre",
+  "icon": "🗡",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "eliteDamage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% damage to elites and bosses (Fire Towers) per point.",
+  "requires": [
+    "fire_evo_hellfire"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tree": "lightning",
+  "id": "lightning_flash",
+  "name": "Arc Flash",
+  "icon": "💢",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+0.1× crit multiplier (Storm Towers) per point.",
+  "requires": [
+    "lightning_volt"
+  ]
+}

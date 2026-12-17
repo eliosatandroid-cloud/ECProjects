@@ -1,0 +1,25 @@
+{
+  "id": "regeneration",
+  "name": "Regeneration",
+  "icon": "🌿",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hpRegen",
+      "mode": "add",
+      "perPoint": 0.8
+    }
+  ],
+  "description": "+0.8 health per second per point.",
+  "requires": [
+    "vitality"
+  ]
+}

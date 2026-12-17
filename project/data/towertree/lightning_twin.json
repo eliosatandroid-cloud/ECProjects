@@ -1,0 +1,26 @@
+{
+  "tree": "lightning",
+  "id": "lightning_twin",
+  "name": "Twin Bolts",
+  "icon": "⚇",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% chance of an extra shot (Storm Towers) per point.",
+  "requires": [
+    "lightning_quick"
+  ]
+}

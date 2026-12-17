@@ -4,13 +4,13 @@
   "icon": "💥",
   "type": "melee",
   "damage": 45,
-  "damageType": "physical",
+  "damageType": "seismic",
   "cooldown": 9,
   "range": 4.2,
   "arc": 80,
   "knockback": 1.6,
   "stun": 1.2,
-  "color": "#d8c39a",
+  "color": "#d9a35b",
   "anim": [
     "shield_bash",
     "swing_1h"
@@ -18,5 +18,5 @@
   "sound": "thud",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "Smash the ground ahead: big knockback and a short stun."
+  "description": "Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd."
 }

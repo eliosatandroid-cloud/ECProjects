@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_critx",
+  "name": "Fault Lines",
+  "icon": "〰",
+  "pos": [
+    3,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "novaChain",
+      "mode": "add",
+      "perPoint": 0.25
+    }
+  ],
+  "maxPoints": 4,
+  "description": "Seismic novas chain +0.25 more times (Seismic Towers) per point.",
+  "requires": [
+    "rock_critpow"
+  ]
+}

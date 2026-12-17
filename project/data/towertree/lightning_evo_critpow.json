@@ -1,0 +1,28 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_critpow",
+  "evolution": true,
+  "name": "Shock Lord",
+  "icon": "👑",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "lightningCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+12% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_gain_seismic"
+  ]
+}

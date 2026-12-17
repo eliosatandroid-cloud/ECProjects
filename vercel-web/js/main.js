@@ -1,0 +1,429 @@
+// Tower Defense: boots the game, runs the loop, connects input, simulation, scene and UI.
+import { loadData } from './data.js';
+import { loadProfile, saveProfile, regionUnlocked, maxDifficulty } from './profile.js';
+import { World } from './world.js';
+import { Scene } from './render.js';
+import { Input } from './input.js';
+import { UI } from './ui.js';
+import { Preview } from './preview.js';
+import { Minimap } from './minimap.js';
+import { HostSession, ClientSession, publicProfile } from './coop.js';
+import * as Sfx from './sfx.js';
+import * as Music from './music.js';
+
+const $ = (id) => document.getElementById(id);
+
+class Game {
+  async boot() {
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+    this.data = await loadData();
+    if (this.data.warnings.length) console.warn('[data]', this.data.warnings.join('\n'));
+    this.dataHash = hashData(this.data); // co-op: both devices must have the same game data
+    this.mode = 'solo'; this.session = null;
+    this.profile = loadProfile();
+    this.scene = new Scene($('gl'), $('overlay'));
+    this.scene.setData(this.data);
+    this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
+    this.input = new Input($('gl'), $('stick'));
+    this.input.onKey = (k, e) => this.key(k, e);
+    this.input.onWheel = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
+    this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
+    this.preview = new Preview(this.data);
+    this.buildMode = null;
+    this.ui = new UI(this);
+    this.minimap = new Minimap($('minimap'), this);
+    this.state = 'menu';
+    this.world = null;
+    this.applySettings();
+    const firstRegion = Object.values(this.data.regions).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+    this.previewRegion((this.profile.last.region && this.data.regions[this.profile.last.region]) ? this.profile.last.region : firstRegion.id);
+    this.ui.show('title');
+    this.ui.checkInviteLink();
+    if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
+      const D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
+      setTimeout(() => this.ui.toast('The skill trees were rebuilt', `All your points were refunded: ${list}. Spend them again in the hero and tower trees.`, 7), 600);
+      this.profile.refunded = null; saveProfile(this.profile);
+    }
+    window.addEventListener('resize', () => this.scene.resize());
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && this.mode === 'solo') this.pause(); });
+    window.addEventListener('pagehide', () => saveProfile(this.profile));
+    this.setupInstall();
+    this.last = performance.now();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  sfx(name) { Sfx.play(name); }
+
+  applySettings() {
+    const S = this.profile.settings;
+    Sfx.setVolume(S.sound); Sfx.setEnabled(S.sound > 0);
+    Music.setVolume(S.music); Music.setEnabled(S.music > 0);
+    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid });
+    this.input.keymap = S.keys;
+    this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
+  }
+
+  setupInstall() {
+    const btn = $('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this.installEvt = e; btn.classList.remove('hidden'); });
+    btn.addEventListener('click', async () => { if (!this.installEvt) return; this.installEvt.prompt(); try { await this.installEvt.userChoice; } catch (e) { /* ignore */ } this.installEvt = null; btn.classList.add('hidden'); });
+    window.addEventListener('appinstalled', () => btn.classList.add('hidden'));
+  }
+
+  /** The menus show the chosen region slowly turning in the background. */
+  previewRegion(id) {
+    if (this.state !== 'menu') return;
+    this.world = new World(this.data, this.profile, { regionId: id, difficulty: 1, classId: this.profile.classId, remote: true });
+    this.scene.setWorld(this.world);
+    this.scene.menu = true;
+    this.scene.zoom = 13;
+    const r = this.data.regions[id];
+    Music.play(r.music || null);
+  }
+
+  startRun(regionId, difficulty) {
+    const r = this.data.regions[regionId];
+    if (!r || !regionUnlocked(this.data, this.profile, r)) return;
+    const step = this.ui.setupStep();
+    if (step) { this.ui.goSetup(step); return; }
+    difficulty = Math.max(1, Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
+    this.profile.last = { region: regionId, difficulty };
+    saveProfile(this.profile);
+    this.lastRun = { region: regionId, difficulty };
+    this.mode = 'solo';
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1' });
+  }
+
+  /** Start a run: solo, or co-op (host or joined device). */
+  beginRun(o) {
+    const r = this.data.regions[o.regionId];
+    this.lastRun = { region: o.regionId, difficulty: o.difficulty };
+    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote });
+    this.scene.setWorld(this.world);
+    this.scene.menu = false;
+    this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
+    this.scene.r.yaw = this.scene.yawTarget = Math.PI / 4;
+    this.scene.select = null; this.scene.hover = null; this.buildMode = null;
+    this.ui.show(null);
+    $('over').classList.add('hidden'); $('pause').classList.add('hidden');
+    document.body.classList.add('playing');
+    this.ui.hudStart(this.world);
+    this.input.reset();
+    this.input.enabled = true;
+    this.state = 'play';
+    Music.play(r.music || null);
+    this.ui.toast(r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
+    this.goFullscreen();
+  }
+
+  /* ------------------------------------------------------------ co-op */
+
+  hostCoop() {
+    this.leaveCoop(false);
+    this.mode = 'host';
+    this.session = new HostSession(this);
+    this.session.onChange = () => this.ui.renderLobby();
+    this.ui.show('lobby');
+    this.session.openRoom();
+  }
+
+  joinCoop() {
+    this.leaveCoop(false);
+    this.mode = 'client';
+    this.session = new ClientSession(this);
+    this.session.onChange = () => this.ui.renderLobby();
+  }
+
+  /** Leave co-op (back to solo). toTitle: show the title screen. */
+  leaveCoop(toTitle) {
+    if (this.session) { try { this.session.close(); } catch (e) { console.warn(e); } }
+    this.session = null;
+    this.mode = 'solo';
+    if (toTitle && this.state === 'menu') this.ui.show('title');
+  }
+
+  /** An order from a player (the host runs it): returns '' or why it could not be done. */
+  runCommand(pid, c, a) {
+    const w = this.world;
+    if (!w || w.over) return '';
+    const t = typeof a[0] === 'number' ? w.towers.get(a[0]) : null;
+    switch (c) {
+      case 'build': return w.build(String(a[0]), a[1] | 0, a[2] | 0, pid);
+      case 'upgrade': return t ? w.upgrade(t, String(a[1]), pid) : 'That tower is gone';
+      case 'special': return t ? w.buySpecial(t, String(a[1]), pid) : 'That tower is gone';
+      case 'repair': return t ? (w.repair(t, pid) ? '' : 'Not enough gold') : 'That tower is gone';
+      case 'repairAll': { const cost = w.repairAllCost(pid); if (!cost) return 'Nothing to repair'; return w.repairAll(pid) ? '' : 'Not enough gold to repair'; }
+      case 'sell': return t ? (w.sell(t, pid) ? '' : 'Not your tower') : 'That tower is gone';
+      case 'callEarly': w.callEarly(); return '';
+      default: return 'Unknown order';
+    }
+  }
+
+  /** The local player's order: done here (solo / host) or sent to the host. Returns '' (or the reason it failed here). */
+  cmd(c, ...a) {
+    if (this.mode === 'client') { if (this.session) this.session.command(c, a); return ''; }
+    return this.runCommand(this.world.me, c, a);
+  }
+
+  goFullscreen() {
+    if (!document.body.classList.contains('touch')) return;
+    const el = document.documentElement;
+    try {
+      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ } }).catch(() => {});
+    } catch (e) { /* not supported */ }
+  }
+
+  pause() {
+    if (this.state !== 'play') return;
+    this.state = 'paused';
+    this.input.reset();
+    const w = this.world;
+    $('pause-info').textContent = `${w.region.name} · difficulty ${w.difficulty} · wave ${w.run.wave}` + (this.mode !== 'solo' ? ' · co-op: the game goes on!' : '');
+    $('quit-btn').textContent = this.mode === 'host' ? 'End the game for everyone (keep gems)' : this.mode === 'client' ? 'Leave the game (keep gems)' : 'End run (keep gems)';
+    $('pause').classList.remove('hidden');
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    $('pause').classList.add('hidden');
+    this.ui.show(null);
+    this.state = 'play';
+    this.last = performance.now();
+  }
+
+  quitRun() {
+    if (!this.world || this.world.over) return;
+    $('pause').classList.add('hidden');
+    if (this.mode === 'client') {
+      const w = this.world;
+      w.over = { reason: 'quit', wave: w.wave, kills: w.kills, gems: { ...w.run.gems }, time: w.t, region: w.region.id, difficulty: w.difficulty, coop: true };
+      if (this.session) this.session.leave();
+    } else {
+      this.world.endRun('quit');
+      if (this.mode === 'host' && this.session) this.session.afterUpdate(0, []); // tell the others
+    }
+    this.finishRun();
+  }
+
+  finishRun() {
+    const w = this.world, o = w.over, P = this.profile;
+    this.state = 'over';
+    this.input.enabled = false; this.input.reset();
+    this.ui.closePanel();
+    const before = Object.values(this.data.regions).map((r) => `${r.id}:${regionUnlocked(this.data, P, r)}:${maxDifficulty(this.data, P, r)}`).join();
+    const mine = (o.per && o.per[w.me] && o.per[w.me].gems) || o.gems || {};
+    o.gems = mine;
+    for (const [g, v] of Object.entries(mine)) P.gems[g] = (P.gems[g] || 0) + v;
+    const key = `${o.region}:${o.difficulty}`;
+    const record = o.wave > (P.best[key] || 0);
+    if (record) P.best[key] = o.wave;
+    P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
+    saveProfile(P);
+    let unlocked = '';
+    for (const r of Object.values(this.data.regions)) {
+      const now = `${r.id}:${regionUnlocked(this.data, P, r)}:${maxDifficulty(this.data, P, r)}`;
+      if (!before.includes(now)) unlocked = regionUnlocked(this.data, P, r) && !before.includes(`${r.id}:true`) ? `New region unlocked: ${r.name}!` : `Difficulty ${maxDifficulty(this.data, P, r)} unlocked in ${r.name}!`;
+    }
+    setTimeout(() => this.ui.showOver(o, record && o.wave > 0, unlocked), o.reason === 'quit' ? 0 : 900);
+  }
+
+  toMenu(keepSession) {
+    this.ui.hudHide();
+    document.body.classList.remove('playing');
+    this.state = 'menu';
+    if (keepSession && this.session && (this.mode === 'host' || (this.session.link && this.session.link.open))) { this.ui.show('lobby'); }
+    else { this.leaveCoop(false); this.ui.show('title'); }
+    this.previewRegion((this.mode === 'host' && this.ui.coopRegion) || this.profile.last.region || Object.keys(this.data.regions)[0]);
+  }
+
+  rotate(d) { this.scene.rotate(d); }
+
+  callEarly() {
+    if (this.state !== 'play' && !(this.state === 'paused' && this.mode !== 'solo')) return;
+    this.cmd('callEarly');
+  }
+
+  key(k, e) {
+    if (this.state === 'play') {
+      const K = this.profile.settings.keys;
+      if (k === K.rotLeft) this.rotate(-1);
+      else if (k === K.rotRight) this.rotate(1);
+      else if (k === K.nextWave) this.callEarly();
+      else if (k === K.build) this.toggleBuild();
+      else if (k === K.repair) this.repairAll();
+      else if (k === 'escape' && this.ui.panelSel) this.ui.closePanel();
+      else if (k === K.pause || k === 'escape') this.pause();
+      else if (k === '+' || k === '=') this.scene.zoomBy(1 / 1.1);
+      else if (k === '-') this.scene.zoomBy(1.1);
+    } else if (this.state === 'paused' && (k === 'escape' || k === this.profile.settings.keys.pause)) {
+      if (this.ui.screen === 'settings') return;
+      this.resume();
+    }
+  }
+
+  /** Slow device: step the resolution, particles and shadows down by itself; step back up when there is room again. */
+  autoQuality(dt) {
+    const S = this.profile.settings, q = this.quality;
+    if (!S.autoQuality || dt <= 0) return;
+    q.avg = q.avg ? q.avg * 0.95 + dt * 0.05 : dt;
+    q.slow = q.avg > 1 / 38 ? q.slow + dt : 0;
+    q.fast = q.avg < 1 / 55 ? q.fast + dt : 0;
+    let changed = false;
+    if (q.slow > 3 && q.scale > 0.5) { q.scale = Math.max(0.5, q.scale - 0.15); q.slow = 0; changed = true; }
+    if (q.fast > 12 && q.scale < 1) { q.scale = Math.min(1, q.scale + 0.15); q.fast = 0; changed = true; }
+    if (changed) this.scene.setGfx({ renderScale: S.renderScale * q.scale, particles: Math.min(S.particles, 0.3 + 0.7 * q.scale), shadows: S.shadows && q.scale > 0.7 });
+  }
+
+  /* ------------------------------------------------------------ tiles */
+
+  tileAt(x, y) {
+    const w = this.world, g = this.scene.groundAt(x, y);
+    const i = w.tileOf(g.x), j = w.tileOf(g.z);
+    return w.inGrid(i, j) ? { i, j } : null;
+  }
+
+  selFor(i, j) {
+    const w = this.world, id = w.towerAt[j * w.N + i];
+    const t = id && w.towers.get(id);
+    if (t) return { i, j, tower: true, towerId: t.id, mine: w.canModify(t), range: !t.def.attack ? 0 : t.def.attack.type === 'nova' ? t.S.radius : t.S.range };
+    return { i, j, ok: !w.canBuildAt(i, j) };
+  }
+
+  selectChanged() {
+    const s = this.ui.panelSel;
+    this.scene.select = s ? this.selFor(s.i, s.j) : null;
+  }
+
+  panelClosed(was) { if (this.scene) this.scene.select = null; if (was && was.build) this.buildMode = null; }
+
+  /** The build button: opens the build panel (pick a tower, then tap tiles), or closes it. */
+  toggleBuild() {
+    if (this.state !== 'play') return;
+    if (this.ui.panelSel && this.ui.panelSel.build) { this.ui.closePanel(); return; }
+    const first = Object.values(this.data.towers).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+    this.buildMode = { type: (this.lastBuild && this.data.towers[this.lastBuild]) ? this.lastBuild : first.id };
+    this.ui.openPanel({ build: true });
+    this.scene.select = null;
+  }
+
+  repairAll() {
+    if (this.state !== 'play') return;
+    const w = this.world, c = w.repairAllCost();
+    if (!c) { this.ui.toast('Nothing to repair', '', 1); return; }
+    if (this.mode === 'client') { this.cmd('repairAll'); this.ui.panelKey = ''; return; }
+    const gold = w.run.gold;
+    const err = this.cmd('repairAll');
+    const spent = gold - w.run.gold;
+    if (err) this.ui.toast(err, '', 1.2); else if (spent < c) this.ui.toast(`Repaired what ${spent} gold could`, '', 1.2);
+    this.ui.panelKey = '';
+  }
+
+  handleTaps() {
+    const w = this.world;
+    for (const t of this.input.takeTaps()) {
+      if (t.button === 2) { this.ui.closePanel(); continue; }
+      const tile = this.tileAt(t.x, t.y);
+      const s = tile && this.selFor(tile.i, tile.j);
+      // build mode: a tap on a free tile places the chosen tower (the only way to build)
+      if (this.buildMode && this.buildMode.type && tile && !s.tower) {
+        let err;
+        if (this.mode === 'client') { err = w.canBuildAt(tile.i, tile.j) || (w.run.gold < w.buildCost(this.data.towers[this.buildMode.type]) ? 'Not enough gold' : ''); if (!err) this.cmd('build', this.buildMode.type, tile.i, tile.j); }
+        else err = this.cmd('build', this.buildMode.type, tile.i, tile.j);
+        if (err) { this.ui.toast(err, '', 1); Sfx.play('warning', { vol: 0.4 }); } else this.lastBuild = this.buildMode.type;
+        this.ui.panelKey = '';
+        continue;
+      }
+      // otherwise a tap on a tower opens its panel; anywhere else closes it
+      if (!s || !s.tower) { if (!this.buildMode) this.ui.closePanel(); continue; }
+      const cur = this.ui.panelSel;
+      if (cur && cur.towerId === s.towerId) { this.ui.closePanel(); continue; }
+      this.buildMode = null;
+      this.ui.openPanel({ i: tile.i, j: tile.j, towerId: s.towerId });
+      this.scene.select = s;
+    }
+    // mouse hover: highlight the tile (with the tower's reach while building)
+    const hp = this.input.hoverPos;
+    if (hp && !document.body.classList.contains('touch')) {
+      const tile = this.tileAt(hp.x, hp.y);
+      let hv = tile ? this.selFor(tile.i, tile.j) : null;
+      if (hv && this.buildMode && this.buildMode.type && !hv.tower) { const d = this.data.towers[this.buildMode.type]; const A = d.attack; hv = { ...hv, ghost: d.id, range: A ? A.range : 0 }; }
+      this.scene.hover = hv && (this.buildMode || hv.tower) ? hv : null;
+    } else this.scene.hover = null;
+    this.scene.building = !!this.buildMode;
+    if (this.scene.select) { const s = this.ui.panelSel; if (s && s.towerId) this.scene.select = this.selFor(s.i, s.j); }
+  }
+
+  /* ------------------------------------------------------------ loop */
+
+  loop(now) {
+    requestAnimationFrame((t) => this.loop(t));
+    let dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    const sc = this.scene;
+    if (this.state === 'menu') {
+      sc.r.yaw += dt * 0.05; sc.yawTarget = sc.r.yaw;
+      sc.frame(dt);
+      return;
+    }
+    const coopPaused = this.state === 'paused' && this.mode !== 'solo'; // co-op never stops: the menu is just on top
+    if (this.state !== 'play' && !coopPaused) { sc.frame(0); return; }
+    const w = this.world;
+    this.autoQuality(dt);
+    let inp = { mx: 0, mz: 0, dash: false, skill: [false, false], autoAttack: this.profile.settings.autoAttack };
+    if (!coopPaused) {
+      this.handleTaps();
+      const mv = this.input.moveVector(), ax = sc.axes();
+      // screen up = -y
+      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), autoAttack: this.profile.settings.autoAttack };
+      this.input.dashQueued = false; this.input.skillQueued = [false, false];
+    }
+    let ev, gdt = dt;
+    if (this.mode === 'client') {
+      const S = this.session;
+      if (S) { S.sendInput(inp, dt); S.advance(dt, inp); ev = S.takeEvents(); } else ev = [];
+      w.events.length = 0; // the host's events come with its pictures
+    } else {
+      const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? 0.25 : 1;
+      gdt = dt * ts;
+      const steps = gdt > 0.034 ? 2 : 1;
+      for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false] }); }
+      ev = w.events; w.events = [];
+      if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
+    }
+    for (const e of ev) {
+      if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
+      if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
+      if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
+      if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
+      if (e.k === 'spawn' && e.ench) {
+        const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
+        this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
+      }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} reward: ${m ? m.name : e.mat}`, 'No enchanted monster this wave, so a gem comes to you anyway', 2.6); }
+      if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
+    }
+    sc.handleEvents(ev);
+    sc.frame(gdt);
+    this.ui.hudUpdate(w, dt);
+    if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.ui.show(null); this.finishRun(); }
+  }
+}
+
+/** A short fingerprint of the game data (devices in one co-op game must have the same). */
+function hashData(data) {
+  // keys sorted: the same data gives the same text whatever order the files arrived in
+  const stable = (v) => (Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}` : JSON.stringify(v));
+  const s = stable([data.game, data.regions, data.monsters, data.towers, data.towertree, data.skilltree, data.classes, data.skills, data.items]);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+
+const game = new Game();
+window.__game = game; // handy in the browser console
+game.boot().catch((e) => { console.error(e); $('boot-msg').textContent = 'Could not start: ' + (e && e.message ? e.message : e); });
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/[?&]dev\b/.test(location.search)) {
+  const reg = () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('service worker:', e.message));
+  if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg); // the packed web build writes the page after 'load' may have fired
+}

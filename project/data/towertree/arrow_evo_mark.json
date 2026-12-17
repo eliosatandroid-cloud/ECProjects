@@ -5,11 +5,11 @@
   "name": "Hunter's Mark",
   "icon": "🎯",
   "pos": [
-    0,
+    1,
     1
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "diamond",
     "base": 3,
     "growth": 1.4
   },
@@ -25,7 +25,7 @@
       "perPoint": 0.02
     }
   ],
-  "description": "Hits can mark a monster for 3 s: it takes +15% damage from everything. +6% chance and +2% more damage per point.",
+  "description": "Marked monsters take more damage from everything. +6% chance to mark, +2% damage taken by marked monsters (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gale"
   ]

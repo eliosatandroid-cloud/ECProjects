@@ -1,0 +1,32 @@
+{
+  "tree": "all",
+  "id": "all_warmachine",
+  "name": "War Machine",
+  "icon": "🏭",
+  "pos": [
+    4,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Capstone. +2% damage, +2% firing rate (all towers) per point.",
+  "requires": [
+    "all_execute",
+    "all_breaker"
+  ]
+}

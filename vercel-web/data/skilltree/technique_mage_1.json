@@ -1,0 +1,24 @@
+{
+  "id": "technique_mage_1",
+  "name": "Fireball",
+  "icon": "🔥",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Fireball (button 1). A heavy fireball that explodes and leaves the ground burning.",
+  "maxPoints": 1,
+  "requires": [
+    "power"
+  ],
+  "unlockSkill": 0,
+  "classes": [
+    "mage"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "proj_arcane_orb",
+  "note": "Arcane Tower orb. +X is the flight direction.",
+  "parts": [
+    {
+      "name": "core",
+      "shape": "sphere",
+      "radius": 0.12,
+      "detail": 8,
+      "color": "#ffffff",
+      "glow": 1
+    },
+    {
+      "name": "shell",
+      "shape": "octa",
+      "radius": 0.24,
+      "color": "#b36bff",
+      "glow": 0.9,
+      "alpha": 0.8
+    },
+    {
+      "name": "tail",
+      "shape": "cone",
+      "radius": 0.15,
+      "height": 0.5,
+      "detail": 8,
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "pos": [
+        -0.4,
+        0,
+        0
+      ],
+      "color": "#c99bff",
+      "glow": 1,
+      "alpha": 0.7
+    }
+  ]
+}

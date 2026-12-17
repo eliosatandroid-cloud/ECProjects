@@ -1,0 +1,22 @@
+{
+  "id": "el_fire",
+  "name": "Fire Affinity",
+  "icon": "🔥",
+  "pos": [
+    10,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "fireDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% fire damage per point."
+}

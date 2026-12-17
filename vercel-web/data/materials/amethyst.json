@@ -1,0 +1,12 @@
+{
+  "id": "amethyst",
+  "order": 6,
+  "name": "Amethyst",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#b65cff",
+  "shape": "octa",
+  "description": "The gem of arcane power and fortune. Dropped by arcane-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "arcane"
+}

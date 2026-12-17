@@ -1,0 +1,24 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_inferno",
+  "evolution": true,
+  "name": "Inferno",
+  "icon": "🔥",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% damage (Fire Towers) per point."
+}

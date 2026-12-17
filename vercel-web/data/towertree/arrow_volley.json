@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_volley",
+  "name": "Volley Drill",
+  "icon": "⇶",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "extraProjChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% chance of an extra shot (Arrow Towers) per point.",
+  "requires": [
+    "arrow_sharp"
+  ]
+}

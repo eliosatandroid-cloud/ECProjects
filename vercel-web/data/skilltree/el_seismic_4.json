@@ -1,0 +1,26 @@
+{
+  "id": "el_seismic_4",
+  "name": "Aftershocks",
+  "icon": "📳",
+  "pos": [
+    15,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "novaChain",
+      "mode": "add",
+      "perPoint": 0.5
+    }
+  ],
+  "description": "Seismic novas chain further through a crowd. +0.5 chain per point (fractions are chances).",
+  "maxPoints": 4,
+  "requires": [
+    "el_seismic_3"
+  ]
+}

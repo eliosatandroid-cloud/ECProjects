@@ -8,7 +8,7 @@
     0
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "diamond",
     "base": 1,
     "growth": 1.35
   },
@@ -19,5 +19,5 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% Arrow Tower damage per point."
+  "description": "+6% damage (Arrow Towers) per point."
 }

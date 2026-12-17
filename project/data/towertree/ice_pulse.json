@@ -8,8 +8,8 @@
     1
   ],
   "cost": {
-    "gem": "emerald",
-    "base": 2,
+    "gem": "topaz",
+    "base": 1,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% Ice Tower pulse rate per point.",
+  "description": "+4% firing rate (Ice Towers) per point.",
   "requires": [
     "ice_chill"
   ]

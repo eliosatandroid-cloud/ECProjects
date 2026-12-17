@@ -1,0 +1,32 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_ward",
+  "evolution": true,
+  "name": "Static Shield",
+  "icon": "✦",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "resistAll",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+3% resistance to all damage, +8% health (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_bulk"
+  ]
+}

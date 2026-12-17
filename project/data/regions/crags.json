@@ -4,10 +4,12 @@
   "name": "Shattered Crags",
   "description": "A maze of rock spires. The cavern hides in the north-east corner; skeletons climb out of three passes to the west and south.",
   "size": {
-    "base": 38,
-    "perDifficulty": 3,
-    "max": 64
+    "base": 78,
+    "perDifficulty": 4,
+    "max": 118,
+    "perPlayer": 10
   },
+  "clearRadius": 3.5,
   "start": [
     0.65,
     -0.65
@@ -112,6 +114,11 @@
     {
       "type": "brute",
       "weight": 1.2
+    },
+    {
+      "type": "wraith",
+      "weight": 0.7,
+      "minWave": 4
     }
   ],
   "bosses": [
@@ -124,30 +131,39 @@
     "ruby": 2,
     "amethyst": 1,
     "topaz": 1,
-    "emerald": 1
+    "emerald": 1,
+    "onyx": 3
   },
   "props": [
     {
       "model": "rock_spire",
       "zone": "inside",
-      "density": 0.06,
+      "density": 0.07,
       "blocks": true,
       "scale": [
         0.7,
         1.2
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        4
+      ]
     },
     {
       "model": "boulder",
       "zone": "inside",
-      "density": 0.03,
+      "density": 0.04,
       "blocks": true,
       "scale": [
         0.45,
         0.75
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
     },
     {
       "model": "pebbles",

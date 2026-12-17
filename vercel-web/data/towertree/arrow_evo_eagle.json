@@ -1,0 +1,32 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_eagle",
+  "evolution": true,
+  "name": "Eagle Eye",
+  "icon": "🦅",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+3% crit chance, +0.1× crit multiplier (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_storm"
+  ]
+}

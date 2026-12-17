@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_critx",
+  "name": "Chronic",
+  "icon": "⏳",
+  "pos": [
+    3,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDuration",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "+5% crit effect duration (Venom Towers) per point.",
+  "requires": [
+    "poison_critpow"
+  ]
+}

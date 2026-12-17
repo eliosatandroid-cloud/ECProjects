@@ -1,0 +1,28 @@
+{
+  "tree": "ice",
+  "id": "ice_evo_gain_physical",
+  "evolution": true,
+  "name": "Ice Shards",
+  "icon": "🔻",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainColdPhysical",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals physical damage (with its own resistances and crit effect). +5% of cold hits added as physical damage (Ice Towers) per point.",
+  "requires": [
+    "ice_evo_shatter"
+  ]
+}

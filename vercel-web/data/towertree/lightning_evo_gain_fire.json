@@ -1,0 +1,28 @@
+{
+  "tree": "lightning",
+  "id": "lightning_evo_gain_fire",
+  "evolution": true,
+  "name": "Plasma Arcs",
+  "icon": "🔥",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainLightningFire",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of lightning hits added as fire damage (Storm Towers) per point.",
+  "requires": [
+    "lightning_evo_rod"
+  ]
+}

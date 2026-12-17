@@ -1,0 +1,37 @@
+{
+  "id": "wraith",
+  "name": "Wraith",
+  "model": "monster_wraith",
+  "scale": 1,
+  "radius": 0.4,
+  "hp": 34,
+  "traits": [
+    "ethereal"
+  ],
+  "speed": 2.9,
+  "fly": {
+    "height": 0.35,
+    "bob": 0.12
+  },
+  "focus": "cavern",
+  "aggro": 5,
+  "attack": {
+    "type": "melee",
+    "damage": 9,
+    "range": 1.2,
+    "arc": 100,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "sound": "ice",
+    "damageType": "cold",
+    "color": "#9fd8ff"
+  },
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 9,
+  "cost": 1.8,
+  "minWave": 4,
+  "description": "A drifting ghost. Ethereal: shrugs off physical blows, and arcane and lightning too. Fire, cold, poison and seismic hit it fully."
+}

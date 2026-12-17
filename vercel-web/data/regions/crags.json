@@ -1,0 +1,204 @@
+{
+  "id": "crags",
+  "order": 4,
+  "name": "Shattered Crags",
+  "description": "A maze of rock spires. The cavern hides in the north-east corner; skeletons climb out of three passes to the west and south.",
+  "size": {
+    "base": 78,
+    "perDifficulty": 4,
+    "max": 118,
+    "perPlayer": 10
+  },
+  "clearRadius": 3.5,
+  "start": [
+    0.65,
+    -0.65
+  ],
+  "ground": {
+    "color": "#6d6a68",
+    "color2": "#827e7a",
+    "edge": "#3a3836",
+    "dirt": "#5e5a56"
+  },
+  "sky": "#9aa7b5",
+  "light": {
+    "sky": "#d6e2f0",
+    "bounce": "#4e4a46",
+    "sun": "#f2ecdc",
+    "sunDir": [
+      -0.45,
+      0.85,
+      0.45
+    ],
+    "ambient": 0.6,
+    "sunStrength": 0.75
+  },
+  "gates": {
+    "w": [
+      -1,
+      -0.3
+    ],
+    "sw": [
+      -1,
+      0.8
+    ],
+    "s": [
+      0.2,
+      1
+    ]
+  },
+  "patterns": [
+    {
+      "name": "Rotating pass",
+      "weight": 3,
+      "mode": "cycle",
+      "sets": [
+        [
+          "w"
+        ],
+        [
+          "sw"
+        ],
+        [
+          "s"
+        ]
+      ]
+    },
+    {
+      "name": "Two passes",
+      "weight": 2,
+      "minWave": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "sw"
+        ],
+        [
+          "sw",
+          "s"
+        ],
+        [
+          "w",
+          "s"
+        ]
+      ]
+    },
+    {
+      "name": "All passes",
+      "weight": 1,
+      "minWave": 9,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "sw",
+          "s"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "skeleton",
+      "weight": 5
+    },
+    {
+      "type": "skeleton_archer",
+      "weight": 3
+    },
+    {
+      "type": "grunt",
+      "weight": 2
+    },
+    {
+      "type": "brute",
+      "weight": 1.2
+    },
+    {
+      "type": "wraith",
+      "weight": 0.7,
+      "minWave": 4
+    }
+  ],
+  "bosses": [
+    "huge_golem",
+    "iron_general"
+  ],
+  "gems": {
+    "diamond": 1.5,
+    "sapphire": 2,
+    "ruby": 2,
+    "amethyst": 1,
+    "topaz": 1,
+    "emerald": 1,
+    "onyx": 3
+  },
+  "props": [
+    {
+      "model": "rock_spire",
+      "zone": "inside",
+      "density": 0.07,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.2
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        4
+      ]
+    },
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.04,
+      "blocks": true,
+      "scale": [
+        0.45,
+        0.75
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
+    },
+    {
+      "model": "pebbles",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "rock_spire",
+      "zone": "outside",
+      "count": 90,
+      "scale": [
+        0.9,
+        1.8
+      ],
+      "jitter": 0.12
+    },
+    {
+      "model": "boulder",
+      "zone": "outside",
+      "count": 50,
+      "scale": [
+        0.7,
+        1.3
+      ],
+      "jitter": 0.1
+    }
+  ],
+  "unlock": {
+    "region": "beach",
+    "wave": 10
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_cataclysm",
+  "evolution": true,
+  "name": "Cataclysm",
+  "icon": "🌋",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 4,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Capstone. +8% damage, ignores 5% of monster armour (Seismic Towers) per point.",
+  "requires": [
+    "rock_evo_colossus"
+  ]
+}

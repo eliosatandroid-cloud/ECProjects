@@ -1,0 +1,22 @@
+{
+  "id": "el_physical",
+  "name": "Weapon Mastery",
+  "icon": "⚔",
+  "pos": [
+    9,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "physicalDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% physical damage per point."
+}

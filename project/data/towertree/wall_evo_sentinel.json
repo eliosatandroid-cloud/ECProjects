@@ -1,0 +1,32 @@
+{
+  "tree": "wall",
+  "id": "wall_evo_sentinel",
+  "evolution": true,
+  "name": "Sentinel",
+  "icon": "🗿",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% health, +3% crit resistance (Stone Walls) per point.",
+  "requires": [
+    "wall_evo_thornmail"
+  ]
+}

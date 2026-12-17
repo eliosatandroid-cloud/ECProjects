@@ -1,0 +1,28 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_gain_lightning",
+  "evolution": true,
+  "name": "Storm Glyphs",
+  "icon": "⚡",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainArcaneLightning",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals lightning damage (with its own resistances and crit effect). +5% of arcane hits added as lightning damage (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_seal"
+  ]
+}

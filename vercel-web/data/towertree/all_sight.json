@@ -1,0 +1,26 @@
+{
+  "tree": "all",
+  "id": "all_sight",
+  "name": "Long Sight",
+  "icon": "🔭",
+  "pos": [
+    5,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% range (all towers) per point.",
+  "requires": [
+    "keen_eyes"
+  ]
+}

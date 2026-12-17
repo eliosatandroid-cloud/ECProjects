@@ -1,0 +1,28 @@
+{
+  "tree": "fire",
+  "id": "fire_evo_slag",
+  "evolution": true,
+  "name": "Slag",
+  "icon": "🪨",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Ignores 6% of monster armour (Fire Towers) per point.",
+  "requires": [
+    "fire_evo_phoenix"
+  ]
+}

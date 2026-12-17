@@ -1,0 +1,258 @@
+{
+  "id": "ruins",
+  "order": 5,
+  "name": "City Ruins",
+  "music": "town_loop.mid",
+  "description": "The cavern lies under the old city square. Eight broken gates ring the ruins; bandits and sorcerers pour through two or three of them at once.",
+  "size": {
+    "base": 82,
+    "perDifficulty": 4,
+    "max": 120,
+    "perPlayer": 10
+  },
+  "clearRadius": 3.5,
+  "start": [
+    0,
+    0
+  ],
+  "ground": {
+    "color": "#8a8a62",
+    "color2": "#9c976c",
+    "edge": "#57514a",
+    "dirt": "#6c675f"
+  },
+  "sky": "#b9c0c8",
+  "light": {
+    "sky": "#e2e8f0",
+    "bounce": "#5a5446",
+    "sun": "#fff0d0",
+    "sunDir": [
+      -0.5,
+      0.85,
+      0.4
+    ],
+    "ambient": 0.62,
+    "sunStrength": 0.8
+  },
+  "gates": {
+    "n": [
+      0,
+      -1
+    ],
+    "ne": [
+      0.8,
+      -1
+    ],
+    "e": [
+      1,
+      0
+    ],
+    "se": [
+      1,
+      0.8
+    ],
+    "s": [
+      0,
+      1
+    ],
+    "sw": [
+      -0.8,
+      1
+    ],
+    "w": [
+      -1,
+      0
+    ],
+    "nw": [
+      -1,
+      -0.8
+    ]
+  },
+  "patterns": [
+    {
+      "name": "Raid",
+      "weight": 3,
+      "mode": "random",
+      "pick": 2,
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw"
+        ]
+      ]
+    },
+    {
+      "name": "Ambush",
+      "weight": 2,
+      "minWave": 4,
+      "mode": "random",
+      "pick": 3,
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw"
+        ]
+      ]
+    },
+    {
+      "name": "Siege",
+      "weight": 1,
+      "minWave": 10,
+      "mode": "random",
+      "pick": 5,
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "se",
+          "s",
+          "sw",
+          "w",
+          "nw"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "bandit",
+      "weight": 4
+    },
+    {
+      "type": "bandit_archer",
+      "weight": 3
+    },
+    {
+      "type": "skeleton",
+      "weight": 3
+    },
+    {
+      "type": "sorcerer",
+      "weight": 1.5
+    },
+    {
+      "type": "swordsman",
+      "weight": 1.5
+    },
+    {
+      "type": "wraith",
+      "weight": 0.7,
+      "minWave": 4
+    }
+  ],
+  "bosses": [
+    "bandit_warlord",
+    "crazy_witch",
+    "iron_general"
+  ],
+  "gems": {
+    "amethyst": 3,
+    "ruby": 2,
+    "diamond": 1,
+    "sapphire": 1,
+    "topaz": 1,
+    "emerald": 1,
+    "onyx": 1
+  },
+  "props": [
+    {
+      "model": "ruin_pillar",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.1
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "model": "rubble",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.025,
+      "blocks": true,
+      "scale": [
+        0.5,
+        0.7
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
+    },
+    {
+      "model": "bush",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": false,
+      "scale": [
+        0.6,
+        1
+      ],
+      "jitter": 0.15
+    },
+    {
+      "model": "ruin_house",
+      "zone": "outside",
+      "count": 22,
+      "scale": [
+        0.9,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "ruin_wall_tall",
+      "zone": "outside",
+      "count": 30,
+      "scale": [
+        0.9,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "ruin_pillar",
+      "zone": "outside",
+      "count": 30,
+      "scale": [
+        0.9,
+        1.3
+      ],
+      "jitter": 0.1
+    }
+  ],
+  "unlock": {
+    "region": "crags",
+    "wave": 10
+  }
+}

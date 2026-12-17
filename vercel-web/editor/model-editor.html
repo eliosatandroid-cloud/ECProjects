@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Editor - Tower Defense</title>
+<style>
+:root { --bg:#0d131c; --panel:#141c28; --panel2:#1a2433; --line:#273448; --text:#e6edf6; --muted:#8c9bb0; --gold:#e3b04b; --acc:#5fb4ff; --bad:#ff6b5e; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--acc); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: #c9922f; color: #1a1205; border-color: #e3b04b; font-weight: 600; }
+button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+button.small { padding: 2px 7px; font-size: 12px; }
+input[type=text], input[type=number], select, textarea { background: #0b1019; border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; min-width: 0; }
+input[type=number] { width: 100%; }
+input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--line); background: none; border-radius: 4px; }
+#app { display: grid; grid-template-columns: 270px 1fr 330px; grid-template-rows: auto 1fr; height: 100%; }
+#top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#top h1 { font-size: 15px; margin: 0 10px 0 0; color: var(--gold); }
+#top .sp { flex: 1; }
+#status { color: var(--muted); font-size: 12px; }
+#left, #right { background: var(--panel); overflow: auto; min-height: 0; }
+#left { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+#right { border-left: 1px solid var(--line); padding: 10px; }
+.sec { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sec h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+#mlist { max-height: 30vh; overflow: auto; }
+.mi { display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 5px; cursor: pointer; }
+.mi:hover { background: var(--panel2); } .mi.sel { background: #22314a; color: #fff; }
+.mi .dot { color: var(--gold); }
+#tree { flex: 1; overflow: auto; padding: 4px 6px 12px; }
+.pn { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.pn:hover { background: var(--panel2); } .pn.sel { background: #2a3d5c; color: #fff; }
+.pn .sh { color: var(--muted); font-size: 11px; }
+#center { position: relative; min-width: 0; min-height: 0; }
+#gl { width: 100%; height: 100%; display: block; touch-action: none; }
+#viewbar { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#viewbar select { padding: 3px 6px; }
+#hint { position: absolute; left: 10px; bottom: 8px; color: #7d8ca1; font-size: 12px; pointer-events: none; }
+#toast { position: absolute; right: 12px; top: 10px; background: #1b2a40; border: 1px solid var(--acc); padding: 6px 10px; border-radius: 6px; display: none; }
+.grid2 { display: grid; grid-template-columns: 82px 1fr; gap: 5px 8px; align-items: center; margin-bottom: 4px; }
+.grid2 > label { color: var(--muted); }
+.grid2 > * { min-width: 0; }
+input[type=range] { width: 100%; }
+.v3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.v2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.tabs { display: flex; gap: 4px; margin-bottom: 8px; } .tabs button.on { background: #22314a; border-color: var(--acc); }
+#raw { width: 100%; height: 55vh; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0; }
+.err { color: var(--bad); font-size: 12px; }
+.fieldset { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+.fieldset > b { display: block; margin-bottom: 6px; color: var(--gold); font-weight: 600; font-size: 12px; }
+@media (max-width: 900px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 52vh auto auto; height: auto; } #left,#right { max-height: none; } #center { height: 52vh; } #tree{max-height:30vh} #raw{height:40vh} }
+#welcome { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(8,12,18,.86); z-index: 20; }
+#welcome[hidden] { display: none; }
+#welcome .box { max-width: 520px; padding: 26px 30px; background: var(--panel, #131b27); border: 1px solid var(--line); border-radius: 12px; line-height: 1.5; }
+#welcome h2 { margin: 0 0 10px; color: var(--gold); }
+#welcome code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; }
+#welcome .small { color: var(--muted); font-size: 13px; }
+
+.hint { color: var(--muted); font-size: 12px; line-height: 1.4; margin: 6px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 8px; }
+.chip { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.track { border: 1px solid var(--line, #2a3850); border-radius: 8px; padding: 6px 8px 8px; margin: 8px 0; }
+.trackhead { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.trackhead .small:first-of-type { margin-left: auto; }
+.keyrow { display: grid; grid-template-columns: 1.1fr repeat(3, 1fr) auto auto; gap: 4px; margin-bottom: 4px; align-items: center; }
+.keyrow input { min-width: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>🧊 Model Editor</h1>
+    <button id="b-folder" class="primary" title="Pick the game folder (the one that contains &quot;data&quot;). Models, items and animations are read from it and Save writes straight back into data/models (Chrome / Edge). Other browsers load it read-only and download the edited files.">Open game folder…</button>
+    <button id="b-reopen" title="Open the folder you used last time again (asks the browser for permission)">Reopen last</button>
+    <button id="b-import" title="Load one or more model .json files">Import…</button>
+    <button id="b-save" class="primary">Save</button>
+    <button id="b-dl" title="Download the current model as a .json file">Download</button>
+    <button id="b-undo">Undo</button><button id="b-redo">Redo</button>
+    <span class="sp"></span>
+    <span id="status"></span> <a href="index.html" style="color:var(--acc);margin-left:8px">All editors</a>
+  </div>
+  <div id="left">
+    <div class="sec"><h3>Models <span><button class="small" id="m-new">New</button> <button class="small" id="m-dup">Copy</button> <button class="small danger" id="m-del">Delete</button></span></h3>
+      <input type="text" id="m-filter" placeholder="Filter…" style="width:100%;margin-bottom:6px">
+      <div id="mlist"></div></div>
+    <div class="sec" style="border-bottom:0;padding-bottom:0"><h3>Parts <span><button class="small" id="p-add" title="Add a part inside the selected one (or at the top level)">+ Child</button> <button class="small" id="p-sib" title="Add a part next to the selected one">+ Sibling</button></span></h3>
+      <div class="row" style="margin:0 0 6px"><button class="small" id="p-dup">Duplicate</button> <button class="small" id="p-mir" title="Copy of the part mirrored across the Z axis (left ↔ right)">Mirror copy</button> <button class="small" id="p-up">↑</button> <button class="small" id="p-dn">↓</button> <button class="small danger" id="p-del">Delete</button></div></div>
+    <div id="tree"></div>
+  </div>
+  <div id="center">
+    <canvas id="gl"></canvas>
+    <div id="viewbar">
+      <button class="small" data-view="iso">Iso</button><button class="small" data-view="front">Front</button><button class="small" data-view="side">Side</button><button class="small" data-view="back">Back</button><button class="small" data-view="top">Top</button>
+      <select id="anim"><option value="none">Pose: still</option><option value="walk">Walk</option></select>
+      <select id="eq-mainHand"></select><select id="eq-offHand"></select>
+      <label style="font-size:12px;color:var(--muted)"><input type="checkbox" id="frz-on"> pause at</label><input type="range" id="freeze" min="0" max="1" step="0.01" value="0.5" style="width:110px">
+    </div>
+    <div id="hint">Drag: rotate · Wheel: zoom · Right-drag: move view · +X is forward (red), +Z is the right side (blue)</div>
+    <div id="toast"></div>
+  </div>
+  <div id="right">
+    <div class="tabs"><button id="t-part" class="on">Part</button><button id="t-model">Model</button><button id="t-json">JSON</button><button id="t-anim">Motion</button></div>
+    <div id="pane"></div>
+  </div>
+</div>
+<input type="file" id="f-import" accept=".json,application/json" multiple hidden>
+<input type="file" id="f-dir" webkitdirectory multiple hidden>
+<div id="welcome" hidden>
+  <div class="box">
+    <h2>Model Editor</h2>
+    <p>Open your game folder (the one that contains <code>data</code>) to edit its models directly. Items and animations are read too, so you can preview held weapons and every animation.</p>
+    <p><button id="w-open" class="primary">Open game folder…</button> <button id="w-reopen">Reopen last</button></p>
+    <p class="small">Chrome and Edge save straight back into <code>data/models</code>. In Firefox the folder is loaded read-only and Save downloads the .json file.</p>
+  </div>
+</div>
+<script type="module" src="model-editor.js"></script>
+</body>
+</html>

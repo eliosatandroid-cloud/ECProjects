@@ -1,0 +1,25 @@
+{
+  "id": "war_chest",
+  "name": "War Chest",
+  "icon": "💰",
+  "pos": [
+    7,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "startGold",
+      "mode": "add",
+      "perPoint": 20
+    }
+  ],
+  "description": "+20 starting gold per point.",
+  "requires": [
+    "fortune"
+  ]
+}

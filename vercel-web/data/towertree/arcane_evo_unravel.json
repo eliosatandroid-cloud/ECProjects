@@ -1,0 +1,28 @@
+{
+  "tree": "arcane",
+  "id": "arcane_evo_unravel",
+  "evolution": true,
+  "name": "Unravel",
+  "icon": "🧶",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "arcaneCritPower",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "Disruption lasts longer. +12% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
+  "requires": [
+    "arcane_evo_seal",
+    "arcane_evo_storm"
+  ]
+}

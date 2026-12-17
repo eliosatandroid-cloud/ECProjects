@@ -1,0 +1,27 @@
+{
+  "tree": "arrow",
+  "id": "arrow_critpow",
+  "name": "Stagger",
+  "icon": "😵",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "physicalCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 15,
+  "description": "+8% physical crit power (stronger, longer stun) (Arrow Towers) per point.",
+  "requires": [
+    "arrow_critfx"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "tower_ice",
+  "parts": [
+    {
+      "name": "foot",
+      "pos": [
+        0,
+        0.18,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        1.6,
+        0.36,
+        1.6
+      ],
+      "color": "#9aa7b3"
+    },
+    {
+      "name": "foot2",
+      "pos": [
+        0,
+        0.42,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        1.36,
+        0.16,
+        1.36
+      ],
+      "color": "#b6c3cf"
+    },
+    {
+      "name": "plinth",
+      "pos": [
+        0,
+        0.75,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.5,
+      "radiusBottom": 0.62,
+      "height": 0.5,
+      "detail": 8,
+      "color": "#c9d6e2"
+    },
+    {
+      "name": "spireA",
+      "pos": [
+        0,
+        1.6,
+        0
+      ],
+      "shape": "octa",
+      "radius": 0.42,
+      "scale": [
+        1,
+        2.6,
+        1
+      ],
+      "glow": 0.35,
+      "color": "#9fe6ff"
+    },
+    {
+      "name": "spireB",
+      "pos": [
+        0.42,
+        1.1,
+        0.2
+      ],
+      "rot": [
+        0,
+        0,
+        -18
+      ],
+      "shape": "octa",
+      "radius": 0.22,
+      "scale": [
+        1,
+        2.4,
+        1
+      ],
+      "glow": 0.3,
+      "color": "#bdf0ff"
+    },
+    {
+      "name": "spireC",
+      "pos": [
+        -0.36,
+        1.05,
+        -0.3
+      ],
+      "rot": [
+        14,
+        0,
+        16
+      ],
+      "shape": "octa",
+      "radius": 0.2,
+      "scale": [
+        1,
+        2.2,
+        1
+      ],
+      "glow": 0.3,
+      "color": "#8fd8ff"
+    },
+    {
+      "name": "spireD",
+      "pos": [
+        -0.2,
+        1,
+        0.42
+      ],
+      "rot": [
+        -16,
+        0,
+        6
+      ],
+      "shape": "octa",
+      "radius": 0.17,
+      "scale": [
+        1,
+        2.2,
+        1
+      ],
+      "glow": 0.3,
+      "color": "#cff6ff"
+    },
+    {
+      "name": "turret",
+      "socket": "turret",
+      "pos": [
+        0,
+        2.95,
+        0
+      ],
+      "children": [
+        {
+          "name": "gem",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            45,
+            0
+          ],
+          "shape": "octa",
+          "radius": 0.3,
+          "scale": [
+            1,
+            1.5,
+            1
+          ],
+          "glow": 0.9,
+          "color": "#e8fbff"
+        }
+      ]
+    }
+  ],
+  "emitters": [
+    {
+      "offset": [
+        0,
+        2.9,
+        0
+      ],
+      "color": "#cfefff",
+      "rate": 5,
+      "rise": -0.4,
+      "life": 1.2,
+      "size": 0.1,
+      "spread": 0.9
+    }
+  ]
+}

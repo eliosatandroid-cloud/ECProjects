@@ -7,7 +7,7 @@
     0
   ],
   "cost": {
-    "gem": "ruby",
+    "gem": "onyx",
     "base": 1,
     "growth": 1.35
   },
@@ -18,5 +18,5 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% maximum health per point."
+  "description": "+6% hero health per point."
 }

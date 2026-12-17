@@ -1,0 +1,99 @@
+{
+  "id": "proj_arrow",
+  "note": "Projectile of a skill (made from a template_* model). +X is the flight direction. Basic Shot, Multishot.",
+  "parts": [
+    {
+      "name": "shaft",
+      "shape": "cylinder",
+      "radiusTop": 0.018,
+      "radiusBottom": 0.018,
+      "height": 0.85,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        -90
+      ],
+      "color": "#8a6a46"
+    },
+    {
+      "name": "head",
+      "shape": "cone",
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        -90
+      ],
+      "pos": [
+        0.495,
+        0,
+        0
+      ],
+      "glow": 0,
+      "color": "#c8ccd4"
+    },
+    {
+      "name": "fletchA",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.08,
+        0.008
+      ],
+      "pos": [
+        -0.32499999999999996,
+        0.04,
+        0
+      ],
+      "color": "#e8e2cc"
+    },
+    {
+      "name": "fletchB",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.08,
+        0.008
+      ],
+      "pos": [
+        -0.32499999999999996,
+        -0.04,
+        0
+      ],
+      "color": "#e8e2cc"
+    },
+    {
+      "name": "fletchC",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.008,
+        0.08
+      ],
+      "pos": [
+        -0.32499999999999996,
+        0,
+        0.04
+      ],
+      "color": "#e8e2cc"
+    },
+    {
+      "name": "fletchD",
+      "shape": "box",
+      "size": [
+        0.18,
+        0.008,
+        0.08
+      ],
+      "pos": [
+        -0.32499999999999996,
+        0,
+        -0.04
+      ],
+      "color": "#e8e2cc"
+    }
+  ]
+}

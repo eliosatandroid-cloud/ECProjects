@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_long",
+  "name": "Longbows",
+  "icon": "🏹",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% range (Arrow Towers) per point.",
+  "requires": [
+    "arrow_draw"
+  ]
+}

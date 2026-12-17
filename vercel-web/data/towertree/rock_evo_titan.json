@@ -1,0 +1,24 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_titan",
+  "evolution": true,
+  "name": "Titan Arm",
+  "icon": "💪",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% damage (Seismic Towers) per point."
+}

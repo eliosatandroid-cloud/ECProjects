@@ -5,11 +5,11 @@
   "name": "Fortress",
   "icon": "🏰",
   "pos": [
-    1,
+    2,
     2
   ],
   "cost": {
-    "gem": "topaz",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -20,7 +20,7 @@
       "perPoint": 0.15
     }
   ],
-  "description": "+15% wall health per point.",
+  "description": "+15% health (Stone Walls) per point.",
   "requires": [
     "wall_evo_spikes",
     "wall_evo_mirror"

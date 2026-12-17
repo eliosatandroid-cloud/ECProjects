@@ -1,0 +1,31 @@
+{
+  "tree": "all",
+  "id": "all_grounding",
+  "name": "Grounding",
+  "icon": "🪨",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistSeismic",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "resistPhysical",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+2% seismic resistance, +1% physical resistance (all towers) per point.",
+  "requires": [
+    "all_wards"
+  ]
+}

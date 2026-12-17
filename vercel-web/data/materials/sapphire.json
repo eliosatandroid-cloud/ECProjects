@@ -1,0 +1,12 @@
+{
+  "id": "sapphire",
+  "order": 3,
+  "name": "Sapphire",
+  "kind": "gem",
+  "icon": "♦",
+  "color": "#3d7bff",
+  "shape": "octa",
+  "description": "The gem of cold and steadiness. Dropped by cold-enchanted monsters. Kept forever.",
+  "persist": true,
+  "element": "cold"
+}

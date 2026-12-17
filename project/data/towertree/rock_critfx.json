@@ -1,0 +1,27 @@
+{
+  "tree": "rock",
+  "id": "rock_critfx",
+  "name": "Rattling Blows",
+  "icon": "💢",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Weaker crits already quake. Crits count +5% stronger for their effect (Seismic Towers) per point.",
+  "requires": [
+    "rock_shatter"
+  ]
+}

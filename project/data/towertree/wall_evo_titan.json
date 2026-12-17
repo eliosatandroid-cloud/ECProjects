@@ -5,11 +5,11 @@
   "name": "Titan Wall",
   "icon": "🛡",
   "pos": [
-    1,
+    2,
     3
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "onyx",
     "base": 3,
     "growth": 1.4
   },
@@ -25,7 +25,7 @@
       "perPoint": 0.004
     }
   ],
-  "description": "+3% to every resistance and stronger spikes per point.",
+  "description": "+3% resistance to all damage, earthspikes deal +0.4%/s of its health (Stone Walls) per point.",
   "requires": [
     "wall_evo_fortress"
   ]

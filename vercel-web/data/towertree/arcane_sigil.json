@@ -1,0 +1,27 @@
+{
+  "tree": "arcane",
+  "id": "arcane_sigil",
+  "name": "Sigil of Doom",
+  "icon": "🎯",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "markChance",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Marked monsters take more damage from everything. +3% chance to mark (Arcane Towers) per point.",
+  "requires": [
+    "arcane_giant"
+  ]
+}

@@ -4,10 +4,12 @@
   "name": "Saltwind Shore",
   "description": "The cavern guards the dunes at the back of the beach. With the tide, crabs and turtles crawl out of the sea all along the shore.",
   "size": {
-    "base": 38,
-    "perDifficulty": 3,
-    "max": 64
+    "base": 78,
+    "perDifficulty": 4,
+    "max": 118,
+    "perPlayer": 10
   },
+  "clearRadius": 3.5,
   "start": [
     0,
     0.72
@@ -155,30 +157,39 @@
     "topaz": 1,
     "ruby": 1,
     "amethyst": 1,
-    "diamond": 0.5
+    "diamond": 0.5,
+    "onyx": 1
   },
   "props": [
     {
       "model": "palm_tree",
       "zone": "inside",
-      "density": 0.025,
+      "density": 0.03,
       "blocks": true,
       "scale": [
         0.8,
         1.2
       ],
-      "jitter": 0.15
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
     },
     {
       "model": "beach_rock",
       "zone": "inside",
-      "density": 0.025,
+      "density": 0.035,
       "blocks": true,
       "scale": [
         0.7,
         1.1
       ],
-      "jitter": 0.1
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
     },
     {
       "model": "seashells",

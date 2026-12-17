@@ -5,11 +5,11 @@
   "name": "Second Sun",
   "icon": "☀",
   "pos": [
-    1,
+    2,
     3
   ],
   "cost": {
-    "gem": "diamond",
+    "gem": "ruby",
     "base": 3,
     "growth": 1.4
   },
@@ -25,7 +25,7 @@
       "perPoint": 0.05
     }
   ],
-  "description": "+10% blast area and +5% extra fireball chance per point.",
+  "description": "+10% area, +5% chance of an extra shot (Fire Towers) per point.",
   "requires": [
     "fire_evo_napalm"
   ]

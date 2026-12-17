@@ -1,0 +1,867 @@
+{
+  "id": "monster_bandit_warlord",
+  "note": "Boss: the Bandit Warlord. Huge and bare-chested, an eye patch, a fur mantle and an iron pauldron, a giant two-bladed axe. +X forward; arms and legs move with the monster motions.",
+  "parts": [
+    {
+      "name": "legL",
+      "shape": "box",
+      "pos": [
+        0,
+        0.88,
+        -0.2
+      ],
+      "size": [
+        0.27,
+        0.88,
+        0.27
+      ],
+      "color": "#3a3028",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "anim": "legL",
+      "children": [
+        {
+          "name": "bootL",
+          "shape": "box",
+          "pos": [
+            0.05,
+            -0.78,
+            0
+          ],
+          "size": [
+            0.32,
+            0.2,
+            0.3
+          ],
+          "color": "#2a1e16"
+        },
+        {
+          "name": "wrapL",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.6,
+            0
+          ],
+          "size": [
+            0.29,
+            0.12,
+            0.29
+          ],
+          "color": "#4a3a2a"
+        }
+      ]
+    },
+    {
+      "name": "legR",
+      "shape": "box",
+      "pos": [
+        0,
+        0.88,
+        0.2
+      ],
+      "size": [
+        0.27,
+        0.88,
+        0.27
+      ],
+      "color": "#3a3028",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "anim": "legR",
+      "children": [
+        {
+          "name": "bootR",
+          "shape": "box",
+          "pos": [
+            0.05,
+            -0.78,
+            0
+          ],
+          "size": [
+            0.32,
+            0.2,
+            0.3
+          ],
+          "color": "#2a1e16"
+        },
+        {
+          "name": "wrapR",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.6,
+            0
+          ],
+          "size": [
+            0.29,
+            0.12,
+            0.29
+          ],
+          "color": "#4a3a2a"
+        }
+      ]
+    },
+    {
+      "name": "hips",
+      "shape": "box",
+      "pos": [
+        0,
+        1.0,
+        0
+      ],
+      "size": [
+        0.42,
+        0.24,
+        0.66
+      ],
+      "color": "#3a3028"
+    },
+    {
+      "name": "belt",
+      "shape": "box",
+      "pos": [
+        0,
+        1.1,
+        0
+      ],
+      "size": [
+        0.5,
+        0.12,
+        0.74
+      ],
+      "color": "#5a3a22"
+    },
+    {
+      "name": "buckle",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.1,
+        0
+      ],
+      "size": [
+        0.04,
+        0.11,
+        0.16
+      ],
+      "color": "#c9a23a"
+    },
+    {
+      "name": "loin",
+      "shape": "box",
+      "pos": [
+        0.24,
+        0.88,
+        0
+      ],
+      "size": [
+        0.04,
+        0.32,
+        0.3
+      ],
+      "color": "#6a2a1e"
+    },
+    {
+      "name": "torso",
+      "shape": "box",
+      "pos": [
+        0,
+        1.42,
+        0
+      ],
+      "size": [
+        0.5,
+        0.6,
+        0.78
+      ],
+      "color": "#c98f68"
+    },
+    {
+      "name": "chest",
+      "shape": "box",
+      "pos": [
+        0.06,
+        1.58,
+        0
+      ],
+      "size": [
+        0.46,
+        0.32,
+        0.86
+      ],
+      "color": "#c98f68"
+    },
+    {
+      "name": "pecL",
+      "shape": "box",
+      "pos": [
+        0.27,
+        1.56,
+        -0.18
+      ],
+      "size": [
+        0.08,
+        0.22,
+        0.3
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "pecR",
+      "shape": "box",
+      "pos": [
+        0.27,
+        1.56,
+        0.18
+      ],
+      "size": [
+        0.08,
+        0.22,
+        0.3
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "ab0",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.38,
+        -0.08
+      ],
+      "size": [
+        0.04,
+        0.07,
+        0.12
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "ab1",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.38,
+        0.08
+      ],
+      "size": [
+        0.04,
+        0.07,
+        0.12
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "ab2",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.29,
+        -0.08
+      ],
+      "size": [
+        0.04,
+        0.07,
+        0.12
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "ab3",
+      "shape": "box",
+      "pos": [
+        0.26,
+        1.29,
+        0.08
+      ],
+      "size": [
+        0.04,
+        0.07,
+        0.12
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "strap",
+      "shape": "box",
+      "pos": [
+        0.0,
+        1.45,
+        0
+      ],
+      "size": [
+        0.54,
+        0.08,
+        0.82
+      ],
+      "color": "#5a3a22",
+      "rot": [
+        45,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "strapStud",
+      "shape": "sphere",
+      "pos": [
+        0.27,
+        1.45,
+        0.0
+      ],
+      "radius": 0.04,
+      "detail": 6,
+      "color": "#9aa0a8"
+    },
+    {
+      "name": "neck",
+      "shape": "box",
+      "pos": [
+        0,
+        1.86,
+        0
+      ],
+      "size": [
+        0.24,
+        0.14,
+        0.3
+      ],
+      "color": "#c98f68"
+    },
+    {
+      "name": "furL",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.82,
+        -0.42
+      ],
+      "radius": 0.22,
+      "detail": 8,
+      "color": "#8a7a64",
+      "scale": [
+        1.1,
+        0.8,
+        1
+      ]
+    },
+    {
+      "name": "pauldronR",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.82,
+        0.44
+      ],
+      "radius": 0.2,
+      "detail": 8,
+      "color": "#9aa0a8",
+      "scale": [
+        1.05,
+        0.75,
+        1
+      ]
+    },
+    {
+      "name": "spikeR",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.98,
+        0.5
+      ],
+      "radius": 0.05,
+      "height": 0.18,
+      "detail": 6,
+      "color": "#2a2622"
+    },
+    {
+      "name": "head",
+      "shape": "sphere",
+      "pos": [
+        0.05,
+        2.08,
+        0
+      ],
+      "radius": 0.2,
+      "detail": 10,
+      "color": "#c98f68"
+    },
+    {
+      "name": "brow",
+      "shape": "box",
+      "pos": [
+        0.22,
+        2.14,
+        0
+      ],
+      "size": [
+        0.05,
+        0.04,
+        0.3
+      ],
+      "color": "#3a2418"
+    },
+    {
+      "name": "eye",
+      "shape": "box",
+      "pos": [
+        0.23,
+        2.1,
+        0.07
+      ],
+      "size": [
+        0.03,
+        0.035,
+        0.04
+      ],
+      "color": "#1a1210"
+    },
+    {
+      "name": "patch",
+      "shape": "box",
+      "pos": [
+        0.235,
+        2.1,
+        -0.075
+      ],
+      "size": [
+        0.03,
+        0.09,
+        0.1
+      ],
+      "color": "#111111"
+    },
+    {
+      "name": "patchStrap",
+      "shape": "box",
+      "pos": [
+        0.04,
+        2.16,
+        0
+      ],
+      "size": [
+        0.42,
+        0.025,
+        0.42
+      ],
+      "color": "#111111",
+      "rot": [
+        0,
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "scar",
+      "shape": "box",
+      "pos": [
+        0.24,
+        2.06,
+        0.12
+      ],
+      "size": [
+        0.01,
+        0.14,
+        0.02
+      ],
+      "color": "#9a5040"
+    },
+    {
+      "name": "nose",
+      "shape": "box",
+      "pos": [
+        0.25,
+        2.05,
+        0
+      ],
+      "size": [
+        0.06,
+        0.07,
+        0.06
+      ],
+      "color": "#b67c58"
+    },
+    {
+      "name": "beard",
+      "shape": "box",
+      "pos": [
+        0.17,
+        1.9,
+        0
+      ],
+      "size": [
+        0.16,
+        0.24,
+        0.3
+      ],
+      "color": "#3a2418",
+      "rot": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "topknot",
+      "shape": "cylinder",
+      "pos": [
+        -0.06,
+        2.29,
+        0
+      ],
+      "radiusTop": 0.04,
+      "radiusBottom": 0.06,
+      "height": 0.12,
+      "detail": 8,
+      "color": "#3a2418"
+    },
+    {
+      "name": "knotBall",
+      "shape": "sphere",
+      "pos": [
+        -0.08,
+        2.36,
+        0
+      ],
+      "radius": 0.06,
+      "detail": 6,
+      "color": "#3a2418"
+    },
+    {
+      "name": "armL",
+      "shape": "box",
+      "pos": [
+        0,
+        1.78,
+        -0.58
+      ],
+      "size": [
+        0.24,
+        0.62,
+        0.24
+      ],
+      "color": "#c98f68",
+      "offset": [
+        0,
+        -0.31,
+        0
+      ],
+      "anim": "armL",
+      "children": [
+        {
+          "name": "bicepL",
+          "shape": "box",
+          "pos": [
+            0.02,
+            -0.18,
+            0
+          ],
+          "size": [
+            0.28,
+            0.24,
+            0.27
+          ],
+          "color": "#c98f68"
+        },
+        {
+          "name": "bracerL",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            0.26,
+            0.18,
+            0.26
+          ],
+          "color": "#5a3a22"
+        },
+        {
+          "name": "handL",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.68,
+            0
+          ],
+          "size": [
+            0.2,
+            0.18,
+            0.2
+          ],
+          "color": "#b67c58"
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "shape": "box",
+      "pos": [
+        0,
+        1.78,
+        0.58
+      ],
+      "size": [
+        0.24,
+        0.62,
+        0.24
+      ],
+      "color": "#c98f68",
+      "offset": [
+        0,
+        -0.31,
+        0
+      ],
+      "anim": "armR",
+      "children": [
+        {
+          "name": "bicepR",
+          "shape": "box",
+          "pos": [
+            0.02,
+            -0.18,
+            0
+          ],
+          "size": [
+            0.28,
+            0.24,
+            0.27
+          ],
+          "color": "#c98f68"
+        },
+        {
+          "name": "bracerR",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            0.26,
+            0.18,
+            0.26
+          ],
+          "color": "#5a3a22"
+        },
+        {
+          "name": "handR",
+          "shape": "box",
+          "pos": [
+            0,
+            -0.68,
+            0
+          ],
+          "size": [
+            0.2,
+            0.18,
+            0.2
+          ],
+          "color": "#b67c58"
+        },
+        {
+          "name": "axe",
+          "pos": [
+            0.02,
+            -0.6,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            -122
+          ],
+          "children": [
+            {
+              "name": "haft",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                0.55,
+                0
+              ],
+              "radiusTop": 0.04,
+              "radiusBottom": 0.045,
+              "height": 1.9,
+              "detail": 8,
+              "color": "#5a3a22"
+            },
+            {
+              "name": "wrap0",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                -0.1,
+                0
+              ],
+              "radiusTop": 0.05,
+              "radiusBottom": 0.05,
+              "height": 0.05,
+              "detail": 8,
+              "color": "#2a1a10"
+            },
+            {
+              "name": "wrap1",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                0.02,
+                0
+              ],
+              "radiusTop": 0.05,
+              "radiusBottom": 0.05,
+              "height": 0.05,
+              "detail": 8,
+              "color": "#2a1a10"
+            },
+            {
+              "name": "wrap2",
+              "shape": "cylinder",
+              "pos": [
+                0,
+                0.14,
+                0
+              ],
+              "radiusTop": 0.05,
+              "radiusBottom": 0.05,
+              "height": 0.05,
+              "detail": 8,
+              "color": "#2a1a10"
+            },
+            {
+              "name": "pommel",
+              "shape": "sphere",
+              "pos": [
+                0,
+                -0.42,
+                0
+              ],
+              "radius": 0.06,
+              "detail": 6,
+              "color": "#9aa0a8"
+            },
+            {
+              "name": "socket",
+              "shape": "box",
+              "pos": [
+                0,
+                1.42,
+                0
+              ],
+              "size": [
+                0.13,
+                0.24,
+                0.13
+              ],
+              "color": "#2a2622"
+            },
+            {
+              "name": "bladeF",
+              "shape": "box",
+              "pos": [
+                0.3,
+                1.42,
+                0
+              ],
+              "size": [
+                0.46,
+                0.62,
+                0.05
+              ],
+              "color": "#9aa0a8",
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "edgeF",
+              "shape": "box",
+              "pos": [
+                0.54,
+                1.42,
+                0
+              ],
+              "size": [
+                0.05,
+                0.74,
+                0.04
+              ],
+              "color": "#dfe4ea"
+            },
+            {
+              "name": "bladeB",
+              "shape": "box",
+              "pos": [
+                -0.25,
+                1.42,
+                0
+              ],
+              "size": [
+                0.36,
+                0.46,
+                0.05
+              ],
+              "color": "#9aa0a8"
+            },
+            {
+              "name": "edgeB",
+              "shape": "box",
+              "pos": [
+                -0.44,
+                1.42,
+                0
+              ],
+              "size": [
+                0.05,
+                0.56,
+                0.04
+              ],
+              "color": "#dfe4ea"
+            },
+            {
+              "name": "spike",
+              "shape": "cone",
+              "pos": [
+                0,
+                1.68,
+                0
+              ],
+              "radius": 0.06,
+              "height": 0.3,
+              "detail": 6,
+              "color": "#2a2622"
+            },
+            {
+              "name": "rune",
+              "shape": "box",
+              "pos": [
+                0.3,
+                1.42,
+                0.03
+              ],
+              "size": [
+                0.18,
+                0.05,
+                0.01
+              ],
+              "color": "#ff6a3a",
+              "glow": 0.8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

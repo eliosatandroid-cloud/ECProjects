@@ -8,8 +8,8 @@
     2
   ],
   "cost": {
-    "gem": "diamond",
-    "base": 3,
+    "gem": "onyx",
+    "base": 2,
     "growth": 1.35
   },
   "effects": [
@@ -19,7 +19,7 @@
       "perPoint": 0.02
     }
   ],
-  "description": "+2% Stone Wall resistance to every damage type per point.",
+  "description": "+2% resistance to all damage (Stone Walls) per point.",
   "requires": [
     "wall_bulk",
     "wall_thorns"

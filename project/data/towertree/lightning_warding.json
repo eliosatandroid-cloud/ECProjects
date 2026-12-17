@@ -1,0 +1,31 @@
+{
+  "tree": "lightning",
+  "id": "lightning_warding",
+  "name": "Faraday Cage",
+  "icon": "✦",
+  "pos": [
+    4,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistArcane",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "resistLightning",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% arcane resistance, +3% lightning resistance (Storm Towers) per point.",
+  "requires": [
+    "lightning_lining"
+  ]
+}

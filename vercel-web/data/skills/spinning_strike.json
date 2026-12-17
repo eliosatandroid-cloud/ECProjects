@@ -1,0 +1,21 @@
+{
+  "id": "spinning_strike",
+  "name": "Spinning Strike",
+  "icon": "🌀",
+  "type": "melee",
+  "damage": 34,
+  "damageType": "physical",
+  "cooldown": 5,
+  "range": 3.2,
+  "arc": 360,
+  "knockback": 0.8,
+  "color": "#e6ecff",
+  "hitEffect": "ring",
+  "anim": [
+    "spin_attack"
+  ],
+  "sound": "swing_heavy",
+  "critChance": 0.08,
+  "critMultiplier": 1.6,
+  "description": "Spin with your blade, hitting every enemy around you."
+}

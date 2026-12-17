@@ -1,0 +1,25 @@
+{
+  "id": "fleet_foot",
+  "name": "Fleet Foot",
+  "icon": "👟",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+4% move speed per point.",
+  "requires": [
+    "swiftness"
+  ]
+}

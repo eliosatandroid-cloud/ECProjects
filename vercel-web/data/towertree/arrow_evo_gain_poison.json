@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_evo_gain_poison",
+  "evolution": true,
+  "name": "Venom Tips",
+  "icon": "🧪",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "gainPhysicalPoison",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Each hit also deals poison damage (with its own resistances and crit effect). +5% of physical hits added as poison damage (Arrow Towers) per point.",
+  "requires": [
+    "arrow_evo_ballista"
+  ]
+}

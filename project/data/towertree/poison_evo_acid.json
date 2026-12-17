@@ -1,0 +1,27 @@
+{
+  "tree": "poison",
+  "id": "poison_evo_acid",
+  "evolution": true,
+  "name": "Acid",
+  "icon": "🫠",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "shred",
+      "mode": "add",
+      "perPoint": 3
+    }
+  ],
+  "description": "Each hit strips 3 armour (Venom Towers) per point.",
+  "requires": [
+    "poison_evo_core"
+  ]
+}

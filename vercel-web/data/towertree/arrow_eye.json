@@ -1,0 +1,26 @@
+{
+  "tree": "arrow",
+  "id": "arrow_eye",
+  "name": "Hawk Eye",
+  "icon": "👁",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% crit chance (Arrow Towers) per point.",
+  "requires": [
+    "arrow_barbs"
+  ]
+}
