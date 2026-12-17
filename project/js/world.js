@@ -69,7 +69,8 @@ export class World {
     const xe = opts.extraEnch || {}, allow = Math.floor(this.difficulty / 100);
     this.extraEnch = {}; let used = 0;
     for (const [t, c] of Object.entries(xe)) { const k = Math.max(0, Math.min(c | 0, allow - used)); if (k > 0 && TYPES.includes(t)) { this.extraEnch[t] = k; used += k; } }
-    this.mods = newRunMods(); // level-up choices that change the monsters (shared by every player)
+    this.mods = newRunMods();
+    this.rogue = opts.rogue !== false; // roguelike level ups (the 3x3 grid); off: levels only raise basic stats // level-up choices that change the monsters (shared by every player)
     this.heroGen = 0; // bumps when walls change: each hero's chase field is worked out again
     this.grid = new Map(); // monsters by area (cells of 4 m): near-enemy look-ups check only the cells around
     this.buildMap();
@@ -1118,7 +1119,7 @@ export class World {
         h.maxMana = (P.stats.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1));
         h.mana = Math.min(h.maxMana, h.mana + (h.maxMana - oldM));
         this.emit({ k: 'level', pid: P.pid, x: h.x, z: h.z, level: h.level });
-        if (this.G.levelUp) { P.lvPending = (P.lvPending || 0) + 1; if (!P.lvChoice) this.rollLevelChoice(P); }
+        if (this.G.levelUp && this.rogue) { P.lvPending = (P.lvPending || 0) + 1; if (!P.lvChoice) this.rollLevelChoice(P); }
         need = X.base * Math.pow(X.growth, h.level - 1);
       }
     }

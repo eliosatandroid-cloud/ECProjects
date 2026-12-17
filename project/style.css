@@ -499,3 +499,15 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .lv-col .key { text-align: center; font-size: 11px; opacity: 0.6; }
 .lv-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; opacity: 0.85; gap: 10px; }
 @media (max-width: 640px), (max-height: 480px) { .lv-card { min-height: 0; padding: 5px 6px; } .lv-card .d { font-size: 10.5px; } .lv-box { padding: 8px; } .lv-grid { gap: 5px; } }
+
+/* v11: roguelike level-up toggle on the mission screen and in the lobby */
+.rogue-tog { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 13px; cursor: pointer; flex-wrap: wrap; }
+.rogue-tog input { width: 18px; height: 18px; accent-color: #ffd56a; }
+.rogue-tog span { font-weight: 700; }
+.rogue-tog small { opacity: 0.7; font-size: 11px; }
+
+/* v11: the tower screen keeps the gem counts on the title row (right), with the tower tabs on one row below */
+#towers .topbar { row-gap: 6px; }
+#towers .topbar .wallet { margin-left: auto; justify-content: flex-end; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+#towers .topbar .wallet::-webkit-scrollbar { display: none; }
+#towers .topbar .tabs { flex: 1 0 100%; order: 3; }

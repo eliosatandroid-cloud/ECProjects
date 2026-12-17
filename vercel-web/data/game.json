@@ -339,7 +339,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.10.0",
+  "version": "0.11.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -418,6 +418,14 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.11.0",
+      "title": "Classic levels option",
+      "notes": [
+        "New \"Roguelike level ups\" switch on the mission screen (and in the co-op lobby, set by the host). Off: levelling up only raises your basic stats, as before, with no card grid. Rewards are the same either way; each save remembers its choice.",
+        "Tower trees: the gem counts moved up to the title row, so the tree gets more room."
+      ]
+    },
     {
       "version": "0.10.0",
       "title": "Heroes, Towers, Monsters",

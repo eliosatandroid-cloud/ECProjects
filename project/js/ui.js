@@ -58,12 +58,13 @@ export class UI {
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
-    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff)));
+    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike !== false));
+    $('rogue-tog').addEventListener('change', (e) => { this.P.settings.roguelike = e.target.checked; saveProfile(this.P); this.renderRegionFoot(); });
     $('hero-tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; this.heroTab = t.dataset.tab; this.renderHero(); });
     $('resume-btn').addEventListener('click', () => this.game.resume());
     $('pause-settings').addEventListener('click', () => { this.settingsReturn = 'pause'; $('pause').classList.add('hidden'); this.show('settings'); });
     $('quit-btn').addEventListener('click', () => this.game.quitRun());
-    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch); });
+    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
     $('pause-btn').addEventListener('click', () => this.game.pause());
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
@@ -215,6 +216,7 @@ export class UI {
     $('diff-minus').disabled = this.diff <= 1; $('diff-plus').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
     $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff >= maxD && maxD < (D.levels || 10) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
+    { const on = this.P.settings.roguelike !== false; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Pick a column of run-only cards at each level' : 'Levels only raise your basic stats'; }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
     hp.innerHTML = `<span class="muted">Hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
@@ -1180,14 +1182,15 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button></div><div class="ench-pick" id="lobby-ench"></div>`;
+      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label>`;
+      $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
       $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion); S.broadcastLobby(); });
       $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
     } else {
       const r = lob && D.regions[lob.region];
-      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b> · difficulty ${lob.difficulty}</div>` : '';
+      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b> · difficulty ${lob.difficulty} · roguelike level ups ${lob.rogue === false ? 'off' : 'on'}</div>` : '';
       if (r && this.shownRegion !== r.id && G.state === 'menu') { this.shownRegion = r.id; G.previewRegion(r.id); }
     }
     // my hero
@@ -1203,6 +1206,6 @@ export class UI {
   startCoop() {
     const S = this.game.session;
     if (!S || S.role !== 'host' || !S.allReady()) return;
-    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff));
+    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue !== false);
   }
 }

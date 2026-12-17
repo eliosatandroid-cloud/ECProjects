@@ -4,7 +4,7 @@
 (async () => {
   try {
     if (!('DecompressionStream' in window)) throw new Error('please update your browser (needs Chrome 80+, Safari 16.4+ or Firefox 113+)');
-    const parts = ["pack/d0f2088e-0.bin","pack/d0f2088e-1.bin","pack/d0f2088e-2.bin","pack/d0f2088e-3.bin","pack/d0f2088e-4.bin","pack/d0f2088e-5.bin","pack/d0f2088e-6.bin","pack/d0f2088e-7.bin","pack/d0f2088e-8.bin","pack/d0f2088e-9.bin","pack/d0f2088e-10.bin","pack/d0f2088e-11.bin","pack/d0f2088e-12.bin","pack/d0f2088e-13.bin","pack/d0f2088e-14.bin"];
+    const parts = ["pack/d5acc037-0.bin","pack/d5acc037-1.bin","pack/d5acc037-2.bin","pack/d5acc037-3.bin","pack/d5acc037-4.bin","pack/d5acc037-5.bin","pack/d5acc037-6.bin","pack/d5acc037-7.bin","pack/d5acc037-8.bin","pack/d5acc037-9.bin","pack/d5acc037-10.bin","pack/d5acc037-11.bin","pack/d5acc037-12.bin","pack/d5acc037-13.bin","pack/d5acc037-14.bin"];
     const bufs = await Promise.all(parts.map((p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' + r.status); return r.arrayBuffer(); })));
     const html = await new Response(new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     document.open(); document.write(html); document.close();

@@ -139,6 +139,11 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v11
+
+- **Roguelike level ups** can be switched off on the mission screen (host decides in co-op): levels then only raise basic stats. Rewards don't change.
+- The Towers screen shows your gems on the title row.
+
 ## New in v10
 
 - **Dodge button = your class skill** (Active tab, first branch): Shield Charge (Warrior), Power of Earth (Mage), Escape (Ranger), Spinning Dance (Harlequin), Blast (Bard). Points that make it stronger also make it cost more mana. Without the gear it needs, or without the mana, the button does a plain sidestep.

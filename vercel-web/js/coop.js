@@ -114,7 +114,7 @@ export class HostSession {
   lobbyState() {
     const G = this.game, P = G.profile;
     return {
-      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, max: this.maxPlayers,
+      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue !== false, max: this.maxPlayers,
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }
@@ -123,16 +123,16 @@ export class HostSession {
   allReady() { return [...this.links.values()].every((L) => L.ready); }
 
   /** Start the game for everyone. */
-  start(regionId, difficulty, extraEnch) {
+  start(regionId, difficulty, extraEnch, rogue = true) {
     const G = this.game, P = G.profile;
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
     const seed = (Math.random() * 1e9) | 0;
     this.inGame = true;
     this.sent = { enemies: new Set(), towers: new Map(), projs: new Set(), groundsKey: '', cachesKey: '' };
-    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, players, you: L.pid }); }
+    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, ro: rogue ? 1 : 0, players, you: L.pid }); }
     // the host plays with its full profile (its gems stay its own)
     players[0].profile = P;
-    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, me: 'p1', coop: true });
+    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, rogue, me: 'p1', coop: true });
     this.snapT = 0;
   }
 
@@ -292,7 +292,7 @@ export class ClientSession {
     const G = this.game;
     this.inGame = true; this.ready = false;
     const players = m.players.map((p) => (p.pid === m.you ? { ...p, profile: G.profile } : p));
-    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, me: m.you, coop: true, remote: true });
+    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, rogue: m.ro !== 0, me: m.you, coop: true, remote: true });
     this.looks = new Map();
     this.snapAt = 0;
   }

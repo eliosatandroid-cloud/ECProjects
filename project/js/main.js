@@ -97,7 +97,7 @@ class Game {
     Music.play(r.music || null);
   }
 
-  startRun(regionId, difficulty, extraEnch) {
+  startRun(regionId, difficulty, extraEnch, rogue = true) {
     const r = this.data.regions[regionId];
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
@@ -105,17 +105,17 @@ class Game {
     difficulty = Math.max(1, Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
-    this.lastRun = { region: regionId, difficulty, extraEnch };
+    this.lastRun = { region: regionId, difficulty, extraEnch, rogue };
     this.mode = 'solo';
-    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {} });
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {}, rogue });
   }
 
   /** Start a run: solo, or co-op (host or joined device). */
   beginRun(o) {
     const r = this.data.regions[o.regionId];
-    this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch };
+    this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch, rogue: o.rogue !== false };
     this.ui.closeLevelUp(true); this.ui.lvKey = ''; this.ui.lvLater = false; $('lv-pill').classList.add('hidden');
-    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {} });
+    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {}, rogue: o.rogue !== false });
     this.scene.setWorld(this.world);
     this.scene.menu = false;
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
