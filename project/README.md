@@ -1,4 +1,4 @@
-# Tower Defense
+# Heroes, Towers, Monsters (HTM)
 
 Isometric 3D survival tower defense, built on the HeroBuilder engine (same low-poly WebGL renderer, models, classes and animations).
 It is an installable, offline web app (PWA) for phones, tablets and computers, played in landscape.
@@ -138,6 +138,12 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   to frozen monsters), Permafrost (slowing field), Echoing Frost (second pulse), Absolute Zero. Stone Wall: Living Stone (heals under
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
+
+## New in v10
+
+- **Dodge button = your class skill** (Active tab, first branch): Shield Charge (Warrior), Power of Earth (Mage), Escape (Ranger), Spinning Dance (Harlequin), Blast (Bard). Points that make it stronger also make it cost more mana. Without the gear it needs, or without the mana, the button does a plain sidestep.
+- **Auras** (Active tab, last branches): pick one with "Use this aura" in its description. In battle the round aura button under the flasks (key V) turns it on and off. While on it reserves mana (the striped part of the mana bar) and drains mana each second; its points only ever raise both.
+- **Shield Swing** and **Wide Swing** active skills; **Wide Volley** for Arrow Rain; flasks drink at any fill; gem thieves flee to a gate; each save remembers its map and difficulty.
 
 ## New in v9
 

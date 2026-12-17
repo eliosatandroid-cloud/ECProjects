@@ -1,0 +1,38 @@
+{
+  "id": "act_aura_frost_power",
+  "branch": "aura_frost",
+  "name": "Potency",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_aura_frost_power",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_aura_frost_reserve",
+      "mode": "add",
+      "perPoint": 2
+    },
+    {
+      "stat": "skill_aura_frost_drain",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+10% aura strength per point. Each point: +2 mana reserved and +0.05 mana a second.",
+  "requires": [
+    "act_aura_frost"
+  ],
+  "tab": "active",
+  "aura": true
+}

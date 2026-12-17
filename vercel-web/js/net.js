@@ -116,7 +116,7 @@ async function packSdp(type, sdp) {
 
 async function unpackSdp(code) {
   code = String(code || '').trim().replace(/^.*#td-invite=/, '').replace(/\s+/g, '');
-  if (!code.startsWith('TD1')) throw new Error('That is not a Tower Defense connection code.');
+  if (!code.startsWith('TD1')) throw new Error('That is not a Heroes, Towers, Monsters connection code.');
   const zipped = code[3] === 'z';
   const b64 = code.slice(4).replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));

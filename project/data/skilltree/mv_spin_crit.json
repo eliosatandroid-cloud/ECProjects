@@ -1,0 +1,37 @@
+{
+  "id": "mv_spin_crit",
+  "branch": "spin_dance",
+  "name": "Precision",
+  "icon": "🎯",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_crit",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "After the dance, +1% crit chance per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_spin_far"
+  ],
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

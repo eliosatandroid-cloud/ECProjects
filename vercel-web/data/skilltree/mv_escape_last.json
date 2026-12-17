@@ -1,0 +1,36 @@
+{
+  "id": "mv_escape_last",
+  "branch": "escape",
+  "name": "Lingering",
+  "icon": "⌛",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_escape_duration",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_escape_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The after-escape effects last 10% longer per point. Each point: the dodge costs +2% mana.",
+  "requires": [
+    "mv_escape_cd"
+  ],
+  "tab": "active",
+  "classes": [
+    "ranger"
+  ],
+  "movement": true
+}

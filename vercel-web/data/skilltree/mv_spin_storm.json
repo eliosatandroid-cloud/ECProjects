@@ -1,0 +1,41 @@
+{
+  "id": "mv_spin_storm",
+  "branch": "spin_dance",
+  "name": "Blade Storm",
+  "icon": "🗡",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_damage",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_spin_dance_area",
+      "mode": "add",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+12% spin damage and +5% width per point. Each point: the dodge costs +4% mana.",
+  "requires": [
+    "mv_spin_tempo"
+  ],
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

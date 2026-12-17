@@ -1,0 +1,36 @@
+{
+  "id": "mv_earth_crush",
+  "branch": "earth_wall",
+  "name": "Crushing Earth",
+  "icon": "💥",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_damage",
+      "mode": "add",
+      "perPoint": 0.15
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+15% damage per point. Each point: the dodge costs +5% mana.",
+  "requires": [
+    "mv_earth"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

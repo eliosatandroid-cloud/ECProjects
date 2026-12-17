@@ -1,0 +1,21 @@
+{
+  "id": "act_aura_anthem",
+  "branch": "aura_anthem",
+  "name": "Anthem of Heroes",
+  "icon": "🎺",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Anthem of Heroes: Aura (one at a time; turn it on or off in battle with the aura button). Needs an instrument. Heroes in the aura deal 10% more damage and have +4 armour; towers in it fire 10% faster and hit 10% harder. Reserves 26 mana while on and drains 1.1 mana a second.",
+  "maxPoints": 1,
+  "tab": "active",
+  "aura": true,
+  "unlockAura": "aura_anthem"
+}

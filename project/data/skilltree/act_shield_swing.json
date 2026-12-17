@@ -1,0 +1,20 @@
+{
+  "id": "act_shield_swing",
+  "branch": "shield_swing",
+  "name": "Shield Swing",
+  "icon": "🛡",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Shield Swing: Bash everything in front of you with your shield: physical damage and a hard knockback.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "shield_swing"
+}

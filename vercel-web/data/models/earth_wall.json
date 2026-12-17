@@ -1,0 +1,69 @@
+{
+  "id": "earth_wall",
+  "parts": [
+    {
+      "pos": [
+        0,
+        0.55,
+        0
+      ],
+      "rot": [
+        0,
+        15,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        1.7,
+        1.1,
+        1.5
+      ],
+      "color": "#7a5c3a"
+    },
+    {
+      "pos": [
+        0.3,
+        1.25,
+        0.2
+      ],
+      "rot": [
+        8,
+        30,
+        -6
+      ],
+      "shape": "cone",
+      "radius": 0.55,
+      "height": 1.2,
+      "detail": 4,
+      "color": "#8d6c45"
+    },
+    {
+      "pos": [
+        -0.45,
+        1.1,
+        -0.25
+      ],
+      "rot": [
+        -6,
+        10,
+        8
+      ],
+      "shape": "cone",
+      "radius": 0.45,
+      "height": 0.95,
+      "detail": 4,
+      "color": "#6b4f31"
+    },
+    {
+      "pos": [
+        0.0,
+        0.15,
+        0.6
+      ],
+      "shape": "ico",
+      "radius": 0.35,
+      "detail": 0,
+      "color": "#5e4630"
+    }
+  ]
+}

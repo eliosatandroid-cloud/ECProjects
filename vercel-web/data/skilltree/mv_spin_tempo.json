@@ -1,0 +1,37 @@
+{
+  "id": "mv_spin_tempo",
+  "branch": "spin_dance",
+  "name": "Tempo",
+  "icon": "⚡",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_as",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "After the dance, +3% attack speed per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_spin"
+  ],
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

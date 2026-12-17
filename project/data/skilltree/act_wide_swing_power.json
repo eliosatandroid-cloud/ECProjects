@@ -1,0 +1,32 @@
+{
+  "id": "act_wide_swing_power",
+  "branch": "wide_swing",
+  "name": "Empower",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_wide_swing_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_wide_swing_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_wide_swing"
+  ],
+  "tab": "active"
+}

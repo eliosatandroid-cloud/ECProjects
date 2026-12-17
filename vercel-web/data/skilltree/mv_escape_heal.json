@@ -1,0 +1,37 @@
+{
+  "id": "mv_escape_heal",
+  "branch": "escape",
+  "name": "Second Wind",
+  "icon": "🌿",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_escape_heal",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "skill_escape_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Escaping heals 1% of your health per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_escape_guard"
+  ],
+  "tab": "active",
+  "classes": [
+    "ranger"
+  ],
+  "movement": true
+}

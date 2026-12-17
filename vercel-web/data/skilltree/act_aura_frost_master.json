@@ -1,0 +1,44 @@
+{
+  "id": "act_aura_frost_master",
+  "branch": "aura_frost",
+  "name": "Resonance",
+  "icon": "👑",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_aura_frost_power",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_aura_frost_area",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "skill_aura_frost_reserve",
+      "mode": "add",
+      "perPoint": 3
+    },
+    {
+      "stat": "skill_aura_frost_drain",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+6% strength and +3% radius per point. Each point: +3 mana reserved and +0.08 mana a second.",
+  "requires": [
+    "act_aura_frost_power",
+    "act_aura_frost_reach"
+  ],
+  "tab": "active",
+  "aura": true
+}

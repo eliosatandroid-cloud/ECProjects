@@ -1,0 +1,21 @@
+{
+  "id": "aura_anthem",
+  "name": "Anthem of Heroes",
+  "icon": "🎺",
+  "type": "aura",
+  "aura": true,
+  "color": "#ffe9a8",
+  "radius": 9,
+  "reserve": 26,
+  "drain": 1.1,
+  "effects": {
+    "damage": 0.1,
+    "armour": 4,
+    "towerRate": 0.1,
+    "towerDamage": 0.1
+  },
+  "description": "Aura (one at a time; turn it on or off in battle with the aura button). Needs an instrument. Heroes in the aura deal 10% more damage and have +4 armour; towers in it fire 10% faster and hit 10% harder. Reserves 26 mana while on and drains 1.1 mana a second.",
+  "weapon": [
+    "instrument"
+  ]
+}

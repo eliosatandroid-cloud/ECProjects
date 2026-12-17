@@ -1,0 +1,36 @@
+{
+  "id": "mv_spin_cd",
+  "branch": "spin_dance",
+  "name": "Quick Recovery",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Recharges 5% faster per point (shrinks more and more slowly). Each point: the dodge costs +2% mana.",
+  "requires": [
+    "mv_spin"
+  ],
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

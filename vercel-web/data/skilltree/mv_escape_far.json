@@ -1,0 +1,37 @@
+{
+  "id": "mv_escape_far",
+  "branch": "escape",
+  "name": "Long Legs",
+  "icon": "👟",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_escape_distance",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_escape_mana",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+6% distance per point. Each point: the dodge costs +1% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_escape"
+  ],
+  "tab": "active",
+  "classes": [
+    "ranger"
+  ],
+  "movement": true
+}

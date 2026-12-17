@@ -1,0 +1,36 @@
+{
+  "id": "mv_blast_cd",
+  "branch": "blast",
+  "name": "Quick Recovery",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Recharges 5% faster per point (shrinks more and more slowly). Each point: the dodge costs +2% mana.",
+  "requires": [
+    "mv_blast"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

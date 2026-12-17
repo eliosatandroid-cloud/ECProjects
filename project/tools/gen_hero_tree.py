@@ -95,9 +95,9 @@ node('swiftness', 'speed', 'Swiftness', '💨', (1, 0), 'topaz', [('attackSpeed'
 node('fleet_foot', 'speed', 'Fleet Foot', '👟', (0, 1), 'topaz', [('moveSpeed', M, 0.04)], '+4% move speed per point.', ['swiftness'])
 node('rhythm', 'speed', 'Battle Rhythm', '🥁', (2, 1), 'topaz', [('attackSpeed', M, 0.02), ('moveSpeed', M, 0.02)], '+2% attack speed and +2% move speed per point.', ['swiftness'])
 node('light_step', 'speed', 'Light Step', '🍃', (0, 2), 'topaz', [('dodge', A, 0.015)], '+1.5% chance per point to dodge a blow (up to 50%).', ['fleet_foot'], maxp=20)
-node('long_stride', 'speed', 'Long Stride', '🏃', (1, 2), 'topaz', [('dashDistance', M, 0.06)], '+6% dash distance per point.', ['fleet_foot', 'rhythm'], maxp=15)
-node('second_wind', 'speed', 'Second Wind', '🌬', (2, 2), 'topaz', [('cooldown', M, -0.05)], 'The dash recovers 5% faster per point (shrinks more and more slowly).', ['rhythm'])
-node('slipstream', 'speed', 'Slipstream', '🌀', (1, 3), 'topaz', [('moveSpeed', M, 0.03), ('dodge', A, 0.01)], '+3% move speed and +1% dodge per point.', ['long_stride'], base=2, maxp=15)
+node('quick_feet', 'speed', 'Quick Feet', '🏃', (1, 2), 'topaz', [('moveSpeed', M, 0.03)], '+3% move speed per point.', ['fleet_foot', 'rhythm'], maxp=15)
+node('tempo', 'speed', 'Tempo', '🎵', (2, 2), 'topaz', [('attackSpeed', M, 0.03)], '+3% attack speed per point.', ['rhythm'])
+node('slipstream', 'speed', 'Slipstream', '🌀', (1, 3), 'topaz', [('moveSpeed', M, 0.03), ('dodge', A, 0.01)], '+3% move speed and +1% dodge per point.', ['quick_feet'], base=2, maxp=15)
 # ---- mana (Amethyst; regeneration Emerald; thrift Sapphire)
 node('mana_pool', 'mana', 'Mana Pool', '🔷', (1, 0), 'amethyst', [('maxMana', M, 0.08)], '+8% maximum mana per point.')
 node('meditation', 'mana', 'Meditation', '🧘', (0, 1), 'emerald', [('manaRegen', M, 0.06)], '+6% mana regeneration per point.', ['mana_pool'])
@@ -159,15 +159,86 @@ for s in sorted([x for x in skills.values() if x.get('active')], key=lambda x: x
     node(f'act_{sid}_haste', sid, 'Haste', '⏱', (1, 1), 'topaz', [(f'{k}_cooldown', A, -0.05)], 'The skill recharges 5% faster per point (shrinks more and more slowly).', [f'act_{sid}'], extra=X)
     t = s['type']
     if t == 'projectile' and s.get('amount', 1) > 1: third = ('Spread Fire', '⇶', 'count', 0.5, 'Half an extra shot per point (fractions are chances).')
-    elif t == 'rain': third = ('Downpour', '🌧', 'count', 2, '+2 arrows per point.')
+    elif t == 'rain': third = ('Downpour', '🌧', 'count', 2, '+2 arrows per point (at most 20 extra; Wide Volley raises the limit).')
     elif t == 'buff': third = ('Long Song', '🎶', 'duration', 0.08, 'The song lasts 8% longer per point.')
     elif t == 'dash_strike': third = ('Long Dive', '🏃', 'area', 0.08, '+8% dive distance per point.')
     elif s.get('pulses', 1) > 1: third = ('Flurry', '⚔', 'count', 0.25, '+25% chance per point of one more pulse (over 100%: more).')
     else: third = ('Wide Reach', '📏', 'area', 0.08, '+8% range / blast size per point.')
-    node(f'act_{sid}_3', sid, third[0], third[1], (2, 1), 'onyx', [(f'{k}_{third[2]}', A, third[3])], third[4], [f'act_{sid}'], maxp=15, extra=X)
+    node(f'act_{sid}_3', sid, third[0], third[1], (2, 1), 'onyx', [(f'{k}_{third[2]}', A, third[3])], third[4], [f'act_{sid}'], maxp=30 if t == 'rain' else 15, extra=X)
+    if t == 'rain':  # v10: a wider landing zone; every 3 points also lets Downpour go 2 arrows higher (the cap), spread thinner
+        node(f'act_{sid}_size', sid, 'Wide Volley', '⛶', (2, 2), 'onyx', [(f'{k}_size', A, 0.08), (f'{k}_mana', A, 0.02)],
+             'The arrows land over an area 8% wider per point. Every 3 points also raise the most arrows Downpour can add by 2 (the arrows still spread out: each patch of ground gets a little less, never more). Each point: the skill costs 2% more mana.',
+             [f'act_{sid}_3'], maxp=30, extra=X)
     node(f'act_{sid}_focus', sid, 'Focus', '🔷', (1, 2), 'amethyst', [(f'{k}_mana', A, -0.05)], 'The skill costs 5% less mana per point (shrinks more and more slowly).', [f'act_{sid}_haste'], extra=X)
     node(f'act_{sid}_master', sid, 'Mastery', '👑', (1, 3), g, [(f'{k}_damage', A, 0.06), (f'{k}_cooldown', A, -0.02)], '+6% skill damage (or buff strength) and 2% faster recharge per point.',
          [f'act_{sid}_power', f'act_{sid}_focus', f'act_{sid}_3'], base=3, extra=X)
+
+
+
+# ---- auras (v10): learned in the Active tab, one on at a time. They reserve mana (flat, the pool shrinks while on) and drain
+#      mana every second. Every point makes the aura stronger or wider AND reserves / drains more: nothing here makes it cheaper.
+for s in sorted([x for x in skills.values() if x.get('aura')], key=lambda x: x['id']):
+    sid = s['id']; k = f'skill_{sid}'; X = {'tab': 'active', 'aura': True}
+    node(f'act_{sid}', sid, s['name'], s.get('icon', '✦'), (1, 0), 'amethyst', [], f"Learn {s['name']}: {s.get('description', '')}", base=3, maxp=1, extra={**X, 'unlockAura': sid})
+    node(f'act_{sid}_power', sid, 'Potency', '💥', (0, 1), 'amethyst', [(f'{k}_power', A, 0.1), (f'{k}_reserve', A, 2), (f'{k}_drain', A, 0.05)],
+         '+10% aura strength per point. Each point: +2 mana reserved and +0.05 mana a second.', [f'act_{sid}'], extra=X)
+    node(f'act_{sid}_reach', sid, 'Reach', '⭕', (2, 1), 'onyx', [(f'{k}_area', A, 0.08), (f'{k}_reserve', A, 1), (f'{k}_drain', A, 0.04)],
+         '+8% aura radius per point. Each point: +1 mana reserved and +0.04 mana a second.', [f'act_{sid}'], maxp=15, extra=X)
+    node(f'act_{sid}_master', sid, 'Resonance', '👑', (1, 2), 'amethyst', [(f'{k}_power', A, 0.06), (f'{k}_area', A, 0.03), (f'{k}_reserve', A, 3), (f'{k}_drain', A, 0.08)],
+         '+6% strength and +3% radius per point. Each point: +3 mana reserved and +0.08 mana a second.', [f'act_{sid}_power', f'act_{sid}_reach'], base=3, extra=X)
+
+# ---- class dodge skills (v10): the dodge button. Always known (no learning); every point improves it. One branch per class,
+#      shown first in the Active tab. Stats: skill_<id>_<key> (add). Points that make it stronger also make it cost more mana.
+def mv(sid, cls, nid, name, icon, pos, gem, effs, mana, desc, req=None, maxp=None, base=1):
+    e = list(effs) + ([(f'skill_{sid}_mana', A, mana)] if mana else [])
+    d = desc + (f' Each point: the dodge costs +{mana * 100:g}% mana.' if mana else '')
+    node(nid, sid, name, icon, pos, gem, e, d, req, base=base, maxp=maxp, extra={'tab': 'active', 'classes': [cls], 'movement': True})
+def K(sid, key): return f'skill_{sid}_{key}'
+S = 'shield_charge'
+mv(S, 'warrior', 'mv_charge', 'Shield Charge', '🛡', (1, 0), 'diamond', [(K(S, 'damage'), A, 0.08)], 0.03, 'Your dodge button (always known; needs a shield, else a plain sidestep). +8% charge and shockwave damage per point.')
+mv(S, 'warrior', 'mv_charge_cd', 'Quick Recovery', '⏱', (0, 1), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_charge'])
+mv(S, 'warrior', 'mv_charge_slam', 'Heavy Slam', '💥', (1, 1), 'diamond', [(K(S, 'damage'), A, 0.12)], 0.04, '+12% damage per point.', ['mv_charge'])
+mv(S, 'warrior', 'mv_charge_wide', 'Wide Shockwave', '⭕', (2, 1), 'onyx', [(K(S, 'area'), A, 0.08)], 0.03, '+8% shockwave size and charge width per point.', ['mv_charge'], maxp=15)
+mv(S, 'warrior', 'mv_charge_far', 'Long Charge', '🏃', (0, 2), 'topaz', [(K(S, 'distance'), A, 0.06)], 0.02, '+6% charge distance per point.', ['mv_charge_cd'], maxp=15)
+mv(S, 'warrior', 'mv_charge_kb', 'Bulldoze', '🐂', (2, 2), 'onyx', [(K(S, 'kb'), A, 0.1)], 0.02, 'Monsters are thrown 10% further per point.', ['mv_charge_wide'], maxp=15)
+mv(S, 'warrior', 'mv_charge_master', 'Juggernaut', '👑', (1, 3), 'diamond', [(K(S, 'damage'), A, 0.05), (K(S, 'area'), A, 0.02), (K(S, 'cooldown'), A, -0.02)], 0.04, '+5% damage, +2% size and 2% faster recharge per point.', ['mv_charge_slam', 'mv_charge_far', 'mv_charge_kb'], base=3)
+S = 'earth_wall'
+mv(S, 'mage', 'mv_earth', 'Power of Earth', '⛰', (1, 0), 'onyx', [(K(S, 'damage'), A, 0.08)], 0.03, 'Your dodge button (always known; needs a staff, else a plain sidestep). +8% damage per point.')
+mv(S, 'mage', 'mv_earth_hp', 'Sturdy Stone', '🪨', (0, 1), 'onyx', [(K(S, 'hp'), A, 0.15)], 0.03, 'Walls have 15% more health per point.', ['mv_earth'])
+mv(S, 'mage', 'mv_earth_crush', 'Crushing Earth', '💥', (1, 1), 'onyx', [(K(S, 'damage'), A, 0.15)], 0.05, '+15% damage per point.', ['mv_earth'])
+mv(S, 'mage', 'mv_earth_last', 'Lasting Stone', '⌛', (2, 1), 'sapphire', [(K(S, 'duration'), A, 0.2)], 0.03, 'Walls stand 20% longer per point (3 s to start).', ['mv_earth'], maxp=25)
+mv(S, 'mage', 'mv_earth_long', 'Long Wall', '🧱', (0, 2), 'onyx', [(K(S, 'count'), A, 0.1)], 0.04, '+10% chance per point of one more wall tile (over 100%: always one more, and the rest a chance of another).', ['mv_earth_hp'], maxp=30)
+mv(S, 'mage', 'mv_earth_quake', 'Upheaval', '〰', (1, 2), 'onyx', [(K(S, 'area'), A, 0.08), (K(S, 'kb'), A, 0.08)], 0.03, '+8% blast size and knockback per point.', ['mv_earth_crush'], maxp=15)
+mv(S, 'mage', 'mv_earth_cd', 'Quick Recovery', '⏱', (2, 2), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_earth_last'])
+mv(S, 'mage', 'mv_earth_master', 'Mountain Heart', '👑', (1, 3), 'onyx', [(K(S, 'damage'), A, 0.06), (K(S, 'hp'), A, 0.06)], 0.04, '+6% damage and wall health per point.', ['mv_earth_long', 'mv_earth_quake', 'mv_earth_cd'], base=3)
+S = 'escape'
+mv(S, 'ranger', 'mv_escape', 'Escape', '🏃', (1, 0), 'topaz', [(K(S, 'distance'), A, 0.04)], 0.01, 'Your dodge button (always known). +4% distance per point.')
+mv(S, 'ranger', 'mv_escape_far', 'Long Legs', '👟', (0, 1), 'topaz', [(K(S, 'distance'), A, 0.06)], 0.01, '+6% distance per point.', ['mv_escape'], maxp=15)
+mv(S, 'ranger', 'mv_escape_cd', 'Quick Recovery', '⏱', (1, 1), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_escape'])
+mv(S, 'ranger', 'mv_escape_guard', 'Guarded Retreat', '🛡', (2, 1), 'onyx', [(K(S, 'guard'), A, 1)], 0.03, 'After escaping, every hit on you is 1 smaller per point.', ['mv_escape'], maxp=20)
+mv(S, 'ranger', 'mv_escape_dodge', 'Evasion', '💨', (0, 2), 'topaz', [(K(S, 'dodge'), A, 0.03)], 0.03, 'After escaping, +3% dodge chance per point (all dodge together up to 60%).', ['mv_escape_far'], maxp=15)
+mv(S, 'ranger', 'mv_escape_last', 'Lingering', '⌛', (1, 2), 'sapphire', [(K(S, 'duration'), A, 0.1)], 0.02, 'The after-escape effects last 10% longer per point.', ['mv_escape_cd'])
+mv(S, 'ranger', 'mv_escape_heal', 'Second Wind', '🌿', (2, 2), 'emerald', [(K(S, 'heal'), A, 0.01)], 0.03, 'Escaping heals 1% of your health per point.', ['mv_escape_guard'], maxp=20)
+mv(S, 'ranger', 'mv_escape_master', "Hunter's Instinct", '👑', (1, 3), 'topaz', [(K(S, 'power'), A, 0.08)], 0.04, 'The after-escape effects are 8% stronger per point.', ['mv_escape_dodge', 'mv_escape_last', 'mv_escape_heal'], base=3)
+S = 'spin_dance'
+mv(S, 'harlequin', 'mv_spin', 'Spinning Dance', '🌀', (1, 0), 'diamond', [(K(S, 'damage'), A, 0.1)], 0.03, 'Your dodge button (always known; not with a two-handed weapon, else a plain sidestep). +10% spin damage per point.')
+mv(S, 'harlequin', 'mv_spin_far', 'Long Twirl', '👟', (0, 1), 'topaz', [(K(S, 'distance'), A, 0.06)], 0.01, '+6% distance per point.', ['mv_spin'], maxp=15)
+mv(S, 'harlequin', 'mv_spin_cd', 'Quick Recovery', '⏱', (1, 1), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_spin'])
+mv(S, 'harlequin', 'mv_spin_tempo', 'Tempo', '⚡', (2, 1), 'topaz', [(K(S, 'as'), A, 0.03)], 0.03, 'After the dance, +3% attack speed per point.', ['mv_spin'], maxp=20)
+mv(S, 'harlequin', 'mv_spin_crit', 'Precision', '🎯', (0, 2), 'diamond', [(K(S, 'crit'), A, 0.01)], 0.03, 'After the dance, +1% crit chance per point.', ['mv_spin_far'], maxp=20)
+mv(S, 'harlequin', 'mv_spin_last', 'Lingering', '⌛', (1, 2), 'sapphire', [(K(S, 'duration'), A, 0.1)], 0.02, 'The after-dance effects last 10% longer per point.', ['mv_spin_cd'])
+mv(S, 'harlequin', 'mv_spin_storm', 'Blade Storm', '🗡', (2, 2), 'diamond', [(K(S, 'damage'), A, 0.12), (K(S, 'area'), A, 0.05)], 0.04, '+12% spin damage and +5% width per point.', ['mv_spin_tempo'])
+mv(S, 'harlequin', 'mv_spin_master', 'Crescendo', '👑', (1, 3), 'topaz', [(K(S, 'power'), A, 0.08)], 0.04, 'The after-dance effects are 8% stronger per point.', ['mv_spin_crit', 'mv_spin_last', 'mv_spin_storm'], base=3)
+S = 'blast'
+mv(S, 'bard', 'mv_blast', 'Blast', '📯', (1, 0), 'amethyst', [(K(S, 'damage'), A, 0.08)], 0.03, 'Your dodge button (always known). +8% damage per point.')
+mv(S, 'bard', 'mv_blast_stun', 'Concussion', '💫', (0, 1), 'sapphire', [(K(S, 'stun'), A, 0.08)], 0.03, 'Stuns last 8% longer per point.', ['mv_blast'], maxp=20)
+mv(S, 'bard', 'mv_blast_cd', 'Quick Recovery', '⏱', (1, 1), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_blast'])
+mv(S, 'bard', 'mv_blast_area', 'Resonance', '⭕', (2, 1), 'amethyst', [(K(S, 'area'), A, 0.08)], 0.03, '+8% blast size per point.', ['mv_blast'], maxp=15)
+mv(S, 'bard', 'mv_blast_shove', 'Shove', '👐', (0, 2), 'onyx', [(K(S, 'kbChance'), A, 0.08)], 0.02, '+8% chance per point to knock each stunned monster back.', ['mv_blast_stun'], maxp=13)
+mv(S, 'bard', 'mv_blast_loud', 'Crescendo', '💥', (2, 2), 'amethyst', [(K(S, 'damage'), A, 0.12)], 0.04, '+12% damage per point.', ['mv_blast_area'])
+mv(S, 'bard', 'mv_blast_far', 'Thunderous', '🌪', (0, 3), 'onyx', [(K(S, 'kb'), A, 0.1)], 0.02, 'Knocked-back monsters fly 10% further per point.', ['mv_blast_shove'], maxp=15)
+mv(S, 'bard', 'mv_blast_heal', 'Soothing Chord', '💚', (1, 3), 'emerald', [(K(S, 'heal'), A, 0.02)], 0.04, 'The blast heals you and every hero in it by 2% of their health per point.', ['mv_blast_cd', 'mv_blast_loud'], maxp=20)
+mv(S, 'bard', 'mv_blast_mana', 'Inspiring Chord', '🔷', (1, 4), 'amethyst', [(K(S, 'manaHeal'), A, 0.02)], 0.04, 'The blast restores 2% of mana to you and every hero in it, per point.', ['mv_blast_heal'], maxp=20)
 
 # ---- checks and write
 ids = {n['id']: n for n in nodes}

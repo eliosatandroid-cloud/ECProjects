@@ -78,7 +78,7 @@ export class Minimap {
     ctx.font = `${Math.round(11 * dpr)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const q of w.caches || []) { const p = P(q.x, q.z); ctx.fillStyle = '#000a'; ctx.fillText('✦', p[0] + dpr, p[1] + dpr); ctx.fillStyle = '#ffe27a'; ctx.fillText('✦', p[0], p[1]); }
     // monsters
-    for (const e of w.enemies.values()) dot(e.x, e.z, e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
+    for (const e of w.enemies.values()) dot(e.x, e.z, e.carry ? 3 : e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.carry ? '#ffe066' : e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
     // heroes: team mates, then you on top
     for (const Pl of w.players.values()) { const hh = Pl.hero; if (!hh || hh.dead || Pl.pid === w.me) continue; dot(hh.x, hh.z, 2.6, '#6fd0ff', '#082030'); }
     const me = w.hero;

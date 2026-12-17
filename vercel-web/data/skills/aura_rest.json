@@ -1,0 +1,16 @@
+{
+  "id": "aura_rest",
+  "name": "Song of Rest",
+  "icon": "♬",
+  "type": "aura",
+  "aura": true,
+  "color": "#7dffb0",
+  "radius": 9,
+  "reserve": 16,
+  "drain": 0.6,
+  "effects": {
+    "healFlat": 1.5,
+    "healPct": 0.008
+  },
+  "description": "Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura heals 1.5 health plus 0.8% of their health each second. Reserves 16 mana while on and drains 0.6 mana a second."
+}

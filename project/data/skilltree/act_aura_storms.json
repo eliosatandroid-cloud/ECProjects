@@ -1,0 +1,21 @@
+{
+  "id": "act_aura_storms",
+  "branch": "aura_storms",
+  "name": "Song of Storms",
+  "icon": "♫",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Song of Storms: Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura adds 5 lightning damage to each hit. Reserves 14 mana while on and drains 0.5 mana a second.",
+  "maxPoints": 1,
+  "tab": "active",
+  "aura": true,
+  "unlockAura": "aura_storms"
+}

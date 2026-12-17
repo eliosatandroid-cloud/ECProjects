@@ -5,7 +5,7 @@
  *  1. data/index.json   list of every data file (the game's ?dev mode loads them one by one)
  *  2. data/bundle.json  every data file in one (what the game normally loads: one request)
  *  3. sw.js             the service worker's list of files to keep offline, with a new version so phones update
- *  4. dist/TowerDefense-offline.html   the whole game in ONE file (open it in any browser, no server, no internet)
+ *  4. dist/HTM-offline.html   the whole game in ONE file (open it in any browser, no server, no internet)
  */
 const fs = require('fs');
 const path = require('path');
@@ -71,13 +71,14 @@ const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons/i
 let html = read('index.html');
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', '');
 html = html.replace(/<link rel="(icon|apple-touch-icon)" href="icons\/[a-z0-9-]+\.png">/g, (m, r) => `<link rel="${r}" href="${icon}">`);
+html = html.replace('src="icons/icon-192.png"', `src="${icon}"`); // the title logo
 html = html.replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${read('style.css')}\n</style>`);
 // co-op libraries (PeerJS for room codes, a QR code maker) go in first, as plain scripts
 const vendor = walk('vendor').filter((p) => p.endsWith('.js')).map((p) => `<script>\n${read(p).replace(/<\/script/gi, '<\\/script')}\n</script>\n`).join('');
 html = html.replace('<script type="module" src="js/main.js"></script>', () => `${vendor}<script>\n'use strict';\nwindow.__DATA = ${bundle};\nwindow.__ASSETS = ${JSON.stringify(assets)};\nconst __M = {};\n${client.replace(/<\/script/gi, '<\\/script')}\n</script>`);
 if (/src="js\/main\.js"|href="style\.css"/.test(html)) throw new Error('offline build: html patch failed');
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
-const out = path.join(ROOT, 'dist/TowerDefense-offline.html');
+const out = path.join(ROOT, 'dist/HTM-offline.html');
 fs.writeFileSync(out, html);
 
 console.log(`data: ${dataFiles.length} files -> data/bundle.json (${(bundle.length / 1024).toFixed(0)} KB)`);

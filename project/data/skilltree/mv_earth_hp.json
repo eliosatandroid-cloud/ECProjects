@@ -1,0 +1,36 @@
+{
+  "id": "mv_earth_hp",
+  "branch": "earth_wall",
+  "name": "Sturdy Stone",
+  "icon": "🪨",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_hp",
+      "mode": "add",
+      "perPoint": 0.15
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Walls have 15% more health per point. Each point: the dodge costs +3% mana.",
+  "requires": [
+    "mv_earth"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

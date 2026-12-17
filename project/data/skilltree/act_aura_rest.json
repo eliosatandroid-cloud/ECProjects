@@ -1,0 +1,21 @@
+{
+  "id": "act_aura_rest",
+  "branch": "aura_rest",
+  "name": "Song of Rest",
+  "icon": "♬",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Song of Rest: Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura heals 1.5 health plus 0.8% of their health each second. Reserves 16 mana while on and drains 0.6 mana a second.",
+  "maxPoints": 1,
+  "tab": "active",
+  "aura": true,
+  "unlockAura": "aura_rest"
+}

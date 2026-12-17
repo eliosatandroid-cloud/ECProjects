@@ -477,6 +477,7 @@ export class Scene {
         case 'mark': this.rings.push({ x: e.x, z: e.z, r0: e.r, r1: e.r, color: hexToRgb(e.color), t: 0, dur: e.dur, a: 0.35 }); break;
         case 'drop': this.falls.push({ x: e.x, z: e.z, t: 0, dur: 0.28, model: e.model, color: hexToRgb(e.color) }); break;
         case 'streak': this.lines.push({ x: e.x, z: e.z, face: e.face, len: e.len, w: e.w, color: hexToRgb(e.color), t: 0, dur: 0.4 }); Sfx.play('dash', { x: e.x, z: e.z }); break;
+        case 'aura': this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3, color: hexToRgb(e.color || '#ffd56a'), t: 0, dur: 0.5, a: e.on ? 0.8 : 0.3 }); Sfx.play(e.on ? 'summon' : 'thud', { x: e.x, z: e.z, vol: 0.5 }); break;
         case 'dash': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.4, color: [0.75, 0.9, 1], t: 0, dur: 0.3, a: 0.6 }); Sfx.play(e.sound || 'dash', { x: e.x, z: e.z, vol: other ? 0.4 : 1 }); break;
         case 'buff': { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 7, color: col, t: 0, dur: 0.8, a: 0.7, solid: true }); for (const t of w.towers.values()) this.burst(t.x, 2.6, t.z, col, 8, 1.4, 0.8, 0.14, 1); Sfx.play('summon'); break; }
         case 'level': {
@@ -518,6 +519,9 @@ export class Scene {
     this.lines = this.lines.filter((l) => l.t < l.dur);
     for (const z of this.zaps) z.t += dt;
     this.zaps = this.zaps.filter((z) => z.t < z.dur);
+    // auras: a slow pulse on the ground around every hero with one on
+    this.auraT = (this.auraT || 0) - dt;
+    if (this.auraT <= 0 && this.world && this.world.players) { this.auraT = 1.1; for (const P of this.world.players.values()) { const h = P.hero, sk = h && h.auraOn && h.aura && this.data.skills[h.aura]; if (sk && !h.dead) this.rings.push({ x: h.x, z: h.z, r0: (sk.radius || 9) * 0.15, r1: sk.radius || 9, color: hexToRgb(sk.color || '#ffd56a'), t: 0, dur: 1.4, a: 0.22, follow: P.pid }); } }
     for (const q of this.rings) { q.t += dt; if (q.follow) { const h = this.heroOf(q.follow); if (h) { q.x = h.x; q.z = h.z; } } }
     this.rings = this.rings.filter((q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
@@ -574,6 +578,7 @@ export class Scene {
       v.frozen = w.t < e.frozenUntil; v.slowed = w.t < e.slowUntil; v.stunned = w.t < e.stunUntil;
       v.burning = w.t < (e.burnUntil || 0) && (e.burnDps > 0 || e.burnFlag); v.shocked = w.t < (e.shockUntil || 0); v.weak = w.t < (e.weakUntil || 0); v.disrupted = w.t < (e.disruptUntil || 0); v.poisoned = (e.poison && e.poison.length > 0) || e.poisonFlag;
       if (e.ench && Math.random() < dt * 7) { const c = v.enchCol || (v.enchCol = hexToRgb((this.data.game.damageColors || {})[e.ench] || '#ffffff')), a = Math.random() * TAU, rr = e.r * 1.1; this.emit(v.x + Math.cos(a) * rr, 0.3 + Math.random() * 1.4 * v.scale, v.z + Math.sin(a) * rr, 0, 0.9, 0, 0.7, 0.13, c, 1); }
+      if (e.carry && Math.random() < dt * 14) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 0.3, (v.model.height || 1.6) * v.scale + 0.5, v.z + Math.sin(a) * 0.3, Math.cos(a) * 0.6, 1.2, Math.sin(a) * 0.6, 0.6, 0.14, [1, 0.92, 0.45], 0); } // a gem thief glitters
       if (v.burning && Math.random() < dt * 10) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 1.1, v.z + (Math.random() - 0.5) * 0.6, 0, 1.4, 0, 0.45, 0.13, [1, 0.5 + Math.random() * 0.3, 0.15], 1);
       if (v.shocked && Math.random() < dt * 8) this.emit(v.x + (Math.random() - 0.5) * 0.9, 0.4 + Math.random() * 1.4, v.z + (Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3, 0.15, 0.1, [1, 1, 0.6], 0);
       if (v.poisoned && Math.random() < dt * 5) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.7 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.5, 0, 0.5, 0, 0.6, 0.1, [0.5, 1, 0.3], 0);

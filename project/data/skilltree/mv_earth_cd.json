@@ -1,0 +1,36 @@
+{
+  "id": "mv_earth_cd",
+  "branch": "earth_wall",
+  "name": "Quick Recovery",
+  "icon": "⏱",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Recharges 5% faster per point (shrinks more and more slowly). Each point: the dodge costs +2% mana.",
+  "requires": [
+    "mv_earth_last"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

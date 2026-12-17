@@ -1,0 +1,37 @@
+{
+  "id": "mv_blast_stun",
+  "branch": "blast",
+  "name": "Concussion",
+  "icon": "💫",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_stun",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Stuns last 8% longer per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_blast"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

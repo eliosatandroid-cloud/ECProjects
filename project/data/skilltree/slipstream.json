@@ -27,6 +27,6 @@
   "description": "+3% move speed and +1% dodge per point.",
   "maxPoints": 15,
   "requires": [
-    "long_stride"
+    "quick_feet"
   ]
 }

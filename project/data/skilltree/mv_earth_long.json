@@ -1,0 +1,37 @@
+{
+  "id": "mv_earth_long",
+  "branch": "earth_wall",
+  "name": "Long Wall",
+  "icon": "🧱",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_count",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+10% chance per point of one more wall tile (over 100%: always one more, and the rest a chance of another). Each point: the dodge costs +4% mana.",
+  "maxPoints": 30,
+  "requires": [
+    "mv_earth_hp"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

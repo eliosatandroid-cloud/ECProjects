@@ -1,0 +1,38 @@
+{
+  "id": "mv_spin_master",
+  "branch": "spin_dance",
+  "name": "Crescendo",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_power",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The after-dance effects are 8% stronger per point. Each point: the dodge costs +4% mana.",
+  "requires": [
+    "mv_spin_crit",
+    "mv_spin_last",
+    "mv_spin_storm"
+  ],
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

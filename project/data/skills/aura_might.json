@@ -1,0 +1,15 @@
+{
+  "id": "aura_might",
+  "name": "Song of Might",
+  "icon": "♪",
+  "type": "aura",
+  "aura": true,
+  "color": "#ffb070",
+  "radius": 9,
+  "reserve": 14,
+  "drain": 0.5,
+  "effects": {
+    "physicalFlat": 5
+  },
+  "description": "Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura adds 5 physical damage to each hit. Reserves 14 mana while on and drains 0.5 mana a second."
+}

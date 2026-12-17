@@ -1,0 +1,33 @@
+{
+  "id": "mv_escape",
+  "branch": "escape",
+  "name": "Escape",
+  "icon": "🏃",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_escape_distance",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_escape_mana",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Your dodge button (always known). +4% distance per point. Each point: the dodge costs +1% mana.",
+  "tab": "active",
+  "classes": [
+    "ranger"
+  ],
+  "movement": true
+}

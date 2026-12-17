@@ -1,0 +1,33 @@
+{
+  "id": "mv_blast",
+  "branch": "blast",
+  "name": "Blast",
+  "icon": "📯",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_damage",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Your dodge button (always known). +8% damage per point. Each point: the dodge costs +3% mana.",
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

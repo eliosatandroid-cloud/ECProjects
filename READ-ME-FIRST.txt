@@ -1,6 +1,6 @@
-Tower Defense v9
+Heroes, Towers, Monsters (HTM) v10
 
-TowerDefense-offline.html
+HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
   Co-op from this file: "Direct connect" works on the same Wi-Fi without internet;
   room codes work when the device has internet.
@@ -15,10 +15,11 @@ vercel-web/
 project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
-  After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/TowerDefense-offline.html).
-  README.md: everything new (v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
+  After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/HTM-offline.html).
+  README.md: everything new (v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
 
 Vercel settings (if you deploy by dragging the folder into an existing project):
   Settings > Build and Deployment: Framework "Other", Build Command, Install Command and Output Directory
   all OFF (empty). Root Directory: the folder that holds the vercel-web contents (index.html at its top).
-  v9 also fixes the website's offline cache (the service worker failed to start in v8's web build).
+  The game was renamed in v10 (new name and icon). Phones that installed the old version pick up the new
+  name and icon after the update; if the home-screen icon stays old, remove it and add it again.

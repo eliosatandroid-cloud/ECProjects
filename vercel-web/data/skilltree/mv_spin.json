@@ -1,0 +1,33 @@
+{
+  "id": "mv_spin",
+  "branch": "spin_dance",
+  "name": "Spinning Dance",
+  "icon": "🌀",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spin_dance_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_spin_dance_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Your dodge button (always known; not with a two-handed weapon, else a plain sidestep). +10% spin damage per point. Each point: the dodge costs +3% mana.",
+  "tab": "active",
+  "classes": [
+    "harlequin"
+  ],
+  "movement": true
+}

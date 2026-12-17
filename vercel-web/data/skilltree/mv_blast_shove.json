@@ -1,0 +1,37 @@
+{
+  "id": "mv_blast_shove",
+  "branch": "blast",
+  "name": "Shove",
+  "icon": "👐",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_kbChance",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+8% chance per point to knock each stunned monster back. Each point: the dodge costs +2% mana.",
+  "maxPoints": 13,
+  "requires": [
+    "mv_blast_stun"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

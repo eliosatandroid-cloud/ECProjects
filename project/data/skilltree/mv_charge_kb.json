@@ -1,0 +1,37 @@
+{
+  "id": "mv_charge_kb",
+  "branch": "shield_charge",
+  "name": "Bulldoze",
+  "icon": "🐂",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_shield_charge_kb",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_shield_charge_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Monsters are thrown 10% further per point. Each point: the dodge costs +2% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_charge_wide"
+  ],
+  "tab": "active",
+  "classes": [
+    "warrior"
+  ],
+  "movement": true
+}

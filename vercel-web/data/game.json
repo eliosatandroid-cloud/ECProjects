@@ -1,6 +1,6 @@
 {
   "_readme": "Global rules. Every number here can be changed without touching code. Times are seconds, distances metres.",
-  "title": "Tower Defense",
+  "title": "Heroes, Towers, Monsters",
   "tileSize": 2,
   "startGold": 150,
   "camera": {
@@ -339,7 +339,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.9.0",
+  "version": "0.10.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -418,6 +418,21 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.10.0",
+      "title": "Heroes, Towers, Monsters",
+      "notes": [
+        "The game is now Heroes, Towers, Monsters (HTM), with a new icon.",
+        "Class dodge skills on the dodge button, each with its own branch at the top of the Active tab: Shield Charge (Warrior, shield), Power of Earth (Mage, staff: rock walls that crumble after 3 s), Escape (Ranger), Spinning Dance (Harlequin, not two-handed) and Blast (Bard). Without the gear, or the mana, the button does a plain sidestep.",
+        "New active skills: Shield Swing (needs a shield) and Wide Swing (two-handed weapons).",
+        "Auras: Song of Might, Flames, Frost and Storms, Song of Rest, Haste, and the Anthem of Heroes (needs an instrument; also speeds up towers). Pick one in the Active tab; it reserves mana and drains it while on. Turn it on and off in battle with the aura button (V).",
+        "Arrow Rain: Wide Volley makes the landing zone bigger and raises the Downpour limit (the arrows spread thinner, never denser).",
+        "Flasks can be drunk any time they hold something (5 s apart): you get what is in them, and their shields and buffs scale with how full they were.",
+        "A monster that steals a cache gem now runs for the nearest gate: catch it before it escapes.",
+        "Each save remembers its own last map and difficulty.",
+        "The old dash passives (Long Stride, Second Wind) are gone: their points are refunded."
+      ]
+    },
     {
       "version": "0.9.0",
       "title": "Roguelike levels, Healing Tower, potions",
@@ -532,7 +547,7 @@
     "perWave": 0.01
   },
   "potions": {
-    "_readme": "Two flasks that refill a point a second; drink one when it is full. cooldown: seconds between drinks (both). buffs: the mana potion's battle buffs (base values, raised by Potent Elixir). shield/resist: how long the health potion's extras last.",
+    "_readme": "Two flasks that refill a point a second (v10: drink any time they hold something and the 5 s cooldown is over: you get what is in the flask, and the shield, resistance and battle buffs are scaled by how full it was). cooldown: seconds between drinks (both). buffs: the mana potion's battle buffs (base values, raised by Potent Elixir). shield/resist: how long the health potion's extras last.",
     "cooldown": 5,
     "refill": 1,
     "saveMax": 0.5,

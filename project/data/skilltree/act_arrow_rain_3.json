@@ -19,8 +19,8 @@
       "perPoint": 2
     }
   ],
-  "description": "+2 arrows per point.",
-  "maxPoints": 15,
+  "description": "+2 arrows per point (at most 20 extra; Wide Volley raises the limit).",
+  "maxPoints": 30,
   "requires": [
     "act_arrow_rain"
   ],

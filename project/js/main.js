@@ -1,4 +1,4 @@
-// Tower Defense: boots the game, runs the loop, connects input, simulation, scene and UI.
+// Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
 import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
 import { World } from './world.js';
@@ -332,7 +332,7 @@ class Game {
   toggleBuild() {
     if (this.state !== 'play') return;
     if (this.ui.panelSel && this.ui.panelSel.build) { this.ui.closePanel(); return; }
-    const first = Object.values(this.data.towers).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+    const first = Object.values(this.data.towers).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
     this.buildMode = { type: (this.lastBuild && this.data.towers[this.lastBuild]) ? this.lastBuild : first.id };
     this.ui.openPanel({ build: true });
     this.scene.select = null;
@@ -366,7 +366,7 @@ class Game {
         continue;
       }
       // otherwise a tap on a tower opens its panel; anywhere else closes it
-      if (!s || !s.tower) { if (!this.buildMode) this.ui.closePanel(); continue; }
+      if (!s || !s.tower || ((this.world.towers.get(s.towerId) || {}).def || {}).hidden) { if (!this.buildMode) this.ui.closePanel(); continue; }
       const cur = this.ui.panelSel;
       if (cur && cur.towerId === s.towerId) { this.ui.closePanel(); continue; }
       this.buildMode = null;
@@ -407,8 +407,8 @@ class Game {
       this.handleTaps();
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
-      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), autoAttack: this.profile.settings.autoAttack };
-      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false];
+      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, autoAttack: this.profile.settings.autoAttack };
+      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false;
     }
     let ev, gdt = dt;
     if (this.mode === 'client') {
@@ -420,7 +420,7 @@ class Game {
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
       if (this.mode === 'solo' && this.ui.lvOpen) gdt = 0; // solo: the world waits while you choose
-      if (gdt > 0) for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false], potion: [false, false] }); }
+      if (gdt > 0) for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false], potion: [false, false], aura: false }); }
       ev = w.events; w.events = [];
       if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
     }
@@ -430,7 +430,8 @@ class Game {
       if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
       if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast(`A shining cache holds a ${m.name || 'gem'}!`, 'Monsters are after it too: find the ✦ on the minimap and get there first', 3.2), 2600); }
       else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
-      if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`A monster grabbed the ${m.name || 'gem'}!`, 'Kill it to get the gem back', 2.6); }
+      if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`A monster grabbed the ${m.name || 'gem'}!`, 'It is running for a gate (gold dot on the minimap): catch it before it gets away!', 3); }
+      if (e.k === 'gemEscaped') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`The thief got away with the ${m.name || 'gem'}`, 'Faster next time!', 2.4); }
       if (e.k === 'cacheOpen' && e.gem && e.pid === w.me) { const m = this.data.materials[e.gem] || {}; this.ui.toast(`+1 ${m.name || 'gem'} from the cache`, 'Every player gets one', 2.2); }
       if (e.k === 'spawn' && e.ench) {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];

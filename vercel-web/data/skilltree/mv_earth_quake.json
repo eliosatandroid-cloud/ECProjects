@@ -1,0 +1,42 @@
+{
+  "id": "mv_earth_quake",
+  "branch": "earth_wall",
+  "name": "Upheaval",
+  "icon": "〰",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_area",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_earth_wall_kb",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+8% blast size and knockback per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_earth_crush"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

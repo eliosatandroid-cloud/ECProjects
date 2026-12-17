@@ -24,6 +24,6 @@ http.createServer((req, res) => {
     res.end(buf);
   });
 }).listen(PORT, () => {
-  console.log(`Tower Defense: http://localhost:${PORT}`);
+  console.log(`Heroes, Towers, Monsters: http://localhost:${PORT}`);
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) console.log(`  on your network: http://${a.address}:${PORT}`);
 });

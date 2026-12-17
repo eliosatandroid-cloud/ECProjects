@@ -13,9 +13,9 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, minimap: true, fullscreen: true, treeZoom: 1,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
 };
-export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dash'], ['skill1', 'Active skill 1'], ['skill2', 'Active skill 2'], ['skill3', 'Active skill 3'], ['skill4', 'Active skill 4'], ['potionHp', 'Health potion'], ['potionMana', 'Mana potion'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
+export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dodge (class skill)'], ['skill1', 'Active skill 1'], ['skill2', 'Active skill 2'], ['skill3', 'Active skill 3'], ['skill4', 'Active skill 4'], ['potionHp', 'Health potion'], ['potionMana', 'Mana potion'], ['aura', 'Aura on / off'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
 
 /** A node's point limit: none unless the file sets "maxPoints" (skill unlocks are 1). */
 export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : Infinity);
@@ -305,34 +305,41 @@ export function discardItem(data, profile, uid) {
 }
 
 /** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
-export const WEAPON_TAGS = { melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
+export const WEAPON_TAGS = { shield: 'shield', melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', twoHandMelee: 'two-handed melee weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
 const MELEE_KINDS = ['sword', 'dagger', 'mace', 'hammer'];
 export function heldTags(data, profile, classId) {
   const eq = heroEquip(data, profile, classId), out = new Set();
   for (const slot of ['mainHand', 'offHand']) {
     const it = data.items[eq[slot]]; if (!it || !it.attack) continue;
     out.add(it.kind);
-    if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); }
+    if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
     if (it.twoHanded) out.add('twoHanded');
   }
+  const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
   return out;
 }
 
 export function heldKinds(data, profile, classId) { return heldTags(data, profile, classId); }
 /** '' when the skill can be used with what is held, else the reason. */
 export function weaponNeed(data, profile, classId, sk) {
-  const need = (sk && sk.weapon) || [];
-  if (!need.length) return '';
+  const need = (sk && sk.weapon) || [], not = (sk && sk.weaponNot) || [];
+  if (!need.length && !not.length) return '';
   const held = heldTags(data, profile, classId);
+  const bad = not.find((k) => held.has(k)); if (bad) return `Not with a ${WEAPON_TAGS[bad] || bad}`;
+  if (!need.length) return '';
   return need.some((k) => held.has(k)) ? '' : `Needs a ${need.map((k) => WEAPON_TAGS[k] || k).join(' or ')}`;
 }
-export function weaponNeedText(sk) { const need = (sk && sk.weapon) || []; return need.length ? need.map((k) => WEAPON_TAGS[k] || k).join(' or ') : ''; }
+export function weaponNeedText(sk) { const need = (sk && sk.weapon) || [], not = (sk && sk.weaponNot) || []; return need.length ? need.map((k) => WEAPON_TAGS[k] || k).join(' or ') : not.length ? `not a ${not.map((k) => WEAPON_TAGS[k] || k).join(' or ')}` : ''; }
 
 /* ---------------------------------------------------------------- active skills */
 
 /** Active skills learned (the first node of their branch). */
 export function learnedActives(data, profile) {
   return Object.values(data.skilltree).filter((n) => n.unlockActive && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockActive]).map((n) => n.unlockActive);
+}
+/** Auras learned (v10). */
+export function learnedAuras(data, profile) {
+  return Object.values(data.skilltree).filter((n) => n.unlockAura && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockAura]).map((n) => n.unlockAura);
 }
 /** Points spent in each active skill's branch. */
 export function activePoints(data, profile) {
@@ -343,7 +350,7 @@ export function activePoints(data, profile) {
 /** Every active skill in the player's order: their own order (dragged, saved per class) or most points first. */
 export function activeOrder(data, profile, classId) {
   const pts = activePoints(data, profile);
-  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active').map((n) => n.branch))];
+  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && !n.movement && !n.aura).map((n) => n.branch))]; // dodge skills and auras are listed apart
   const mine = ((profile.skillOrder || {})[classId] || []).filter((id) => all.includes(id));
   const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || a.localeCompare(b));
   return mine.length ? [...mine, ...rest] : rest;

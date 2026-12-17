@@ -1,0 +1,37 @@
+{
+  "id": "mv_earth_last",
+  "branch": "earth_wall",
+  "name": "Lasting Stone",
+  "icon": "⌛",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_duration",
+      "mode": "add",
+      "perPoint": 0.2
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Walls stand 20% longer per point (3 s to start). Each point: the dodge costs +3% mana.",
+  "maxPoints": 25,
+  "requires": [
+    "mv_earth"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

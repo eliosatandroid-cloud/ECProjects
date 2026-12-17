@@ -1,12 +1,12 @@
 {
   "id": "dash",
-  "name": "Dash",
+  "name": "Sidestep",
   "icon": "≫",
   "type": "dash",
-  "distance": 5,
-  "duration": 0.2,
+  "distance": 4,
+  "duration": 0.18,
   "cooldown": 4,
   "color": "#bfe6ff",
   "sound": "dash",
-  "description": "Dash where you are moving. You cannot be hurt while dashing."
+  "description": "The plain dodge: a quick step where you are moving, unhurt while stepping. Used when your class's dodge skill needs gear you are not holding, or when you are out of mana for it."
 }

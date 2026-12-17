@@ -1,0 +1,36 @@
+{
+  "id": "mv_blast_loud",
+  "branch": "blast",
+  "name": "Crescendo",
+  "icon": "💥",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_damage",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+12% damage per point. Each point: the dodge costs +4% mana.",
+  "requires": [
+    "mv_blast_area"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

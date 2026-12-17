@@ -201,3 +201,11 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 - `game.json` **coop**: `budgetPerPlayer, hpPerPlayer, damagePerPlayer, breakPerPlayer`; `caches.gemChance`.
 - Towers: `attack.turnSpeed` (degrees per second; the turret fires once aimed). `attack.type: "heal"` with `heal` (share of max HP), `healFlat`, `healHeroes`. Tree stats `turnSpeed, heal, guard, auraRate, auraDamage, auraRange, auraCrit`.
 - Tower tree nodes have `branch` (the root they hang from); the game shows the roots in a column like the hero trees. `tools/gen_trees.py` fills it in.
+
+
+## v10 additions
+
+- Dodge skills: `data/skills/*.json` with `"movement": "<classId>"` and `type` `charge | earthwall | escape | spindance | blast` (see each file's fields). `weaponNot: ["twoHanded"]` forbids a weapon kind. `data/skills/dash.json` is the plain sidestep. Their tree nodes carry `movement: true` and stats `skill_<id>_damage | cooldown | mana | area | distance | kb | duration | power | count | hp | stun | kbChance | heal | manaHeal | guard | dodge | as | crit`.
+- Auras: skills with `"type": "aura"`, `radius`, `reserve` (flat mana), `drain` (mana a second) and `effects` (`physicalFlat`, `fireFlat`, ..., `healFlat`, `healPct`, `attackSpeed`, `moveSpeed`, `damage`, `armour`, `towerRate`, `towerDamage`). Nodes: `unlockAura`; stats `skill_<id>_power | area | reserve | drain`.
+- `data/towers/earth_wall.json` is a hidden tower (`"hidden": true`): never in the build menu or trees.
+- Arrow Rain: `skill_arrow_rain_size`; `maxExtra` (default 20) caps Downpour, +2 for every 3 Wide Volley points.

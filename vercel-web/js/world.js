@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor } from './profile.js';
+import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor, learnedAuras } from './profile.js';
 import { TYPES, hitExtras, typeDamageStat, GAINS, critPowerStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -297,13 +297,17 @@ export class World {
       P.equip = heroEquip(this.data, P.profile, P.classId); // what the hero holds (the inventory)
       P.actives = heroActives(this.data, P.profile, P.classId); // active skills on buttons 1-2 (keys 1-4)
       P.skills = P.actives;
-      P.attack = heroAttack(this.data, P.profile, P.classId); // the weapon's attack, or the form picked in the Attack branch
+      P.attack = heroAttack(this.data, P.profile, P.classId);
+      P.moveSkill = (Object.values(this.data.skills).find((s) => s.movement === P.classId) || {}).id || null; // the class's dodge skill
+      { const au = P.profile.aura, sk = this.data.skills[au]; P.auraId = sk && learnedAuras(this.data, P.profile).includes(au) && !weaponNeed(this.data, P.profile, P.classId, sk) ? au : null; } // the aura picked in the tree
+      P.auraFx = {}; // the weapon's attack, or the form picked in the Attack branch
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
       P.hero = {
         pid: P.pid, x: c.x + Math.cos(a) * off, z: c.z + Math.sin(a) * off, face: c.face, r: 0.4,
-        hp: st.maxHp, maxHp: st.maxHp, mana: st.maxMana || 0, maxMana: st.maxMana || 0, flask: { hp: Math.round(st.hpFlask * (st.flaskSize || 1)), mana: Math.round(st.manaFlask * (st.flaskSize || 1)) }, potCd: 0, shield: 0, shieldUntil: 0, resistUntil: 0, pbuff: null, level: 1, xp: 0, dead: false, respawn: 0,
+        hp: st.maxHp, maxHp: st.maxHp, mana: st.maxMana || 0, auraOn: false, aura: null, maxMana: st.maxMana || 0, flask: { hp: Math.round(st.hpFlask * (st.flaskSize || 1)), mana: Math.round(st.manaFlask * (st.flaskSize || 1)) }, potCd: 0, shield: 0, shieldUntil: 0, resistUntil: 0, pbuff: null, level: 1, xp: 0, dead: false, respawn: 0,
         cd: {}, act: null, dashT: 0, dashVx: 0, dashVz: 0, invuln: 1.5, lastHurt: -9, moveX: 0, moveZ: 0, moving: false, aim: null,
       };
+      if (P.auraId && P.profile.auraOn !== false) this.setAura(P, true, true);
       P.run = { gold: Math.round(st.startGold), stones: 0, gems: {}, kills: 0, wave: 0, bossesKilled: 0, earnedGold: 0, startTime: 0 };
       n++;
     }
@@ -572,6 +576,7 @@ export class World {
     if (this.pathT <= 0) { this.pathT = (this.G.pathing && this.G.pathing.interval) || 1; if (this.flowDirty || this.wallsChanged) { this.wallsChanged = false; this.computeFlow(); } }
     this.updateWaves(dt);
     this.updateGrid();
+    this.updateAuras();
     for (const P of this.players.values()) this.updateHero(P, dt, inputs[P.pid] || P.input);
     this.updateEnemies(dt);
     this.updateTowers(dt);
@@ -618,7 +623,7 @@ export class World {
 
   heroDamageMult(P, skill) {
     const lv = (this.G.hero && this.G.hero.perLevel) || {};
-    let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1));
+    let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1)) * this.auraMult(P, 'damage');
     return m * (P.stats.attackDamage || 1);
   }
 
@@ -653,7 +658,13 @@ export class World {
     const H = this.G.hero || {};
     const regen = st.hpRegen + (this.t - h.lastHurt > (H.outOfCombatAfter || 4) ? H.regenOutOfCombat || 0 : 0); // catch your breath between fights
     if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + regen * dt);
-    if (h.mana < h.maxMana) h.mana = Math.min(h.maxMana, h.mana + this.manaRegen(P) * dt);
+    const mcap = this.manaCap(P); h.reserve = h.maxMana - mcap; h.auraId = P.auraId;
+    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * dt);
+    if (h.mana > mcap) h.mana = mcap; // an aura's reserve
+    if (h.auraOn) { h.mana -= this.auraCost(P).drain * dt; if (h.mana <= 0.05) { h.mana = 0; this.setAura(P, false); this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'Out of mana: the aura fades' }); } }
+    const afx = P.auraFx || {};
+    if ((afx.healFlat || afx.healPct) && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + ((afx.healFlat || 0) + (afx.healPct || 0) * h.maxHp) * dt); // Song of Rest
+    if (input && input.aura) { input.aura = false; this.setAura(P, !h.auraOn); } // used up at once: a frame can run the world twice
     if (h.act) { h.act.t += dt; if (h.act.t >= h.act.dur) h.act = null; }
 
     // dash
@@ -661,7 +672,7 @@ export class World {
       h.dashT -= dt;
       this.moveCircle(h, h.dashVx * dt, h.dashVz * dt, false);
       if (h.dashStrike) this.dashStrikeHits(P);
-      if (h.dashT <= 0) h.dashStrike = null;
+      if (h.dashT <= 0) { h.dashStrike = null; if (h.dashEnd) { const f = h.dashEnd; h.dashEnd = null; f(); } }
       return;
     }
     const mx = input ? input.mx || 0 : 0, mz = input ? input.mz || 0 : 0;
@@ -669,11 +680,11 @@ export class World {
     h.moving = ml > 0.05;
     const slow = h.act && h.act.slow ? 1 - h.act.slow : 1;
     if (h.moving) {
-      const sp = st.moveSpeed * slow * Math.min(1, ml);
+      const sp = st.moveSpeed * slow * Math.min(1, ml) * (1 + ((P.auraFx || {}).moveSpeed || 0));
       this.moveCircle(h, (mx / ml) * sp * dt, (mz / ml) * sp * dt, false);
       if (!h.act) h.face = Math.atan2(mz, mx);
     }
-    if (input && input.dash && !(h.cd.dash > 0)) this.heroDash(P, input);
+    if (input && input.dash && !(h.cd.dash > 0)) this.heroDodge(P, input);
     // potions: each flask refills a point a second (Quick Brew: faster); drink one when it is full, 5 s apart
     this.updateFlasks(P, dt);
     if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind);
@@ -714,42 +725,190 @@ export class World {
     if (h.pbuff && h.pbuff.until <= this.t) h.pbuff = null;
     if (h.shield > 0 && h.shieldUntil <= this.t) h.shield = 0;
   }
-  /** Drink a potion: only from a full flask, at most every 5 s (both together). */
+  /** Drink a potion (v10): from any flask with something in it, at most every 5 s (both together). It gives what it holds;
+   *  shields, resistance and battle buffs are scaled by how full it was. */
   drinkPotion(P, kind) {
     const h = P.hero, st = P.stats, Pt = this.G.potions || {}, cap = this.flaskCap(P, kind);
     if (h.dead) return;
     if (h.potCd > 0) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'Potions are still settling' }); return; }
-    if (h.flask[kind] < cap - 1e-6) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'The flask is not full yet' }); return; }
+    const amt = h.flask[kind], f = cap > 0 ? Math.min(1, amt / cap) : 0;
+    if (amt < 1) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'The flask is empty' }); return; }
     h.potCd = Pt.cooldown || 5;
-    if (!(Math.random() < Math.min(Pt.saveMax || 0.5, st.flaskSave || 0))) h.flask[kind] = 0; // Bottomless: sometimes it stays full
+    if (!(Math.random() < Math.min(Pt.saveMax || 0.5, st.flaskSave || 0))) h.flask[kind] = 0; // Bottomless: sometimes it stays as it was
     if (kind === 'hp') {
-      h.hp = Math.min(h.maxHp, h.hp + cap);
+      h.hp = Math.min(h.maxHp, h.hp + amt);
       const dur = (Pt.hpDuration || 6) * (1 + (st.hpPotionDuration || 0));
-      if (st.hpPotionShield > 0) { h.shield = h.maxHp * st.hpPotionShield; h.shieldUntil = this.t + dur; }
-      if (st.hpPotionResist > 0) h.resistUntil = this.t + dur;
+      if (st.hpPotionShield > 0) { h.shield = h.maxHp * st.hpPotionShield * f; h.shieldUntil = this.t + dur; }
+      if (st.hpPotionResist > 0) { h.resistUntil = this.t + dur; h.resistAmt = st.hpPotionResist * f; }
     } else {
-      h.mana = Math.min(h.maxMana, h.mana + cap);
+      h.mana = Math.min(this.manaCap(P), h.mana + amt);
       if (Math.random() < Math.min(1, st.manaPotionBuff || 0)) {
         const B = Pt.buffs || [], b = B[Math.floor(Math.random() * B.length)];
         if (b) {
           const el = TYPES.filter((t) => t !== 'physical')[Math.floor(Math.random() * 6)];
-          h.pbuff = { id: b.id, name: b.name, stat: b.stat, value: b.value * (1 + (st.manaPotionPower || 0)), el, color: b.color, until: this.t + (Pt.buffDuration || 6) * (1 + (st.manaPotionDuration || 0)) };
+          h.pbuff = { id: b.id, name: b.name, stat: b.stat, value: b.value * (1 + (st.manaPotionPower || 0)) * f, el, color: b.color, until: this.t + (Pt.buffDuration || 6) * (1 + (st.manaPotionDuration || 0)) };
           this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: b.stat === 'elemental' ? `${b.name}: ${el}` : b.name, color: b.color, dur: h.pbuff.until - this.t });
         }
       }
     }
-    this.emit({ k: 'potion', pid: P.pid, kind, x: h.x, z: h.z, v: cap });
+    this.emit({ k: 'potion', pid: P.pid, kind, x: h.x, z: h.z, v: Math.round(amt) });
   }
 
+  /** A gem thief (v10): it picks the nearest gate and runs for it, a little faster than usual. */
+  startFlee(e) {
+    let best = null, bd = 1e9;
+    for (const g of this.gates) { const d = Math.hypot(g.x - e.x, g.z - e.z); if (d < bd) { bd = d; best = g; } }
+    if (!best) return;
+    e.flee = best; e.speed *= 1.25; e.chasing = false;
+  }
+  /** The way to a gate (worked out once per gate, again when walls change). */
+  gateField(g) {
+    this.gateFields = this.gateFields || {};
+    const c = this.gateFields[g.id];
+    if (c && c.gen === this.heroGen) return c.f;
+    const f = this.field([g.j * this.N + g.i], this.breakCost(false));
+    this.gateFields[g.id] = { f, gen: this.heroGen };
+    return f;
+  }
+
+  /* =============================================================== auras (v10) */
+
+  /** Mana an aura reserves (flat) and drains a second: its own numbers plus every point in its branch (never less). */
+  auraCost(P) {
+    const sk = this.data.skills[P.auraId]; if (!sk) return { reserve: 0, drain: 0 };
+    return { reserve: (sk.reserve || 0) + this.skillMod(P, sk, 'reserve'), drain: (sk.drain || 0) + this.skillMod(P, sk, 'drain') };
+  }
+  /** The mana the hero can hold right now: the pool less the aura's reserve. */
+  manaCap(P) { const h = P.hero; return Math.max(0, h.maxMana - (h.auraOn ? this.auraCost(P).reserve : 0)); }
+  setAura(P, on, quiet) {
+    const h = P.hero, sk = this.data.skills[P.auraId];
+    if (on && !sk) { if (!quiet) this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'Pick an aura in the Active tab of the hero tree' }); return; }
+    if (on && this.auraCost(P).reserve >= h.maxMana) { if (!quiet) this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'Not enough mana to reserve for the aura' }); return; }
+    h.auraOn = !!on; h.aura = on ? sk.id : null;
+    if (!quiet) this.emit({ k: 'aura', pid: P.pid, x: h.x, z: h.z, on: !!on, name: sk ? sk.name : '', color: sk ? sk.color : '#fff' });
+  }
+  /** Every hero (and, for the Anthem, every tower) in reach of an aura gets its effects; the same aura twice counts once (the strongest). */
+  updateAuras() {
+    for (const P of this.players.values()) P.auraFx = {};
+    this.towerAura = null;
+    for (const P of this.players.values()) {
+      const h = P.hero; if (!h.auraOn || h.dead) continue;
+      const sk = this.data.skills[h.aura]; if (!sk) continue;
+      const pw = 1 + this.skillMod(P, sk, 'power'), r = (sk.radius || 9) * (1 + this.skillMod(P, sk, 'area'));
+      const fx = Object.fromEntries(Object.entries(sk.effects || {}).map(([k, v]) => [k, v * pw]));
+      for (const Q of this.players.values()) {
+        const o = Q.hero; if (o.dead || Math.hypot(o.x - h.x, o.z - h.z) > r) continue;
+        for (const [k, v] of Object.entries(fx)) if (!k.startsWith('tower')) Q.auraFx[k] = Math.max(Q.auraFx[k] || 0, v);
+      }
+      if (fx.towerRate || fx.towerDamage) (this.towerAura = this.towerAura || []).push({ x: h.x, z: h.z, r, rate: fx.towerRate || 0, damage: fx.towerDamage || 0 });
+    }
+  }
+  auraMult(P, k) { return 1 + ((P.auraFx || {})[k] || 0); }
+
+  /* =============================================================== class dodge skills (v10): the dodge button */
+
+  /** The dodge: the class's own skill (Shield Charge, Power of Earth, Escape, Spinning Dance, Blast), or a plain sidestep
+   *  when the hero lacks the gear for it or the mana. */
+  heroDodge(P, input) {
+    const h = P.hero, data = this.data, sk = data.skills[P.moveSkill];
+    let dx = input.mx || 0, dz = input.mz || 0;
+    if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
+    const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    let why = sk ? weaponNeed(data, P.profile, P.classId, sk) : 'none';
+    const cost = sk ? this.skillCost(P, sk) : 0;
+    if (!why && h.mana < cost) why = 'Not enough mana';
+    if (why) { if (sk && !(h.noDodgeAt > this.t - 4)) { h.noDodgeAt = this.t; this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: `${why}: sidestep` }); } return this.heroDash(P, { mx: dx, mz: dz }); }
+    h.mana -= cost;
+    const mod = (k) => this.skillMod(P, sk, k), st = P.stats;
+    h.cd.dash = sk.cooldown * factor(mod('cooldown'));
+    h.face = Math.atan2(dz, dx);
+    const ty = sk.damageType || 'physical';
+    const mkHit = (dmg, kb) => ({ mainShare: 1, pierceArm: st.armourPierce || 0, dmg: dmg * (this.heroDamageMult(P, sk) / (st.attackDamage || 1)) * (1 + mod('damage')) * (st[typeDamageStat(ty)] || 1),
+      type: ty, crit: st.critChance || 0, critMul: 1.5 + (st.critDamage || 0), kb: kb || 0, src: 'hero', pid: P.pid, skill: sk.id, extra: [], ce: hitExtras(st, ty).ce });
+    const dashTo = (dist, dur) => { h.dashT = dur; h.dashVx = dx * dist / dur; h.dashVz = dz * dist / dur; h.invuln = Math.max(h.invuln, dur + 0.1); };
+    const buffFor = (o) => { const pw = 1 + mod('power'); h.mbuff = { until: this.t + (sk.duration || 0.2) + (sk.buffTime || 2) * (1 + mod('duration')), guard: ((o.guard || 0) + mod('guard')) * pw, dodge: ((o.dodge || 0) + mod('dodge')) * pw, as: ((o.as || 0) + mod('as')) * pw, crit: ((o.crit || 0) + mod('crit')) * pw, color: sk.color, name: sk.name }; };
+    this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound });
+    switch (sk.type) {
+      case 'charge': { // Shield Charge: shove aside along the way, then a shockwave
+        const dist = sk.distance * (1 + mod('distance')), ar = 1 + mod('area'), kb = 1 + mod('kb');
+        dashTo(dist, sk.duration);
+        h.dashStrike = { hit: mkHit(sk.damage, sk.sideKb * kb), w: sk.width * ar, hitSet: new Set() };
+        this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: sk.width * ar, color: sk.color });
+        h.dashEnd = () => {
+          const r = sk.blastRadius * ar, hit = mkHit(sk.blastDamage, sk.blastKb * kb);
+          this.emit({ k: 'slam', x: h.x, z: h.z, r, color: sk.color });
+          for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - h.x, e.z - h.z) < r + e.r) this.damageEnemy(e, hit, h.x, h.z);
+        };
+        break;
+      }
+      case 'earthwall': { // Power of Earth: a line of rock walls across your path, a blast that throws monsters back
+        const n = (sk.length || 3) + this.rollCount(mod('count')), px = -dz, pz = dx, T = this.tile;
+        const cx = h.x + dx * (sk.ahead || 2.2), cz = h.z + dz * (sk.ahead || 2.2), done = new Set(), struck = new Set();
+        const hit = mkHit(sk.damage, sk.kb * (1 + mod('kb'))), r = sk.radius * (1 + mod('area'));
+        const life = (sk.life || 3) * (1 + mod('duration')), hp = (sk.wallHp || 150) * (1 + mod('hp')) * (1 + 0.04 * (h.level - 1));
+        for (let k = 0; k < n; k++) {
+          const off = (k - (n - 1) / 2) * T, x = cx + px * off, z = cz + pz * off, i = this.tileOf(x), j = this.tileOf(z), key = j * this.N + i;
+          if (done.has(key) || !this.inGrid(i, j) || this.cells[key] !== FREE) continue;
+          if (this.heroes().some((o) => Math.abs(o.x - this.tx(i)) < T / 2 + o.r && Math.abs(o.z - this.tx(j)) < T / 2 + o.r)) continue;
+          done.add(key);
+          const wx = this.tx(i), wz = this.tx(j);
+          // monsters standing there are thrown clear first
+          for (const e of this.enemies.values()) if (Math.abs(e.x - wx) < T / 2 + e.r && Math.abs(e.z - wz) < T / 2 + e.r) { e.x += dx * (T * 0.9); e.z += dz * (T * 0.9); }
+          if (this.data.towers.earth_wall) {
+            const t = this.makeTower({ id: this.nextId++, type: 'earth_wall', i, j, owner: P.pid, invested: 0, built: this.t });
+            this.recalcTower(t, true); t.maxHp = t.hp = hp; t.expires = this.t + life; t.summoned = true;
+            this.placeTower(t);
+            this.emit({ k: 'build', id: t.id, pid: P.pid, x: t.x, z: t.z, type: 'earth_wall', quiet: true });
+          }
+          this.emit({ k: 'boom', x: wx, z: wz, r, color: sk.color, small: true });
+          for (const e of [...this.enemies.values()]) if (!struck.has(e.id) && Math.hypot(e.x - wx, e.z - wz) < r + e.r) { struck.add(e.id); this.damageEnemy(e, hit, wx - dx, wz - dz); }
+        }
+        this.pathT = Math.min(this.pathT || 0, 0.1);
+        break;
+      }
+      case 'escape': { // Escape: a long quick dash, then a moment of guard / dodge, and a little health
+        dashTo(sk.distance * (1 + mod('distance')), sk.duration);
+        buffFor({ guard: sk.guard, dodge: sk.dodge });
+        if (mod('heal') > 0) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * mod('heal')); this.emit({ k: 'heal', pid: P.pid, x: h.x, z: h.z, v: Math.round(h.maxHp * mod('heal')) }); }
+        this.emit({ k: 'dash', pid: P.pid, x: h.x, z: h.z, sound: sk.sound });
+        this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: h.mbuff.until - this.t, own: true });
+        break;
+      }
+      case 'spindance': { // Spinning Dance: spin away nicking monsters, then faster attacks and sharper crits
+        const dist = sk.distance * (1 + mod('distance'));
+        dashTo(dist, sk.duration);
+        h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area')), hitSet: new Set() };
+        buffFor({ as: sk.attackSpeed, crit: sk.crit });
+        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: 1.4, arc: 360, color: sk.color, ring: true });
+        this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: sk.width, color: sk.color });
+        this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: h.mbuff.until - this.t, own: true });
+        break;
+      }
+      case 'blast': { // Blast: stun everything around; Shove knocks some back; deep nodes heal heroes in it
+        const r = sk.radius * (1 + mod('area')), stun = sk.stun * (1 + mod('stun')), kbC = (sk.kbChance || 0) + mod('kbChance');
+        const hit = mkHit(sk.damage, 0), hitKb = mkHit(sk.damage, sk.kb * (1 + mod('kb')));
+        h.invuln = Math.max(h.invuln, 0.25);
+        this.emit({ k: 'boom', x: h.x, z: h.z, r, color: sk.color });
+        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: r, arc: 360, color: sk.color, ring: true });
+        for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - h.x, e.z - h.z) < r + e.r) { this.damageEnemy(e, Math.random() < kbC ? hitKb : hit, h.x, h.z); if (this.enemies.has(e.id)) this.stunEnemy(e, stun); }
+        const hl = mod('heal'), mn = mod('manaHeal');
+        if (hl > 0 || mn > 0) for (const Q of this.players.values()) { const o = Q.hero; if (o.dead || Math.hypot(o.x - h.x, o.z - h.z) > r + o.r) continue; if (hl > 0) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hl); if (mn > 0) o.mana = Math.min(this.manaCap(Q), o.mana + o.maxMana * mn); this.emit({ k: 'heal', pid: Q.pid, x: o.x, z: o.z, v: Math.round(o.maxHp * hl) }); }
+        break;
+      }
+      default: return this.heroDash(P, { mx: dx, mz: dz });
+    }
+  }
+
+  /** The plain sidestep. */
   heroDash(P, input) {
     const h = P.hero, sk = this.data.skills.dash || { distance: 5, duration: 0.2, cooldown: 4 };
     let dx = input.mx || 0, dz = input.mz || 0;
     if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
     const l = Math.hypot(dx, dz) || 1;
-    const dist = sk.distance * (P.stats.dashDistance || 1);
+    const dist = sk.distance;
     h.dashT = sk.duration; h.dashVx = (dx / l) * dist / sk.duration; h.dashVz = (dz / l) * dist / sk.duration;
     h.invuln = Math.max(h.invuln, sk.duration + 0.05);
-    h.cd.dash = sk.cooldown * P.stats.cooldown;
+    h.cd.dash = sk.cooldown;
     h.face = Math.atan2(dz, dx);
     this.emit({ k: 'dash', pid: P.pid, x: h.x, z: h.z, sound: sk.sound });
   }
@@ -778,7 +937,8 @@ export class World {
     const face = Math.atan2(tz - h.z, tx - h.x);
     h.face = face;
     const pb = h.pbuff && h.pbuff.until > this.t ? h.pbuff : null; // a battle buff from the mana potion
-    const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1);
+    const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
+    const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
     const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + (st.spellCooldown || 0)) : sk.cooldown / as;
     if (isSkill) h.cd[sk.id] = cd; else h.cd.attack = cd;
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
@@ -794,7 +954,7 @@ export class World {
     const extra = weak ? [] : hx.extra.slice();
     // flat damage of each type (element branches): raised by the damage bonuses; part of the attack, or an extra hit of that type
     const flats = [];
-    for (const t of TYPES) { const f = st[t + 'Flat'] || 0; if (f > 0) flats.push([t, f * this.heroDamageMult(P, sk) * (st[typeDamageStat(t)] || 1)]); }
+    for (const t of TYPES) { const f = (st[t + 'Flat'] || 0) + ((P.auraFx || {})[t + 'Flat'] || 0); if (f > 0) flats.push([t, f * this.heroDamageMult(P, sk) * (st[typeDamageStat(t)] || 1)]); }
     for (const [t, f] of flats) if (t === ty) base += f;
     for (const [t, f] of flats) if (t !== ty && base > 0) extra.push({ type: t, share: f / base });
     // conversion (items such as the Ember Blade): part of the damage becomes another type
@@ -806,7 +966,7 @@ export class World {
       if (c > 0) { mainShare -= c; extra.push({ type: t, share: c * (st[typeDamageStat(t)] || 1) / (st[typeDamageStat(ty)] || 1) }); }
     }
     if (pb && pb.stat === 'elemental') extra.push({ type: pb.el, share: pb.value });
-    const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
+    const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
     const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1);
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
@@ -845,7 +1005,9 @@ export class World {
         break;
       }
       case 'rain': {
-        const cx = tx, cz = tz, rad = sk.radius * area, cnt = Math.round(sk.count + more);
+        // Wide Volley: a wider landing zone; every 3 of its points raise the Downpour cap by 2 (more arrows, but over a larger area: thinner per patch)
+        const sz = this.skillMod(P, sk, 'size'), cap = (sk.maxExtra || 20) + 2 * Math.floor(sz / 0.08 / 3 + 1e-6);
+        const cx = tx, cz = tz, rad = sk.radius * area * (1 + sz), cnt = Math.round(sk.count + Math.min(more, cap));
         this.emit({ k: 'mark', x: cx, z: cz, r: rad, color: sk.color, dur: sk.duration + 0.4 });
         for (let i = 0; i < cnt; i++) {
           const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * rad, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
@@ -967,13 +1129,15 @@ export class World {
   damageHero(P, amount, type, x, z) {
     const h = P.hero;
     if (h.dead || h.invuln > 0 || h.dashT > 0) return;
-    const dodge = Math.min((this.G.hero && this.G.hero.maxDodge) || 0.5, P.stats.dodge || 0);
+    const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // after a dodge skill: guard and dodge
+    const dodge = Math.min(mb && mb.dodge ? 0.6 : (this.G.hero && this.G.hero.maxDodge) || 0.5, (P.stats.dodge || 0) + (mb ? mb.dodge : 0));
     if (dodge > 0 && Math.random() < dodge) { this.emit({ k: 'dodge', pid: P.pid, x: h.x, z: h.z }); return; }
     const k = (this.G.armour && this.G.armour.k) || 50;
-    const arm = Math.max(0, P.stats.armour || 0);
+    const arm = Math.max(0, (P.stats.armour || 0) + ((P.auraFx || {}).armour || 0));
     let d = amount * (1 - arm / (arm + k)) * ((this.G.hero && this.G.hero.damageTaken) || 1);
-    if (h.resistUntil > this.t) d *= 1 - Math.min(((this.G.potions || {}).resistMax) || 0.5, P.stats.hpPotionResist || 0); // Stoneflesh
+    if (h.resistUntil > this.t) d *= 1 - Math.min(((this.G.potions || {}).resistMax) || 0.5, h.resistAmt === undefined ? P.stats.hpPotionResist || 0 : h.resistAmt); // Stoneflesh
     if (h.shield > 0) { const a = Math.min(h.shield, d); h.shield -= a; d -= a; } // Iron Tonic shield soaks it first
+    if (mb && mb.guard) d = Math.max(0, d - mb.guard); // Escape: every hit a little smaller
     if (P.lm && P.lm.dmgTaken) d *= P.lm.dmgTaken; // level-up choices
     h.hp -= d; h.lastHurt = this.t;
     this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type });
@@ -1098,11 +1262,16 @@ export class World {
       if (!e.chasing && !e.carry && !e.boss && e.inside && e.id % 3 === 0 && this.caches.length) {
         const gq = this.caches.find((q) => q.gem && Math.hypot(q.x - e.x, q.z - e.z) < 22);
         if (gq) {
-          if (Math.hypot(gq.x - e.x, gq.z - e.z) < 1.2 + e.r) { e.carry = gq.gem; gq.gem = null; this.emit({ k: 'gemStolen', id: e.id, cache: gq.id, mat: e.carry, x: gq.x, z: gq.z }); }
+          if (Math.hypot(gq.x - e.x, gq.z - e.z) < 1.2 + e.r) { e.carry = gq.gem; gq.gem = null; this.startFlee(e); this.emit({ k: 'gemStolen', id: e.id, cache: gq.id, mat: e.carry, x: gq.x, z: gq.z }); }
           else tg = { kind: 'spot', x: gq.x, z: gq.z };
         }
       }
-      if (e.blockTower && this.towers.has(e.blockTower)) tg = { kind: 'tower', id: e.blockTower };
+      // a thief with a gem runs for the nearest gate and is gone once it gets there
+      if (e.carry && e.flee) {
+        e.chasing = false; tg = { kind: 'spot', x: e.flee.x, z: e.flee.z, flee: true };
+        if (Math.hypot(e.flee.x - e.x, e.flee.z - e.z) < this.tile * 1.3) { this.emit({ k: 'gemEscaped', id: e.id, mat: e.carry, x: e.x, z: e.z }); this.enemies.delete(e.id); continue; }
+      }
+      if (e.blockTower && this.towers.has(e.blockTower) && !e.carry) tg = { kind: 'tower', id: e.blockTower };
       else e.blockTower = 0;
       e.target = tg;
       const reach = (A.range || 1.2) * (A.type === 'projectile' ? ((this.mods && this.mods.range) || 1) : 1);
@@ -1131,7 +1300,8 @@ export class World {
         // ranged monsters walk straight at the cavern (they shoot over walls) unless a wall keeps them out of range
         if (tg.kind === 'cavern' && A.type === 'projectile' && !(e.detourUntil > this.t)) F = this.flowDirect;
         if (tg.kind === 'hero') F = this.heroField(this.players.get(h.pid));
-        if (tg.kind === 'spot') { // a path to the shiny cache (worked out once per cache)
+        if (tg.kind === 'spot' && tg.flee) F = this.gateField(e.flee);
+        else if (tg.kind === 'spot') { // a path to the shiny cache (worked out once per cache)
           const gq = this.caches.find((q) => q.x === tg.x && q.z === tg.z);
           if (gq && (!gq.flow || gq.gen !== this.heroGen)) { gq.flow = this.field([this.tileOf(gq.z) * N + this.tileOf(gq.x)], this.breakCost(false)); gq.gen = this.heroGen; }
           F = gq && gq.flow ? gq.flow : F;
@@ -1562,7 +1732,7 @@ export class World {
     return Math.hypot(this.tx(i) - h.x, this.tx(j) - h.z) <= this.buildRange() + this.tile * 0.5;
   }
   /** Your own towers, or towers of a player who has left. */
-  canModify(t, pid = this.me) { return t.owner === pid || !this.players.has(t.owner); }
+  canModify(t, pid = this.me) { return !t.def.hidden && (t.owner === pid || !this.players.has(t.owner)); }
 
   buildCost(def, pid = this.me) { const m = towerTreeMods(this.data, this.playerOf(pid).profile, def.id); return Math.round(def.cost * factor(m.mult.buildCost)); }
 
@@ -1801,6 +1971,8 @@ export class World {
   updateTowers(dt) {
     const T = this.G.towers || {};
     const rm = this.towerRateMult();
+    // Power of Earth walls crumble when their time is up
+    for (const t of [...this.towers.values()]) if (t.expires && t.expires <= this.t) this.removeTower(t, true);
     // Healing Tower auras (evolution): every tower in range of one gets its best bonus
     for (const t of this.towers.values()) t.aura = null;
     for (const hTw of this.towers.values()) {
@@ -1812,6 +1984,12 @@ export class World {
         const a = t.aura || (t.aura = { rate: 0, damage: 0, range: 0, crit: 0 });
         a.rate = Math.max(a.rate, au.rate); a.damage = Math.max(a.damage, au.damage); a.range = Math.max(a.range, au.range); a.crit = Math.max(a.crit, au.crit);
       }
+    }
+    // Anthem of Heroes (hero aura): towers near the hero fire faster and hit harder, on top of any shrine
+    if (this.towerAura) for (const t of this.towers.values()) {
+      if (!t.def.attack || t.def.attack.type === 'heal') continue;
+      let r = 0, d = 0; for (const A of this.towerAura) if (Math.hypot(t.x - A.x, t.z - A.z) <= A.r) { r = Math.max(r, A.rate); d = Math.max(d, A.damage); }
+      if (r || d) { const a = t.aura || (t.aura = { rate: 0, damage: 0, range: 0, crit: 0 }); a.rate += r; a.damage += d; }
     }
     for (const t of this.towers.values()) {
       t.flash = Math.max(0, t.flash - dt);

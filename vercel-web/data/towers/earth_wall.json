@@ -1,0 +1,16 @@
+{
+  "id": "earth_wall",
+  "hidden": true,
+  "order": 99,
+  "name": "Earth Wall",
+  "icon": "⛰",
+  "color": "#8a6a44",
+  "model": "earth_wall",
+  "cost": 0,
+  "hp": 160,
+  "wall": true,
+  "description": "Raised by the Mage's Power of Earth. Blocks the way until it crumbles or is broken. Cannot be built, upgraded or sold.",
+  "attack": null,
+  "upgrades": {},
+  "specials": []
+}

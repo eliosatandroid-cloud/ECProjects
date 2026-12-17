@@ -1,0 +1,43 @@
+{
+  "id": "mv_earth_master",
+  "branch": "earth_wall",
+  "name": "Mountain Heart",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_earth_wall_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_earth_wall_hp",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_earth_wall_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+6% damage and wall health per point. Each point: the dodge costs +4% mana.",
+  "requires": [
+    "mv_earth_long",
+    "mv_earth_quake",
+    "mv_earth_cd"
+  ],
+  "tab": "active",
+  "classes": [
+    "mage"
+  ],
+  "movement": true
+}

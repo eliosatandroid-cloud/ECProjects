@@ -1,0 +1,33 @@
+{
+  "id": "act_arrow_rain_size",
+  "branch": "arrow_rain",
+  "name": "Wide Volley",
+  "icon": "⛶",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_arrow_rain_size",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_arrow_rain_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The arrows land over an area 8% wider per point. Every 3 points also raise the most arrows Downpour can add by 2 (the arrows still spread out: each patch of ground gets a little less, never more). Each point: the skill costs 2% more mana.",
+  "maxPoints": 30,
+  "requires": [
+    "act_arrow_rain_3"
+  ],
+  "tab": "active"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "earth_wall",
+  "name": "Power of Earth",
+  "icon": "⛰",
+  "type": "earthwall",
+  "movement": "mage",
+  "weapon": [
+    "staff"
+  ],
+  "damageType": "seismic",
+  "color": "#b08a5a",
+  "sound": "explosion",
+  "length": 3,
+  "ahead": 2.2,
+  "wallHp": 160,
+  "life": 3,
+  "damage": 18,
+  "radius": 1.5,
+  "kb": 0.8,
+  "cooldown": 9,
+  "mana": 14,
+  "description": "Your dodge (Mage, needs a staff). Rocky walls burst up in a line in front of you: monsters there are hurt and thrown back, and the walls block the way until they crumble (3 s) or are broken."
+}

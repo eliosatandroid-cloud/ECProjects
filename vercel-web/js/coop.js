@@ -7,7 +7,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const ONE_SHOT = ['dash', 'skill'];
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /* ================================================================ host */
 
@@ -84,7 +84,7 @@ export class HostSession {
         const P = w.players.get(pid);
         if (!P) break;
         const prev = P.input || {};
-        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])) };
+        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au };
         break;
       }
       case 'lp': { if (this.inGame && w && !w.over) w.pickLevel(w.players.get(pid), +m.c); break; }
@@ -140,7 +140,7 @@ export class HostSession {
   afterUpdate(dt, events) {
     const w = this.game.world;
     if (!w || !this.inGame) return;
-    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false]; P.input.potion = [false, false]; }
+    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false]; P.input.potion = [false, false]; P.input.aura = false; }
     this.evBuf = (this.evBuf || []).concat(events.filter((e) => e.k !== 'buffEnd'));
     const rate = (this.game.data.game.coop && this.game.data.game.coop.snapshotRate) || 15;
     this.snapT -= dt;
@@ -152,7 +152,7 @@ export class HostSession {
     for (const L of this.links.values()) {
       const P = w.players.get(L.pid);
       if (!P) continue;
-      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, mn: [Math.round(P.hero.mana * 10) / 10, Math.round(P.hero.maxMana)], fl: [Math.round(P.hero.flask.hp), Math.round(P.hero.flask.mana), Math.round(P.hero.potCd * 10) / 10, Math.round(P.hero.shield || 0)], ac: P.attack, lc: P.lvChoice || null, lt: P.lvTaken || [], cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
+      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, mn: [Math.round(P.hero.mana * 10) / 10, Math.round(P.hero.maxMana)], fl: [Math.round(P.hero.flask.hp), Math.round(P.hero.flask.mana), Math.round(P.hero.potCd * 10) / 10, Math.round(P.hero.shield || 0)], ac: P.attack, ar: [P.auraId || 0, Math.round(P.hero.reserve || 0)], lc: P.lvChoice || null, lt: P.lvTaken || [], cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
         d: w.drops.filter((d) => d.owner === L.pid).map((d) => [d.id, d.mat, d.amount, r2(d.x), r2(d.z), r2(d.age)]) };
       L.link.send(own);
     }
@@ -163,14 +163,14 @@ export class HostSession {
     const S = this.sent, ws = w.waveState;
     const s = { t: 's', tm: r2(w.t), wv: w.wave, ws: { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? ws.cur.pattern : '', nx: ws.next ? { w: ws.next.wave, p: ws.next.pattern, b: ws.next.boss } : null },
       ga: w.gates.map((g) => (g.active ? 1 : 0)).join(''), cv: [r1(w.cavern.hp), Math.round(w.cavern.maxHp)], bf: w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null, kl: w.kills };
-    s.h = [...w.players.values()].map((P) => { const h = P.hero; return [P.pid, r2(h.x), r2(h.z), r2(h.face), Math.round(h.hp), Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.invuln > 0 ? 1 : 0, h.dashT > 0 ? 1 : 0, r1(h.respawn || 0)]; });
+    s.h = [...w.players.values()].map((P) => { const h = P.hero; return [P.pid, r2(h.x), r2(h.z), r2(h.face), Math.round(h.hp), Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.invuln > 0 ? 1 : 0, h.dashT > 0 ? 1 : 0, r1(h.respawn || 0), h.auraOn ? h.aura : 0]; });
     // monsters: what they are the first time, then just where they are
     const en = [];
     s.e = [];
     for (const e of w.enemies.values()) {
       if (!S.enemies.has(e.id)) { S.enemies.add(e.id); en.push([e.id, e.type, Math.round(e.maxHp), r2(e.r), r2(e.scale), e.boss ? 1 : 0, e.elite ? 1 : 0, r2(e.speed), e.ench || 0]); }
       const fl = (w.t < e.frozenUntil ? 1 : 0) | (w.t < e.slowUntil ? 2 : 0) | (w.t < e.stunUntil ? 4 : 0) | (w.t < e.markUntil ? 8 : 0)
-        | (w.t < e.burnUntil && e.burnDps > 0 ? 16 : 0) | (w.t < e.shockUntil ? 32 : 0) | (w.t < e.weakUntil ? 64 : 0) | (w.t < e.disruptUntil ? 128 : 0) | (e.poison && e.poison.length ? 256 : 0);
+        | (w.t < e.burnUntil && e.burnDps > 0 ? 16 : 0) | (w.t < e.shockUntil ? 32 : 0) | (w.t < e.weakUntil ? 64 : 0) | (w.t < e.disruptUntil ? 128 : 0) | (e.poison && e.poison.length ? 256 : 0) | (e.carry ? 512 : 0);
       s.e.push([e.id, r2(e.x), r2(e.z), r2(e.face), Math.round(e.hp), fl, r1(e.moving || 0), e.windupMax > 0 && e.windup > 0 ? r2(1 - e.windup / e.windupMax) : 0]);
     }
     if (en.length) s.en = en;
@@ -301,12 +301,12 @@ export class ClientSession {
   sendInput(inp, dt) {
     if (!this.link || !this.inGame) return;
     this.inT -= dt;
-    const one = inp.dash || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
+    const one = inp.dash || inp.aura || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
     const key = `${r2(inp.mx)},${r2(inp.mz)},${inp.autoAttack}`;
     if (!one && this.inT > 0) return;
     if (!one && key === this.lastIn && this.inT > -0.5) return; // nothing changed: a keep-alive every half second is enough
     this.inT = 0.05; this.lastIn = key;
-    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)) });
+    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0 });
   }
 
   command(c, a) { if (this.link) this.link.send({ t: 'cmd', c, a }); }
@@ -328,13 +328,13 @@ export class ClientSession {
     w.kills = s.kl;
     // heroes
     const seen = new Set();
-    for (const [pid, x, z, face, hp, maxHp, level, xp, dead, inv, dash, resp] of s.h) {
+    for (const [pid, x, z, face, hp, maxHp, level, xp, dead, inv, dash, resp, au] of s.h) {
       const P = w.players.get(pid);
       if (!P) continue;
       seen.add(pid);
       const h = P.hero;
       P.run.wave = s.wv;
-      h.hp = hp; h.maxHp = maxHp; h.level = level; h.xp = xp; h.invuln = inv ? 0.5 : 0; h.dashT = dash ? 0.1 : 0; h.respawn = resp;
+      h.hp = hp; h.maxHp = maxHp; h.level = level; h.xp = xp; h.invuln = inv ? 0.5 : 0; h.dashT = dash ? 0.1 : 0; h.respawn = resp; h.aura = au || null; h.auraOn = !!au;
       if (pid === w.me) {
         // our own hero moves at once on this device: only pull it back when it has drifted
         const err = Math.hypot(x - h.x, z - h.z);
@@ -354,6 +354,7 @@ export class ClientSession {
     R.gold = s.me.g; R.stones = s.me.st; R.gems = s.me.gm || {}; R.kills = s.me.k;
     w.hero.cd = s.me.cd || {};
     if (s.me.mn) { w.hero.mana = s.me.mn[0]; w.hero.maxMana = s.me.mn[1]; }
+    if (s.me.ar) { w.hero.auraId = s.me.ar[0] || null; w.hero.reserve = s.me.ar[1] || 0; }
     w.lvMe = s.me.lc || null; w.lvTakenMe = s.me.lt || [];
     if (s.me.fl) { w.hero.flask = { hp: s.me.fl[0], mana: s.me.fl[1] }; w.hero.potCd = s.me.fl[2]; w.hero.shield = s.me.fl[3]; }
     if (s.me.ac) w.P.attack = s.me.ac;
@@ -370,7 +371,7 @@ export class ClientSession {
       live.add(id);
       e.hp = hp; e.moving = mv;
       e.frozenUntil = fl & 1 ? w.t + 1 : 0; e.slowUntil = fl & 2 ? w.t + 1 : 0; e.stunUntil = fl & 4 ? w.t + 1 : 0; e.markUntil = fl & 8 ? w.t + 1 : 0;
-      e.burnUntil = fl & 16 ? w.t + 1 : 0; e.burnFlag = !!(fl & 16); e.shockUntil = fl & 32 ? w.t + 1 : 0; e.weakUntil = fl & 64 ? w.t + 1 : 0; e.disruptUntil = fl & 128 ? w.t + 1 : 0; e.poisonFlag = !!(fl & 256);
+      e.burnUntil = fl & 16 ? w.t + 1 : 0; e.burnFlag = !!(fl & 16); e.shockUntil = fl & 32 ? w.t + 1 : 0; e.weakUntil = fl & 64 ? w.t + 1 : 0; e.disruptUntil = fl & 128 ? w.t + 1 : 0; e.poisonFlag = !!(fl & 256); e.carry = fl & 512 ? (e.carry || 'gem') : null;
       e.windupMax = 1; e.windup = wf > 0 ? 1 - wf : 0;
       if (Number.isNaN(e.x)) { e.x = x; e.z = z; e.face = face; e.nx = x; e.nz = z; e.vx = 0; e.vz = 0; e.nface = face; }
       else this.track(e, x, z, face, dtSnap);

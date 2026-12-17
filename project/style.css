@@ -45,6 +45,8 @@ button { font: inherit; color: inherit; }
 .title-left { width: min(360px, 36vw); display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .title-left .logo { font-size: clamp(30px, 5vw, 58px); text-align: left; }
 .title-left .logo span { margin-left: 0; }
+.logo .logo-ic { display: block; width: 1.35em; height: 1.35em; margin: 0 0 0.15em; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
+.logo span { letter-spacing: 0.14em; white-space: nowrap; font-size: 0.36em; }
 .title-left .tagline { font-size: 14px; }
 .title-mid { flex: 1; min-width: 40px; }
 .title-right { width: min(260px, 34vw); display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; padding: 4px 2px 8px; align-items: stretch; }
@@ -460,10 +462,19 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .pot .amt { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 10px; text-shadow: 0 1px 2px #000; }
 .pot .cd { position: absolute; left: 0; right: 0; top: 0; height: 0; background: rgba(0, 0, 0, 0.55); }
 .pot .key { position: absolute; top: 2px; right: 5px; font-size: 9px; opacity: 0.8; }
+.pot.ready { border-color: rgba(255, 255, 255, 0.75); }
 .pot.full { border-color: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.45); }
 .pot.full.hp { box-shadow: 0 0 14px rgba(255, 107, 107, 0.7); }
 .pot.full.mana { box-shadow: 0 0 14px rgba(106, 168, 255, 0.7); }
-@media (max-height: 520px) { .potions { top: 26%; gap: 6px; } .pot { width: 44px; height: 52px; } }
+@media (max-height: 520px) { .potions { top: 22%; gap: 6px; } .pot { width: 44px; height: 52px; } }
+/* v10: aura toggle and the mana it reserves */
+.pot.aura { border-radius: 50%; height: 54px; background: radial-gradient(circle, rgba(255, 220, 140, 0.25), rgba(10, 12, 18, 0.65)); }
+.pot.aura.on { border-color: var(--aura, #ffd56a); box-shadow: 0 0 16px var(--aura, #ffd56a); animation: auraPulse 2s ease-in-out infinite; }
+.pot.aura.off .ic { opacity: 0.45; } .pot.aura.none { display: none; }
+@keyframes auraPulse { 50% { box-shadow: 0 0 6px var(--aura, #ffd56a); } }
+@media (max-height: 520px) { .pot.aura { height: 44px; } }
+.bars .mp { position: relative; }
+.bars .mp .res { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(135deg, rgba(20, 24, 40, 0.85) 0 4px, rgba(80, 90, 140, 0.6) 4px 8px); pointer-events: none; }
 .bars .hp .shield { position: absolute; top: 0; bottom: 0; left: 0; background: rgba(200, 220, 255, 0.55); }
 
 /* v9: roguelike level-up grid */

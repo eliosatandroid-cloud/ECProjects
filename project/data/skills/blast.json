@@ -1,0 +1,20 @@
+{
+  "id": "blast",
+  "name": "Blast",
+  "icon": "📯",
+  "type": "blast",
+  "movement": "bard",
+  "damageType": "arcane",
+  "color": "#ffe08a",
+  "sound": "thunder",
+  "radius": 3.5,
+  "stun": 1.2,
+  "damage": 10,
+  "kb": 0.9,
+  "kbChance": 0,
+  "heal": 0,
+  "manaHeal": 0,
+  "cooldown": 7,
+  "mana": 10,
+  "description": "Your dodge (Bard). A blast of music stuns every monster around you (bosses shrug it off faster)."
+}

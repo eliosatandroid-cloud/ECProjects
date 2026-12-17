@@ -1,0 +1,39 @@
+{
+  "id": "act_aura_haste_reach",
+  "branch": "aura_haste",
+  "name": "Reach",
+  "icon": "⭕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_aura_haste_area",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_aura_haste_reserve",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_aura_haste_drain",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "+8% aura radius per point. Each point: +1 mana reserved and +0.04 mana a second.",
+  "maxPoints": 15,
+  "requires": [
+    "act_aura_haste"
+  ],
+  "tab": "active",
+  "aura": true
+}

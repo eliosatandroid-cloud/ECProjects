@@ -1,0 +1,37 @@
+{
+  "id": "mv_blast_far",
+  "branch": "blast",
+  "name": "Thunderous",
+  "icon": "🌪",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_kb",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Knocked-back monsters fly 10% further per point. Each point: the dodge costs +2% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_blast_shove"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

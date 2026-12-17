@@ -1,0 +1,20 @@
+{
+  "id": "act_wide_swing",
+  "branch": "wide_swing",
+  "name": "Wide Swing",
+  "icon": "🌪",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Wide Swing: Swing your two-handed melee weapon in a full circle: damages and knocks back every monster around you.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "wide_swing"
+}

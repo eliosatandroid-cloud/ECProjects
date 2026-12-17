@@ -1,0 +1,38 @@
+{
+  "id": "mv_blast_heal",
+  "branch": "blast",
+  "name": "Soothing Chord",
+  "icon": "💚",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_heal",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The blast heals you and every hero in it by 2% of their health per point. Each point: the dodge costs +4% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_blast_cd",
+    "mv_blast_loud"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

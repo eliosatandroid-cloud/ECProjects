@@ -1,0 +1,37 @@
+{
+  "id": "mv_blast_mana",
+  "branch": "blast",
+  "name": "Inspiring Chord",
+  "icon": "🔷",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blast_manaHeal",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_blast_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The blast restores 2% of mana to you and every hero in it, per point. Each point: the dodge costs +4% mana.",
+  "maxPoints": 20,
+  "requires": [
+    "mv_blast_heal"
+  ],
+  "tab": "active",
+  "classes": [
+    "bard"
+  ],
+  "movement": true
+}

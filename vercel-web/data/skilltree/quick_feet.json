@@ -1,0 +1,28 @@
+{
+  "id": "quick_feet",
+  "branch": "speed",
+  "name": "Quick Feet",
+  "icon": "🏃",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% move speed per point.",
+  "maxPoints": 15,
+  "requires": [
+    "fleet_foot",
+    "rhythm"
+  ]
+}

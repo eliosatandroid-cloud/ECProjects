@@ -1,0 +1,24 @@
+{
+  "id": "wide_swing",
+  "name": "Wide Swing",
+  "icon": "🌪",
+  "type": "melee",
+  "active": true,
+  "weapon": [
+    "twoHandMelee"
+  ],
+  "damageType": "physical",
+  "color": "#ffd9a0",
+  "sound": "swing_heavy",
+  "damage": 26,
+  "range": 2.8,
+  "arc": 360,
+  "knockback": 0.9,
+  "cooldown": 6,
+  "mana": 14,
+  "hitEffect": "ring",
+  "anim": [
+    "slash"
+  ],
+  "description": "Swing your two-handed melee weapon in a full circle: damages and knocks back every monster around you."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mv_charge_far",
+  "branch": "shield_charge",
+  "name": "Long Charge",
+  "icon": "🏃",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_shield_charge_distance",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_shield_charge_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+6% charge distance per point. Each point: the dodge costs +2% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_charge_cd"
+  ],
+  "tab": "active",
+  "classes": [
+    "warrior"
+  ],
+  "movement": true
+}
