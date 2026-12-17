@@ -25,7 +25,7 @@ const SCHEMA = {
   ],
   skills: [
     ['name', 'Name', 'text'], ['icon', 'Icon', 'text'], ['type', 'Kind', 'select:melee,projectile,dash'], ['damageType', 'Damage type', 'type'], ['damage', 'Damage', 'num'],
-    ['mana', 'Mana per attack', 'num', 'keep mana / cooldown below the class\'s mana regen at level 1'], ['form', 'Form of', 'ref:skills', 'an attack form of this weapon attack (unlocked in the Attack branch)'], ['pulses', 'Hits per swing', 'int'], ['pierce', 'Pierce', 'int'], ['arc', 'Swing arc (°)', 'num'], ['speed', 'Projectile speed', 'num'],
+    ['active', 'Active skill', 'bool', 'an active skill (its tree lives in Hero → Active skills)'], ['weapon', 'Needs weapon kinds', 'refs:none', 'item kinds, any of them (sword, dagger, bow, staff, instrument, shield); empty = no weapon needed'], ['mana', 'Mana per attack', 'num', 'keep mana / cooldown below the class\'s mana regen at level 1'], ['form', 'Form of', 'ref:skills', 'an attack form of this weapon attack (unlocked in the Attack branch)'], ['pulses', 'Hits per swing', 'int'], ['pierce', 'Pierce', 'int'], ['arc', 'Swing arc (°)', 'num'], ['speed', 'Projectile speed', 'num'],
     ['cooldown', 'Time between attacks (s)', 'num'], ['range', 'Range', 'num'], ['radius', 'Radius', 'num'], ['critChance', 'Crit chance', 'num'], ['critMultiplier', 'Crit multiplier', 'num'],
     ['knockback', 'Knockback', 'num'], ['stun', 'Stun (s)', 'num'], ['slow', 'Slow', 'num'], ['freeze', 'Freeze (s)', 'num'], ['model', 'Projectile model', 'ref:models'], ['color', 'Colour', 'color'], ['sound', 'Sound', 'text'], ['description', 'Description', 'area'],
   ],
@@ -121,6 +121,7 @@ function input(kind, v, on, help) {
   }
   if (kind.startsWith('select:')) { const s = opts(kind.slice(7).split(',').map((x) => [x, x]), v); s.onchange = () => on(s.value || undefined); return s; }
   if (kind.startsWith('ref:')) { const t = kind.slice(4), ids = Object.keys((R() || {})[t] || {}).sort(); const s = opts(ids.map((x) => [x, x]), v); if (v && !ids.includes(v)) s.append(el('option', { value: v, textContent: `${v} (missing!)`, selected: true })); s.onchange = () => on(s.value || undefined); return s; }
+  if (kind === 'refs:none') { const i = el('input', { type: 'text', value: (v || []).join(', ') }); i.onchange = () => on(i.value.split(',').map((x) => x.trim()).filter(Boolean)); return i; }
   if (kind.startsWith('refs:')) { const i = el('input', { type: 'text', value: (v || []).join(', '), title: 'ids, separated by commas' }); i.onchange = () => on(i.value.split(',').map((x) => x.trim()).filter(Boolean)); return i; }
   if (kind === 'traits') {
     const all = Object.keys(game().traits || {}).filter((k) => !k.startsWith('_')); const cur = new Set(v || []); const c = el('div', { className: 'chips' });

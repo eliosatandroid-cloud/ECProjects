@@ -121,6 +121,31 @@ for ty, (flat, aff, crit, edge, more) in NAMES.items():
         txt = f'+{v4:g} chain per point (fractions are chances).' if st4 == 'novaChain' else f'+{v4 * 100:g}% per point.'
         node(f'el_{ty}_4', ty, n4, i4, (1, 3), g, [(st4, A, v4)], f'{d4} {txt}', [f'el_{ty}_crit', f'el_{ty}_3'] if edge else [f'el_{ty}_crit'], base=3, maxp=mx4)
 
+# ---- active skills (a separate tab, "tab": "active"): one branch per skill. The first node learns the skill; the rest improve it.
+#      Per-skill stats (all "add"): skill_<id>_damage (+share), _cooldown (negative: shorter), _mana (negative: cheaper; damage
+#      points make it a little dearer), _area (+share of range / blast / spread), _count (more shots, arrows or hits), _duration.
+for s in sorted([x for x in skills.values() if x.get('active')], key=lambda x: x['id']):
+    sid, ty = s['id'], s.get('damageType', 'physical'); g = GEM[ty] if s.get('damage') else 'amethyst'
+    X = {'tab': 'active'}
+    k = f'skill_{sid}'
+    need = ', '.join(s.get('weapon') or []) or 'no weapon'
+    node(f'act_{sid}', sid, s['name'], s.get('icon', '✦'), (1, 0), g, [], f"Learn {s['name']}: {s.get('description', '')}", base=3, maxp=1, extra={**X, 'unlockActive': sid})
+    dmg_name = 'Empower' if s['type'] != 'buff' else 'Rousing Verse'
+    node(f'act_{sid}_power', sid, dmg_name, '💥', (0, 1), g, [(f'{k}_damage', A, 0.1), (f'{k}_mana', A, 0.03)],
+         ('+10% skill damage' if s['type'] != 'buff' else '+10% stronger buff') + ' per point. Each point: the skill costs 3% more mana.', [f'act_{sid}'], extra=X)
+    node(f'act_{sid}_haste', sid, 'Haste', '⏱', (1, 1), 'topaz', [(f'{k}_cooldown', A, -0.05)], 'The skill recharges 5% faster per point (shrinks more and more slowly).', [f'act_{sid}'], extra=X)
+    t = s['type']
+    if t == 'projectile' and s.get('amount', 1) > 1: third = ('Spread Fire', '⇶', 'count', 0.5, 'Half an extra shot per point (fractions are chances).')
+    elif t == 'rain': third = ('Downpour', '🌧', 'count', 2, '+2 arrows per point.')
+    elif t == 'buff': third = ('Long Song', '🎶', 'duration', 0.08, 'The song lasts 8% longer per point.')
+    elif t == 'dash_strike': third = ('Long Dive', '🏃', 'area', 0.08, '+8% dive distance per point.')
+    elif s.get('pulses', 1) > 1: third = ('Flurry', '⚔', 'count', 0.25, '+25% chance per point of one more pulse (over 100%: more).')
+    else: third = ('Wide Reach', '📏', 'area', 0.08, '+8% range / blast size per point.')
+    node(f'act_{sid}_3', sid, third[0], third[1], (2, 1), 'onyx', [(f'{k}_{third[2]}', A, third[3])], third[4], [f'act_{sid}'], maxp=15, extra=X)
+    node(f'act_{sid}_focus', sid, 'Focus', '🔷', (1, 2), 'amethyst', [(f'{k}_mana', A, -0.05)], 'The skill costs 5% less mana per point (shrinks more and more slowly).', [f'act_{sid}_haste'], extra=X)
+    node(f'act_{sid}_master', sid, 'Mastery', '👑', (1, 3), g, [(f'{k}_damage', A, 0.06), (f'{k}_cooldown', A, -0.02)], '+6% skill damage (or buff strength) and 2% faster recharge per point.',
+         [f'act_{sid}_power', f'act_{sid}_focus', f'act_{sid}_3'], base=3, extra=X)
+
 # ---- checks and write
 ids = {n['id']: n for n in nodes}
 assert len(ids) == len(nodes)

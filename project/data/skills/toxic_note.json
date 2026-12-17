@@ -29,5 +29,10 @@
   "sound": "cast",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "A note that bursts into a lingering poison cloud."
+  "description": "A note that bursts into a lingering poison cloud.",
+  "active": true,
+  "weapon": [
+    "instrument"
+  ],
+  "mana": 12
 }

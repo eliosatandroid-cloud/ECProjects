@@ -169,6 +169,15 @@ New hero stats: `maxMana, manaRegen, manaOnHit, manaOnKill, manaCost` (mult: che
 `attackDamage, attackRange` (mult), `attackArc` (add degrees), `extraHits, extraProj, pierce` (chances; over 1 = more), `splash` (m),
 `dodge` (chance, up to `hero.maxDodge`), `dashDistance` (mult), `cooldown` (dash recovery), `<type>Flat` (flat damage of that type).
 
+## Active skills, titles (v7)
+
+Active skills: a skill file with `"active": true`, `"weapon": [item kinds]` (any one of them must be held; empty = none), `mana`, `cooldown`,
+and the usual `type` (melee, projectile, rain, dash_strike, buff). Its tree: hero nodes with `"tab": "active"`, `"branch": "<skill id>"`,
+the first one with `"unlockActive": "<skill id>"`. Per-skill stats (all add): `skill_<id>_damage` (also buff strength), `_cooldown`
+(negative = faster), `_mana` (negative = cheaper), `_area`, `_count`, `_duration`. `tools/gen_hero_tree.py` makes these branches.
+`game.json` → `titles`: `none`, `classNouns`, `singles` (element → word, when only two gems are used), `pairs` ("cold+fire" → "Frostburn":
+the elements of the 2nd and 3rd gems, sorted). Items: `kind` (sword, dagger, bow, staff, instrument, shield, quiver) and `slot`.
+
 ## Old notes: classes, skills, items
 
 Classes: `model, basic` (auto attack skill), `skills` [first, second], `items` {slot: item id}, `stats`.

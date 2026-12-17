@@ -336,7 +336,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.6.0",
+  "version": "0.7.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -406,6 +406,17 @@
   ],
   "patchNotes": [
     {
+      "version": "0.7.0",
+      "title": "Active skills, heroes and the inventory",
+      "notes": [
+        "Active skills are back in their own tab (Hero → Active skills): ten skills, each with its own small tree. Some need a weapon, some need none.",
+        "The top two learned skills of your list go on the skill buttons (keys 1-4 on a computer use the top four). Drag the list to reorder it; it is saved with your hero.",
+        "Several heroes: each save is one hero with its own class, gems and trees (main menu → Heroes). A hero keeps its class.",
+        "A first inventory (Hero → Inventory): equip weapons and gear. Your weapon decides your attack and which skills you can use.",
+        "Your hero now has a build title (from the gems you spend most) and shows its DPS and strength on the title screen."
+      ]
+    },
+    {
       "version": "0.6.0",
       "title": "Mana and weapon attacks",
       "notes": [
@@ -428,5 +439,48 @@
         "Editors at /editor/."
       ]
     }
-  ]
+  ],
+  "titles": {
+    "_readme": "The build title on the title screen: <prefix> <gem most spent> <class noun>. The prefix comes from the elements of the 2nd and 3rd gems most spent (pairs: the two element names sorted and joined by +), or singles when only two gems are used.",
+    "none": "Novice",
+    "classNouns": {
+      "warrior": "Knight",
+      "mage": "Sorcerer",
+      "ranger": "Archer",
+      "harlequin": "Bladedancer",
+      "bard": "Minstrel"
+    },
+    "singles": {
+      "physical": "Steel",
+      "fire": "Burning",
+      "cold": "Frozen",
+      "poison": "Venomous",
+      "arcane": "Arcane",
+      "lightning": "Storming",
+      "seismic": "Quaking"
+    },
+    "pairs": {
+      "fire+physical": "Forgefire",
+      "cold+physical": "Ironfrost",
+      "physical+poison": "Venomsteel",
+      "arcane+physical": "Spellblade",
+      "lightning+physical": "Stormsteel",
+      "physical+seismic": "Stonefist",
+      "cold+fire": "Frostburn",
+      "fire+poison": "Plaguefire",
+      "arcane+fire": "Hexflame",
+      "fire+lightning": "Plasmic",
+      "fire+seismic": "Magmaborn",
+      "cold+poison": "Rimerot",
+      "arcane+cold": "Runefrost",
+      "cold+lightning": "Hailstorm",
+      "cold+seismic": "Permafrost",
+      "arcane+poison": "Hexblight",
+      "lightning+poison": "Blightstorm",
+      "poison+seismic": "Mirebound",
+      "arcane+lightning": "Arcstorm",
+      "arcane+seismic": "Runestone",
+      "lightning+seismic": "Thunderquake"
+    }
+  }
 }

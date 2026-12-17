@@ -1,0 +1,28 @@
+{
+  "id": "act_arrow_rain_3",
+  "branch": "arrow_rain",
+  "name": "Downpour",
+  "icon": "🌧",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_arrow_rain_count",
+      "mode": "add",
+      "perPoint": 2
+    }
+  ],
+  "description": "+2 arrows per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_arrow_rain"
+  ],
+  "tab": "active"
+}

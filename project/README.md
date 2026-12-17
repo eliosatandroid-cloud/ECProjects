@@ -77,6 +77,19 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   shockwave or piercing, cheaper attacks, Weapon Master) and has three **attack forms** to learn and switch between ("Use this attack"):
   Warrior: Cleave, Thunder Slash, Earthsplitter · Mage: Arcane Ball, Fire Bolt, Frost Shard · Ranger: Fire Arrow, Frost Arrow, Venom Arrow ·
   Harlequin: Double Strike, Venom Blades, Storm Blades · Bard: Thunder Chord, Frost Hymn, Venom Chord.
+* **Active skills (v7):** Hero → Active skills. Ten skills, each a small tree of its own (learn it, Empower, Haste, a third node that
+  fits the skill, Focus, Mastery): Spinning Strike (sword or dagger), Ground Slam (no weapon), Fireball (staff), Frost Nova (no weapon),
+  Multishot and Arrow Rain (bow), Blade Flurry and Dive Strike (dagger), Song of Valor and Toxic Note (lute). Skills cost mana and only
+  work with the weapon they need. The column on the left is your list: ▲ ▼ or hold-and-drag ☰ to reorder it (saved per hero); the top two
+  learned skills you can use go on the skill buttons (keys 1-4 on a computer use the top four). Until you reorder it, the skill with the
+  most points is on top.
+* **Heroes (v7):** main menu → Heroes. Each hero is its own save (class, gems, trees, inventory, regions); a hero keeps its class, so for
+  another class start a new hero. Settings are shared. Saves from v6 become the first hero.
+* **Inventory (v7, first framework):** Hero → Inventory: equipment slots (main hand, off hand, back; head, body, hands, feet, ring and amulet
+  are placeholders) and a 30-slot bag. Any hero can equip any weapon: the weapon decides the attack and which skills work. For now every
+  hero owns its starting gear plus one of every weapon. Drops and rarities come with the item overhaul.
+* **Build title and strength (v7):** under your name on the title screen: "<prefix> <gem> <class noun>" from the three gems you spent
+  most in the hero trees (e.g. Ironfrost Ruby Sorcerer), your best DPS (attack, one target, level 1) and strength = DPS ÷ (health + regen).
 * **Hero tree (v6):** the first node of every branch is in a column on the left (Attack, Power, Speed, Mana, Survival, Fortune and one per
   damage type); tap one to open its branch. Every damage-type branch starts with **flat damage** (+1 of that type per point, raised by the %
   nodes after it). Speed branch: Fleet Foot, Battle Rhythm, Light Step (dodge), Long Stride (dash distance), Second Wind (dash recovery),

@@ -1,0 +1,32 @@
+{
+  "id": "act_fireball_power",
+  "branch": "fireball",
+  "name": "Empower",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_fireball_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_fireball"
+  ],
+  "tab": "active"
+}

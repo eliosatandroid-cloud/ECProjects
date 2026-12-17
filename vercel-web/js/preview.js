@@ -18,19 +18,21 @@ export class Preview {
   }
 
   /** host: element to fill; kind: 'class' | 'tower'; id: class or tower id. */
-  show(host, kind, id) {
+  show(host, kind, id, equip) {
     if (!host) return;
     if (this.canvas.parentNode !== host) host.appendChild(this.canvas);
     this.host = host;
-    const key = kind + ':' + id;
+    const key = kind + ':' + id + (equip ? ':' + JSON.stringify(equip) : '');
     if (key !== this.key) {
       this.key = key; this.kind = kind; this.t = 0;
       if (kind === 'class') {
         const c = this.data.classes[id];
         this.model = this.lib.build(c ? c.model : null);
-        for (const [slot, it] of Object.entries((c && c.items) || {})) this.lib.attachItem(this.model, slot, this.data.items[it] || null);
-        const sk = c && this.data.skills[c.basic];
-        this.anim = sk ? resolveAnim(this.data, sk, equipInfo(this.data, c.items || {})) : null;
+        const eq = equip || (c && c.items) || {};
+        for (const [slot, it] of Object.entries(eq)) this.lib.attachItem(this.model, slot, this.data.items[it] || null);
+        const weapon = ['offHand', 'mainHand'].map((s2) => this.data.items[eq[s2]]).find((x) => x && x.attack);
+        const sk = this.data.skills[weapon ? weapon.attack : c && c.basic];
+        this.anim = sk ? resolveAnim(this.data, sk, equipInfo(this.data, eq)) : null;
       } else {
         const t = this.data.towers[id];
         this.model = this.lib.build(t ? t.model : null);

@@ -1,0 +1,27 @@
+{
+  "id": "act_fireball_haste",
+  "branch": "fireball",
+  "name": "Haste",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_fireball"
+  ],
+  "tab": "active"
+}

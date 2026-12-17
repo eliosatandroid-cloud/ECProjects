@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, towerTreeMods, factor } from './profile.js';
+import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor } from './profile.js';
 import { TYPES, hitExtras, typeDamageStat, GAINS, critPowerStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -69,7 +69,7 @@ export class World {
   get hero() { return this.P.hero; }
   get run() { return this.P.run; }
   get stats() { return this.P.stats; }
-  get skills() { return []; }
+  get skills() { return this.P.skills || []; }
   get cls() { return this.P.cls; }
   get classId() { return this.P.classId; }
   heroes() { const out = []; for (const P of this.players.values()) if (P.hero) out.push(P.hero); return out; }
@@ -281,7 +281,9 @@ export class World {
     for (const P of this.players.values()) {
       const st = heroStats(this.data, P.profile, P.classId);
       P.stats = st;
-      P.skills = [];
+      P.equip = heroEquip(this.data, P.profile, P.classId); // what the hero holds (the inventory)
+      P.actives = heroActives(this.data, P.profile, P.classId); // active skills on buttons 1-2 (keys 1-4)
+      P.skills = P.actives;
       P.attack = heroAttack(this.data, P.profile, P.classId); // the weapon's attack, or the form picked in the Attack branch
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
       P.hero = {
@@ -652,6 +654,18 @@ export class World {
     }
     if (input && input.dash && !(h.cd.dash > 0)) this.heroDash(P, input);
 
+    // active skills (buttons 1-2, keys 1-4): need mana, and some need a weapon
+    for (let s = 0; s < 4; s++) {
+      if (!(input && input.skill && input.skill[s])) continue;
+      const sk = data.skills[(P.actives || [])[s]];
+      if (!sk || h.cd[sk.id] > 0) continue;
+      const why = weaponNeed(data, P.profile, P.classId, sk);
+      if (why) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: why }); continue; }
+      const cost = this.skillCost(P, sk);
+      if (h.mana < cost) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: 'Not enough mana' }); continue; }
+      h.mana -= cost;
+      this.heroUse(P, sk, input.aim, true);
+    }
     // the attack: automatic at the nearest enemy in reach (or wherever the mouse aims while held)
     const basic = data.skills[P.attack] || data.skills[P.cls.basic];
     if (basic && !(h.cd.attack > 0)) {
@@ -688,8 +702,13 @@ export class World {
   /** Mana one attack costs: the attack's own cost plus what the damage passives add, times the cost cuts. */
   attackCost(P, sk) { return Math.max(0, ((sk.mana || 0) + (P.stats.attackManaCost || 0)) * (P.stats.manaCost || 1)); }
 
+  /** A per-skill bonus from the active skill tree (skill_<id>_<what>, all "add"). */
+  skillMod(P, sk, what) { return (P.stats && P.stats[`skill_${sk.id}_${what}`]) || 0; }
+  /** Mana an active skill costs: its own cost; Focus makes it cheaper, damage points a little dearer. */
+  skillCost(P, sk) { return Math.max(0, (sk.mana || 0) * factor(this.skillMod(P, sk, 'mana'))); }
+
   /** The hero's attack towards aim ({x, z} or null: the nearest enemy, else straight ahead). Costs mana; with too little, a weak free attack. */
-  heroUse(P, sk, aim) {
+  heroUse(P, sk, aim, isSkill = false) {
     const h = P.hero, st = P.stats, H = this.G.hero || {};
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
@@ -699,14 +718,15 @@ export class World {
     const face = Math.atan2(tz - h.z, tx - h.x);
     h.face = face;
     const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1);
-    const cd = sk.cooldown / as;
-    h.cd.attack = cd;
-    h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, cd * 0.8)), slow: 0.2 };
-    const cost = this.attackCost(P, sk), weak = h.mana < cost;
-    if (!weak) h.mana -= cost;
-    else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
+    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown')) : sk.cooldown / as;
+    if (isSkill) h.cd[sk.id] = cd; else h.cd.attack = cd;
+    h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
+    const cost = isSkill ? 0 : this.attackCost(P, sk), weak = !isSkill && h.mana < cost;
+    if (!isSkill && !weak) h.mana -= cost;
+    else if (isSkill) { /* paid by the caller */ } else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
     const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
-    const dm = this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
+    const area = isSkill ? 1 + this.skillMod(P, sk, 'area') : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
+    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage')) : this.heroDamageMult(P, sk)) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
     const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
     let base = (sk.damage || 0) * dm;
     const extra = weak ? [] : hx.extra.slice();
@@ -716,12 +736,12 @@ export class World {
     for (const [t, f] of flats) if (t === ty) base += f;
     for (const [t, f] of flats) if (t !== ty && base > 0) extra.push({ type: t, share: f / base });
     const hit = { dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
-    const range = (sk.range || 2) * (st.attackRange || 1);
+    const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1);
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
       case 'melee': {
-        const pulses = (sk.pulses || 1) + (weak ? 0 : this.rollCount(st.extraHits || 0));
-        const arc = Math.min(360, (sk.arc || 120) + (st.attackArc || 0)), splash = weak ? 0 : st.splash || 0;
+        const pulses = (sk.pulses || 1) + (isSkill ? this.rollCount(more) : weak ? 0 : this.rollCount(st.extraHits || 0));
+        const arc = Math.min(360, (sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : st.splash || 0;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
             this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring' });
@@ -743,21 +763,22 @@ export class World {
         break;
       }
       case 'projectile': {
-        const n = (sk.amount || 1) + (weak ? 0 : this.rollCount(st.extraProj || 0));
+        const n = (sk.amount || 1) + (isSkill ? this.rollCount(more) : weak ? 0 : this.rollCount(st.extraProj || 0));
         const spread = (Math.max(sk.spread || 0, n > 1 ? 10 * (n - 1) : 0) * Math.PI) / 180;
-        const ex = sk.explode ? { r: sk.explode.radius + (weak ? 0 : st.splash || 0), mul: sk.explode.damage } : (!weak && st.splash > 0 ? { r: st.splash, mul: 0.5 } : null);
+        const ex = isSkill ? (sk.explode ? { r: sk.explode.radius * area, mul: sk.explode.damage } : null)
+          : sk.explode ? { r: sk.explode.radius + (weak ? 0 : st.splash || 0), mul: sk.explode.damage } : (!weak && st.splash > 0 ? { r: st.splash, mul: 0.5 } : null);
         for (let i = 0; i < n; i++) {
           const a = face + (n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0);
-          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: ex, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: (sk.pierce || 0) + (weak ? 0 : this.rollCount(st.pierce || 0)), hitSet: new Set(), id: this.nextId++, t: 0 });
+          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: ex, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: (sk.pierce || 0) + (isSkill || weak ? 0 : this.rollCount(st.pierce || 0)), hitSet: new Set(), id: this.nextId++, t: 0 });
         }
         break;
       }
       case 'rain': {
-        const cx = tx, cz = tz;
-        this.emit({ k: 'mark', x: cx, z: cz, r: sk.radius, color: sk.color, dur: sk.duration + 0.4 });
-        for (let i = 0; i < sk.count; i++) {
-          const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * sk.radius, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
-          this.pending.push({ t: this.t + 0.3 + (i / sk.count) * sk.duration, fn: () => {
+        const cx = tx, cz = tz, rad = sk.radius * area, cnt = Math.round(sk.count + more);
+        this.emit({ k: 'mark', x: cx, z: cz, r: rad, color: sk.color, dur: sk.duration + 0.4 });
+        for (let i = 0; i < cnt; i++) {
+          const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * rad, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+          this.pending.push({ t: this.t + 0.3 + (i / cnt) * sk.duration, fn: () => {
             this.emit({ k: 'drop', x, z, color: sk.color, model: 'proj_arrow' });
             for (const e of [...this.enemies.values()]) if (Math.hypot(e.x - x, e.z - z) < sk.hitRadius + e.r) this.damageEnemy(e, hit, x, z);
           } });
@@ -765,7 +786,7 @@ export class World {
         break;
       }
       case 'dash_strike': {
-        const d = Math.min(sk.distance, Math.hypot(tx - h.x, tz - h.z) + 1);
+        const d = Math.min(sk.distance * area, Math.hypot(tx - h.x, tz - h.z) + 1);
         const dur = 0.22;
         h.dashT = dur; h.dashVx = (Math.cos(face) * d) / dur; h.dashVz = (Math.sin(face) * d) / dur; h.invuln = Math.max(h.invuln, dur + 0.1);
         h.dashStrike = { hit, w: sk.width || 1.4, hitSet: new Set() };
@@ -773,8 +794,10 @@ export class World {
         break;
       }
       case 'buff': {
-        this.buff = { until: this.t + sk.duration, ...sk.buff, name: sk.name, color: sk.color };
-        this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: sk.duration });
+        const pw = 1 + this.skillMod(P, sk, 'damage'), dur = sk.duration * (1 + this.skillMod(P, sk, 'duration'));
+        const b = { ...sk.buff }; for (const k of Object.keys(b)) if (typeof b[k] === 'number') b[k] *= pw;
+        this.buff = { until: this.t + dur, ...b, name: sk.name, color: sk.color };
+        this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur });
         break;
       }
       default: break;

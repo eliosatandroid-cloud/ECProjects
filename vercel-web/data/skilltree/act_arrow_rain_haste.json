@@ -1,0 +1,27 @@
+{
+  "id": "act_arrow_rain_haste",
+  "branch": "arrow_rain",
+  "name": "Haste",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_arrow_rain_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_arrow_rain"
+  ],
+  "tab": "active"
+}

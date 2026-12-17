@@ -1,0 +1,20 @@
+{
+  "id": "act_multishot",
+  "branch": "multishot",
+  "name": "Multishot",
+  "icon": "⇶",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Multishot: Loose a fan of five arrows.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "multishot"
+}

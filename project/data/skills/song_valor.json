@@ -15,5 +15,10 @@
     "cast_summon"
   ],
   "sound": "summon",
-  "description": "For 8 s you and every tower attack 30% faster."
+  "description": "For 8 s you and every tower attack 30% faster.",
+  "active": true,
+  "weapon": [
+    "instrument"
+  ],
+  "mana": 20
 }

@@ -19,5 +19,10 @@
   "sound": "bow",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "Arrows rain down on the crowd around your target."
+  "description": "Arrows rain down on the crowd around your target.",
+  "active": true,
+  "weapon": [
+    "bow"
+  ],
+  "mana": 18
 }

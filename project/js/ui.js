@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
+import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, activePoints, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
@@ -62,6 +62,8 @@ export class UI {
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
     $('np-go').addEventListener('click', () => this.finishNewPlayer());
+    for (const b of [$('skill-1'), $('skill-2')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
+    $('save-new').addEventListener('click', () => { if (!confirm('Start a new hero? Your current hero stays saved under Heroes.')) return; saveProfile(this.P); newSave(); location.reload(); });
     // the phone keyboard's Done/Go key (or Enter) confirms the name too
     $('np-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('np-name').blur(); this.finishNewPlayer(); } });
     // co-op
@@ -92,6 +94,7 @@ export class UI {
     if (id === 'towers') this.renderTowers();
     if (id === 'settings') this.renderSettings();
     if (id === 'newplayer') this.renderNewPlayer();
+    if (id === 'saves') this.renderSaves();
     if (id === 'coop') this.renderCoop();
     if (id === 'lobby') this.renderLobby();
     if (id === 'title') this.settingsReturn = 'title';
@@ -111,6 +114,11 @@ export class UI {
     const t = this.P.totals, w = this.data.warnings;
     const step = this.setupStep();
     $('title-hello').textContent = this.P.name ? `Commander ${this.P.name}` : '';
+    if (this.P.name) {
+      const bt = buildTitle(this.data, this.P), pw = heroPower(this.data, this.P, this.P.classId);
+      const dots = bt.gems.map((g) => { const m = this.data.materials[g] || {}; return `<span style="color:${m.color}">${m.icon || '♦'}</span>`; }).join('');
+      $('title-build').innerHTML = `${esc(bt.title)} <span class="gems">${dots}</span><small>⚔ ${pw.dps.toFixed(1)} DPS · Strength ${pw.strength.toFixed(3)}</small>`;
+    } else $('title-build').innerHTML = '';
     { // version and patch notes (data/game.json "version", "patchNotes")
       const G = this.data.game, notes = G.patchNotes || [];
       $('title-patch').innerHTML = `<div class="ver">Version ${esc(G.version || '')}</div>` + notes.map((n, i) => `<div class="${i ? 'old' : ''}"><h4>${esc(n.version)}<small>${esc(n.title || '')}</small></h4><ul>${(n.notes || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
@@ -142,7 +150,7 @@ export class UI {
     const D = this.data;
     $('np-name').value = this.P.name || $('np-name').value || '';
     $('np-classes').innerHTML = sorted(D.classes).map((c) => `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}"><h3>${esc(c.name)}</h3><div class="sub">${esc(c.title || '')}</div><p>${esc(c.description || '')}</p></div>`).join('');
-    $('np-classes').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { this.P.classId = el.dataset.cls; this.renderNewPlayer(); }));
+    $('np-classes').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { if (this.P.started) { this.toast('A hero keeps its class', 'Start a new hero under Heroes for another class', 2.5); return; } this.P.classId = el.dataset.cls; this.renderNewPlayer(); }));
     this.game.preview.show($('np-preview'), 'class', this.P.classId);
   }
 
@@ -150,7 +158,7 @@ export class UI {
     const name = $('np-name').value.trim().slice(0, 18);
     if (!name) { this.toast('Enter a name first', '', 1.5); $('np-name').focus(); return; }
     this.P.name = name;
-    if (!this.P.started) { this.P.started = true; this.P.free = { hero: 1, towers: 1 }; }
+    if (!this.P.started) { this.P.started = true; this.P.free = { hero: 1, towers: 1 }; this.P.inventory = null; ensureInventory(this.data, this.P); }
     saveProfile(this.P);
     this.goSetup(this.setupStep() || 'hero');
   }
@@ -187,8 +195,7 @@ export class UI {
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
     $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff >= maxD && maxD < (D.levels || 10) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
     const hp = $('hero-pick');
-    hp.innerHTML = '<span class="muted">Hero</span>' + sorted(this.data.classes).map((c) => `<span class="chip${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">${esc(c.name)}</span>`).join('');
-    hp.querySelectorAll('.chip').forEach((ch) => ch.addEventListener('click', () => { this.P.classId = ch.dataset.cls; saveProfile(this.P); this.renderRegionFoot(); }));
+    hp.innerHTML = `<span class="muted">Hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
   }
 
   drawMini(cv, r) {
@@ -221,20 +228,25 @@ export class UI {
     this.refreshWallets();
     document.querySelectorAll('#hero-tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === this.heroTab));
     $('hero-class').classList.toggle('hidden', this.heroTab !== 'class');
-    $('hero-tree').classList.toggle('hidden', this.heroTab !== 'tree');
-    if (this.heroTab === 'class') this.renderClasses(); else this.renderTree('hero');
+    $('hero-tree').classList.toggle('hidden', this.heroTab !== 'tree' && this.heroTab !== 'active');
+    $('hero-inv').classList.toggle('hidden', this.heroTab !== 'inv');
+    if (this.heroTab === 'class') this.renderClasses();
+    else if (this.heroTab === 'inv') this.renderInventory();
+    else { if (this.lastHeroTreeTab !== this.heroTab) { this.lastHeroTreeTab = this.heroTab; this.selHeroNode = null; this.heroBranch = null; } this.renderTree('hero'); }
   }
 
   renderClasses() {
     const D = this.data;
-    const cards = sorted(D.classes).map((c) => {
+    const cards = sorted(D.classes).filter((c) => c.id === this.P.classId).map((c) => {
       const st = heroStats(D, this.P, c.id);
       const basic = D.skills[heroAttack(D, this.P, c.id)];
       const forms = attackForms(D, this.P, c.id).slice(1).map((id) => D.skills[id]).filter(Boolean);
       const skills = forms.length ? forms.map((s) => `${s.icon || ''} ${esc(s.name)}`) : ['<em>New forms in the Attack branch</em>'];
-      const items = Object.values(c.items || {}).map((id) => D.items[id]).filter(Boolean);
+      const items = Object.values(heroEquip(D, this.P, c.id)).map((id) => D.items[id]).filter(Boolean);
+      const bt = buildTitle(D, this.P), pw = heroPower(D, this.P, c.id);
       return `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">
-        <h3>${esc(c.name)}</h3><div class="sub">${esc(c.title || '')}</div><p>${esc(c.description || '')}</p>
+        <h3>${esc(this.P.name || c.name)}</h3><div class="sub">${esc(bt.title)} · ${esc(c.name)}</div><p>${esc(c.description || '')}</p>
+        <div class="kv"><span>Best DPS</span><span>${pw.dps.toFixed(1)}</span><span>Strength</span><span>${pw.strength.toFixed(3)} <em class="muted">(DPS ÷ (health + regen))</em></span></div>
         <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${basic.icon || ''} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
         <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => `${STAT_NAMES[s.stat] || s.stat} ${s.mode === 'mult' ? pct(s.value) : (s.value > 0 ? '+' : '') + s.value}`).join(', '))}</em></div>`).join('')}</div>
       </div>`;
@@ -265,9 +277,71 @@ export class UI {
       for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${m[1]} → ${m[2].toLowerCase()}</span><span>+${Math.round(v * 100)}%</span>`; }
       return o;
     })();
-    $('hero-class').innerHTML = `<div class="class-layout"><div class="preview-box big" id="hero-preview"></div><div class="class-grid">${cards.join('')}</div></div><h3 style="font-family:var(--display);margin:12px 0 6px">${esc(D.classes[this.P.classId].name)} — all bonuses</h3><div class="kv" style="max-width:420px;background:var(--panel);padding:10px;border-radius:10px">${summary}</div><p class="muted">Equipment is plain starting gear for now: no item drops yet.</p>`;
-    $('hero-class').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { this.P.classId = el.dataset.cls; saveProfile(this.P); this.renderClasses(); }));
-    this.game.preview.show($('hero-preview'), 'class', this.P.classId);
+    $('hero-class').innerHTML = `<div class="class-layout"><div class="preview-box big" id="hero-preview"></div><div class="class-grid">${cards.join('')}</div></div><h3 style="font-family:var(--display);margin:12px 0 6px">${esc(D.classes[this.P.classId].name)} — all bonuses</h3><div class="kv" style="max-width:420px;background:var(--panel);padding:10px;border-radius:10px">${summary}</div><p class="muted">A hero keeps its class: for another class, start a new hero (main menu → Heroes). Change weapons in the Inventory.</p>`;
+    this.game.preview.show($('hero-preview'), 'class', this.P.classId, heroEquip(D, this.P, this.P.classId));
+  }
+
+  /* ------------------------------------------------------------ inventory (first framework: equipment and a bag) */
+
+  renderInventory() {
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), eq = inv.equip;
+    const itemOf = (uid) => inv.bag.find((x) => x.uid === uid);
+    const sel = this.invSel || null;
+    const iconOf = (base) => ({ sword: '🗡', dagger: '🔪', bow: '🏹', staff: '🪄', instrument: '🪕', shield: '🛡', quiver: '🎯' }[base && base.kind] || '◆');
+    let slots = '';
+    for (const [slot, name] of EQUIP_SLOTS) {
+      const it = itemOf(eq[slot]), b = it && D.items[it.base];
+      const soon = !['mainHand', 'offHand', 'quiver'].includes(slot);
+      slots += `<div class="slot${b ? ' filled' : ''}${soon ? ' soon' : ''}${sel && sel.slot === slot ? ' sel' : ''}" data-slot="${slot}" title="${soon ? 'Coming with the new item system' : name}"><span class="ic">${b ? iconOf(b) : soon ? '·' : '＋'}</span>${b ? esc(b.name) : name}</div>`;
+    }
+    let bag = '';
+    for (let i = 0; i < BAG_SIZE; i++) {
+      const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid);
+      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" title="${esc(b.name)}">${iconOf(b)}<small>${esc(b.name)}</small></div>` : '<div class="bag-cell empty"></div>';
+    }
+    // details of the picked item
+    let info = '<div class="muted">Tap an item or a slot. Your main weapon (or a dagger in the off hand) decides your attack; some active skills need a certain weapon. Items will get a full overhaul (drops, rarities, more slots) later.</div>';
+    const pick = sel && (sel.uid ? itemOf(sel.uid) : itemOf(eq[sel.slot]));
+    const pb = pick && D.items[pick.base];
+    if (pb) {
+      const on = Object.entries(eq).find(([, u]) => u === pick.uid);
+      const atk = pb.attack && D.skills[pb.attack];
+      const needs = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).includes(pb.kind)).map((k) => k.name);
+      info = `<h3>${iconOf(pb)} ${esc(pb.name)}</h3><div class="muted">${esc((EQUIP_SLOTS.find((x) => x[0] === pb.slot) || [, pb.slot])[1])}${pb.twoHanded ? ' · two-handed' : ''}</div><div class="desc">${esc(pb.description || '')}</div>` +
+        ((pb.stats || []).length ? `<div class="kv">${pb.stats.map((x) => `<span>${STAT_NAMES[x.stat] || x.stat}</span><span>${x.mode === 'mult' ? pct(x.value) : (x.value > 0 ? '+' : '') + x.value}</span>`).join('')}</div>` : '') +
+        (atk ? `<div class="desc">Attack: <b>${atk.icon || ''} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
+        (needs.length ? `<div class="muted">Used by the skills: ${esc(needs.join(', '))}</div>` : '') +
+        (on ? `<button class="btn" id="inv-unequip">Take off</button>` : `<button class="btn primary" id="inv-equip">Equip</button>`);
+    }
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag">${bag}</div></div><div class="inv-info">${info}</div>`;
+    $('hero-inv').querySelectorAll('[data-slot]').forEach((el) => el.addEventListener('click', () => { this.invSel = { slot: el.dataset.slot }; this.renderInventory(); }));
+    $('hero-inv').querySelectorAll('[data-uid]').forEach((el) => el.addEventListener('click', () => { this.invSel = { uid: el.dataset.uid }; this.renderInventory(); }));
+    const be = $('inv-equip'); if (be) be.addEventListener('click', () => { const err = equipItem(D, P, pick.uid); if (err) this.toast(err, '', 1.6); else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); });
+    const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) { unequipItem(D, P, on[0]); saveProfile(P); } this.renderInventory(); });
+    this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
+  }
+
+  /* ------------------------------------------------------------ heroes (save files) */
+
+  renderSaves() {
+    const D = this.data, S = saveList();
+    $('saves-list').innerHTML = S.list.map((e) => {
+      const p = e.id === S.current ? this.P : peekSave(e.id);
+      const cls = D.classes[(p && p.classId) || e.classId];
+      let title = '', power = '';
+      try { if (p && p.hero) { title = buildTitle(D, p).title; const pw = heroPower(D, { ...p, settings: {} }, p.classId); power = `⚔ ${pw.dps.toFixed(1)} DPS · Strength ${pw.strength.toFixed(3)}`; } } catch (err) { /* an old save */ }
+      const t = (p && p.totals) || {};
+      return `<div class="save-card${e.id === S.current ? ' cur' : ''}"><h3>${esc((p && p.name) || e.name || 'New hero')}</h3><div class="muted">${esc(title || (cls ? cls.name : ''))}${cls ? ` · ${esc(cls.name)}` : ''}</div><div class="muted">${power}</div><div class="muted">Runs ${t.runs || 0} · Best wave ${t.bestWave || 0}</div>
+        <div class="row">${e.id === S.current ? '<span class="using-tag">Playing</span>' : `<button class="btn primary tiny" data-load="${e.id}">Play this hero</button>`}<button class="btn danger tiny" data-del="${e.id}">Delete</button></div></div>`;
+    }).join('') || '<div class="muted">No heroes yet.</div>';
+    $('saves-list').querySelectorAll('[data-load]').forEach((b) => b.addEventListener('click', () => { saveProfile(this.P); useSave(b.dataset.load); location.reload(); }));
+    $('saves-list').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.del, e = S.list.find((x) => x.id === id);
+      if (!confirm(`Delete the hero "${(e && e.name) || 'New hero'}" for good? Its gems and trees are lost.`)) return;
+      const cur = id === S.current;
+      deleteSave(id);
+      if (cur) location.reload(); else this.renderSaves();
+    }));
   }
 
   /* ------------------------------------------------------------ trees */
@@ -292,12 +366,13 @@ export class UI {
   /** The hero tree's branches for the current class: [{ id, name, icon, root, nodes, spent }] (game.json "heroBranches" gives the order). */
   heroBranches() {
     const D = this.data, P = this.P;
-    const all = Object.values(D.skilltree).filter((n) => !n.classes || n.classes.includes(P.classId));
-    const order = (D.game.heroBranches || []).map((b) => b.id);
+    const active = this.heroTab === 'active';
+    const all = Object.values(D.skilltree).filter((n) => (!n.classes || n.classes.includes(P.classId)) && (n.tab === 'active') === active);
+    const order = active ? activeOrder(D, P, P.classId) : (D.game.heroBranches || []).map((b) => b.id);
     const ids = [...new Set(all.map((n) => n.branch || 'other'))].sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99));
     return ids.map((id) => {
       const nodes = all.filter((n) => (n.branch || 'other') === id);
-      const meta = (D.game.heroBranches || []).find((b) => b.id === id) || { name: id, icon: '•' };
+      const meta = active ? { name: (D.skills[id] || {}).name || id, icon: (D.skills[id] || {}).icon || '✦' } : (D.game.heroBranches || []).find((b) => b.id === id) || { name: id, icon: '•' };
       const root = nodes.find((n) => !(n.requires || []).length) || nodes[0];
       return { id, name: meta.name, icon: meta.icon, root, nodes, spent: nodes.reduce((a, n) => a + (P.hero[n.id] || 0), 0) };
     });
@@ -319,15 +394,20 @@ export class UI {
     // hero: the first node of every branch in a column; picking one opens its branch
     if (treeKey === 'hero') {
       const col = $('hero-branches');
+      const active = this.heroTab === 'active', slots = active ? heroActives(D, P, P.classId) : [];
       col.innerHTML = branches.map((b) => {
         const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
-        return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || b.icon}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pts` : ''}</small></div></div>`;
+        const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
+        const extra = active ? `${slot >= 0 ? `<div class="slotno">${slot < 2 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : '';
+        return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || b.icon}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
-      col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => {
+      col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
+        if (e.target.closest('.order-btns')) return;
         const b = branches.find((x) => x.id === el.dataset.branch);
         this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero');
       }));
+      if (active) this.wireSkillOrder(col, branches.map((b) => b.id));
     }
     const minX = Math.min(...nodes.map((n) => n.pos[0])), minY = Math.min(...nodes.map((n) => n.pos[1]));
     const ox = treeKey === 'hero' && nodes.length ? minX : 0, oy = treeKey === 'hero' && nodes.length ? minY : 0;
@@ -364,8 +444,19 @@ export class UI {
     if (n) {
       const rk = ranks[n.id] || 0, c = canLearn(D, P, treeKey, n), gem = D.materials[n.cost.gem] || {};
       // attack forms: pick which one the hero uses (the branch's first node is the weapon's own attack)
-      const formId = treeKey === 'hero' ? (n.unlockAttack || (n.branch === 'attack' && !(n.requires || []).length ? weaponAttack(D, P.classId) : null)) : null;
+      const formId = treeKey === 'hero' ? (n.unlockAttack || (n.branch === 'attack' && !(n.requires || []).length ? weaponAttack(D, P.classId, P) : null)) : null;
       let extra = '';
+      if (treeKey === 'hero' && n.tab === 'active') {
+        const sk = D.skills[n.branch];
+        if (sk) {
+          const need = (sk.weapon || []).map((k) => (Object.values(D.items).find((i) => i.kind === k) || { name: k }).name);
+          const why = weaponNeed(D, P, P.classId, sk);
+          const slot = heroActives(D, P, P.classId).indexOf(sk.id);
+          extra = `<div class="form-card"><b>${sk.icon || ''} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` +
+            `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
+            (slot >= 0 ? `<div class="using-tag">${slot < 2 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : (P.hero['act_' + sk.id] ? `<div class="muted">${why ? 'Skipped for the buttons until you hold the weapon.' : 'Move it up the list to put it on a button.'}</div>` : '')) + '</div>';
+        }
+      }
       if (formId && D.skills[formId]) {
         const f = D.skills[formId], has = attackForms(D, P, P.classId).includes(formId), using = heroAttack(D, P, P.classId) === formId;
         extra = `<div class="form-card"><b>${f.icon || ''} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` +
@@ -383,7 +474,7 @@ export class UI {
     info.innerHTML = ih;
     const ua = info.querySelector('#use-attack');
     if (ua) ua.addEventListener('click', () => {
-      const id = n.unlockAttack || weaponAttack(D, P.classId);
+      const id = n.unlockAttack || weaponAttack(D, P.classId, P);
       P.attackForm = { ...(P.attackForm || {}), [P.classId]: id }; saveProfile(P);
       this.toast(`${D.skills[id].name} is your attack now`, '', 1.6); this.renderTree(treeKey);
     });
@@ -400,6 +491,39 @@ export class UI {
     if (treeKey === 'towers' && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
     const rb = info.querySelector('#refund-btn');
     if (rb) rb.addEventListener('click', () => { if (confirm('Give back every gem spent here?')) { refundTree(D, P, treeKey); this.refreshWallets(); this.renderTree(treeKey); } });
+  }
+
+  /** Active skills: the player's own order (▲ ▼ or hold-and-drag ☰), saved per class. The top learned ones go on the buttons. */
+  saveSkillOrder(list) { const P = this.P; P.skillOrder = { ...(P.skillOrder || {}), [P.classId]: list }; saveProfile(P); this.renderTree('hero'); }
+  wireSkillOrder(col, list) {
+    col.querySelectorAll('[data-mv]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = b.closest('[data-branch]').dataset.branch, i = list.indexOf(id), j = i + +b.dataset.mv;
+      if (j < 0 || j >= list.length) return;
+      const L = list.slice(); [L[i], L[j]] = [L[j], L[i]]; this.saveSkillOrder(L);
+    }));
+    col.querySelectorAll('.drag').forEach((h) => h.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const item = h.closest('[data-branch]'), id = item.dataset.branch;
+      item.classList.add('dragging');
+      try { h.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      let target = list.indexOf(id);
+      const move = (ev) => {
+        const items = [...col.querySelectorAll('[data-branch]')];
+        target = items.length - 1;
+        for (let k = 0; k < items.length; k++) { const r = items[k].getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { target = k; break; } }
+        items.forEach((x, k) => { x.style.borderTop = k === target && x !== item ? '2px solid var(--gold)' : ''; });
+        const r0 = col.getBoundingClientRect(); // scroll the column while dragging near its ends
+        if (ev.clientY < r0.top + 30) col.scrollTop -= 8; else if (ev.clientY > r0.bottom - 30) col.scrollTop += 8;
+      };
+      const up = () => {
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+        const L = list.filter((x) => x !== id); const from = list.indexOf(id);
+        L.splice(target > from ? target - 1 : target, 0, id);
+        this.saveSkillOrder(L);
+      };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    }));
   }
 
   treeZoom() { return Math.min(1.6, Math.max(0.4, +(this.P.settings.treeZoom || 1))); }
@@ -521,6 +645,12 @@ export class UI {
   hudStart(w) {
     $('hud').classList.remove('hidden');
     const D = this.data;
+    for (let i = 0; i < 2; i++) {
+      const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
+      b.classList.toggle('locked', !s);
+      b.querySelector('.ic').textContent = s ? s.icon || '★' : '🔒';
+      b.title = s ? `${s.name}: ${s.description}` : 'Learn active skills in Hero → Active skills';
+    }
     const atk = D.skills[w.P.attack];
     $('attack-ind').querySelector('.ic').textContent = atk ? atk.icon || '⚔' : '⚔';
     $('attack-ind').title = atk ? `${atk.name} (automatic): ${atk.description}` : '';
@@ -533,6 +663,7 @@ export class UI {
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
+    $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2);
     this.hintTimer = 12;
     this.hudT = 0;
   }
@@ -553,6 +684,16 @@ export class UI {
     const h = w.hero, D = this.data;
     // cooldowns every frame
     const cdFrac = (id, full) => (id && w.hero.cd[id] > 0 ? Math.min(1, w.hero.cd[id] / full) : 0);
+    for (let i = 0; i < 2; i++) { // active skills: recharge, mana, weapon
+      const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
+      if (!s) continue;
+      const full = s.cooldown * (w.stats.cooldown || 1) * factor(w.skillMod(w.P, s, 'cooldown'));
+      const f = cdFrac(id, full);
+      b.querySelector('.cd').style.height = `${f * 100}%`;
+      b.classList.toggle('ready', f === 0 && h.mana >= w.skillCost(w.P, s));
+      b.classList.toggle('nomana', h.mana < w.skillCost(w.P, s));
+      if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.P.profile, w.P.classId, s));
+    }
     { // the attack: its mana cost, greyed out when there is not enough mana (the weak free attack)
       const atk = D.skills[w.P.attack], cost = atk ? w.attackCost(w.P, atk) : 0, weak = h.mana < cost;
       const b = $('attack-ind');
@@ -837,8 +978,7 @@ export class UI {
     }
     // my hero
     const cp = $('lobby-class');
-    cp.innerHTML = '<span class="muted">Your hero</span>' + sorted(D.classes).map((c) => `<span class="chip${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">${esc(c.name)}</span>`).join('');
-    cp.querySelectorAll('.chip').forEach((ch) => ch.addEventListener('click', () => { this.P.classId = ch.dataset.cls; saveProfile(this.P); if (host) S.broadcastLobby(); else S.sendMe(); this.renderLobby(); }));
+    cp.innerHTML = `<span class="muted">Your hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((D.classes[this.P.classId] || {}).name || '')}</span>`;
     // ready / start
     const rb = $('lobby-ready'), sb = $('lobby-start');
     rb.classList.toggle('hidden', host); sb.classList.toggle('hidden', !host);

@@ -7,7 +7,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const ONE_SHOT = ['dash', 'skill'];
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /* ================================================================ host */
 
@@ -84,7 +84,7 @@ export class HostSession {
         const P = w.players.get(pid);
         if (!P) break;
         const prev = P.input || {};
-        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [(prev.skill && prev.skill[0]) || !!(m.sk && m.sk[0]), (prev.skill && prev.skill[1]) || !!(m.sk && m.sk[1])] };
+        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])) };
         break;
       }
       case 'cmd': {
@@ -305,7 +305,7 @@ export class ClientSession {
     if (!one && this.inT > 0) return;
     if (!one && key === this.lastIn && this.inT > -0.5) return; // nothing changed: a keep-alive every half second is enough
     this.inT = 0.05; this.lastIn = key;
-    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [inp.skill[0] ? 1 : 0, inp.skill[1] ? 1 : 0] });
+    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)) });
   }
 
   command(c, a) { if (this.link) this.link.send({ t: 'cmd', c, a }); }

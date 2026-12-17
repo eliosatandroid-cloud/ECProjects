@@ -1,0 +1,28 @@
+{
+  "id": "act_blade_flurry_3",
+  "branch": "blade_flurry",
+  "name": "Flurry",
+  "icon": "⚔",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blade_flurry_count",
+      "mode": "add",
+      "perPoint": 0.25
+    }
+  ],
+  "description": "+25% chance per point of one more pulse (over 100%: more).",
+  "maxPoints": 15,
+  "requires": [
+    "act_blade_flurry"
+  ],
+  "tab": "active"
+}

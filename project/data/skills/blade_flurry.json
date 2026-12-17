@@ -19,5 +19,10 @@
   "sound": "swing",
   "critChance": 0.15,
   "critMultiplier": 1.7,
-  "description": "A whirl of blades that hits everything around you four times."
+  "description": "A whirl of blades that hits everything around you four times.",
+  "active": true,
+  "weapon": [
+    "dagger"
+  ],
+  "mana": 14
 }

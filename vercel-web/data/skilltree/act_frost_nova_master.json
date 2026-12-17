@@ -1,0 +1,34 @@
+{
+  "id": "act_frost_nova_master",
+  "branch": "frost_nova",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_frost_nova_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_frost_nova_power",
+    "act_frost_nova_focus",
+    "act_frost_nova_3"
+  ],
+  "tab": "active"
+}

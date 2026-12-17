@@ -1,0 +1,32 @@
+{
+  "id": "act_frost_nova_power",
+  "branch": "frost_nova",
+  "name": "Empower",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_frost_nova_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_frost_nova"
+  ],
+  "tab": "active"
+}

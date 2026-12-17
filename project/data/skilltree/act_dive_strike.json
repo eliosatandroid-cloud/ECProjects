@@ -1,0 +1,20 @@
+{
+  "id": "act_dive_strike",
+  "branch": "dive_strike",
+  "name": "Dive Strike",
+  "icon": "➹",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Dive Strike: Dive at a target, cutting through every enemy in the way.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "dive_strike"
+}

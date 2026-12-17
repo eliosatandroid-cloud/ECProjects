@@ -209,7 +209,13 @@ body.touch .key { display: none; }
 .act .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, 0.65); }
 .act.dash { width: 78px; height: 78px; right: 0; bottom: 0; }
 .act.skill { width: 62px; height: 62px; }
-#attack-ind { right: 88px; bottom: 0; width: 52px; height: 52px; }
+#skill-1 { right: 88px; bottom: 0; }
+#skill-2 { right: 14px; bottom: 86px; }
+#attack-ind { right: 158px; bottom: 0; width: 46px; height: 46px; }
+#attack-ind .ic { font-size: 18px; }
+.act.skill.locked { opacity: 0.35; }
+.act.skill.nomana { border-color: #6a5a8a; }
+.act.skill.noweapon { opacity: 0.45; border-style: dashed; }
 #attack-ind .ic { font-size: 20px; }
 .act.locked { opacity: 0.35; }
 .act.ready { border-color: var(--gold); }
@@ -374,3 +380,38 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .learn-row { display: flex; gap: 6px; }
 .learn-row .btn { flex: 1; }
 @media (max-height: 520px), (max-width: 700px) { .node { width: 54px; height: 54px; margin: -27px 0 0 -27px; font-size: 21px; } }
+
+/* ---------- v7: heroes (save files), build title, inventory, active skills ---------- */
+.build-title { text-align: right; font-family: var(--display); color: #f4ead2; font-size: 15px; text-shadow: 0 2px 6px #000; }
+.build-title small { display: block; font-family: inherit; font-size: 12px; color: var(--muted); }
+.build-title .gems { font-size: 12px; }
+.saves-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; overflow: auto; }
+.save-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.save-card.cur { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 207, 90, 0.3); }
+.save-card h3 { margin: 0; font-family: var(--display); }
+.save-card .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.inv-pane { display: flex; gap: 12px; overflow: hidden; }
+.inv-left { width: min(300px, 40vw); display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.inv-left .preview-box { height: 170px; }
+.equip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.slot { background: rgba(10, 12, 18, 0.6); border: 1px dashed #4a5268; border-radius: 10px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 11px; color: var(--muted); padding: 4px; text-align: center; }
+.slot .ic { font-size: 22px; }
+.slot.filled { border-style: solid; border-color: #8a7a4a; color: #f4ead2; background: #2a2618; }
+.slot.soon { opacity: 0.45; cursor: default; }
+.slot.sel, .bag-cell.sel { outline: 2px solid #fff; }
+.inv-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.bag-cell { aspect-ratio: 1; background: rgba(10, 12, 18, 0.6); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; position: relative; }
+.bag-cell small { font-size: 9.5px; color: var(--muted); text-align: center; line-height: 1.05; }
+.bag-cell.eq::after { content: 'E'; position: absolute; top: 2px; right: 5px; font-size: 10px; font-weight: 700; color: var(--gold); }
+.bag-cell.empty { cursor: default; opacity: 0.4; }
+.inv-info { width: min(280px, 34vw); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.branch-col .branch .drag { font-size: 14px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.branch-col .branch.dragging { opacity: 0.5; }
+.branch-col .branch .slotno { font-size: 10px; color: #8fc0ff; font-weight: 700; }
+.branch-col .branch .need { font-size: 10px; color: #ffb07a; text-align: center; }
+.branch-col .order-btns { display: flex; gap: 2px; }
+.branch-col .order-btns button { font-size: 10px; padding: 0 5px; border-radius: 6px; background: #262b38; color: #ddd; border: 1px solid #464e63; }
+.weapon-need { color: #ffcf8a; font-weight: 700; }
+.weapon-need.ok { color: #8fe0a0; }
+@media (max-height: 520px), (max-width: 700px) { .inv-left { width: 210px; } .inv-left .preview-box { height: 100px; } .inv-info { width: 200px; } .slot { min-height: 50px; } }

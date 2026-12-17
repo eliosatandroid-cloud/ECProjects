@@ -1,0 +1,28 @@
+{
+  "id": "act_fireball_3",
+  "branch": "fireball",
+  "name": "Wide Reach",
+  "icon": "📏",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_area",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% range / blast size per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_fireball"
+  ],
+  "tab": "active"
+}

@@ -25,5 +25,8 @@
   "sound": "ice",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "A ring of frost: damages, slows and may freeze everything near you."
+  "description": "A ring of frost: damages, slows and may freeze everything near you.",
+  "active": true,
+  "weapon": [],
+  "mana": 14
 }

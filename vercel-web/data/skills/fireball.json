@@ -33,5 +33,10 @@
   "sound": "fire",
   "critChance": 0.08,
   "critMultiplier": 1.8,
-  "description": "A heavy fireball that explodes and leaves the ground burning."
+  "description": "A heavy fireball that explodes and leaves the ground burning.",
+  "active": true,
+  "weapon": [
+    "staff"
+  ],
+  "mana": 14
 }

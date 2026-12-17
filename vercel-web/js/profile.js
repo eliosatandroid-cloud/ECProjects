@@ -4,15 +4,18 @@
 import { HERO_TYPE_DEFAULTS } from './dmg.js';
 import { LEGACY_COSTS, LEGACY_HERO_V5 } from './legacy.js';
 
-const KEY = 'towerdefense.profile.v1';
+const KEY = 'towerdefense.profile.v1'; // v1-v6: the one save (moved into the save list on first load)
+const SAVES_KEY = 'towerdefense.saves'; // { current, list: [{ id, name, classId, created, last }] }
+const SAVE_PREFIX = 'towerdefense.save.';
+const SETTINGS_KEY = 'towerdefense.settings'; // settings are shared by every save
 export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees refunded once); 3 = v6: new hero tree (refunded once)
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, minimap: true, fullscreen: true, treeZoom: 1,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
 };
-export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dash'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
+export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dash'], ['skill1', 'Active skill 1'], ['skill2', 'Active skill 2'], ['skill3', 'Active skill 3'], ['skill4', 'Active skill 4'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
 
 /** A node's point limit: none unless the file sets "maxPoints" (skill unlocks are 1). */
 export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : Infinity);
@@ -20,16 +23,66 @@ export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : In
 export const factor = (m) => (!m ? 1 : m >= 0 ? 1 + m : 1 / (1 - m));
 
 export function newProfile() {
-  return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, hero: {}, towers: {}, attackForm: {}, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
+  return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, hero: {}, towers: {}, attackForm: {}, skillOrder: {}, inventory: null, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
 }
 
 let memory = null; // when localStorage is blocked (private mode on some phones) progress lives for this session only
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* blocked */ } },
+};
+
+/** The list of save files (one hero each). The save from before v7 becomes the first one. */
+export function saveList() {
+  let S = ls.get(SAVES_KEY);
+  if (!S || !Array.isArray(S.list)) {
+    S = { current: null, list: [] };
+    const old = ls.get(KEY);
+    if (old && typeof old === 'object') {
+      const id = 'a';
+      ls.set(SAVE_PREFIX + id, old);
+      if (old.settings) ls.set(SETTINGS_KEY, old.settings);
+      S = { current: id, list: [{ id, name: old.name || '', classId: old.classId || 'warrior', created: Date.now(), last: Date.now() }] };
+    }
+    ls.set(SAVES_KEY, S);
+  }
+  return S;
+}
+
+/** Start a new save (a new hero): it becomes the current one; the page then reloads into the new-player screen. */
+export function newSave() {
+  const S = saveList();
+  const id = Date.now().toString(36);
+  S.list.push({ id, name: '', classId: 'warrior', created: Date.now(), last: Date.now() });
+  S.current = id;
+  ls.set(SAVES_KEY, S);
+  return id;
+}
+export function useSave(id) { const S = saveList(); if (S.list.some((x) => x.id === id)) { S.current = id; ls.set(SAVES_KEY, S); } }
+export function deleteSave(id) {
+  const S = saveList();
+  S.list = S.list.filter((x) => x.id !== id);
+  ls.del(SAVE_PREFIX + id);
+  if (S.current === id) S.current = S.list.length ? S.list[0].id : null;
+  ls.set(SAVES_KEY, S);
+}
+/** A save's profile without making it current (for the save list). */
+export function peekSave(id) { const p = ls.get(SAVE_PREFIX + id); return p && typeof p === 'object' ? p : null; }
+
 export function loadProfile() {
-  let p = null;
-  try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) { p = memory; }
+  const S = saveList();
+  if (!S.current || !S.list.some((x) => x.id === S.current)) { // no save yet: start the first one
+    if (!S.list.length) { newSave(); return loadProfile(); }
+    S.current = S.list[0].id; ls.set(SAVES_KEY, S);
+  }
+  let p = ls.get(SAVE_PREFIX + S.current);
+  if (!p && memory && memory.saveId === S.current) p = memory;
   const base = newProfile();
-  if (!p || typeof p !== 'object') return base;
-  return migrate({ ...base, ...p, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}), keys: { ...DEFAULT_SETTINGS.keys, ...((p.settings && p.settings.keys) || {}) } }, totals: { ...base.totals, ...(p.totals || {}) } });
+  const shared = ls.get(SETTINGS_KEY) || (p && p.settings) || {};
+  const settings = { ...DEFAULT_SETTINGS, ...shared, keys: { ...DEFAULT_SETTINGS.keys, ...((shared && shared.keys) || {}) } };
+  if (!p || typeof p !== 'object') return { ...base, saveId: S.current, settings };
+  return migrate({ ...base, ...p, saveId: S.current, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings, totals: { ...base.totals, ...(p.totals || {}) } });
 }
 
 /**
@@ -61,7 +114,11 @@ function migrate(p) {
 
 export function saveProfile(p) {
   memory = p;
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* storage full or blocked: keep it in memory */ }
+  if (!p.saveId) p.saveId = saveList().current || newSave();
+  ls.set(SAVE_PREFIX + p.saveId, p);
+  ls.set(SETTINGS_KEY, p.settings);
+  const S = saveList(), e = S.list.find((x) => x.id === p.saveId);
+  if (e && (e.name !== p.name || e.classId !== p.classId || Date.now() - (e.last || 0) > 60000)) { e.name = p.name; e.classId = p.classId; e.last = Date.now(); ls.set(SAVES_KEY, S); }
 }
 
 /* ---------------------------------------------------------------- trees */
@@ -133,7 +190,7 @@ export function heroStats(data, profile, classId) {
   const g = data.game || {};
   const base = { ...HERO_DEFAULTS, pickupRadius: (g.hero && g.hero.pickupRadius) || 2.5, cavernHp: (g.cavern && g.cavern.hp) || 1500, startGold: g.startGold || 0, ...(cls ? cls.stats : {}) };
   const acc = { base, add: {}, mult: {} };
-  for (const itemId of Object.values((cls && cls.items) || {})) {
+  for (const itemId of Object.values(heroEquip(data, profile, classId))) {
     const it = data.items[itemId];
     for (const s of (it && it.stats) || []) apply(acc, s.stat, s.mode, s.value);
   }
@@ -146,18 +203,21 @@ export function heroStats(data, profile, classId) {
 }
 
 /** The attack the class's weapon gives: the off-hand's when it has one (dual wielding), else the main hand's. */
-export function weaponAttack(data, classId) {
+export function weaponAttack(data, classId, profile) {
   const cls = data.classes[classId];
   if (!cls) return null;
-  for (const slot of ['offHand', 'mainHand']) { const it = data.items[(cls.items || {})[slot]]; if (it && it.attack && data.skills[it.attack]) return it.attack; }
+  const eq = profile ? heroEquip(data, profile, classId) : cls.items || {};
+  for (const slot of ['offHand', 'mainHand']) { const it = data.items[eq[slot]]; if (it && it.attack && data.skills[it.attack]) return it.attack; }
   return data.skills[cls.basic] ? cls.basic : null;
 }
 
 /** Attack forms the hero has learned in the Attack branch (nodes with "unlockAttack"), the weapon's own attack first. */
 export function attackForms(data, profile, classId) {
-  const out = [weaponAttack(data, classId)];
+  const out = [weaponAttack(data, classId, profile)];
+  const wa = out[0];
   for (const n of Object.values(data.skilltree)) {
-    if (n.unlockAttack && (profile.hero[n.id] || 0) > 0 && (!n.classes || n.classes.includes(classId)) && data.skills[n.unlockAttack]) out.push(n.unlockAttack);
+    // a form works with the weapon whose attack it is a form of
+    if (n.unlockAttack && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockAttack] && data.skills[n.unlockAttack].form === wa) out.push(n.unlockAttack);
   }
   return out.filter(Boolean);
 }
@@ -168,8 +228,122 @@ export function heroAttack(data, profile, classId) {
   return forms.includes(want) ? want : forms[0];
 }
 
-/** Old name, kept for anything still asking: heroes have no active skills any more. */
-export function heroSkills() { return []; }
+/* ---------------------------------------------------------------- inventory (a first framework: equipment slots and a bag) */
+
+export const EQUIP_SLOTS = [['mainHand', 'Main hand'], ['offHand', 'Off hand'], ['quiver', 'Back'], ['head', 'Head'], ['body', 'Body'], ['hands', 'Hands'], ['feet', 'Feet'], ['ring', 'Ring'], ['amulet', 'Amulet']];
+export const BAG_SIZE = 30;
+
+/** Make sure the save has an inventory: the class's starting gear (equipped) and, for now, one of every weapon to try. */
+export function ensureInventory(data, profile) {
+  if (profile.inventory && Array.isArray(profile.inventory.bag)) return profile.inventory;
+  const cls = data.classes[profile.classId] || Object.values(data.classes)[0];
+  const inv = { bag: [], equip: {}, next: 1 };
+  const add = (base) => { const uid = 'i' + inv.next++; inv.bag.push({ uid, base }); return uid; };
+  for (const [slot, base] of Object.entries((cls && cls.items) || {})) if (data.items[base]) inv.equip[slot] = add(base);
+  for (const it of Object.values(data.items)) if (it.attack && !Object.values((cls && cls.items) || {}).includes(it.id)) add(it.id);
+  profile.inventory = inv;
+  return inv;
+}
+
+/** What the hero has equipped: { slot: item base id }. */
+export function heroEquip(data, profile, classId) {
+  const inv = profile && profile.inventory;
+  if (!inv || !inv.equip) { const cls = data.classes[classId]; return { ...((cls && cls.items) || {}) }; }
+  const out = {};
+  for (const [slot, uid] of Object.entries(inv.equip)) { const it = inv.bag.find((x) => x.uid === uid); if (it && data.items[it.base]) out[slot] = it.base; }
+  return out;
+}
+
+/** Equip a bag item (uid) in its slot. Two-handed weapons empty the off hand; an off-hand item takes a one-handed main weapon. */
+export function equipItem(data, profile, uid) {
+  const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), base = it && data.items[it.base];
+  if (!base) return 'Unknown item';
+  const slot = base.slot;
+  if (!EQUIP_SLOTS.some((s) => s[0] === slot)) return 'This item has no slot yet';
+  if (slot === 'offHand') { const m = inv.bag.find((x) => x.uid === inv.equip.mainHand); if (m && data.items[m.base] && data.items[m.base].twoHanded) return 'Your main weapon needs both hands';}
+  inv.equip[slot] = uid;
+  if (slot === 'mainHand' && base.twoHanded) delete inv.equip.offHand;
+  return '';
+}
+export function unequipItem(data, profile, slot) { const inv = ensureInventory(data, profile); delete inv.equip[slot]; }
+
+/** Weapon kinds held (for active skills that need a weapon). */
+export function heldKinds(data, profile, classId) { return new Set(Object.values(heroEquip(data, profile, classId)).map((id) => data.items[id] && data.items[id].kind).filter(Boolean)); }
+/** '' when the skill can be used with what is held, else the reason. */
+export function weaponNeed(data, profile, classId, sk) {
+  const need = (sk && sk.weapon) || [];
+  if (!need.length) return '';
+  const held = heldKinds(data, profile, classId);
+  return need.some((k) => held.has(k)) ? '' : `Needs a ${need.map((k) => (Object.values(data.items).find((i) => i.kind === k) || { name: k }).name.toLowerCase()).join(' or ')}`;
+}
+
+/* ---------------------------------------------------------------- active skills */
+
+/** Active skills learned (the first node of their branch). */
+export function learnedActives(data, profile) {
+  return Object.values(data.skilltree).filter((n) => n.unlockActive && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockActive]).map((n) => n.unlockActive);
+}
+/** Points spent in each active skill's branch. */
+export function activePoints(data, profile) {
+  const out = {};
+  for (const n of Object.values(data.skilltree)) if (n.tab === 'active') out[n.branch] = (out[n.branch] || 0) + (profile.hero[n.id] || 0);
+  return out;
+}
+/** Every active skill in the player's order: their own order (dragged, saved per class) or most points first. */
+export function activeOrder(data, profile, classId) {
+  const pts = activePoints(data, profile);
+  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active').map((n) => n.branch))];
+  const mine = ((profile.skillOrder || {})[classId] || []).filter((id) => all.includes(id));
+  const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || a.localeCompare(b));
+  return mine.length ? [...mine, ...rest] : rest;
+}
+/** The skills on the buttons: the top learned skills of the list (buttons 1 and 2; keys 3 and 4 for the next two). */
+export function heroActives(data, profile, classId) {
+  const learned = new Set(learnedActives(data, profile));
+  return activeOrder(data, profile, classId).filter((id) => learned.has(id) && !weaponNeed(data, profile, classId, data.skills[id])).slice(0, 4); // skills that need a weapon you do not hold are skipped
+}
+/** Old name, kept for anything still asking. */
+export function heroSkills(data, profile, classId) { return heroActives(data, profile, classId); }
+
+/* ---------------------------------------------------------------- build title and strength (title screen) */
+
+/** "Frostburn Diamond Sorcerer": the three gems most spent in the hero trees (game.json "titles"). */
+export function buildTitle(data, profile) {
+  const T = data.game.titles || {}, M = data.materials, spent = {};
+  for (const [id, rank] of Object.entries(profile.hero || {})) {
+    const n = data.skilltree[id]; if (!n || !(rank > 0)) continue;
+    let c = 0; for (let r = 0; r < rank; r++) c += nodeCost(n, r);
+    spent[n.cost.gem] = (spent[n.cost.gem] || 0) + c;
+  }
+  const order = Object.keys(spent).sort((a, b) => spent[b] - spent[a] || ((M[a] || {}).order || 0) - ((M[b] || {}).order || 0));
+  const noun = ((T.classNouns || {})[profile.classId]) || (data.classes[profile.classId] || {}).name || 'Hero';
+  if (!order.length) return { title: `${T.none || 'Novice'} ${noun}`, gems: [] };
+  const major = (M[order[0]] || {}).name || order[0];
+  const el = (g) => (M[g] || {}).element || g;
+  let pre = '';
+  if (order.length >= 3) { const k = [el(order[1]), el(order[2])].sort().join('+'); pre = (T.pairs || {})[k] || ''; }
+  else if (order.length === 2) pre = (T.singles || {})[el(order[1])] || '';
+  return { title: `${pre ? pre + ' ' : ''}${major} ${noun}`, gems: order.slice(0, 3) };
+}
+
+/**
+ * The hero's best damage per second with its attack (one target, crits averaged, level 1, mana ignored) and its "strength":
+ * that DPS against its own health plus one second of regeneration (how much of itself it could kill in a second).
+ */
+export function heroPower(data, profile, classId) {
+  const st = heroStats(data, profile, classId), sk = data.skills[heroAttack(data, profile, classId)];
+  if (!sk) return { dps: 0, strength: 0, hp: st.maxHp };
+  const ty = sk.damageType || 'physical', m = st.damage * (st.attackDamage || 1);
+  let hit = (sk.damage || 0) * m * (st[ty + 'Damage'] || 1);
+  let extra = 0;
+  for (const [k, v] of Object.entries(st)) { const g = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (g && v > 0 && g[1].toLowerCase() === ty) extra += hit * v; }
+  for (const t of ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic']) { const f = st[t + 'Flat'] || 0; if (f) extra += f * m * (st[t + 'Damage'] || 1); }
+  hit += extra;
+  const c = (sk.critChance || 0) + st.critChance, mul = (sk.critMultiplier || 1.5) + st.critDamage;
+  const hits = sk.type === 'melee' ? (sk.pulses || 1) + (st.extraHits || 0) : (sk.amount || 1) + (st.extraProj || 0);
+  const dps = hit * (1 + c * (mul - 1)) * hits * (st.attackSpeed / sk.cooldown);
+  return { dps, hp: st.maxHp, regen: st.hpRegen, strength: dps / Math.max(1, st.maxHp + st.hpRegen) };
+}
 
 /** Points a tower needs in its primary tree before its evolution tree opens (data/game.json → towers.evolutionGate). */
 export function evolutionGate(data) { return (data.game.towers && data.game.towers.evolutionGate) || 20; }

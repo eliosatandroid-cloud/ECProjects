@@ -1,0 +1,34 @@
+{
+  "id": "act_multishot_master",
+  "branch": "multishot",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_multishot_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_multishot_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_multishot_power",
+    "act_multishot_focus",
+    "act_multishot_3"
+  ],
+  "tab": "active"
+}

@@ -20,5 +20,10 @@
   "sound": "bow",
   "critChance": 0.08,
   "critMultiplier": 1.5,
-  "description": "Loose a fan of five arrows."
+  "description": "Loose a fan of five arrows.",
+  "active": true,
+  "weapon": [
+    "bow"
+  ],
+  "mana": 10
 }

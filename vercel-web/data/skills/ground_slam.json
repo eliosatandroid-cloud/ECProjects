@@ -18,5 +18,8 @@
   "sound": "thud",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd."
+  "description": "Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd.",
+  "active": true,
+  "weapon": [],
+  "mana": 16
 }

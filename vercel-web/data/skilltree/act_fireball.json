@@ -1,0 +1,20 @@
+{
+  "id": "act_fireball",
+  "branch": "fireball",
+  "name": "Fireball",
+  "icon": "🔥",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Fireball: A heavy fireball that explodes and leaves the ground burning.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "fireball"
+}

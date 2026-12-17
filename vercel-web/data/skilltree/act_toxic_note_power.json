@@ -1,0 +1,32 @@
+{
+  "id": "act_toxic_note_power",
+  "branch": "toxic_note",
+  "name": "Empower",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_toxic_note_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_toxic_note_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_toxic_note"
+  ],
+  "tab": "active"
+}

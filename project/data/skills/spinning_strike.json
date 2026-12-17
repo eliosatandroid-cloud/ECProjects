@@ -17,5 +17,11 @@
   "sound": "swing_heavy",
   "critChance": 0.08,
   "critMultiplier": 1.6,
-  "description": "Spin with your blade, hitting every enemy around you."
+  "description": "Spin with your blade, hitting every enemy around you.",
+  "active": true,
+  "weapon": [
+    "sword",
+    "dagger"
+  ],
+  "mana": 12
 }

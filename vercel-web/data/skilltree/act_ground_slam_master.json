@@ -1,0 +1,34 @@
+{
+  "id": "act_ground_slam_master",
+  "branch": "ground_slam",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_ground_slam_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_ground_slam_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_ground_slam_power",
+    "act_ground_slam_focus",
+    "act_ground_slam_3"
+  ],
+  "tab": "active"
+}

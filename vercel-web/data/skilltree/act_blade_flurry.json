@@ -1,0 +1,20 @@
+{
+  "id": "act_blade_flurry",
+  "branch": "blade_flurry",
+  "name": "Blade Flurry",
+  "icon": "✶",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Blade Flurry: A whirl of blades that hits everything around you four times.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "blade_flurry"
+}

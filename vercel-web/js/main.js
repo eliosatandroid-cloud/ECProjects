@@ -1,6 +1,6 @@
 // Tower Defense: boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, saveProfile, regionUnlocked, maxDifficulty } from './profile.js';
+import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory } from './profile.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
 import { Input } from './input.js';
@@ -21,6 +21,7 @@ class Game {
     this.dataHash = hashData(this.data); // co-op: both devices must have the same game data
     this.mode = 'solo'; this.session = null;
     this.profile = loadProfile();
+    if (this.profile.started) ensureInventory(this.data, this.profile);
     this.scene = new Scene($('gl'), $('overlay'));
     this.scene.setData(this.data);
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
@@ -384,13 +385,13 @@ class Game {
     if (this.state !== 'play' && !coopPaused) { sc.frame(0); return; }
     const w = this.world;
     this.autoQuality(dt);
-    let inp = { mx: 0, mz: 0, dash: false, skill: [false, false], autoAttack: this.profile.settings.autoAttack };
+    let inp = { mx: 0, mz: 0, dash: false, skill: [false, false, false, false], autoAttack: this.profile.settings.autoAttack };
     if (!coopPaused) {
       this.handleTaps();
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
       inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), autoAttack: this.profile.settings.autoAttack };
-      this.input.dashQueued = false; this.input.skillQueued = [false, false];
+      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false];
     }
     let ev, gdt = dt;
     if (this.mode === 'client') {
@@ -401,7 +402,7 @@ class Game {
       const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? 0.25 : 1;
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
-      for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false] }); }
+      for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false] }); }
       ev = w.events; w.events = [];
       if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
     }

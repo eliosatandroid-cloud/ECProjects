@@ -126,8 +126,9 @@ export class Scene {
     if (v) return v;
     const cls = P.cls;
     v = { pid: P.pid, model: this.lib.build(cls.model), walk: 0, move: 0, act: null, flash: 0, lie: 0, face: P.hero.face };
-    for (const [slot, id] of Object.entries(cls.items || {})) this.lib.attachItem(v.model, slot, this.data.items[id] || null);
-    v.eqInfo = equipInfo(this.data, cls.items || {});
+    const eq = P.equip || cls.items || {};
+    for (const [slot, id] of Object.entries(eq)) this.lib.attachItem(v.model, slot, this.data.items[id] || null);
+    v.eqInfo = equipInfo(this.data, eq);
     this.heroViews.set(P.pid, v);
     return v;
   }
@@ -397,6 +398,7 @@ export class Scene {
           break;
         }
         case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: 'Interrupted!', color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
+        case 'skillNo': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: e.text, color: '#ffb07a', age: 0, life: 1.2, size: 13, dx: 0 }); break;
         case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: 'No mana: weak attacks', color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
         case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: 'Dodge', color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
         case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;

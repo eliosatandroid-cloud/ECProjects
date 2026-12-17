@@ -1,0 +1,20 @@
+{
+  "id": "act_arrow_rain",
+  "branch": "arrow_rain",
+  "name": "Arrow Rain",
+  "icon": "☔",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Arrow Rain: Arrows rain down on the crowd around your target.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "arrow_rain"
+}

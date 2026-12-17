@@ -1,0 +1,32 @@
+{
+  "id": "act_song_valor_power",
+  "branch": "song_valor",
+  "name": "Rousing Verse",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_song_valor_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% stronger buff per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_song_valor"
+  ],
+  "tab": "active"
+}

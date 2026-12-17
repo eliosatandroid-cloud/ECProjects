@@ -1,0 +1,20 @@
+{
+  "id": "act_frost_nova",
+  "branch": "frost_nova",
+  "name": "Frost Nova",
+  "icon": "❄",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Frost Nova: A ring of frost: damages, slows and may freeze everything near you.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "frost_nova"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "act_song_valor_master",
+  "branch": "song_valor",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_song_valor_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_song_valor_power",
+    "act_song_valor_focus",
+    "act_song_valor_3"
+  ],
+  "tab": "active"
+}

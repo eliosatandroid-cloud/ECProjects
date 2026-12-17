@@ -1,0 +1,28 @@
+{
+  "id": "act_dive_strike_3",
+  "branch": "dive_strike",
+  "name": "Long Dive",
+  "icon": "🏃",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_dive_strike_area",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% dive distance per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_dive_strike"
+  ],
+  "tab": "active"
+}

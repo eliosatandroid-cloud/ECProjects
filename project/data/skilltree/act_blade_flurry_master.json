@@ -1,0 +1,34 @@
+{
+  "id": "act_blade_flurry_master",
+  "branch": "blade_flurry",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_blade_flurry_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_blade_flurry_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_blade_flurry_power",
+    "act_blade_flurry_focus",
+    "act_blade_flurry_3"
+  ],
+  "tab": "active"
+}

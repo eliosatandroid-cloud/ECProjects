@@ -1,0 +1,20 @@
+{
+  "id": "act_song_valor",
+  "branch": "song_valor",
+  "name": "Song of Valor",
+  "icon": "🎶",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Song of Valor: For 8 s you and every tower attack 30% faster.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "song_valor"
+}

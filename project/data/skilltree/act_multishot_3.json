@@ -1,0 +1,28 @@
+{
+  "id": "act_multishot_3",
+  "branch": "multishot",
+  "name": "Spread Fire",
+  "icon": "⇶",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_multishot_count",
+      "mode": "add",
+      "perPoint": 0.5
+    }
+  ],
+  "description": "Half an extra shot per point (fractions are chances).",
+  "maxPoints": 15,
+  "requires": [
+    "act_multishot"
+  ],
+  "tab": "active"
+}

@@ -16,5 +16,10 @@
   "sound": "dash",
   "critChance": 0.2,
   "critMultiplier": 1.8,
-  "description": "Dive at a target, cutting through every enemy in the way."
+  "description": "Dive at a target, cutting through every enemy in the way.",
+  "active": true,
+  "weapon": [
+    "dagger"
+  ],
+  "mana": 12
 }

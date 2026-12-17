@@ -1,0 +1,20 @@
+{
+  "id": "act_toxic_note",
+  "branch": "toxic_note",
+  "name": "Toxic Note",
+  "icon": "☣",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Toxic Note: A note that bursts into a lingering poison cloud.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "toxic_note"
+}

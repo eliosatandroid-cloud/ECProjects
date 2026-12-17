@@ -1,0 +1,28 @@
+{
+  "id": "act_frost_nova_3",
+  "branch": "frost_nova",
+  "name": "Wide Reach",
+  "icon": "📏",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_area",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% range / blast size per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_frost_nova"
+  ],
+  "tab": "active"
+}

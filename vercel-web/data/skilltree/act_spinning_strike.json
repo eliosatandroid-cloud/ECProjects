@@ -1,0 +1,20 @@
+{
+  "id": "act_spinning_strike",
+  "branch": "spinning_strike",
+  "name": "Spinning Strike",
+  "icon": "🌀",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Spinning Strike: Spin with your blade, hitting every enemy around you.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "spinning_strike"
+}

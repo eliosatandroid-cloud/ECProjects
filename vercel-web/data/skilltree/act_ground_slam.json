@@ -1,0 +1,20 @@
+{
+  "id": "act_ground_slam",
+  "branch": "ground_slam",
+  "name": "Ground Slam",
+  "icon": "💥",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Ground Slam: Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "ground_slam"
+}
