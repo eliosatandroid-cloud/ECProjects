@@ -23,5 +23,6 @@
   "description": "+5% crit effect duration (Arcane Towers) per point.",
   "requires": [
     "arcane_critpow"
-  ]
+  ],
+  "branch": "arcane_runes"
 }

@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Arcane Towers) per point.",
   "requires": [
     "arcane_warding"
-  ]
+  ],
+  "branch": "arcane_frame"
 }

@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Storm Towers) per point.",
   "requires": [
     "lightning_braced"
-  ]
+  ],
+  "branch": "lightning_frame"
 }

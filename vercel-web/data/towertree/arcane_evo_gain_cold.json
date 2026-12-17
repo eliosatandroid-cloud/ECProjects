@@ -24,5 +24,6 @@
   "description": "Each hit also deals cold damage (with its own resistances and crit effect). +5% of arcane hits added as cold damage (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_storm"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

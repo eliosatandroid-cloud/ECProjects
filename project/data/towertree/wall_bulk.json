@@ -23,5 +23,6 @@
   "requires": [
     "wall_granite",
     "wall_fireclay"
-  ]
+  ],
+  "branch": "wall_granite"
 }

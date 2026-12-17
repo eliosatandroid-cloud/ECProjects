@@ -20,5 +20,6 @@
     }
   ],
   "maxPoints": 10,
-  "description": "-3% build cost (Arcane Towers) per point."
+  "description": "-3% build cost (Arcane Towers) per point.",
+  "branch": "arcane_cheap"
 }

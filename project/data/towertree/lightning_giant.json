@@ -22,5 +22,6 @@
   "description": "+6% damage to elites and bosses (Storm Towers) per point.",
   "requires": [
     "lightning_jumper"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

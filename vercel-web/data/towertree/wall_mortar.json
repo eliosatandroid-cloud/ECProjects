@@ -22,5 +22,6 @@
   "description": "+0.5%/s health regeneration out of combat (Stone Walls) per point.",
   "requires": [
     "wall_steady"
-  ]
+  ],
+  "branch": "wall_granite"
 }

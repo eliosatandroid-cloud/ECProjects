@@ -1,0 +1,34 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_wall",
+  "evolution": true,
+  "name": "Aegis",
+  "icon": "🛡",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "guard",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Healed towers take 3% less damage for 3 s, +8% health (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_sight"
+  ],
+  "branch": "healer_evo_core"
+}

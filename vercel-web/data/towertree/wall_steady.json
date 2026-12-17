@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Stone Walls) per point.",
   "requires": [
     "wall_granite"
-  ]
+  ],
+  "branch": "wall_granite"
 }

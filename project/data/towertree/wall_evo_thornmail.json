@@ -28,5 +28,6 @@
   "description": "+4% melee damage reflected, earthspikes deal +0.2%/s of its health (Stone Walls) per point.",
   "requires": [
     "wall_evo_bulwark"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

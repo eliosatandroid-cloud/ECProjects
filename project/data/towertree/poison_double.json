@@ -23,5 +23,6 @@
   "requires": [
     "poison_splash",
     "poison_fumes"
-  ]
+  ],
+  "branch": "poison_potent"
 }

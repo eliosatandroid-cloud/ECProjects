@@ -28,5 +28,6 @@
   "description": "+12% health, +0.3%/s health regeneration out of combat (Storm Towers) per point.",
   "requires": [
     "lightning_evo_guard"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

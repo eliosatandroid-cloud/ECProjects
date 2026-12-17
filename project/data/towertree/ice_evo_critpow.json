@@ -24,5 +24,6 @@
   "description": "+12% cold crit power (stronger, longer chill) (Ice Towers) per point.",
   "requires": [
     "ice_evo_gain_arcane"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

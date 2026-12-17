@@ -19,5 +19,6 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% cold resistance (Stone Walls) per point."
+  "description": "+4% cold resistance (Stone Walls) per point.",
+  "branch": "wall_frost"
 }

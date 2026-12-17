@@ -23,5 +23,6 @@
   "requires": [
     "arrow_volley",
     "arrow_split"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

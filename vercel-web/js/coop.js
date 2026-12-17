@@ -7,7 +7,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const ONE_SHOT = ['dash', 'skill'];
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /* ================================================================ host */
 
@@ -84,9 +84,10 @@ export class HostSession {
         const P = w.players.get(pid);
         if (!P) break;
         const prev = P.input || {};
-        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])) };
+        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])) };
         break;
       }
+      case 'lp': { if (this.inGame && w && !w.over) w.pickLevel(w.players.get(pid), +m.c); break; }
       case 'cmd': {
         if (!this.inGame || !w || w.over) break;
         const err = this.game.runCommand(pid, m.c, m.a || []);
@@ -122,16 +123,16 @@ export class HostSession {
   allReady() { return [...this.links.values()].every((L) => L.ready); }
 
   /** Start the game for everyone. */
-  start(regionId, difficulty) {
+  start(regionId, difficulty, extraEnch) {
     const G = this.game, P = G.profile;
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
     const seed = (Math.random() * 1e9) | 0;
     this.inGame = true;
     this.sent = { enemies: new Set(), towers: new Map(), projs: new Set(), groundsKey: '', cachesKey: '' };
-    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, players, you: L.pid }); }
+    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, players, you: L.pid }); }
     // the host plays with its full profile (its gems stay its own)
     players[0].profile = P;
-    G.beginRun({ players, seed, regionId, difficulty, me: 'p1', coop: true });
+    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, me: 'p1', coop: true });
     this.snapT = 0;
   }
 
@@ -139,7 +140,7 @@ export class HostSession {
   afterUpdate(dt, events) {
     const w = this.game.world;
     if (!w || !this.inGame) return;
-    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { for (const k of ONE_SHOT) if (k === 'dash') P.input.dash = false; else P.input.skill = [false, false]; }
+    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false]; P.input.potion = [false, false]; }
     this.evBuf = (this.evBuf || []).concat(events.filter((e) => e.k !== 'buffEnd'));
     const rate = (this.game.data.game.coop && this.game.data.game.coop.snapshotRate) || 15;
     this.snapT -= dt;
@@ -151,7 +152,7 @@ export class HostSession {
     for (const L of this.links.values()) {
       const P = w.players.get(L.pid);
       if (!P) continue;
-      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, mn: [Math.round(P.hero.mana * 10) / 10, Math.round(P.hero.maxMana)], ac: P.attack, cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
+      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, mn: [Math.round(P.hero.mana * 10) / 10, Math.round(P.hero.maxMana)], fl: [Math.round(P.hero.flask.hp), Math.round(P.hero.flask.mana), Math.round(P.hero.potCd * 10) / 10, Math.round(P.hero.shield || 0)], ac: P.attack, lc: P.lvChoice || null, lt: P.lvTaken || [], cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
         d: w.drops.filter((d) => d.owner === L.pid).map((d) => [d.id, d.mat, d.amount, r2(d.x), r2(d.z), r2(d.age)]) };
       L.link.send(own);
     }
@@ -201,8 +202,8 @@ export class HostSession {
     const gk = w.grounds.map((g) => `${r1(g.x)},${r1(g.z)},${g.dur}`).join('|');
     if (gk !== S.groundsKey) { S.groundsKey = gk; s.gr = w.grounds.map((g) => [r2(g.x), r2(g.z), r2(g.r), r2(g.dur), r2(g.t), g.kind || 'fire']); }
     // treasure caches: the whole (short) list when it changes
-    const ck = (w.caches || []).map((q) => q.id).join(',');
-    if (ck !== S.cachesKey) { S.cachesKey = ck; s.ca = w.caches.map((q) => [q.id, r2(q.x), r2(q.z)]); }
+    const ck = (w.caches || []).map((q) => q.id + (q.gem || '')).join(',');
+    if (ck !== S.cachesKey) { S.cachesKey = ck; s.ca = w.caches.map((q) => [q.id, r2(q.x), r2(q.z), q.gem || 0]); }
     // what happened (sounds, hits, effects)
     s.ev = evs.map((e) => { const o = {}; for (const [k, v] of Object.entries(e)) o[k] = typeof v === 'number' ? r2(v) : v; return o; });
     return s;
@@ -291,7 +292,7 @@ export class ClientSession {
     const G = this.game;
     this.inGame = true; this.ready = false;
     const players = m.players.map((p) => (p.pid === m.you ? { ...p, profile: G.profile } : p));
-    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, me: m.you, coop: true, remote: true });
+    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, me: m.you, coop: true, remote: true });
     this.looks = new Map();
     this.snapAt = 0;
   }
@@ -300,15 +301,16 @@ export class ClientSession {
   sendInput(inp, dt) {
     if (!this.link || !this.inGame) return;
     this.inT -= dt;
-    const one = inp.dash || inp.skill[0] || inp.skill[1];
+    const one = inp.dash || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
     const key = `${r2(inp.mx)},${r2(inp.mz)},${inp.autoAttack}`;
     if (!one && this.inT > 0) return;
     if (!one && key === this.lastIn && this.inT > -0.5) return; // nothing changed: a keep-alive every half second is enough
     this.inT = 0.05; this.lastIn = key;
-    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)) });
+    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)) });
   }
 
   command(c, a) { if (this.link) this.link.send({ t: 'cmd', c, a }); }
+  pickLevel(c) { if (this.link) this.link.send({ t: 'lp', c }); }
 
   /* ---------------------------------------------------------- the picture from the host */
 
@@ -352,6 +354,8 @@ export class ClientSession {
     R.gold = s.me.g; R.stones = s.me.st; R.gems = s.me.gm || {}; R.kills = s.me.k;
     w.hero.cd = s.me.cd || {};
     if (s.me.mn) { w.hero.mana = s.me.mn[0]; w.hero.maxMana = s.me.mn[1]; }
+    w.lvMe = s.me.lc || null; w.lvTakenMe = s.me.lt || [];
+    if (s.me.fl) { w.hero.flask = { hp: s.me.fl[0], mana: s.me.fl[1] }; w.hero.potCd = s.me.fl[2]; w.hero.shield = s.me.fl[3]; }
     if (s.me.ac) w.P.attack = s.me.ac;
     // monsters
     for (const [id, type, maxHp, r, scale, boss, elite, speed, ench] of s.en || []) {
@@ -402,7 +406,7 @@ export class ClientSession {
     for (const id of this.looks.keys()) if (!liveP.has(id)) this.looks.delete(id);
     // grounds
     if (s.gr) w.grounds = s.gr.map(([x, z, r, dur, t, kind]) => ({ x, z, r, dur, t, kind }));
-    if (s.ca) w.caches = s.ca.map(([id, x, z]) => ({ id, x, z }));
+    if (s.ca) w.caches = s.ca.map(([id, x, z, gem]) => ({ id, x, z, gem: gem || null }));
     // my drops
     const dOld = new Map(w.drops.map((d) => [d.id, d]));
     w.drops = s.d.map(([id, mat, amount, x, z, age]) => { const d = dOld.get(id) || { id, mat, amount, x, z, age }; d.tx = x; d.tz = z; d.age = age; if (!dOld.has(id)) { d.x = x; d.z = z; } return d; });

@@ -22,5 +22,6 @@
   "description": "+3% firing rate (all towers) per point.",
   "requires": [
     "masonry"
-  ]
+  ],
+  "branch": "masonry"
 }

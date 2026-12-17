@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Fire Towers) per point.",
   "requires": [
     "fire_execute"
-  ]
+  ],
+  "branch": "fire_heat"
 }

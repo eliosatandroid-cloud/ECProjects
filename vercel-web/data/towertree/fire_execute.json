@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Fire Towers) per point.",
   "requires": [
     "fire_eye"
-  ]
+  ],
+  "branch": "fire_heat"
 }

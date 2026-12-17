@@ -1,0 +1,26 @@
+{
+  "id": "attack_area",
+  "branch": "power",
+  "name": "Wide Strikes",
+  "icon": "🌀",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.03
+  },
+  "effects": [
+    {
+      "stat": "attackArea",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+1% area of effect for your attack per point (swing reach, blasts and shockwaves). No limit.",
+  "requires": [
+    "crit_study"
+  ]
+}

@@ -27,5 +27,6 @@
   "description": "+3% arcane resistance, +3% lightning resistance (Arrow Towers) per point.",
   "requires": [
     "arrow_lining"
-  ]
+  ],
+  "branch": "arrow_frame"
 }

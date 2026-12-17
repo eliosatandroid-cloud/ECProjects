@@ -24,5 +24,6 @@
   "description": "+12% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
   "requires": [
     "poison_evo_gain_arcane"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

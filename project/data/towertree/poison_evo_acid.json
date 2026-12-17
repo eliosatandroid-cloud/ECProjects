@@ -23,5 +23,6 @@
   "description": "Each hit strips 3 armour (Venom Towers) per point.",
   "requires": [
     "poison_evo_core"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

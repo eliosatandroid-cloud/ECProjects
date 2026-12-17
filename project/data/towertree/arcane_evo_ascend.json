@@ -28,5 +28,6 @@
   "description": "Capstone. +8% damage, +4% chance of an extra shot (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_starfall"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

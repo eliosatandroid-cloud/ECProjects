@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Ice Towers) per point.",
   "requires": [
     "ice_frame"
-  ]
+  ],
+  "branch": "ice_frame"
 }

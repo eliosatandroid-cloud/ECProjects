@@ -1,0 +1,228 @@
+{
+  "id": "tower_healer",
+  "note": "Healing Tower: a white stone shrine with a turning green crystal.",
+  "parts": [
+    {
+      "name": "foot",
+      "shape": "box",
+      "pos": [
+        0,
+        0.18,
+        0
+      ],
+      "size": [
+        1.6,
+        0.36,
+        1.6
+      ],
+      "color": "#9a9488"
+    },
+    {
+      "name": "foot2",
+      "shape": "box",
+      "pos": [
+        0,
+        0.42,
+        0
+      ],
+      "size": [
+        1.36,
+        0.16,
+        1.36
+      ],
+      "color": "#b8b2a4"
+    },
+    {
+      "name": "plinth",
+      "shape": "cylinder",
+      "radiusTop": 0.46,
+      "radiusBottom": 0.56,
+      "height": 0.6,
+      "detail": 8,
+      "pos": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#e8e2d2"
+    },
+    {
+      "name": "crossV",
+      "shape": "box",
+      "pos": [
+        0,
+        1.15,
+        0.47
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.04
+      ],
+      "color": "#5fe08a",
+      "glow": 0.9
+    },
+    {
+      "name": "crossH",
+      "shape": "box",
+      "pos": [
+        0,
+        1.18,
+        0.47
+      ],
+      "size": [
+        0.3,
+        0.1,
+        0.04
+      ],
+      "color": "#5fe08a",
+      "glow": 0.9
+    },
+    {
+      "name": "crossV2",
+      "shape": "box",
+      "pos": [
+        0,
+        1.15,
+        -0.47
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.04
+      ],
+      "color": "#5fe08a",
+      "glow": 0.9
+    },
+    {
+      "name": "crossH2",
+      "shape": "box",
+      "pos": [
+        0,
+        1.18,
+        -0.47
+      ],
+      "size": [
+        0.3,
+        0.1,
+        0.04
+      ],
+      "color": "#5fe08a",
+      "glow": 0.9
+    },
+    {
+      "name": "column",
+      "shape": "cylinder",
+      "radiusTop": 0.2,
+      "radiusBottom": 0.3,
+      "height": 0.9,
+      "detail": 8,
+      "pos": [
+        0,
+        1.55,
+        0
+      ],
+      "color": "#d6d0c0"
+    },
+    {
+      "name": "bowl",
+      "shape": "cylinder",
+      "radiusTop": 0.45,
+      "radiusBottom": 0.22,
+      "height": 0.22,
+      "detail": 10,
+      "pos": [
+        0,
+        2.1,
+        0
+      ],
+      "color": "#c9b37a"
+    },
+    {
+      "name": "turret",
+      "socket": "turret",
+      "pos": [
+        0,
+        2.6,
+        0
+      ],
+      "children": [
+        {
+          "name": "crystal",
+          "shape": "octa",
+          "radius": 0.3,
+          "pos": [
+            0,
+            0.05,
+            0
+          ],
+          "scale": [
+            1,
+            1.4,
+            1
+          ],
+          "color": "#5fe08a",
+          "glow": 0.85
+        },
+        {
+          "name": "ring",
+          "shape": "torus",
+          "radius": 0.42,
+          "tube": 0.025,
+          "detail": 16,
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            90,
+            0,
+            0
+          ],
+          "color": "#c8ffd8",
+          "glow": 1
+        },
+        {
+          "name": "leafA",
+          "shape": "octa",
+          "radius": 0.09,
+          "pos": [
+            0.5,
+            0,
+            0
+          ],
+          "color": "#c8ffd8",
+          "glow": 1
+        },
+        {
+          "name": "leafB",
+          "shape": "octa",
+          "radius": 0.09,
+          "pos": [
+            -0.5,
+            0,
+            0
+          ],
+          "color": "#c8ffd8",
+          "glow": 1
+        }
+      ]
+    }
+  ],
+  "emitters": [
+    {
+      "offset": [
+        0,
+        2.7,
+        0
+      ],
+      "rate": 4,
+      "rise": 0.8,
+      "life": 1.2,
+      "size": 0.12,
+      "spread": 0.6,
+      "color": "#7dffa4"
+    }
+  ]
+}

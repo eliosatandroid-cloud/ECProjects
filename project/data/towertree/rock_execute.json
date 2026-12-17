@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Seismic Towers) per point.",
   "requires": [
     "rock_eye"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

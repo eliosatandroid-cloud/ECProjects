@@ -23,5 +23,6 @@
   "description": "+12% damage to elites and bosses (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_hunter"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

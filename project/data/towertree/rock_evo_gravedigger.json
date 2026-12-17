@@ -28,5 +28,6 @@
   "description": "+12% damage to monsters under 35% health, +6% gold from monsters it kills (Seismic Towers) per point.",
   "requires": [
     "rock_evo_giantfall"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

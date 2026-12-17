@@ -23,5 +23,6 @@
   "description": "Ignores 5% of monster armour (Arrow Towers) per point.",
   "requires": [
     "arrow_giant"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

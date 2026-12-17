@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Seismic Towers) per point.",
   "requires": [
     "rock_execute"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

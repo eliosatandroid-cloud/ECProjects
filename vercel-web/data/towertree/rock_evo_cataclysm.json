@@ -28,5 +28,6 @@
   "description": "Capstone. +8% damage, ignores 5% of monster armour (Seismic Towers) per point.",
   "requires": [
     "rock_evo_colossus"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

@@ -1,0 +1,27 @@
+{
+  "tree": "healer",
+  "id": "healer_steady",
+  "name": "Rooted",
+  "icon": "⚓",
+  "pos": [
+    4,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critResist",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% crit resistance (Healing Towers) per point.",
+  "requires": [
+    "healer_warding"
+  ],
+  "branch": "healer_frame"
+}

@@ -24,5 +24,6 @@
   "requires": [
     "ice_evo_shatter",
     "ice_evo_permafrost"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

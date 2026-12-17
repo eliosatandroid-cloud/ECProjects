@@ -1,0 +1,27 @@
+{
+  "id": "iron_tonic",
+  "branch": "potions",
+  "name": "Iron Tonic",
+  "icon": "🛡",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hpPotionShield",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The health potion also gives a shield worth 4% of your health per point, for a few seconds.",
+  "maxPoints": 20,
+  "requires": [
+    "healing_draught"
+  ]
+}

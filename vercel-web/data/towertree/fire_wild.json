@@ -27,5 +27,6 @@
   "description": "+6% burning-ground damage, +0.15s burning time (Fire Towers) per point.",
   "requires": [
     "fire_twin"
-  ]
+  ],
+  "branch": "fire_heat"
 }

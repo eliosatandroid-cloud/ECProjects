@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Storm Towers) per point.",
   "requires": [
     "lightning_execute"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

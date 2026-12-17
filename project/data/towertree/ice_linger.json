@@ -23,5 +23,6 @@
   "description": "+0.15s slow duration (Ice Towers) per point.",
   "requires": [
     "ice_chill"
-  ]
+  ],
+  "branch": "ice_chill"
 }

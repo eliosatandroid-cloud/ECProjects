@@ -24,5 +24,6 @@
   "requires": [
     "ice_reach",
     "ice_pulse"
-  ]
+  ],
+  "branch": "ice_bite"
 }

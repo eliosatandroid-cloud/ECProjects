@@ -1,0 +1,27 @@
+{
+  "tree": "healer",
+  "id": "healer_far",
+  "name": "Far Light",
+  "icon": "🔭",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% range (Healing Towers) per point.",
+  "requires": [
+    "healer_reach"
+  ],
+  "branch": "healer_reach"
+}

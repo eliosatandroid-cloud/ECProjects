@@ -22,5 +22,6 @@
   "description": "+0.4%/s health regeneration out of combat (Arcane Towers) per point.",
   "requires": [
     "arcane_steady"
-  ]
+  ],
+  "branch": "arcane_frame"
 }

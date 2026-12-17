@@ -22,5 +22,6 @@
   "description": "+3% chance of an extra shot (Arrow Towers) per point.",
   "requires": [
     "arrow_sharp"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

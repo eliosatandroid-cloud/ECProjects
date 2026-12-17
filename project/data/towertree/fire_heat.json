@@ -19,5 +19,6 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% damage (Fire Towers) per point."
+  "description": "+6% damage (Fire Towers) per point.",
+  "branch": "fire_heat"
 }

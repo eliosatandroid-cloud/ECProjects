@@ -19,5 +19,6 @@
       "perPoint": 0.02
     }
   ],
-  "description": "+2% slow (Ice Towers) per point."
+  "description": "+2% slow (Ice Towers) per point.",
+  "branch": "ice_chill"
 }

@@ -23,5 +23,6 @@
   "description": "+8% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
   "requires": [
     "lightning_critfx"
-  ]
+  ],
+  "branch": "lightning_quick"
 }

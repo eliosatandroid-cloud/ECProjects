@@ -23,5 +23,6 @@
   "description": "+8% fire crit power (stronger, longer burning) (Fire Towers) per point.",
   "requires": [
     "fire_critfx"
-  ]
+  ],
+  "branch": "fire_fuel"
 }

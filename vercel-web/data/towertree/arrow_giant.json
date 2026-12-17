@@ -22,5 +22,6 @@
   "description": "+6% damage to elites and bosses (Arrow Towers) per point.",
   "requires": [
     "arrow_volley"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

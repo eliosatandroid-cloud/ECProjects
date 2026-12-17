@@ -22,5 +22,6 @@
   "description": "+3% crit resistance (all towers) per point.",
   "requires": [
     "masonry"
-  ]
+  ],
+  "branch": "masonry"
 }

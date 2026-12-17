@@ -1,0 +1,26 @@
+{
+  "id": "healing_draught",
+  "branch": "potions",
+  "name": "Healing Draught",
+  "icon": "❤",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hpFlask",
+      "mode": "add",
+      "perPoint": 8
+    }
+  ],
+  "description": "The health flask holds 8 more per point.",
+  "requires": [
+    "flask_craft"
+  ]
+}

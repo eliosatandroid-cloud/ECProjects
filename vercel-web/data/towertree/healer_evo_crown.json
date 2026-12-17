@@ -1,0 +1,34 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_crown",
+  "evolution": true,
+  "name": "Crown of Wars",
+  "icon": "👑",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "auraRate",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "auraDamage",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "maxPoints": 10,
+  "description": "Capstone. Towers in range fire +2% faster, towers in range deal +2% damage (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_focus"
+  ],
+  "branch": "healer_evo_core"
+}

@@ -23,5 +23,6 @@
   "description": "+4% chance that a cold crit freezes instead of chilling (Ice Towers) per point.",
   "requires": [
     "ice_critpow"
-  ]
+  ],
+  "branch": "ice_chill"
 }

@@ -24,5 +24,6 @@
   "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of physical hits added as fire damage (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_mark"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

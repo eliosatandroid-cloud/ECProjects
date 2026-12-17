@@ -29,5 +29,6 @@
   "description": "+0.25s slow duration, +1% slow (Ice Towers) per point.",
   "requires": [
     "ice_evo_rime"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

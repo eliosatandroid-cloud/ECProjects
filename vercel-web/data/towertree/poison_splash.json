@@ -22,5 +22,6 @@
   "description": "+5% area (Venom Towers) per point.",
   "requires": [
     "poison_potent"
-  ]
+  ],
+  "branch": "poison_potent"
 }

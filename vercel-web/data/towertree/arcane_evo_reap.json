@@ -28,5 +28,6 @@
   "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_elite"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

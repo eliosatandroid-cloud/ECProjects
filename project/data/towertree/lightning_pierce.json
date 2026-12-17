@@ -23,5 +23,6 @@
   "description": "Ignores 4% of monster armour (Storm Towers) per point.",
   "requires": [
     "lightning_giant"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

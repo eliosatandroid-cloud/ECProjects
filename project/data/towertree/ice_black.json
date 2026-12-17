@@ -22,5 +22,6 @@
   "description": "+0.1× crit multiplier (Ice Towers) per point.",
   "requires": [
     "ice_bite"
-  ]
+  ],
+  "branch": "ice_bite"
 }

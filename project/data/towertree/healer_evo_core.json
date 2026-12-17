@@ -1,0 +1,26 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_core",
+  "evolution": true,
+  "name": "War Shrine",
+  "icon": "⛩",
+  "pos": [
+    2,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "auraRate",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Towers in its range fire faster. Towers in range fire +2% faster (Healing Towers) per point.",
+  "branch": "healer_evo_core"
+}

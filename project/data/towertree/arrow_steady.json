@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Arrow Towers) per point.",
   "requires": [
     "arrow_warding"
-  ]
+  ],
+  "branch": "arrow_frame"
 }

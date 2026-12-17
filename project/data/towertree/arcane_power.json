@@ -19,5 +19,6 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% damage (Arcane Towers) per point."
+  "description": "+6% damage (Arcane Towers) per point.",
+  "branch": "arcane_power"
 }

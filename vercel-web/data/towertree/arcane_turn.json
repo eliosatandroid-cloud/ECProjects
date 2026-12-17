@@ -1,0 +1,28 @@
+{
+  "tree": "arcane",
+  "id": "arcane_turn",
+  "name": "Floating Focus",
+  "icon": "🔄",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "turnSpeed",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "maxPoints": 15,
+  "description": "The turret turns faster, so it opens fire sooner on a new target. +10% turret turning speed (Arcane Towers) per point.",
+  "requires": [
+    "arcane_runes"
+  ],
+  "branch": "arcane_runes"
+}

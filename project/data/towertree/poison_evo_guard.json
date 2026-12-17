@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +4% crit resistance (Venom Towers) per point.",
   "requires": [
     "poison_evo_core"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

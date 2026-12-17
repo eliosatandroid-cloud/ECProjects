@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Venom Towers) per point.",
   "requires": [
     "poison_eye"
-  ]
+  ],
+  "branch": "poison_potent"
 }

@@ -28,5 +28,6 @@
   "description": "Capstone. +8% area, +10% burning-ground damage (Fire Towers) per point.",
   "requires": [
     "fire_evo_sun"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

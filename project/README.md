@@ -139,6 +139,13 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v9
+
+- **Level ups** deal a 3x3 grid of run-only cards: row 1 body stats, row 2 technique and elements (fitting your weapon), row 3 a monster curse that pays out gold, experience or item drops. Take a whole column (click it, or keys 1-3). Solo waits while you choose; in co-op the game goes on (press "Later" and use the gold pill to come back). Cards you picked before come up more often (★).
+- **Healing Tower** mends towers and heroes in range; its evolution (War Shrine) speeds up, strengthens, extends and sharpens the towers around it.
+- **Flasks**: health (Z) and mana (X) buttons on the left. Each refills 1 point a second and drinks only when full; 5 s cooldown. The Potions branch of the hero tree improves them.
+- **Spellcasting** branch, area masteries (Power), turret turning speed, tower trees in a column of branches, co-op scaling, extra enchanted monsters on the mission screen, gem caches that monsters try to rob.
+
 ## Editors
 
 Open `http://localhost:8080/editor/` (after `start.sh` / `start.bat`) or `/editor/` on your deployed site:

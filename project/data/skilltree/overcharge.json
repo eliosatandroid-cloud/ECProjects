@@ -1,0 +1,32 @@
+{
+  "id": "overcharge",
+  "branch": "spellcasting",
+  "name": "Overcharge",
+  "icon": "⚡",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "spellDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "spellCost",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+10% active skill damage per point, but skills cost 6% more mana.",
+  "maxPoints": 20,
+  "requires": [
+    "spellcraft"
+  ]
+}

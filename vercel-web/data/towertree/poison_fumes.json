@@ -22,5 +22,6 @@
   "description": "+0.3s burning time (Venom Towers) per point.",
   "requires": [
     "poison_sludge"
-  ]
+  ],
+  "branch": "poison_sludge"
 }

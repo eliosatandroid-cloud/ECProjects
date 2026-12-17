@@ -24,5 +24,6 @@
   "description": "+12% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point.",
   "requires": [
     "rock_evo_gain_fire"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

@@ -23,5 +23,6 @@
   "description": "+6% crit resistance (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

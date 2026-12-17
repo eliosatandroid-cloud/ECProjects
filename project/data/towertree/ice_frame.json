@@ -19,5 +19,6 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% health (Ice Towers) per point."
+  "description": "+8% health (Ice Towers) per point.",
+  "branch": "ice_frame"
 }

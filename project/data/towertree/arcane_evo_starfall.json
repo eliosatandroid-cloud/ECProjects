@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.1× crit multiplier (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_unravel"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

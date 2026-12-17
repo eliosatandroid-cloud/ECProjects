@@ -24,5 +24,6 @@
   "requires": [
     "arcane_evo_seal",
     "arcane_evo_storm"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

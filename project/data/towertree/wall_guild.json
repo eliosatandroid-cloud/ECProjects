@@ -28,5 +28,6 @@
   "description": "-3% repair cost, +2% gold back when sold (Stone Walls) per point.",
   "requires": [
     "wall_cheap"
-  ]
+  ],
+  "branch": "wall_runes"
 }

@@ -23,5 +23,6 @@
   "description": "-4% build cost (Stone Walls) per point.",
   "requires": [
     "wall_quick"
-  ]
+  ],
+  "branch": "wall_runes"
 }

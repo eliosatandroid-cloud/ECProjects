@@ -23,5 +23,6 @@
   "description": "+3% crit effect duration (all towers) per point.",
   "requires": [
     "all_mending"
-  ]
+  ],
+  "branch": "masonry"
 }

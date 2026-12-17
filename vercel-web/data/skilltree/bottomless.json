@@ -1,0 +1,27 @@
+{
+  "id": "bottomless",
+  "branch": "potions",
+  "name": "Bottomless",
+  "icon": "🍶",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "flaskSave",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% chance per point that a drink does not empty the flask (up to 50%).",
+  "maxPoints": 25,
+  "requires": [
+    "quick_brew"
+  ]
+}

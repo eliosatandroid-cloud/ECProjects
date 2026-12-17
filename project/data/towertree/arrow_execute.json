@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Arrow Towers) per point.",
   "requires": [
     "arrow_eye"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

@@ -23,5 +23,6 @@
   "description": "Ignores 4% of monster armour (Fire Towers) per point.",
   "requires": [
     "fire_scorch"
-  ]
+  ],
+  "branch": "fire_heat"
 }

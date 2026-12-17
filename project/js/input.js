@@ -8,6 +8,7 @@ export class Input {
     this.keys = new Set();
     this.dashQueued = false;
     this.skillQueued = [false, false, false, false];
+    this.potionQueued = [false, false];
     this.stick = null; // { id, x0, y0, dx, dy }
     this.taps = []; // { x, y, button }
     this.hoverPos = null;
@@ -18,7 +19,7 @@ export class Input {
     this.onPinch = () => {};
     this.enabled = false;
     this.touch = false;
-    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4' }; // set from Settings
+    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x' }; // set from Settings
     this.capture = null; // Settings: the next key press is a new binding
     this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
@@ -26,7 +27,7 @@ export class Input {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
       const k = e.key.toLowerCase();
       if (this.capture) { e.preventDefault(); const f = this.capture; this.capture = null; f(k); return; }
-      if (!e.repeat) this.onKey(k, e);
+      if (!e.repeat && this.onKey(k, e) === true) { e.preventDefault(); return; } // taken by a menu (the level-up grid)
       if (!this.enabled) return;
       this.keys.add(k);
       const km = this.keymap;
@@ -35,6 +36,8 @@ export class Input {
       if (k === km.skill2) this.skillQueued[1] = true;
       if (k === km.skill3) this.skillQueued[2] = true;
       if (k === km.skill4) this.skillQueued[3] = true;
+      if (k === km.potionHp) this.potionQueued[0] = true;
+      if (k === km.potionMana) this.potionQueued[1] = true;
       if (k === ' ') e.preventDefault();
       if (k.startsWith('arrow')) e.preventDefault();
     });
@@ -133,5 +136,6 @@ export class Input {
   }
 
   takeTaps() { const t = this.taps; this.taps = []; return t; }
-  reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false]; this.showStick(); }
+  reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false];
+    this.potionQueued = [false, false]; this.showStick(); }
 }

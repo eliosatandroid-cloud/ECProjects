@@ -20,5 +20,6 @@
       "perPoint": 0.12
     }
   ],
-  "description": "+12% damage (Seismic Towers) per point."
+  "description": "+12% damage (Seismic Towers) per point.",
+  "branch": "rock_evo_titan"
 }

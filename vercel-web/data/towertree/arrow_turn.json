@@ -1,0 +1,28 @@
+{
+  "tree": "arrow",
+  "id": "arrow_turn",
+  "name": "Swivel Mount",
+  "icon": "🔄",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "turnSpeed",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "maxPoints": 15,
+  "description": "The turret turns faster, so it opens fire sooner on a new target. +10% turret turning speed (Arrow Towers) per point.",
+  "requires": [
+    "arrow_draw"
+  ],
+  "branch": "arrow_draw"
+}

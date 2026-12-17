@@ -22,5 +22,6 @@
   "description": "+3% chance of an extra shot (Arcane Towers) per point.",
   "requires": [
     "arcane_power"
-  ]
+  ],
+  "branch": "arcane_power"
 }

@@ -24,5 +24,6 @@
   "description": "Each hit also deals physical damage (with its own resistances and crit effect). +5% of cold hits added as physical damage (Ice Towers) per point.",
   "requires": [
     "ice_evo_shatter"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

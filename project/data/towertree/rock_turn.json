@@ -1,0 +1,28 @@
+{
+  "tree": "rock",
+  "id": "rock_turn",
+  "name": "Greased Pivot",
+  "icon": "🔄",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "turnSpeed",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "maxPoints": 15,
+  "description": "The turret turns faster, so it opens fire sooner on a new target. +10% turret turning speed (Seismic Towers) per point.",
+  "requires": [
+    "rock_reach"
+  ],
+  "branch": "rock_reach"
+}

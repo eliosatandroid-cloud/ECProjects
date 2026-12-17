@@ -22,5 +22,6 @@
   "description": "+6% damage to elites and bosses (Seismic Towers) per point.",
   "requires": [
     "rock_sling"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

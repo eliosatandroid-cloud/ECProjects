@@ -1,0 +1,26 @@
+{
+  "id": "channeling",
+  "branch": "spellcasting",
+  "name": "Channeling",
+  "icon": "🌊",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaRegen",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% mana regeneration per point.",
+  "requires": [
+    "quick_recall"
+  ]
+}

@@ -23,5 +23,6 @@
   "description": "+0.1s freeze duration (Ice Towers) per point.",
   "requires": [
     "ice_freeze"
-  ]
+  ],
+  "branch": "ice_bite"
 }

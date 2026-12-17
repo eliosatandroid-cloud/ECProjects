@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "mastery_range",
+  "name": "Sight Mastery",
+  "icon": "🔭",
+  "pos": [
+    7,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.04
+  },
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Mastery: no limit. +1% range (all towers) per point.",
+  "requires": [
+    "mastery_damage"
+  ],
+  "branch": "mastery_damage"
+}

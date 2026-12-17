@@ -28,5 +28,6 @@
   "description": "Reflects +20% of shots too, +3% melee damage reflected (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

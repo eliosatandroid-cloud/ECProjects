@@ -28,5 +28,6 @@
   "requires": [
     "ice_deep",
     "ice_crack"
-  ]
+  ],
+  "branch": "ice_bite"
 }

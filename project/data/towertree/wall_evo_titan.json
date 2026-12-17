@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, earthspikes deal +0.4%/s of its health (Stone Walls) per point.",
   "requires": [
     "wall_evo_fortress"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

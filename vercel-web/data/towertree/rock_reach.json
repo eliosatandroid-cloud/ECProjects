@@ -19,5 +19,6 @@
       "perPoint": 0.03
     }
   ],
-  "description": "+3% range (Seismic Towers) per point."
+  "description": "+3% range (Seismic Towers) per point.",
+  "branch": "rock_reach"
 }

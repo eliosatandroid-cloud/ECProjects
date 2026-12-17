@@ -22,5 +22,6 @@
   "description": "+0.4%/s health regeneration out of combat (Venom Towers) per point.",
   "requires": [
     "poison_steady"
-  ]
+  ],
+  "branch": "poison_frame"
 }

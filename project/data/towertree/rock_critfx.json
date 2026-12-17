@@ -23,5 +23,6 @@
   "description": "Weaker crits already quake. Crits count +5% stronger for their effect (Seismic Towers) per point.",
   "requires": [
     "rock_shatter"
-  ]
+  ],
+  "branch": "rock_reach"
 }

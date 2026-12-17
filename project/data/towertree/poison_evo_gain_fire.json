@@ -24,5 +24,6 @@
   "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of poison hits added as fire damage (Venom Towers) per point.",
   "requires": [
     "poison_evo_acid"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

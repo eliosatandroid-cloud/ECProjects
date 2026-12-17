@@ -22,5 +22,6 @@
   "description": "+6% damage to elites and bosses (Venom Towers) per point.",
   "requires": [
     "poison_splash"
-  ]
+  ],
+  "branch": "poison_potent"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "mana_draught",
+  "branch": "potions",
+  "name": "Mana Draught",
+  "icon": "🔷",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaFlask",
+      "mode": "add",
+      "perPoint": 6
+    }
+  ],
+  "description": "The mana flask holds 6 more per point.",
+  "requires": [
+    "flask_craft"
+  ]
+}

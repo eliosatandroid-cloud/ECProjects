@@ -23,5 +23,6 @@
   "description": "Crit effects (stun, burn, chill, shock ...) start from weaker crits. Crits count +3% stronger for their effect (all towers) per point.",
   "requires": [
     "all_breaker"
-  ]
+  ],
+  "branch": "gunnery"
 }

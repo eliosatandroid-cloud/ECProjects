@@ -58,12 +58,12 @@ export class UI {
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.renderRegionFoot(); });
-    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff));
+    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff)));
     $('hero-tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; this.heroTab = t.dataset.tab; this.renderHero(); });
     $('resume-btn').addEventListener('click', () => this.game.resume());
     $('pause-settings').addEventListener('click', () => { this.settingsReturn = 'pause'; $('pause').classList.add('hidden'); this.show('settings'); });
     $('quit-btn').addEventListener('click', () => this.game.quitRun());
-    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty); });
+    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
     $('pause-btn').addEventListener('click', () => this.game.pause());
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
@@ -75,6 +75,8 @@ export class UI {
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
     $('np-go').addEventListener('click', () => this.finishNewPlayer());
     for (const b of [$('skill-1'), $('skill-2')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
+    $('lv-pill').addEventListener('click', (e) => { e.stopPropagation(); const w = this.game.world; const ch = w && w.myLevelChoice(); if (ch) this.openLevelUp(w, ch); });
+    for (const [id, k] of [['pot-hp', 0], ['pot-mana', 1]]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.potionQueued[k] = true; });
     $('save-new').addEventListener('click', () => { if (!confirm('Start a new hero? Your current hero stays saved under Heroes.')) return; saveProfile(this.P); newSave(); location.reload(); });
     // the phone keyboard's Done/Go key (or Enter) confirms the name too
     $('np-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('np-name').blur(); this.finishNewPlayer(); } });
@@ -206,8 +208,34 @@ export class UI {
     $('diff-minus').disabled = this.diff <= 1; $('diff-plus').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
     $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff >= maxD && maxD < (D.levels || 10) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
+    this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
     hp.innerHTML = `<span class="muted">Hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
+  }
+
+  /** Extra enchanted monsters per wave (mission screen and co-op lobby): difficulty / 100 of them in all, the types are the player's pick. */
+  enchFor(sel, diff) {
+    const allow = Math.floor(diff / 100), out = {}; let used = 0;
+    for (const [t, c] of Object.entries(sel || {})) { const k = Math.max(0, Math.min(c | 0, allow - used)); if (k) { out[t] = k; used += k; } }
+    return out;
+  }
+  renderEnchPicker(host, diff, sel, onChange) {
+    const allow = Math.floor(diff / 100);
+    if (!host) return;
+    if (allow < 1) { host.innerHTML = `<span class="muted">Extra enchanted monsters: from difficulty 100 (one per wave per 100 difficulty)</span>`; return; }
+    const cur = this.enchFor(sel, diff), used = Object.values(cur).reduce((a, b) => a + b, 0), D = this.data.game.damageTypes || {};
+    host.innerHTML = `<span class="muted">Extra enchanted per wave <b>${used} / ${allow}</b></span>` + TYPES.map((t) => {
+      const d = D[t] || {}, g = this.data.materials[d.gem] || {};
+      return `<span class="chip ench${cur[t] ? ' sel' : ''}" data-et="${t}" title="Tap: one more ${esc(d.name || t)}-enchanted monster each wave (drops ${esc(g.name || '')}). Hold or right-click: one fewer.">${d.icon || ''} ${cur[t] ? '×' + cur[t] : ''}</span>`;
+    }).join('') + (used ? '<span class="chip" data-et="clear">Clear</span>' : '');
+    host.querySelectorAll('[data-et]').forEach((c) => {
+      const t = c.dataset.et;
+      const change = (dv) => { const v = { ...cur }; if (t === 'clear') { onChange({}); return; } v[t] = Math.max(0, (v[t] || 0) + dv); if (!v[t]) delete v[t]; if (dv > 0 && used >= allow) { this.toast(`Only ${allow} extra per wave at difficulty ${diff}`, 'Tap Clear, or hold a type to take one away', 1.8); return; } onChange(v); };
+      c.addEventListener('click', () => change(1));
+      c.addEventListener('contextmenu', (e) => { e.preventDefault(); change(-1); });
+      let tm = 0; c.addEventListener('pointerdown', () => { tm = setTimeout(() => { tm = -1; change(-1); }, 500); });
+      c.addEventListener('pointerup', (e) => { if (tm === -1) e.stopImmediatePropagation(); clearTimeout(tm); });
+    });
   }
 
   drawMini(cv, r) {
@@ -438,11 +466,36 @@ export class UI {
       if (!branches.some((b) => b.id === this.heroBranch)) this.heroBranch = branches[0] && branches[0].id;
       const br = branches.find((b) => b.id === this.heroBranch);
       nodes = br ? br.nodes : [];
-    } else nodes = Object.values(table).filter((n) => n.tree === this.towerTab && !!n.evolution === !!this.towerEvo);
+    } else {
+      // towers (v9): like the hero trees, each root heads a branch; the roots sit in a column and picking one opens its branch
+      const all = Object.values(table).filter((n) => n.tree === this.towerTab && !!n.evolution === !!this.towerEvo);
+      const ids = [...new Set(all.map((n) => n.branch || n.id))];
+      branches = ids.map((id) => {
+        const bn = all.filter((n) => (n.branch || n.id) === id), root = table[id] && bn.includes(table[id]) ? table[id] : bn[0];
+        return { id, name: root.name, icon: root.icon, root, nodes: bn, spent: bn.reduce((a, n) => a + (P.towers[n.id] || 0), 0) };
+      }).sort((a, b) => (a.root.pos[1] - b.root.pos[1]) || (a.root.pos[0] - b.root.pos[0]));
+      const bk = `${this.towerTab}:${this.towerEvo}`;
+      if (this.towerBranchKey !== bk || !branches.some((b) => b.id === this.towerBranch)) { this.towerBranchKey = bk; this.towerBranch = branches[0] && branches[0].id; }
+      const br = branches.find((b) => b.id === this.towerBranch);
+      nodes = br ? br.nodes : [];
+    }
     const view = $(treeKey === 'hero' ? 'hero-tree-view' : 'tower-tree-view');
     const info = $(treeKey === 'hero' ? 'hero-node-info' : 'tower-node-info');
     const selKey = treeKey === 'hero' ? 'selHeroNode' : 'selTowerNode';
     // hero: the first node of every branch in a column; picking one opens its branch
+    if (treeKey === 'towers') {
+      const col = $('tower-branches');
+      const shut = this.towerEvo && this.towerTab !== 'all' && this.evoSwitchHtml().includes('evo-gate');
+      col.innerHTML = shut ? '' : branches.map((b) => {
+        const n = b.root, rk = P.towers[n.id] || 0, c = canLearn(D, P, 'towers', n), gem = D.materials[n.cost.gem] || {};
+        const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
+        return `<div class="branch${b.id === this.towerBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : `${b.nodes.length} skills`}</small></div></div>`;
+      }).join('');
+      col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => {
+        const b = branches.find((x) => x.id === el.dataset.branch);
+        this.towerBranch = b.id; this.selTowerNode = b.root.id; this.renderTree('towers');
+      }));
+    }
     if (treeKey === 'hero') {
       const col = $('hero-branches');
       const active = this.heroTab === 'active', slots = active ? heroActives(D, P, P.classId) : [];
@@ -461,7 +514,7 @@ export class UI {
       if (active) this.wireSkillOrder(col, branches.map((b) => b.id));
     }
     const minX = Math.min(...nodes.map((n) => n.pos[0])), minY = Math.min(...nodes.map((n) => n.pos[1]));
-    const ox = treeKey === 'hero' && nodes.length ? minX : 0, oy = treeKey === 'hero' && nodes.length ? minY : 0;
+    const ox = nodes.length ? minX : 0, oy = nodes.length ? minY : 0;
     const px = (n) => n.pos[0] - ox, py = (n) => n.pos[1] - oy;
     const maxX = Math.max(0, ...nodes.map(px)), maxY = Math.max(0, ...nodes.map(py));
     const small = window.innerHeight < 520 || window.innerWidth < 700, GX = small ? 78 : 92, GY = small ? 80 : 92; // closer together on phones: bigger trees fit better
@@ -485,11 +538,13 @@ export class UI {
       html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? 'in use' : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
     }
     html += '</div></div>';
+    const vkey = treeKey === 'hero' ? `${this.heroTab}:${this.heroBranch}` : `${this.towerTab}:${this.towerEvo}:${this.towerBranch || ''}`;
     view.innerHTML = html;
+    if (view.dataset.vkey !== vkey) { view.dataset.vkey = vkey; view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); setTimeout(() => view.classList.remove('enter'), 300); }
     view.querySelectorAll('.node').forEach((el) => el.addEventListener('click', () => { this[selKey] = el.dataset.node; this.renderTree(treeKey); }));
     this.wireZoom(view, treeKey);
     view.querySelectorAll('[data-evo]').forEach((b) => b.addEventListener('click', () => { this.towerEvo = b.dataset.evo === '1'; this.selTowerNode = null; this.renderTree(treeKey); }));
-    if (!this[selKey] || !table[this[selKey]] || !nodes.includes(table[this[selKey]])) this[selKey] = treeKey === 'hero' && nodes.length ? (nodes.find((n) => !(n.requires || []).length) || nodes[0]).id : null;
+    if (!this[selKey] || !table[this[selKey]] || !nodes.includes(table[this[selKey]])) this[selKey] = nodes.length ? (nodes.find((n) => !(n.requires || []).length) || nodes[0]).id : null;
     const n = this[selKey] && table[this[selKey]];
     let ih = '';
     if (n) {
@@ -631,7 +686,7 @@ export class UI {
   towerInfoHtml(t) {
     if (!t) return '';
     const A = t.attack;
-    const stats = A ? `Damage ${A.damage} · Range ${A.range} m · ${A.rate}/s` : `Health ${t.hp}, +${Math.round(((t.upgrades.hp || {}).perLevel || 0) * 100)}% per gold level`;
+    const stats = A && A.type === 'heal' ? `Heals ${Math.round(A.heal * 100)}% + ${A.healFlat} · Range ${A.range} m · ${A.rate}/s` : A ? `Damage ${A.damage} · Range ${A.range} m · ${A.rate}/s` : `Health ${t.hp}, +${Math.round(((t.upgrades.hp || {}).perLevel || 0) * 100)}% per gold level`;
     return `<div class="preview-box" id="tw-preview"></div><div class="tower-base"><b>${t.icon || ''} ${esc(t.name)}</b> — ${esc(t.description)}<br>Cost ${t.cost} gold · ${stats}<br><b>Energy stone upgrades (during a run):</b><ul>${(t.specials || []).map((s) => `<li>${s.icon || ''} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
   }
 
@@ -714,7 +769,8 @@ export class UI {
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
-    $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2);
+    $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana);
+        $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2);
     this.hintTimer = 12;
     this.hudT = 0;
   }
@@ -727,6 +783,55 @@ export class UI {
     t.classList.add('show');
     clearTimeout(this.toastT);
     this.toastT = setTimeout(() => t.classList.remove('show'), time * 1000);
+  }
+
+  /* ---------------------------------------------------------------- level-up grid (v9) */
+
+  /** Shows the grid when a new one is dealt; the pill brings back one put off with "Later". */
+  levelUpdate(w) {
+    const ch = w.myLevelChoice && w.myLevelChoice();
+    const key = ch ? ch.map((c) => c.join(',')).join('|') : '';
+    if (ch && key === this.lvPicked) return; // co-op: the host has not seen our pick yet
+    if (w.over) { if (this.lvOpen) this.closeLevelUp(true); $('lv-pill').classList.add('hidden'); return; }
+    if (!ch) { if (this.lvOpen) this.closeLevelUp(true); $('lv-pill').classList.add('hidden'); this.lvKey = ''; return; }
+    if (key !== this.lvKey) { this.lvKey = key; this.lvLater = false; this.openLevelUp(w, ch); }
+    $('lv-pill').classList.toggle('hidden', this.lvOpen || !this.lvLater);
+  }
+
+  cardText(o) {
+    if (o.text && !o.mods) return esc(o.text);
+    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage', spellCooldown: 'spell recharge', spellArea: 'spell area', manaOnHit: 'mana per hit', armourPierce: 'armour pierce' };
+    const pct = new Set(['critChance', 'lifeLeech', 'extraProj', 'extraHits', 'attackArea', 'spellDamage', 'spellArea', 'spellCooldown']);
+    const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${e.stat === 'spellCooldown' ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${e.stat === 'spellCooldown' ? ' speed' : ''}`; };
+    if (o.stats) return (o.text ? esc(o.text) : o.stats.map(f).join(', '));
+    const MN = { hp: 'health', dmg: 'damage', speed: 'speed', count: 'numbers', range: 'shooting range' };
+    const bad = [], good = [];
+    for (const [k, v] of Object.entries(o.mods || {})) {
+      if (k === 'elem') for (const [t, x] of Object.entries(v)) bad.push(`hits add ${Math.round(x * 100)}% ${t}`);
+      else if (k === 'projChance') bad.push(`shooters fire +${Math.round(v * 100)}% projectiles`);
+      else if (k === 'armour') bad.push(`+${v} armour`);
+      else bad.push(`${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}% ${MN[k] || k}`);
+    }
+    const RN = { gold: 'gold', xp: 'experience', loot: 'item drop chance' };
+    for (const [k, v] of Object.entries(o.reward || {})) good.push(`+${Math.round((v - 1) * 100)}% ${RN[k] || k}`);
+    return `<span class="bad">Monsters: ${bad.join(', ')}</span><br><span class="good">You: ${good.join(', ')}</span>`;
+  }
+
+  openLevelUp(w, ch) {
+    const picks = this.P.levelUpPicks || {};
+    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}">${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${o.icon || '•'}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
+    const taken = w.myLevelTaken ? w.myLevelTaken() : [];
+    $('lv-taken').textContent = taken.length ? `This run: ${taken.length} cards taken` : 'Cards picked before come up more often (★).';
+    $('lv-grid').querySelectorAll('[data-col]').forEach((el) => el.addEventListener('click', () => this.game.pickLevel(+el.dataset.col)));
+    $('lv-later').onclick = () => this.closeLevelUp(false);
+    $('lvup').classList.remove('hidden'); this.lvOpen = true;
+    this.game.input.reset && this.game.input.reset();
+    this.game.sfx && this.game.sfx('levelup');
+  }
+
+  closeLevelUp(done) {
+    $('lvup').classList.add('hidden'); this.lvOpen = false;
+    if (!done) this.lvLater = true;
   }
 
   hudUpdate(w, dt) {
@@ -745,6 +850,16 @@ export class UI {
       b.classList.toggle('nomana', h.mana < w.skillCost(w.P, s));
       if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.P.profile, w.P.classId, s));
     }
+    { // potions: the flask fills as it refills; the shade from the top is the 5 s between drinks
+      const P = w.P, cdMax = ((D.game.potions || {}).cooldown) || 5;
+      for (const [id, kind] of [['pot-hp', 'hp'], ['pot-mana', 'mana']]) {
+        const b = $(id), cap = w.flaskCap ? w.flaskCap(P, kind) : 1, f = (h.flask && h.flask[kind]) || 0;
+        b.querySelector('.fill').style.height = `${Math.min(100, (f / Math.max(1, cap)) * 100)}%`;
+        b.querySelector('.cd').style.height = `${Math.min(100, ((h.potCd || 0) / cdMax) * 100)}%`;
+        b.querySelector('.amt').textContent = `${Math.floor(f)}/${cap}`;
+        b.classList.toggle('full', f >= cap - 1e-6 && !(h.potCd > 0));
+      }
+    }
     { // the attack: its mana cost, greyed out when there is not enough mana (the weak free attack)
       const atk = D.skills[w.P.attack], cost = atk ? w.attackCost(w.P, atk) : 0, weak = h.mana < cost;
       const b = $('attack-ind');
@@ -758,7 +873,7 @@ export class UI {
     const ds = D.skills.dash;
     $('dash-btn').querySelector('.cd').style.height = `${cdFrac('dash', (ds ? ds.cooldown : 4) * w.stats.cooldown) * 100}%`;
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
-    $('hud-hp-txt').textContent = h.dead && w.coop ? `Back in ${Math.ceil(h.respawn || 0)}s` : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}`;
+    $('hud-hp-txt').textContent = h.dead && w.coop ? `Back in ${Math.ceil(h.respawn || 0)}s` : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;
     $('hud-xp').style.width = `${Math.min(100, (h.xp / w.xpNeeded()) * 100)}%`;
     $('hud-level').textContent = h.level;
     if (this.hudT <= 0) { const rc = w.repairAllCost(); $('repair-cost').textContent = rc ? `🪙 ${fmt(rc)}` : 'Repair'; $('repair-btn').classList.toggle('need', rc > 0); }
@@ -825,7 +940,15 @@ export class UI {
       else if (t.evo) html += `<div class="owner">⚡ Evolution ${t.evo}</div>`;
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
       const rows = [];
-      if (def.attack) {
+      if (def.attack && A.type === 'heal') {
+        rows.push(['Heals', `${Math.round(S.heal * 100)}% + ${Math.round(S.healFlat)} every ${(1 / S.rate).toFixed(1)} s`], ['Heroes', `${Math.round(S.healHero * 100)}% health`], ['Range', `${S.range.toFixed(1)} m`]);
+        if (S.guard) rows.push(['Bulwark', `-${Math.round(S.guard * 100)}% damage taken`]);
+        const au = S.aura || {};
+        if (au.rate) rows.push(['Aura: rate', `+${Math.round(au.rate * 100)}%`]);
+        if (au.damage) rows.push(['Aura: damage', `+${Math.round(au.damage * 100)}%`]);
+        if (au.range) rows.push(['Aura: range', `+${Math.round(au.range * 100)}%`]);
+        if (au.crit) rows.push(['Aura: crit', `+${Math.round(au.crit * 100)}%`]);
+      } else if (def.attack) {
         const dt0 = A.damageType || 'physical';
         rows.push(['Damage', `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], ['Rate', `${S.rate.toFixed(2)}/s`]);
         if ((S.extra || []).length) rows.push(['Also deals', S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
@@ -838,7 +961,9 @@ export class UI {
       for (const [k, n] of [['extraShots', 'Extra shot'], ['split', 'Split'], ['bounce', 'Bounce'], ['freeze', 'Freeze'], ['stun', 'Stun']]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
       if (S.chains) rows.push(['Bolt jumps', S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
       if (def.attack && S.crit) rows.push(['Crit', `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
-      if (def.attack) rows.push(['Crit effect', critEffectText(D, A.damageType || 'physical', S.ce)]);
+      if (def.attack && A.type !== 'heal' && A.type !== 'nova') rows.push(['Turret turn', `${Math.round(S.turn)}°/s`]);
+      if (t.aura) rows.push(['Shrine aura', [t.aura.rate && `+${Math.round(t.aura.rate * 100)}% rate`, t.aura.damage && `+${Math.round(t.aura.damage * 100)}% dmg`, t.aura.range && `+${Math.round(t.aura.range * 100)}% range`].filter(Boolean).join(' · ') || '-']);
+      if (def.attack && A.type !== 'heal') rows.push(['Crit effect', critEffectText(D, A.damageType || 'physical', S.ce)]);
       for (const [k, n] of [['elite', 'Vs elites/bosses'], ['execute', 'Vs weakened (<35%)'], ['bounty', 'Gold from kills']]) if (S[k]) rows.push([n, `+${Math.round(S[k] * 100)}%`]);
       if (S.armourPierce) rows.push(['Ignores armour', `${Math.round(S.armourPierce * 100)}%`]);
       if (S.reflect) rows.push(['Reflect', `${Math.round(S.reflect * 100)}%`]);
@@ -1018,7 +1143,8 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button></div>`;
+      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button></div><div class="ench-pick" id="lobby-ench"></div>`;
+      this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
       $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion); S.broadcastLobby(); });
       $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
@@ -1040,6 +1166,6 @@ export class UI {
   startCoop() {
     const S = this.game.session;
     if (!S || S.role !== 'host' || !S.allReady()) return;
-    S.start(this.coopRegion, this.coopDiff);
+    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff));
   }
 }

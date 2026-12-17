@@ -20,5 +20,6 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% damage (Storm Towers) per point."
+  "description": "+10% damage (Storm Towers) per point.",
+  "branch": "lightning_evo_core"
 }

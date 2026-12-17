@@ -23,5 +23,6 @@
   "description": "Marked monsters take more damage from everything. +3% chance to mark (Arcane Towers) per point.",
   "requires": [
     "arcane_giant"
-  ]
+  ],
+  "branch": "arcane_power"
 }

@@ -23,5 +23,6 @@
   "description": "+0.08s stun duration (Seismic Towers) per point.",
   "requires": [
     "rock_tremor"
-  ]
+  ],
+  "branch": "rock_reach"
 }

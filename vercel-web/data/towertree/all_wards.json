@@ -27,5 +27,6 @@
   "description": "+2% arcane resistance, +2% lightning resistance (all towers) per point.",
   "requires": [
     "all_coating"
-  ]
+  ],
+  "branch": "masonry"
 }

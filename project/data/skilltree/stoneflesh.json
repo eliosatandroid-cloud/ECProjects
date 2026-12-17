@@ -1,0 +1,27 @@
+{
+  "id": "stoneflesh",
+  "branch": "potions",
+  "name": "Stoneflesh",
+  "icon": "🗿",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hpPotionResist",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "After a health potion you take 3% less damage per point for a few seconds (up to 50%).",
+  "maxPoints": 15,
+  "requires": [
+    "iron_tonic"
+  ]
+}

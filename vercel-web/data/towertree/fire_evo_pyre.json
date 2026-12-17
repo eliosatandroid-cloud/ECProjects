@@ -23,5 +23,6 @@
   "description": "Burning monsters that die burst for +5% of their health (Fire Towers) per point.",
   "requires": [
     "fire_evo_inferno"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

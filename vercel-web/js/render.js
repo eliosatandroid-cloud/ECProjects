@@ -402,6 +402,9 @@ export class Scene {
         }
         case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: 'Interrupted!', color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
         case 'skillNo': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: e.text, color: '#ffb07a', age: 0, life: 1.2, size: 13, dx: 0 }); break;
+        case 'heal': Sfx.play('heal', { x: e.x, z: e.z, vol: 0.3 }); this.rings.push({ x: e.x, z: e.z, r0: 0.5, r1: e.r, color: [0.45, 1, 0.6], t: 0, dur: 0.9, a: 0.55 }); break;
+        case 'healT': if (this.gfx.damageNumbers !== false && e.v > 0) this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `+${e.v}`, color: '#7dffa4', age: 0, life: 0.9, size: 12, dx: 0 }); break;
+        case 'potion': this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `+${e.v} ${e.kind === 'hp' ? '❤' : '🔷'}`, color: e.kind === 'hp' ? '#ff8a8a' : '#8fb0ff', age: 0, life: 1.2, size: 15, dx: 0 }); break;
         case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: 'No mana: weak attacks', color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
         case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: 'Dodge', color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
         case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
@@ -532,7 +535,15 @@ export class Scene {
 
     // camera: follow the hero, turn smoothly
     const k = 1 - Math.exp(-dt * 6);
-    this.cam.x += (w.hero.x - this.cam.x) * k; this.cam.z += (w.hero.z - this.cam.z) * k;
+    // building: slide the view so the hero sits in the middle of the free space left of the build panel
+    const pan = this.building && document.getElementById('panel'), want = pan && !pan.classList.contains('hidden') && pan.offsetWidth < this.r.cssW * 0.7 ? pan.offsetWidth / 2 : 0;
+    this.camShift = (this.camShift || 0) + (want - (this.camShift || 0)) * (1 - Math.exp(-dt * 7));
+    let ox = 0, oz = 0;
+    if (this.camShift > 0.5) {
+      const a = this.r.unprojectGround(this.r.cssW / 2, this.r.cssH / 2), b = this.r.unprojectGround(this.r.cssW / 2 + this.camShift, this.r.cssH / 2);
+      if (a && b) { ox = (b.x !== undefined ? b.x : b[0]) - (a.x !== undefined ? a.x : a[0]); oz = (b.z !== undefined ? b.z : b[1]) - (a.z !== undefined ? a.z : a[1]); }
+    }
+    this.cam.x += (w.hero.x + ox - this.cam.x) * k; this.cam.z += (w.hero.z + oz - this.cam.z) * k;
     const rt = (this.data.game.camera && this.data.game.camera.rotateTime) || 0.3;
     this.r.yaw += (this.yawTarget - this.r.yaw) * Math.min(1, dt / (rt * 0.35));
     if (Math.abs(this.yawTarget - this.r.yaw) < 1e-3) this.r.yaw = this.yawTarget;
@@ -738,7 +749,12 @@ export class Scene {
       const im = this.model((w.G.caches && w.G.caches.model) || 'cache_chest');
       mat4.compose(m, q.x, 0.05 + Math.abs(Math.sin(this.time * 2.2 + q.id)) * 0.08, q.z, 0, this.time * 0.6 + q.id, 0, 1, 1, 1);
       updateWorld(im.root, m);
-      this.drawTree(im.root, false);
+      this.drawTree(im.root, false, q.gem ? { flash: hexToRgb((this.data.materials[q.gem] || {}).color || '#ffffff').map((c) => c * 0.35), glow: 0.4 } : null);
+      if (q.gem) { // the gem floats above a shining cache
+        const mat = this.data.materials[q.gem] || {};
+        mat4.compose(m, q.x, 1.7 + Math.sin(this.time * 3 + q.id) * 0.15, q.z, 0, this.time * 2, 0, 0.32, 0.42, 0.32);
+        r.draw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.8 });
+      }
     }
     // drops: coins, stones, gems
     for (const d of w.drops) {
@@ -776,8 +792,9 @@ export class Scene {
     for (const q of w.caches || []) {
       if (!this.inView(q.x, q.z, 80)) continue;
       mat4.compose(m, q.x, 0.04, q.z, 0, 0, 0, 1.5, 1, 1.5);
-      r.draw(this.disc, m, [1, 0.8, 0.3], { glow: 1, alpha: 0.3 + 0.15 * Math.sin(this.time * 4 + q.id) });
-      if (Math.random() < 0.35) this.emit(q.x + (Math.random() - 0.5) * 0.8, 0.9, q.z + (Math.random() - 0.5) * 0.8, 0, 2.2, 0, 1.1, 0.12, [1, 0.85, 0.4], 0);
+      const gc = q.gem ? hexToRgb((this.data.materials[q.gem] || {}).color || '#ffffff') : [1, 0.8, 0.3];
+      r.draw(this.disc, m, gc, { glow: 1, alpha: (q.gem ? 0.5 : 0.3) + 0.15 * Math.sin(this.time * 4 + q.id) });
+      if (Math.random() < (q.gem ? 0.9 : 0.35)) this.emit(q.x + (Math.random() - 0.5) * (q.gem ? 1.4 : 0.8), 0.9, q.z + (Math.random() - 0.5) * (q.gem ? 1.4 : 0.8), 0, q.gem ? 3 : 2.2, 0, 1.1, q.gem ? 0.16 : 0.12, q.gem ? gc : [1, 0.85, 0.4], 0);
     }
     // the tile grid while building
     if (this.building || this.select || (this.gfx.showGrid && this.hover)) this.drawGrid(m);
@@ -960,9 +977,10 @@ export class Scene {
       // energy-stone upgrades: a Roman numeral over the tower while your hero is close enough to build
       const sp = Object.values(t.specials).reduce((a, b) => a + b, 0);
       if (sp > 0 && h && !h.dead && w.buildRange && Math.hypot(t.x - h.x, t.z - h.z) <= w.buildRange() + 2) {
-        const txt = roman(sp), [rx, ry] = r.project(t.x, 4.1 + Math.sin(this.time * 2 + t.id) * 0.08, t.z);
-        ctx.font = `700 ${sp >= 10 ? 15 : 18}px Georgia, serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.85)';
-        ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry);
+        const txt = roman(sp), [rx, ry] = r.project(t.x, 2.75 + Math.sin(this.time * 2 + t.id) * 0.04, t.z);
+        ctx.save(); ctx.globalAlpha = 0.6;
+        ctx.font = `700 ${sp >= 10 ? 10 : 12}px Georgia, serif`; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(8,10,16,0.8)';
+        ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
       }
     }
     // cavern

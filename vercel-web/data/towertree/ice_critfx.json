@@ -23,5 +23,6 @@
   "description": "Weaker crits already chill. Crits count +5% stronger for their effect (Ice Towers) per point.",
   "requires": [
     "ice_linger"
-  ]
+  ],
+  "branch": "ice_chill"
 }

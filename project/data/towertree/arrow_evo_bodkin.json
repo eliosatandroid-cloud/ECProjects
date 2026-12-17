@@ -24,5 +24,6 @@
   "description": "Ignores 6% of monster armour (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_windwall"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

@@ -24,5 +24,6 @@
   "description": "Each hit also deals lightning damage (with its own resistances and crit effect). +5% of fire hits added as lightning damage (Fire Towers) per point.",
   "requires": [
     "fire_evo_meltdown"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

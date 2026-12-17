@@ -27,5 +27,6 @@
   "description": "+3% arcane resistance, +3% lightning resistance (Seismic Towers) per point.",
   "requires": [
     "rock_lining"
-  ]
+  ],
+  "branch": "rock_frame"
 }

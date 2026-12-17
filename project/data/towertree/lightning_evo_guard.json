@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +4% crit resistance (Storm Towers) per point.",
   "requires": [
     "lightning_evo_core"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

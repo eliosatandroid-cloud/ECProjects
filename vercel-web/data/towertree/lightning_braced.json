@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Storm Towers) per point.",
   "requires": [
     "lightning_frame"
-  ]
+  ],
+  "branch": "lightning_frame"
 }

@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Fire Towers) per point.",
   "requires": [
     "fire_frame"
-  ]
+  ],
+  "branch": "fire_frame"
 }

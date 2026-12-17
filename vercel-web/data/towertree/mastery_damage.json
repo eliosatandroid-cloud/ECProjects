@@ -1,0 +1,24 @@
+{
+  "tree": "all",
+  "id": "mastery_damage",
+  "name": "Gun Mastery",
+  "icon": "🎖",
+  "pos": [
+    6,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.04
+  },
+  "effects": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Mastery: no limit. +1% damage (all towers) per point.",
+  "branch": "mastery_damage"
+}

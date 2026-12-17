@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Arrow Towers) per point.",
   "requires": [
     "arrow_frame"
-  ]
+  ],
+  "branch": "arrow_frame"
 }

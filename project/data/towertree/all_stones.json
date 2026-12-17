@@ -22,5 +22,6 @@
   "description": "-3% energy stone special cost (all towers) per point.",
   "requires": [
     "thrift"
-  ]
+  ],
+  "branch": "engineering"
 }

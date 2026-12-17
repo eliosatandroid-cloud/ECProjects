@@ -24,5 +24,6 @@
   "description": "Crits count +8% stronger for their effect (Seismic Towers) per point.",
   "requires": [
     "rock_evo_gain_physical"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

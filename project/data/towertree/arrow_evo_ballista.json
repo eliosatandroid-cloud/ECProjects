@@ -23,5 +23,6 @@
   "description": "Now and then a huge bolt goes through every monster in a line. +4% chance of a piercing ballista bolt (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gale"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

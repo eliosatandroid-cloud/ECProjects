@@ -20,5 +20,6 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% damage (Fire Towers) per point."
+  "description": "+10% damage (Fire Towers) per point.",
+  "branch": "fire_evo_inferno"
 }

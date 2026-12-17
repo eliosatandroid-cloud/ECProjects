@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Ice Towers) per point.",
   "requires": [
     "ice_execute"
-  ]
+  ],
+  "branch": "ice_bite"
 }

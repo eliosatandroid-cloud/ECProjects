@@ -23,5 +23,6 @@
   "description": "Spikes burst from the ground at anything that stands against the wall. Earthspikes deal +0.6%/s of its health (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

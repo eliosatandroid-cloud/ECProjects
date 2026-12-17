@@ -23,5 +23,6 @@
   "description": "+8% physical crit power (stronger, longer stun) (Arrow Towers) per point.",
   "requires": [
     "arrow_critfx"
-  ]
+  ],
+  "branch": "arrow_draw"
 }

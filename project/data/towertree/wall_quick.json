@@ -22,5 +22,6 @@
   "description": "-5% repair cost (Stone Walls) per point.",
   "requires": [
     "wall_runes"
-  ]
+  ],
+  "branch": "wall_runes"
 }

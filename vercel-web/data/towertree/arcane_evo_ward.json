@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +8% health (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_bulk"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

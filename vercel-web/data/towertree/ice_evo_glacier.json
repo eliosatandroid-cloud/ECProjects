@@ -20,5 +20,6 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% damage (Ice Towers) per point."
+  "description": "+10% damage (Ice Towers) per point.",
+  "branch": "ice_evo_glacier"
 }

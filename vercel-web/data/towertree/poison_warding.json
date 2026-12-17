@@ -27,5 +27,6 @@
   "description": "+3% arcane resistance, +3% lightning resistance (Venom Towers) per point.",
   "requires": [
     "poison_lining"
-  ]
+  ],
+  "branch": "poison_frame"
 }

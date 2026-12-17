@@ -27,5 +27,6 @@
   "description": "+2% fire resistance, +2% cold resistance (all towers) per point.",
   "requires": [
     "all_footing"
-  ]
+  ],
+  "branch": "masonry"
 }

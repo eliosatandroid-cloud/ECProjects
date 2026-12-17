@@ -19,5 +19,6 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% damage (all towers) per point."
+  "description": "+4% damage (all towers) per point.",
+  "branch": "gunnery"
 }

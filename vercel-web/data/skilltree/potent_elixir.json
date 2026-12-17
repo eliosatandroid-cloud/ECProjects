@@ -1,0 +1,27 @@
+{
+  "id": "potent_elixir",
+  "branch": "potions",
+  "name": "Potent Elixir",
+  "icon": "💥",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaPotionPower",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "Battle buffs are 10% stronger per point.",
+  "maxPoints": 20,
+  "requires": [
+    "battle_elixir"
+  ]
+}

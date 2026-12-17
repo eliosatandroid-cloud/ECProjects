@@ -23,5 +23,6 @@
   "description": "+8% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
   "requires": [
     "arcane_critfx"
-  ]
+  ],
+  "branch": "arcane_runes"
 }

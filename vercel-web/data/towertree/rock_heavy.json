@@ -19,5 +19,6 @@
       "perPoint": 0.06
     }
   ],
-  "description": "+6% damage (Seismic Towers) per point."
+  "description": "+6% damage (Seismic Towers) per point.",
+  "branch": "rock_heavy"
 }

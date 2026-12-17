@@ -28,5 +28,6 @@
   "requires": [
     "wall_mortar",
     "wall_bastion"
-  ]
+  ],
+  "branch": "wall_granite"
 }

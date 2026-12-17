@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Seismic Towers) per point.",
   "requires": [
     "rock_braced"
-  ]
+  ],
+  "branch": "rock_frame"
 }

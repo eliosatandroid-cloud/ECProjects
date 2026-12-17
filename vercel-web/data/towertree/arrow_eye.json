@@ -22,5 +22,6 @@
   "description": "+2% crit chance (Arrow Towers) per point.",
   "requires": [
     "arrow_barbs"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

@@ -23,5 +23,6 @@
   "description": "+12% damage to elites and bosses (Venom Towers) per point.",
   "requires": [
     "poison_evo_crit"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

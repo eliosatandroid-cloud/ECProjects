@@ -1,0 +1,32 @@
+{
+  "tree": "healer",
+  "id": "healer_braced",
+  "name": "Bronze Bands",
+  "icon": "🛡",
+  "pos": [
+    4,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "resistPhysical",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "resistSeismic",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+4% physical resistance, +2% seismic resistance (Healing Towers) per point.",
+  "requires": [
+    "healer_frame"
+  ],
+  "branch": "healer_frame"
+}

@@ -22,5 +22,6 @@
   "description": "+0.4%/s health regeneration out of combat (Fire Towers) per point.",
   "requires": [
     "fire_steady"
-  ]
+  ],
+  "branch": "fire_frame"
 }

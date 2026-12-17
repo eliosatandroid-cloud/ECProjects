@@ -27,5 +27,6 @@
   "description": "+2% melee damage reflected, +2% physical resistance (Stone Walls) per point.",
   "requires": [
     "wall_bastion"
-  ]
+  ],
+  "branch": "wall_granite"
 }

@@ -24,5 +24,6 @@
   "description": "+12% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
   "requires": [
     "lightning_evo_gain_seismic"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

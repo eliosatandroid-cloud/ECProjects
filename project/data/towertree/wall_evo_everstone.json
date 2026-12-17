@@ -23,5 +23,6 @@
   "description": "+0.6%/s health regeneration out of combat (Stone Walls) per point.",
   "requires": [
     "wall_evo_runewall"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

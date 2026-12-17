@@ -28,5 +28,6 @@
   "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Fire Towers) per point.",
   "requires": [
     "fire_evo_giants"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

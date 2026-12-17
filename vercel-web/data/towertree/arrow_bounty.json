@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Arrow Towers) per point.",
   "requires": [
     "arrow_execute"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

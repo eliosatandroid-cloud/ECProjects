@@ -1,0 +1,29 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_sight",
+  "evolution": true,
+  "name": "Watchfire",
+  "icon": "🔥",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "auraRange",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Towers in its range see further. Towers in range reach +2% further (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_core"
+  ],
+  "branch": "healer_evo_core"
+}

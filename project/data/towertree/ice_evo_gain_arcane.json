@@ -24,5 +24,6 @@
   "description": "Each hit also deals arcane damage (with its own resistances and crit effect). +5% of cold hits added as arcane damage (Ice Towers) per point.",
   "requires": [
     "ice_evo_permafrost"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

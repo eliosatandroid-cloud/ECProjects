@@ -24,5 +24,6 @@
   "requires": [
     "lightning_jumper",
     "lightning_twin"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

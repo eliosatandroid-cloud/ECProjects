@@ -23,5 +23,6 @@
   "description": "Ignores 4% of monster armour (Seismic Towers) per point.",
   "requires": [
     "rock_giant"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

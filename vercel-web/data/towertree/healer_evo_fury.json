@@ -1,0 +1,29 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_fury",
+  "evolution": true,
+  "name": "Battle Hymn",
+  "icon": "🥁",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "auraDamage",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Towers in its range hit harder. Towers in range deal +3% damage (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_core"
+  ],
+  "branch": "healer_evo_core"
+}

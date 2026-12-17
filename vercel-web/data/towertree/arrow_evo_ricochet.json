@@ -28,5 +28,6 @@
   "description": "+5% chance to bounce on, +3% chance to split (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_bodkin"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

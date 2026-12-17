@@ -22,5 +22,6 @@
   "description": "+0.1× crit multiplier (Arcane Towers) per point.",
   "requires": [
     "arcane_power"
-  ]
+  ],
+  "branch": "arcane_power"
 }

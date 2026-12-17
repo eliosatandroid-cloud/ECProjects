@@ -24,5 +24,6 @@
   "requires": [
     "rock_shatter",
     "rock_sling"
-  ]
+  ],
+  "branch": "rock_reach"
 }

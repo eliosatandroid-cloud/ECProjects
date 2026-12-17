@@ -27,5 +27,6 @@
   "description": "+3% damage, +1% chance to bounce on (Arcane Towers) per point.",
   "requires": [
     "arcane_rebound"
-  ]
+  ],
+  "branch": "arcane_power"
 }

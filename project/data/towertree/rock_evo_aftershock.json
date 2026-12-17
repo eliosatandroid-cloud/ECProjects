@@ -23,5 +23,6 @@
   "description": "The ground heaves again a moment after each impact. Aftershock deals +15% of the hit (Seismic Towers) per point.",
   "requires": [
     "rock_evo_titan"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

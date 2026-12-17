@@ -22,5 +22,6 @@
   "description": "+2% crit chance (Seismic Towers) per point.",
   "requires": [
     "rock_crush"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

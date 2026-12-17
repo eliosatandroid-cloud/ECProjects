@@ -23,5 +23,6 @@
   "description": "+2% gold back when sold (all towers) per point.",
   "requires": [
     "all_repairs"
-  ]
+  ],
+  "branch": "engineering"
 }

@@ -29,5 +29,6 @@
   "requires": [
     "fire_evo_meltdown",
     "fire_evo_pyre"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

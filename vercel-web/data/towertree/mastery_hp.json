@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "mastery_hp",
+  "name": "Stone Mastery",
+  "icon": "🧱",
+  "pos": [
+    7,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.04
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Mastery: no limit. +2% health (all towers) per point.",
+  "requires": [
+    "mastery_range"
+  ],
+  "branch": "mastery_damage"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "battle_elixir",
+  "branch": "potions",
+  "name": "Battle Elixir",
+  "icon": "✨",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaPotionBuff",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% chance per point that the mana potion also gives a battle buff: faster attacks, a burst of elemental damage or sharper crits.",
+  "maxPoints": 20,
+  "requires": [
+    "mana_draught"
+  ]
+}

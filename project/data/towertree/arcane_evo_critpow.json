@@ -24,5 +24,6 @@
   "description": "+12% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_gain_cold"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

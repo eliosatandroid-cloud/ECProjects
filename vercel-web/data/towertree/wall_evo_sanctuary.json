@@ -24,5 +24,6 @@
   "description": "-6% repair cost (Stone Walls) per point.",
   "requires": [
     "wall_evo_everstone"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

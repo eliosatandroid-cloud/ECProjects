@@ -1,0 +1,28 @@
+{
+  "tree": "healer",
+  "id": "healer_guard",
+  "name": "Bulwark Prayer",
+  "icon": "🛡",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "guard",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Healed towers take 2% less damage for 3 s (Healing Towers) per point.",
+  "requires": [
+    "healer_balm"
+  ],
+  "branch": "healer_balm"
+}

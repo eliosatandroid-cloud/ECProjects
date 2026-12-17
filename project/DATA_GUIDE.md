@@ -192,3 +192,12 @@ Classes: `model, basic` (auto attack skill), `skills` [first, second], `items` {
 Skills: `type` `melee` (range, arc, pulses, slow, freeze, stun) · `projectile` (amount, spread, speed, pierce, explode, ground, model)
 · `rain` · `dash_strike` · `buff` (`buff: { attackSpeed, towerRate }`) · `dash`.
 Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). No item drops yet.
+
+
+## v9 additions
+
+- `game.json` **levelUp**: `rows[]` (three rows) of `options[]`. A card has `id, name, icon`, and `stats` (`{stat, mode: add|mult, value}` applied to the hero for the run), or `mods` (monsters: `hp, dmg, speed, count, range` multiply; `projChance, armour` add; `elem: {type: share}` adds elemental damage to their hits) with a `reward` (`gold, xp, loot` multipliers). `weapon: "melee" | "ranged"` limits a card to that kind of attack. `hero: {dmgTaken}` multiplies damage taken. `repeatBoost`/`repeatCap` weight cards picked before.
+- `game.json` **potions**: `cooldown, refill, saveMax, resistMax, hpDuration, buffDuration, buffs`. Hero stats `hpFlask, manaFlask, flaskSize, flaskRefill, flaskSave, hpPotion*, manaPotion*`.
+- `game.json` **coop**: `budgetPerPlayer, hpPerPlayer, damagePerPlayer, breakPerPlayer`; `caches.gemChance`.
+- Towers: `attack.turnSpeed` (degrees per second; the turret fires once aimed). `attack.type: "heal"` with `heal` (share of max HP), `healFlat`, `healHeroes`. Tree stats `turnSpeed, heal, guard, auraRate, auraDamage, auraRange, auraCrit`.
+- Tower tree nodes have `branch` (the root they hang from); the game shows the roots in a column like the hero trees. `tools/gen_trees.py` fills it in.

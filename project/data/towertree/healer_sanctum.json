@@ -1,0 +1,33 @@
+{
+  "tree": "healer",
+  "id": "healer_sanctum",
+  "name": "Sanctum",
+  "icon": "⛪",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "heal",
+      "mode": "mult",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Capstone. +6% healing, +3% range (Healing Towers) per point.",
+  "requires": [
+    "healer_grace",
+    "healer_bloom"
+  ],
+  "branch": "healer_balm"
+}

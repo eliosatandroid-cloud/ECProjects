@@ -23,5 +23,6 @@
   "description": "+8% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
   "requires": [
     "poison_critfx"
-  ]
+  ],
+  "branch": "poison_sludge"
 }

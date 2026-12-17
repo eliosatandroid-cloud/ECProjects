@@ -27,5 +27,6 @@
   "description": "+2% seismic resistance, +1% physical resistance (all towers) per point.",
   "requires": [
     "all_wards"
-  ]
+  ],
+  "branch": "masonry"
 }

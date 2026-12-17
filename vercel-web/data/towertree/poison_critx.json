@@ -23,5 +23,6 @@
   "description": "+5% crit effect duration (Venom Towers) per point.",
   "requires": [
     "poison_critpow"
-  ]
+  ],
+  "branch": "poison_sludge"
 }

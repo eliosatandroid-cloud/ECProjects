@@ -23,5 +23,6 @@
   "description": "+5% crit effect duration (Storm Towers) per point.",
   "requires": [
     "lightning_critpow"
-  ]
+  ],
+  "branch": "lightning_quick"
 }

@@ -23,5 +23,6 @@
   "description": "Shards fly off at nearby monsters. +0.25 rock shards per impact (Seismic Towers) per point.",
   "requires": [
     "rock_evo_titan"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

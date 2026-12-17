@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Ice Towers) per point.",
   "requires": [
     "ice_braced"
-  ]
+  ],
+  "branch": "ice_frame"
 }

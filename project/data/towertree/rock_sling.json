@@ -23,5 +23,6 @@
   "requires": [
     "rock_heavy",
     "rock_reach"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

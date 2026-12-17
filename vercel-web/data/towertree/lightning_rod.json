@@ -22,5 +22,6 @@
   "description": "+3% range (Storm Towers) per point.",
   "requires": [
     "lightning_quick"
-  ]
+  ],
+  "branch": "lightning_quick"
 }

@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Seismic Towers) per point.",
   "requires": [
     "rock_warding"
-  ]
+  ],
+  "branch": "rock_frame"
 }

@@ -28,5 +28,6 @@
   "requires": [
     "rock_concuss",
     "rock_pierce"
-  ]
+  ],
+  "branch": "rock_reach"
 }

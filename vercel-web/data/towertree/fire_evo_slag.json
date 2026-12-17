@@ -24,5 +24,6 @@
   "description": "Ignores 6% of monster armour (Fire Towers) per point.",
   "requires": [
     "fire_evo_phoenix"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

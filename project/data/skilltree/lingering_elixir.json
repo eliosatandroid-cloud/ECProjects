@@ -1,0 +1,27 @@
+{
+  "id": "lingering_elixir",
+  "branch": "potions",
+  "name": "Lingering Elixir",
+  "icon": "⌛",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaPotionDuration",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "Battle buffs last 10% longer per point.",
+  "maxPoints": 20,
+  "requires": [
+    "potent_elixir"
+  ]
+}

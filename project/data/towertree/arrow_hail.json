@@ -28,5 +28,6 @@
   "requires": [
     "arrow_ricochet",
     "arrow_bodkin"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

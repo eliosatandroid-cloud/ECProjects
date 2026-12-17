@@ -22,5 +22,6 @@
   "description": "+2% crit chance (Venom Towers) per point.",
   "requires": [
     "poison_strain"
-  ]
+  ],
+  "branch": "poison_potent"
 }

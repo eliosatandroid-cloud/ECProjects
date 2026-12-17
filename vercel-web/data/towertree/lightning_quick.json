@@ -19,5 +19,6 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% firing rate (Storm Towers) per point."
+  "description": "+4% firing rate (Storm Towers) per point.",
+  "branch": "lightning_quick"
 }

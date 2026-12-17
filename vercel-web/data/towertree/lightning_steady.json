@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Storm Towers) per point.",
   "requires": [
     "lightning_warding"
-  ]
+  ],
+  "branch": "lightning_frame"
 }

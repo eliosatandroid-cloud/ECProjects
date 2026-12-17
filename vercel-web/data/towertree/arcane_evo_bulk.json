@@ -28,5 +28,6 @@
   "description": "+12% health, +0.3%/s health regeneration out of combat (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_guard"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

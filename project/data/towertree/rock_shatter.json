@@ -22,5 +22,6 @@
   "description": "+6% area (Seismic Towers) per point.",
   "requires": [
     "rock_reach"
-  ]
+  ],
+  "branch": "rock_reach"
 }

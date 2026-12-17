@@ -1,0 +1,32 @@
+{
+  "id": "quick_recall",
+  "branch": "spellcasting",
+  "name": "Quick Recall",
+  "icon": "⏱",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "spellCooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "spellCost",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Active skills recharge 5% faster per point (shrinks more and more slowly), but cost 4% more mana.",
+  "maxPoints": 20,
+  "requires": [
+    "spellcraft"
+  ]
+}

@@ -22,5 +22,6 @@
   "description": "+3% chance to split (Arrow Towers) per point.",
   "requires": [
     "arrow_draw"
-  ]
+  ],
+  "branch": "arrow_draw"
 }

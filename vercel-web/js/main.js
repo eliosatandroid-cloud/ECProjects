@@ -97,7 +97,7 @@ class Game {
     Music.play(r.music || null);
   }
 
-  startRun(regionId, difficulty) {
+  startRun(regionId, difficulty, extraEnch) {
     const r = this.data.regions[regionId];
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
@@ -105,16 +105,17 @@ class Game {
     difficulty = Math.max(1, Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
-    this.lastRun = { region: regionId, difficulty };
+    this.lastRun = { region: regionId, difficulty, extraEnch };
     this.mode = 'solo';
-    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1' });
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {} });
   }
 
   /** Start a run: solo, or co-op (host or joined device). */
   beginRun(o) {
     const r = this.data.regions[o.regionId];
-    this.lastRun = { region: o.regionId, difficulty: o.difficulty };
-    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote });
+    this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch };
+    this.ui.closeLevelUp(true); this.ui.lvKey = ''; this.ui.lvLater = false; $('lv-pill').classList.add('hidden');
+    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {} });
     this.scene.setWorld(this.world);
     this.scene.menu = false;
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
@@ -261,7 +262,20 @@ class Game {
     this.cmd('callEarly');
   }
 
+  /** Take one column of the level-up grid. */
+  pickLevel(c) {
+    const w = this.world; if (!w || w.over) return;
+    this.ui.lvPicked = this.ui.lvKey;
+    if (this.mode === 'client') { if (this.session) this.session.pickLevel(c); w.lvMe = null; }
+    else w.pickLevel(w.players.get(w.me), c);
+    this.ui.closeLevelUp(true);
+  }
+
   key(k, e) {
+    if (this.state === 'play' && this.ui.lvOpen) {
+      if (k === '1' || k === '2' || k === '3') { this.pickLevel(+k - 1); return true; }
+      if (k === 'escape') { this.ui.closeLevelUp(false); return true; }
+    }
     if (this.state === 'play') {
       const K = this.profile.settings.keys;
       if (k === K.rotLeft) this.rotate(-1);
@@ -393,8 +407,8 @@ class Game {
       this.handleTaps();
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
-      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), autoAttack: this.profile.settings.autoAttack };
-      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false];
+      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), autoAttack: this.profile.settings.autoAttack };
+      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false];
     }
     let ev, gdt = dt;
     if (this.mode === 'client') {
@@ -405,7 +419,8 @@ class Game {
       const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? 0.25 : 1;
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
-      for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false] }); }
+      if (this.mode === 'solo' && this.ui.lvOpen) gdt = 0; // solo: the world waits while you choose
+      if (gdt > 0) for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false], potion: [false, false] }); }
       ev = w.events; w.events = [];
       if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
     }
@@ -413,18 +428,28 @@ class Game {
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
       if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
-      if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
+      if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast(`A shining cache holds a ${m.name || 'gem'}!`, 'Monsters are after it too: find the ✦ on the minimap and get there first', 3.2), 2600); }
+      else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
+      if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`A monster grabbed the ${m.name || 'gem'}!`, 'Kill it to get the gem back', 2.6); }
+      if (e.k === 'cacheOpen' && e.gem && e.pid === w.me) { const m = this.data.materials[e.gem] || {}; this.ui.toast(`+1 ${m.name || 'gem'} from the cache`, 'Every player gets one', 2.2); }
       if (e.k === 'spawn' && e.ench) {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
         this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
       }
       if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`Item found: ${it ? `${it.icon || ''} ${it.name}` : e.item}`, 'It goes into your bag when the run ends', 3); Sfx.play('levelup', { vol: 0.5 }); }
-      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'Every monster of the wave is down (no enchanted one came, so a gem comes to you anyway)', 2.6); }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'No rare monsters this wave, but you found a gem lying on the ground!', 2.8); }
+      if (e.k === 'lvPick' && e.pid === w.me) {
+        const P = this.profile; P.levelUpPicks = P.levelUpPicks || {};
+        for (const id of e.ids) P.levelUpPicks[id] = (P.levelUpPicks[id] || 0) + 1;
+        saveProfile(P);
+        this.ui.toast('Level-up bonuses taken', e.ids.map((id) => { const o = w.levelCard(id); return o ? `${o.icon} ${o.name}` : id; }).join(' · '), 2.4);
+      }
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }
     sc.handleEvents(ev);
     sc.frame(gdt);
     this.ui.hudUpdate(w, dt);
+    this.ui.levelUpdate(w);
     if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.ui.show(null); this.finishRun(); }
   }
 }

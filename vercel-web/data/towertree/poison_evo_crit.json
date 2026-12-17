@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.12× crit multiplier (Venom Towers) per point.",
   "requires": [
     "poison_evo_core"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

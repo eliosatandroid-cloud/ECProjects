@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Arcane Towers) per point.",
   "requires": [
     "arcane_execute"
-  ]
+  ],
+  "branch": "arcane_power"
 }

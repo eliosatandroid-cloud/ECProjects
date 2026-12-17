@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "mastery_rate",
+  "name": "Drill Mastery",
+  "icon": "⏱",
+  "pos": [
+    6,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.04
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Mastery: no limit. +1% firing rate (all towers) per point.",
+  "requires": [
+    "mastery_damage"
+  ],
+  "branch": "mastery_damage"
+}

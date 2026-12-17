@@ -28,5 +28,6 @@
   "description": "+10% health, +3% crit resistance (Stone Walls) per point.",
   "requires": [
     "wall_evo_thornmail"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

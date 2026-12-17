@@ -23,5 +23,6 @@
   "description": "Ignores 3% of monster armour (all towers) per point.",
   "requires": [
     "all_sight"
-  ]
+  ],
+  "branch": "gunnery"
 }

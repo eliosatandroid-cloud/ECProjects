@@ -22,5 +22,6 @@
   "description": "+3% range (Fire Towers) per point.",
   "requires": [
     "fire_fuel"
-  ]
+  ],
+  "branch": "fire_fuel"
 }

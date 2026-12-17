@@ -23,5 +23,6 @@
   "description": "Weaker crits already stun. Crits count +5% stronger for their effect (Arrow Towers) per point.",
   "requires": [
     "arrow_long"
-  ]
+  ],
+  "branch": "arrow_draw"
 }

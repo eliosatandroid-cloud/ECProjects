@@ -28,5 +28,6 @@
   "requires": [
     "wall_unshaken",
     "wall_barbs"
-  ]
+  ],
+  "branch": "wall_granite"
 }

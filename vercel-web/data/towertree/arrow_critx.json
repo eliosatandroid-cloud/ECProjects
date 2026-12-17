@@ -23,5 +23,6 @@
   "description": "+5% crit effect duration (Arrow Towers) per point.",
   "requires": [
     "arrow_critpow"
-  ]
+  ],
+  "branch": "arrow_draw"
 }

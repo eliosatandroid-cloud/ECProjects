@@ -23,5 +23,6 @@
   "description": "+0.4s burning time (Venom Towers) per point.",
   "requires": [
     "poison_evo_core"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

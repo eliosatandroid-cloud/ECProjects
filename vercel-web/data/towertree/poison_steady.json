@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Venom Towers) per point.",
   "requires": [
     "poison_warding"
-  ]
+  ],
+  "branch": "poison_frame"
 }

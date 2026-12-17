@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Venom Towers) per point.",
   "requires": [
     "poison_frame"
-  ]
+  ],
+  "branch": "poison_frame"
 }

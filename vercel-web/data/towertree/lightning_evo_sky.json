@@ -28,5 +28,6 @@
   "description": "Capstone. +8% damage, +0.2 bolt jumps (fractions are chances) (Storm Towers) per point.",
   "requires": [
     "lightning_evo_ball"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

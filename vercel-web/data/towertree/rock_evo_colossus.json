@@ -28,5 +28,6 @@
   "description": "+6% range, +8% area (Seismic Towers) per point.",
   "requires": [
     "rock_evo_quake"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

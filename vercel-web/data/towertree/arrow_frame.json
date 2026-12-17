@@ -19,5 +19,6 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% health (Arrow Towers) per point."
+  "description": "+8% health (Arrow Towers) per point.",
+  "branch": "arrow_frame"
 }

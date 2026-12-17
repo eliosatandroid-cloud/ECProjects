@@ -28,5 +28,6 @@
   "description": "+6% chance to mark, +2% damage taken by marked monsters (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_core"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

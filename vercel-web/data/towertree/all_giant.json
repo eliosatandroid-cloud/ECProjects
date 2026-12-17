@@ -22,5 +22,6 @@
   "description": "+4% damage to elites and bosses (all towers) per point.",
   "requires": [
     "all_sharp"
-  ]
+  ],
+  "branch": "gunnery"
 }

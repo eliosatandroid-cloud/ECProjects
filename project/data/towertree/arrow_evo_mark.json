@@ -28,5 +28,6 @@
   "description": "Marked monsters take more damage from everything. +6% chance to mark, +2% damage taken by marked monsters (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gale"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

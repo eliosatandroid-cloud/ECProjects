@@ -22,5 +22,6 @@
   "description": "+1.5% crit chance (all towers) per point.",
   "requires": [
     "gunnery"
-  ]
+  ],
+  "branch": "gunnery"
 }

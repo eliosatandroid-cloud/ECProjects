@@ -27,5 +27,6 @@
   "description": "+3% arcane resistance, +3% lightning resistance (Ice Towers) per point.",
   "requires": [
     "ice_lining"
-  ]
+  ],
+  "branch": "ice_frame"
 }

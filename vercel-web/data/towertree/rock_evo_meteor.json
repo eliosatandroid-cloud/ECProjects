@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.15× crit multiplier (Seismic Towers) per point.",
   "requires": [
     "rock_evo_titan"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

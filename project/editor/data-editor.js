@@ -10,7 +10,7 @@ const SCHEMA = {
   towers: [
     ['name', 'Name', 'text'], ['icon', 'Icon', 'text'], ['order', 'Order in menus', 'int'], ['color', 'Colour', 'color'], ['model', 'Model', 'ref:models'],
     ['cost', 'Build cost (gold)', 'num'], ['hp', 'Health', 'num'], ['wall', 'Is a wall (no attack)', 'bool'], ['description', 'Description', 'area'],
-    ['attack.type', 'Attack kind', 'select:projectile,chain,beam', 'projectile: shoots a model; chain: lightning that jumps'], ['attack.damageType', 'Damage type', 'type'],
+    ['attack.type', 'Attack kind', 'select:projectile,chain,beam,heal', 'projectile: shoots a model; chain: lightning that jumps; heal: mends towers and heroes in range'], ['attack.turnSpeed', 'Turret turn speed (°/s)', 'num', 'how fast the turret swings to a new target; it fires only once aimed'], ['attack.heal', 'Heal (share of max HP per pulse)', 'num'], ['attack.healFlat', 'Heal (flat per pulse)', 'num'], ['attack.healHeroes', 'Hero heal (share of max HP)', 'num'], ['attack.damageType', 'Damage type', 'type'],
     ['attack.damage', 'Damage', 'num'], ['attack.rate', 'Shots per second', 'num'], ['attack.range', 'Range', 'num'], ['attack.critChance', 'Crit chance', 'num', '0.1 = 10%'],
     ['attack.critMultiplier', 'Crit multiplier', 'num'], ['attack.projectile', 'Projectile model', 'ref:models'], ['attack.speed', 'Projectile speed', 'num'], ['attack.splash', 'Splash radius', 'num'],
     ['attack.explode', 'Explosion radius', 'num'], ['attack.chains', 'Jumps (chain)', 'num'], ['attack.chainRange', 'Jump range (chain)', 'num'], ['attack.falloff', 'Damage kept per jump', 'num'],

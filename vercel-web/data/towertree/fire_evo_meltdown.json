@@ -23,5 +23,6 @@
   "description": "Each hit strips 3 armour (Fire Towers) per point.",
   "requires": [
     "fire_evo_inferno"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

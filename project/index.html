@@ -118,6 +118,7 @@
   <div class="region-foot">
     <div class="hero-pick" id="hero-pick"></div>
     <div class="diff"><span>Difficulty</span><button class="btn round" id="diff-minus">−</button><b id="diff-val">1</b><button class="btn round" id="diff-plus">+</button><small id="diff-note"></small></div>
+    <div class="ench-pick" id="ench-pick"></div>
     <button class="btn big primary" id="start-btn">Start ▶</button>
   </div>
 </div>
@@ -133,7 +134,7 @@
 <!-- towers: passive trees -->
 <div id="towers" class="screen">
   <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Towers</h2><div class="tabs" id="tower-tabs"></div><div class="wallet small" id="towers-wallet"></div></div>
-  <div class="pane tree-pane" id="towers-tree"><div class="tree-view" id="tower-tree-view"></div><div class="node-info" id="tower-node-info"></div></div>
+  <div class="pane tree-pane" id="towers-tree"><div class="branch-col" id="tower-branches"></div><div class="tree-view" id="tower-tree-view"></div><div class="node-info" id="tower-node-info"></div></div>
 </div>
 
 <!-- settings -->
@@ -171,6 +172,10 @@
   </div>
   <div class="team hidden" id="hud-team"></div>
   <canvas class="minimap" id="minimap" title="Minimap (tap to make it bigger)"></canvas>
+  <div class="potions">
+    <button class="pot hp" id="pot-hp" title="Health potion: drink when the flask is full"><i class="fill"></i><span class="ic">❤</span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
+    <button class="pot mana" id="pot-mana" title="Mana potion: drink when the flask is full"><i class="fill"></i><span class="ic">🔷</span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>
+  </div>
   <div class="actions">
     <button class="act skill" id="skill-1" data-skill="0"><span class="ic"></span><i class="cd"></i><small class="key">1</small></button>
     <button class="act skill" id="skill-2" data-skill="1"><span class="ic"></span><i class="cd"></i><small class="key">2</small></button>
@@ -187,6 +192,8 @@
 </div>
 
 <!-- pause -->
+<button id="lv-pill" class="lv-pill hidden">⬆ Level up! Choose a column</button>
+<div id="lvup" class="lvup hidden"><div class="lv-box"><div class="lv-head"><b>Level up!</b> Take one column: all three of its cards, for this run only.</div><div class="lv-rows"><span>Body</span><span>Technique</span><span>Curse &amp; Reward</span></div><div class="lv-grid" id="lv-grid"></div><div class="lv-foot"><span id="lv-taken"></span><button id="lv-later" class="btn ghost tiny">Later</button></div></div></div>
 <div id="pause" class="modal hidden"><div class="modal-box">
   <h2>Paused</h2>
   <div id="pause-info" class="muted"></div>

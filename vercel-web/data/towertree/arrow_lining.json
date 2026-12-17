@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Arrow Towers) per point.",
   "requires": [
     "arrow_braced"
-  ]
+  ],
+  "branch": "arrow_frame"
 }

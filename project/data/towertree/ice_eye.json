@@ -22,5 +22,6 @@
   "description": "+2% crit chance (Ice Towers) per point.",
   "requires": [
     "ice_black"
-  ]
+  ],
+  "branch": "ice_bite"
 }

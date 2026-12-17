@@ -23,5 +23,6 @@
   "description": "Weaker crits already burning. Crits count +5% stronger for their effect (Fire Towers) per point.",
   "requires": [
     "fire_fuse"
-  ]
+  ],
+  "branch": "fire_fuel"
 }

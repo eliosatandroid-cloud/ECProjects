@@ -23,5 +23,6 @@
   "description": "+10% damage to elites and bosses (Seismic Towers) per point.",
   "requires": [
     "rock_evo_meteor"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

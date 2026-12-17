@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +4% crit resistance (Ice Towers) per point.",
   "requires": [
     "ice_evo_glacier"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

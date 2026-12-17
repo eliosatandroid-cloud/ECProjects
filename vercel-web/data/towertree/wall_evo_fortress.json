@@ -24,5 +24,6 @@
   "requires": [
     "wall_evo_spikes",
     "wall_evo_mirror"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

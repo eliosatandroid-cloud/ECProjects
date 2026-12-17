@@ -22,5 +22,6 @@
   "description": "+2% crit chance (Storm Towers) per point.",
   "requires": [
     "lightning_flash"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

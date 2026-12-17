@@ -27,5 +27,6 @@
   "description": "+3% damage, +2% firing rate (Storm Towers) per point.",
   "requires": [
     "lightning_branch"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

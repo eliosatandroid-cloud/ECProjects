@@ -28,5 +28,6 @@
   "description": "+10% area, +5% chance of an extra shot (Venom Towers) per point.",
   "requires": [
     "poison_evo_debilitate"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

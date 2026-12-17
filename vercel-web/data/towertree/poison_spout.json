@@ -22,5 +22,6 @@
   "description": "+3% range (Venom Towers) per point.",
   "requires": [
     "poison_sludge"
-  ]
+  ],
+  "branch": "poison_sludge"
 }

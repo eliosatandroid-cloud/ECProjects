@@ -28,5 +28,6 @@
   "requires": [
     "lightning_conductor",
     "lightning_pierce"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

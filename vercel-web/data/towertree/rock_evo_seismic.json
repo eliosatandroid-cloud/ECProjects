@@ -29,5 +29,6 @@
   "description": "Seismic novas reach further through a crowd. Seismic novas chain +0.5 more times, +4% area (Seismic Towers) per point.",
   "requires": [
     "rock_evo_monolith"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

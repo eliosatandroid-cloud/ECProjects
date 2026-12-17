@@ -28,5 +28,6 @@
   "description": "+0.4%/s health regeneration out of combat, +4% crit resistance (Fire Towers) per point.",
   "requires": [
     "fire_evo_inferno"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

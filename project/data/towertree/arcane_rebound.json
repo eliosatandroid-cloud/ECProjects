@@ -23,5 +23,6 @@
   "requires": [
     "arcane_twin",
     "arcane_fission"
-  ]
+  ],
+  "branch": "arcane_power"
 }

@@ -4,17 +4,17 @@
 import json, os, glob
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'towertree')
-TOWERS = {'rock': 'Seismic Tower', 'arrow': 'Arrow Tower', 'fire': 'Fire Tower', 'ice': 'Ice Tower', 'wall': 'Stone Wall', 'arcane': 'Arcane Tower', 'poison': 'Venom Tower', 'lightning': 'Storm Tower'}
-TYPE = {'rock': 'seismic', 'arrow': 'physical', 'fire': 'fire', 'ice': 'cold', 'arcane': 'arcane', 'poison': 'poison', 'lightning': 'lightning', 'wall': 'seismic', 'all': 'physical'}
+TOWERS = {'rock': 'Seismic Tower', 'arrow': 'Arrow Tower', 'fire': 'Fire Tower', 'ice': 'Ice Tower', 'wall': 'Stone Wall', 'arcane': 'Arcane Tower', 'poison': 'Venom Tower', 'lightning': 'Storm Tower', 'healer': 'Healing Tower'}
+TYPE = {'rock': 'seismic', 'arrow': 'physical', 'fire': 'fire', 'ice': 'cold', 'arcane': 'arcane', 'poison': 'poison', 'lightning': 'lightning', 'wall': 'seismic', 'all': 'physical', 'healer': 'poison'}
 GEM = {'physical': 'diamond', 'fire': 'ruby', 'cold': 'sapphire', 'poison': 'emerald', 'arcane': 'amethyst', 'lightning': 'topaz', 'seismic': 'onyx'}
 TYPES = list(GEM)
 CAP = lambda x: x[0].upper() + x[1:]
 GAIN = {f'gain{CAP(a)}{CAP(b)}': (a, b) for a in TYPES for b in TYPES if a != b}
-SPEED = {'rate', 'range'}
-TOUGH = {'hp', 'resistSeismic', 'resistAll', 'reflect', 'reflectRanged', 'spikes', 'novaChain'}
+SPEED = {'rate', 'range', 'turnSpeed', 'auraRate', 'auraRange'}
+TOUGH = {'guard', 'hp', 'resistSeismic', 'resistAll', 'reflect', 'reflectRanged', 'spikes', 'novaChain'}
 COLDS = {'slow', 'slowDuration', 'freezeChance', 'freezeDuration', 'chillField', 'critFreeze', 'echo', 'shatter'}
 THRIFT = {'buildCost', 'upgradeCost', 'repairCost', 'specialCost', 'bounty', 'sellRefund'}
-LIFE = {'regen', 'regenCombat'}
+LIFE = {'regen', 'regenCombat', 'heal'}
 RES = {'resistPhysical': 'diamond', 'critResist': 'sapphire', 'resistFire': 'ruby', 'resistCold': 'sapphire', 'resistPoison': 'emerald', 'resistArcane': 'amethyst', 'resistLightning': 'topaz'}
 
 def gem_for(tree, stat):
@@ -27,6 +27,8 @@ def gem_for(tree, stat):
     if stat in THRIFT: return 'amethyst'
     if stat in COLDS: return 'sapphire'
     if stat in SPEED: return 'topaz' if tree != 'all' else 'topaz'
+    if stat == 'auraDamage': return 'ruby'
+    if stat == 'auraCrit': return 'diamond'
     if stat in ('stunChance', 'stunDuration'): return 'onyx' if tree in ('rock', 'wall') else 'diamond'
     return own
 
@@ -56,7 +58,10 @@ STAT = {
     'resistLightning': ('+{p} lightning resistance', 'add'), 'resistSeismic': ('+{p} seismic resistance', 'add'),
     'critEffect': ('crits count +{p} stronger for their effect', 'add'), 'critDuration': ('+{p} crit effect duration', 'add'),
     'critFreeze': ('+{p} chance that a cold crit freezes instead of chilling', 'add'), 'novaChain': ('seismic novas chain +{n} more times', 'add'),
-    'chains': ('+{n} bolt jumps (fractions are chances)', 'add'), 'markAmp': ('+{p} damage taken by marked monsters', 'add'),
+    'chains': ('+{n} bolt jumps (fractions are chances)', 'add'),
+    'turnSpeed': ('+{p} turret turning speed', 'mult'), 'heal': ('+{p} healing', 'mult'), 'guard': ('healed towers take {p} less damage for 3 s', 'add'),
+    'auraRate': ('towers in range fire +{p} faster', 'add'), 'auraDamage': ('towers in range deal +{p} damage', 'add'),
+    'auraRange': ('towers in range reach +{p} further', 'add'), 'auraCrit': ('towers in range get +{p} crit chance', 'add'), 'markAmp': ('+{p} damage taken by marked monsters', 'add'),
 }
 EFFECT_WORD = {'physical': 'stun', 'arcane': 'disruption', 'poison': 'weakening', 'fire': 'burning', 'cold': 'chill', 'lightning': 'shock', 'seismic': 'quake (knockback, stun, nova)'}
 for _t in TYPES:
@@ -341,6 +346,34 @@ for tr, (c1, c2, c3) in CRITX.items():
     add(tr, f'{tr}_evo_critfx', 'Overwhelm', '💢', (1, 3), 'x', [('critEffect', A, 0.08)], [f'{tr}_evo_gain_{g1}'], evo=True, maxp=8)
     add(tr, f'{tr}_evo_critpow', f'{EFFECT_WORD[ty].split(" (")[0].capitalize()} Lord', '👑', (3, 3), 'x', [(f'{ty}CritPower', A, 0.12)], [f'{tr}_evo_gain_{g2}'], evo=True, maxp=10)
 
+
+# ------------------------------------------------------------------ HEALER (Healing Tower): mends towers; its evolution is an aura
+t = 'healer'
+add(t, 'healer_balm', 'Healing Balm', '🌿', (0, 0), 'x', [('heal', M, 0.08)])
+add(t, 'healer_reach', 'Wide Blessing', '📏', (2, 0), 'x', [('range', M, 0.04)])
+costroot(t, 'Volunteers', '🙋')
+defence(t, [('Marble Base', '🗿'), ('Bronze Bands', '🛡'), ('Holy Water', '💧'), ('Sacred Runes', '✦'), ('Rooted', '⚓'), ('Self-Blessing', '🌿')])
+add(t, 'healer_pulse', 'Steady Pulse', '💓', (1, 1), 'x', [('rate', M, 0.05)], ['healer_balm', 'healer_reach'])
+add(t, 'healer_guard', 'Bulwark Prayer', '🛡', (0, 1), 'x', [('guard', A, 0.02)], ['healer_balm'], maxp=15)
+add(t, 'healer_bloom', 'Bloom', '🌸', (0, 2), 'x', [('heal', M, 0.06)], ['healer_guard'])
+add(t, 'healer_far', 'Far Light', '🔭', (2, 1), 'x', [('range', M, 0.03)], ['healer_reach'])
+add(t, 'healer_grace', 'Grace', '😇', (1, 2), 'x', [('heal', M, 0.04), ('rate', M, 0.03)], ['healer_pulse'])
+add(t, 'healer_sanctum', 'Sanctum', '⛪', (1, 3), 'x', [('heal', M, 0.06), ('range', M, 0.03)], ['healer_grace', 'healer_bloom'], note='Capstone.')
+add(t, 'healer_evo_core', 'War Shrine', '⛩', (2, 0), 'x', [('auraRate', A, 0.02)], evo=True, maxp=15, note='Towers in its range fire faster.')
+add(t, 'healer_evo_fury', 'Battle Hymn', '🥁', (1, 1), 'x', [('auraDamage', A, 0.03)], ['healer_evo_core'], evo=True, maxp=15, note='Towers in its range hit harder.')
+add(t, 'healer_evo_sight', 'Watchfire', '🔥', (3, 1), 'x', [('auraRange', A, 0.02)], ['healer_evo_core'], evo=True, maxp=15, note='Towers in its range see further.')
+add(t, 'healer_evo_focus', 'Clarity', '💢', (2, 2), 'x', [('auraCrit', A, 0.01)], ['healer_evo_fury', 'healer_evo_sight'], evo=True, maxp=15, note='Towers in its range crit more often.')
+add(t, 'healer_evo_mend', 'Miracle', '✨', (0, 2), 'x', [('heal', M, 0.1)], ['healer_evo_fury'], evo=True)
+add(t, 'healer_evo_wall', 'Aegis', '🛡', (4, 2), 'x', [('guard', A, 0.03), ('hp', M, 0.08)], ['healer_evo_sight'], evo=True, maxp=10)
+add(t, 'healer_evo_crown', 'Crown of Wars', '👑', (2, 3), 'x', [('auraRate', A, 0.02), ('auraDamage', A, 0.02)], ['healer_evo_focus'], evo=True, maxp=10, note='Capstone.')
+
+# ------------------------------------------------------------------ turret turning: a node in every turning tower's primary tree
+for tr, (nm, ic) in {'arrow': ('Swivel Mount', '🔄'), 'rock': ('Greased Pivot', '🔄'), 'fire': ('Rotating Brazier', '🔄'), 'arcane': ('Floating Focus', '🔄'), 'poison': ('Swing Nozzle', '🔄'), 'lightning': ('Conductor Arm', '🔄')}.items():
+    taken = {tuple(n['pos']) for n in nodes if n['tree'] == tr and not n.get('evolution')}
+    spot = next(p for p in [(1, 4), (3, 3), (3, 4), (1, 5), (2, 5), (3, 5), (5, 0), (5, 1)] if p not in taken)
+    root = next(n['id'] for n in nodes if n['tree'] == tr and not n.get('evolution') and tuple(n['pos']) == (2, 0))
+    add(tr, f'{tr}_turn', nm, ic, spot, 'x', [('turnSpeed', M, 0.1)], [root], maxp=15, note='The turret turns faster, so it opens fire sooner on a new target.')
+
 # ------------------------------------------------------------------ WALL (no attack: toughness, payback, upkeep)
 t = 'wall'
 add(t, 'wall_granite', 'Granite', '🪨', (0, 0), 'sapphire', [('resistPhysical', A, 0.03), ('resistSeismic', A, 0.02)])
@@ -399,6 +432,13 @@ add(t, 'all_lasting', 'Lasting Effects', '⏳', (1, 3), 'diamond', [('critDurati
 add(t, 'all_grounding', 'Grounding', '🪨', (1, 4), 'onyx', [('resistSeismic', A, 0.02), ('resistPhysical', A, 0.01)], ['all_wards'])
 add(t, 'all_warmachine', 'War Machine', '🏭', (4, 4), 'diamond', [('damage', M, 0.02), ('rate', M, 0.02)], ['all_execute', 'all_breaker'], note='Capstone.')
 
+# masteries: no limits, small steps, cheap to keep raising (v9)
+add(t, 'mastery_damage', 'Gun Mastery', '🎖', (6, 0), 'ruby', [('damage', M, 0.01)], growth=1.04, base=1, note='Mastery: no limit.')
+add(t, 'mastery_rate', 'Drill Mastery', '⏱', (6, 1), 'topaz', [('rate', M, 0.01)], ['mastery_damage'], growth=1.04, base=1, note='Mastery: no limit.')
+add(t, 'mastery_range', 'Sight Mastery', '🔭', (7, 1), 'topaz', [('range', M, 0.01)], ['mastery_damage'], growth=1.04, base=1, note='Mastery: no limit.')
+add(t, 'mastery_turn', 'Turret Mastery', '🔄', (6, 2), 'topaz', [('turnSpeed', M, 0.04)], ['mastery_rate'], growth=1.04, base=1, note='Mastery: no limit.')
+add(t, 'mastery_hp', 'Stone Mastery', '🧱', (7, 2), 'onyx', [('hp', M, 0.02)], ['mastery_range'], growth=1.04, base=1, note='Mastery: no limit.')
+
 # sanity: ids unique, requires exist and are in the same tree/section, no two nodes on one spot
 ids = {n['id']: n for n in nodes}
 assert len(ids) == len(nodes), 'duplicate ids'
@@ -410,6 +450,11 @@ for n in nodes:
     for r in n.get('requires', []):
         assert r in ids, f"{n['id']} needs missing {r}"
         assert ids[r]['tree'] == n['tree'] and bool(ids[r].get('evolution')) == bool(n.get('evolution')), f"{n['id']} -> {r} crosses sections"
+def branch_of(n, seen=()):
+    if not n.get('requires'): return n['id']
+    if n['id'] in seen: return n['id']
+    return branch_of(ids[n['requires'][0]], seen + (n['id'],))
+for n in nodes: n['branch'] = branch_of(n)
 for f in glob.glob(OUT + '/*.json'): os.remove(f)
 for n in nodes:
     json.dump(n, open(f"{OUT}/{n['id']}.json", 'w'), indent=2, ensure_ascii=False)

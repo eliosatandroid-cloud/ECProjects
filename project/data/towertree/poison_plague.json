@@ -28,5 +28,6 @@
   "requires": [
     "poison_miasma",
     "poison_corrode"
-  ]
+  ],
+  "branch": "poison_potent"
 }

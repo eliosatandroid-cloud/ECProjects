@@ -1,0 +1,24 @@
+{
+  "tree": "healer",
+  "id": "healer_balm",
+  "name": "Healing Balm",
+  "icon": "🌿",
+  "pos": [
+    0,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "heal",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% healing (Healing Towers) per point.",
+  "branch": "healer_balm"
+}

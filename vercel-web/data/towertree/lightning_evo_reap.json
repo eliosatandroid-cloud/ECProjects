@@ -28,5 +28,6 @@
   "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Storm Towers) per point.",
   "requires": [
     "lightning_evo_elite"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

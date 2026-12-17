@@ -20,5 +20,6 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% damage (Venom Towers) per point."
+  "description": "+10% damage (Venom Towers) per point.",
+  "branch": "poison_evo_core"
 }

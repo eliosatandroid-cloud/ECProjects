@@ -22,5 +22,6 @@
   "description": "+5% crit resistance (Ice Towers) per point.",
   "requires": [
     "ice_warding"
-  ]
+  ],
+  "branch": "ice_frame"
 }

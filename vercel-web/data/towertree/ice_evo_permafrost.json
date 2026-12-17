@@ -23,5 +23,6 @@
   "description": "Each pulse leaves freezing ground behind. +0.8s freezing ground (Ice Towers) per point.",
   "requires": [
     "ice_evo_glacier"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

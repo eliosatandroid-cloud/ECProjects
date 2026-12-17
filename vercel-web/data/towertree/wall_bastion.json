@@ -23,5 +23,6 @@
   "requires": [
     "wall_bulk",
     "wall_thorns"
-  ]
+  ],
+  "branch": "wall_granite"
 }

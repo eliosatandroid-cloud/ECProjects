@@ -22,5 +22,6 @@
   "description": "+5% gold from monsters it kills (Venom Towers) per point.",
   "requires": [
     "poison_execute"
-  ]
+  ],
+  "branch": "poison_potent"
 }

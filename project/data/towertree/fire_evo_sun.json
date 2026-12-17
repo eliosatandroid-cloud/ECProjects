@@ -28,5 +28,6 @@
   "description": "+10% area, +5% chance of an extra shot (Fire Towers) per point.",
   "requires": [
     "fire_evo_napalm"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

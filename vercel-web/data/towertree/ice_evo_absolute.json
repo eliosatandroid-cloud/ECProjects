@@ -28,5 +28,6 @@
   "description": "Capstone. +8% damage, +5% area (Ice Towers) per point.",
   "requires": [
     "ice_evo_zero"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

@@ -27,5 +27,6 @@
   "description": "+3% arcane resistance, +3% lightning resistance (Fire Towers) per point.",
   "requires": [
     "fire_lining"
-  ]
+  ],
+  "branch": "fire_frame"
 }

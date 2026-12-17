@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Seismic Towers) per point.",
   "requires": [
     "rock_frame"
-  ]
+  ],
+  "branch": "rock_frame"
 }

@@ -23,5 +23,6 @@
   "description": "+8% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point.",
   "requires": [
     "rock_critfx"
-  ]
+  ],
+  "branch": "rock_reach"
 }

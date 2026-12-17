@@ -22,5 +22,6 @@
   "description": "+3% range (Arrow Towers) per point.",
   "requires": [
     "arrow_draw"
-  ]
+  ],
+  "branch": "arrow_draw"
 }

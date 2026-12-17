@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.15× crit multiplier (Fire Towers) per point.",
   "requires": [
     "fire_evo_inferno"
-  ]
+  ],
+  "branch": "fire_evo_inferno"
 }

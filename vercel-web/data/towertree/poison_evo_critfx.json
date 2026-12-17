@@ -24,5 +24,6 @@
   "description": "Crits count +8% stronger for their effect (Venom Towers) per point.",
   "requires": [
     "poison_evo_gain_fire"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

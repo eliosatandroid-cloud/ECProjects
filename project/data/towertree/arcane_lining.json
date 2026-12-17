@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Arcane Towers) per point.",
   "requires": [
     "arcane_braced"
-  ]
+  ],
+  "branch": "arcane_frame"
 }

@@ -24,5 +24,6 @@
   "description": "+12% physical crit power (stronger, longer stun) (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gain_poison"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

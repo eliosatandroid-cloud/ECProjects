@@ -23,5 +23,6 @@
   "description": "Ignores 4% of monster armour (Ice Towers) per point.",
   "requires": [
     "ice_weight"
-  ]
+  ],
+  "branch": "ice_bite"
 }

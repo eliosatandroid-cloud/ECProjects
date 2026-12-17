@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +4% crit resistance (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_core"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

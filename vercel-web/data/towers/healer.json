@@ -1,0 +1,92 @@
+{
+  "id": "healer",
+  "order": 8,
+  "name": "Healing Tower",
+  "icon": "✚",
+  "color": "#5fe08a",
+  "model": "tower_healer",
+  "cost": 90,
+  "hp": 320,
+  "description": "Does no damage. Every few seconds it mends the towers around it (and heroes standing close). Its evolution tree turns it into a war shrine that makes nearby towers shoot faster, hit harder and see further.",
+  "attack": {
+    "type": "heal",
+    "range": 6,
+    "rate": 0.5,
+    "heal": 0.06,
+    "healFlat": 6,
+    "healHeroes": 0.04,
+    "turnSpeed": 90,
+    "sound": "heal",
+    "color": "#7dffa4"
+  },
+  "upgrades": {
+    "heal": {
+      "name": "Healing",
+      "cap": 1.2,
+      "step": 0.08,
+      "cost": {
+        "base": 30,
+        "growth": 1.14
+      }
+    },
+    "range": {
+      "name": "Range",
+      "cap": 1,
+      "step": 0.06,
+      "cost": {
+        "base": 22,
+        "growth": 1.14
+      }
+    },
+    "rate": {
+      "name": "Pulse rate",
+      "cap": 1,
+      "step": 0.06,
+      "cost": {
+        "base": 30,
+        "growth": 1.14
+      }
+    }
+  },
+  "specials": [
+    {
+      "id": "overgrowth",
+      "name": "Overgrowth",
+      "icon": "🌿",
+      "description": "Raises the limit of the Healing bonus by +25% per rank.",
+      "cost": {
+        "base": 2,
+        "growth": 1.6
+      },
+      "effects": {
+        "healCap": 0.25
+      }
+    },
+    {
+      "id": "field_medic",
+      "name": "Field Medic",
+      "icon": "⛑",
+      "description": "Heroes in range are healed 50% more per rank.",
+      "cost": {
+        "base": 2,
+        "growth": 1.6
+      },
+      "effects": {
+        "heroHeal": 0.5
+      }
+    },
+    {
+      "id": "bulwark",
+      "name": "Bulwark",
+      "icon": "🛡",
+      "description": "Towers it heals take 4% less damage for 3 s per rank.",
+      "cost": {
+        "base": 3,
+        "growth": 1.5
+      },
+      "effects": {
+        "guard": 0.04
+      }
+    }
+  ]
+}

@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Arcane Towers) per point.",
   "requires": [
     "arcane_eye"
-  ]
+  ],
+  "branch": "arcane_power"
 }

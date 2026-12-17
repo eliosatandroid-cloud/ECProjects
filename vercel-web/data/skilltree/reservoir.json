@@ -1,0 +1,26 @@
+{
+  "id": "reservoir",
+  "branch": "spellcasting",
+  "name": "Deep Reservoir",
+  "icon": "🏺",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "maxMana",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% maximum mana per point.",
+  "requires": [
+    "frugal"
+  ]
+}

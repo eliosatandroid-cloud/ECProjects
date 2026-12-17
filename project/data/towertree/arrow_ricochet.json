@@ -28,5 +28,6 @@
   "description": "+2% chance to bounce on, +1% chance to split (Arrow Towers) per point.",
   "requires": [
     "arrow_bounce"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

@@ -1,0 +1,24 @@
+{
+  "tree": "healer",
+  "id": "healer_frame",
+  "name": "Marble Base",
+  "icon": "🗿",
+  "pos": [
+    4,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% health (Healing Towers) per point.",
+  "branch": "healer_frame"
+}

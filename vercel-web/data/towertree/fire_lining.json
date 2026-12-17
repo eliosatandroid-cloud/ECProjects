@@ -27,5 +27,6 @@
   "description": "+3% fire resistance, +3% cold resistance (Fire Towers) per point.",
   "requires": [
     "fire_braced"
-  ]
+  ],
+  "branch": "fire_frame"
 }

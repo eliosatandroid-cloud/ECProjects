@@ -22,5 +22,6 @@
   "description": "+2% physical resistance (all towers) per point.",
   "requires": [
     "all_absorb"
-  ]
+  ],
+  "branch": "masonry"
 }

@@ -22,5 +22,6 @@
   "description": "+0.1× crit multiplier (Arrow Towers) per point.",
   "requires": [
     "arrow_sharp"
-  ]
+  ],
+  "branch": "arrow_sharp"
 }

@@ -22,5 +22,6 @@
   "description": "+2% range (all towers) per point.",
   "requires": [
     "keen_eyes"
-  ]
+  ],
+  "branch": "gunnery"
 }

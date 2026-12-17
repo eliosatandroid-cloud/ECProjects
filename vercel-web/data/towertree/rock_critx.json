@@ -23,5 +23,6 @@
   "description": "Seismic novas chain +0.25 more times (Seismic Towers) per point.",
   "requires": [
     "rock_critpow"
-  ]
+  ],
+  "branch": "rock_reach"
 }

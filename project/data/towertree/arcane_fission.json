@@ -22,5 +22,6 @@
   "description": "+3% chance to split (Arcane Towers) per point.",
   "requires": [
     "arcane_runes"
-  ]
+  ],
+  "branch": "arcane_runes"
 }

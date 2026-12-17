@@ -1,0 +1,28 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_mend",
+  "evolution": true,
+  "name": "Miracle",
+  "icon": "✨",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "heal",
+      "mode": "mult",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% healing (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_fury"
+  ],
+  "branch": "healer_evo_core"
+}

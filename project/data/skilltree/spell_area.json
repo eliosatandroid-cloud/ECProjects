@@ -1,0 +1,26 @@
+{
+  "id": "spell_area",
+  "branch": "power",
+  "name": "Wide Spells",
+  "icon": "🌌",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.03
+  },
+  "effects": [
+    {
+      "stat": "spellArea",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+1% area of effect for your active skills per point (blasts, novas, rain, reach). No limit.",
+  "requires": [
+    "lasting"
+  ]
+}

@@ -24,5 +24,6 @@
   "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of lightning hits added as fire damage (Storm Towers) per point.",
   "requires": [
     "lightning_evo_rod"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.12× crit multiplier (Storm Towers) per point.",
   "requires": [
     "lightning_evo_core"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

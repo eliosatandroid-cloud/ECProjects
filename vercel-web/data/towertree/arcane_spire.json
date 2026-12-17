@@ -28,5 +28,6 @@
   "requires": [
     "arcane_resonance",
     "arcane_sigil"
-  ]
+  ],
+  "branch": "arcane_power"
 }

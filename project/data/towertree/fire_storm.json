@@ -28,5 +28,6 @@
   "requires": [
     "fire_wild",
     "fire_melt"
-  ]
+  ],
+  "branch": "fire_heat"
 }

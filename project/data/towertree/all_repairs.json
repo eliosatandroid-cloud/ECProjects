@@ -22,5 +22,6 @@
   "description": "-4% repair cost (all towers) per point.",
   "requires": [
     "engineering"
-  ]
+  ],
+  "branch": "engineering"
 }

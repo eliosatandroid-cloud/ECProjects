@@ -23,5 +23,6 @@
   "description": "Each hit strips 1 armour (Venom Towers) per point.",
   "requires": [
     "poison_giant"
-  ]
+  ],
+  "branch": "poison_potent"
 }

@@ -23,5 +23,6 @@
   "requires": [
     "fire_blast",
     "fire_linger"
-  ]
+  ],
+  "branch": "fire_heat"
 }

@@ -24,5 +24,6 @@
   "description": "Each hit also deals poison damage (with its own resistances and crit effect). +5% of physical hits added as poison damage (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_ballista"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

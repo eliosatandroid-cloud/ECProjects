@@ -22,5 +22,6 @@
   "description": "+6% damage to monsters under 35% health (Ice Towers) per point.",
   "requires": [
     "ice_eye"
-  ]
+  ],
+  "branch": "ice_bite"
 }

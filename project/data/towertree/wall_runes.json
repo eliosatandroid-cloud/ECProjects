@@ -19,5 +19,6 @@
       "perPoint": 0.04
     }
   ],
-  "description": "+4% arcane resistance (Stone Walls) per point."
+  "description": "+4% arcane resistance (Stone Walls) per point.",
+  "branch": "wall_runes"
 }

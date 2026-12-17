@@ -22,5 +22,6 @@
   "description": "+3% range (Ice Towers) per point.",
   "requires": [
     "ice_bite"
-  ]
+  ],
+  "branch": "ice_bite"
 }

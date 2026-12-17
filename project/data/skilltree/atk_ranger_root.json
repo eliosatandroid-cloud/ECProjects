@@ -24,7 +24,7 @@
       "perPoint": 0.05
     }
   ],
-  "description": "Your attack, from your Bow: A single well-aimed arrow. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
+  "description": "Your attack, from your Longbow: A single well-aimed arrow. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
   "classes": [
     "ranger"
   ]

@@ -23,5 +23,6 @@
   "description": "+8% chance of an extra shot (Arcane Towers) per point.",
   "requires": [
     "arcane_evo_core"
-  ]
+  ],
+  "branch": "arcane_evo_core"
 }

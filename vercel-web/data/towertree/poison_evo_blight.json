@@ -28,5 +28,6 @@
   "description": "Capstone. +8% damage, +10% burning-ground damage (Venom Towers) per point.",
   "requires": [
     "poison_evo_pestilence"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

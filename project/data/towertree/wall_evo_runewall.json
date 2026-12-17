@@ -23,5 +23,6 @@
   "description": "+3% resistance to all damage (Stone Walls) per point.",
   "requires": [
     "wall_evo_living"
-  ]
+  ],
+  "branch": "wall_evo_living"
 }

@@ -24,5 +24,6 @@
   "requires": [
     "arrow_evo_mark",
     "arrow_evo_ballista"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

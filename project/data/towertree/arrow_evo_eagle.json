@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.1× crit multiplier (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_storm"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

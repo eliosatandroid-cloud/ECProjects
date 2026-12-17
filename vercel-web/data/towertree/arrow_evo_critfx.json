@@ -24,5 +24,6 @@
   "description": "Crits count +8% stronger for their effect (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gain_fire"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

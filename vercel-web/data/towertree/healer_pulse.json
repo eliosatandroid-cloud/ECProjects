@@ -1,0 +1,28 @@
+{
+  "tree": "healer",
+  "id": "healer_pulse",
+  "name": "Steady Pulse",
+  "icon": "💓",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "rate",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% firing rate (Healing Towers) per point.",
+  "requires": [
+    "healer_balm",
+    "healer_reach"
+  ],
+  "branch": "healer_balm"
+}

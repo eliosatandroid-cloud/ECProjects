@@ -25,5 +25,6 @@
   "requires": [
     "rock_evo_aftershock",
     "rock_evo_rockfall"
-  ]
+  ],
+  "branch": "rock_evo_titan"
 }

@@ -20,5 +20,6 @@
       "perPoint": 0.004
     }
   ],
-  "description": "+0.4%/s health regeneration, even in fights (Stone Walls) per point."
+  "description": "+0.4%/s health regeneration, even in fights (Stone Walls) per point.",
+  "branch": "wall_evo_living"
 }

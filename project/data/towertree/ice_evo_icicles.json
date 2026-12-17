@@ -28,5 +28,6 @@
   "description": "+3% crit chance, +0.12× crit multiplier (Ice Towers) per point.",
   "requires": [
     "ice_evo_glacier"
-  ]
+  ],
+  "branch": "ice_evo_glacier"
 }

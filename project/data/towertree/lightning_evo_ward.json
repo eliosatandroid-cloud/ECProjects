@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +8% health (Storm Towers) per point.",
   "requires": [
     "lightning_evo_bulk"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

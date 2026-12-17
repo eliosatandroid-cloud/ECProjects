@@ -23,5 +23,6 @@
   "description": "+8% cold crit power (stronger, longer chill) (Ice Towers) per point.",
   "requires": [
     "ice_critfx"
-  ]
+  ],
+  "branch": "ice_chill"
 }

@@ -23,5 +23,6 @@
   "description": "+5% crit effect duration (Fire Towers) per point.",
   "requires": [
     "fire_critpow"
-  ]
+  ],
+  "branch": "fire_fuel"
 }

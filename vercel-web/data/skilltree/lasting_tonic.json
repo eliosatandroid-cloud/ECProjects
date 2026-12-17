@@ -1,0 +1,27 @@
+{
+  "id": "lasting_tonic",
+  "branch": "potions",
+  "name": "Lasting Tonic",
+  "icon": "⏳",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "hpPotionDuration",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "The health potion's shield and toughness last 10% longer per point.",
+  "maxPoints": 20,
+  "requires": [
+    "stoneflesh"
+  ]
+}

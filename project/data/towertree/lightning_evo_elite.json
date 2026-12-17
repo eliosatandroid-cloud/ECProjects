@@ -23,5 +23,6 @@
   "description": "+12% damage to elites and bosses (Storm Towers) per point.",
   "requires": [
     "lightning_evo_crit"
-  ]
+  ],
+  "branch": "lightning_evo_core"
 }

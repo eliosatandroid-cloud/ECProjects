@@ -22,5 +22,6 @@
   "description": "+3% melee damage reflected (Stone Walls) per point.",
   "requires": [
     "wall_seal"
-  ]
+  ],
+  "branch": "wall_seal"
 }

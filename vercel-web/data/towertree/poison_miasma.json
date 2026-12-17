@@ -27,5 +27,6 @@
   "description": "+6% burning-ground damage, +0.15s burning time (Venom Towers) per point.",
   "requires": [
     "poison_double"
-  ]
+  ],
+  "branch": "poison_potent"
 }

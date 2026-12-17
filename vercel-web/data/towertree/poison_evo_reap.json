@@ -28,5 +28,6 @@
   "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Venom Towers) per point.",
   "requires": [
     "poison_evo_elite"
-  ]
+  ],
+  "branch": "poison_evo_core"
 }

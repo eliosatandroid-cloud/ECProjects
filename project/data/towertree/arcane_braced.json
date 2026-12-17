@@ -27,5 +27,6 @@
   "description": "+4% physical resistance, +2% seismic resistance (Arcane Towers) per point.",
   "requires": [
     "arcane_frame"
-  ]
+  ],
+  "branch": "arcane_frame"
 }

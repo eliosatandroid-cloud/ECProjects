@@ -28,5 +28,6 @@
   "description": "+8% gold from monsters it kills, +6% damage to monsters under 35% health (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_deadeye"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }

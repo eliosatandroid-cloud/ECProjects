@@ -23,5 +23,6 @@
   "description": "+0.1 bolt jumps (fractions are chances) (Storm Towers) per point.",
   "requires": [
     "lightning_volt"
-  ]
+  ],
+  "branch": "lightning_volt"
 }

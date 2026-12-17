@@ -1,0 +1,27 @@
+{
+  "tree": "all",
+  "id": "mastery_turn",
+  "name": "Turret Mastery",
+  "icon": "🔄",
+  "pos": [
+    6,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.04
+  },
+  "effects": [
+    {
+      "stat": "turnSpeed",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Mastery: no limit. +4% turret turning speed (all towers) per point.",
+  "requires": [
+    "mastery_rate"
+  ],
+  "branch": "mastery_damage"
+}

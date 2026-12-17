@@ -1,0 +1,30 @@
+{
+  "tree": "healer",
+  "id": "healer_evo_focus",
+  "evolution": true,
+  "name": "Clarity",
+  "icon": "💢",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "auraCrit",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "maxPoints": 15,
+  "description": "Towers in its range crit more often. Towers in range get +1% crit chance (Healing Towers) per point.",
+  "requires": [
+    "healer_evo_fury",
+    "healer_evo_sight"
+  ],
+  "branch": "healer_evo_core"
+}

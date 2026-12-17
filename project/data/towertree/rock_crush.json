@@ -22,5 +22,6 @@
   "description": "+0.12× crit multiplier (Seismic Towers) per point.",
   "requires": [
     "rock_heavy"
-  ]
+  ],
+  "branch": "rock_heavy"
 }

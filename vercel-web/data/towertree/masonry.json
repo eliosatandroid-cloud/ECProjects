@@ -19,5 +19,6 @@
       "perPoint": 0.1
     }
   ],
-  "description": "+10% health (all towers) per point."
+  "description": "+10% health (all towers) per point.",
+  "branch": "masonry"
 }

@@ -28,5 +28,6 @@
   "description": "+3% resistance to all damage, +4% crit resistance (Arrow Towers) per point.",
   "requires": [
     "arrow_evo_gale"
-  ]
+  ],
+  "branch": "arrow_evo_gale"
 }
