@@ -1,0 +1,125 @@
+{
+  "id": "item_venom_dagger",
+  "note": "Venom Fang: a curved green dagger dripping with poison. Origin at the grip, blade along +Y.",
+  "parts": [
+    {
+      "name": "handle",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.04,
+        0
+      ],
+      "size": [
+        0.04,
+        0.16,
+        0.04
+      ],
+      "color": "#2a3a1a"
+    },
+    {
+      "name": "pommel",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.13,
+        0
+      ],
+      "radius": 0.04,
+      "detail": 7,
+      "color": "#b6ff4d",
+      "glow": 0.8
+    },
+    {
+      "name": "guard",
+      "shape": "box",
+      "pos": [
+        0,
+        0.05,
+        0
+      ],
+      "size": [
+        0.045,
+        0.03,
+        0.15
+      ],
+      "color": "#4a6a2a"
+    },
+    {
+      "name": "blade1",
+      "shape": "box",
+      "pos": [
+        0,
+        0.15,
+        0
+      ],
+      "size": [
+        0.025,
+        0.2,
+        0.07
+      ],
+      "color": "#7acf3a",
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade2",
+      "shape": "box",
+      "pos": [
+        -0.02,
+        0.32,
+        0
+      ],
+      "size": [
+        0.025,
+        0.18,
+        0.06
+      ],
+      "color": "#7acf3a",
+      "rot": [
+        0,
+        0,
+        14
+      ]
+    },
+    {
+      "name": "tip",
+      "shape": "cone",
+      "pos": [
+        -0.06,
+        0.46,
+        0
+      ],
+      "radius": 0.035,
+      "height": 0.12,
+      "detail": 4,
+      "color": "#7acf3a",
+      "rot": [
+        0,
+        0,
+        28
+      ],
+      "scale": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "drip",
+      "shape": "sphere",
+      "pos": [
+        0.02,
+        0.22,
+        0.05
+      ],
+      "radius": 0.022,
+      "detail": 7,
+      "color": "#b6ff4d",
+      "glow": 1
+    }
+  ]
+}

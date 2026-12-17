@@ -22,7 +22,7 @@
   "description": "A whirl of blades that hits everything around you four times.",
   "active": true,
   "weapon": [
-    "dagger"
+    "oneHandMelee"
   ],
   "mana": 14
 }

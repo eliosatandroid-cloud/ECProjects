@@ -1,8 +1,10 @@
 {
   "id": "sword",
   "name": "Sword",
-  "slot": "mainHand",
+  "icon": "🗡",
   "kind": "sword",
+  "slot": "mainHand",
+  "twoHanded": false,
   "model": "item_sword",
   "grip": {
     "pos": [
@@ -16,13 +18,9 @@
       -90
     ]
   },
-  "stats": [
-    {
-      "stat": "damage",
-      "mode": "mult",
-      "value": 0.1
-    }
-  ],
-  "description": "A plain, balanced blade.",
-  "attack": "slash"
+  "offHand": true,
+  "attack": "slash",
+  "stats": [],
+  "description": "A balanced one-handed blade.",
+  "minDropLevel": 1
 }

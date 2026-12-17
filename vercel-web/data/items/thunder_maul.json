@@ -1,0 +1,56 @@
+{
+  "id": "thunder_maul",
+  "name": "Thunder Maul",
+  "icon": "⚡",
+  "kind": "hammer",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_thunder_maul",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.4545
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.3
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 36
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.3
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.2
+    },
+    {
+      "stat": "convertPhysicalLightning",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "A storm-bound hammer: 50% of its physical damage becomes lightning. Huge hits, huge area, very slow, and costly in mana.",
+  "minDropLevel": 15
+}

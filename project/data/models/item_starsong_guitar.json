@@ -1,0 +1,392 @@
+{
+  "id": "item_starsong_guitar",
+  "note": "Instrument (two-handed). The grip (origin) is where the neck meets the body, the neck runs along +Y, the strings face +X. Strong variant: glowing strings and star inlays.",
+  "parts": [
+    {
+      "name": "lowerBout",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.32,
+        0
+      ],
+      "radius": 0.21,
+      "detail": 12,
+      "color": "#2a2a6a",
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "upperBout",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.07,
+        0
+      ],
+      "radius": 0.16,
+      "detail": 12,
+      "color": "#2a2a6a",
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "rim",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        -0.2,
+        0
+      ],
+      "radiusTop": 0.18,
+      "radiusBottom": 0.18,
+      "height": 0.065,
+      "detail": 14,
+      "color": "#d9b84a",
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1.6,
+        1
+      ]
+    },
+    {
+      "name": "star",
+      "shape": "octa",
+      "pos": [
+        0.065,
+        -0.14,
+        0
+      ],
+      "radius": 0.07,
+      "color": "#fff2b0",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "inlay0",
+      "shape": "octa",
+      "pos": [
+        0.064,
+        -0.3,
+        0.11
+      ],
+      "radius": 0.022,
+      "color": "#a8d8ff",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "inlay1",
+      "shape": "octa",
+      "pos": [
+        0.064,
+        -0.231,
+        -0.056
+      ],
+      "radius": 0.022,
+      "color": "#a8d8ff",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "inlay2",
+      "shape": "octa",
+      "pos": [
+        0.064,
+        -0.37,
+        -0.054
+      ],
+      "radius": 0.022,
+      "color": "#a8d8ff",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "inlay3",
+      "shape": "octa",
+      "pos": [
+        0.064,
+        -0.299,
+        0.11
+      ],
+      "radius": 0.022,
+      "color": "#a8d8ff",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "inlay4",
+      "shape": "octa",
+      "pos": [
+        0.064,
+        -0.232,
+        -0.057
+      ],
+      "radius": 0.022,
+      "color": "#a8d8ff",
+      "glow": 1,
+      "scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "bridge",
+      "shape": "box",
+      "pos": [
+        0.065,
+        -0.38,
+        0
+      ],
+      "size": [
+        0.015,
+        0.03,
+        0.14
+      ],
+      "color": "#d9b84a"
+    },
+    {
+      "name": "neck",
+      "shape": "box",
+      "pos": [
+        0.03,
+        0.27,
+        0
+      ],
+      "size": [
+        0.04,
+        0.58,
+        0.06
+      ],
+      "color": "#1e1e4a"
+    },
+    {
+      "name": "fretboard",
+      "shape": "box",
+      "pos": [
+        0.052,
+        0.27,
+        0
+      ],
+      "size": [
+        0.006,
+        0.58,
+        0.055
+      ],
+      "color": "#0e0e22"
+    },
+    {
+      "name": "dot0",
+      "shape": "octa",
+      "pos": [
+        0.056,
+        0.08,
+        0
+      ],
+      "radius": 0.012,
+      "color": "#a8d8ff",
+      "glow": 1
+    },
+    {
+      "name": "dot1",
+      "shape": "octa",
+      "pos": [
+        0.056,
+        0.22,
+        0
+      ],
+      "radius": 0.012,
+      "color": "#a8d8ff",
+      "glow": 1
+    },
+    {
+      "name": "dot2",
+      "shape": "octa",
+      "pos": [
+        0.056,
+        0.36,
+        0
+      ],
+      "radius": 0.012,
+      "color": "#a8d8ff",
+      "glow": 1
+    },
+    {
+      "name": "dot3",
+      "shape": "octa",
+      "pos": [
+        0.056,
+        0.5,
+        0
+      ],
+      "radius": 0.012,
+      "color": "#a8d8ff",
+      "glow": 1
+    },
+    {
+      "name": "headstock",
+      "shape": "box",
+      "pos": [
+        0.03,
+        0.63,
+        0
+      ],
+      "size": [
+        0.035,
+        0.16,
+        0.09
+      ],
+      "color": "#d9b84a",
+      "rot": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "name": "headStar",
+      "shape": "octa",
+      "pos": [
+        0.03,
+        0.74,
+        0
+      ],
+      "radius": 0.04,
+      "color": "#fff2b0",
+      "glow": 1,
+      "scale": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "string0",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        -0.025
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    },
+    {
+      "name": "string1",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        -0.015
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    },
+    {
+      "name": "string2",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        -0.005
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    },
+    {
+      "name": "string3",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        0.005
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    },
+    {
+      "name": "string4",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        0.015
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    },
+    {
+      "name": "string5",
+      "shape": "box",
+      "pos": [
+        0.062,
+        0.09,
+        0.025
+      ],
+      "size": [
+        0.006,
+        0.94,
+        0.006
+      ],
+      "color": "#bfe6ff",
+      "glow": 0.9
+    }
+  ]
+}

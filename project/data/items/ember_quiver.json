@@ -1,0 +1,35 @@
+{
+  "id": "ember_quiver",
+  "name": "Ember Quiver",
+  "icon": "🔥",
+  "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
+  "model": "item_quiver_ember",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "fireFlat",
+      "mode": "add",
+      "value": 3
+    },
+    {
+      "stat": "fireCritPower",
+      "mode": "add",
+      "value": 0.2
+    }
+  ],
+  "description": "Arrows dipped in pitch: flat fire damage on every skill and stronger burning.",
+  "minDropLevel": 12
+}

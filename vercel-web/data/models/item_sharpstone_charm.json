@@ -1,0 +1,47 @@
+{
+  "id": "item_sharpstone_charm",
+  "note": "Charm: a sharp sliver of whetstone.",
+  "parts": [
+    {
+      "name": "stone",
+      "shape": "octa",
+      "radius": 0.17,
+      "scale": [
+        0.55,
+        1.6,
+        0.7
+      ],
+      "color": "#8a8f99"
+    },
+    {
+      "name": "edge",
+      "shape": "octa",
+      "radius": 0.12,
+      "scale": [
+        0.25,
+        1.8,
+        0.4
+      ],
+      "pos": [
+        0.03,
+        0,
+        0
+      ],
+      "glow": 0.6,
+      "color": "#e8f2ff"
+    },
+    {
+      "name": "loop",
+      "shape": "torus",
+      "radius": 0.06,
+      "tube": 0.015,
+      "detail": 8,
+      "pos": [
+        0,
+        0.33,
+        0
+      ],
+      "color": "#d9c27a"
+    }
+  ]
+}

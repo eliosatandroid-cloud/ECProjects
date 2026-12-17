@@ -1,0 +1,85 @@
+{
+  "id": "item_warlords_tooth_charm",
+  "note": "Wild charm: a huge yellowed tooth on a leather cord (red crack).",
+  "parts": [
+    {
+      "name": "tooth",
+      "shape": "cone",
+      "pos": [
+        0,
+        -0.04,
+        0
+      ],
+      "radius": 0.1,
+      "height": 0.42,
+      "detail": 8,
+      "color": "#efe4c4",
+      "rot": [
+        0,
+        0,
+        180
+      ]
+    },
+    {
+      "name": "root",
+      "shape": "sphere",
+      "pos": [
+        0,
+        0.16,
+        0
+      ],
+      "radius": 0.1,
+      "detail": 8,
+      "color": "#e0d2a8"
+    },
+    {
+      "name": "cord",
+      "shape": "torus",
+      "pos": [
+        0,
+        0.27,
+        0
+      ],
+      "radius": 0.08,
+      "tube": 0.018,
+      "detail": 10,
+      "color": "#5a3a22"
+    },
+    {
+      "name": "band",
+      "shape": "box",
+      "pos": [
+        0,
+        0.13,
+        0
+      ],
+      "size": [
+        0.22,
+        0.04,
+        0.22
+      ],
+      "color": "#6a2a1e"
+    },
+    {
+      "name": "crack",
+      "shape": "box",
+      "pos": [
+        0.0,
+        -0.05,
+        0.08
+      ],
+      "size": [
+        0.02,
+        0.24,
+        0.03
+      ],
+      "color": "#ff3b3b",
+      "glow": 1,
+      "rot": [
+        0,
+        0,
+        20
+      ]
+    }
+  ]
+}

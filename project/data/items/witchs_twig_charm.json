@@ -1,0 +1,35 @@
+{
+  "id": "witchs_twig_charm",
+  "name": "Witch's Twig",
+  "icon": "🧹",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_witchs_twig_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 0.1
+    }
+  ],
+  "description": "A crooked twig from the Crazy Witch's broom. +15% spell cast speed and +10% spell barrage chance. Only the Crazy Witch drops it.",
+  "minDropLevel": 10
+}

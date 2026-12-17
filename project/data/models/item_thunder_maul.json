@@ -1,0 +1,146 @@
+{
+  "id": "item_thunder_maul",
+  "note": "Thunder Maul: a two-handed maul with a drum-shaped head bound in glowing storm bands. Origin at the grip.",
+  "parts": [
+    {
+      "name": "shaft",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.25,
+        0
+      ],
+      "radiusTop": 0.04,
+      "radiusBottom": 0.045,
+      "height": 1.25,
+      "detail": 8,
+      "color": "#3a3040"
+    },
+    {
+      "name": "wrap",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.05,
+        0
+      ],
+      "size": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "color": "#2a2030"
+    },
+    {
+      "name": "head",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.98,
+        0
+      ],
+      "radiusTop": 0.2,
+      "radiusBottom": 0.2,
+      "height": 0.56,
+      "detail": 10,
+      "color": "#5a5468",
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bandA",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.98,
+        -0.18
+      ],
+      "radiusTop": 0.215,
+      "radiusBottom": 0.215,
+      "height": 0.05,
+      "detail": 10,
+      "color": "#c9a7ff",
+      "glow": 1,
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bandB",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.98,
+        0.18
+      ],
+      "radiusTop": 0.215,
+      "radiusBottom": 0.215,
+      "height": 0.05,
+      "detail": 10,
+      "color": "#c9a7ff",
+      "glow": 1,
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "capA",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.98,
+        -0.29
+      ],
+      "radiusTop": 0.16,
+      "radiusBottom": 0.16,
+      "height": 0.03,
+      "detail": 10,
+      "color": "#ffe36a",
+      "glow": 0.8,
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "capB",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.98,
+        0.29
+      ],
+      "radiusTop": 0.16,
+      "radiusBottom": 0.16,
+      "height": 0.03,
+      "detail": 10,
+      "color": "#ffe36a",
+      "glow": 0.8,
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "spark",
+      "shape": "octa",
+      "pos": [
+        0,
+        1.22,
+        0
+      ],
+      "radius": 0.06,
+      "color": "#ffe36a",
+      "glow": 1
+    }
+  ]
+}

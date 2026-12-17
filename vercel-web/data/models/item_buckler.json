@@ -1,0 +1,70 @@
+{
+  "id": "item_buckler",
+  "note": "Buckler: a small round shield with a steel boss. Origin at the grip, the face points +X.",
+  "parts": [
+    {
+      "name": "face",
+      "shape": "cylinder",
+      "pos": [
+        0.09,
+        0,
+        0
+      ],
+      "radiusTop": 0.27,
+      "radiusBottom": 0.27,
+      "height": 0.05,
+      "detail": 14,
+      "color": "#7a5230",
+      "rot": [
+        0,
+        0,
+        90
+      ]
+    },
+    {
+      "name": "rim",
+      "shape": "torus",
+      "pos": [
+        0.1,
+        0,
+        0
+      ],
+      "radius": 0.27,
+      "tube": 0.025,
+      "detail": 14,
+      "color": "#8a8f99",
+      "rot": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "name": "boss",
+      "shape": "sphere",
+      "pos": [
+        0.14,
+        0,
+        0
+      ],
+      "radius": 0.08,
+      "detail": 7,
+      "color": "#b4bfd0"
+    },
+    {
+      "name": "handle",
+      "shape": "box",
+      "pos": [
+        0.02,
+        0,
+        0
+      ],
+      "size": [
+        0.06,
+        0.05,
+        0.16
+      ],
+      "color": "#3a2a1a"
+    }
+  ]
+}

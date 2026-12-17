@@ -1,0 +1,35 @@
+{
+  "id": "twin_quiver",
+  "name": "Twin-Fletched Quiver",
+  "icon": "🏹",
+  "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
+  "model": "item_quiver_twin",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 1
+    },
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": -0.15
+    }
+  ],
+  "description": "Two bundles of arrows: every volley fires one more projectile, but each hits a little softer.",
+  "minDropLevel": 20
+}

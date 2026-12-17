@@ -1,0 +1,30 @@
+{
+  "id": "tuning_fork_charm",
+  "name": "Tuning Fork",
+  "icon": "🔔",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_tuning_fork_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "skill_song_valor_duration",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "Every buff and song you cast lasts 50% longer.",
+  "minDropLevel": 10
+}

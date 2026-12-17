@@ -40,7 +40,7 @@ const SCHEMA = {
     ['shape', 'Drop shape', 'text'], ['persist', 'Kept between runs', 'bool'], ['description', 'Description', 'area'],
   ],
   items: [
-    ['name', 'Name', 'text'], ['slot', 'Slot', 'select:mainHand,offHand'], ['attack', 'Gives the attack', 'ref:skills', 'the class attack comes from its off-hand weapon if it has one, else the main hand'], ['kind', 'Kind', 'text'], ['model', 'Model', 'ref:models'], ['twoHanded', 'Two-handed', 'bool'], ['description', 'Description', 'area'],
+    ['name', 'Name', 'text'], ['icon', 'Icon', 'text'], ['slot', 'Slot', 'select:mainHand,offHand,quiver,ring,charm'], ['offHand', 'Also fits the off hand', 'bool', 'one-handed melee weapons: dual wielding'], ['minDropLevel', 'Drops from level', 'int', 'bosses drop items with this up to wave + 2 × difficulty'], ['dropWeight', 'Drop weight', 'num', '0 = never drops'], ['attack', 'Gives the attack', 'ref:skills', 'the class attack comes from its off-hand weapon if it has one, else the main hand'], ['kind', 'Kind', 'text'], ['model', 'Model', 'ref:models'], ['twoHanded', 'Two-handed', 'bool'], ['description', 'Description', 'area'],
   ],
 };
 const TABS = [['towers', '🏰 Towers'], ['monsters', '👹 Monsters'], ['skills', '✨ Hero attacks'], ['classes', '🦸 Classes'], ['regions', '🗺 Regions'], ['materials', '💎 Gems'], ['items', '🗡 Items'], ['rules', '⚖ Damage & rules'], ['game', '⚙ game.json']];

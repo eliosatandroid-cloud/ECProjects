@@ -270,7 +270,7 @@ export class ClientSession {
       case 'start': this.start(m); break;
       case 's': if (this.inGame) this.applySnapshot(m); break;
       case 'err': G.ui.toast(m.m, '', 1.2); G.sfx('warning'); break;
-      case 'over': if (this.inGame) { this.inGame = false; G.world.over = { ...m.over, reason: m.over.reason === 'quit' ? 'host' : m.over.reason, why: m.over.reason === 'quit' ? 'The host ended the game.' : '', gems: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].gems) || {} }; } break;
+      case 'over': if (this.inGame) { this.inGame = false; G.world.over = { ...m.over, reason: m.over.reason === 'quit' ? 'host' : m.over.reason, why: m.over.reason === 'quit' ? 'The host ended the game.' : '', gems: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].gems) || {}, items: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].items) || [] }; } break;
       default: break;
     }
   }

@@ -1,0 +1,30 @@
+{
+  "id": "silver_ring",
+  "name": "Silver Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_silver",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "manaRegen",
+      "mode": "add",
+      "value": 0.6
+    }
+  ],
+  "description": "A silver band with a pale stone: faster mana recovery.",
+  "minDropLevel": 3
+}

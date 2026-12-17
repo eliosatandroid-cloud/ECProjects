@@ -1,0 +1,30 @@
+{
+  "id": "garnet_charm",
+  "name": "Garnet Charm",
+  "icon": "♦",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_garnet_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "pierce",
+      "mode": "add",
+      "value": 0.6
+    }
+  ],
+  "description": "Every projectile hit has a 60% chance to jump on to the nearest other enemy.",
+  "minDropLevel": 10
+}

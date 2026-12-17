@@ -1,0 +1,30 @@
+{
+  "id": "prism_charm",
+  "name": "Prism Charm",
+  "icon": "🔷",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_prism_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 3
+    }
+  ],
+  "description": "Your projectiles burst out in a full circle around you, and every projectile skill fires 2 more of them.",
+  "minDropLevel": 10
+}

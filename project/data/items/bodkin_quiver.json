@@ -1,0 +1,35 @@
+{
+  "id": "bodkin_quiver",
+  "name": "Bodkin Quiver",
+  "icon": "🏹",
+  "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
+  "model": "item_quiver_bodkin",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "pierce",
+      "mode": "add",
+      "value": 0.15
+    },
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "value": 0.1
+    }
+  ],
+  "description": "Narrow armour-piercing arrows: a chance to pierce, and enemy armour counts for less.",
+  "minDropLevel": 8
+}

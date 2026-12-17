@@ -1,0 +1,32 @@
+{
+  "id": "mace",
+  "name": "Mace",
+  "icon": "🔨",
+  "kind": "mace",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_mace",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "value": 0.15
+    }
+  ],
+  "description": "A one-handed flanged mace: knocks enemies back and punches through armour.",
+  "minDropLevel": 3
+}

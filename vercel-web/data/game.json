@@ -336,7 +336,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.7.0",
+  "version": "0.8.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -405,6 +405,19 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.8.0",
+      "title": "Items",
+      "notes": [
+        "Sixty-nine items from HeroBuilder: weapon variants (Warbow, Short Bow, Greatsword, maces, hammers, wands, guitars ...), shields, tomes, quivers, rings and charms.",
+        "Two ring and three charm slots. Drag items onto a slot to equip them (the slots that fit light up); 3D pictures of every item; throw unwanted items away.",
+        "Bosses can drop an item: 30% + 1% per difficulty above 1 + 1% per wave.",
+        "Melee skills need any melee weapon (Blade Flurry: a one-handed one); Ground Slam needs a two-handed weapon.",
+        "Energy-stone upgrades show as a Roman numeral over the tower while you are close enough to build.",
+        "Ethereal monsters are see-through.",
+        "Wave reward gems are now any gem, each as likely (Diamonds were very rare before)."
+      ]
+    },
     {
       "version": "0.7.0",
       "title": "Active skills, heroes and the inventory",
@@ -482,5 +495,11 @@
       "arcane+seismic": "Runestone",
       "lightning+seismic": "Thunderquake"
     }
+  },
+  "itemDrops": {
+    "_readme": "Bosses can drop one item for each player: chance = bossBase + perDifficulty x (difficulty - 1) + perWave x wave. The item is any item with minDropLevel up to wave + 2 x difficulty (items with \"dropWeight\": 0 never drop).",
+    "bossBase": 0.3,
+    "perDifficulty": 0.01,
+    "perWave": 0.01
   }
 }

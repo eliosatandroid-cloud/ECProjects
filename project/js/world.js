@@ -427,10 +427,10 @@ export class World {
   }
 
   /** A random gem by the region's weights (the reward for a wave without an enchanted monster). */
+  /** The wave reward: any gem, each as likely (the region's weights only decide which enchanted monsters show up). */
   pickGem() {
-    const gems = this.region.gems || { diamond: 1 };
-    const ids = Object.keys(gems).filter((g) => this.data.materials[g]);
-    return ids.length ? pickWeighted(ids, (g) => gems[g]) : 'diamond';
+    const ids = Object.values(this.data.materials).filter((m) => m.kind === 'gem' && m.element).map((m) => m.id);
+    return ids.length ? ids[Math.floor(Math.random() * ids.length)] : 'diamond';
   }
 
   markGates(plan) { for (const g of this.gates) g.active = !!plan && plan.gates.includes(g.id); }
@@ -571,7 +571,7 @@ export class World {
 
   endRun(reason) {
     const per = {};
-    for (const P of this.players.values()) per[P.pid] = { name: P.name, gems: { ...P.run.gems }, kills: P.run.kills, level: P.hero.level };
+    for (const P of this.players.values()) per[P.pid] = { name: P.name, gems: { ...P.run.gems }, items: [...(P.run.items || [])], kills: P.run.kills, level: P.hero.level };
     this.over = { reason, wave: this.wave, kills: this.kills, gems: { ...this.run.gems }, per, time: this.t, region: this.region.id, difficulty: this.difficulty, coop: this.coop };
     this.emit({ k: 'over', reason });
   }
@@ -735,7 +735,15 @@ export class World {
     for (const t of TYPES) { const f = st[t + 'Flat'] || 0; if (f > 0) flats.push([t, f * this.heroDamageMult(P, sk) * (st[typeDamageStat(t)] || 1)]); }
     for (const [t, f] of flats) if (t === ty) base += f;
     for (const [t, f] of flats) if (t !== ty && base > 0) extra.push({ type: t, share: f / base });
-    const hit = { dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
+    // conversion (items such as the Ember Blade): part of the damage becomes another type
+    let mainShare = 1;
+    const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
+    for (const t of TYPES) {
+      if (t === ty) continue;
+      const c = Math.min(mainShare, st['convert' + cap1(ty) + cap1(t)] || 0);
+      if (c > 0) { mainShare -= c; extra.push({ type: t, share: c * (st[typeDamageStat(t)] || 1) / (st[typeDamageStat(ty)] || 1) }); }
+    }
+    const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
     const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1);
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
@@ -1127,7 +1135,7 @@ export class World {
       if (P && P.stats.manaOnHit && !opts.noFx) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnHit);
     }
     const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - e.shred);
-    const comps = [[hit.type || 'physical', 1]];
+    const comps = [[hit.type || 'physical', hit.mainShare === undefined ? 1 : hit.mainShare]];
     for (const g of hit.extra || []) comps.push([g.type, g.share]);
     let now = 0, total = 0;
     for (const [ty, share] of comps) {
@@ -1149,6 +1157,7 @@ export class World {
     if (hit.mark && Math.random() < hit.mark.chance) { e.markUntil = this.t + hit.mark.dur; e.markAmp = Math.max(this.t < e.markUntil ? e.markAmp : 0, hit.mark.amp); this.emit({ k: 'marked', id: e.id, x: e.x, z: e.z }); }
     if (hit.shred) e.shred = Math.min(e.armour + 40, e.shred + hit.shred);
     if (hit.combust) { e.burnedBy = hit.combust; e.pyreUntil = this.t + 1.5; } // Pyre: dies within a moment -> bursts
+    if (hit.src === 'hero' && hit.pid && !opts.dot && total > 0) { const P = this.players.get(hit.pid); if (P && P.stats.lifeLeech && !P.hero.dead) P.hero.hp = Math.min(P.hero.maxHp, P.hero.hp + total * P.stats.lifeLeech); }
     this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(now), crit, type: hit.type, dot: !!opts.dot, src: hit.src, ex: comps.length > 1 ? comps[1][0] : undefined });
     if (e.hp <= 0) this.killEnemy(e);
     return total;
@@ -1277,7 +1286,7 @@ export class World {
     this.kills++;
     for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
     this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss, ench: e.ench });
-    if (e.lastHero && this.t - (e.lastHeroT || 0) < 3) { const P = this.players.get(e.lastHero); if (P && P.stats.manaOnKill) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnKill); }
+    if (e.lastHero && this.t - (e.lastHeroT || 0) < 3) { const P = this.players.get(e.lastHero); if (P && P.stats.manaOnKill) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnKill); if (P && P.stats.lifeOnKill && !P.hero.dead) P.hero.hp = Math.min(P.hero.maxHp, P.hero.hp + P.stats.lifeOnKill); }
     this.heroGainXp(e.xp);
     // Pyre (Fire Tower evolution): a monster that dies burning bursts into flame
     if (e.burnedBy && this.t < (e.pyreUntil || 0)) {
@@ -1300,6 +1309,18 @@ export class World {
       };
       const ns = roll(S, st.stoneFind || 1);
       for (let i = 0; i < ns; i++) this.addDrop('energy_stone', 1, e.x, e.z, P.pid);
+      // bosses can drop an item (game.json itemDrops): base chance + 1% per difficulty above 1 + 1% per wave
+      if (e.boss) {
+        const I = this.G.itemDrops || {}, ch = (I.bossBase === undefined ? 0.3 : I.bossBase) + (I.perDifficulty === undefined ? 0.01 : I.perDifficulty) * (this.difficulty - 1) + (I.perWave === undefined ? 0.01 : I.perWave) * this.wave;
+        if (Math.random() < ch) {
+          const lvl = this.wave + this.difficulty * 2, pool = Object.values(this.data.items).filter((it) => (it.minDropLevel || 1) <= lvl && it.dropWeight !== 0);
+          if (pool.length) {
+            const it = pool[Math.floor(Math.random() * pool.length)];
+            (P.run.items = P.run.items || []).push(it.id);
+            this.emit({ k: 'itemDrop', pid: P.pid, item: it.id, x: e.x, z: e.z });
+          }
+        }
+      }
       // gems come only from enchanted monsters: the gem of their damage type (Gem Hunter: a chance of one more)
       if (e.ench) {
         const gem = (this.DT[e.ench] || {}).gem;

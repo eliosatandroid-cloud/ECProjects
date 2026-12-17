@@ -1,0 +1,78 @@
+{
+  "id": "item_spell_tome",
+  "note": "Spell Tome: a heavy book of spells held in the off hand. Origin at the grip, the cover faces +X.",
+  "parts": [
+    {
+      "name": "cover",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        0
+      ],
+      "size": [
+        0.1,
+        0.34,
+        0.26
+      ],
+      "color": "#4a2a6a"
+    },
+    {
+      "name": "pages",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        0.006
+      ],
+      "size": [
+        0.085,
+        0.32,
+        0.25
+      ],
+      "color": "#efe6cc"
+    },
+    {
+      "name": "spine",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        -0.13
+      ],
+      "size": [
+        0.11,
+        0.35,
+        0.03
+      ],
+      "color": "#3a1e52"
+    },
+    {
+      "name": "rune",
+      "shape": "octa",
+      "pos": [
+        0.14,
+        0,
+        0.01
+      ],
+      "radius": 0.05,
+      "color": "#c08aff",
+      "glow": 1
+    },
+    {
+      "name": "clasp",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        0.135
+      ],
+      "size": [
+        0.04,
+        0.06,
+        0.02
+      ],
+      "color": "#c9a23a"
+    }
+  ]
+}

@@ -20,8 +20,7 @@
   "description": "Spin with your blade, hitting every enemy around you.",
   "active": true,
   "weapon": [
-    "sword",
-    "dagger"
+    "melee"
   ],
   "mana": 12
 }

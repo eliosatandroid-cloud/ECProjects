@@ -1,11 +1,11 @@
 // Tower Defense: boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory } from './profile.js';
+import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
-import { Preview } from './preview.js';
+import { Preview, ItemIcons } from './preview.js';
 import { Minimap } from './minimap.js';
 import { HostSession, ClientSession, publicProfile } from './coop.js';
 import * as Sfx from './sfx.js';
@@ -30,6 +30,7 @@ class Game {
     this.input.onWheel = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     this.preview = new Preview(this.data);
+    this.itemIcons = new ItemIcons(this.data);
     this.buildMode = null;
     this.ui = new UI(this);
     this.minimap = new Minimap($('minimap'), this);
@@ -229,6 +230,8 @@ class Game {
     const mine = (o.per && o.per[w.me] && o.per[w.me].gems) || o.gems || {};
     o.gems = mine;
     for (const [g, v] of Object.entries(mine)) P.gems[g] = (P.gems[g] || 0) + v;
+    const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
+    o.items = found; o.itemsLost = found.length ? addItems(this.data, P, found).lost : [];
     const key = `${o.region}:${o.difficulty}`;
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
@@ -415,6 +418,7 @@ class Game {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
         this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
       }
+      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`Item found: ${it ? `${it.icon || ''} ${it.name}` : e.item}`, 'It goes into your bag when the run ends', 3); Sfx.play('levelup', { vol: 0.5 }); }
       if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'Every monster of the wave is down (no enchanted one came, so a gem comes to you anyway)', 2.6); }
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }

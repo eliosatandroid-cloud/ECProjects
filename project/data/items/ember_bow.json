@@ -1,0 +1,41 @@
+{
+  "id": "ember_bow",
+  "name": "Ember Bow",
+  "icon": "🔥",
+  "kind": "bow",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_ember_bow",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "arrow_shot",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "convertPhysicalFire",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "A bow with a burning string: 50% of the physical damage of your arrows becomes fire. Skills cost a little more mana.",
+  "minDropLevel": 12
+}

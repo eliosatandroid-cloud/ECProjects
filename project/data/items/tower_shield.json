@@ -1,0 +1,35 @@
+{
+  "id": "tower_shield",
+  "name": "Tower Shield",
+  "icon": "🛡",
+  "kind": "shield",
+  "slot": "offHand",
+  "twoHanded": false,
+  "model": "item_tower_shield",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 31
+    },
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "value": -0.08
+    }
+  ],
+  "description": "A huge shield: lots of armour and strong, long blocks, but it slows you down.",
+  "minDropLevel": 6
+}

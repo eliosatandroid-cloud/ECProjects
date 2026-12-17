@@ -1,0 +1,35 @@
+{
+  "id": "runed_tome",
+  "name": "Runed Tome",
+  "icon": "📖",
+  "kind": "tome",
+  "slot": "offHand",
+  "twoHanded": false,
+  "model": "item_runed_tome",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "manaRegen",
+      "mode": "add",
+      "value": 0.6
+    }
+  ],
+  "description": "A silver-bound book for the off hand: quicker casting and faster mana recovery.",
+  "minDropLevel": 6
+}

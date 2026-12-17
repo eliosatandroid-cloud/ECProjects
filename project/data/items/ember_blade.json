@@ -1,0 +1,37 @@
+{
+  "id": "ember_blade",
+  "name": "Ember Blade",
+  "icon": "🔥",
+  "kind": "sword",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_ember_blade",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.05
+    },
+    {
+      "stat": "convertPhysicalFire",
+      "mode": "add",
+      "value": 0.4
+    }
+  ],
+  "description": "A sword that smoulders: 40% of its physical damage burns as fire, and fire criticals set enemies alight. Skills cost a little more mana.",
+  "minDropLevel": 10
+}

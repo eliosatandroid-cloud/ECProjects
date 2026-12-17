@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, activePoints, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
+import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, weaponNeedText, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, activePoints, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
@@ -10,6 +10,18 @@ const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
 const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Attack speed', critChance: 'Crit chance', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per hit', manaOnKill: 'Mana per kill', manaCost: 'Attack mana cost ×', attackManaCost: 'Extra mana per attack', attackDamage: 'Attack damage', attackRange: 'Attack range', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+
+/** A readable name for any stat (items and trees). */
+function statName(k) {
+  if (STAT_NAMES[k]) return STAT_NAMES[k];
+  let m;
+  if ((m = /^([a-z]+)Flat$/.exec(k))) return `Flat ${m[1]} damage`;
+  if ((m = /^([a-z]+)CritPower$/.exec(k))) return `${m[1][0].toUpperCase() + m[1].slice(1)} crit power`;
+  if ((m = /^convert([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} → ${m[2].toLowerCase()}`;
+  if ((m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} adds ${m[2].toLowerCase()}`;
+  if ((m = /^skill_([a-z_]+)_([a-z]+)$/.exec(k))) return `${m[1].replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}: ${{ damage: 'power', cooldown: 'recharge', duration: 'duration', area: 'area', mana: 'mana cost', count: 'count' }[m[2]] || m[2]}`;
+  return { lifeLeech: 'Life leech', lifeOnKill: 'Life per kill', armourPierce: 'Armour ignored', extraProj: 'Extra shots', extraHits: 'Extra hits', pierce: 'Pierce', attackArc: 'Wider swings (°)', splash: 'Shockwave' }[k] || k;
+}
 
 const RES_ICON = { physical: '🛡', fire: '🔥', cold: '❄', poison: '☠', arcane: '✦', lightning: '⚡', seismic: '〰' };
 
@@ -287,38 +299,77 @@ export class UI {
     const D = this.data, P = this.P, inv = ensureInventory(D, P), eq = inv.equip;
     const itemOf = (uid) => inv.bag.find((x) => x.uid === uid);
     const sel = this.invSel || null;
-    const iconOf = (base) => ({ sword: '🗡', dagger: '🔪', bow: '🏹', staff: '🪄', instrument: '🪕', shield: '🛡', quiver: '🎯' }[base && base.kind] || '◆');
+    const pic = (base) => { const url = this.game.itemIcons && this.game.itemIcons.get(base.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${base.icon || '◆'}</span>`; };
     let slots = '';
     for (const [slot, name] of EQUIP_SLOTS) {
       const it = itemOf(eq[slot]), b = it && D.items[it.base];
-      const soon = !['mainHand', 'offHand', 'quiver'].includes(slot);
-      slots += `<div class="slot${b ? ' filled' : ''}${soon ? ' soon' : ''}${sel && sel.slot === slot ? ' sel' : ''}" data-slot="${slot}" title="${soon ? 'Coming with the new item system' : name}"><span class="ic">${b ? iconOf(b) : soon ? '·' : '＋'}</span>${b ? esc(b.name) : name}</div>`;
+      slots += `<div class="slot${b ? ' filled' : ''}${sel && sel.slot === slot ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}"` : ''} title="${esc(b ? b.name : name)}">${b ? pic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
     }
     let bag = '';
     for (let i = 0; i < BAG_SIZE; i++) {
       const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid);
-      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" title="${esc(b.name)}">${iconOf(b)}<small>${esc(b.name)}</small></div>` : '<div class="bag-cell empty"></div>';
+      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(b.name)}">${pic(b)}<small>${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
     }
-    // details of the picked item
-    let info = '<div class="muted">Tap an item or a slot. Your main weapon (or a dagger in the off hand) decides your attack; some active skills need a certain weapon. Items will get a full overhaul (drops, rarities, more slots) later.</div>';
+    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Your main weapon (or a dagger in the off hand) decides your attack; some active skills need a certain kind of weapon. Bosses can drop items.</div>';
     const pick = sel && (sel.uid ? itemOf(sel.uid) : itemOf(eq[sel.slot]));
     const pb = pick && D.items[pick.base];
     if (pb) {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid);
       const atk = pb.attack && D.skills[pb.attack];
-      const needs = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).includes(pb.kind)).map((k) => k.name);
-      info = `<h3>${iconOf(pb)} ${esc(pb.name)}</h3><div class="muted">${esc((EQUIP_SLOTS.find((x) => x[0] === pb.slot) || [, pb.slot])[1])}${pb.twoHanded ? ' · two-handed' : ''}</div><div class="desc">${esc(pb.description || '')}</div>` +
-        ((pb.stats || []).length ? `<div class="kv">${pb.stats.map((x) => `<span>${STAT_NAMES[x.stat] || x.stat}</span><span>${x.mode === 'mult' ? pct(x.value) : (x.value > 0 ? '+' : '') + x.value}</span>`).join('')}</div>` : '') +
+      const tags = new Set([pb.kind]); if (['sword', 'dagger', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
+      const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
+      const slotNames = slotsFor(D, pb.id).map((x) => (EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]);
+      info = `<div class="inv-pic">${pic(pb)}</div><h3>${esc(pb.name)}</h3><div class="muted">${esc([...new Set(slotNames)].join(' / '))}${pb.twoHanded ? ' · two-handed' : ''}${pb.offHand ? ' · can go in the off hand' : ''}</div><div class="desc">${esc(pb.description || '')}</div>` +
+        ((pb.stats || []).length ? `<div class="kv">${pb.stats.map((x) => `<span>${esc(statName(x.stat))}</span><span>${x.mode === 'mult' ? pct(x.value) : (x.value > 0 ? '+' : '') + (Math.abs(x.value) < 1 ? Math.round(x.value * 100) + '%' : x.value)}</span>`).join('')}</div>` : '') +
         (atk ? `<div class="desc">Attack: <b>${atk.icon || ''} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
-        (needs.length ? `<div class="muted">Used by the skills: ${esc(needs.join(', '))}</div>` : '') +
-        (on ? `<button class="btn" id="inv-unequip">Take off</button>` : `<button class="btn primary" id="inv-equip">Equip</button>`);
+        (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') +
+        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : `<button class="btn primary" id="inv-equip">Equip</button><button class="btn danger" id="inv-trash" title="Throw it away">🗑 Discard</button>`}</div>`;
     }
-    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag">${bag}</div></div><div class="inv-info">${info}</div>`;
-    $('hero-inv').querySelectorAll('[data-slot]').forEach((el) => el.addEventListener('click', () => { this.invSel = { slot: el.dataset.slot }; this.renderInventory(); }));
-    $('hero-inv').querySelectorAll('[data-uid]').forEach((el) => el.addEventListener('click', () => { this.invSel = { uid: el.dataset.uid }; this.renderInventory(); }));
-    const be = $('inv-equip'); if (be) be.addEventListener('click', () => { const err = equipItem(D, P, pick.uid); if (err) this.toast(err, '', 1.6); else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); });
-    const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) { unequipItem(D, P, on[0]); saveProfile(P); } this.renderInventory(); });
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag" id="inv-bag">${bag}</div></div><div class="inv-info">${info}</div>`;
+    const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
+    const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
+    const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) unequipItem(D, P, on[0]); done(''); });
+    const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm(`Throw away ${pb.name} for good?`)) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
+    this.wireInventoryDrag(inv);
     this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
+  }
+
+  /** Drag and drop: hold an item (bag or slot) and drop it on a slot to equip it, or on the bag to take it off. A tap selects. */
+  wireInventoryDrag(inv) {
+    const D = this.data, P = this.P, root = $('hero-inv');
+    root.querySelectorAll('[data-uid], .slot').forEach((el) => el.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      const uid = el.dataset.uid, fromSlot = el.classList.contains('slot') ? el.dataset.slot : null;
+      const x0 = e.clientX, y0 = e.clientY; let ghost = null, over = null;
+      const it = uid && inv.bag.find((x) => x.uid === uid), base = it && D.items[it.base];
+      const fits = base ? slotsFor(D, base.id) : [];
+      const move = (ev) => {
+        if (!ghost) {
+          if (!base || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          ghost = el.cloneNode(true); ghost.className = 'drag-ghost'; document.body.append(ghost);
+          root.querySelectorAll('.slot').forEach((s) => s.classList.toggle('can-drop', fits.includes(s.dataset.slot)));
+          if (fromSlot) $('inv-bag').classList.add('can-drop');
+        }
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+        const t = document.elementFromPoint(ev.clientX, ev.clientY);
+        over = t && (t.closest('.slot') || t.closest('#inv-bag'));
+        root.querySelectorAll('.drop-over').forEach((q) => q.classList.remove('drop-over'));
+        if (over) over.classList.add('drop-over');
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!ghost) { this.invSel = fromSlot ? { slot: fromSlot } : uid ? { uid } : null; this.renderInventory(); return; }
+        ghost.remove();
+        let err = '';
+        if (over && over.classList.contains('slot')) { if (over.dataset.slot !== fromSlot) err = equipItem(D, P, uid, over.dataset.slot); }
+        else if (over && over.id === 'inv-bag' && fromSlot) unequipItem(D, P, fromSlot);
+        else { this.renderInventory(); return; }
+        this.invSel = { uid };
+        if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); }
+        this.renderInventory();
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }));
   }
 
   /* ------------------------------------------------------------ heroes (save files) */
@@ -855,7 +906,7 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>Team</span><span>${Object.values(over.per).map((q) => `${esc(q.name)} (level ${q.level})`).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${mm.icon || '♦'}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Elites and bosses drop the most.</span>') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${mm.icon || '♦'}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${over.items.map((id) => { const it = D.items[id] || {}; return `<span class="gem">${it.icon || '◆'} ${esc(it.name || id)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
     $('over').classList.remove('hidden');
   }
 

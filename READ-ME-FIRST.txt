@@ -1,4 +1,4 @@
-Tower Defense v7
+Tower Defense v8
 
 TowerDefense-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -16,4 +16,4 @@ project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
   After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/TowerDefense-offline.html).
-  README.md: everything new (v7: active skills, heroes, inventory, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
+  README.md: everything new (v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.

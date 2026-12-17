@@ -1,0 +1,35 @@
+{
+  "id": "hourglass_charm",
+  "name": "Hourglass Charm",
+  "icon": "⏳",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_hourglass_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.35
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.5
+    }
+  ],
+  "description": "Wild. +35% attack and cast speed, but your skills cost 50% more mana.",
+  "minDropLevel": 10
+}

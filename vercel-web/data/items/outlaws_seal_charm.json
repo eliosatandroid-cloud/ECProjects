@@ -1,0 +1,40 @@
+{
+  "id": "outlaws_seal_charm",
+  "name": "Outlaw's Seal",
+  "icon": "💰",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_outlaws_seal_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "goldFind",
+      "mode": "mult",
+      "value": 0.6
+    },
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "value": 0.2
+    },
+    {
+      "stat": "cooldown",
+      "mode": "mult",
+      "value": -0.3
+    }
+  ],
+  "description": "The Bandit King's signet. +60% gold found, +20% run speed and Dash recovers 1.5 seconds sooner. Only the Bandit King drops it.",
+  "minDropLevel": 10
+}

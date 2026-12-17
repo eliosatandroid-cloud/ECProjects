@@ -1,0 +1,186 @@
+{
+  "id": "item_war_bow",
+  "note": "Warbow: a big, heavy recurve bow with iron tips. Origin at the grip, the string side faces -X.",
+  "parts": [
+    {
+      "name": "grip",
+      "shape": "box",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.07,
+        0.24,
+        0.07
+      ],
+      "color": "#5a3b22"
+    },
+    {
+      "name": "limbU1",
+      "shape": "box",
+      "pos": [
+        -0.04,
+        0.34,
+        0
+      ],
+      "size": [
+        0.06,
+        0.4,
+        0.06
+      ],
+      "color": "#4a3020",
+      "rot": [
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "limbU2",
+      "shape": "box",
+      "pos": [
+        -0.13,
+        0.68,
+        0
+      ],
+      "size": [
+        0.054,
+        0.36,
+        0.054
+      ],
+      "color": "#4a3020",
+      "rot": [
+        0,
+        0,
+        28
+      ]
+    },
+    {
+      "name": "limbD1",
+      "shape": "box",
+      "pos": [
+        -0.04,
+        -0.34,
+        0
+      ],
+      "size": [
+        0.06,
+        0.4,
+        0.06
+      ],
+      "color": "#4a3020",
+      "rot": [
+        0,
+        0,
+        -10
+      ]
+    },
+    {
+      "name": "limbD2",
+      "shape": "box",
+      "pos": [
+        -0.13,
+        -0.68,
+        0
+      ],
+      "size": [
+        0.054,
+        0.36,
+        0.054
+      ],
+      "color": "#4a3020",
+      "rot": [
+        0,
+        0,
+        -28
+      ]
+    },
+    {
+      "name": "string",
+      "shape": "box",
+      "pos": [
+        -0.21,
+        0,
+        0
+      ],
+      "size": [
+        0.012,
+        1.6800000000000002,
+        0.012
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "tipU",
+      "shape": "box",
+      "pos": [
+        -0.07,
+        1.0,
+        0
+      ],
+      "size": [
+        0.06,
+        0.1,
+        0.06
+      ],
+      "color": "#8a8f99",
+      "rot": [
+        0,
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "tipD",
+      "shape": "box",
+      "pos": [
+        -0.07,
+        -1.0,
+        0
+      ],
+      "size": [
+        0.06,
+        0.1,
+        0.06
+      ],
+      "color": "#8a8f99",
+      "rot": [
+        0,
+        0,
+        20
+      ]
+    },
+    {
+      "name": "band",
+      "shape": "box",
+      "pos": [
+        0,
+        0.14,
+        0
+      ],
+      "size": [
+        0.08,
+        0.04,
+        0.08
+      ],
+      "color": "#8a8f99"
+    },
+    {
+      "name": "band2",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.14,
+        0
+      ],
+      "size": [
+        0.08,
+        0.04,
+        0.08
+      ],
+      "color": "#8a8f99"
+    }
+  ]
+}

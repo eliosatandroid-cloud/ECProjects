@@ -1,0 +1,30 @@
+{
+  "id": "storm_ring",
+  "name": "Storm Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_storm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "lightningFlat",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "A dark band with a violet crystal: flat lightning damage on every skill and a little lightning resistance.",
+  "minDropLevel": 8
+}

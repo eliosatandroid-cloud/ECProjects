@@ -72,3 +72,42 @@ export class Preview {
     walk(m.root, false);
   }
 }
+
+/** Small 3D pictures of items (inventory): each item model drawn once, kept as an image. */
+export class ItemIcons {
+  constructor(data) {
+    this.data = data; this.cache = new Map();
+    this.canvas = document.createElement('canvas'); this.canvas.width = 112; this.canvas.height = 112;
+    try {
+      this.r = new Renderer(this.canvas, { alpha: true, preserve: true });
+      this.r.setLight({ sky: [0.7, 0.74, 0.8], bounce: [0.35, 0.32, 0.28], sun: [0.95, 0.9, 0.78], dir: [-0.5, 0.85, 0.45], shadow: 0 });
+      this.r.resize(112, 112, 1);
+      this.lib = new ModelLibrary(this.r); this.lib.setData(data.models, '');
+    } catch (e) { this.r = null; }
+    this.m = mat4.create();
+  }
+
+  /** A data: URL picture of the item (or null when WebGL is missing). */
+  get(id) {
+    if (this.cache.has(id)) return this.cache.get(id);
+    const it = this.data.items[id];
+    let url = null;
+    if (this.r && it && it.model) {
+      try {
+        const model = this.lib.build(it.model), r = this.r;
+        // fit the model: measure its world-space height, then frame it
+        mat4.compose(this.m, 0, 0, 0, 0, Math.PI * 0.25, it.slot === 'mainHand' || it.offHand ? -0.6 : 0, 1, 1, 1);
+        updateWorld(model.root, this.m);
+        const H = Math.max(0.35, model.height || 1);
+        r.camY = H * 0.45; r.yaw = Math.PI / 4;
+        r.setCamera(0, 0, H * 0.62);
+        r.begin();
+        const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); };
+        walk(model.root);
+        url = this.canvas.toDataURL('image/png');
+      } catch (e) { url = null; }
+    }
+    this.cache.set(id, url);
+    return url;
+  }
+}

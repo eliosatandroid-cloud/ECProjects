@@ -1,0 +1,46 @@
+{
+  "id": "starsong_guitar",
+  "name": "Starsong Guitar",
+  "icon": "🎸",
+  "kind": "instrument",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_starsong_guitar",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      -12,
+      0,
+      -28
+    ]
+  },
+  "attack": "echo_note",
+  "stats": [
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "value": 0.25
+    },
+    {
+      "stat": "skill_toxic_note_area",
+      "mode": "add",
+      "value": 0.2
+    },
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A guitar strung with starlight. Two-handed. Much stronger songs and spells, and they reach further.",
+  "minDropLevel": 15
+}

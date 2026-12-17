@@ -1,0 +1,35 @@
+{
+  "id": "buckler",
+  "name": "Buckler",
+  "icon": "🛡",
+  "kind": "shield",
+  "slot": "offHand",
+  "twoHanded": false,
+  "model": "item_buckler",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 7
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.05
+    }
+  ],
+  "description": "A small round shield: blocks less, but you block and swing quicker.",
+  "minDropLevel": 1
+}

@@ -1,0 +1,46 @@
+{
+  "id": "fire_staff",
+  "name": "Ember Staff",
+  "icon": "🔥",
+  "kind": "staff",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_fire_staff",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "magic_bolt",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "fireFlat",
+      "mode": "add",
+      "value": 4
+    },
+    {
+      "stat": "fireCritPower",
+      "mode": "add",
+      "value": 0.25
+    },
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
+    }
+  ],
+  "description": "A staff with a living flame: flat fire damage on every skill and stronger burning.",
+  "minDropLevel": 8
+}

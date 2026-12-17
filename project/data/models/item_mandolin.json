@@ -1,0 +1,274 @@
+{
+  "id": "item_mandolin",
+  "note": "Instrument (two-handed). The grip (origin) is where the neck meets the body, the neck runs along +Y, the strings face +X.",
+  "parts": [
+    {
+      "name": "body",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.15,
+        0
+      ],
+      "radius": 0.16,
+      "detail": 12,
+      "color": "#e8b45a",
+      "scale": [
+        0.4,
+        1.15,
+        1
+      ]
+    },
+    {
+      "name": "back",
+      "shape": "sphere",
+      "pos": [
+        -0.03,
+        -0.15,
+        0
+      ],
+      "radius": 0.15,
+      "detail": 10,
+      "color": "#a8642a",
+      "scale": [
+        0.36,
+        1.1,
+        0.95
+      ]
+    },
+    {
+      "name": "soundhole",
+      "shape": "sphere",
+      "pos": [
+        0.065,
+        -0.1,
+        0
+      ],
+      "radius": 0.035,
+      "detail": 8,
+      "color": "#2a1a10",
+      "scale": [
+        0.3,
+        1,
+        1.4
+      ]
+    },
+    {
+      "name": "pickguard",
+      "shape": "box",
+      "pos": [
+        0.066,
+        -0.2,
+        0.06
+      ],
+      "size": [
+        0.006,
+        0.1,
+        0.05
+      ],
+      "color": "#3a1a10",
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bridge",
+      "shape": "box",
+      "pos": [
+        0.07,
+        -0.26,
+        0
+      ],
+      "size": [
+        0.015,
+        0.025,
+        0.1
+      ],
+      "color": "#3a2418"
+    },
+    {
+      "name": "neck",
+      "shape": "box",
+      "pos": [
+        0.035,
+        0.17,
+        0
+      ],
+      "size": [
+        0.035,
+        0.36,
+        0.05
+      ],
+      "color": "#5a3b22"
+    },
+    {
+      "name": "fretboard",
+      "shape": "box",
+      "pos": [
+        0.054,
+        0.17,
+        0
+      ],
+      "size": [
+        0.005,
+        0.36,
+        0.046
+      ],
+      "color": "#2a1a10"
+    },
+    {
+      "name": "headstock",
+      "shape": "box",
+      "pos": [
+        0.035,
+        0.4,
+        0
+      ],
+      "size": [
+        0.03,
+        0.11,
+        0.07
+      ],
+      "color": "#3a2418"
+    },
+    {
+      "name": "scroll",
+      "shape": "sphere",
+      "pos": [
+        0.035,
+        0.47,
+        0
+      ],
+      "radius": 0.035,
+      "detail": 6,
+      "color": "#3a2418",
+      "scale": [
+        1,
+        1,
+        1.4
+      ]
+    },
+    {
+      "name": "string0",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        -0.018
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string1",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        -0.013
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string2",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        -0.008
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string3",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        -0.003
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string4",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        0.003
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string5",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        0.008
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string6",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        0.013
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    },
+    {
+      "name": "string7",
+      "shape": "box",
+      "pos": [
+        0.058,
+        0.05,
+        0.018
+      ],
+      "size": [
+        0.006,
+        0.62,
+        0.006
+      ],
+      "color": "#f1ecd8"
+    }
+  ]
+}

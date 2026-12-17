@@ -1,0 +1,52 @@
+{
+  "id": "venom_dagger",
+  "name": "Venom Fang",
+  "icon": "🐍",
+  "kind": "dagger",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_venom_dagger",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "twin_slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.1111
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.04
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.05
+    },
+    {
+      "stat": "convertPhysicalPoison",
+      "mode": "add",
+      "value": 0.4
+    }
+  ],
+  "description": "A poisoned curved dagger: 40% of its physical damage becomes poison. Fast and deadly. Skills cost a little more mana.",
+  "minDropLevel": 10
+}

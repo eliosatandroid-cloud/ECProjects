@@ -1,0 +1,35 @@
+{
+  "id": "bone_ring",
+  "name": "Bone Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_bone",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "lifeLeech",
+      "mode": "add",
+      "value": 0.01
+    },
+    {
+      "stat": "lifeOnKill",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "A carved bone band: a little life back from every hit and every kill.",
+  "minDropLevel": 10
+}

@@ -1,0 +1,35 @@
+{
+  "id": "spell_tome",
+  "name": "Spell Tome",
+  "icon": "📖",
+  "kind": "tome",
+  "slot": "offHand",
+  "twoHanded": false,
+  "model": "item_spell_tome",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 20
+    },
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.08
+    }
+  ],
+  "description": "A book of spells for the off hand (instead of a shield): more mana and spell damage, no blocking bonus.",
+  "minDropLevel": 3
+}

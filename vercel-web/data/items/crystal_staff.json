@@ -1,0 +1,41 @@
+{
+  "id": "crystal_staff",
+  "name": "Crystal Staff",
+  "icon": "💎",
+  "kind": "staff",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_crystal_staff",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "magic_bolt",
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 30
+    },
+    {
+      "stat": "manaRegen",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "A staff of violet crystals: faster casting and a much deeper pool of mana instead of more damage.",
+  "minDropLevel": 5
+}

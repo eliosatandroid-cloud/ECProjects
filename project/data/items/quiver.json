@@ -1,8 +1,10 @@
 {
   "id": "quiver",
   "name": "Quiver",
-  "slot": "quiver",
+  "icon": "🏹",
   "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
   "model": "item_quiver",
   "grip": {
     "pos": [
@@ -18,10 +20,11 @@
   },
   "stats": [
     {
-      "stat": "attackSpeed",
+      "stat": "attackDamage",
       "mode": "mult",
       "value": 0.05
     }
   ],
-  "description": "A plain leather quiver."
+  "description": "A plain quiver worn on the back. Arrows hit a little harder and fly a little faster.",
+  "minDropLevel": 1
 }

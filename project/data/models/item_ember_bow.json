@@ -1,0 +1,157 @@
+{
+  "id": "item_ember_bow",
+  "note": "Ember Bow: a red bow with a glowing string that sets arrows alight. Origin at the grip, the string side faces -X.",
+  "parts": [
+    {
+      "name": "grip",
+      "shape": "box",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.07,
+        0.24,
+        0.07
+      ],
+      "color": "#3a1a12"
+    },
+    {
+      "name": "limbU1",
+      "shape": "box",
+      "pos": [
+        -0.04,
+        0.28900000000000003,
+        0
+      ],
+      "size": [
+        0.05,
+        0.34,
+        0.05
+      ],
+      "color": "#8a2a14",
+      "rot": [
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "limbU2",
+      "shape": "box",
+      "pos": [
+        -0.13,
+        0.5780000000000001,
+        0
+      ],
+      "size": [
+        0.045000000000000005,
+        0.32,
+        0.045000000000000005
+      ],
+      "color": "#8a2a14",
+      "rot": [
+        0,
+        0,
+        28
+      ]
+    },
+    {
+      "name": "limbD1",
+      "shape": "box",
+      "pos": [
+        -0.04,
+        -0.28900000000000003,
+        0
+      ],
+      "size": [
+        0.05,
+        0.34,
+        0.05
+      ],
+      "color": "#8a2a14",
+      "rot": [
+        0,
+        0,
+        -10
+      ]
+    },
+    {
+      "name": "limbD2",
+      "shape": "box",
+      "pos": [
+        -0.13,
+        -0.5780000000000001,
+        0
+      ],
+      "size": [
+        0.045000000000000005,
+        0.32,
+        0.045000000000000005
+      ],
+      "color": "#8a2a14",
+      "rot": [
+        0,
+        0,
+        -28
+      ]
+    },
+    {
+      "name": "string",
+      "shape": "box",
+      "pos": [
+        -0.21,
+        0,
+        0
+      ],
+      "size": [
+        0.012,
+        1.4280000000000002,
+        0.012
+      ],
+      "color": "#ffb347",
+      "glow": 1
+    },
+    {
+      "name": "gem",
+      "shape": "octa",
+      "pos": [
+        0.04,
+        0,
+        0
+      ],
+      "radius": 0.05,
+      "color": "#ff7a2a",
+      "glow": 1
+    },
+    {
+      "name": "flameU",
+      "shape": "cone",
+      "pos": [
+        -0.24,
+        0.95,
+        0
+      ],
+      "radius": 0.04,
+      "height": 0.14,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1
+    },
+    {
+      "name": "flameD",
+      "shape": "cone",
+      "pos": [
+        -0.24,
+        -0.85,
+        0
+      ],
+      "radius": 0.04,
+      "height": 0.14,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1
+    }
+  ]
+}

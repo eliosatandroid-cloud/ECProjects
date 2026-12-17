@@ -1,0 +1,118 @@
+{
+  "id": "item_fire_staff",
+  "note": "Ember Staff: a dark staff crowned with a living flame. Origin at the grip.",
+  "parts": [
+    {
+      "name": "shaft",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.3,
+        0
+      ],
+      "radiusTop": 0.035,
+      "radiusBottom": 0.04,
+      "height": 1.75,
+      "detail": 6,
+      "color": "#3a2418"
+    },
+    {
+      "name": "wrap",
+      "shape": "box",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.075,
+        0.16,
+        0.075
+      ],
+      "color": "#8a2a14"
+    },
+    {
+      "name": "cradle",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.24,
+        0
+      ],
+      "radius": 0.11,
+      "height": 0.2,
+      "detail": 5,
+      "color": "#8a2a14",
+      "rot": [
+        0,
+        0,
+        180
+      ]
+    },
+    {
+      "name": "ember",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.36,
+        0
+      ],
+      "radius": 0.1,
+      "detail": 7,
+      "color": "#ffb347",
+      "glow": 1
+    },
+    {
+      "name": "flame",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.52,
+        0
+      ],
+      "radius": 0.09,
+      "height": 0.26,
+      "detail": 6,
+      "color": "#ff7a2a",
+      "glow": 1
+    },
+    {
+      "name": "flameL",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.44,
+        -0.07
+      ],
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1,
+      "rot": [
+        -25,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "flameR",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.44,
+        0.07
+      ],
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1,
+      "rot": [
+        25,
+        0,
+        0
+      ]
+    }
+  ]
+}

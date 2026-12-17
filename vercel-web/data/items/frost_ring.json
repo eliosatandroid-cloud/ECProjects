@@ -1,0 +1,30 @@
+{
+  "id": "frost_ring",
+  "name": "Frost Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_frost",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "coldFlat",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "A band with an ice crystal: flat cold damage on every skill and a little cold resistance.",
+  "minDropLevel": 8
+}

@@ -9,6 +9,9 @@ import * as Sfx from './sfx.js';
 const TAU = Math.PI * 2;
 const MAX_PARTICLES = 2200;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+/** 1 -> I, 4 -> IV, 14 -> XIV ... */
+function roman(n) { let out = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { out += s; n -= v; } return out; }
+
 const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
@@ -614,7 +617,7 @@ export class Scene {
 
   drawTree(root, shadow, opts) {
     const r = this.r;
-    const walk = (n) => { if (n.mesh) { if (shadow) r.drawShadow(n.mesh.geo, n.world); else r.draw(n.mesh.geo, n.world, n.mesh.color, opts ? { flash: opts.flash, glow: Math.max(n.mesh.glow, opts.glow || 0), alpha: 1 } : { glow: n.mesh.glow, alpha: 1 }); } for (const c of n.children) walk(c); };
+    const walk = (n) => { if (n.mesh) { if (shadow) r.drawShadow(n.mesh.geo, n.world); else r.draw(n.mesh.geo, n.world, n.mesh.color, opts ? { flash: opts.flash, glow: Math.max(n.mesh.glow, opts.glow || 0), alpha: opts.alpha === undefined ? 1 : opts.alpha, solidBlend: !!opts.solid } : { glow: n.mesh.glow, alpha: 1 }); } for (const c of n.children) walk(c); };
     walk(root);
   }
 
@@ -682,7 +685,8 @@ export class Scene {
       if (!this.inView(v.x, v.z, 120)) continue;
       const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : 0;
       this.poseActor(v, v.x, v.z, v.face, v.scale, lift);
-      actors.push({ root: v.model.root, flash: this.tint(v), elite: v.e.elite, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1), x: v.x, z: v.z });
+      const ghost = (v.e.def.traits || []).includes('ethereal'); // ethereal monsters are drawn see-through, after the solid world
+      actors.push({ root: v.model.root, flash: this.tint(v), elite: v.e.elite, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
     }
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
@@ -701,7 +705,8 @@ export class Scene {
     }
     if (cv.geo) r.draw(cv.geo, null, [1, 1, 1], cv.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
     for (const q of statics) r.draw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
-    for (const a of actors) this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
+    for (const a of actors) if (!a.ghost) this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
+    this.ghostActors = actors.filter((a) => a.ghost);
 
     // projectiles
     for (const p of w.projs) {
@@ -833,6 +838,8 @@ export class Scene {
       mat4.compose(m, v.t.x, 0.1, v.t.z, 0, this.time * 0.6, 0, rr, 1, rr);
       r.draw(this.thinRing, m, v.evoCol || hexToRgb(v.t.def.color || '#ffd36b'), { glow: 1, alpha: Math.min(0.8, 0.3 + evo * 0.02) * (0.75 + 0.25 * Math.sin(this.time * 3 + v.t.id)) });
     }
+    // ethereal monsters: see-through, a faint glow of their own
+    for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
     // selection: tile + range
     this.drawSelection(m);
     if (this.hover && this.hover.ghost && this.hover.ok) { // the tower that a click would build, see-through
@@ -918,7 +925,7 @@ export class Scene {
   }
 
   drawOverlay() {
-    const ctx = this.ctx, r = this.r, w = this.world;
+    const ctx = this.ctx, r = this.r, w = this.world, h = w.hero;
     ctx.clearRect(0, 0, r.cssW, r.cssH);
     if (this.menu) return; // the menus show the map without bars and numbers
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -950,8 +957,13 @@ export class Scene {
       const [sx, sy] = r.project(t.x, 3.2, t.z);
       if (sx < -40 || sx > r.cssW + 40 || sy < -40 || sy > r.cssH + 40) continue;
       if (t.hp < t.maxHp) this.bar(ctx, sx - 18, sy - 4, 36, 4, t.hp / t.maxHp, '#7fd36b');
+      // energy-stone upgrades: a Roman numeral over the tower while your hero is close enough to build
       const sp = Object.values(t.specials).reduce((a, b) => a + b, 0);
-      if (sp > 0) { ctx.font = font(10); ctx.fillStyle = '#4fe3d0'; ctx.fillText('◆'.repeat(Math.min(6, sp)), sx, sy - 8); }
+      if (sp > 0 && h && !h.dead && w.buildRange && Math.hypot(t.x - h.x, t.z - h.z) <= w.buildRange() + 2) {
+        const txt = roman(sp), [rx, ry] = r.project(t.x, 4.1 + Math.sin(this.time * 2 + t.id) * 0.08, t.z);
+        ctx.font = `700 ${sp >= 10 ? 15 : 18}px Georgia, serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.85)';
+        ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry);
+      }
     }
     // cavern
     {

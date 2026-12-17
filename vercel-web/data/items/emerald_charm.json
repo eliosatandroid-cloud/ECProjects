@@ -1,0 +1,30 @@
+{
+  "id": "emerald_charm",
+  "name": "Emerald Charm",
+  "icon": "💚",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_emerald_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "convertPhysicalPoison",
+      "mode": "add",
+      "value": 1.0
+    }
+  ],
+  "description": "Turns all your physical damage into poison damage.",
+  "minDropLevel": 10
+}

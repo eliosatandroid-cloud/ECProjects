@@ -1,0 +1,30 @@
+{
+  "id": "quartz_charm",
+  "name": "Quartz Charm",
+  "icon": "🔹",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_quartz_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "pierce",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "All your projectiles pass through 2 more enemies.",
+  "minDropLevel": 10
+}

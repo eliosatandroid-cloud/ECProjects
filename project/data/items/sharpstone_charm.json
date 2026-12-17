@@ -1,0 +1,30 @@
+{
+  "id": "sharpstone_charm",
+  "name": "Sharpstone",
+  "icon": "🗡",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_sharpstone_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "A charm honed on the Giant Mad Turtle's shell. Your hits ignore half of every enemy's armour and resistances (weaknesses stay). Only the Giant Mad Turtle drops it.",
+  "minDropLevel": 10
+}

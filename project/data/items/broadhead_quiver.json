@@ -1,0 +1,35 @@
+{
+  "id": "broadhead_quiver",
+  "name": "Broadhead Quiver",
+  "icon": "🏹",
+  "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
+  "model": "item_quiver_broadhead",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.03
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "value": 0.15
+    }
+  ],
+  "description": "Wide, cruel arrowheads: more critical hits and harder criticals.",
+  "minDropLevel": 5
+}

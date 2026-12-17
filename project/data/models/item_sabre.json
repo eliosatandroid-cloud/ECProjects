@@ -1,0 +1,226 @@
+{
+  "id": "item_sabre",
+  "note": "Sabre: a curved one-handed blade with a knuckle guard. Origin at the grip, blade along +Y.",
+  "parts": [
+    {
+      "name": "handle",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.05,
+        0
+      ],
+      "size": [
+        0.045,
+        0.22,
+        0.045
+      ],
+      "color": "#3a2a1a"
+    },
+    {
+      "name": "pommel",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.18,
+        0
+      ],
+      "radius": 0.04,
+      "detail": 7,
+      "color": "#c9a23a"
+    },
+    {
+      "name": "guard",
+      "shape": "box",
+      "pos": [
+        0,
+        0.07,
+        0
+      ],
+      "size": [
+        0.05,
+        0.035,
+        0.2
+      ],
+      "color": "#c9a23a"
+    },
+    {
+      "name": "knuckle",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.05,
+        0.09
+      ],
+      "size": [
+        0.03,
+        0.25,
+        0.025
+      ],
+      "color": "#c9a23a"
+    },
+    {
+      "name": "blade0",
+      "shape": "box",
+      "pos": [
+        -0.001,
+        0.161,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.1
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        2.2
+      ]
+    },
+    {
+      "name": "blade1",
+      "shape": "box",
+      "pos": [
+        -0.01,
+        0.281,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.094
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        6.5
+      ]
+    },
+    {
+      "name": "blade2",
+      "shape": "box",
+      "pos": [
+        -0.029,
+        0.401,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.088
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        10.8
+      ]
+    },
+    {
+      "name": "blade3",
+      "shape": "box",
+      "pos": [
+        -0.056,
+        0.519,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.082
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        15.2
+      ]
+    },
+    {
+      "name": "blade4",
+      "shape": "box",
+      "pos": [
+        -0.092,
+        0.635,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.076
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        19.5
+      ]
+    },
+    {
+      "name": "blade5",
+      "shape": "box",
+      "pos": [
+        -0.137,
+        0.747,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.07
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        23.9
+      ]
+    },
+    {
+      "name": "blade6",
+      "shape": "box",
+      "pos": [
+        -0.19,
+        0.856,
+        0
+      ],
+      "size": [
+        0.03,
+        0.136,
+        0.064
+      ],
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        28.2
+      ]
+    },
+    {
+      "name": "tip",
+      "shape": "cone",
+      "pos": [
+        -0.26,
+        0.959,
+        0
+      ],
+      "radius": 0.045,
+      "height": 0.13,
+      "detail": 4,
+      "color": "#dfe6f2",
+      "rot": [
+        0,
+        0,
+        32
+      ],
+      "scale": [
+        0.6,
+        1,
+        1
+      ]
+    }
+  ]
+}

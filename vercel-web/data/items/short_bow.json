@@ -1,0 +1,31 @@
+{
+  "id": "short_bow",
+  "name": "Short Bow",
+  "icon": "🏹",
+  "kind": "bow",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_short_bow",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "arrow_shot",
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.2
+    }
+  ],
+  "description": "A small, light bow: shoots much faster instead of harder.",
+  "minDropLevel": 1
+}

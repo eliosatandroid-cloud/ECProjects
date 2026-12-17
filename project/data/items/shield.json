@@ -1,8 +1,10 @@
 {
   "id": "shield",
   "name": "Shield",
-  "slot": "offHand",
+  "icon": "🛡",
   "kind": "shield",
+  "slot": "offHand",
+  "twoHanded": false,
   "model": "item_shield",
   "grip": {
     "pos": [
@@ -20,8 +22,9 @@
     {
       "stat": "armour",
       "mode": "add",
-      "value": 12
+      "value": 16
     }
   ],
-  "description": "A plain wooden shield."
+  "description": "Held in the off hand. Raised when you block.",
+  "minDropLevel": 1
 }

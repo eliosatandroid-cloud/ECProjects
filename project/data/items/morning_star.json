@@ -1,0 +1,52 @@
+{
+  "id": "morning_star",
+  "name": "Morning Star",
+  "icon": "🔨",
+  "kind": "mace",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_morning_star",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.0909
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.05
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 6
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.08
+    },
+    {
+      "stat": "armourPierce",
+      "mode": "add",
+      "value": 0.1
+    }
+  ],
+  "description": "A heavy spiked mace: harder, wider blows that break armour, a little slower than a sword.",
+  "minDropLevel": 6
+}

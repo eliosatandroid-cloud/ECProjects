@@ -36,7 +36,8 @@
   "description": "A heavy fireball that explodes and leaves the ground burning.",
   "active": true,
   "weapon": [
-    "staff"
+    "staff",
+    "wand"
   ],
   "mana": 14
 }

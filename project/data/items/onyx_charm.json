@@ -1,0 +1,30 @@
+{
+  "id": "onyx_charm",
+  "name": "Onyx Charm",
+  "icon": "⬣",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_onyx_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 31
+    }
+  ],
+  "description": "Dark and heavy: +25 armour and +2 block level.",
+  "minDropLevel": 10
+}

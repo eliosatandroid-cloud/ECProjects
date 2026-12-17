@@ -90,6 +90,16 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   hero owns its starting gear plus one of every weapon. Drops and rarities come with the item overhaul.
 * **Build title and strength (v7):** under your name on the title screen: "<prefix> <gem> <class noun>" from the three gems you spent
   most in the hero trees (e.g. Ironfrost Ruby Sorcerer), your best DPS (attack, one target, level 1) and strength = DPS ÷ (health + regen).
+* **Items (v8):** 69 items from HeroBuilder, turned into this game's stats: weapon variants (Short Bow: faster; Warbow: +35% damage, 15%
+  slower; Greatsword, Flame Greatsword, Frost Claymore, Sabre, Mace, Morning Star, War Hammer, Thunder Maul, Wands, Crystal / Fire / Frost
+  Staff, Mandolin, Guitars, Ember Blade, Venom Dagger ...), shields, tomes, quivers, rings and charms. Some turn part of the damage into
+  another type (Ember Blade: 40% of physical becomes fire), some give life leech, armour piercing, extra shots or hits. Effects that this game
+  does not have yet (block, knockback, resistances) were left out. Slots: main hand, off hand (one-handed melee weapons can go there too:
+  dual wielding), quiver, two rings and three charms. Drag an item onto a slot to equip it (the slots it fits light up), or back into the bag
+  to take it off; 🗑 Discard throws away an item that is not worn. **Bosses** can drop an item for each player: 30% + 1% per difficulty above 1
+  + 1% per wave (`game.json` → `itemDrops`); items found go into the bag when the run ends.
+* **Skill weapons (v8):** Spinning Strike and Dive Strike need any melee weapon, Blade Flurry a one-handed melee weapon, Ground Slam any
+  two-handed weapon.
 * **Hero tree (v6):** the first node of every branch is in a column on the left (Attack, Power, Speed, Mana, Survival, Fortune and one per
   damage type); tap one to open its branch. Every damage-type branch starts with **flat damage** (+1 of that type per point, raised by the %
   nodes after it). Speed branch: Fleet Foot, Battle Rhythm, Light Step (dodge), Long Stride (dash distance), Second Wind (dash recovery),

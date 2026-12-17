@@ -1,0 +1,30 @@
+{
+  "id": "star_charm",
+  "name": "Star Gem",
+  "icon": "✦",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_star_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "All projectile skills fire 2 more projectiles.",
+  "minDropLevel": 10
+}

@@ -1,8 +1,10 @@
 {
   "id": "dagger",
   "name": "Dagger",
-  "slot": "mainHand",
+  "icon": "🗡",
   "kind": "dagger",
+  "slot": "mainHand",
+  "twoHanded": false,
   "model": "item_dagger",
   "grip": {
     "pos": [
@@ -16,13 +18,25 @@
       -90
     ]
   },
+  "offHand": true,
+  "attack": "twin_slash",
   "stats": [
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.2
+    },
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.05
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": -0.075
     }
   ],
-  "description": "A plain short blade.",
-  "attack": "twin_slash"
+  "description": "A short blade: fast stabs and more critical hits, but less damage and reach. Great in each hand.",
+  "minDropLevel": 1
 }

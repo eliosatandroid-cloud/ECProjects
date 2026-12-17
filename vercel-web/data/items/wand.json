@@ -1,0 +1,41 @@
+{
+  "id": "wand",
+  "name": "Wand",
+  "icon": "🪄",
+  "kind": "wand",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_wand",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "magic_bolt",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": -0.3
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.04
+    }
+  ],
+  "description": "A one-handed wand: quick casting and spell criticals, a free hand for a shield or tome. Casts Magic Bolt and the smaller spells; the big area spells need a staff.",
+  "minDropLevel": 1
+}

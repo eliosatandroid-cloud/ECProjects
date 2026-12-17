@@ -1,0 +1,36 @@
+{
+  "id": "mandolin",
+  "name": "Mandolin",
+  "icon": "🎸",
+  "kind": "instrument",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_mandolin",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      -12,
+      0,
+      -28
+    ]
+  },
+  "attack": "echo_note",
+  "stats": [
+    {
+      "stat": "skill_song_valor_cooldown",
+      "mode": "add",
+      "value": -0.3
+    },
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "value": -0.1
+    }
+  ],
+  "description": "A small, bright mandolin. Two-handed. Songs come round much sooner, but they are a little weaker.",
+  "minDropLevel": 6
+}

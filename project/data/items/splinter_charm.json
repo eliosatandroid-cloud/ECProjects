@@ -1,0 +1,35 @@
+{
+  "id": "splinter_charm",
+  "name": "Splinter Charm",
+  "icon": "✳",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_splinter_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 3
+    },
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": -0.35
+    }
+  ],
+  "description": "Wild. Projectile skills fire 3 more projectiles in a much wider fan, but deal 35% less damage.",
+  "minDropLevel": 10
+}

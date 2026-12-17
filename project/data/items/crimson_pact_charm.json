@@ -1,0 +1,35 @@
+{
+  "id": "crimson_pact_charm",
+  "name": "Crimson Pact Charm",
+  "icon": "🩸",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_crimson_pact_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "lifeLeech",
+      "mode": "add",
+      "value": 0.07
+    },
+    {
+      "stat": "hpRegen",
+      "mode": "mult",
+      "value": -0.75
+    }
+  ],
+  "description": "Wild. All your hits leech 7% of their damage as health, but you no longer recover health over time.",
+  "minDropLevel": 10
+}

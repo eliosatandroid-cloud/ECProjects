@@ -1,0 +1,35 @@
+{
+  "id": "gamblers_charm",
+  "name": "Gambler's Charm",
+  "icon": "🎲",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_gamblers_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": -0.05
+    },
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "value": 1.0
+    }
+  ],
+  "description": "Wild. Your critical strike chance is halved, but your critical strikes hit three times as hard.",
+  "minDropLevel": 10
+}

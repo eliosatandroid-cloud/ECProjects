@@ -1,0 +1,35 @@
+{
+  "id": "siren_shell_charm",
+  "name": "Siren Shell",
+  "icon": "🐚",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_siren_shell_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "value": 0.7
+    },
+    {
+      "stat": "skill_song_valor_duration",
+      "mode": "add",
+      "value": -0.4
+    }
+  ],
+  "description": "Wild. Your buffs and songs are 70% stronger, but they last 40% shorter.",
+  "minDropLevel": 10
+}

@@ -1,0 +1,30 @@
+{
+  "id": "amethyst_charm",
+  "name": "Amethyst Charm",
+  "icon": "◈",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_amethyst_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.15
+    }
+  ],
+  "description": "Your area of effect skills reach 30% farther.",
+  "minDropLevel": 10
+}

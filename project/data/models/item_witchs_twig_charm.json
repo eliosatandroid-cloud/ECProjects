@@ -1,0 +1,89 @@
+{
+  "id": "item_witchs_twig_charm",
+  "note": "Charm: a crooked twig from the Crazy Witch's broom, tied with a purple band and a green spark.",
+  "parts": [
+    {
+      "name": "twig",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radiusTop": 0.022,
+      "radiusBottom": 0.03,
+      "height": 0.42,
+      "detail": 6,
+      "color": "#7a5a32",
+      "rot": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "name": "twig2",
+      "shape": "cylinder",
+      "pos": [
+        0.05,
+        0.09,
+        0
+      ],
+      "radiusTop": 0.012,
+      "radiusBottom": 0.016,
+      "height": 0.16,
+      "detail": 5,
+      "color": "#7a5a32",
+      "rot": [
+        0,
+        0,
+        -30
+      ]
+    },
+    {
+      "name": "band",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        -0.03,
+        0
+      ],
+      "radiusTop": 0.04,
+      "radiusBottom": 0.04,
+      "height": 0.05,
+      "detail": 8,
+      "color": "#8a3ab0",
+      "rot": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "name": "spark",
+      "shape": "sphere",
+      "pos": [
+        0.07,
+        0.2,
+        0
+      ],
+      "radius": 0.05,
+      "detail": 6,
+      "color": "#9dff5a",
+      "glow": 1
+    },
+    {
+      "name": "loop",
+      "shape": "torus",
+      "pos": [
+        -0.06,
+        0.24,
+        0
+      ],
+      "radius": 0.05,
+      "tube": 0.013,
+      "detail": 8,
+      "color": "#d9c27a"
+    }
+  ]
+}

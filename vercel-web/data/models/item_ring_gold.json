@@ -1,0 +1,36 @@
+{
+  "id": "item_ring_gold",
+  "note": "Ring: band standing upright with a gem on top (shown in the inventory icon).",
+  "parts": [
+    {
+      "name": "band",
+      "shape": "torus",
+      "radius": 0.2,
+      "tube": 0.05,
+      "detail": 10,
+      "rot": [
+        90,
+        0,
+        0
+      ],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e0b34a"
+    },
+    {
+      "name": "gem",
+      "shape": "sphere",
+      "radius": 0.085,
+      "detail": 6,
+      "pos": [
+        0,
+        0.22,
+        0
+      ],
+      "color": "#ff6b5a"
+    }
+  ]
+}

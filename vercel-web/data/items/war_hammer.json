@@ -1,0 +1,51 @@
+{
+  "id": "war_hammer",
+  "name": "War Hammer",
+  "icon": "🔨",
+  "kind": "hammer",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_war_hammer",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.5
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.35
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 42
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.3
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.15
+    }
+  ],
+  "description": "A huge two-handed hammer: much more damage, area and knockback than a sword, but very slow swings and skills cost more mana.",
+  "minDropLevel": 5
+}

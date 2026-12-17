@@ -1,0 +1,95 @@
+{
+  "id": "item_storm_wand",
+  "note": "Storm Wand: a twisted iron wand with a crackling yellow spark. Origin at the grip, pointing along +Y.",
+  "parts": [
+    {
+      "name": "stick1",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.08,
+        0
+      ],
+      "radiusTop": 0.018,
+      "radiusBottom": 0.024,
+      "height": 0.26,
+      "detail": 5,
+      "color": "#5a5468",
+      "rot": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "name": "stick2",
+      "shape": "cylinder",
+      "pos": [
+        0.01,
+        0.29,
+        0
+      ],
+      "radiusTop": 0.014,
+      "radiusBottom": 0.018,
+      "height": 0.2,
+      "detail": 5,
+      "color": "#5a5468",
+      "rot": [
+        0,
+        0,
+        -8
+      ]
+    },
+    {
+      "name": "grip",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.04,
+        0
+      ],
+      "size": [
+        0.045,
+        0.14,
+        0.045
+      ],
+      "color": "#2a2030"
+    },
+    {
+      "name": "spark",
+      "shape": "octa",
+      "pos": [
+        0,
+        0.43,
+        0
+      ],
+      "radius": 0.05,
+      "color": "#ffe36a",
+      "glow": 1,
+      "scale": [
+        1,
+        1.6,
+        1
+      ]
+    },
+    {
+      "name": "coil",
+      "shape": "torus",
+      "pos": [
+        0,
+        0.36,
+        0
+      ],
+      "radius": 0.03,
+      "tube": 0.008,
+      "detail": 10,
+      "color": "#c9a7ff",
+      "rot": [
+        90,
+        0,
+        0
+      ],
+      "glow": 1
+    }
+  ]
+}

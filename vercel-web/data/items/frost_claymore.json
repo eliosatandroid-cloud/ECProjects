@@ -1,0 +1,61 @@
+{
+  "id": "frost_claymore",
+  "name": "Frost Claymore",
+  "icon": "❄",
+  "kind": "sword",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_frost_claymore",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.3182
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.22
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.2
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 24
+    },
+    {
+      "stat": "coldCritPower",
+      "mode": "add",
+      "value": 0.2
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "convertPhysicalCold",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "An ice-cold two-handed sword: 50% of its physical damage becomes cold, and cold criticals chill harder. Slow, wide and hungry for mana.",
+  "minDropLevel": 12
+}

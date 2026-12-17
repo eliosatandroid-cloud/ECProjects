@@ -1,0 +1,46 @@
+{
+  "id": "item_outlaws_seal_charm",
+  "note": "Charm: a gold signet coin with a red stone.",
+  "parts": [
+    {
+      "name": "coin",
+      "shape": "cylinder",
+      "radiusTop": 0.17,
+      "radiusBottom": 0.17,
+      "height": 0.05,
+      "detail": 14,
+      "rot": [
+        90,
+        0,
+        0
+      ],
+      "glow": 0.25,
+      "color": "#e0b040"
+    },
+    {
+      "name": "stone",
+      "shape": "octa",
+      "radius": 0.07,
+      "pos": [
+        0,
+        0,
+        0.04
+      ],
+      "glow": 0.8,
+      "color": "#c0202a"
+    },
+    {
+      "name": "loop",
+      "shape": "torus",
+      "radius": 0.06,
+      "tube": 0.015,
+      "detail": 8,
+      "pos": [
+        0,
+        0.24,
+        0
+      ],
+      "color": "#d9c27a"
+    }
+  ]
+}

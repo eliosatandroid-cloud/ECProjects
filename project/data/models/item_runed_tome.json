@@ -1,0 +1,113 @@
+{
+  "id": "item_runed_tome",
+  "note": "Runed Tome: a pale book bound in silver, its runes glowing blue. Origin at the grip, the cover faces +X.",
+  "parts": [
+    {
+      "name": "cover",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        0
+      ],
+      "size": [
+        0.1,
+        0.32,
+        0.25
+      ],
+      "color": "#c8c0a8"
+    },
+    {
+      "name": "pages",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        0.006
+      ],
+      "size": [
+        0.085,
+        0.3,
+        0.24
+      ],
+      "color": "#f4ecd8"
+    },
+    {
+      "name": "spine",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0,
+        -0.125
+      ],
+      "size": [
+        0.11,
+        0.33,
+        0.03
+      ],
+      "color": "#8a8f99"
+    },
+    {
+      "name": "runeA",
+      "shape": "box",
+      "pos": [
+        0.135,
+        0.07,
+        0
+      ],
+      "size": [
+        0.01,
+        0.08,
+        0.12
+      ],
+      "color": "#8fd3ff",
+      "glow": 1
+    },
+    {
+      "name": "runeB",
+      "shape": "box",
+      "pos": [
+        0.135,
+        -0.06,
+        0
+      ],
+      "size": [
+        0.01,
+        0.05,
+        0.08
+      ],
+      "color": "#8fd3ff",
+      "glow": 1
+    },
+    {
+      "name": "cornerA",
+      "shape": "box",
+      "pos": [
+        0.08,
+        0.15,
+        0.11
+      ],
+      "size": [
+        0.11,
+        0.04,
+        0.04
+      ],
+      "color": "#d8dde6"
+    },
+    {
+      "name": "cornerB",
+      "shape": "box",
+      "pos": [
+        0.08,
+        -0.15,
+        0.11
+      ],
+      "size": [
+        0.11,
+        0.04,
+        0.04
+      ],
+      "color": "#d8dde6"
+    }
+  ]
+}

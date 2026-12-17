@@ -1,0 +1,35 @@
+{
+  "id": "moonstone_charm",
+  "name": "Moonstone Charm",
+  "icon": "🌙",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_moonstone_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "value": 1
+    },
+    {
+      "stat": "extraHits",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "Barrage +1: every projectile skill fires a second volley right behind the first (falling spells drop twice).",
+  "minDropLevel": 10
+}

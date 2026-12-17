@@ -1,0 +1,41 @@
+{
+  "id": "storm_wand",
+  "name": "Storm Wand",
+  "icon": "⚡",
+  "kind": "wand",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_storm_wand",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "magic_bolt",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": -0.25
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "lightningFlat",
+      "mode": "add",
+      "value": 3
+    }
+  ],
+  "description": "A twisted wand full of lightning: flat lightning damage on every skill and quicker casting.",
+  "minDropLevel": 10
+}

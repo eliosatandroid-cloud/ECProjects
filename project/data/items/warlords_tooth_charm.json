@@ -1,0 +1,35 @@
+{
+  "id": "warlords_tooth_charm",
+  "name": "Warlord's Tooth",
+  "icon": "🦷",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_warlords_tooth_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "extraHits",
+      "mode": "add",
+      "value": 1
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.5
+    }
+  ],
+  "description": "Wild. Every melee skill strikes one more time (each strike makes it slower), but all your skills cost 50% more mana. Dropped by the Bandit Warlord.",
+  "minDropLevel": 10
+}

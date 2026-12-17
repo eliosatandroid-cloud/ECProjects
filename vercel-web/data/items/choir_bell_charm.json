@@ -1,0 +1,35 @@
+{
+  "id": "choir_bell_charm",
+  "name": "Choir Bell",
+  "icon": "🔔",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_choir_bell_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "value": 0.25
+    },
+    {
+      "stat": "skill_toxic_note_area",
+      "mode": "add",
+      "value": 0.3
+    }
+  ],
+  "description": "Your buffs and songs are 25% stronger and your songs reach 30% further.",
+  "minDropLevel": 10
+}

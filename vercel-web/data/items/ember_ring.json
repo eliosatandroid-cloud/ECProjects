@@ -1,0 +1,30 @@
+{
+  "id": "ember_ring",
+  "name": "Ember Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_ember",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "fireFlat",
+      "mode": "add",
+      "value": 2
+    }
+  ],
+  "description": "A copper band with a fire stone: flat fire damage on every skill and a little fire resistance.",
+  "minDropLevel": 8
+}

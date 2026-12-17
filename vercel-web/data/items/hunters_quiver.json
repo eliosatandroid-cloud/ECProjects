@@ -1,0 +1,30 @@
+{
+  "id": "hunters_quiver",
+  "name": "Hunter's Quiver",
+  "icon": "🏹",
+  "kind": "quiver",
+  "slot": "quiver",
+  "twoHanded": false,
+  "model": "item_quiver_hunter",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "Arrows close at hand: bow skills shoot faster.",
+  "minDropLevel": 1
+}

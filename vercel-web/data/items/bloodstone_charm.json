@@ -1,0 +1,30 @@
+{
+  "id": "bloodstone_charm",
+  "name": "Blood Gem",
+  "icon": "🩸",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_bloodstone_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "lifeLeech",
+      "mode": "add",
+      "value": 0.04
+    }
+  ],
+  "description": "All your attacks and spells leech life: 4% of the damage you deal comes back as health.",
+  "minDropLevel": 10
+}

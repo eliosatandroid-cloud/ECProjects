@@ -1,0 +1,49 @@
+{
+  "id": "item_moonstone_charm",
+  "note": "Charm: a cut gem on a small loop.",
+  "parts": [
+    {
+      "name": "gem",
+      "shape": "octa",
+      "radius": 0.17,
+      "detail": 1,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1.25,
+        1
+      ],
+      "glow": 0.3,
+      "color": "#cfe3ff"
+    },
+    {
+      "name": "loop",
+      "shape": "torus",
+      "radius": 0.06,
+      "tube": 0.015,
+      "detail": 8,
+      "pos": [
+        0,
+        0.27,
+        0
+      ],
+      "color": "#d9c27a"
+    },
+    {
+      "name": "accent",
+      "shape": "octa",
+      "radius": 0.07,
+      "pos": [
+        0,
+        0,
+        0.13
+      ],
+      "glow": 1,
+      "color": "#ffffff"
+    }
+  ]
+}

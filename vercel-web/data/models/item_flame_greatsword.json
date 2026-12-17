@@ -1,0 +1,207 @@
+{
+  "id": "item_flame_greatsword",
+  "note": "Flame Greatsword: a two-handed blade of blackened steel with a burning core. Origin at the grip.",
+  "parts": [
+    {
+      "name": "handle",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        0.06,
+        0.4,
+        0.06
+      ],
+      "color": "#3a1a12"
+    },
+    {
+      "name": "pommel",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.33,
+        0
+      ],
+      "radius": 0.07,
+      "detail": 7,
+      "color": "#ff7a2a",
+      "glow": 0.9
+    },
+    {
+      "name": "guard",
+      "shape": "box",
+      "pos": [
+        0,
+        0.12,
+        0
+      ],
+      "size": [
+        0.08,
+        0.07,
+        0.46
+      ],
+      "color": "#6a2010"
+    },
+    {
+      "name": "guardL",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.16,
+        -0.25
+      ],
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 5,
+      "color": "#ff8a3d",
+      "glow": 0.8,
+      "rot": [
+        60,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "guardR",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.16,
+        0.25
+      ],
+      "radius": 0.05,
+      "height": 0.16,
+      "detail": 5,
+      "color": "#ff8a3d",
+      "glow": 0.8,
+      "rot": [
+        -60,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "blade",
+      "shape": "box",
+      "pos": [
+        0,
+        0.72,
+        0
+      ],
+      "size": [
+        0.05,
+        1.15,
+        0.18
+      ],
+      "color": "#2e2a2c"
+    },
+    {
+      "name": "core",
+      "shape": "box",
+      "pos": [
+        0,
+        0.7,
+        0
+      ],
+      "size": [
+        0.056,
+        0.95,
+        0.05
+      ],
+      "color": "#ffb347",
+      "glow": 1
+    },
+    {
+      "name": "edgeL",
+      "shape": "box",
+      "pos": [
+        0,
+        0.72,
+        -0.09
+      ],
+      "size": [
+        0.055,
+        1.1,
+        0.02
+      ],
+      "color": "#ff6a2a",
+      "glow": 0.8
+    },
+    {
+      "name": "edgeR",
+      "shape": "box",
+      "pos": [
+        0,
+        0.72,
+        0.09
+      ],
+      "size": [
+        0.055,
+        1.1,
+        0.02
+      ],
+      "color": "#ff6a2a",
+      "glow": 0.8
+    },
+    {
+      "name": "tip",
+      "shape": "cone",
+      "pos": [
+        0,
+        1.4,
+        0
+      ],
+      "radius": 0.09,
+      "height": 0.26,
+      "detail": 4,
+      "color": "#ff8a3d",
+      "glow": 1,
+      "scale": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "flame1",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.95,
+        -0.12
+      ],
+      "radius": 0.04,
+      "height": 0.16,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1,
+      "rot": [
+        30,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "flame2",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.55,
+        0.12
+      ],
+      "radius": 0.04,
+      "height": 0.14,
+      "detail": 4,
+      "color": "#ffd04a",
+      "glow": 1,
+      "rot": [
+        -30,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "frost_staff",
+  "name": "Frost Staff",
+  "icon": "❄",
+  "kind": "staff",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_frost_staff",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "magic_bolt",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "coldFlat",
+      "mode": "add",
+      "value": 4
+    },
+    {
+      "stat": "coldCritPower",
+      "mode": "add",
+      "value": 0.25
+    },
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
+    }
+  ],
+  "description": "A staff topped with an ice crystal: flat cold damage on every skill and stronger chills.",
+  "minDropLevel": 8
+}

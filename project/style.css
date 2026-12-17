@@ -415,3 +415,18 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .weapon-need { color: #ffcf8a; font-weight: 700; }
 .weapon-need.ok { color: #8fe0a0; }
 @media (max-height: 520px), (max-width: 700px) { .inv-left { width: 210px; } .inv-left .preview-box { height: 100px; } .inv-info { width: 200px; } .slot { min-height: 50px; } }
+
+/* ---------- v8: item pictures, drag and drop ---------- */
+.slot img, .bag-cell img { width: 70%; height: auto; max-height: 64%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.slot .nm { font-size: 10.5px; line-height: 1.05; }
+.slot, .bag-cell { touch-action: none; user-select: none; }
+.equip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.slot { min-width: 0; overflow: hidden; }
+.slot.can-drop { border-color: #6aa8ff; border-style: solid; box-shadow: 0 0 10px rgba(106, 168, 255, 0.55); background: rgba(106, 168, 255, 0.12); }
+.slot.drop-over, #inv-bag.drop-over { box-shadow: 0 0 0 3px var(--gold) !important; }
+#inv-bag.can-drop { outline: 2px dashed #6aa8ff; outline-offset: 4px; border-radius: 8px; }
+.drag-ghost { position: fixed; z-index: 999; width: 64px; height: 64px; transform: translate(-50%, -50%); pointer-events: none; background: rgba(20, 24, 33, 0.9); border: 2px solid var(--gold); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; overflow: hidden; }
+.drag-ghost img { width: 70%; }
+.drag-ghost .nm, .drag-ghost small { display: none; }
+.inv-pic { display: flex; justify-content: center; }
+.inv-pic img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }

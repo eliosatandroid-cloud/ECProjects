@@ -1,0 +1,30 @@
+{
+  "id": "gold_ring",
+  "name": "Gold Ring",
+  "icon": "💍",
+  "kind": "ring",
+  "slot": "ring",
+  "twoHanded": false,
+  "model": "item_ring_gold",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
+    }
+  ],
+  "description": "A gold band set with a ruby. Wear up to two rings.",
+  "minDropLevel": 1
+}

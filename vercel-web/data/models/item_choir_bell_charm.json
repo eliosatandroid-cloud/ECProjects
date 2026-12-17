@@ -1,0 +1,75 @@
+{
+  "id": "item_choir_bell_charm",
+  "note": "Charm: a small golden bell (buffs are stronger, songs reach further).",
+  "parts": [
+    {
+      "name": "bell",
+      "shape": "cone",
+      "pos": [
+        0,
+        -0.02,
+        0
+      ],
+      "radius": 0.17,
+      "height": 0.26,
+      "detail": 14,
+      "color": "#e0b34a",
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lip",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        -0.15,
+        0
+      ],
+      "radiusTop": 0.18,
+      "radiusBottom": 0.19,
+      "height": 0.03,
+      "detail": 14,
+      "color": "#c99a2a"
+    },
+    {
+      "name": "top",
+      "shape": "sphere",
+      "pos": [
+        0,
+        0.12,
+        0
+      ],
+      "radius": 0.05,
+      "detail": 8,
+      "color": "#e0b34a"
+    },
+    {
+      "name": "loop",
+      "shape": "torus",
+      "pos": [
+        0,
+        0.19,
+        0
+      ],
+      "radius": 0.045,
+      "tube": 0.012,
+      "detail": 8,
+      "color": "#d9c27a"
+    },
+    {
+      "name": "clapper",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.19,
+        0
+      ],
+      "radius": 0.04,
+      "detail": 6,
+      "color": "#8a6a2a"
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 {
   "id": "lute",
   "name": "Lute",
-  "slot": "mainHand",
+  "icon": "🎸",
   "kind": "instrument",
+  "slot": "mainHand",
   "twoHanded": true,
   "model": "item_lute",
   "grip": {
@@ -17,13 +18,14 @@
       -28
     ]
   },
+  "attack": "echo_note",
   "stats": [
     {
-      "stat": "cooldown",
-      "mode": "mult",
-      "value": -0.1
+      "stat": "skill_song_valor_damage",
+      "mode": "add",
+      "value": 0.1
     }
   ],
-  "description": "A plain travelling lute.",
-  "attack": "echo_note"
+  "description": "A round-backed lute. Two-handed. Needed for songs; it can hit things too, but it helps no melee skill.",
+  "minDropLevel": 1
 }

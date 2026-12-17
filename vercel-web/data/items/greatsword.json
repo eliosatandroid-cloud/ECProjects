@@ -1,0 +1,46 @@
+{
+  "id": "greatsword",
+  "name": "Greatsword",
+  "icon": "⚔",
+  "kind": "sword",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_greatsword",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.3636
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.2
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.25
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 30
+    }
+  ],
+  "description": "A heavy two-handed sword: hits much harder and wider, swings slowly.",
+  "minDropLevel": 1
+}

@@ -170,7 +170,7 @@ export function refundTree(data, profile, treeKey) {
 /* ---------------------------------------------------------------- stats */
 
 const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
-  maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
+  maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
 
 function apply(acc, stat, mode, v) {
   if (!(stat in acc.base)) acc.base[stat] = 0;
@@ -207,7 +207,10 @@ export function weaponAttack(data, classId, profile) {
   const cls = data.classes[classId];
   if (!cls) return null;
   const eq = profile ? heroEquip(data, profile, classId) : cls.items || {};
-  for (const slot of ['offHand', 'mainHand']) { const it = data.items[eq[slot]]; if (it && it.attack && data.skills[it.attack]) return it.attack; }
+  const off = data.items[eq.offHand], main = data.items[eq.mainHand];
+  if (off && off.attack && off.kind === 'dagger' && data.skills[off.attack]) return off.attack; // a dagger in the off hand: dual-wield strikes
+  if (main && main.attack && data.skills[main.attack]) return main.attack;
+  if (off && off.attack && data.skills[off.attack]) return off.attack;
   return data.skills[cls.basic] ? cls.basic : null;
 }
 
@@ -230,19 +233,35 @@ export function heroAttack(data, profile, classId) {
 
 /* ---------------------------------------------------------------- inventory (a first framework: equipment slots and a bag) */
 
-export const EQUIP_SLOTS = [['mainHand', 'Main hand'], ['offHand', 'Off hand'], ['quiver', 'Back'], ['head', 'Head'], ['body', 'Body'], ['hands', 'Hands'], ['feet', 'Feet'], ['ring', 'Ring'], ['amulet', 'Amulet']];
+/** Equipment slots: [id, name, the item "slot" values it takes]. One-handed melee weapons ("offHand": true) also fit the off hand. */
+export const EQUIP_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['quiver', 'Quiver', ['quiver']],
+  ['ring1', 'Ring', ['ring']], ['ring2', 'Ring', ['ring']], ['charm1', 'Charm', ['charm']], ['charm2', 'Charm', ['charm']], ['charm3', 'Charm', ['charm']]];
 export const BAG_SIZE = 30;
 
-/** Make sure the save has an inventory: the class's starting gear (equipped) and, for now, one of every weapon to try. */
+/** Make sure the save has an inventory: the class's starting gear (equipped) and one plain weapon of every kind to try. */
 export function ensureInventory(data, profile) {
-  if (profile.inventory && Array.isArray(profile.inventory.bag)) return profile.inventory;
+  if (profile.inventory && Array.isArray(profile.inventory.bag)) {
+    const inv = profile.inventory; // v7 -> v8: rings and charms got numbered slots
+    for (const k of Object.keys(inv.equip)) if (!EQUIP_SLOTS.some((s) => s[0] === k)) delete inv.equip[k];
+    inv.bag = inv.bag.filter((x) => data.items[x.base]);
+    for (const [k, uid] of Object.entries(inv.equip)) if (!inv.bag.some((x) => x.uid === uid)) delete inv.equip[k];
+    return inv;
+  }
   const cls = data.classes[profile.classId] || Object.values(data.classes)[0];
   const inv = { bag: [], equip: {}, next: 1 };
   const add = (base) => { const uid = 'i' + inv.next++; inv.bag.push({ uid, base }); return uid; };
   for (const [slot, base] of Object.entries((cls && cls.items) || {})) if (data.items[base]) inv.equip[slot] = add(base);
-  for (const it of Object.values(data.items)) if (it.attack && !Object.values((cls && cls.items) || {}).includes(it.id)) add(it.id);
+  const have = new Set(Object.values((cls && cls.items) || {}));
+  for (const it of Object.values(data.items)) if (it.attack && (it.minDropLevel || 1) <= 1 && !have.has(it.id)) add(it.id);
   profile.inventory = inv;
   return inv;
+}
+
+/** Room left in the bag. Items found in a run go here (a full bag loses them). */
+export function addItems(data, profile, bases) {
+  const inv = ensureInventory(data, profile), got = [], lost = [];
+  for (const b of bases) { if (!data.items[b]) continue; if (inv.bag.length >= BAG_SIZE) { lost.push(b); continue; } inv.bag.push({ uid: 'i' + inv.next++, base: b }); got.push(b); }
+  return { got, lost };
 }
 
 /** What the hero has equipped: { slot: item base id }. */
@@ -254,28 +273,58 @@ export function heroEquip(data, profile, classId) {
   return out;
 }
 
-/** Equip a bag item (uid) in its slot. Two-handed weapons empty the off hand; an off-hand item takes a one-handed main weapon. */
-export function equipItem(data, profile, uid) {
+/** The slots an item can go into. */
+export function slotsFor(data, base) {
+  const b = data.items[base]; if (!b) return [];
+  return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand)).map((s) => s[0]);
+}
+
+/** Equip a bag item (uid) in a slot (or the best one for it). Two-handed weapons empty the off hand. Returns '' or why not. */
+export function equipItem(data, profile, uid, slot) {
   const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), base = it && data.items[it.base];
   if (!base) return 'Unknown item';
-  const slot = base.slot;
-  if (!EQUIP_SLOTS.some((s) => s[0] === slot)) return 'This item has no slot yet';
-  if (slot === 'offHand') { const m = inv.bag.find((x) => x.uid === inv.equip.mainHand); if (m && data.items[m.base] && data.items[m.base].twoHanded) return 'Your main weapon needs both hands';}
+  const ok = slotsFor(data, it.base);
+  if (!ok.length) return 'This item has no slot';
+  if (slot && !ok.includes(slot)) return `It does not fit there`;
+  if (!slot) slot = ok.find((s) => !inv.equip[s]) || ok[0];
+  if (slot === 'offHand') { const m = inv.bag.find((x) => x.uid === inv.equip.mainHand); if (m && data.items[m.base] && data.items[m.base].twoHanded) return 'Your main weapon needs both hands'; }
+  for (const [k, u] of Object.entries(inv.equip)) if (u === uid) delete inv.equip[k]; // moving it from another slot
   inv.equip[slot] = uid;
   if (slot === 'mainHand' && base.twoHanded) delete inv.equip.offHand;
   return '';
 }
 export function unequipItem(data, profile, slot) { const inv = ensureInventory(data, profile); delete inv.equip[slot]; }
+/** Throw an item away for good (not an equipped one). */
+export function discardItem(data, profile, uid) {
+  const inv = ensureInventory(data, profile);
+  if (Object.values(inv.equip).includes(uid)) return 'Take it off first';
+  inv.bag = inv.bag.filter((x) => x.uid !== uid);
+  return '';
+}
 
-/** Weapon kinds held (for active skills that need a weapon). */
-export function heldKinds(data, profile, classId) { return new Set(Object.values(heroEquip(data, profile, classId)).map((id) => data.items[id] && data.items[id].kind).filter(Boolean)); }
+/** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
+export const WEAPON_TAGS = { melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
+const MELEE_KINDS = ['sword', 'dagger', 'mace', 'hammer'];
+export function heldTags(data, profile, classId) {
+  const eq = heroEquip(data, profile, classId), out = new Set();
+  for (const slot of ['mainHand', 'offHand']) {
+    const it = data.items[eq[slot]]; if (!it || !it.attack) continue;
+    out.add(it.kind);
+    if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); }
+    if (it.twoHanded) out.add('twoHanded');
+  }
+  return out;
+}
+
+export function heldKinds(data, profile, classId) { return heldTags(data, profile, classId); }
 /** '' when the skill can be used with what is held, else the reason. */
 export function weaponNeed(data, profile, classId, sk) {
   const need = (sk && sk.weapon) || [];
   if (!need.length) return '';
-  const held = heldKinds(data, profile, classId);
-  return need.some((k) => held.has(k)) ? '' : `Needs a ${need.map((k) => (Object.values(data.items).find((i) => i.kind === k) || { name: k }).name.toLowerCase()).join(' or ')}`;
+  const held = heldTags(data, profile, classId);
+  return need.some((k) => held.has(k)) ? '' : `Needs a ${need.map((k) => WEAPON_TAGS[k] || k).join(' or ')}`;
 }
+export function weaponNeedText(sk) { const need = (sk && sk.weapon) || []; return need.length ? need.map((k) => WEAPON_TAGS[k] || k).join(' or ') : ''; }
 
 /* ---------------------------------------------------------------- active skills */
 

@@ -1,0 +1,35 @@
+{
+  "id": "glass_charm",
+  "name": "Glass Charm",
+  "icon": "🔮",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_glass_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": 0.6
+    },
+    {
+      "stat": "maxHp",
+      "mode": "mult",
+      "value": -0.4
+    }
+  ],
+  "description": "Wild. +60% damage, but 40% less maximum health.",
+  "minDropLevel": 10
+}

@@ -1,0 +1,78 @@
+{
+  "id": "item_wand",
+  "note": "Wand: a short polished wand with a small glowing tip. Origin at the grip, pointing along +Y.",
+  "parts": [
+    {
+      "name": "stick",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.14,
+        0
+      ],
+      "radiusTop": 0.016,
+      "radiusBottom": 0.024,
+      "height": 0.5,
+      "detail": 6,
+      "color": "#5a3b22"
+    },
+    {
+      "name": "grip",
+      "shape": "box",
+      "pos": [
+        0,
+        -0.04,
+        0
+      ],
+      "size": [
+        0.045,
+        0.14,
+        0.045
+      ],
+      "color": "#8c6bd0"
+    },
+    {
+      "name": "knob",
+      "shape": "sphere",
+      "pos": [
+        0,
+        -0.12,
+        0
+      ],
+      "radius": 0.03,
+      "detail": 7,
+      "color": "#c9a23a"
+    },
+    {
+      "name": "ring",
+      "shape": "torus",
+      "pos": [
+        0,
+        0.3,
+        0
+      ],
+      "radius": 0.026,
+      "tube": 0.008,
+      "detail": 10,
+      "color": "#c9a23a",
+      "rot": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "tip",
+      "shape": "sphere",
+      "pos": [
+        0,
+        0.41,
+        0
+      ],
+      "radius": 0.04,
+      "detail": 7,
+      "color": "#8fd3ff",
+      "glow": 1
+    }
+  ]
+}

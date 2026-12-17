@@ -20,6 +20,8 @@
   "critMultiplier": 1.5,
   "description": "Smash the ground ahead: seismic damage, big knockback and a short stun. Crits send a seismic nova through the crowd.",
   "active": true,
-  "weapon": [],
+  "weapon": [
+    "twoHanded"
+  ],
   "mana": 16
 }

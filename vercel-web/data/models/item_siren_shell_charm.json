@@ -1,0 +1,94 @@
+{
+  "id": "item_siren_shell_charm",
+  "note": "Wild charm: a pearly spiral shell (much stronger buffs that fade quickly; red crack).",
+  "parts": [
+    {
+      "name": "shell",
+      "shape": "cone",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0.15,
+      "height": 0.38,
+      "detail": 10,
+      "color": "#f4d8e8",
+      "rot": [
+        0,
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "spiral1",
+      "shape": "torus",
+      "pos": [
+        0.0,
+        -0.08,
+        0
+      ],
+      "radius": 0.12,
+      "tube": 0.025,
+      "detail": 10,
+      "color": "#e8b8d0",
+      "rot": [
+        90,
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "spiral2",
+      "shape": "torus",
+      "pos": [
+        0.03,
+        0.05,
+        0
+      ],
+      "radius": 0.08,
+      "tube": 0.02,
+      "detail": 10,
+      "color": "#e8b8d0",
+      "rot": [
+        90,
+        0,
+        -20
+      ]
+    },
+    {
+      "name": "pearl",
+      "shape": "sphere",
+      "pos": [
+        0.06,
+        -0.16,
+        0.06
+      ],
+      "radius": 0.05,
+      "detail": 8,
+      "color": "#ffffff",
+      "glow": 0.6
+    },
+    {
+      "name": "crack",
+      "shape": "box",
+      "pos": [
+        0.02,
+        0.02,
+        0.12
+      ],
+      "size": [
+        0.02,
+        0.26,
+        0.03
+      ],
+      "color": "#ff3b3b",
+      "glow": 1,
+      "rot": [
+        0,
+        0,
+        25
+      ]
+    }
+  ]
+}

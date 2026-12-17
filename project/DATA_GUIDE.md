@@ -178,6 +178,14 @@ the first one with `"unlockActive": "<skill id>"`. Per-skill stats (all add): `s
 `game.json` → `titles`: `none`, `classNouns`, `singles` (element → word, when only two gems are used), `pairs` ("cold+fire" → "Frostburn":
 the elements of the 2nd and 3rd gems, sorted). Items: `kind` (sword, dagger, bow, staff, instrument, shield, quiver) and `slot`.
 
+## Items (v8)
+
+`kind` (sword, dagger, mace, hammer, bow, staff, wand, instrument, shield, tome, quiver, ring, charm), `slot` (mainHand, offHand, quiver,
+ring, charm), `twoHanded`, `offHand: true` (one-handed melee weapons that also fit the off hand), `attack` (the attack it gives),
+`model`, `stats` [{stat, mode, value}] (hero stats, plus `convert<From><To>` (share of that damage turned into another type), `lifeLeech`,
+`lifeOnKill`, `armourPierce`), `minDropLevel`, `dropWeight` (0: never drops). Active skills' `weapon` takes item kinds or `melee`,
+`oneHandMelee`, `twoHanded`. `game.json` → `itemDrops { bossBase, perDifficulty, perWave }`.
+
 ## Old notes: classes, skills, items
 
 Classes: `model, basic` (auto attack skill), `skills` [first, second], `items` {slot: item id}, `stats`.

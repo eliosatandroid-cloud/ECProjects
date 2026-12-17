@@ -19,7 +19,7 @@
   "description": "Dive at a target, cutting through every enemy in the way.",
   "active": true,
   "weapon": [
-    "dagger"
+    "melee"
   ],
   "mana": 12
 }

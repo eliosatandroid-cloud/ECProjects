@@ -1,0 +1,56 @@
+{
+  "id": "flame_greatsword",
+  "name": "Flame Greatsword",
+  "icon": "🔥",
+  "kind": "sword",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_flame_greatsword",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "slash",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.3182
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.2
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.225
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 27
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "convertPhysicalFire",
+      "mode": "add",
+      "value": 0.5
+    }
+  ],
+  "description": "A burning two-handed sword: 50% of its physical damage becomes fire, and fire criticals set enemies alight. Slow, wide and hungry for mana.",
+  "minDropLevel": 12
+}

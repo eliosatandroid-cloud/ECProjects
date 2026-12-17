@@ -1,8 +1,9 @@
 {
   "id": "bow",
-  "name": "Bow",
-  "slot": "mainHand",
+  "name": "Longbow",
+  "icon": "🏹",
   "kind": "bow",
+  "slot": "mainHand",
   "twoHanded": true,
   "model": "item_bow",
   "grip": {
@@ -17,13 +18,14 @@
       0
     ]
   },
+  "attack": "arrow_shot",
   "stats": [
     {
-      "stat": "damage",
+      "stat": "attackDamage",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.15
     }
   ],
-  "description": "A plain hunting bow.",
-  "attack": "arrow_shot"
+  "description": "A two-handed longbow: harder hitting, faster arrows.",
+  "minDropLevel": 1
 }

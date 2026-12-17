@@ -1,0 +1,96 @@
+{
+  "id": "item_greatsword",
+  "note": "Two-handed sword. Origin at the grip.",
+  "parts": [
+    {
+      "name": "handle",
+      "shape": "box",
+      "size": [
+        0.06,
+        0.4,
+        0.06
+      ],
+      "pos": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#6b4a2b"
+    },
+    {
+      "name": "pommel",
+      "shape": "sphere",
+      "radius": 0.06,
+      "detail": 6,
+      "pos": [
+        0,
+        -0.33,
+        0
+      ],
+      "color": "#c9a23a"
+    },
+    {
+      "name": "guard",
+      "shape": "box",
+      "size": [
+        0.07,
+        0.06,
+        0.42
+      ],
+      "pos": [
+        0,
+        0.12,
+        0
+      ],
+      "color": "#c9a23a"
+    },
+    {
+      "name": "blade",
+      "shape": "box",
+      "size": [
+        0.05,
+        1.15,
+        0.17
+      ],
+      "pos": [
+        0,
+        0.72,
+        0
+      ],
+      "color": "#dfe6f2"
+    },
+    {
+      "name": "fuller",
+      "shape": "box",
+      "size": [
+        0.055,
+        0.9,
+        0.04
+      ],
+      "pos": [
+        0,
+        0.7,
+        0
+      ],
+      "color": "#b4bfd0"
+    },
+    {
+      "name": "tip",
+      "shape": "cone",
+      "radius": 0.085,
+      "height": 0.24,
+      "detail": 4,
+      "scale": [
+        0.6,
+        1,
+        1
+      ],
+      "pos": [
+        0,
+        1.4,
+        0
+      ],
+      "color": "#dfe6f2"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "war_bow",
+  "name": "Warbow",
+  "icon": "🏹",
+  "kind": "bow",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_war_bow",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "attack": "arrow_shot",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.35
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.15
+    }
+  ],
+  "description": "A huge recurve bow: very hard hitting, fast arrows that knock back, but slow to draw.",
+  "minDropLevel": 6
+}

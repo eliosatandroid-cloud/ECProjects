@@ -1,8 +1,9 @@
 {
   "id": "staff",
   "name": "Staff",
-  "slot": "mainHand",
+  "icon": "🪄",
   "kind": "staff",
+  "slot": "mainHand",
   "twoHanded": true,
   "model": "item_staff",
   "grip": {
@@ -17,18 +18,19 @@
       0
     ]
   },
+  "attack": "magic_bolt",
   "stats": [
     {
-      "stat": "damage",
+      "stat": "attackDamage",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.15
     },
     {
-      "stat": "cooldown",
-      "mode": "mult",
-      "value": -0.05
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
     }
   ],
-  "description": "A plain wooden staff.",
-  "attack": "magic_bolt"
+  "description": "A two-handed spell focus. Spells hit harder through it.",
+  "minDropLevel": 1
 }

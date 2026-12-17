@@ -1,0 +1,30 @@
+{
+  "id": "sapphire_charm",
+  "name": "Sapphire Charm",
+  "icon": "💠",
+  "kind": "charm",
+  "slot": "charm",
+  "twoHanded": false,
+  "model": "item_sapphire_charm",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "convertPhysicalCold",
+      "mode": "add",
+      "value": 1.0
+    }
+  ],
+  "description": "Turns all your physical damage into cold damage. Every skill that deals physical damage deals cold instead.",
+  "minDropLevel": 10
+}
