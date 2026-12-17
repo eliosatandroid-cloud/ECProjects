@@ -41,9 +41,12 @@ class Game {
     this.ui.checkInviteLink();
     if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
       const D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
-      setTimeout(() => this.ui.toast('The skill trees were rebuilt', `All your points were refunded: ${list}. Spend them again in the hero and tower trees.`, 7), 600);
+      setTimeout(() => this.ui.toast('The skill trees were rebuilt', `Your points were refunded: ${list}. Spend them again in the trees.`, 7), 600);
       this.profile.refunded = null; saveProfile(this.profile);
     }
+    // full screen on the first tap or key press (browsers only allow it after one); Settings → "Full screen" turns it off
+    const goFull = () => this.enterFullscreen();
+    window.addEventListener('pointerup', goFull, true); window.addEventListener('keydown', goFull, true);
     window.addEventListener('resize', () => this.scene.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && this.mode === 'solo') this.pause(); });
     window.addEventListener('pagehide', () => saveProfile(this.profile));
@@ -53,6 +56,17 @@ class Game {
   }
 
   sfx(name) { Sfx.play(name); }
+
+  enterFullscreen(force) {
+    if (!force && (!this.profile.settings.fullscreen || this.fullTried)) return;
+    this.fullTried = true; // once per page: leaving full screen yourself is respected
+    const el = document.documentElement, standalone = window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    if (standalone || document.fullscreenElement || document.webkitFullscreenElement) return;
+    try {
+      const r = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) { /* not allowed here (iPhone Safari has no full screen for pages) */ }
+  }
 
   applySettings() {
     const S = this.profile.settings;
@@ -327,7 +341,7 @@ class Game {
       // build mode: a tap on a free tile places the chosen tower (the only way to build)
       if (this.buildMode && this.buildMode.type && tile && !s.tower) {
         let err;
-        if (this.mode === 'client') { err = w.canBuildAt(tile.i, tile.j) || (w.run.gold < w.buildCost(this.data.towers[this.buildMode.type]) ? 'Not enough gold' : ''); if (!err) this.cmd('build', this.buildMode.type, tile.i, tile.j); }
+        if (this.mode === 'client') { err = w.canBuildAt(tile.i, tile.j) || (!w.inBuildRange(w.P, tile.i, tile.j) ? 'Too far away: build near your hero' : '') || (w.run.gold < w.buildCost(this.data.towers[this.buildMode.type]) ? 'Not enough gold' : ''); if (!err) this.cmd('build', this.buildMode.type, tile.i, tile.j); }
         else err = this.cmd('build', this.buildMode.type, tile.i, tile.j);
         if (err) { this.ui.toast(err, '', 1); Sfx.play('warning', { vol: 0.4 }); } else this.lastBuild = this.buildMode.type;
         this.ui.panelKey = '';
@@ -350,6 +364,7 @@ class Game {
       this.scene.hover = hv && (this.buildMode || hv.tower) ? hv : null;
     } else this.scene.hover = null;
     this.scene.building = !!this.buildMode;
+    this.input.buildMode = !!this.buildMode;
     if (this.scene.select) { const s = this.ui.panelSel; if (s && s.towerId) this.scene.select = this.selFor(s.i, s.j); }
   }
 
@@ -399,7 +414,7 @@ class Game {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
         this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
       }
-      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} reward: ${m ? m.name : e.mat}`, 'No enchanted monster this wave, so a gem comes to you anyway', 2.6); }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'Every monster of the wave is down (no enchanted one came, so a gem comes to you anyway)', 2.6); }
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }
     sc.handleEvents(ev);

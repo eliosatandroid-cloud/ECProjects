@@ -1,0 +1,31 @@
+{
+  "id": "atk_bard_root",
+  "branch": "attack",
+  "name": "Echo Note",
+  "icon": "♪",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Your attack, from your Lute: A bobbing note that bursts on impact. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
+  "classes": [
+    "bard"
+  ]
+}

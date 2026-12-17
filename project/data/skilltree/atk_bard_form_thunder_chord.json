@@ -1,0 +1,25 @@
+{
+  "id": "atk_bard_form_thunder_chord",
+  "branch": "attack",
+  "name": "Thunder Chord",
+  "icon": "⚡",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A crackling chord that bursts on impact. Crits shock. Once learned, choose it with \"Use this attack\". Costs 1.8 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_bard_thrift"
+  ],
+  "classes": [
+    "bard"
+  ],
+  "unlockAttack": "thunder_chord"
+}

@@ -19,13 +19,18 @@
     },
     "perLevel": {
       "damage": 0.05,
-      "maxHp": 0.06
+      "maxHp": 0.06,
+      "maxMana": 0.05,
+      "manaRegen": 0.04
     },
     "levelHeal": 0.35,
     "damageTaken": 0.6,
     "regenOutOfCombat": 8,
     "outOfCombatAfter": 4,
-    "autoAttackRange": 1.15
+    "autoAttackRange": 1.15,
+    "weakAttack": 0.4,
+    "manaCostPerPoint": 0.05,
+    "maxDodge": 0.5
   },
   "cavern": {
     "model": "cavern",
@@ -39,7 +44,8 @@
     "regen": 0,
     "buildTime": 0.6,
     "repairCost": 0.5,
-    "evolutionGate": 20
+    "evolutionGate": 20,
+    "buildRange": 12
   },
   "pathing": {
     "interval": 1,
@@ -329,5 +335,98 @@
     },
     "gems": 1,
     "waveReward": 1
-  }
+  },
+  "version": "0.6.0",
+  "heroBranches": [
+    {
+      "id": "attack",
+      "name": "Attack",
+      "icon": "⚔"
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "icon": "💪"
+    },
+    {
+      "id": "speed",
+      "name": "Speed",
+      "icon": "💨"
+    },
+    {
+      "id": "mana",
+      "name": "Mana",
+      "icon": "🔷"
+    },
+    {
+      "id": "survival",
+      "name": "Survival",
+      "icon": "❤"
+    },
+    {
+      "id": "fortune",
+      "name": "Fortune",
+      "icon": "🪙"
+    },
+    {
+      "id": "physical",
+      "name": "Physical",
+      "icon": "⚔"
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "icon": "🔥"
+    },
+    {
+      "id": "cold",
+      "name": "Cold",
+      "icon": "❄"
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "icon": "☠"
+    },
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "icon": "✦"
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "icon": "⚡"
+    },
+    {
+      "id": "seismic",
+      "name": "Seismic",
+      "icon": "〰"
+    }
+  ],
+  "patchNotes": [
+    {
+      "version": "0.6.0",
+      "title": "Mana and weapon attacks",
+      "notes": [
+        "Heroes now have mana. Every attack costs a little; with no mana left you still attack, but weaker.",
+        "Active skills are gone. Each class has an Attack branch: upgrades plus new attack forms to pick from (Fire Arrow, Arcane Ball, Double Strike ...).",
+        "Your attack comes from your weapon. Damage passives make each attack cost a bit more mana.",
+        "New Mana and Speed branches (dodge, dash distance, faster dash). Element branches start with flat damage.",
+        "The hero tree shows its branches in a column: pick one to open it. Trees can be zoomed.",
+        "Wave gems are given once every monster of the wave is defeated.",
+        "Building: tap anywhere in range (the blue area) while the build panel is open.",
+        "Full screen on start (can be turned off in Settings). Hero trees were refunded once."
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "title": "Damage types and enchanted monsters",
+      "notes": [
+        "Seven damage types with their own crit effects; monster traits.",
+        "Gems only come from enchanted monsters. Three new towers: Arcane, Venom, Storm.",
+        "Editors at /editor/."
+      ]
+    }
+  ]
 }

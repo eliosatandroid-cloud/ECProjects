@@ -1,0 +1,25 @@
+{
+  "id": "atk_warrior_form_thunder_slash",
+  "branch": "attack",
+  "name": "Thunder Slash",
+  "icon": "⚡",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A cut charged with lightning. Crits shock. Once learned, choose it with \"Use this attack\". Costs 1.7 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_warrior_impact"
+  ],
+  "classes": [
+    "warrior"
+  ],
+  "unlockAttack": "thunder_slash"
+}

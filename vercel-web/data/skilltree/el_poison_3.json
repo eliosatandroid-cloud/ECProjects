@@ -1,9 +1,10 @@
 {
   "id": "el_poison_3",
+  "branch": "poison",
   "name": "Venom Edge",
   "icon": "🗡",
   "pos": [
-    12,
+    2,
     2
   ],
   "cost": {
@@ -16,11 +17,16 @@
       "stat": "gainPhysicalPoison",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "Physical hits also poison. +5% per point.",
+  "description": "Physical hits also poison. +5% per point. Each point: attacks cost +0.05 mana.",
   "maxPoints": 10,
   "requires": [
-    "el_poison_crit"
+    "el_poison"
   ]
 }

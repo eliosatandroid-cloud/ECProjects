@@ -1,0 +1,25 @@
+{
+  "id": "atk_bard_form_venom_chord",
+  "branch": "attack",
+  "name": "Venom Chord",
+  "icon": "☣",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A sickly note that bursts into poison. Crits weaken. Once learned, choose it with \"Use this attack\". Costs 1.8 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_bard_impact"
+  ],
+  "classes": [
+    "bard"
+  ],
+  "unlockAttack": "venom_chord"
+}

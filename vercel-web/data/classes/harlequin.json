@@ -6,10 +6,6 @@
   "model": "hero_harlequin",
   "description": "Dances between two blades for fast, brutal damage, but has little health.",
   "basic": "twin_slash",
-  "skills": [
-    "blade_flurry",
-    "dive_strike"
-  ],
   "items": {
     "mainHand": "sword",
     "offHand": "dagger"
@@ -19,6 +15,8 @@
     "hpRegen": 2,
     "moveSpeed": 6,
     "armour": 4,
-    "critChance": 0.04
+    "critChance": 0.04,
+    "maxMana": 50,
+    "manaRegen": 3
   }
 }

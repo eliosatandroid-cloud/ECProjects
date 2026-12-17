@@ -1,9 +1,10 @@
 {
   "id": "fleet_foot",
+  "branch": "speed",
   "name": "Fleet Foot",
   "icon": "👟",
   "pos": [
-    4,
+    0,
     1
   ],
   "cost": {

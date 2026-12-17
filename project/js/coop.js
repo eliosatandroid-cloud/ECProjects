@@ -7,7 +7,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const ONE_SHOT = ['dash', 'skill'];
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /* ================================================================ host */
 
@@ -151,7 +151,7 @@ export class HostSession {
     for (const L of this.links.values()) {
       const P = w.players.get(L.pid);
       if (!P) continue;
-      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
+      const own = { ...base, me: { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, mn: [Math.round(P.hero.mana * 10) / 10, Math.round(P.hero.maxMana)], ac: P.attack, cd: Object.fromEntries(Object.entries(P.hero.cd).filter(([, v]) => v > 0).map(([k, v]) => [k, r2(v)])) },
         d: w.drops.filter((d) => d.owner === L.pid).map((d) => [d.id, d.mat, d.amount, r2(d.x), r2(d.z), r2(d.age)]) };
       L.link.send(own);
     }
@@ -351,6 +351,8 @@ export class ClientSession {
     const R = w.run;
     R.gold = s.me.g; R.stones = s.me.st; R.gems = s.me.gm || {}; R.kills = s.me.k;
     w.hero.cd = s.me.cd || {};
+    if (s.me.mn) { w.hero.mana = s.me.mn[0]; w.hero.maxMana = s.me.mn[1]; }
+    if (s.me.ac) w.P.attack = s.me.ac;
     // monsters
     for (const [id, type, maxHp, r, scale, boss, elite, speed, ench] of s.en || []) {
       const def = G.data.monsters[type];

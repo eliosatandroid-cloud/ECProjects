@@ -1,0 +1,24 @@
+{
+  "id": "cleave",
+  "name": "Cleave",
+  "icon": "🪓",
+  "type": "melee",
+  "damage": 22,
+  "damageType": "physical",
+  "cooldown": 0.85,
+  "range": 2.5,
+  "arc": 200,
+  "knockback": 0.5,
+  "color": "#e8e8f0",
+  "anim": [
+    "swing_dual",
+    "swing_1h"
+  ],
+  "sound": "swing",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A wide, heavy sweep that hits everything around the front of you.",
+  "mana": 2.3,
+  "attack": true,
+  "form": "slash"
+}

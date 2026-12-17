@@ -1,0 +1,29 @@
+{
+  "id": "el_lightning_flat",
+  "branch": "lightning",
+  "name": "Static Touch",
+  "icon": "🔌",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "lightningFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Every attack deals +1 lightning damage per point (raised by your damage bonuses; added to the attack if it is lightning, otherwise an extra hit of lightning). Each point: attacks cost +0.05 mana.",
+  "maxPoints": 30
+}

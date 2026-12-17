@@ -1,0 +1,29 @@
+{
+  "id": "el_physical_flat",
+  "branch": "physical",
+  "name": "Weighted Blows",
+  "icon": "🔨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "physicalFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Every attack deals +1 physical damage per point (raised by your damage bonuses; added to the attack if it is physical, otherwise an extra hit of physical). Each point: attacks cost +0.05 mana.",
+  "maxPoints": 30
+}

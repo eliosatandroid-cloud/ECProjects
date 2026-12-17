@@ -1,0 +1,25 @@
+{
+  "id": "atk_ranger_form_fire_arrow",
+  "branch": "attack",
+  "name": "Fire Arrow",
+  "icon": "🔥",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A burning arrow that bursts in a small blast. Crits set monsters burning. Once learned, choose it with \"Use this attack\". Costs 1.6 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_ranger_more"
+  ],
+  "classes": [
+    "ranger"
+  ],
+  "unlockAttack": "fire_arrow"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "storm_blades",
+  "name": "Storm Blades",
+  "icon": "⚡",
+  "type": "melee",
+  "damage": 9,
+  "damageType": "lightning",
+  "cooldown": 0.36,
+  "range": 2.1,
+  "arc": 110,
+  "knockback": 0.15,
+  "color": "#fff36b",
+  "anim": [
+    "swing_dual",
+    "swing_1h"
+  ],
+  "sound": "swing",
+  "critChance": 0.1,
+  "critMultiplier": 1.6,
+  "description": "Blades crackling with lightning. Crits shock.",
+  "mana": 1.0,
+  "attack": true,
+  "form": "twin_slash"
+}

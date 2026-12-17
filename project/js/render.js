@@ -397,6 +397,8 @@ export class Scene {
           break;
         }
         case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: 'Interrupted!', color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
+        case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: 'No mana: weak attacks', color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
+        case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: 'Dodge', color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
         case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
         case 'waveGem': {
           if (other) break;
@@ -859,10 +861,26 @@ export class Scene {
   }
 
   drawGrid(m) {
-    const w = this.world, r = this.r, T = w.tile;
-    const center = this.hover || this.select || (this.building ? { i: w.tileOf(w.hero.x), j: w.tileOf(w.hero.z) } : null);
+    const w = this.world, r = this.r, T = w.tile, h = w.hero;
+    // building: a faint blue area around the hero shows where towers can go (game.json towers.buildRange)
+    if (this.building && h && !h.dead && w.buildRange) {
+      const BR = w.buildRange();
+      mat4.compose(m, h.x, 0.035, h.z, 0, 0, 0, BR, 1, BR);
+      r.draw(this.disc, m, [0.35, 0.6, 1], { glow: 1, alpha: 0.07 });
+      mat4.compose(m, h.x, 0.045, h.z, 0, 0, 0, BR, 1, BR);
+      r.draw(this.thinRing, m, [0.45, 0.7, 1], { glow: 1, alpha: 0.18, solidBlend: true });
+      const ci = w.tileOf(h.x), cj = w.tileOf(h.z), R = Math.ceil(BR / T) + 1;
+      for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) {
+        if (!w.inGrid(i, j) || Math.hypot(w.tx(i) - h.x, w.tx(j) - h.z) > BR + T * 0.5) continue;
+        const ok = w.cellAt(i, j) === 0;
+        mat4.compose(m, w.tx(i), 0.05, w.tx(j), 0, 0, 0, T * 0.92, 0.01, T * 0.92);
+        r.draw(this.cube, m, ok ? [0.5, 0.75, 1] : [1, 0.4, 0.3], { glow: 1, alpha: ok ? 0.07 : 0.05 });
+      }
+      return;
+    }
+    const center = this.hover || this.select;
     if (!center) return;
-    const R = this.building ? 6 : 4;
+    const R = 4;
     for (let i = center.i - R; i <= center.i + R; i++) for (let j = center.j - R; j <= center.j + R; j++) {
       if (!w.inGrid(i, j)) continue;
       const d = Math.hypot(i - center.i, j - center.j);

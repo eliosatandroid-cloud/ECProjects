@@ -1,0 +1,25 @@
+{
+  "id": "atk_bard_form_frost_hymn",
+  "branch": "attack",
+  "name": "Frost Hymn",
+  "icon": "❄",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A cold, wide note. Crits chill. Once learned, choose it with \"Use this attack\". Costs 1.8 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_bard_more"
+  ],
+  "classes": [
+    "bard"
+  ],
+  "unlockAttack": "frost_hymn"
+}

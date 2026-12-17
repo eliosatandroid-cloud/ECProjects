@@ -1,9 +1,10 @@
 {
   "id": "el_seismic_4",
+  "branch": "seismic",
   "name": "Aftershocks",
   "icon": "📳",
   "pos": [
-    15,
+    1,
     3
   ],
   "cost": {
@@ -21,6 +22,7 @@
   "description": "Seismic novas chain further through a crowd. +0.5 chain per point (fractions are chances).",
   "maxPoints": 4,
   "requires": [
+    "el_seismic_crit",
     "el_seismic_3"
   ]
 }

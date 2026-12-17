@@ -1,0 +1,25 @@
+{
+  "id": "atk_ranger_form_frost_arrow",
+  "branch": "attack",
+  "name": "Frost Arrow",
+  "icon": "❄",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: An icy arrow. Crits chill (and freeze with tree points). Once learned, choose it with \"Use this attack\". Costs 1.6 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_ranger_thrift"
+  ],
+  "classes": [
+    "ranger"
+  ],
+  "unlockAttack": "frost_arrow"
+}

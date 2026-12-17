@@ -1,0 +1,32 @@
+{
+  "id": "wellspring",
+  "branch": "mana",
+  "name": "Wellspring",
+  "icon": "⛲",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "maxMana",
+      "mode": "mult",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "manaRegen",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+5% maximum mana and +5% mana regeneration per point.",
+  "requires": [
+    "efficiency",
+    "soul_harvest"
+  ]
+}

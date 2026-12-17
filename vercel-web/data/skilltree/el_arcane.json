@@ -1,10 +1,11 @@
 {
   "id": "el_arcane",
+  "branch": "arcane",
   "name": "Arcane Affinity",
   "icon": "✦",
   "pos": [
-    13,
-    0
+    1,
+    1
   ],
   "cost": {
     "gem": "amethyst",
@@ -16,7 +17,15 @@
       "stat": "arcaneDamage",
       "mode": "mult",
       "perPoint": 0.06
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+6% arcane damage per point."
+  "description": "+6% arcane damage per point. Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "el_arcane_flat"
+  ]
 }

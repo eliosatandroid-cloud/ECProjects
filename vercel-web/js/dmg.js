@@ -8,6 +8,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
  *   <type>Damage      (hero, mult)  more damage of that type
  *   <type>CritPower   (add)         stronger / longer crit effect of that type (+0.1 = +10%)
  *   gain<From><To>    (add)         extra damage of type To, as a share of each hit of type From (gainPhysicalFire: 0.1 = +10% as fire)
+ *   <type>Flat        (hero, add)   flat damage of that type on every attack
  *   critEffect        (add)         every crit counts as that much stronger when its effect is worked out
  *   critDuration      (add)         every crit effect lasts that much longer
  *   critFreeze        (add)         chance that a cold crit freezes instead of chilling
@@ -24,7 +25,7 @@ for (const a of TYPES) for (const b of TYPES) if (a !== b) GAINS[gainStat(a, b)]
 /** Defaults for the hero's stats (merged into the hero's base stats). */
 export const HERO_TYPE_DEFAULTS = (() => {
   const o = { critEffect: 0, critDuration: 0, critFreeze: 0, novaChain: 0 };
-  for (const t of TYPES) { o[typeDamageStat(t)] = 1; o[critPowerStat(t)] = 0; }
+  for (const t of TYPES) { o[typeDamageStat(t)] = 1; o[critPowerStat(t)] = 0; o[t + 'Flat'] = 0; }
   for (const k of Object.keys(GAINS)) o[k] = 0;
   return o;
 })();

@@ -1,0 +1,27 @@
+{
+  "id": "lasting",
+  "branch": "power",
+  "name": "Lasting Effects",
+  "icon": "⏳",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critDuration",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Every crit effect lasts 4% longer per point.",
+  "maxPoints": 10,
+  "requires": [
+    "ferocity"
+  ]
+}

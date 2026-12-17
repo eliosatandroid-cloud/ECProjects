@@ -1,0 +1,27 @@
+{
+  "id": "siphon",
+  "branch": "mana",
+  "name": "Siphon",
+  "icon": "🩸",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaOnHit",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+0.12 mana for every monster an attack hits, per point.",
+  "maxPoints": 20,
+  "requires": [
+    "mana_pool"
+  ]
+}

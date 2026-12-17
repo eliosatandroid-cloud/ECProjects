@@ -1,9 +1,10 @@
 {
   "id": "el_cold_3",
+  "branch": "cold",
   "name": "Frost Edge",
   "icon": "🗡",
   "pos": [
-    11,
+    2,
     2
   ],
   "cost": {
@@ -16,11 +17,16 @@
       "stat": "gainPhysicalCold",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "Physical hits also deal cold damage. +5% per point.",
+  "description": "Physical hits also deal cold damage. +5% per point. Each point: attacks cost +0.05 mana.",
   "maxPoints": 10,
   "requires": [
-    "el_cold_crit"
+    "el_cold"
   ]
 }

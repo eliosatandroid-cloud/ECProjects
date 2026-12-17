@@ -1,83 +1,136 @@
-# Writes data/skilltree/*.json: the hero tree (v5). Every node costs the gem that matches what it does.
+# Writes data/skilltree/*.json: the hero tree (v6). It is split into branches ("branch"): the game shows the first node of each
+# branch in a column, and picking one opens that branch. Positions ("pos") are within the branch.
+# Every node costs the gem that matches what it does. Damage nodes also make each attack cost a little more mana ("attackManaCost").
 import json, os, glob
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'skilltree')
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = os.path.join(HERE, '..', 'data')
+OUT = os.path.join(D, 'skilltree')
+G = json.load(open(os.path.join(D, 'game.json')))
+MC = (G.get('hero') or {}).get('manaCostPerPoint', 0.05)  # extra mana per attack, per point in a damage node
 GEM = {'physical': 'diamond', 'fire': 'ruby', 'cold': 'sapphire', 'poison': 'emerald', 'arcane': 'amethyst', 'lightning': 'topaz', 'seismic': 'onyx'}
-CAP = lambda x: x[0].upper() + x[1:]
 nodes = []
-def node(nid, name, icon, pos, gem, effects, desc, req=None, base=1, growth=1.35, maxp=None, extra=None):
-    d = {'id': nid, 'name': name, 'icon': icon, 'pos': list(pos), 'cost': {'gem': gem, 'base': base, 'growth': growth},
-         'effects': [{'stat': s, 'mode': m, 'perPoint': v} for s, m, v in effects], 'description': desc}
+M, A = 'mult', 'add'
+
+def node(nid, branch, name, icon, pos, gem, effects, desc, req=None, base=1, growth=1.35, maxp=None, dmg=False, extra=None):
+    eff = [{'stat': s, 'mode': m, 'perPoint': v} for s, m, v in effects]
+    if dmg:
+        eff.append({'stat': 'attackManaCost', 'mode': 'add', 'perPoint': MC})
+        desc += f' Each point: attacks cost +{MC:g} mana.'
+    d = {'id': nid, 'branch': branch, 'name': name, 'icon': icon, 'pos': list(pos), 'cost': {'gem': gem, 'base': base, 'growth': growth}, 'effects': eff, 'description': desc}
     if maxp: d['maxPoints'] = maxp
     if req: d['requires'] = req
     if extra: d.update(extra)
     nodes.append(d)
-M, A = 'mult', 'add'
-# ---- survival (col 0): Onyx for toughness, Emerald for life
-node('vitality', 'Vitality', '❤', (0, 0), 'onyx', [('maxHp', M, 0.06)], '+6% hero health per point.')
-node('regeneration', 'Regeneration', '🌿', (0, 1), 'emerald', [('hpRegen', A, 0.8)], '+0.8 health per second per point.', ['vitality'])
-node('iron_skin', 'Iron Skin', '🛡', (0, 2), 'onyx', [('armour', A, 4)], '+4 armour per point.', ['regeneration'])
-node('cavern_walls', 'Cavern Walls', '🏰', (0, 3), 'onyx', [('cavernHp', M, 0.1)], '+10% cavern health per point.', ['iron_skin'])
-node('mending_stones', 'Mending Stones', '💚', (0, 4), 'emerald', [('cavernRegen', A, 3)], '+3 cavern health per second per point.', ['cavern_walls'], base=2)
-# ---- offence (col 2): Diamond (physical: strength and precision)
-node('power', 'Power', '💪', (2, 0), 'diamond', [('damage', M, 0.06)], '+6% hero damage (every type) per point.')
-node('precision', 'Precision', '🎯', (2, 1), 'diamond', [('critChance', A, 0.02)], '+2% critical strike chance per point.', ['power'])
-node('ferocity', 'Ferocity', '💢', (2, 2), 'diamond', [('critDamage', A, 0.1)], '+0.1× critical strike damage per point.', ['precision'])
-node('mastery', 'Mastery', '✴', (3, 4), 'diamond', [('skillDamage', M, 0.1)], '+10% damage of your two class skills per point.', ['ferocity'], base=2)
-# ---- speed (col 4): Topaz
-node('swiftness', 'Swiftness', '💨', (4, 0), 'topaz', [('attackSpeed', M, 0.05)], '+5% attack speed per point.')
-node('fleet_foot', 'Fleet Foot', '👟', (4, 1), 'topaz', [('moveSpeed', M, 0.04)], '+4% move speed per point.', ['swiftness'])
-node('focus', 'Focus', '⏱', (4, 2), 'topaz', [('cooldown', M, -0.04)], '-4% skill cooldowns per point (shrinks more and more slowly).', ['fleet_foot'])
-# ---- fortune (cols 6-7): Amethyst for fortune, Emerald for growth
-node('fortune', 'Fortune', '🪙', (6, 0), 'amethyst', [('goldFind', M, 0.05)], '+5% gold from monsters per point.')
-node('prospector', 'Prospector', '🔷', (6, 1), 'amethyst', [('stoneFind', M, 0.08)], '+8% energy stone drop chance per point.', ['fortune'], base=2)
-node('gem_hunter', 'Gem Hunter', '💎', (6, 2), 'amethyst', [('gemFind', M, 0.08)], '+8% chance per point that an enchanted monster drops one more gem.', ['prospector'], base=2)
-node('magnet', 'Magnet', '🧲', (6, 3), 'emerald', [('pickupRadius', M, 0.15)], '+15% pick-up range per point.', ['gem_hunter'])
-node('scholar', 'Scholar', '📖', (6, 4), 'emerald', [('xpGain', M, 0.08)], '+8% experience per point.', ['magnet'])
-node('war_chest', 'War Chest', '💰', (7, 1), 'amethyst', [('startGold', A, 20)], '+20 starting gold per point.', ['fortune'])
-# ---- class skills: each class's own two nodes, paid in the gem of the skill's damage type
-for f in sorted(glob.glob(D + '/classes/*.json')):
-    c = json.load(open(f))
-    for i, sid in enumerate(c['skills'][:2]):
-        sk = json.load(open(f'{D}/skills/{sid}.json'))
-        ty = sk.get('damageType') or ('arcane' if sk.get('type') == 'buff' else 'physical')
-        node(f"technique_{c['id']}_{i + 1}", sk['name'], sk.get('icon', '①'), (2 + 2 * i, 3), GEM[ty], [],
-             f"Learn {sk['name']} ({'button ' + str(i + 1)}). {sk.get('description', '')}", ['power'] if i == 0 else [f"technique_{c['id']}_1"],
-             base=3 if i == 0 else 5, maxp=1, extra={'unlockSkill': i, 'classes': [c['id']]})
-# ---- elements (cols 9-15): one column per damage type
-COLS = ['physical', 'fire', 'cold', 'poison', 'arcane', 'lightning', 'seismic']
+
+# ---- attack: one branch per class (its weapon's attack), upgrades and attack forms to pick from
+def rd(p): return json.load(open(os.path.join(D, p)))
+classes = [rd(f) for f in sorted(glob.glob(os.path.join(D, 'classes', '*.json')))]
+skills = {json.load(open(f))['id']: json.load(open(f)) for f in glob.glob(os.path.join(D, 'skills', '*.json'))}
+items = {json.load(open(f))['id']: json.load(open(f)) for f in glob.glob(os.path.join(D, 'items', '*.json'))}
+for c in classes:
+    cid = c['id'],
+    cid = c['id']
+    eq = c.get('items', {})
+    base = None
+    for slot in ('offHand', 'mainHand'):
+        it = items.get(eq.get(slot))
+        if it and it.get('attack'): base = skills[it['attack']]; break
+    base = base or skills[c['basic']]
+    ty = base.get('damageType', 'physical'); g = GEM[ty]
+    melee = base['type'] == 'melee'
+    forms = sorted([s for s in skills.values() if s.get('form') == base['id']], key=lambda s: s['id'])
+    X = {'classes': [cid]}
+    p = f'atk_{cid}'
+    node(f'{p}_root', 'attack', base['name'], base.get('icon', '⚔'), (1, 0), g, [('attackDamage', M, 0.05)],
+         f"Your attack, from your {', '.join(items[i]['name'] for i in eq.values() if i in items and items[i].get('attack'))}: {base.get('description', '')} +5% attack damage per point.", dmg=True, extra=X)
+    node(f'{p}_speed', 'attack', 'Quick Hands', '⏱', (0, 1), 'topaz', [('attackSpeed', M, 0.03)], '+3% attack speed per point.', [f'{p}_root'], extra=X)
+    node(f'{p}_reach', 'attack', 'Long Reach' if not melee else 'Wide Swing', '📏', (1, 1), 'topaz', [('attackRange', M, 0.04)] + ([] if not melee else [('attackArc', A, 6)]),
+         '+4% attack range per point' + ('' if not melee else ' and +6° wider swings') + '.', [f'{p}_root'], maxp=15, extra=X)
+    node(f'{p}_keen', 'attack', 'Keen Edge' if melee else 'Steady Aim', '🎯', (2, 1), 'diamond', [('critChance', A, 0.012)], '+1.2% crit chance per point.', [f'{p}_root'], maxp=25, dmg=True, extra=X)
+    if melee:
+        node(f'{p}_more', 'attack', 'Follow-through', '⚔', (0, 2), g, [('extraHits', A, 0.06)], '+6% chance per point that a swing hits twice (over 100%: always, and the rest is a chance of a third).', [f'{p}_speed'], dmg=True, extra=X)
+        node(f'{p}_impact', 'attack', 'Shockwave', '💥', (2, 2), 'onyx', [('splash', A, 0.12)], 'Each hit bursts around the monster: +0.12 m per point (half damage).', [f'{p}_keen'], maxp=15, dmg=True, extra=X)
+    else:
+        node(f'{p}_more', 'attack', 'Volley', '⇶', (0, 2), g, [('extraProj', A, 0.06)], '+6% chance per point of one more shot (over 100%: always, and the rest is a chance of another).', [f'{p}_speed'], dmg=True, extra=X)
+        node(f'{p}_impact', 'attack', 'Piercing', '📌', (2, 2), 'diamond', [('pierce', A, 0.1)], '+10% chance per point that a shot goes through a monster to the next (over 100%: more).', [f'{p}_keen'], dmg=True, extra=X)
+    node(f'{p}_thrift', 'attack', 'Economy of Motion', '🔷', (1, 2), 'amethyst', [('manaCost', M, -0.03)], 'Attacks cost 3% less mana per point (shrinks more and more slowly).', [f'{p}_reach'], extra=X)
+    for k, f in enumerate(forms):
+        node(f"{p}_form_{f['id']}", 'attack', f['name'], f.get('icon', '✦'), (k, 3), GEM[f.get('damageType', 'physical')], [],
+             f"New attack form: {f['description']} Once learned, choose it with \"Use this attack\". Costs {f.get('mana', 0):g} mana per attack.",
+             [f'{p}_more', f'{p}_thrift', f'{p}_impact'][min(k, 2):min(k, 2) + 1], base=4, maxp=1, extra={**X, 'unlockAttack': f['id']})
+    node(f'{p}_master', 'attack', 'Weapon Master', '👑', (1, 4), g, [('attackDamage', M, 0.04), ('attackSpeed', M, 0.02)], '+4% attack damage and +2% attack speed per point.',
+         [f"{p}_form_{forms[1]['id']}"] if len(forms) > 1 else [f'{p}_thrift'], base=3, dmg=True, extra=X)
+
+# ---- power (Diamond)
+node('power', 'power', 'Power', '💪', (1, 0), 'diamond', [('damage', M, 0.06)], '+6% hero damage (every type) per point.', dmg=True)
+node('precision', 'power', 'Precision', '🎯', (0, 1), 'diamond', [('critChance', A, 0.02)], '+2% crit chance per point.', ['power'], dmg=True)
+node('ferocity', 'power', 'Ferocity', '💢', (2, 1), 'diamond', [('critDamage', A, 0.1)], '+0.1× crit damage per point.', ['power'], dmg=True)
+node('crit_study', 'power', 'Critical Study', '🧠', (0, 2), 'diamond', [('critEffect', A, 0.04)], 'Every crit counts as stronger when its effect (stun, burn, chill ...) is worked out: +4% per point.', ['precision'], base=2, maxp=10)
+node('lasting', 'power', 'Lasting Effects', '⏳', (2, 2), 'diamond', [('critDuration', A, 0.04)], 'Every crit effect lasts 4% longer per point.', ['ferocity'], base=2, maxp=10)
+# ---- speed (Topaz): attack speed, then movement
+node('swiftness', 'speed', 'Swiftness', '💨', (1, 0), 'topaz', [('attackSpeed', M, 0.05)], '+5% attack speed per point.')
+node('fleet_foot', 'speed', 'Fleet Foot', '👟', (0, 1), 'topaz', [('moveSpeed', M, 0.04)], '+4% move speed per point.', ['swiftness'])
+node('rhythm', 'speed', 'Battle Rhythm', '🥁', (2, 1), 'topaz', [('attackSpeed', M, 0.02), ('moveSpeed', M, 0.02)], '+2% attack speed and +2% move speed per point.', ['swiftness'])
+node('light_step', 'speed', 'Light Step', '🍃', (0, 2), 'topaz', [('dodge', A, 0.015)], '+1.5% chance per point to dodge a blow (up to 50%).', ['fleet_foot'], maxp=20)
+node('long_stride', 'speed', 'Long Stride', '🏃', (1, 2), 'topaz', [('dashDistance', M, 0.06)], '+6% dash distance per point.', ['fleet_foot', 'rhythm'], maxp=15)
+node('second_wind', 'speed', 'Second Wind', '🌬', (2, 2), 'topaz', [('cooldown', M, -0.05)], 'The dash recovers 5% faster per point (shrinks more and more slowly).', ['rhythm'])
+node('slipstream', 'speed', 'Slipstream', '🌀', (1, 3), 'topaz', [('moveSpeed', M, 0.03), ('dodge', A, 0.01)], '+3% move speed and +1% dodge per point.', ['long_stride'], base=2, maxp=15)
+# ---- mana (Amethyst; regeneration Emerald; thrift Sapphire)
+node('mana_pool', 'mana', 'Mana Pool', '🔷', (1, 0), 'amethyst', [('maxMana', M, 0.08)], '+8% maximum mana per point.')
+node('meditation', 'mana', 'Meditation', '🧘', (0, 1), 'emerald', [('manaRegen', M, 0.06)], '+6% mana regeneration per point.', ['mana_pool'])
+node('siphon', 'mana', 'Siphon', '🩸', (2, 1), 'amethyst', [('manaOnHit', A, 0.12)], '+0.12 mana for every monster an attack hits, per point.', ['mana_pool'], maxp=20)
+node('efficiency', 'mana', 'Efficiency', '⚗', (0, 2), 'sapphire', [('manaCost', M, -0.03)], 'Attacks cost 3% less mana per point (shrinks more and more slowly).', ['meditation'], base=2)
+node('soul_harvest', 'mana', 'Soul Harvest', '👻', (2, 2), 'amethyst', [('manaOnKill', A, 0.6)], '+0.6 mana for every monster you finish off, per point.', ['siphon'], maxp=20)
+node('wellspring', 'mana', 'Wellspring', '⛲', (1, 3), 'emerald', [('maxMana', M, 0.05), ('manaRegen', M, 0.05)], '+5% maximum mana and +5% mana regeneration per point.', ['efficiency', 'soul_harvest'], base=3)
+# ---- survival (Onyx; regeneration Emerald)
+node('vitality', 'survival', 'Vitality', '❤', (1, 0), 'onyx', [('maxHp', M, 0.06)], '+6% hero health per point.')
+node('regeneration', 'survival', 'Regeneration', '🌿', (0, 1), 'emerald', [('hpRegen', A, 0.8)], '+0.8 health per second per point.', ['vitality'])
+node('iron_skin', 'survival', 'Iron Skin', '🛡', (2, 1), 'onyx', [('armour', A, 4)], '+4 armour per point.', ['vitality'])
+node('cavern_walls', 'survival', 'Cavern Walls', '🏰', (1, 2), 'onyx', [('cavernHp', M, 0.1)], '+10% cavern health per point.', ['regeneration', 'iron_skin'])
+node('mending_stones', 'survival', 'Mending Stones', '💚', (1, 3), 'emerald', [('cavernRegen', A, 3)], '+3 cavern health per second per point.', ['cavern_walls'], base=2)
+# ---- fortune (Amethyst; growth Emerald)
+node('fortune', 'fortune', 'Fortune', '🪙', (1, 0), 'amethyst', [('goldFind', M, 0.05)], '+5% gold from monsters per point.')
+node('war_chest', 'fortune', 'War Chest', '💰', (2, 1), 'amethyst', [('startGold', A, 20)], '+20 starting gold per point.', ['fortune'])
+node('prospector', 'fortune', 'Prospector', '🔷', (0, 1), 'amethyst', [('stoneFind', M, 0.08)], '+8% energy stone drop chance per point.', ['fortune'], base=2)
+node('gem_hunter', 'fortune', 'Gem Hunter', '💎', (0, 2), 'amethyst', [('gemFind', M, 0.08)], '+8% chance per point that an enchanted monster drops one more gem.', ['prospector'], base=2)
+node('magnet', 'fortune', 'Magnet', '🧲', (2, 2), 'emerald', [('pickupRadius', M, 0.15)], '+15% pick-up range per point.', ['war_chest'])
+node('scholar', 'fortune', 'Scholar', '📖', (1, 3), 'emerald', [('xpGain', M, 0.08)], '+8% experience per point.', ['gem_hunter', 'magnet'])
+
+# ---- one branch per damage type: flat damage first (the hero has none of most types to begin with), then %, crit power, more
 NAMES = {
-    'physical': (('Weapon Mastery', '⚔'), ('Crushing Crits', '😵'), ('Critical Study', '💢', 'critEffect', 0.04, 10, 'Every crit counts as stronger when its effect (stun, burn, chill ...) is worked out.'), ('Lasting Effects', '⏳', 'critDuration', 0.04, 10, 'Every crit effect lasts longer.')),
-    'fire': (('Fire Affinity', '🔥'), ('Searing Crits', '♨'), ('Flame Edge', '🗡', 'gainPhysicalFire', 0.05, 10, 'Physical hits also deal fire damage.'), None),
-    'cold': (('Cold Affinity', '❄'), ('Biting Crits', '🥶'), ('Frost Edge', '🗡', 'gainPhysicalCold', 0.05, 10, 'Physical hits also deal cold damage.'), ('Deep Freeze', '🧊', 'critFreeze', 0.05, 10, 'Cold crits may freeze instead of chilling.')),
-    'poison': (('Poison Affinity', '☠'), ('Enfeebling Crits', '🥀'), ('Venom Edge', '🗡', 'gainPhysicalPoison', 0.05, 10, 'Physical hits also poison.'), None),
-    'arcane': (('Arcane Affinity', '✦'), ('Disrupting Crits', '🧶'), ('Mystic Edge', '🗡', 'gainPhysicalArcane', 0.05, 10, 'Physical hits also deal arcane damage.'), ('Storm Weave', '⚡', 'gainArcaneLightning', 0.06, 10, 'Arcane hits also deal lightning damage.')),
-    'lightning': (('Lightning Affinity', '⚡'), ('Shocking Crits', '🔋'), ('Static Edge', '🗡', 'gainPhysicalLightning', 0.05, 10, 'Physical hits also deal lightning damage.'), None),
-    'seismic': (('Seismic Affinity', '〰'), ('Quaking Crits', '🌋'), ('Tremor Edge', '🗡', 'gainPhysicalSeismic', 0.05, 10, 'Physical hits also deal seismic damage.'), ('Aftershocks', '📳', 'novaChain', 0.5, 4, 'Seismic novas chain further through a crowd.')),
+    'physical': (('Weighted Blows', '🔨'), ('Weapon Mastery', '⚔'), ('Crushing Crits', '😵'), None, None),
+    'fire': (('Ember Touch', '🕯'), ('Fire Affinity', '🔥'), ('Searing Crits', '♨'), ('Flame Edge', '🗡', 'gainPhysicalFire', 0.05, 10, 'Physical hits also deal fire damage.'), None),
+    'cold': (('Frost Touch', '🧊'), ('Cold Affinity', '❄'), ('Biting Crits', '🥶'), ('Frost Edge', '🗡', 'gainPhysicalCold', 0.05, 10, 'Physical hits also deal cold damage.'), ('Deep Freeze', '🏔', 'critFreeze', 0.05, 10, 'Cold crits may freeze instead of chilling.')),
+    'poison': (('Venom Touch', '🫧'), ('Poison Affinity', '☠'), ('Enfeebling Crits', '🥀'), ('Venom Edge', '🗡', 'gainPhysicalPoison', 0.05, 10, 'Physical hits also poison.'), None),
+    'arcane': (('Mana Touch', '✨'), ('Arcane Affinity', '✦'), ('Disrupting Crits', '🧶'), ('Mystic Edge', '🗡', 'gainPhysicalArcane', 0.05, 10, 'Physical hits also deal arcane damage.'), ('Storm Weave', '⚡', 'gainArcaneLightning', 0.06, 10, 'Arcane hits also deal lightning damage.')),
+    'lightning': (('Static Touch', '🔌'), ('Lightning Affinity', '⚡'), ('Shocking Crits', '🔋'), ('Static Edge', '🗡', 'gainPhysicalLightning', 0.05, 10, 'Physical hits also deal lightning damage.'), None),
+    'seismic': (('Tremor Touch', '🪨'), ('Seismic Affinity', '〰'), ('Quaking Crits', '🌋'), ('Tremor Edge', '🗡', 'gainPhysicalSeismic', 0.05, 10, 'Physical hits also deal seismic damage.'), ('Aftershocks', '📳', 'novaChain', 0.5, 4, 'Seismic novas chain further through a crowd.')),
 }
 EFFECT = {'physical': 'stun', 'fire': 'burning', 'cold': 'chill', 'poison': 'weakening', 'arcane': 'disruption', 'lightning': 'shock', 'seismic': 'quake (knockback, stun and nova)'}
-for k, ty in enumerate(COLS):
-    x = 9 + k
-    (n1, i1), (n2, i2), third, fourth = NAMES[ty][0], NAMES[ty][1], NAMES[ty][2], NAMES[ty][3]
+for ty, (flat, aff, crit, edge, more) in NAMES.items():
     g = GEM[ty]
-    node(f'el_{ty}', n1, i1, (x, 0), g, [(f'{ty}Damage', M, 0.06)], f'+6% {ty} damage per point.')
-    node(f'el_{ty}_crit', n2, i2, (x, 1), g, [(f'{ty}CritPower', A, 0.08)], f'+8% {ty} crit power per point: stronger, longer {EFFECT[ty]}.', [f'el_{ty}'], maxp=15)
-    n3, i3, st3, v3, mx3, d3 = third
-    node(f'el_{ty}_3', n3, i3, (x, 2), g if not st3.startswith('gain') else GEM[ty], [(st3, A, v3)], f'{d3} ' + (f'+{v3:g} chain per point.' if st3 == 'novaChain' else f'+{v3 * 100:g}% per point.'), [f'el_{ty}_crit'], base=2, maxp=mx3)
-    if fourth:
-        n4, i4, st4, v4, mx4, d4 = fourth
-        node(f'el_{ty}_4', n4, i4, (x, 3), g, [(st4, A, v4)], f'{d4} ' + (f'+{v4:g} chain per point (fractions are chances).' if st4 == 'novaChain' else f'+{v4 * 100:g}% per point.'), [f'el_{ty}_3'], base=3, maxp=mx4)
-# checks
+    node(f'el_{ty}_flat', ty, flat[0], flat[1], (1, 0), g, [(f'{ty}Flat', A, 1)],
+         f'Every attack deals +1 {ty} damage per point (raised by your damage bonuses; added to the attack if it is {ty}, otherwise an extra hit of {ty}).', maxp=30, growth=1.25, dmg=True)
+    node(f'el_{ty}', ty, aff[0], aff[1], (1, 1), g, [(f'{ty}Damage', M, 0.06)], f'+6% {ty} damage per point.', [f'el_{ty}_flat'], dmg=True)
+    node(f'el_{ty}_crit', ty, crit[0], crit[1], (0, 2), g, [(f'{ty}CritPower', A, 0.08)], f'+8% {ty} crit power per point: stronger, longer {EFFECT[ty]}.', [f'el_{ty}'], maxp=15)
+    if edge:
+        n3, i3, st3, v3, mx3, d3 = edge
+        node(f'el_{ty}_3', ty, n3, i3, (2, 2), g, [(st3, A, v3)], f'{d3} +{v3 * 100:g}% per point.', [f'el_{ty}'], base=2, maxp=mx3, dmg=True)
+    if more:
+        n4, i4, st4, v4, mx4, d4 = more
+        txt = f'+{v4:g} chain per point (fractions are chances).' if st4 == 'novaChain' else f'+{v4 * 100:g}% per point.'
+        node(f'el_{ty}_4', ty, n4, i4, (1, 3), g, [(st4, A, v4)], f'{d4} {txt}', [f'el_{ty}_crit', f'el_{ty}_3'] if edge else [f'el_{ty}_crit'], base=3, maxp=mx4)
+
+# ---- checks and write
 ids = {n['id']: n for n in nodes}
 assert len(ids) == len(nodes)
 spots = {}
 for n in nodes:
-    for r in n.get('requires', []): assert r in ids, (n['id'], r)
+    for r in n.get('requires', []): assert r in ids and ids[r]['branch'] == n['branch'], (n['id'], r)
     for c in (n.get('classes') or ['*']):
-        k = (c, tuple(n['pos']))
+        k = (n['branch'], c, tuple(n['pos']))
         assert k not in spots, (n['id'], spots[k]); spots[k] = n['id']
-    if not n.get('classes'):
-        for c in ['warrior', 'mage', 'ranger', 'harlequin', 'bard']: assert (c, tuple(n['pos'])) not in spots, n['id']
 for f in glob.glob(OUT + '/*.json'): os.remove(f)
-for n in nodes: json.dump(n, open(f"{OUT}/{n['id']}.json", 'w'), indent=2, ensure_ascii=False)
-print(len(nodes), 'hero nodes')
+for n in nodes:
+    with open(f"{OUT}/{n['id']}.json", 'w') as fh: json.dump(n, fh, indent=2, ensure_ascii=False); fh.write('\n')
+print(len(nodes), 'hero nodes in', len({n['branch'] for n in nodes}), 'branches')

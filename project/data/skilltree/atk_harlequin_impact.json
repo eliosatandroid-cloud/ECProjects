@@ -1,0 +1,35 @@
+{
+  "id": "atk_harlequin_impact",
+  "branch": "attack",
+  "name": "Shockwave",
+  "icon": "💥",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "splash",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Each hit bursts around the monster: +0.12 m per point (half damage). Each point: attacks cost +0.05 mana.",
+  "maxPoints": 15,
+  "requires": [
+    "atk_harlequin_keen"
+  ],
+  "classes": [
+    "harlequin"
+  ]
+}

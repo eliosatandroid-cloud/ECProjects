@@ -6,10 +6,6 @@
   "model": "hero_warrior",
   "description": "Sturdy and armoured. Holds the line in melee while the towers do the rest.",
   "basic": "slash",
-  "skills": [
-    "spinning_strike",
-    "ground_slam"
-  ],
   "items": {
     "mainHand": "sword",
     "offHand": "shield"
@@ -18,6 +14,8 @@
     "maxHp": 210,
     "hpRegen": 2.5,
     "moveSpeed": 5.4,
-    "armour": 10
+    "armour": 10,
+    "maxMana": 50,
+    "manaRegen": 3
   }
 }

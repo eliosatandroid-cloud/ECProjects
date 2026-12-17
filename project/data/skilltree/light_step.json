@@ -1,0 +1,27 @@
+{
+  "id": "light_step",
+  "branch": "speed",
+  "name": "Light Step",
+  "icon": "🍃",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "dodge",
+      "mode": "add",
+      "perPoint": 0.015
+    }
+  ],
+  "description": "+1.5% chance per point to dodge a blow (up to 50%).",
+  "maxPoints": 20,
+  "requires": [
+    "fleet_foot"
+  ]
+}

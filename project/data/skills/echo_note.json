@@ -27,5 +27,7 @@
   "sound": "cast",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "A bobbing note that bursts on impact."
+  "description": "A bobbing note that bursts on impact.",
+  "mana": 1.6,
+  "attack": true
 }

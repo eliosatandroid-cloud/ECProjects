@@ -1,0 +1,23 @@
+{
+  "id": "mana_pool",
+  "branch": "mana",
+  "name": "Mana Pool",
+  "icon": "🔷",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "maxMana",
+      "mode": "mult",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% maximum mana per point."
+}

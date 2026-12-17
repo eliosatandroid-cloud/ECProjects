@@ -1,4 +1,4 @@
-Tower Defense v5
+Tower Defense v6
 
 TowerDefense-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -8,7 +8,7 @@ TowerDefense-offline.html
 vercel-web/
   The packed web build to deploy. Upload the CONTENTS of this folder as the site root (same as v4),
   e.g. drag the folder into a new Vercel deployment, or run inside it:  vercel --prod
-  New in v5: /editor/ (skill tree, data and model editors). On the website they can only read the
+  Includes /editor/ (skill tree, data and model editors). On the website they can only read the
   data (Save downloads files); to save straight into the game, use them from the project folder below.
   Remake it with:  node tools/build.js && node tools/pack.js   (output: project/dist/web)
 
@@ -16,4 +16,4 @@ project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
   After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/TowerDefense-offline.html).
-  README.md: everything new in v5 (damage types, enchanted monsters, trees, editors). DATA_GUIDE.md: every JSON setting.
+  README.md: everything new (v6: mana, attack branches and forms, the new hero tree; v5: damage types, enchanted monsters, editors). DATA_GUIDE.md: every JSON setting.

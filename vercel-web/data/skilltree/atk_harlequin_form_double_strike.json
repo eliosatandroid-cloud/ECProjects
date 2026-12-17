@@ -1,0 +1,25 @@
+{
+  "id": "atk_harlequin_form_double_strike",
+  "branch": "attack",
+  "name": "Double Strike",
+  "icon": "⚔",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: Two quick cuts for every swing. Once learned, choose it with \"Use this attack\". Costs 1.2 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_harlequin_more"
+  ],
+  "classes": [
+    "harlequin"
+  ],
+  "unlockAttack": "double_strike"
+}

@@ -1,10 +1,11 @@
 {
   "id": "el_poison_crit",
+  "branch": "poison",
   "name": "Enfeebling Crits",
   "icon": "🥀",
   "pos": [
-    12,
-    1
+    0,
+    2
   ],
   "cost": {
     "gem": "emerald",

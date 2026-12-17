@@ -1,0 +1,24 @@
+{
+  "id": "thunder_slash",
+  "name": "Thunder Slash",
+  "icon": "⚡",
+  "type": "melee",
+  "damage": 16,
+  "damageType": "lightning",
+  "cooldown": 0.6,
+  "range": 2.3,
+  "arc": 120,
+  "knockback": 0.3,
+  "color": "#fff36b",
+  "anim": [
+    "swing_dual",
+    "swing_1h"
+  ],
+  "sound": "zap",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A cut charged with lightning. Crits shock.",
+  "mana": 1.7,
+  "attack": true,
+  "form": "slash"
+}

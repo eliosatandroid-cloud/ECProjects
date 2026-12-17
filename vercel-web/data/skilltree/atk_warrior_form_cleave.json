@@ -1,0 +1,25 @@
+{
+  "id": "atk_warrior_form_cleave",
+  "branch": "attack",
+  "name": "Cleave",
+  "icon": "🪓",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A wide, heavy sweep that hits everything around the front of you. Once learned, choose it with \"Use this attack\". Costs 2.3 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_warrior_more"
+  ],
+  "classes": [
+    "warrior"
+  ],
+  "unlockAttack": "cleave"
+}

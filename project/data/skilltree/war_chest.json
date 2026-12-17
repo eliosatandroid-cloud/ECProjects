@@ -1,9 +1,10 @@
 {
   "id": "war_chest",
+  "branch": "fortune",
   "name": "War Chest",
   "icon": "💰",
   "pos": [
-    7,
+    2,
     1
   ],
   "cost": {

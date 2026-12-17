@@ -1,10 +1,11 @@
 {
   "id": "el_lightning_crit",
+  "branch": "lightning",
   "name": "Shocking Crits",
   "icon": "🔋",
   "pos": [
-    14,
-    1
+    0,
+    2
   ],
   "cost": {
     "gem": "topaz",

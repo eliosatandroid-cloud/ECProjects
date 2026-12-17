@@ -17,5 +17,7 @@
   "sound": "swing",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "A sweeping cut at the enemies in front."
+  "description": "A sweeping cut at the enemies in front.",
+  "mana": 1.5,
+  "attack": true
 }

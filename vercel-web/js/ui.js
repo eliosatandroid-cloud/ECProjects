@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
+import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
@@ -9,7 +9,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
-const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Attack speed', critChance: 'Crit chance', critDamage: 'Crit damage', cooldown: 'Skill cooldowns', skillDamage: 'Skill damage', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Attack speed', critChance: 'Crit chance', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per hit', manaOnKill: 'Mana per kill', manaCost: 'Attack mana cost ×', attackManaCost: 'Extra mana per attack', attackDamage: 'Attack damage', attackRange: 'Attack range', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
 
 const RES_ICON = { physical: '🛡', fire: '🔥', cold: '❄', poison: '☠', arcane: '✦', lightning: '⚡', seismic: '〰' };
 
@@ -58,7 +58,6 @@ export class UI {
     $('rot-right').addEventListener('click', () => this.game.rotate(1));
     $('next-wave').addEventListener('click', () => this.game.callEarly());
     $('dash-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.dashQueued = true; });
-    for (const b of document.querySelectorAll('.act.skill')) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
     $('panel').addEventListener('click', (e) => this.panelClick(e));
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
@@ -112,6 +111,10 @@ export class UI {
     const t = this.P.totals, w = this.data.warnings;
     const step = this.setupStep();
     $('title-hello').textContent = this.P.name ? `Commander ${this.P.name}` : '';
+    { // version and patch notes (data/game.json "version", "patchNotes")
+      const G = this.data.game, notes = G.patchNotes || [];
+      $('title-patch').innerHTML = `<div class="ver">Version ${esc(G.version || '')}</div>` + notes.map((n, i) => `<div class="${i ? 'old' : ''}"><h4>${esc(n.version)}<small>${esc(n.title || '')}</small></h4><ul>${(n.notes || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    }
     let foot = step === 'hero' || step === 'towers' ? `<span class="warn">Spend your free ${step === 'hero' ? 'hero' : 'tower'} tree point before the first battle (press Play).</span><br>` : '';
     foot += t.runs ? `Runs ${t.runs} · Best wave ${t.bestWave} · Monsters slain ${fmt(t.kills)}` : 'Defend the cavern: build towers on the tiles, collect what the monsters drop.';
     if (w.length) foot += `<br><span class="warn">⚠ ${w.length} data warning${w.length > 1 ? 's' : ''} (see the browser console)</span>`;
@@ -226,32 +229,39 @@ export class UI {
     const D = this.data;
     const cards = sorted(D.classes).map((c) => {
       const st = heroStats(D, this.P, c.id);
-      const basic = D.skills[c.basic];
-      const learned = heroSkills(D, this.P, c.id);
-      const skills = (c.skills || []).map((id, i) => { const s = D.skills[id]; return s ? `${s.icon || ''} ${esc(s.name)}${learned[i] ? '' : ' <em>(learn in the tree)</em>'}` : id; });
+      const basic = D.skills[heroAttack(D, this.P, c.id)];
+      const forms = attackForms(D, this.P, c.id).slice(1).map((id) => D.skills[id]).filter(Boolean);
+      const skills = forms.length ? forms.map((s) => `${s.icon || ''} ${esc(s.name)}`) : ['<em>New forms in the Attack branch</em>'];
       const items = Object.values(c.items || {}).map((id) => D.items[id]).filter(Boolean);
       return `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">
         <h3>${esc(c.name)}</h3><div class="sub">${esc(c.title || '')}</div><p>${esc(c.description || '')}</p>
-        <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Attack</span><span>${basic ? `${basic.icon || ''} ${esc(basic.name)}` : '-'}</span><span>Skills</span><span>${skills.join('<br>')}</span></div>
+        <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${basic.icon || ''} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
         <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => `${STAT_NAMES[s.stat] || s.stat} ${s.mode === 'mult' ? pct(s.value) : (s.value > 0 ? '+' : '') + s.value}`).join(', '))}</em></div>`).join('')}</div>
       </div>`;
     });
     const st = heroStats(D, this.P, this.P.classId);
     const summary = Object.entries(STAT_NAMES).map(([k, n]) => {
       let v = st[k]; if (v === undefined) return '';
-      const isMul = ['damage', 'attackSpeed', 'cooldown', 'skillDamage', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
-      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
+      const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
+      if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
+      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' || k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
       return `<span>${n}</span><span>${v}</span>`;
     }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
       let o = '';
       for (const t of TYPES) {
         if (st[t + 'Damage'] && Math.abs(st[t + 'Damage'] - 1) > 1e-6) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} damage</span><span>${Math.round(st[t + 'Damage'] * 100)}%</span>`;
         const cp = st[t + 'CritPower']; if (cp) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} crit power</span><span>+${Math.round(cp * 100)}%</span>`;
+        if (st[t + 'Flat']) o += `<span>${typeIcon(D, t)} Flat ${t} damage</span><span>+${st[t + 'Flat']}</span>`;
       }
       if (st.critEffect) o += `<span>Crit effect strength</span><span>+${Math.round(st.critEffect * 100)}%</span>`;
       if (st.critDuration) o += `<span>Crit effect duration</span><span>+${Math.round(st.critDuration * 100)}%</span>`;
       if (st.critFreeze) o += `<span>Cold crits freeze</span><span>${Math.round(st.critFreeze * 100)}%</span>`;
       if (st.novaChain) o += `<span>Seismic nova chains</span><span>+${st.novaChain}</span>`;
+      if (st.extraHits) o += `<span>Extra hits</span><span>+${Math.round(st.extraHits * 100)}%</span>`;
+      if (st.extraProj) o += `<span>Extra shots</span><span>+${Math.round(st.extraProj * 100)}%</span>`;
+      if (st.pierce) o += `<span>Pierce</span><span>+${Math.round(st.pierce * 100)}%</span>`;
+      if (st.splash) o += `<span>Shockwave</span><span>${st.splash.toFixed(2)} m</span>`;
+      if (st.attackArc) o += `<span>Wider swings</span><span>+${st.attackArc}°</span>`;
       for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${m[1]} → ${m[2].toLowerCase()}</span><span>+${Math.round(v * 100)}%</span>`; }
       return o;
     })();
@@ -279,40 +289,88 @@ export class UI {
       (this.towerEvo && !open ? `<div class="evo-gate">🔒 The ${esc(D.towers[id].name)} evolution tree opens at <b>${need}</b> points in its primary tree (you have ${have}). Its upgrades are wilder, and every point makes these towers look stronger.</div>` : '');
   }
 
+  /** The hero tree's branches for the current class: [{ id, name, icon, root, nodes, spent }] (game.json "heroBranches" gives the order). */
+  heroBranches() {
+    const D = this.data, P = this.P;
+    const all = Object.values(D.skilltree).filter((n) => !n.classes || n.classes.includes(P.classId));
+    const order = (D.game.heroBranches || []).map((b) => b.id);
+    const ids = [...new Set(all.map((n) => n.branch || 'other'))].sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99));
+    return ids.map((id) => {
+      const nodes = all.filter((n) => (n.branch || 'other') === id);
+      const meta = (D.game.heroBranches || []).find((b) => b.id === id) || { name: id, icon: '•' };
+      const root = nodes.find((n) => !(n.requires || []).length) || nodes[0];
+      return { id, name: meta.name, icon: meta.icon, root, nodes, spent: nodes.reduce((a, n) => a + (P.hero[n.id] || 0), 0) };
+    });
+  }
+
   renderTree(treeKey) {
     const D = this.data, P = this.P;
     const table = treeKey === 'hero' ? D.skilltree : D.towertree;
-    const nodes = Object.values(table).filter((n) => treeKey === 'hero' ? (!n.classes || n.classes.includes(P.classId)) : n.tree === this.towerTab && !!n.evolution === !!this.towerEvo);
+    let nodes, branches = null;
+    if (treeKey === 'hero') {
+      branches = this.heroBranches();
+      if (!branches.some((b) => b.id === this.heroBranch)) this.heroBranch = branches[0] && branches[0].id;
+      const br = branches.find((b) => b.id === this.heroBranch);
+      nodes = br ? br.nodes : [];
+    } else nodes = Object.values(table).filter((n) => n.tree === this.towerTab && !!n.evolution === !!this.towerEvo);
     const view = $(treeKey === 'hero' ? 'hero-tree-view' : 'tower-tree-view');
     const info = $(treeKey === 'hero' ? 'hero-node-info' : 'tower-node-info');
     const selKey = treeKey === 'hero' ? 'selHeroNode' : 'selTowerNode';
-    const maxX = Math.max(0, ...nodes.map((n) => n.pos[0])), maxY = Math.max(0, ...nodes.map((n) => n.pos[1]));
+    // hero: the first node of every branch in a column; picking one opens its branch
+    if (treeKey === 'hero') {
+      const col = $('hero-branches');
+      col.innerHTML = branches.map((b) => {
+        const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
+        const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
+        return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || b.icon}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pts` : ''}</small></div></div>`;
+      }).join('');
+      col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => {
+        const b = branches.find((x) => x.id === el.dataset.branch);
+        this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero');
+      }));
+    }
+    const minX = Math.min(...nodes.map((n) => n.pos[0])), minY = Math.min(...nodes.map((n) => n.pos[1]));
+    const ox = treeKey === 'hero' && nodes.length ? minX : 0, oy = treeKey === 'hero' && nodes.length ? minY : 0;
+    const px = (n) => n.pos[0] - ox, py = (n) => n.pos[1] - oy;
+    const maxX = Math.max(0, ...nodes.map(px)), maxY = Math.max(0, ...nodes.map(py));
     const small = window.innerHeight < 520 || window.innerWidth < 700, GX = small ? 78 : 92, GY = small ? 80 : 92; // closer together on phones: bigger trees fit better
     const W = maxX * GX + 70, H = maxY * GY + 70;
     const ranks = P[treeKey];
+    const inView = new Set(nodes.map((n) => n.id));
     let lines = '';
     for (const n of nodes) for (const r of n.requires || []) {
-      const m = table[r]; if (!m) continue;
+      const m = table[r]; if (!m || !inView.has(r)) continue;
       const on = (ranks[r] || 0) > 0;
-      lines += `<line x1="${m.pos[0] * GX + 35}" y1="${m.pos[1] * GY + 35}" x2="${n.pos[0] * GX + 35}" y2="${n.pos[1] * GY + 35}" stroke="${on ? '#d9a640' : '#3a4152'}" stroke-width="${on ? 4 : 3}" />`;
+      lines += `<line x1="${px(m) * GX + 35}" y1="${py(m) * GY + 35}" x2="${px(n) * GX + 35}" y2="${py(n) * GY + 35}" stroke="${on ? '#d9a640' : '#3a4152'}" stroke-width="${on ? 4 : 3}" />`;
     }
-    let html = (treeKey === 'towers' ? this.evoSwitchHtml() : '') + `<div class="tree-inner${treeKey === 'towers' && this.towerEvo ? ' evo' : ''}" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${lines}</svg>`;
+    const z = this.treeZoom();
+    const inUse = treeKey === 'hero' ? heroAttack(D, P, P.classId) : null;
+    let html = (treeKey === 'towers' ? this.evoSwitchHtml() : '') + this.zoomHtml() + `<div class="tree-sizer" style="width:${(W + 40) * z}px;height:${(H + 40) * z}px"><div class="tree-inner${treeKey === 'towers' && this.towerEvo ? ' evo' : ''}" style="width:${W}px;height:${H}px;transform:scale(${z})"><svg width="${W}" height="${H}">${lines}</svg>`;
     for (const n of nodes) {
       const rk = ranks[n.id] || 0, c = canLearn(D, P, treeKey, n), gem = D.materials[n.cost.gem] || {};
       const reqOk = (n.requires || []).every((r) => (ranks[r] || 0) > 0);
-      const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this[selKey] === n.id ? 'sel' : ''].join(' ');
-      html += `<div class="${cls}" data-node="${n.id}" style="left:${n.pos[0] * GX + 35}px;top:${n.pos[1] * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div>`;
+      const using = n.unlockAttack && n.unlockAttack === inUse;
+      const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this[selKey] === n.id ? 'sel' : '', n.unlockAttack ? 'form' : '', using ? 'using' : ''].join(' ');
+      html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? 'in use' : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
     }
-    html += '</div>';
+    html += '</div></div>';
     view.innerHTML = html;
     view.querySelectorAll('.node').forEach((el) => el.addEventListener('click', () => { this[selKey] = el.dataset.node; this.renderTree(treeKey); }));
+    this.wireZoom(view, treeKey);
     view.querySelectorAll('[data-evo]').forEach((b) => b.addEventListener('click', () => { this.towerEvo = b.dataset.evo === '1'; this.selTowerNode = null; this.renderTree(treeKey); }));
-    if (!this[selKey] || !table[this[selKey]] || !nodes.includes(table[this[selKey]])) this[selKey] = null;
+    if (!this[selKey] || !table[this[selKey]] || !nodes.includes(table[this[selKey]])) this[selKey] = treeKey === 'hero' && nodes.length ? (nodes.find((n) => !(n.requires || []).length) || nodes[0]).id : null;
     const n = this[selKey] && table[this[selKey]];
     let ih = '';
     if (n) {
       const rk = ranks[n.id] || 0, c = canLearn(D, P, treeKey, n), gem = D.materials[n.cost.gem] || {};
-      const extra = typeof n.unlockSkill === 'number' && treeKey === 'hero' ? (() => { const s = D.skills[(D.classes[P.classId].skills || [])[n.unlockSkill]]; return s ? `<div class="desc">${s.icon || ''} <b>${esc(s.name)}</b>: ${esc(s.description || '')}</div>` : ''; })() : '';
+      // attack forms: pick which one the hero uses (the branch's first node is the weapon's own attack)
+      const formId = treeKey === 'hero' ? (n.unlockAttack || (n.branch === 'attack' && !(n.requires || []).length ? weaponAttack(D, P.classId) : null)) : null;
+      let extra = '';
+      if (formId && D.skills[formId]) {
+        const f = D.skills[formId], has = attackForms(D, P, P.classId).includes(formId), using = heroAttack(D, P, P.classId) === formId;
+        extra = `<div class="form-card"><b>${f.icon || ''} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` +
+          (using ? '<div class="using-tag">✔ Your attack now</div>' : has ? '<button class="btn" id="use-attack">Use this attack</button>' : '<div class="muted">Learn it to use it.</div>') + '</div>';
+      }
       const evoNote = n.evolution ? `<div class="desc evo-note">⚡ Evolution: every point here also makes your ${esc((D.towers[n.tree] || {}).name || n.tree)}s look a little stronger.</div>` : '';
       ih = `<h3>${n.icon || ''} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + n.maxPoints : ' (no limit)'}</div>` +
         (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">Free starting point: costs no gems</div>` : `<div class="cost">Next point: <span style="color:${gem.color}">${gem.icon || '♦'} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">(you have ${P.gems[n.cost.gem] || 0})</span></div>`) : '') +
@@ -323,6 +381,12 @@ export class UI {
     const spent = Object.values(ranks).reduce((a, b) => a + b, 0);
     if (spent) ih += `<button class="btn ghost tiny" id="refund-btn" style="margin-top:auto">Refund all points in this ${treeKey === 'hero' ? 'tree' : 'section'}</button>`;
     info.innerHTML = ih;
+    const ua = info.querySelector('#use-attack');
+    if (ua) ua.addEventListener('click', () => {
+      const id = n.unlockAttack || weaponAttack(D, P.classId);
+      P.attackForm = { ...(P.attackForm || {}), [P.classId]: id }; saveProfile(P);
+      this.toast(`${D.skills[id].name} is your attack now`, '', 1.6); this.renderTree(treeKey);
+    });
     const lb = info.querySelector('#learn-btn');
     if (lb) lb.addEventListener('click', () => {
       const before = this.setupStep();
@@ -336,6 +400,47 @@ export class UI {
     if (treeKey === 'towers' && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
     const rb = info.querySelector('#refund-btn');
     if (rb) rb.addEventListener('click', () => { if (confirm('Give back every gem spent here?')) { refundTree(D, P, treeKey); this.refreshWallets(); this.renderTree(treeKey); } });
+  }
+
+  treeZoom() { return Math.min(1.6, Math.max(0.4, +(this.P.settings.treeZoom || 1))); }
+  zoomHtml() { return `<div class="tree-zoom-pin"><div class="tree-zoom"><button class="btn tiny" data-zoom="-1" title="Zoom out">−</button><span>${Math.round(this.treeZoom() * 100)}%</span><button class="btn tiny" data-zoom="1" title="Zoom in">+</button></div></div>`; }
+
+  /** Zoom a tree: the − / + buttons, Ctrl + mouse wheel, or two fingers. Keeps the point under the fingers / mouse in place. */
+  setTreeZoom(view, z, cx, cy) {
+    const old = this.treeZoom();
+    z = Math.min(1.6, Math.max(0.4, z));
+    if (Math.abs(z - old) < 0.001) return;
+    const r = view.getBoundingClientRect();
+    const fx = cx === undefined ? r.width / 2 : cx - r.left, fy = cy === undefined ? r.height / 2 : cy - r.top;
+    const sx = (view.scrollLeft + fx) / old, sy = (view.scrollTop + fy) / old;
+    this.P.settings.treeZoom = Math.round(z * 100) / 100;
+    const inner = view.querySelector('.tree-inner'), sizer = view.querySelector('.tree-sizer');
+    if (inner && sizer) {
+      const W = parseFloat(inner.style.width), H = parseFloat(inner.style.height);
+      inner.style.transform = `scale(${z})`; sizer.style.width = `${(W + 40) * z}px`; sizer.style.height = `${(H + 40) * z}px`;
+    }
+    const lab = view.querySelector('.tree-zoom span'); if (lab) lab.textContent = `${Math.round(z * 100)}%`;
+    view.scrollLeft = sx * z - fx; view.scrollTop = sy * z - fy;
+    clearTimeout(this.zoomSaveT); this.zoomSaveT = setTimeout(() => saveProfile(this.P), 600);
+  }
+
+  wireZoom(view) {
+    view.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => this.setTreeZoom(view, this.treeZoom() * (+b.dataset.zoom > 0 ? 1.2 : 1 / 1.2))));
+    if (view.dataset.zoomWired) return;
+    view.dataset.zoomWired = '1';
+    view.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); this.setTreeZoom(view, this.treeZoom() * (e.deltaY > 0 ? 1 / 1.1 : 1.1), e.clientX, e.clientY); }, { passive: false });
+    const pts = new Map(); let pinch = 0;
+    view.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    view.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch > 0) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (d > 0) { this.setTreeZoom(view, this.treeZoom() * (d / pinch), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; }
+      }
+    });
+    const end = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
+    view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
   }
 
   /** How many points (up to `most`) the gems on hand would buy for a node right now (free starting points are learned one at a time). */
@@ -367,6 +472,7 @@ export class UI {
       ['damageNumbers', 'Damage numbers', 'check'],
       ['showGrid', 'Show the tile grid under the mouse', 'check'],
       ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
+      ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
       ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
       ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
       ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
@@ -415,13 +521,9 @@ export class UI {
   hudStart(w) {
     $('hud').classList.remove('hidden');
     const D = this.data;
-    const skills = w.skills;
-    for (let i = 0; i < 2; i++) {
-      const b = $(`skill-${i + 1}`), id = skills[i], s = id && D.skills[id];
-      b.classList.toggle('locked', !s);
-      b.querySelector('.ic').textContent = s ? s.icon || '★' : '🔒';
-      b.title = s ? `${s.name}: ${s.description}` : 'Learn this skill in the hero skill tree';
-    }
+    const atk = D.skills[w.P.attack];
+    $('attack-ind').querySelector('.ic').textContent = atk ? atk.icon || '⚔' : '⚔';
+    $('attack-ind').title = atk ? `${atk.name} (automatic): ${atk.description}` : '';
     this.closePanel();
     $('build-hint').style.opacity = 1;
     $('hud-name').textContent = this.P.name || '';
@@ -430,7 +532,7 @@ export class UI {
     const K = this.P.settings.keys, kn = (k) => (k === ' ' ? 'Space' : (k || '').toUpperCase());
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
-    $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2); $('dash-btn').querySelector('.key').textContent = kn(K.dash);
+    $('dash-btn').querySelector('.key').textContent = kn(K.dash);
     this.hintTimer = 12;
     this.hudT = 0;
   }
@@ -451,11 +553,15 @@ export class UI {
     const h = w.hero, D = this.data;
     // cooldowns every frame
     const cdFrac = (id, full) => (id && w.hero.cd[id] > 0 ? Math.min(1, w.hero.cd[id] / full) : 0);
-    for (let i = 0; i < 2; i++) {
-      const id = w.skills[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
-      const f = s ? cdFrac(id, s.cooldown * w.stats.cooldown) : 0;
-      b.querySelector('.cd').style.height = `${f * 100}%`;
-      b.classList.toggle('ready', !!s && f === 0);
+    { // the attack: its mana cost, greyed out when there is not enough mana (the weak free attack)
+      const atk = D.skills[w.P.attack], cost = atk ? w.attackCost(w.P, atk) : 0, weak = h.mana < cost;
+      const b = $('attack-ind');
+      b.classList.toggle('weak', weak);
+      if (this.lastAtkCost !== cost) { this.lastAtkCost = cost; $('attack-cost').textContent = `🔷${cost.toFixed(1)}`; }
+      if (this.lastAtk !== w.P.attack) { this.lastAtk = w.P.attack; b.querySelector('.ic').textContent = atk ? atk.icon || '⚔' : '⚔'; }
+      $('hud-mp').style.width = `${h.maxMana ? (h.mana / h.maxMana) * 100 : 0}%`;
+      $('hud-mp-txt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana || 0)}`;
+      $('hud-mp').parentNode.classList.toggle('low', weak);
     }
     const ds = D.skills.dash;
     $('dash-btn').querySelector('.cd').style.height = `${cdFrac('dash', (ds ? ds.cooldown : 4) * w.stats.cooldown) * 100}%`;

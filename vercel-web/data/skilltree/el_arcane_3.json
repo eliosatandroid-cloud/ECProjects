@@ -1,9 +1,10 @@
 {
   "id": "el_arcane_3",
+  "branch": "arcane",
   "name": "Mystic Edge",
   "icon": "🗡",
   "pos": [
-    13,
+    2,
     2
   ],
   "cost": {
@@ -16,11 +17,16 @@
       "stat": "gainPhysicalArcane",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "Physical hits also deal arcane damage. +5% per point.",
+  "description": "Physical hits also deal arcane damage. +5% per point. Each point: attacks cost +0.05 mana.",
   "maxPoints": 10,
   "requires": [
-    "el_arcane_crit"
+    "el_arcane"
   ]
 }

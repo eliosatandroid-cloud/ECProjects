@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroSkills, towerTreeMods, factor } from './profile.js';
+import { heroStats, heroAttack, towerTreeMods, factor } from './profile.js';
 import { TYPES, hitExtras, typeDamageStat, GAINS, critPowerStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -69,7 +69,7 @@ export class World {
   get hero() { return this.P.hero; }
   get run() { return this.P.run; }
   get stats() { return this.P.stats; }
-  get skills() { return this.P.skills; }
+  get skills() { return []; }
   get cls() { return this.P.cls; }
   get classId() { return this.P.classId; }
   heroes() { const out = []; for (const P of this.players.values()) if (P.hero) out.push(P.hero); return out; }
@@ -281,11 +281,12 @@ export class World {
     for (const P of this.players.values()) {
       const st = heroStats(this.data, P.profile, P.classId);
       P.stats = st;
-      P.skills = heroSkills(this.data, P.profile, P.classId);
+      P.skills = [];
+      P.attack = heroAttack(this.data, P.profile, P.classId); // the weapon's attack, or the form picked in the Attack branch
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
       P.hero = {
         pid: P.pid, x: c.x + Math.cos(a) * off, z: c.z + Math.sin(a) * off, face: c.face, r: 0.4,
-        hp: st.maxHp, maxHp: st.maxHp, level: 1, xp: 0, dead: false, respawn: 0,
+        hp: st.maxHp, maxHp: st.maxHp, mana: st.maxMana || 0, maxMana: st.maxMana || 0, level: 1, xp: 0, dead: false, respawn: 0,
         cd: {}, act: null, dashT: 0, dashVx: 0, dashVz: 0, invuln: 1.5, lastHurt: -9, moveX: 0, moveZ: 0, moving: false, aim: null,
       };
       P.run = { gold: Math.round(st.startGold), stones: 0, gems: {}, kills: 0, wave: 0, bossesKilled: 0, earnedGold: 0, startTime: 0 };
@@ -457,7 +458,26 @@ export class World {
     return bonus;
   }
 
+  /** Waves whose every monster is defeated: hand out the gem reward. */
+  checkWaveRewards() {
+    const En = this.G.enchanted;
+    if (!this.waveRewards || !this.waveRewards.length || !En || !En.waveReward) return;
+    for (let i = this.waveRewards.length - 1; i >= 0; i--) {
+      const w = this.waveRewards[i];
+      let left = false;
+      for (const e of this.enemies.values()) if (e.wave === w) { left = true; break; }
+      if (left) continue;
+      this.waveRewards.splice(i, 1);
+      for (const P of this.players.values()) {
+        const g = this.pickGem();
+        P.run.gems[g] = (P.run.gems[g] || 0) + En.waveReward;
+        this.emit({ k: 'waveGem', pid: P.pid, mat: g, v: En.waveReward, x: P.hero.x, z: P.hero.z, wave: w });
+      }
+    }
+  }
+
   updateWaves(dt) {
+    this.checkWaveRewards();
     const ws = this.waveState, W = this.G.waves || {};
     if (ws.phase === 'break') {
       ws.timer -= dt;
@@ -468,15 +488,8 @@ export class World {
     const maxAlive = W.maxAlive || 70;
     while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive) this.spawnEnemy(ws.queue.shift());
     if (!ws.queue.length) {
-      // a wave without an enchanted monster: every player gets one random gem
-      const En = this.G.enchanted;
-      if (En && ws.cur && !ws.cur.ench && En.waveReward) {
-        for (const P of this.players.values()) {
-          const g = this.pickGem();
-          P.run.gems[g] = (P.run.gems[g] || 0) + En.waveReward;
-          this.emit({ k: 'waveGem', pid: P.pid, mat: g, v: En.waveReward, x: P.hero.x, z: P.hero.z, wave: this.wave });
-        }
-      }
+      // a wave without an enchanted monster: every player gets one random gem, once all its monsters are defeated
+      if (ws.cur && !ws.cur.ench) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
       ws.phase = 'break';
       ws.timer = W.breakTime || 15;
       ws.next = this.planWave(this.wave + 1);
@@ -507,7 +520,7 @@ export class World {
     const g = q.gate, spread = this.tile * 0.7;
     const side = (Math.random() - 0.5) * 2 * spread;
     const e = {
-      id: this.nextId++, def, type: q.type, boss: !!q.boss, elite: !!q.elite,
+      id: this.nextId++, def, type: q.type, boss: !!q.boss, elite: !!q.elite, wave: this.wave,
       x: g.sx + g.dir[1] * side, z: g.sz + g.dir[0] * side, face: Math.atan2(g.dir[1], g.dir[0]),
       r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1) * es, scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1) * es,
       hp: def.hp * hpM, maxHp: def.hp * hpM, dmgM, speed: (def.speed || 2.5) * spM, armour: def.armour || 0,
@@ -583,8 +596,7 @@ export class World {
   heroDamageMult(P, skill) {
     const lv = (this.G.hero && this.G.hero.perLevel) || {};
     let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1));
-    if (skill && skill.id !== P.cls.basic) m *= P.stats.skillDamage || 1;
-    return m;
+    return m * (P.stats.attackDamage || 1);
   }
 
   nearestEnemy(x, z, range, filter) {
@@ -618,6 +630,7 @@ export class World {
     const H = this.G.hero || {};
     const regen = st.hpRegen + (this.t - h.lastHurt > (H.outOfCombatAfter || 4) ? H.regenOutOfCombat || 0 : 0); // catch your breath between fights
     if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + regen * dt);
+    if (h.mana < h.maxMana) h.mana = Math.min(h.maxMana, h.mana + this.manaRegen(P) * dt);
     if (h.act) { h.act.t += dt; if (h.act.t >= h.act.dur) h.act = null; }
 
     // dash
@@ -639,23 +652,16 @@ export class World {
     }
     if (input && input.dash && !(h.cd.dash > 0)) this.heroDash(P, input);
 
-    // skills 1 and 2
-    for (let s = 0; s < 2; s++) {
-      if (!(input && input.skill && input.skill[s])) continue;
-      const id = P.skills[s];
-      if (!id) continue;
-      const sk = data.skills[id];
-      if (!(h.cd[id] > 0)) this.heroUse(P, sk, input.aim, true);
-    }
-    // basic attack: automatic at the nearest enemy in reach (or wherever the mouse aims while held)
-    const basic = data.skills[P.cls.basic];
-    if (basic && !(h.cd[basic.id] > 0)) {
+    // the attack: automatic at the nearest enemy in reach (or wherever the mouse aims while held)
+    const basic = data.skills[P.attack] || data.skills[P.cls.basic];
+    if (basic && !(h.cd.attack > 0)) {
       const auto = input ? input.autoAttack !== false : true;
-      if (input && input.aim && input.fire) this.heroUse(P, basic, input.aim, false);
+      if (input && input.aim && input.fire) this.heroUse(P, basic, input.aim);
       else if (auto) {
-        const reach = basic.type === 'melee' ? basic.range + 0.3 : basic.range * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
+        const rng = (basic.range || 2) * (st.attackRange || 1);
+        const reach = basic.type === 'melee' ? rng + 0.3 : rng * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
         const tgt = this.nearestEnemy(h.x, h.z, reach);
-        if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id }, false);
+        if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id });
       }
     }
     this.pushOutOfEnemies(h);
@@ -666,16 +672,25 @@ export class World {
     let dx = input.mx || 0, dz = input.mz || 0;
     if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
     const l = Math.hypot(dx, dz) || 1;
-    h.dashT = sk.duration; h.dashVx = (dx / l) * sk.distance / sk.duration; h.dashVz = (dz / l) * sk.distance / sk.duration;
+    const dist = sk.distance * (P.stats.dashDistance || 1);
+    h.dashT = sk.duration; h.dashVx = (dx / l) * dist / sk.duration; h.dashVz = (dz / l) * dist / sk.duration;
     h.invuln = Math.max(h.invuln, sk.duration + 0.05);
     h.cd.dash = sk.cooldown * P.stats.cooldown;
     h.face = Math.atan2(dz, dx);
     this.emit({ k: 'dash', pid: P.pid, x: h.x, z: h.z, sound: sk.sound });
   }
 
-  /** Use a hero skill towards aim ({x, z} or null: the nearest enemy, else straight ahead). */
-  heroUse(P, sk, aim, isSkill) {
-    const h = P.hero, st = P.stats;
+  manaRegen(P) {
+    const lv = (this.G.hero && this.G.hero.perLevel) || {};
+    return (P.stats.manaRegen || 0) * (1 + (lv.manaRegen || 0) * (P.hero.level - 1));
+  }
+
+  /** Mana one attack costs: the attack's own cost plus what the damage passives add, times the cost cuts. */
+  attackCost(P, sk) { return Math.max(0, ((sk.mana || 0) + (P.stats.attackManaCost || 0)) * (P.stats.manaCost || 1)); }
+
+  /** The hero's attack towards aim ({x, z} or null: the nearest enemy, else straight ahead). Costs mana; with too little, a weak free attack. */
+  heroUse(P, sk, aim) {
+    const h = P.hero, st = P.stats, H = this.G.hero || {};
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
       const t = this.nearestEnemy(h.x, h.z, (sk.range || 6) + 2);
@@ -683,39 +698,57 @@ export class World {
     }
     const face = Math.atan2(tz - h.z, tx - h.x);
     h.face = face;
-    const as = isSkill ? 1 : st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1);
-    const cd = isSkill ? sk.cooldown * st.cooldown : sk.cooldown / as;
-    h.cd[sk.id] = cd;
-    h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, cd * 0.8)), slow: isSkill ? 0.5 : 0.2 };
+    const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1);
+    const cd = sk.cooldown / as;
+    h.cd.attack = cd;
+    h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, cd * 0.8)), slow: 0.2 };
+    const cost = this.attackCost(P, sk), weak = h.mana < cost;
+    if (!weak) h.mana -= cost;
+    else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
     const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
     const dm = this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
-    const hit = { dmg: (sk.damage || 0) * dm, type: ty, crit: (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra: hx.extra, ce: hx.ce };
+    const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
+    let base = (sk.damage || 0) * dm;
+    const extra = weak ? [] : hx.extra.slice();
+    // flat damage of each type (element branches): raised by the damage bonuses; part of the attack, or an extra hit of that type
+    const flats = [];
+    for (const t of TYPES) { const f = st[t + 'Flat'] || 0; if (f > 0) flats.push([t, f * this.heroDamageMult(P, sk) * (st[typeDamageStat(t)] || 1)]); }
+    for (const [t, f] of flats) if (t === ty) base += f;
+    for (const [t, f] of flats) if (t !== ty && base > 0) extra.push({ type: t, share: f / base });
+    const hit = { dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance, critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
+    const range = (sk.range || 2) * (st.attackRange || 1);
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
       case 'melee': {
-        const pulses = sk.pulses || 1;
+        const pulses = (sk.pulses || 1) + (weak ? 0 : this.rollCount(st.extraHits || 0));
+        const arc = Math.min(360, (sk.arc || 120) + (st.attackArc || 0)), splash = weak ? 0 : st.splash || 0;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
-            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: sk.range, arc: sk.arc, color: sk.color, ring: sk.hitEffect === 'ring' });
+            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring' });
+            const struck = [];
             for (const e of [...this.enemies.values()]) {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
-              if (d > sk.range + e.r) continue;
-              if (sk.arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (sk.arc * Math.PI) / 360 + 0.15) continue;
-              this.damageEnemy(e, hit, h.x, h.z);
+              if (d > range + e.r) continue;
+              if (arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (arc * Math.PI) / 360 + 0.15) continue;
+              this.damageEnemy(e, hit, h.x, h.z); struck.push(e);
               if (sk.slow) this.slowEnemy(e, sk.slow.amount, sk.slow.duration);
               if (sk.freeze && Math.random() < sk.freeze.chance) this.freezeEnemy(e, sk.freeze.duration);
               if (sk.stun) this.stunEnemy(e, sk.stun);
             }
+            // Shockwave: each struck monster bursts around itself (half damage)
+            if (splash > 0) for (const e of struck) { const x = e.x, z = e.z; this.emit({ k: 'boom', x, z, r: splash, color: sk.color }); for (const q of [...this.enemies.values()]) if (q !== e && Math.hypot(q.x - x, q.z - z) < splash + q.r) this.damageEnemy(q, { ...hit, dmg: hit.dmg * 0.5, kb: 0 }, x, z, { noFx: true }); }
           };
           if (p === 0) fire(); else this.pending.push({ t: this.t + p * (sk.pulseGap || 0.15), fn: fire });
         }
         break;
       }
       case 'projectile': {
-        const n = sk.amount || 1, spread = ((sk.spread || 0) * Math.PI) / 180;
+        const n = (sk.amount || 1) + (weak ? 0 : this.rollCount(st.extraProj || 0));
+        const spread = (Math.max(sk.spread || 0, n > 1 ? 10 * (n - 1) : 0) * Math.PI) / 180;
+        const ex = sk.explode ? { r: sk.explode.radius + (weak ? 0 : st.splash || 0), mul: sk.explode.damage } : (!weak && st.splash > 0 ? { r: st.splash, mul: 0.5 } : null);
         for (let i = 0; i < n; i++) {
           const a = face + (n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0);
-          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: sk.range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: sk.explode ? { r: sk.explode.radius, mul: sk.explode.damage } : null, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: sk.pierce || 0, hitSet: new Set(), id: this.nextId++, t: 0 });
+          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: ex, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: (sk.pierce || 0) + (weak ? 0 : this.rollCount(st.pierce || 0)), hitSet: new Set(), id: this.nextId++, t: 0 });
         }
         break;
       }
@@ -768,6 +801,9 @@ export class World {
         const old = h.maxHp;
         h.maxHp = P.stats.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1));
         if (!h.dead) h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - old) + h.maxHp * ((this.G.hero && this.G.hero.levelHeal) || 0.3));
+        const oldM = h.maxMana;
+        h.maxMana = (P.stats.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1));
+        h.mana = Math.min(h.maxMana, h.mana + (h.maxMana - oldM));
         this.emit({ k: 'level', pid: P.pid, x: h.x, z: h.z, level: h.level });
         need = X.base * Math.pow(X.growth, h.level - 1);
       }
@@ -779,6 +815,8 @@ export class World {
   damageHero(P, amount, type, x, z) {
     const h = P.hero;
     if (h.dead || h.invuln > 0 || h.dashT > 0) return;
+    const dodge = Math.min((this.G.hero && this.G.hero.maxDodge) || 0.5, P.stats.dodge || 0);
+    if (dodge > 0 && Math.random() < dodge) { this.emit({ k: 'dodge', pid: P.pid, x: h.x, z: h.z }); return; }
     const k = (this.G.armour && this.G.armour.k) || 50;
     const arm = Math.max(0, P.stats.armour || 0);
     const d = amount * (1 - arm / (arm + k)) * ((this.G.hero && this.G.hero.damageTaken) || 1);
@@ -1060,6 +1098,11 @@ export class World {
     if (hit.elite && (e.elite || e.boss || e.ench)) base *= 1 + hit.elite;
     if (hit.execute && e.hp < e.maxHp * 0.35) base *= 1 + hit.execute;
     if (hit.tower) e.lastTower = hit.tower;
+    if (hit.src === 'hero' && hit.pid && !opts.dot) {
+      e.lastHero = hit.pid; e.lastHeroT = this.t;
+      const P = this.players.get(hit.pid);
+      if (P && P.stats.manaOnHit && !opts.noFx) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnHit);
+    }
     const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - e.shred);
     const comps = [[hit.type || 'physical', 1]];
     for (const g of hit.extra || []) comps.push([g.type, g.share]);
@@ -1211,6 +1254,7 @@ export class World {
     this.kills++;
     for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
     this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss, ench: e.ench });
+    if (e.lastHero && this.t - (e.lastHeroT || 0) < 3) { const P = this.players.get(e.lastHero); if (P && P.stats.manaOnKill) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnKill); }
     this.heroGainXp(e.xp);
     // Pyre (Fire Tower evolution): a monster that dies burning bursts into flame
     if (e.burnedBy && this.t < (e.pyreUntil || 0)) {
@@ -1298,6 +1342,14 @@ export class World {
   }
 
   playerOf(pid) { return this.players.get(pid) || this.P; }
+
+  /** Metres from the hero that towers can be built (game.json towers.buildRange). A dead hero can build anywhere. */
+  buildRange() { return (this.G.towers && this.G.towers.buildRange) || 12; }
+  inBuildRange(P, i, j) {
+    const h = P && P.hero;
+    if (!h || h.dead) return true;
+    return Math.hypot(this.tx(i) - h.x, this.tx(j) - h.z) <= this.buildRange() + this.tile * 0.5;
+  }
   /** Your own towers, or towers of a player who has left. */
   canModify(t, pid = this.me) { return t.owner === pid || !this.players.has(t.owner); }
 
@@ -1309,6 +1361,7 @@ export class World {
     if (!P) return 'Not in this game';
     const why = this.canBuildAt(i, j);
     if (why) return why;
+    if (!this.inBuildRange(P, i, j)) return 'Too far away: build near your hero';
     const cost = this.buildCost(def, pid);
     if (P.run.gold < cost) return 'Not enough gold';
     P.run.gold -= cost;

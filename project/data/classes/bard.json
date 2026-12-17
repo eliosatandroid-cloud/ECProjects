@@ -6,16 +6,14 @@
   "model": "hero_bard",
   "description": "Her songs make every tower fire faster; her notes poison whole crowds.",
   "basic": "echo_note",
-  "skills": [
-    "song_valor",
-    "toxic_note"
-  ],
   "items": {
     "mainHand": "lute"
   },
   "stats": {
     "maxHp": 145,
     "hpRegen": 1.9,
-    "moveSpeed": 5.7
+    "moveSpeed": 5.7,
+    "maxMana": 65,
+    "manaRegen": 3.8
   }
 }

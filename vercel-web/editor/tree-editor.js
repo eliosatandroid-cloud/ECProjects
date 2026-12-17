@@ -5,7 +5,7 @@ import { nodeCost } from '../js/profile.js';
 const GX = 92, GY = 92, PAD = 20;
 const st = {
   work: {}, orig: {}, removed: new Set(),
-  tree: 'hero', evo: false, cls: '', sel: null, link: false,
+  tree: 'hero', evo: false, cls: '', branch: '', sel: null, link: false,
   undo: [], redo: [], stats: { hero: [], tower: [] },
 };
 
@@ -23,7 +23,7 @@ function classesOk(n) { return isHero() && st.cls !== 'all' ? !n.classes || n.cl
 function viewPaths() {
   return Object.keys(st.work).filter((p) => {
     const n = st.work[p];
-    if (isHero()) return tableOf(p) === 'skilltree' && classesOk(n);
+    if (isHero()) return tableOf(p) === 'skilltree' && classesOk(n) && (n.branch || '') === st.branch;
     return tableOf(p) === 'towertree' && n.tree === st.tree && !!n.evolution === st.evo;
   });
 }
@@ -33,6 +33,7 @@ function load() {
   for (const [p, o] of Object.entries(source.files)) if (/^(skilltree|towertree)\//.test(p) && o) { st.work[p] = clone(o); st.orig[p] = JSON.stringify(o); }
   st.stats = knownStats(source.files);
   fillClasses();
+  if (!st.branch) st.branch = (heroBranchList()[0] || {}).id || '';
   $('welcome').hidden = Object.keys(st.work).length > 0;
   if (st.sel && !st.work[st.sel]) st.sel = null;
   render();
@@ -66,6 +67,15 @@ function safeResolved() {
 }
 function towerName(id) { if (id === 'all') return '✦ All towers'; const t = (safeResolved() || {}).towers; const d = t && t[id]; return d ? `${d.icon || ''} ${d.name}` : id; }
 
+/** Hero tree branches ("branch" on each node; game.json "heroBranches" gives names and order). */
+function heroBranchList() {
+  const g = source.files['game.json'] || {}, meta = g.heroBranches || [];
+  const ids = new Set(Object.entries(st.work).filter(([p]) => tableOf(p) === 'skilltree').map(([, n]) => n.branch || ''));
+  for (const b of meta) ids.add(b.id);
+  const order = meta.map((b) => b.id);
+  return [...ids].sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99)).map((id) => ({ id, name: (meta.find((b) => b.id === id) || {}).name || id || '(no branch)', icon: (meta.find((b) => b.id === id) || {}).icon || '' }));
+}
+
 function fillClasses() {
   const s = $('cls'), keep = st.cls; s.textContent = '';
   s.append(el('option', { value: 'all', textContent: 'All classes (overlapping)' }));
@@ -83,7 +93,13 @@ function renderTrees() {
     box.append(el('div', { className: 'it' + (st.tree === tree && (tree === 'hero' || st.evo === evo) ? ' sel' : ''), onclick: () => { st.tree = tree; st.evo = evo; st.sel = null; render(); } },
       el('span', {}, label), el('span', { className: 'muted' }, d ? el('span', { className: 'dirty' }, '● ') : '', String(list.length))));
   };
-  item('🦸 Hero tree', 'hero', false, count((p) => tableOf(p) === 'skilltree'));
+  box.append(el('div', { className: 'grp' }, '🦸 Hero tree'));
+  for (const b of heroBranchList()) {
+    const list = count((p, n) => tableOf(p) === 'skilltree' && (n.branch || '') === b.id);
+    const d = list.some(([p]) => isDirty(p));
+    box.append(el('div', { className: 'it' + (isHero() && st.branch === b.id ? ' sel' : ''), onclick: () => { st.tree = 'hero'; st.branch = b.id; st.sel = null; render(); } },
+      el('span', {}, `${b.icon} ${b.name}`), el('span', { className: 'muted' }, d ? el('span', { className: 'dirty' }, '● ') : '', String(list.length))));
+  }
   for (const id of towerList()) {
     box.append(el('div', { className: 'grp' }, towerName(id)));
     item('Primary', id, false, count((p, n) => tableOf(p) === 'towertree' && n.tree === id && !n.evolution));
@@ -94,7 +110,7 @@ function renderTrees() {
 /* ----------------------------------------------------------------- checks */
 function overlaps(a, b) {
   if (a.pos[0] !== b.pos[0] || a.pos[1] !== b.pos[1]) return false;
-  if (a.tree !== b.tree || !!a.evolution !== !!b.evolution) return false;
+  if (a.tree !== b.tree || !!a.evolution !== !!b.evolution || (a.branch || '') !== (b.branch || '')) return false;
   if (a.classes && b.classes) return a.classes.some((c) => b.classes.includes(c));
   return true;
 }
@@ -144,7 +160,7 @@ function render() {
 function renderView() {
   const view = $('view'); view.textContent = '';
   $('cls-wrap').hidden = !isHero();
-  $('tree-title').textContent = isHero() ? 'Hero tree' : `${towerName(st.tree)} · ${st.evo ? 'Evolution' : 'Primary'} tree`;
+  $('tree-title').textContent = isHero() ? `Hero tree · ${(heroBranchList().find((b) => b.id === st.branch) || {}).name || st.branch} branch` : `${towerName(st.tree)} · ${st.evo ? 'Evolution' : 'Primary'} tree`;
   $('b-link').classList.toggle('on', st.link);
   const ps = viewPaths(), { bad } = checks();
   const maxX = Math.max(4, ...ps.map((p) => (st.work[p].pos || [0])[0])) + 2, maxY = Math.max(4, ...ps.map((p) => (st.work[p].pos || [0, 0])[1])) + 2;
@@ -231,7 +247,8 @@ function addNode(i, j) {
   const table = curTable();
   const id = uniqueId(table, isHero() ? 'node' : `${st.tree}${st.evo ? '_evo' : ''}_node`);
   const n = { id, name: 'New Node', icon: '✦', pos: [i, j], cost: { gem: defaultGem(), base: st.evo ? 3 : 1, growth: st.evo ? 1.4 : 1.35 }, effects: [], maxPoints: 10, description: '' };
-  if (!isHero()) { n.tree = st.tree; if (st.evo) n.evolution = true; }
+  if (!isHero()) { n.tree = st.tree; if (st.evo) n.evolution = true; } else n.branch = st.branch;
+  if (isHero() && st.cls !== 'all' && st.branch === 'attack') n.classes = [st.cls];
   if (isHero() && st.cls !== 'all') { /* a node for every class unless you tick classes */ }
   const sel = st.sel && st.work[st.sel];
   if (sel && Math.abs(sel.pos[0] - i) + Math.abs(sel.pos[1] - j) === 1) n.requires = [sel.id];
@@ -355,10 +372,13 @@ function renderPane() {
   // hero / tower specifics
   const g = el('div', { className: 'form' });
   if (table === 'skilltree') {
-    const us = el('select', {}, el('option', { value: '', textContent: 'none' }), el('option', { value: '0', textContent: 'class skill 1' }), el('option', { value: '1', textContent: 'class skill 2' }));
-    us.value = typeof n.unlockSkill === 'number' ? String(n.unlockSkill) : '';
-    us.onchange = () => soft(() => { if (us.value === '') delete n.unlockSkill; else n.unlockSkill = +us.value; });
-    g.append(...field('Unlocks skill', us));
+    const bs = el('select'); for (const b of heroBranchList()) bs.append(el('option', { value: b.id, textContent: `${b.icon} ${b.name}`, selected: (n.branch || '') === b.id }));
+    bs.onchange = () => { change(() => { n.branch = bs.value; delete n.requires; }); st.branch = bs.value; render(); };
+    g.append(...field('Branch', bs));
+    const forms = Object.entries(source.files).filter(([q, o]) => q.startsWith('skills/') && o && o.attack).map(([, o]) => o);
+    const ua = el('select', {}, el('option', { value: '', textContent: 'none' }), ...forms.map((f) => el('option', { value: f.id, textContent: `${f.icon || ''} ${f.name} (${f.id})`, selected: n.unlockAttack === f.id })));
+    ua.onchange = () => soft(() => { if (ua.value) n.unlockAttack = ua.value; else delete n.unlockAttack; });
+    g.append(...field('Unlocks attack form', ua));
     const C = Object.entries(source.files).filter(([q, o]) => q.startsWith('classes/') && o).map(([, o]) => o.id);
     const chips = el('div', { className: 'chips' });
     for (const c of C) chips.append(el('span', { className: 'chip' + ((n.classes || []).includes(c) ? ' on' : ''), onclick: () => change(() => { const s = new Set(n.classes || []); s.has(c) ? s.delete(c) : s.add(c); if (s.size) n.classes = [...s]; else delete n.classes; }) }, c));

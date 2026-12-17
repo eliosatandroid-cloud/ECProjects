@@ -1,9 +1,10 @@
 {
   "id": "precision",
+  "branch": "power",
   "name": "Precision",
   "icon": "🎯",
   "pos": [
-    2,
+    0,
     1
   ],
   "cost": {
@@ -16,9 +17,14 @@
       "stat": "critChance",
       "mode": "add",
       "perPoint": 0.02
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+2% critical strike chance per point.",
+  "description": "+2% crit chance per point. Each point: attacks cost +0.05 mana.",
   "requires": [
     "power"
   ]

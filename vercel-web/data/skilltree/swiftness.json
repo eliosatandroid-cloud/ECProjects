@@ -1,9 +1,10 @@
 {
   "id": "swiftness",
+  "branch": "speed",
   "name": "Swiftness",
   "icon": "💨",
   "pos": [
-    4,
+    1,
     0
   ],
   "cost": {

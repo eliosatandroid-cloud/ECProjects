@@ -215,11 +215,11 @@ export function wireFolderButtons(onLoaded) {
 
 /** Every stat name the game understands, with where it applies (for pickers and checks). */
 export function knownStats(files) {
-  const hero = new Set(['maxHp', 'hpRegen', 'moveSpeed', 'armour', 'damage', 'attackSpeed', 'critChance', 'critDamage', 'cooldown', 'skillDamage', 'pickupRadius', 'goldFind', 'stoneFind', 'gemFind', 'xpGain', 'startGold', 'cavernHp', 'cavernRegen', 'critEffect', 'critDuration', 'critFreeze', 'novaChain']);
+  const hero = new Set(['maxHp', 'hpRegen', 'moveSpeed', 'armour', 'damage', 'attackSpeed', 'critChance', 'critDamage', 'cooldown', 'skillDamage', 'pickupRadius', 'goldFind', 'stoneFind', 'gemFind', 'xpGain', 'startGold', 'cavernHp', 'cavernRegen', 'critEffect', 'critDuration', 'critFreeze', 'novaChain', 'maxMana', 'manaRegen', 'manaOnHit', 'manaOnKill', 'manaCost', 'attackManaCost', 'attackDamage', 'attackRange', 'attackArc', 'extraHits', 'extraProj', 'pierce', 'splash', 'dodge', 'dashDistance']);
   const tower = new Set(['critEffect', 'critDuration', 'critFreeze', 'novaChain']);
   const TYPES = ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic'];
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
-  for (const t of TYPES) { hero.add(`${t}Damage`); hero.add(`${t}CritPower`); tower.add(`${t}CritPower`); tower.add(`resist${cap(t)}`); for (const u of TYPES) if (u !== t) { hero.add(`gain${cap(t)}${cap(u)}`); tower.add(`gain${cap(t)}${cap(u)}`); } }
+  for (const t of TYPES) { hero.add(`${t}Flat`); hero.add(`${t}Damage`); hero.add(`${t}CritPower`); tower.add(`${t}CritPower`); tower.add(`resist${cap(t)}`); for (const u of TYPES) if (u !== t) { hero.add(`gain${cap(t)}${cap(u)}`); tower.add(`gain${cap(t)}${cap(u)}`); } }
   for (const [p, o] of Object.entries(files || {})) {
     if (!o) continue;
     if (p.startsWith('skilltree/')) for (const e of o.effects || []) hero.add(e.stat);

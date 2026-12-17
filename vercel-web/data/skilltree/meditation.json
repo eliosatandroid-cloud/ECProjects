@@ -1,0 +1,26 @@
+{
+  "id": "meditation",
+  "branch": "mana",
+  "name": "Meditation",
+  "icon": "🧘",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaRegen",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% mana regeneration per point.",
+  "requires": [
+    "mana_pool"
+  ]
+}

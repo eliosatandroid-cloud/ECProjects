@@ -29,5 +29,6 @@
       "value": -0.05
     }
   ],
-  "description": "A plain wooden staff."
+  "description": "A plain wooden staff.",
+  "attack": "magic_bolt"
 }

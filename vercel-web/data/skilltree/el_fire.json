@@ -1,10 +1,11 @@
 {
   "id": "el_fire",
+  "branch": "fire",
   "name": "Fire Affinity",
   "icon": "🔥",
   "pos": [
-    10,
-    0
+    1,
+    1
   ],
   "cost": {
     "gem": "ruby",
@@ -16,7 +17,15 @@
       "stat": "fireDamage",
       "mode": "mult",
       "perPoint": 0.06
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+6% fire damage per point."
+  "description": "+6% fire damage per point. Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "el_fire_flat"
+  ]
 }

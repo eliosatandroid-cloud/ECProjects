@@ -23,5 +23,6 @@
       "value": 0.1
     }
   ],
-  "description": "A plain, balanced blade."
+  "description": "A plain, balanced blade.",
+  "attack": "slash"
 }

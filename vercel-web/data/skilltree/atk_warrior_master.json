@@ -1,0 +1,39 @@
+{
+  "id": "atk_warrior_master",
+  "branch": "attack",
+  "name": "Weapon Master",
+  "icon": "👑",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+4% attack damage and +2% attack speed per point. Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "atk_warrior_form_earthsplitter"
+  ],
+  "classes": [
+    "warrior"
+  ]
+}

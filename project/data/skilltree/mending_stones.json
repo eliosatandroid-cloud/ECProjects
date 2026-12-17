@@ -1,10 +1,11 @@
 {
   "id": "mending_stones",
+  "branch": "survival",
   "name": "Mending Stones",
   "icon": "💚",
   "pos": [
-    0,
-    4
+    1,
+    3
   ],
   "cost": {
     "gem": "emerald",

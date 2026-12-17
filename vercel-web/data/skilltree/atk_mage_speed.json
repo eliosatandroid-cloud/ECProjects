@@ -1,0 +1,29 @@
+{
+  "id": "atk_mage_speed",
+  "branch": "attack",
+  "name": "Quick Hands",
+  "icon": "⏱",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% attack speed per point.",
+  "requires": [
+    "atk_mage_root"
+  ],
+  "classes": [
+    "mage"
+  ]
+}

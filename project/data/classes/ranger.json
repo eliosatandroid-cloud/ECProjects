@@ -6,10 +6,6 @@
   "model": "hero_ranger",
   "description": "Quick and deadly at range. Picks off whatever slips past the towers.",
   "basic": "arrow_shot",
-  "skills": [
-    "multishot",
-    "arrow_rain"
-  ],
   "items": {
     "mainHand": "bow",
     "quiver": "quiver"
@@ -17,6 +13,8 @@
   "stats": {
     "maxHp": 150,
     "hpRegen": 2,
-    "moveSpeed": 5.8
+    "moveSpeed": 5.8,
+    "maxMana": 55,
+    "manaRegen": 3
   }
 }

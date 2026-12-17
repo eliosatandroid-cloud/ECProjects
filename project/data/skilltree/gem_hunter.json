@@ -1,9 +1,10 @@
 {
   "id": "gem_hunter",
+  "branch": "fortune",
   "name": "Gem Hunter",
   "icon": "💎",
   "pos": [
-    6,
+    0,
     2
   ],
   "cost": {

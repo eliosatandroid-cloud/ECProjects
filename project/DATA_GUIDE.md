@@ -44,7 +44,10 @@ data/music/        .mid files
   `hp, damage, gold, xp, scale` (×), `resistOwn` (own element damage taken), `opposite` + `oppositeTakes`, `burst { radius, windup, cooldown, damage }`
   (its elemental slam), `gems` (dropped), `waveReward` (gems to everyone for a wave without an enchanted monster). The element is picked by the
   region's `gems` weights (each gem has an `element`).
-* `hero`: pick-up radius, magnet speed, `autoCollectAfter`, `xp {base, growth}`, `perLevel {damage, maxHp}`, `damageTaken`, `regenOutOfCombat`.
+* `hero`: pick-up radius, magnet speed, `autoCollectAfter`, `xp {base, growth}`, `perLevel {damage, maxHp, maxMana, manaRegen}`, `damageTaken`, `regenOutOfCombat`,
+  `weakAttack` (damage share of an attack made without enough mana, 0.4), `manaCostPerPoint` (used by tools/gen_hero_tree.py), `maxDodge`.
+* `version`, `patchNotes` [{ version, title, notes [] }]: shown on the title screen. `heroBranches` [{ id, name, icon }]: order and names of the hero tree branches.
+* `towers.buildRange`: metres from the hero that towers can be built (12).
 * `cavern`: `hp`, `regenOutOfCombat`. `towers`: `sellRefund`, `regen`, `repairCost`, `evolutionGate` (primary-tree points before a tower's evolution tree opens, 20).
 * `monsterCrit`: monsters' blows on towers can be critical hits: `chance` + `perWave`·(wave−1) up to `max`, plus `elite` / `boss`,
   `multiplier` (damage ×, before resistances). A monster file can set its own `critChance`. Towers fight it with crit resistance.
@@ -154,7 +157,19 @@ Extra stats for them (all `add`): `markChance`, `markAmp`, `markDuration` (Hunte
 healed per second, even under attack), `reflectRanged` (wall: share of the reflection that also hits shooters).
 `mode`: `"add"` or `"mult"`; final = (base + adds) × (1 + mults).
 
-## Classes, skills, items
+## Classes, attacks, items (v6)
+
+Classes: `model, stats` (incl. `maxMana`, `manaRegen`), `items` {slot: item id}; `basic` is only a fallback. There are no active skills.
+A weapon item with `"attack": "<skill id>"` gives the class its attack (the off-hand's if it has one, else the main hand's).
+Attack skills (`data/skills`, `"attack": true`): `type` `melee` (range, arc, pulses, pulseGap, knockback) or `projectile` (speed, radius, size,
+model, explode {radius, damage}, pierce), `damage`, `damageType`, `cooldown` (seconds between attacks), `mana` (cost per attack), crit chance and
+multiplier, `anim`, `sound`. A form has `"form": "<weapon attack id>"` and is unlocked by a hero node with `"unlockAttack": "<id>"`.
+Hero tree nodes have `"branch"` (positions are within the branch); attack-branch nodes have `"classes"`.
+New hero stats: `maxMana, manaRegen, manaOnHit, manaOnKill, manaCost` (mult: cheaper attacks), `attackManaCost` (add: extra mana per attack),
+`attackDamage, attackRange` (mult), `attackArc` (add degrees), `extraHits, extraProj, pierce` (chances; over 1 = more), `splash` (m),
+`dodge` (chance, up to `hero.maxDodge`), `dashDistance` (mult), `cooldown` (dash recovery), `<type>Flat` (flat damage of that type).
+
+## Old notes: classes, skills, items
 
 Classes: `model, basic` (auto attack skill), `skills` [first, second], `items` {slot: item id}, `stats`.
 Skills: `type` `melee` (range, arc, pulses, slow, freeze, stun) · `projectile` (amount, spread, speed, pierce, explode, ground, model)

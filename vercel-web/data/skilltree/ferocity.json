@@ -1,10 +1,11 @@
 {
   "id": "ferocity",
+  "branch": "power",
   "name": "Ferocity",
   "icon": "💢",
   "pos": [
     2,
-    2
+    1
   ],
   "cost": {
     "gem": "diamond",
@@ -16,10 +17,15 @@
       "stat": "critDamage",
       "mode": "add",
       "perPoint": 0.1
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+0.1× critical strike damage per point.",
+  "description": "+0.1× crit damage per point. Each point: attacks cost +0.05 mana.",
   "requires": [
-    "precision"
+    "power"
   ]
 }

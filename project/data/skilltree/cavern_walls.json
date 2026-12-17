@@ -1,10 +1,11 @@
 {
   "id": "cavern_walls",
+  "branch": "survival",
   "name": "Cavern Walls",
   "icon": "🏰",
   "pos": [
-    0,
-    3
+    1,
+    2
   ],
   "cost": {
     "gem": "onyx",
@@ -20,6 +21,7 @@
   ],
   "description": "+10% cavern health per point.",
   "requires": [
+    "regeneration",
     "iron_skin"
   ]
 }

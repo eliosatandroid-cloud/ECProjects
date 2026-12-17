@@ -17,5 +17,7 @@
   "sound": "swing",
   "critChance": 0.1,
   "critMultiplier": 1.6,
-  "description": "Two quick blades, over and over."
+  "description": "Two quick blades, over and over.",
+  "mana": 0.9,
+  "attack": true
 }

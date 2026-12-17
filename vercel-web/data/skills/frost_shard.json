@@ -1,0 +1,26 @@
+{
+  "id": "frost_shard",
+  "name": "Frost Shard",
+  "icon": "❄",
+  "type": "projectile",
+  "damage": 11,
+  "damageType": "cold",
+  "cooldown": 0.5,
+  "range": 10,
+  "speed": 18,
+  "radius": 0.3,
+  "color": "#9fe3ff",
+  "size": 0.22,
+  "model": "proj_magic_bolt",
+  "anim": [
+    "cast_thrust"
+  ],
+  "sound": "cast",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A fast shard of ice that goes through one monster. Crits chill.",
+  "mana": 1.8,
+  "attack": true,
+  "pierce": 1,
+  "form": "magic_bolt"
+}

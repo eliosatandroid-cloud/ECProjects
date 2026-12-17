@@ -1,10 +1,11 @@
 {
   "id": "el_cold",
+  "branch": "cold",
   "name": "Cold Affinity",
   "icon": "❄",
   "pos": [
-    11,
-    0
+    1,
+    1
   ],
   "cost": {
     "gem": "sapphire",
@@ -16,7 +17,15 @@
       "stat": "coldDamage",
       "mode": "mult",
       "perPoint": 0.06
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+6% cold damage per point."
+  "description": "+6% cold damage per point. Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "el_cold_flat"
+  ]
 }

@@ -1,0 +1,29 @@
+{
+  "id": "arcane_ball",
+  "name": "Arcane Ball",
+  "icon": "🔮",
+  "type": "projectile",
+  "damage": 20,
+  "damageType": "arcane",
+  "cooldown": 0.9,
+  "range": 10,
+  "speed": 9,
+  "radius": 0.45,
+  "color": "#c79bff",
+  "size": 0.4,
+  "model": "proj_magic_bolt",
+  "anim": [
+    "cast_thrust"
+  ],
+  "sound": "cast",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A slow orb of arcane power that bursts on impact.",
+  "mana": 2.9,
+  "attack": true,
+  "explode": {
+    "radius": 1.6,
+    "damage": 0.6
+  },
+  "form": "magic_bolt"
+}

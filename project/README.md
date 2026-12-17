@@ -57,7 +57,7 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   lightning → Topaz, seismic → Onyx, physical → Diamond). They resist their own element, take double from its opposite (fire ↔ cold), hit harder
   and now and then charge an elemental burst (a crit that **disrupts** them breaks it off). The chance of one per wave is
   difficulty % + wave % (difficulty 40, wave 70 = 110%: one for sure and a 10% chance of a second). A wave with no enchanted monster gives
-  every player one random gem when it ends. Which elements show up depends on the region.
+  every player one random gem once every monster of that wave is defeated. Which elements show up depends on the region.
 * **Towers** (any free tile; monsters walk around them, and break them if walled in):
   * Arrow Tower (physical): fast single shots. Stones: Volley (extra arrows), Splitting Arrows, Ricochet (bouncing).
   * Seismic Tower (seismic, was the Rock Tower): slow, heavy boulders. Stones: Long Reach, Boulders, Aftershocks.
@@ -68,6 +68,21 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   * Ice Tower (cold): ring of cold that slows. Stones: Deep Freeze, Frost Reach, Bitter Cold.
   * Gold upgrades (Damage, Range, Rate) can be bought forever, but each one only gets closer and closer to +100%.
 * **Hero:** five classes from HeroBuilder (Warrior, Mage, Ranger, Harlequin, Bard) with their plain starting gear. The hero levels up during a run.
+* **Mana and attacks (v6):** there are no active skills. Each hero has one attack, given by its weapon (sword → Slash, sword + dagger →
+  Twin Slash, bow → Arrow Shot, staff → Magic Bolt, lute → Echo Note), and **mana** (bar under the health bar; Mage and Bard have more).
+  Every attack costs a little mana, set so that at level 1 the class's mana regeneration keeps up. With too little mana the hero still
+  attacks, but at 40% damage with no crits ("No mana: weak attacks"). Every point in a damage node makes each attack cost +0.05 mana more,
+  so the **Mana** branch (pool, regeneration, mana per hit and per kill, cheaper attacks) matters as the hero grows.
+* **Attack branch:** each class's own branch upgrades its attack (attack speed, range / wider swings, crit chance, extra hits or extra shots,
+  shockwave or piercing, cheaper attacks, Weapon Master) and has three **attack forms** to learn and switch between ("Use this attack"):
+  Warrior: Cleave, Thunder Slash, Earthsplitter · Mage: Arcane Ball, Fire Bolt, Frost Shard · Ranger: Fire Arrow, Frost Arrow, Venom Arrow ·
+  Harlequin: Double Strike, Venom Blades, Storm Blades · Bard: Thunder Chord, Frost Hymn, Venom Chord.
+* **Hero tree (v6):** the first node of every branch is in a column on the left (Attack, Power, Speed, Mana, Survival, Fortune and one per
+  damage type); tap one to open its branch. Every damage-type branch starts with **flat damage** (+1 of that type per point, raised by the %
+  nodes after it). Speed branch: Fleet Foot, Battle Rhythm, Light Step (dodge), Long Stride (dash distance), Second Wind (dash recovery),
+  Slipstream. All trees zoom with the − / + buttons, Ctrl + mouse wheel or two fingers. Updating from v5 refunds the hero tree once.
+* **Building (v6):** towers can be built within 12 m of your hero (`game.json` → `towers.buildRange`), shown as a faint blue area while the
+  build panel is open. On a phone a short tap anywhere in that area builds, also on the left (joystick) side; dragging there still moves.
 * **Stone Wall:** blocks paths. Monsters work out (about once a second) whether breaking a wall is quicker than walking round it; a walled-in cavern gets attacked at the wall on the shortest path. Ranged monsters shoot over walls when the cavern is in range (the wall in between takes the hits). Gold makes walls thicker; the wall tree adds resistances and damage reflection.
 * **Repairs** cost gold (a share of what the tower cost, for the health missing): one tower from its panel, or all at once.
 * **Few level limits:** most tree nodes and energy stone specials can be raised forever (costs keep rising); nodes that would break the game past a point (stun/freeze length, armour pierce, build-cost cuts, sell refund) show a limit like 0/10. Chances over 100% keep working: 115% crit = always a crit plus 15% for a double crit; extra/split/bounce chances add more projectiles; stun/freeze last longer. Only slows stop at 85% and resistances at 90%.

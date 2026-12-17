@@ -24,5 +24,6 @@
       "value": 0.1
     }
   ],
-  "description": "A plain hunting bow."
+  "description": "A plain hunting bow.",
+  "attack": "arrow_shot"
 }

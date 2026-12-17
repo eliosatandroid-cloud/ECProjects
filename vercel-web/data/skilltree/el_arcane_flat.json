@@ -1,0 +1,29 @@
+{
+  "id": "el_arcane_flat",
+  "branch": "arcane",
+  "name": "Mana Touch",
+  "icon": "✨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "arcaneFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Every attack deals +1 arcane damage per point (raised by your damage bonuses; added to the attack if it is arcane, otherwise an extra hit of arcane). Each point: attacks cost +0.05 mana.",
+  "maxPoints": 30
+}

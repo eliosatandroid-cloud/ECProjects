@@ -1,0 +1,25 @@
+{
+  "id": "atk_mage_form_arcane_ball",
+  "branch": "attack",
+  "name": "Arcane Ball",
+  "icon": "🔮",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New attack form: A slow orb of arcane power that bursts on impact. Once learned, choose it with \"Use this attack\". Costs 2.9 mana per attack.",
+  "maxPoints": 1,
+  "requires": [
+    "atk_mage_more"
+  ],
+  "classes": [
+    "mage"
+  ],
+  "unlockAttack": "arcane_ball"
+}

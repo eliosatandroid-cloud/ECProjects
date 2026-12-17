@@ -1,9 +1,10 @@
 {
   "id": "fortune",
+  "branch": "fortune",
   "name": "Fortune",
   "icon": "🪙",
   "pos": [
-    6,
+    1,
     0
   ],
   "cost": {

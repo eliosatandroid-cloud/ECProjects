@@ -1,10 +1,11 @@
 {
   "id": "magnet",
+  "branch": "fortune",
   "name": "Magnet",
   "icon": "🧲",
   "pos": [
-    6,
-    3
+    2,
+    2
   ],
   "cost": {
     "gem": "emerald",
@@ -20,6 +21,6 @@
   ],
   "description": "+15% pick-up range per point.",
   "requires": [
-    "gem_hunter"
+    "war_chest"
   ]
 }

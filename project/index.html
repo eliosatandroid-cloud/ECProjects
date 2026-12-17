@@ -25,20 +25,26 @@
 
 <!-- title -->
 <div id="title" class="screen">
-  <div class="title-wrap">
-    <div class="logo">TOWER<span>DEFENSE</span></div>
-    <div class="tagline">Hold the cavern. Survive the endless waves.</div>
-    <div class="hello" id="title-hello"></div>
-    <div class="wallet" id="title-wallet"></div>
-    <div class="menu">
-      <button class="btn big primary" data-go="regions">▶ Play solo</button>
-      <button class="btn big primary coop" id="coop-btn">👥 Co-op</button>
-      <button class="btn big" data-go="hero">Hero</button>
-      <button class="btn big" data-go="towers">Towers</button>
-      <button class="btn big" data-go="settings">Settings</button>
-      <button class="btn big ghost hidden" id="install-btn">⬇ Install app</button>
+  <div class="title-layout">
+    <div class="title-left">
+      <div class="logo">TOWER<span>DEFENSE</span></div>
+      <div class="tagline">Hold the cavern. Survive the endless waves.</div>
+      <div class="patch" id="title-patch"></div>
     </div>
-    <div class="title-foot" id="title-foot"></div>
+    <div class="title-mid"></div>
+    <div class="title-right">
+      <div class="hello" id="title-hello"></div>
+      <div class="wallet" id="title-wallet"></div>
+      <div class="menu">
+        <button class="btn big primary" data-go="regions">▶ Play solo</button>
+        <button class="btn big primary coop" id="coop-btn">👥 Co-op</button>
+        <button class="btn big" data-go="hero">Hero</button>
+        <button class="btn big" data-go="towers">Towers</button>
+        <button class="btn big" data-go="settings">Settings</button>
+        <button class="btn big ghost hidden" id="install-btn">⬇ Install app</button>
+      </div>
+      <div class="title-foot" id="title-foot"></div>
+    </div>
   </div>
 </div>
 
@@ -118,7 +124,7 @@
 <div id="hero" class="screen">
   <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Hero</h2><div class="tabs" id="hero-tabs"><button class="tab active" data-tab="class">Class</button><button class="tab" data-tab="tree">Skill tree</button></div><div class="wallet small" id="hero-wallet"></div></div>
   <div class="pane" id="hero-class"></div>
-  <div class="pane hidden tree-pane" id="hero-tree"><div class="tree-view" id="hero-tree-view"></div><div class="node-info" id="hero-node-info"></div></div>
+  <div class="pane hidden tree-pane" id="hero-tree"><div class="branch-col" id="hero-branches"></div><div class="tree-view" id="hero-tree-view"></div><div class="node-info" id="hero-node-info"></div></div>
 </div>
 
 <!-- towers: passive trees -->
@@ -151,13 +157,12 @@
   <div class="hero-bar">
     <div class="lvl" id="hud-level">1</div>
     <div class="hero-name" id="hud-name"></div>
-    <div class="bars"><div class="hp"><i id="hud-hp"></i><span id="hud-hp-txt"></span></div><div class="xp"><i id="hud-xp"></i></div></div>
+    <div class="bars"><div class="hp"><i id="hud-hp"></i><span id="hud-hp-txt"></span></div><div class="mp"><i id="hud-mp"></i><span id="hud-mp-txt"></span></div><div class="xp"><i id="hud-xp"></i></div></div>
   </div>
   <div class="team hidden" id="hud-team"></div>
   <canvas class="minimap" id="minimap" title="Minimap (tap to make it bigger)"></canvas>
   <div class="actions">
-    <button class="act skill" id="skill-1" data-skill="0"><span class="ic"></span><i class="cd"></i><small class="key">1</small></button>
-    <button class="act skill" id="skill-2" data-skill="1"><span class="ic"></span><i class="cd"></i><small class="key">2</small></button>
+    <div class="act skill attack-ind" id="attack-ind" title="Your attack (automatic)"><span class="ic"></span><i class="cd"></i><small class="key" id="attack-cost"></small></div>
     <button class="act dash" id="dash-btn"><span class="ic">≫</span><i class="cd"></i><small class="key">Space</small></button>
   </div>
   <div class="side-btns">

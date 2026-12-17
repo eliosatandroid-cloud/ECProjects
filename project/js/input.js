@@ -20,6 +20,7 @@ export class Input {
     this.touch = false;
     this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2' }; // set from Settings
     this.capture = null; // Settings: the next key press is a new binding
+    this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
@@ -53,11 +54,13 @@ export class Input {
     try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     // touch: the lower-left part of the screen is a floating joystick
     if (this.enabled && e.pointerType !== 'mouse' && !this.stick && e.clientX < window.innerWidth * 0.42 && e.clientY > window.innerHeight * 0.3) {
+      if (this.buildMode) { p.maybeStick = true; } else {
       p.stick = true;
       this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
       this.showStick();
+      }
     }
-    const touches = [...this.pointers.values()].filter((q) => !q.stick && q.type !== 'mouse');
+    const touches = [...this.pointers.values()].filter((q) => !q.stick && !q.maybeStick && q.type !== 'mouse');
     if (touches.length === 2) this.pinch = { d: Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y) };
   }
 
@@ -66,6 +69,11 @@ export class Input {
     const p = this.pointers.get(e.pointerId);
     if (!p) return;
     p.x = e.clientX; p.y = e.clientY;
+    // building: a finger on the joystick side becomes the joystick only once it drags
+    if (p.maybeStick && !this.stick && Math.hypot(p.x - p.x0, p.y - p.y0) > 14) {
+      p.maybeStick = false; p.stick = true;
+      this.stick = { id: e.pointerId, x0: p.x0, y0: p.y0, dx: 0, dy: 0 };
+    }
     if (this.stick && this.stick.id === e.pointerId) {
       const R = 50;
       let dx = e.clientX - this.stick.x0, dy = e.clientY - this.stick.y0;

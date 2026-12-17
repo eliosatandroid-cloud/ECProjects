@@ -1,0 +1,29 @@
+{
+  "id": "fire_arrow",
+  "name": "Fire Arrow",
+  "icon": "🔥",
+  "type": "projectile",
+  "damage": 12,
+  "damageType": "fire",
+  "cooldown": 0.55,
+  "range": 11,
+  "speed": 20,
+  "radius": 0.25,
+  "color": "#ff8a3d",
+  "size": 0.15,
+  "model": "proj_fire_arrow",
+  "anim": [
+    "draw_bow"
+  ],
+  "sound": "bow",
+  "critChance": 0.1,
+  "critMultiplier": 1.6,
+  "description": "A burning arrow that bursts in a small blast. Crits set monsters burning.",
+  "mana": 1.6,
+  "attack": true,
+  "explode": {
+    "radius": 0.9,
+    "damage": 0.4
+  },
+  "form": "arrow_shot"
+}

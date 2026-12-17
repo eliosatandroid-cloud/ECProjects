@@ -1,10 +1,11 @@
 {
   "id": "el_lightning",
+  "branch": "lightning",
   "name": "Lightning Affinity",
   "icon": "⚡",
   "pos": [
-    14,
-    0
+    1,
+    1
   ],
   "cost": {
     "gem": "topaz",
@@ -16,7 +17,15 @@
       "stat": "lightningDamage",
       "mode": "mult",
       "perPoint": 0.06
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
     }
   ],
-  "description": "+6% lightning damage per point."
+  "description": "+6% lightning damage per point. Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "el_lightning_flat"
+  ]
 }

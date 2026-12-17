@@ -1,0 +1,27 @@
+{
+  "id": "crit_study",
+  "branch": "power",
+  "name": "Critical Study",
+  "icon": "🧠",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critEffect",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Every crit counts as stronger when its effect (stun, burn, chill ...) is worked out: +4% per point.",
+  "maxPoints": 10,
+  "requires": [
+    "precision"
+  ]
+}

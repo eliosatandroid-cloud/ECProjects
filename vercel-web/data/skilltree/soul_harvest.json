@@ -1,0 +1,27 @@
+{
+  "id": "soul_harvest",
+  "branch": "mana",
+  "name": "Soul Harvest",
+  "icon": "👻",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "manaOnKill",
+      "mode": "add",
+      "perPoint": 0.6
+    }
+  ],
+  "description": "+0.6 mana for every monster you finish off, per point.",
+  "maxPoints": 20,
+  "requires": [
+    "siphon"
+  ]
+}

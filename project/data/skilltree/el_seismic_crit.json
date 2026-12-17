@@ -1,10 +1,11 @@
 {
   "id": "el_seismic_crit",
+  "branch": "seismic",
   "name": "Quaking Crits",
   "icon": "🌋",
   "pos": [
-    15,
-    1
+    0,
+    2
   ],
   "cost": {
     "gem": "onyx",

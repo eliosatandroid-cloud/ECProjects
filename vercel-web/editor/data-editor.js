@@ -24,12 +24,13 @@ const SCHEMA = {
     ['description', 'Description', 'area'],
   ],
   skills: [
-    ['name', 'Name', 'text'], ['icon', 'Icon', 'text'], ['type', 'Kind', 'select:melee,projectile,nova,buff,ground,dash,rain'], ['damageType', 'Damage type', 'type'], ['damage', 'Damage', 'num'],
-    ['cooldown', 'Cooldown (s)', 'num'], ['range', 'Range', 'num'], ['radius', 'Radius', 'num'], ['critChance', 'Crit chance', 'num'], ['critMultiplier', 'Crit multiplier', 'num'],
+    ['name', 'Name', 'text'], ['icon', 'Icon', 'text'], ['type', 'Kind', 'select:melee,projectile,dash'], ['damageType', 'Damage type', 'type'], ['damage', 'Damage', 'num'],
+    ['mana', 'Mana per attack', 'num', 'keep mana / cooldown below the class\'s mana regen at level 1'], ['form', 'Form of', 'ref:skills', 'an attack form of this weapon attack (unlocked in the Attack branch)'], ['pulses', 'Hits per swing', 'int'], ['pierce', 'Pierce', 'int'], ['arc', 'Swing arc (°)', 'num'], ['speed', 'Projectile speed', 'num'],
+    ['cooldown', 'Time between attacks (s)', 'num'], ['range', 'Range', 'num'], ['radius', 'Radius', 'num'], ['critChance', 'Crit chance', 'num'], ['critMultiplier', 'Crit multiplier', 'num'],
     ['knockback', 'Knockback', 'num'], ['stun', 'Stun (s)', 'num'], ['slow', 'Slow', 'num'], ['freeze', 'Freeze (s)', 'num'], ['model', 'Projectile model', 'ref:models'], ['color', 'Colour', 'color'], ['sound', 'Sound', 'text'], ['description', 'Description', 'area'],
   ],
   classes: [
-    ['name', 'Name', 'text'], ['title', 'Title', 'text'], ['order', 'Order', 'int'], ['model', 'Model', 'ref:models'], ['basic', 'Basic attack', 'ref:skills'], ['skills', 'Class skills (2)', 'refs:skills', 'learned in the hero tree'], ['description', 'Description', 'area'],
+    ['name', 'Name', 'text'], ['title', 'Title', 'text'], ['order', 'Order', 'int'], ['model', 'Model', 'ref:models'], ['basic', 'Fallback attack', 'ref:skills', 'used only when no weapon gives an attack'], ['stats.maxMana', 'Mana', 'num'], ['stats.manaRegen', 'Mana regen /s', 'num'], ['description', 'Description', 'area'],
   ],
   regions: [
     ['name', 'Name', 'text'], ['order', 'Order', 'int'], ['size', 'Map size', 'num'], ['clearRadius', 'Clear radius', 'num'], ['music', 'Music', 'text'], ['description', 'Description', 'area'],
@@ -39,10 +40,10 @@ const SCHEMA = {
     ['shape', 'Drop shape', 'text'], ['persist', 'Kept between runs', 'bool'], ['description', 'Description', 'area'],
   ],
   items: [
-    ['name', 'Name', 'text'], ['slot', 'Slot', 'select:mainHand,offHand'], ['kind', 'Kind', 'text'], ['model', 'Model', 'ref:models'], ['twoHanded', 'Two-handed', 'bool'], ['description', 'Description', 'area'],
+    ['name', 'Name', 'text'], ['slot', 'Slot', 'select:mainHand,offHand'], ['attack', 'Gives the attack', 'ref:skills', 'the class attack comes from its off-hand weapon if it has one, else the main hand'], ['kind', 'Kind', 'text'], ['model', 'Model', 'ref:models'], ['twoHanded', 'Two-handed', 'bool'], ['description', 'Description', 'area'],
   ],
 };
-const TABS = [['towers', '🏰 Towers'], ['monsters', '👹 Monsters'], ['skills', '✨ Hero skills'], ['classes', '🦸 Classes'], ['regions', '🗺 Regions'], ['materials', '💎 Gems'], ['items', '🗡 Items'], ['rules', '⚖ Damage & rules'], ['game', '⚙ game.json']];
+const TABS = [['towers', '🏰 Towers'], ['monsters', '👹 Monsters'], ['skills', '✨ Hero attacks'], ['classes', '🦸 Classes'], ['regions', '🗺 Regions'], ['materials', '💎 Gems'], ['items', '🗡 Items'], ['rules', '⚖ Damage & rules'], ['game', '⚙ game.json']];
 
 const st = { tab: 'towers', sel: null, work: {}, orig: {}, removed: new Set(), undo: [], redo: [], filter: '' };
 let preview = null;
