@@ -147,7 +147,7 @@ for ty, (flat, aff, crit, edge, more) in NAMES.items():
 # ---- active skills (a separate tab, "tab": "active"): one branch per skill. The first node learns the skill; the rest improve it.
 #      Per-skill stats (all "add"): skill_<id>_damage (+share), _cooldown (negative: shorter), _mana (negative: cheaper; damage
 #      points make it a little dearer), _area (+share of range / blast / spread), _count (more shots, arrows or hits), _duration.
-for s in sorted([x for x in skills.values() if x.get('active')], key=lambda x: x['id']):
+for s in sorted([x for x in skills.values() if x.get('active') and x['type'] != 'summon'], key=lambda x: x['id']):
     sid, ty = s['id'], s.get('damageType', 'physical'); g = GEM[ty] if s.get('damage') else 'amethyst'
     X = {'tab': 'active'}
     k = f'skill_{sid}'
@@ -174,6 +174,34 @@ for s in sorted([x for x in skills.values() if x.get('active')], key=lambda x: x
          [f'act_{sid}_power', f'act_{sid}_focus', f'act_{sid}_3'], base=3, extra=X)
 
 
+
+
+# ---- summons (v12): minions that fight beside the hero. Legion raises how many can be out at once: no limit, but each point
+#      needs ever more points already spent in summoning (this or any other summon branch, and Necromancy): 6, 18, 36, 60 ...
+#      ("gateTri": the n-th point needs gateTri x n(n+1)/2). Stronger minions cost more mana to call.
+for s in sorted([x for x in skills.values() if x.get('type') == 'summon'], key=lambda x: x['id']):
+    sid = s['id']; k = f'skill_{sid}'; X = {'tab': 'active', 'summon': True}; g = GEM[s.get('damageType', 'physical')]; mn = s['minion']
+    node(f'act_{sid}', sid, s['name'], s.get('icon', '✦'), (1, 0), g, [], f"Learn {s['name']}: {s.get('description', '')}", base=3, maxp=1, extra={**X, 'unlockActive': sid})
+    node(f'act_{sid}_power', sid, 'Dark Strength', '💥', (0, 1), g, [(f'{k}_damage', A, 0.1), (f'{k}_mana', A, 0.03)], f"{mn['name']}s hit 10% harder per point. Each point: the spell costs 3% more mana.", [f'act_{sid}'], extra=X)
+    node(f'act_{sid}_haste', sid, 'Quick Rites', '⏱', (1, 1), 'topaz', [(f'{k}_cooldown', A, -0.05)], 'The spell recharges 5% faster per point (shrinks more and more slowly).', [f'act_{sid}'], extra=X)
+    node(f'act_{sid}_hp', sid, 'Sturdy Bones' if 'skeleton' in sid else 'Vigor', '❤', (2, 1), 'onyx', [(f'{k}_hp', A, 0.12), (f'{k}_mana', A, 0.02)], f"{mn['name']}s have 12% more health per point. Each point: the spell costs 2% more mana.", [f'act_{sid}'], extra=X)
+    node(f'act_{sid}_rate', sid, 'Ferocity', '⚡', (0, 2), 'topaz', [(f'{k}_rate', A, 0.06), (f'{k}_mana', A, 0.02)], f"{mn['name']}s attack 6% faster per point. Each point: the spell costs 2% more mana.", [f'act_{sid}_power'], maxp=20, extra=X)
+    node(f'act_{sid}_legion', sid, 'Legion', '👥', (1, 2), 'amethyst', [(f'{k}_cap', A, 1), (f'{k}_mana', A, 0.05)],
+         f"+1 {mn['name']} out at once per point (no limit). Each point needs more summoning points already spent: 6 for the first, then 18, 36, 60 ... (this or any summon branch, and Necromancy). Each point: the spell costs 5% more mana.",
+         [f'act_{sid}_haste'], base=2, growth=1.6, extra={**X, 'gateTri': 6})
+    node(f'act_{sid}_speed', sid, 'Swiftness' if not mn.get('ranged') else 'Long Sight', '👟' if not mn.get('ranged') else '🔭', (2, 2), 'topaz',
+         [(f'{k}_speed', A, 0.05)] if not mn.get('ranged') else [(f'{k}_range', A, 0.05)], f"{mn['name']}s move 5% faster per point." if not mn.get('ranged') else f"{mn['name']}s shoot 5% further per point.", [f'act_{sid}_hp'], maxp=15, extra=X)
+    node(f'act_{sid}_master', sid, 'Mastery', '👑', (1, 3), g, [(f'{k}_damage', A, 0.06), (f'{k}_hp', A, 0.06), (f'{k}_cooldown', A, -0.02), (f'{k}_mana', A, 0.03)],
+         f"+6% {mn['name']} damage and health, 2% faster recharge per point. Each point: the spell costs 3% more mana.", [f'act_{sid}_rate', f'act_{sid}_legion', f'act_{sid}_speed'], base=3, extra=X)
+
+# ---- Necromancy (passive branch, v12): every minion, whatever summoned it
+node('necro_pact', 'necromancy', 'Dark Pact', '🩸', (1, 0), 'amethyst', [('minionDamage', M, 0.05)], 'Your minions deal 5% more damage per point.')
+node('necro_bone', 'necromancy', 'Bone Armour', '🦴', (0, 1), 'onyx', [('minionLife', M, 0.06)], 'Your minions have 6% more health per point.', ['necro_pact'])
+node('necro_command', 'necromancy', 'Dark Command', '📯', (2, 1), 'topaz', [('minionRate', M, 0.04)], 'Your minions attack 4% faster per point.', ['necro_pact'], maxp=20)
+node('necro_soul', 'necromancy', 'Soul Siphon', '💚', (0, 2), 'emerald', [('minionLeech', A, 0.01)], 'Your minions heal themselves by 1% of the damage they deal per point.', ['necro_bone'], maxp=20)
+node('necro_haste', 'necromancy', 'Restless Dead', '👟', (2, 2), 'topaz', [('minionSpeed', M, 0.04)], 'Your minions move 4% faster per point.', ['necro_command'], maxp=15)
+node('necro_horde', 'necromancy', 'Endless Horde', '👥', (1, 3), 'amethyst', [('minionCap', A, 1)],
+     '+1 minion of every kind out at once per point (no limit). Each point needs ever more summoning points already spent: 10, 30, 60, 100 ...', ['necro_soul', 'necro_haste'], base=4, growth=1.7, extra={'gateTri': 10})
 
 # ---- auras (v10): learned in the Active tab, one on at a time. They reserve mana (flat, the pool shrinks while on) and drain
 #      mana every second. Every point makes the aura stronger or wider AND reserves / drains more: nothing here makes it cheaper.
@@ -239,6 +267,16 @@ mv(S, 'bard', 'mv_blast_loud', 'Crescendo', '💥', (2, 2), 'amethyst', [(K(S, '
 mv(S, 'bard', 'mv_blast_far', 'Thunderous', '🌪', (0, 3), 'onyx', [(K(S, 'kb'), A, 0.1)], 0.02, 'Knocked-back monsters fly 10% further per point.', ['mv_blast_shove'], maxp=15)
 mv(S, 'bard', 'mv_blast_heal', 'Soothing Chord', '💚', (1, 3), 'emerald', [(K(S, 'heal'), A, 0.02)], 0.04, 'The blast heals you and every hero in it by 2% of their health per point.', ['mv_blast_cd', 'mv_blast_loud'], maxp=20)
 mv(S, 'bard', 'mv_blast_mana', 'Inspiring Chord', '🔷', (1, 4), 'amethyst', [(K(S, 'manaHeal'), A, 0.02)], 0.04, 'The blast restores 2% of mana to you and every hero in it, per point.', ['mv_blast_heal'], maxp=20)
+
+
+S = 'effigy'
+mv(S, 'summoner', 'mv_effigy', 'Effigy', '🎎', (1, 0), 'amethyst', [(K(S, 'hp'), A, 0.08)], 0.02, 'Your dodge button (always known). The effigy has 8% more health per point.')
+mv(S, 'summoner', 'mv_effigy_last', 'Lasting Straw', '⌛', (0, 1), 'sapphire', [(K(S, 'duration'), A, 0.1)], 0.02, 'The effigy stands 10% longer per point (4 s to start).', ['mv_effigy'], maxp=25)
+mv(S, 'summoner', 'mv_effigy_cd', 'Quick Recovery', '⏱', (1, 1), 'topaz', [(K(S, 'cooldown'), A, -0.05)], 0.02, 'Recharges 5% faster per point (shrinks more and more slowly).', ['mv_effigy'])
+mv(S, 'summoner', 'mv_effigy_lure', 'Irresistible', '🧲', (2, 1), 'onyx', [(K(S, 'area'), A, 0.08)], 0.03, 'Monsters 8% further away go for the effigy, per point.', ['mv_effigy'], maxp=15)
+mv(S, 'summoner', 'mv_effigy_far', 'Long Hop', '👟', (0, 2), 'topaz', [(K(S, 'distance'), A, 0.08)], 0.01, 'You hop 8% further back per point.', ['mv_effigy_last'], maxp=15)
+mv(S, 'summoner', 'mv_effigy_burst', 'Rotten Stuffing', '☠', (2, 2), 'emerald', [(K(S, 'damage'), A, 0.15)], 0.04, 'When the effigy falls apart or is broken it bursts in a cloud of poison; +15% burst damage per point.', ['mv_effigy_lure'])
+mv(S, 'summoner', 'mv_effigy_master', 'Puppet Master', '👑', (1, 3), 'amethyst', [(K(S, 'hp'), A, 0.05), (K(S, 'duration'), A, 0.04), (K(S, 'damage'), A, 0.06)], 0.03, '+5% effigy health, +4% time and +6% burst damage per point.', ['mv_effigy_far', 'mv_effigy_cd', 'mv_effigy_burst'], base=3)
 
 # ---- checks and write
 ids = {n['id']: n for n in nodes}

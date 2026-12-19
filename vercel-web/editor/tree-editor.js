@@ -13,7 +13,6 @@ const st = {
 const tableOf = (p) => p.split('/')[0];
 const isHero = () => st.tree === 'hero';
 const curTable = () => (isHero() ? 'skilltree' : 'towertree');
-const node = (p) => st.work[p];
 function pathOf(table, id) { const p = `${table}/${id}.json`; if (st.work[p] && (st.work[p].id || id) === id) return p; for (const [q, n] of Object.entries(st.work)) if (tableOf(q) === table && n.id === id) return q; return null; }
 const isDirty = (p) => st.orig[p] !== JSON.stringify(st.work[p]);
 const dirtyPaths = () => Object.keys(st.work).filter(isDirty);

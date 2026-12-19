@@ -1,0 +1,36 @@
+{
+  "id": "plate_armour",
+  "name": "Plate Armour",
+  "icon": "🦺",
+  "kind": "body",
+  "slot": "body",
+  "twoHanded": false,
+  "model": "item_plate_armour",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 32
+    },
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "value": -0.05
+    }
+  ],
+  "description": "Full plates: very tough, a little slow.",
+  "minDropLevel": 6,
+  "armourPiece": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "quickcast",
+  "text": "skills recharge {0} faster",
+  "tags": [
+    "spell",
+    "offhand",
+    "head"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "spellCooldown",
+      "mode": "add",
+      "min": -0.03,
+      "max": -0.07
+    }
+  ],
+  "suffix": "of Haste"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "act_venom_bolt_haste",
+  "branch": "venom_bolt",
+  "name": "Haste",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_venom_bolt_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_venom_bolt"
+  ],
+  "tab": "active"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "act_summon_wisp_haste",
+  "branch": "summon_wisp",
+  "name": "Quick Rites",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_wisp_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The spell recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_summon_wisp"
+  ],
+  "tab": "active",
+  "summon": true
+}

@@ -1,0 +1,342 @@
+{
+  "id": "hero_summoner",
+  "parts": [
+    {
+      "name": "footL",
+      "anim": "legL",
+      "pos": [
+        0,
+        0.22,
+        -0.14
+      ],
+      "shape": "box",
+      "size": [
+        0.3,
+        0.16,
+        0.16
+      ],
+      "offset": [
+        0.06,
+        -0.12,
+        0
+      ],
+      "color": "#2d2540"
+    },
+    {
+      "name": "footR",
+      "anim": "legR",
+      "pos": [
+        0,
+        0.22,
+        0.14
+      ],
+      "shape": "box",
+      "size": [
+        0.3,
+        0.16,
+        0.16
+      ],
+      "offset": [
+        0.06,
+        -0.12,
+        0
+      ],
+      "color": "#2d2540"
+    },
+    {
+      "name": "robe",
+      "pos": [
+        0,
+        0.75,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.23,
+      "radiusBottom": 0.46,
+      "height": 1.15,
+      "detail": 10,
+      "color": "#1d1d22"
+    },
+    {
+      "name": "torso",
+      "pos": [
+        0,
+        1.58,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.21,
+      "radiusBottom": 0.27,
+      "height": 0.45,
+      "detail": 10,
+      "color": "#2b2b31"
+    },
+    {
+      "name": "sash",
+      "pos": [
+        0,
+        1.38,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.285,
+      "radiusBottom": 0.285,
+      "height": 0.09,
+      "detail": 10,
+      "color": "#6f6f78"
+    },
+    {
+      "name": "collar",
+      "pos": [
+        0,
+        1.82,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.2,
+      "radiusBottom": 0.24,
+      "height": 0.1,
+      "detail": 10,
+      "color": "#46464e"
+    },
+    {
+      "name": "head",
+      "pos": [
+        0.02,
+        1.98,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.2,
+      "detail": 10,
+      "color": "#e8b98f"
+    },
+    {
+      "name": "beard",
+      "pos": [
+        0.13,
+        1.8,
+        0
+      ],
+      "shape": "cone",
+      "radius": 0.14,
+      "height": 0.6,
+      "detail": 6,
+      "rot": [
+        0,
+        0,
+        180
+      ],
+      "color": "#f2f2f5"
+    },
+    {
+      "name": "eyeL",
+      "pos": [
+        0.19,
+        2.01,
+        -0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.03,
+        0.04,
+        0.04
+      ],
+      "color": "#22223a"
+    },
+    {
+      "name": "eyeR",
+      "pos": [
+        0.19,
+        2.01,
+        0.08
+      ],
+      "shape": "box",
+      "size": [
+        0.03,
+        0.04,
+        0.04
+      ],
+      "color": "#22223a"
+    },
+    {
+      "name": "armL",
+      "anim": "armL",
+      "pos": [
+        0,
+        1.76,
+        -0.29
+      ],
+      "shape": "box",
+      "size": [
+        0.13,
+        0.5,
+        0.13
+      ],
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "color": "#2b2b31",
+      "children": [
+        {
+          "name": "hand",
+          "shape": "box",
+          "size": [
+            0.12,
+            0.14,
+            0.12
+          ],
+          "pos": [
+            0,
+            -0.55,
+            0
+          ],
+          "color": "#e9b894"
+        },
+        {
+          "name": "gripL",
+          "socket": "offHand",
+          "anim": "offHand",
+          "pos": [
+            0,
+            -0.52,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "armR",
+      "anim": "armR",
+      "pos": [
+        0,
+        1.76,
+        0.29
+      ],
+      "shape": "box",
+      "size": [
+        0.13,
+        0.5,
+        0.13
+      ],
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "color": "#2b2b31",
+      "children": [
+        {
+          "name": "hand",
+          "shape": "box",
+          "size": [
+            0.12,
+            0.14,
+            0.12
+          ],
+          "pos": [
+            0,
+            -0.55,
+            0
+          ],
+          "color": "#e8b98f"
+        },
+        {
+          "name": "gripR",
+          "socket": "mainHand",
+          "anim": "mainHand",
+          "pos": [
+            0,
+            -0.52,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hair",
+      "pos": [
+        -0.06,
+        1.95,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.215,
+      "detail": 10,
+      "color": "#f0f0f4"
+    },
+    {
+      "name": "hairBack",
+      "pos": [
+        -0.17,
+        1.62,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.1,
+        0.62,
+        0.34
+      ],
+      "color": "#e8e8ee"
+    },
+    {
+      "name": "brows",
+      "pos": [
+        0.2,
+        2.06,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.04,
+        0.03,
+        0.2
+      ],
+      "color": "#f5f5f8"
+    },
+    {
+      "name": "cowl",
+      "pos": [
+        -0.05,
+        1.86,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.25,
+      "radiusBottom": 0.29,
+      "height": 0.16,
+      "detail": 10,
+      "color": "#3a3a42"
+    },
+    {
+      "name": "trim",
+      "pos": [
+        0,
+        0.2,
+        0
+      ],
+      "shape": "cylinder",
+      "radiusTop": 0.45,
+      "radiusBottom": 0.47,
+      "height": 0.08,
+      "detail": 10,
+      "color": "#5d5d66"
+    },
+    {
+      "name": "skullClasp",
+      "pos": [
+        0.29,
+        1.36,
+        0
+      ],
+      "shape": "sphere",
+      "radius": 0.06,
+      "detail": 6,
+      "color": "#e8e2d0"
+    }
+  ],
+  "note": "The Summoner: a tall old man, long white hair and beard, black and grey robe. Hands carry items through the grip sockets."
+}

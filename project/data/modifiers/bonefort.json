@@ -1,0 +1,20 @@
+{
+  "id": "bonefort",
+  "text": "+{0} minion health",
+  "tags": [
+    "offhand",
+    "body",
+    "charm"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "minionLife",
+      "mode": "mult",
+      "min": 0.06,
+      "max": 0.15
+    }
+  ],
+  "suffix": "of Bones"
+}

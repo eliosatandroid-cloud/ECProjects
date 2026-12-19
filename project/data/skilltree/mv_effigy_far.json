@@ -1,0 +1,37 @@
+{
+  "id": "mv_effigy_far",
+  "branch": "effigy",
+  "name": "Long Hop",
+  "icon": "👟",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_distance",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "You hop 8% further back per point. Each point: the dodge costs +1% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_effigy_last"
+  ],
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

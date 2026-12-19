@@ -1,0 +1,36 @@
+{
+  "id": "swift_boots",
+  "name": "Swift Boots",
+  "icon": "👟",
+  "kind": "feet",
+  "slot": "feet",
+  "twoHanded": false,
+  "model": "item_swift_boots",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "value": 0.08
+    },
+    {
+      "stat": "dodge",
+      "mode": "add",
+      "value": 0.02
+    }
+  ],
+  "description": "Light boots with a spring in their step.",
+  "minDropLevel": 4,
+  "armourPiece": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "greedy",
+  "text": "+{0} gold from monsters",
+  "tags": [
+    "ring",
+    "charm",
+    "head",
+    "hands"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "goldFind",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.12
+    }
+  ],
+  "prefix": "Greedy"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "atk_summoner_keen",
+  "branch": "attack",
+  "name": "Steady Aim",
+  "icon": "🎯",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.012
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+1.2% crit chance per point. Each point: attacks cost +0.05 mana.",
+  "maxPoints": 25,
+  "requires": [
+    "atk_summoner_root"
+  ],
+  "classes": [
+    "summoner"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "padded_tunic",
+  "name": "Padded Tunic",
+  "icon": "👕",
+  "kind": "body",
+  "slot": "body",
+  "twoHanded": false,
+  "model": "item_padded_tunic",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 8
+    },
+    {
+      "stat": "maxHp",
+      "mode": "add",
+      "value": 15
+    }
+  ],
+  "description": "Quilted cloth: cheap and warm.",
+  "minDropLevel": 1,
+  "armourPiece": true
+}

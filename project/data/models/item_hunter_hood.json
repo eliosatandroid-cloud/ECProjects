@@ -1,0 +1,19 @@
+{
+  "id": "item_hunter_hood",
+  "parts": [
+    {
+      "name": "hood",
+      "shape": "cone",
+      "pos": [
+        0,
+        0.15,
+        0
+      ],
+      "radius": 0.24,
+      "height": 0.42,
+      "detail": 10,
+      "color": "#3e6b34"
+    }
+  ],
+  "note": "Hunter's Hood: shown in the inventory and the shop."
+}

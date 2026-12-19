@@ -1,0 +1,19 @@
+{
+  "id": "lucky",
+  "text": "+{0} gems from monsters",
+  "tags": [
+    "ring",
+    "charm"
+  ],
+  "weight": 4,
+  "minLevel": 3,
+  "effects": [
+    {
+      "stat": "gemFind",
+      "mode": "mult",
+      "min": 0.04,
+      "max": 0.1
+    }
+  ],
+  "prefix": "Lucky"
+}

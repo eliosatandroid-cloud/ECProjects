@@ -6,7 +6,7 @@
   "icon": "♦",
   "color": "#ff3b5c",
   "shape": "octa",
-  "description": "The gem of fire. Dropped by fire-enchanted monsters. Kept forever.",
+  "description": "The gem of fire and fury: burning, critical strikes, and doing more of everything (extra arrows, extra hits). Dropped by fire-enchanted monsters. Kept forever.",
   "persist": true,
   "element": "fire"
 }

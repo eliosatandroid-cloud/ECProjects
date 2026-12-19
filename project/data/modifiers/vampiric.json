@@ -1,0 +1,19 @@
+{
+  "id": "vampiric",
+  "text": "+{0} of damage dealt healed",
+  "tags": [
+    "weapon",
+    "ring"
+  ],
+  "weight": 5,
+  "minLevel": 3,
+  "effects": [
+    {
+      "stat": "lifeLeech",
+      "mode": "add",
+      "min": 0.01,
+      "max": 0.025
+    }
+  ],
+  "prefix": "Vampiric"
+}

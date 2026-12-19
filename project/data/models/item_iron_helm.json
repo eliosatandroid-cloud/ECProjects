@@ -1,0 +1,47 @@
+{
+  "id": "item_iron_helm",
+  "parts": [
+    {
+      "name": "dome",
+      "shape": "sphere",
+      "pos": [
+        0,
+        0.12,
+        0
+      ],
+      "radius": 0.2,
+      "detail": 10,
+      "color": "#9aa0aa"
+    },
+    {
+      "name": "rim",
+      "shape": "cylinder",
+      "pos": [
+        0,
+        0.03,
+        0
+      ],
+      "radiusTop": 0.23,
+      "radiusBottom": 0.23,
+      "height": 0.05,
+      "detail": 12,
+      "color": "#9aa0aa"
+    },
+    {
+      "name": "nose",
+      "shape": "box",
+      "pos": [
+        0.2,
+        0.05,
+        0
+      ],
+      "size": [
+        0.03,
+        0.14,
+        0.04
+      ],
+      "color": "#7a808a"
+    }
+  ],
+  "note": "Iron Helm: shown in the inventory and the shop."
+}

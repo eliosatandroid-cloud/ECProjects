@@ -1,5 +1,6 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { canLearn, learn, nodeCost, refundTree, heroStats, heroSkills, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, weaponNeedText, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, activePoints, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
+import { rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
@@ -67,6 +68,11 @@ export class UI {
     $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
     $('pause-btn').addEventListener('click', () => this.game.pause());
+    $('village-btn').addEventListener('click', () => this.game.enterVillage());
+    $('v-menu').addEventListener('click', () => this.game.toMenu(false, true));
+    $('v-hero').addEventListener('click', () => this.game.openVillageScreen('hero'));
+    $('v-towers').addEventListener('click', () => this.game.openVillageScreen('towers'));
+    $('vprompt').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.interact(); });
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
     $('rot-right').addEventListener('click', () => this.game.rotate(1));
     $('next-wave').addEventListener('click', () => this.game.callEarly());
@@ -75,7 +81,7 @@ export class UI {
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
     $('np-go').addEventListener('click', () => this.finishNewPlayer());
-    for (const b of [$('skill-1'), $('skill-2')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
+    for (const b of [$('skill-1'), $('skill-2'), $('skill-3')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
     $('lv-pill').addEventListener('click', (e) => { e.stopPropagation(); const w = this.game.world; const ch = w && w.myLevelChoice(); if (ch) this.openLevelUp(w, ch); });
     $('aura-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.auraQueued = true; });
     for (const [id, k] of [['pot-hp', 0], ['pot-mana', 1]]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.potionQueued[k] = true; });
@@ -97,10 +103,11 @@ export class UI {
     $('invite-btn').addEventListener('click', () => this.makeInvite());
     $('scan-cancel').addEventListener('click', () => { this.scanCancel = true; $('scanner').classList.add('hidden'); });
     // Play: new players first pick a name and class, then spend their two free points
-    document.querySelector('#title [data-go="regions"]').addEventListener('click', (e) => { const step = this.setupStep(); if (step) { e.stopImmediatePropagation(); this.goSetup(step); } }, true);
+    // (v13) Play enters the village; enterVillage sends a new player through the setup steps first
   }
 
   show(id) {
+    if (id === 'title' && this.game.state === 'vmenu') { this.game.backToVillage(); return; } // a Back button over the village goes back to the village (v13)
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     document.body.classList.toggle('menu-open', !!id); // a menu over a paused run hides the HUD
     this.screen = id;
@@ -113,15 +120,18 @@ export class UI {
     if (id === 'saves') this.renderSaves();
     if (id === 'coop') this.renderCoop();
     if (id === 'lobby') this.renderLobby();
+    if (id === 'shop') this.renderShop();
+    if (id === 'wizard') this.renderWizard();
+    if (id === 'tavern') this.renderTavern();
     if (id === 'title') this.settingsReturn = 'title';
   }
 
   walletHtml(only) {
     const mats = sorted(this.data.materials).filter((m) => m.kind === 'gem');
-    return mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${m.icon || '♦'}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
+    return `<span class="gem gold" title="Gold kept from battles (pays for refunds)">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${m.icon || '♦'}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
   }
 
-  refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet']) $(id).innerHTML = this.walletHtml(); }
+  refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet', 'shop-wallet', 'wizard-wallet', 'tavern-wallet']) if ($(id)) $(id).innerHTML = this.walletHtml(); }
 
   /* ------------------------------------------------------------ title */
 
@@ -184,7 +194,7 @@ export class UI {
   renderRegions() {
     this.refreshWallets();
     const list = $('region-list');
-    const regions = sorted(this.data.regions);
+    const regions = sorted(this.data.regions).filter((r) => !r.village);
     // each save remembers its own map and difficulty (v10)
     const L = this.P.last || {};
     if (this.pickSave !== this.P) { this.pickSave = this.P; this.regionSel = null; this.diff = 0; }
@@ -323,6 +333,13 @@ export class UI {
       if (st.pierce) o += `<span>Pierce</span><span>+${Math.round(st.pierce * 100)}%</span>`;
       if (st.splash) o += `<span>Shockwave</span><span>${st.splash.toFixed(2)} m</span>`;
       if (st.attackArc) o += `<span>Wider swings</span><span>+${st.attackArc}°</span>`;
+      // Fury (v14)
+      if (st.furyBurning) o += `<span>🔥 vs burning monsters</span><span>+${Math.round(st.furyBurning * 100)}%</span>`;
+      if (st.bloodlust) o += `<span>🩸 Bloodlust stacks</span><span>up to ${Math.floor(st.bloodlust)} (+${Math.floor(st.bloodlust) * 2}%), ${5 + (st.furyDuration || 0)} s</span>`;
+      if (st.critIgnite) o += `<span>💥 Crits ignite</span><span>${Math.round(st.critIgnite * 100)}%</span>`;
+      if (st.furyLowHp) o += `<span>😤 Under half health</span><span>+${Math.round(st.furyLowHp * 100)}%</span>`;
+      if (st.execute) o += `<span>🗡 vs monsters under 35%</span><span>+${Math.round(st.execute * 100)}%</span>`;
+      if (st.burnKillHeal) o += `<span>❤‍🔥 Heal per burning kill</span><span>${Math.round(st.burnKillHeal * 100)}% health</span>`;
       for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${m[1]} → ${m[2].toLowerCase()}</span><span>+${Math.round(v * 100)}%</span>`; }
       return o;
     })();
@@ -332,59 +349,102 @@ export class UI {
 
   /* ------------------------------------------------------------ inventory (first framework: equipment and a bag) */
 
+  /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
+  fxText(e, modId) {
+    const D = this.data, PCT = new Set(['critChance', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
+    const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
+    const d = modId && D.modifiers && D.modifiers[modId];
+    if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
+    return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat)}`;
+  }
+  /** An item's card (inventory, shop, wizard): name in its rarity's colour, level, base stats and modifiers. */
+  itemCardHtml(it, extra = '') {
+    const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity);
+    const pic = this.itemPic(b);
+    const slotNames = slotsFor(D, b.id).map((x) => (EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]);
+    const atk = b.attack && D.skills[b.attack];
+    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · item level ${it.ilvl || 1} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? ' · two-handed' : ''}</div><div class="desc">${esc(b.description || '')}</div>` +
+      ((b.stats || []).length ? `<div class="mods base">${b.stats.map((x) => `<div>${esc(this.fxText(x))}</div>`).join('')}</div>` : '') +
+      ((it.mods || []).length ? `<div class="mods">${it.mods.map((m) => `<div style="color:${rarityOf(D, m.r).color}">${(m.fx || []).map((x) => esc(this.fxText(x, m.id))).join(', ')}</div>`).join('')}</div>` : '') +
+      (atk ? `<div class="desc">Attack: <b>${atk.icon || ''} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
+      (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') + extra;
+  }
+  itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${b.icon || '◆'}</span>`; }
+
+  /** A preview of its own for the mercenary drawer, so the hero preview beside it keeps showing (v13). */
+  mercPreview() { if (!this._mercPrev) this._mercPrev = new this.game.preview.constructor(this.game.data); return this._mercPrev; }
+  /** The mercenary's hand items (bases), as the battle view draws them. */
+  mercLook() {
+    const P = this.game.profile, M = P && P.merc, inv = P && P.inventory, out = {};
+    if (!M || !inv) return out;
+    for (const slot of ['mainHand', 'offHand']) { const uid = (M.equip || {})[slot], it = uid && inv.bag.find((x) => x.uid === uid); if (it) out[slot] = it.base; }
+    return out;
+  }
+
   renderInventory() {
-    const D = this.data, P = this.P, inv = ensureInventory(D, P), eq = inv.equip;
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), eq = inv.equip, M = P.merc;
     const itemOf = (uid) => inv.bag.find((x) => x.uid === uid);
     const sel = this.invSel || null;
-    const pic = (base) => { const url = this.game.itemIcons && this.game.itemIcons.get(base.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${base.icon || '◆'}</span>`; };
+    const rc = (it) => rarityOf(D, it.rarity).color;
     let slots = '';
     for (const [slot, name] of EQUIP_SLOTS) {
       const it = itemOf(eq[slot]), b = it && D.items[it.base];
-      slots += `<div class="slot${b ? ' filled' : ''}${sel && sel.slot === slot ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}"` : ''} title="${esc(b ? b.name : name)}">${b ? pic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
+      slots += `<div class="slot${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
     }
     let bag = '';
     for (let i = 0; i < BAG_SIZE; i++) {
-      const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid);
-      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(b.name)}">${pic(b)}<small>${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
+      const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid), mw = it && mercWears(P, it.uid);
+      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${mw ? ' meq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(it.name || b.name)}" style="border-color:${rc(it)}">${this.itemPic(b)}<small style="color:${rc(it)}">${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
     }
-    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Your main weapon (or a dagger in the off hand) decides your attack; some active skills need a certain kind of weapon. Bosses can drop items.</div>';
-    const pick = sel && (sel.uid ? itemOf(sel.uid) : itemOf(eq[sel.slot]));
+    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items have a rarity and random modifiers; the wizard in the village can combine two of a kind. Your mercenary\'s gear is in the pull-out tab on the right.</div>';
+    const pick = sel && (sel.uid ? itemOf(sel.uid) : sel.merc ? itemOf(((M || {}).equip || {})[sel.slot]) : itemOf(eq[sel.slot]));
     const pb = pick && D.items[pick.base];
     if (pb) {
-      const on = Object.entries(eq).find(([, u]) => u === pick.uid);
-      const atk = pb.attack && D.skills[pb.attack];
+      const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
       const tags = new Set([pb.kind]); if (['sword', 'dagger', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
-      const slotNames = slotsFor(D, pb.id).map((x) => (EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]);
-      info = `<div class="inv-pic">${pic(pb)}</div><h3>${esc(pb.name)}</h3><div class="muted">${esc([...new Set(slotNames)].join(' / '))}${pb.twoHanded ? ' · two-handed' : ''}${pb.offHand ? ' · can go in the off hand' : ''}</div><div class="desc">${esc(pb.description || '')}</div>` +
-        ((pb.stats || []).length ? `<div class="kv">${pb.stats.map((x) => `<span>${esc(statName(x.stat))}</span><span>${x.mode === 'mult' ? pct(x.value) : (x.value > 0 ? '+' : '') + (Math.abs(x.value) < 1 ? Math.round(x.value * 100) + '%' : x.value)}</span>`).join('')}</div>` : '') +
-        (atk ? `<div class="desc">Attack: <b>${atk.icon || ''} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
-        (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') +
-        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : `<button class="btn primary" id="inv-equip">Equip</button><button class="btn danger" id="inv-trash" title="Throw it away">🗑 Discard</button>`}</div>`;
+      info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') + `<div class="muted">Sells for 🪙${sellPrice(D, pick)} at the merchant.</div>` +
+        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : mw ? `<button class="btn" id="inv-munequip">Take it off the mercenary</button>` : `<button class="btn primary" id="inv-equip">Equip</button>${M ? '<button class="btn" id="inv-mequip">Give to mercenary</button>' : ''}<button class="btn danger" id="inv-trash" title="Throw it away">🗑</button>`}</div>`);
     }
-    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag" id="inv-bag">${bag}</div></div><div class="inv-info">${info}</div>`;
+    // the mercenary: a drawer that slides out of the right side
+    const md = M && D.mercenaries[M.type];
+    let merc = '';
+    if (md) {
+      let ms = '';
+      for (const [slot, name] of MERC_SLOTS) { const it = itemOf((M.equip || {})[slot]), b = it && D.items[it.base]; ms += `<div class="slot mslot${b ? ' filled' : ''}${sel && sel.merc && sel.slot === slot ? ' sel' : ''}" data-mslot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''}>${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`; }
+      const st = mercStats(D, P, 1) || {};
+      merc = `<div class="merc-head"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">Health ${Math.round(st.maxHp || 0)} · armour ${Math.round(st.armour || 0)} (at level 1; grows with your level). Uses: ${esc((md.weapons || []).join(', '))}.</div>`;
+    } else merc = '<div class="muted">No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.</div>';
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag" id="inv-bag">${bag}</div></div><div class="inv-info">${info}</div>` +
+      `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${md ? md.icon || '🗡' : '🗡'}<span>Mercenary</span></button><div class="merc-body">${merc}</div></div>`;
     const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
     const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
     const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) unequipItem(D, P, on[0]); done(''); });
-    const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm(`Throw away ${pb.name} for good?`)) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
+    const bm = $('inv-mequip'); if (bm) bm.addEventListener('click', () => { this.mercOpen = true; done(mercEquip(D, P, pick.uid)); });
+    const bmu = $('inv-munequip'); if (bmu) bmu.addEventListener('click', () => { mercTakeOff(P, pick.uid); done(''); });
+    const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm(`Throw away ${pick.name || pb.name} for good?`)) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
+    $('merc-tab').addEventListener('click', () => { this.mercOpen = !this.mercOpen; $('merc-drawer').classList.toggle('open', this.mercOpen); if (this.mercOpen && md) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); });
     this.wireInventoryDrag(inv);
     this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
+    if (this.mercOpen && md) setTimeout(() => { if ($('merc-preview')) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); }, 0);
   }
 
-  /** Drag and drop: hold an item (bag or slot) and drop it on a slot to equip it, or on the bag to take it off. A tap selects. */
+  /** Drag and drop: hold an item (bag or slot) and drop it on a slot to equip it (yours or the mercenary's), or on the bag to take it off. A tap selects. */
   wireInventoryDrag(inv) {
     const D = this.data, P = this.P, root = $('hero-inv');
     root.querySelectorAll('[data-uid], .slot').forEach((el) => el.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
-      const uid = el.dataset.uid, fromSlot = el.classList.contains('slot') ? el.dataset.slot : null;
+      const uid = el.dataset.uid, fromSlot = el.classList.contains('slot') ? (el.dataset.slot || el.dataset.mslot) : null, fromMerc = !!el.dataset.mslot;
       const x0 = e.clientX, y0 = e.clientY; let ghost = null, over = null;
       const it = uid && inv.bag.find((x) => x.uid === uid), base = it && D.items[it.base];
       const fits = base ? slotsFor(D, base.id) : [];
+      const mfits = base ? MERC_SLOTS.filter(([, , t]) => t.includes(base.slot) || (base.offHand && false)).map((s) => s[0]) : [];
       const move = (ev) => {
         if (!ghost) {
           if (!base || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
           ghost = el.cloneNode(true); ghost.className = 'drag-ghost'; document.body.append(ghost);
-          root.querySelectorAll('.slot').forEach((s) => s.classList.toggle('can-drop', fits.includes(s.dataset.slot)));
+          root.querySelectorAll('.slot[data-slot]').forEach((s) => s.classList.toggle('can-drop', fits.includes(s.dataset.slot)));
+          root.querySelectorAll('.slot[data-mslot]').forEach((s) => s.classList.toggle('can-drop', mfits.includes(s.dataset.mslot)));
           if (fromSlot) $('inv-bag').classList.add('can-drop');
         }
         ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
@@ -395,11 +455,12 @@ export class UI {
       };
       const up = () => {
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-        if (!ghost) { this.invSel = fromSlot ? { slot: fromSlot } : uid ? { uid } : null; this.renderInventory(); return; }
+        if (!ghost) { this.invSel = fromSlot ? { slot: fromSlot, merc: fromMerc } : uid ? { uid } : null; this.renderInventory(); return; }
         ghost.remove();
         let err = '';
-        if (over && over.classList.contains('slot')) { if (over.dataset.slot !== fromSlot) err = equipItem(D, P, uid, over.dataset.slot); }
-        else if (over && over.id === 'inv-bag' && fromSlot) unequipItem(D, P, fromSlot);
+        if (over && over.dataset.mslot) { if (over.dataset.mslot !== fromSlot || !fromMerc) err = mercEquip(D, P, uid, over.dataset.mslot); }
+        else if (over && over.classList.contains('slot')) { if (over.dataset.slot !== fromSlot || fromMerc) err = equipItem(D, P, uid, over.dataset.slot); }
+        else if (over && over.id === 'inv-bag' && fromSlot) { if (fromMerc) mercTakeOff(P, uid); else unequipItem(D, P, fromSlot); }
         else { this.renderInventory(); return; }
         this.invSel = { uid };
         if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); }
@@ -458,7 +519,7 @@ export class UI {
     const all = Object.values(D.skilltree).filter((n) => (!n.classes || n.classes.includes(P.classId)) && (n.tab === 'active') === active);
     const order = active ? activeOrder(D, P, P.classId) : (D.game.heroBranches || []).map((b) => b.id);
     const kindOf = (id) => { const n = all.find((x) => x.branch === id) || {}; return n.movement ? 'move' : n.aura ? 'aura' : 'skill'; };
-    const rankOf = (id) => { const k = kindOf(id); return k === 'move' ? -1 : k === 'aura' ? 500 + id.charCodeAt(5) : ((order.indexOf(id) + 1) || 99); }; // the dodge first, auras last
+    const rankOf = (id) => (kindOf(id) === 'move' ? -1 : ((order.indexOf(id) + 1) || 99)); // the dodge first, then the player's own order (auras too, v12)
     const ids = [...new Set(all.map((n) => n.branch || 'other'))].sort((a, b) => rankOf(a) - rankOf(b));
     return ids.map((id) => {
       const nodes = all.filter((n) => (n.branch || 'other') === id);
@@ -514,15 +575,15 @@ export class UI {
         const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
         const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
-        const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 2 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : '';
+        const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : '<div class="slotno muted">Aura</div>'}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : '';
         return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || b.icon}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
-        if (e.target.closest('.order-btns')) return;
+        if (e.target.closest('.order-btns') || performance.now() - (this.dragJustEnded || 0) < 300) return;
         const b = branches.find((x) => x.id === el.dataset.branch);
         this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero');
       }));
-      if (active) this.wireSkillOrder(col, branches.filter((b) => b.kind === 'skill').map((b) => b.id));
+      if (active) this.wireSkillOrder(col, branches.filter((b) => b.kind === 'skill' || b.kind === 'aura').map((b) => b.id));
     }
     const minX = Math.min(...nodes.map((n) => n.pos[0])), minY = Math.min(...nodes.map((n) => n.pos[1]));
     const ox = nodes.length ? minX : 0, oy = nodes.length ? minY : 0;
@@ -585,7 +646,9 @@ export class UI {
           } else
           extra = `<div class="form-card"><b>${sk.icon || ''} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` +
             `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
-            (slot >= 0 ? `<div class="using-tag">${slot < 2 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : (P.hero['act_' + sk.id] ? `<div class="muted">${why ? 'Skipped for the buttons until you hold the weapon.' : 'Move it up the list to put it on a button.'}</div>` : '')) + '</div>';
+            (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">Granted by your ${esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || 'item')}: no need to learn it (learn it to upgrade it)</div>` : '') +
+            (n.gateTri ? `<div class="muted">Summoning points spent: ${summonPoints(D, P, n.id)} · next point needs ${n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2}</div>` : '') +
+            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : (P.hero['act_' + sk.id] ? `<div class="muted">${why ? 'Skipped for the buttons until you hold the weapon.' : 'Move it up the list to put it on a button.'}</div>` : '')) + '</div>';
         }
       }
       if (formId && D.skills[formId]) {
@@ -600,8 +663,18 @@ export class UI {
         ((n.requires || []).length ? `<div class="muted">Requires: ${n.requires.map((r) => esc((table[r] || {}).name || r)).join(', ')}</div>` : '');
     } else ih = `<div class="muted">Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.</div>`;
     if (treeKey === 'towers' && this.towerTab !== 'all') ih += this.towerInfoHtml(D.towers[this.towerTab]);
-    const spent = Object.values(ranks).reduce((a, b) => a + b, 0);
-    if (spent) ih += `<button class="btn ghost tiny" id="refund-btn" style="margin-top:auto">Refund all points in this ${treeKey === 'hero' ? 'tree' : 'section'}</button>`;
+    // v12: refund only this node (and what hangs on it), for gold
+    let rPlans = null;
+    if (n && (ranks[n.id] || 0) > 0) {
+      const all = refundPlan(D, P, treeKey, n, false), one = refundPlan(D, P, treeKey, n, true);
+      rPlans = { all, one };
+      const gemTxt = (pl) => Object.entries(pl.gems).map(([g, v]) => `${(D.materials[g] || {}).icon || '♦'}${v}`).join(' ');
+      const extra = all.points.length > 1 ? `<div class="muted">Also refunds ${all.points.length - 1} skill${all.points.length > 2 ? 's' : ''} that need${all.points.length > 2 ? '' : 's'} it: ${all.points.slice(1).map(([id]) => esc((table[id] || {}).name || id)).join(', ')}.</div>` : '';
+      const have = Math.floor(P.gold || 0);
+      ih += `<div class="refund-box"><b>Refund</b> <span class="muted">(you have 🪙${have}; gold comes from what is left at the end of a battle)</span>${extra}<div class="refund-btns">` +
+        (ranks[n.id] > 1 ? `<button class="btn ghost tiny" id="refund-one"${have < one.gold ? ' disabled' : ''}>1 point: back ${gemTxt(one)} for 🪙${one.gold}</button>` : '') +
+        `<button class="btn ghost tiny" id="refund-all"${have < all.gold ? ' disabled' : ''}>${ranks[n.id] > 1 ? `All ${ranks[n.id]} points` : 'This skill'}: back ${gemTxt(all)} for 🪙${all.gold}</button></div></div>`;
+    }
     info.innerHTML = ih;
     const at = info.querySelector('#aura-toggle');
     if (at && n) at.addEventListener('click', () => { const id = n.branch; P.aura = P.aura === id ? null : id; P.auraOn = !!P.aura; saveProfile(P); this.toast(P.aura ? `${D.skills[id].name} is your aura` : 'No aura', P.aura ? 'It starts on in battle; the aura button turns it off and on' : '', 1.8); this.renderTree(treeKey); });
@@ -622,8 +695,16 @@ export class UI {
     const l5 = info.querySelector('#learn5-btn');
     if (l5) l5.addEventListener('click', () => { let k = 0; while (k < 5 && canLearn(D, P, treeKey, n).ok && !canLearn(D, P, treeKey, n).free && learn(D, P, treeKey, n)) k++; this.refreshWallets(); this.renderTree(treeKey); this.game.sfx('levelup'); });
     if (treeKey === 'towers' && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
-    const rb = info.querySelector('#refund-btn');
-    if (rb) rb.addEventListener('click', () => { if (confirm('Give back every gem spent here?')) { refundTree(D, P, treeKey); this.refreshWallets(); this.renderTree(treeKey); } });
+    for (const [bid, key] of [['refund-one', 'one'], ['refund-all', 'all']]) {
+      const b = info.querySelector('#' + bid); if (!b || !rPlans) continue;
+      b.addEventListener('click', () => {
+        const pl = rPlans[key];
+        const names = pl.points.map(([id, f, t]) => `${(table[id] || {}).name || id} (${f} → ${t})`).join(', ');
+        if (!confirm(`Refund ${names} for ${pl.gold} gold?`)) return;
+        if (!doRefund(D, P, treeKey, pl)) { this.toast('Not enough gold', 'Gold left at the end of a battle is kept for this', 1.8); return; }
+        this.refreshWallets(); this.renderTree(treeKey); this.toast('Refunded', `−🪙${pl.gold}`, 1.4);
+      });
+    }
   }
 
   /** Active skills: the player's own order (▲ ▼ or hold-and-drag ☰), saved per class. The top learned ones go on the buttons. */
@@ -632,32 +713,46 @@ export class UI {
     col.querySelectorAll('[data-mv]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const id = b.closest('[data-branch]').dataset.branch, i = list.indexOf(id), j = i + +b.dataset.mv;
-      if (j < 0 || j >= list.length) return;
+      if (i < 0 || j < 0 || j >= list.length) return;
       const L = list.slice(); [L[i], L[j]] = [L[j], L[i]]; this.saveSkillOrder(L);
     }));
-    col.querySelectorAll('.drag').forEach((h) => h.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      const item = h.closest('[data-branch]'), id = item.dataset.branch;
-      item.classList.add('dragging');
-      try { h.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      let target = list.indexOf(id);
+    // drag to reorder (v12): grab the ☰ handle, or hold any row for a moment (phones), then slide it up or down
+    if (!col.dataset.noScrollHook) { col.dataset.noScrollHook = '1'; col.addEventListener('touchmove', (e) => { if (this.dragOrder) e.preventDefault(); }, { passive: false }); }
+    const rows = () => [...col.querySelectorAll('[data-branch]')].filter((x) => list.includes(x.dataset.branch));
+    const start = (item, pid, src) => {
+      const id = item.dataset.branch; let target = list.indexOf(id);
+      this.dragOrder = true; item.classList.add('dragging'); navigator.vibrate && navigator.vibrate(15);
+      try { src.setPointerCapture(pid); } catch (err) { /* ignore */ }
       const move = (ev) => {
-        const items = [...col.querySelectorAll('[data-branch]')];
-        target = items.length - 1;
+        const items = rows(); target = items.length;
         for (let k = 0; k < items.length; k++) { const r = items[k].getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { target = k; break; } }
-        items.forEach((x, k) => { x.style.borderTop = k === target && x !== item ? '2px solid var(--gold)' : ''; });
-        const r0 = col.getBoundingClientRect(); // scroll the column while dragging near its ends
+        items.forEach((x, k) => { x.style.borderTop = k === target && x !== item ? '2px solid var(--gold)' : ''; x.style.borderBottom = target === items.length && k === items.length - 1 && x !== item ? '2px solid var(--gold)' : ''; });
+        const r0 = col.getBoundingClientRect();
         if (ev.clientY < r0.top + 30) col.scrollTop -= 8; else if (ev.clientY > r0.bottom - 30) col.scrollTop += 8;
       };
-      const up = () => {
-        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-        const L = list.filter((x) => x !== id); const from = list.indexOf(id);
+      const up = (ev) => {
+        src.removeEventListener('pointermove', move); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', up);
+        this.dragOrder = false; this.dragJustEnded = performance.now();
+        if (ev.type === 'pointercancel') { this.renderTree('hero'); return; }
+        const from = list.indexOf(id), L = list.filter((x) => x !== id);
         L.splice(target > from ? target - 1 : target, 0, id);
         this.saveSkillOrder(L);
       };
-      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
-    }));
+      src.addEventListener('pointermove', move); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', up);
+    };
+    col.querySelectorAll('.drag').forEach((h) => h.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); start(h.closest('[data-branch]'), e.pointerId, h); }));
+    for (const item of rows()) {
+      item.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.order-btns, .drag') || e.button > 0) return;
+        const x0 = e.clientX, y0 = e.clientY;
+        const cancel = () => { clearTimeout(tm); item.removeEventListener('pointermove', mv); item.removeEventListener('pointerup', cancel); item.removeEventListener('pointercancel', cancel); };
+        const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) cancel(); };
+        const tm = setTimeout(() => { cancel(); start(item, e.pointerId, item); }, 420);
+        item.addEventListener('pointermove', mv); item.addEventListener('pointerup', cancel); item.addEventListener('pointercancel', cancel);
+      });
+    }
   }
+
 
   treeZoom() { return Math.min(1.6, Math.max(0.4, +(this.P.settings.treeZoom || 1))); }
   zoomHtml() { return `<div class="tree-zoom-pin"><div class="tree-zoom"><button class="btn tiny" data-zoom="-1" title="Zoom out">−</button><span>${Math.round(this.treeZoom() * 100)}%</span><button class="btn tiny" data-zoom="1" title="Zoom in">+</button></div></div>`; }
@@ -721,34 +816,66 @@ export class UI {
 
   renderSettings() {
     const S = this.P.settings;
-    const rows = [
-      ['sound', 'Sound volume', 'range', 0, 1, 0.05],
-      ['music', 'Music volume', 'range', 0, 1, 0.05],
-      ['autoAttack', 'Auto attack', 'check', '', 'The hero attacks the nearest enemy in reach by itself.'],
-      ['slowInMenus', 'Slow time in the tower panel', 'check', '', 'The game runs at quarter speed while the build / upgrade panel is open.'],
-      ['damageNumbers', 'Damage numbers', 'check'],
-      ['showGrid', 'Show the tile grid under the mouse', 'check'],
-      ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
-      ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
-      ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
-      ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
-      ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
-      ['particles', 'Particles', 'select', [[0.35, 'Few'], [0.7, 'Some'], [1, 'All']]],
-      ['unlockAll', 'Unlock all regions and difficulties', 'check', '', 'For testing: every region and difficulty can be picked.'],
-    ];
-    let html = '';
-    for (const [k, label, type, a, b, c] of rows) {
+    // v12: settings in tabs
+    const TABS = {
+      gameplay: ['Gameplay', [
+        ['autoAttack', 'Auto attack', 'check', '', 'The hero attacks the nearest enemy in reach by itself.'],
+        ['slowInMenus', 'Slow time in the tower panel', 'check', '', 'Solo: the game slows down while the build / upgrade panel is open.'],
+        ['menuSpeed', 'Game speed in the tower panel', 'select', [[0.1, 'Almost stopped'], [0.25, 'Quarter'], [0.5, 'Half']]],
+        ['levelUpPause', 'Pause for level-up choices', 'check', '', 'Solo: the game waits while the roguelike level-up grid is open.'],
+        ['northArrow', 'North marker on the field', 'check', '', 'A small N at the edge of the screen pointing north, like the wave markers.'],
+        ['gateArrows', 'Next-wave gate markers', 'check', '', 'Arrows at the edge of the screen towards the gates the next wave comes from.'],
+        ['damageNumbers', 'Damage numbers', 'check'],
+        ['healthBars', 'Monster health bars', 'check', '', 'Bars over hurt monsters.'],
+      ]],
+      display: ['Display', [
+        ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
+        ['minimapNorth', 'North on the minimap', 'check', '', 'An N on the minimap\'s edge (the map turns with the camera).'],
+        ['showGrid', 'Show the tile grid under the mouse', 'check'],
+        ['hudScale', 'Battle button size', 'select', [[0.85, 'Small'], [1, 'Normal'], [1.15, 'Large'], [1.3, 'Extra large']]],
+        ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
+        ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
+        ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
+        ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
+        ['particles', 'Particles', 'select', [[0.35, 'Few'], [0.7, 'Some'], [1, 'All']]],
+      ]],
+      audio: ['Audio', [
+        ['sound', 'Sound volume', 'range', 0, 1, 0.05],
+        ['music', 'Music volume', 'range', 0, 1, 0.05],
+      ]],
+      controls: ['Controls', [
+        ['gamepad', 'Controller', 'check', '', 'Use a connected game controller (Xbox, PlayStation, Switch Pro and most others).'],
+        ['padRumble', 'Controller vibration', 'check', '', 'A short rumble when your hero is hit (where the browser supports it).'],
+        ['padDeadzone', 'Stick dead zone', 'select', [[0.1, 'Small'], [0.2, 'Normal'], [0.3, 'Large']]],
+      ]],
+      other: ['Other', [
+        ['unlockAll', 'Unlock all regions and difficulties', 'check', '', 'For testing: every region and difficulty can be picked.'],
+      ]],
+    };
+    const tab = TABS[this.setTab] ? this.setTab : 'gameplay';
+    let html = `<div class="tabs set-tabs">${Object.entries(TABS).map(([k, [n]]) => `<button class="tab${k === tab ? ' active' : ''}" data-stab="${k}">${n}</button>`).join('')}</div><div class="set-list">`;
+    for (const [k, label, type, a, b, c] of TABS[tab][1]) {
       let ctl = '';
-      if (type === 'range') ctl = `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${S[k]}">`;
-      else if (type === 'check') ctl = `<input type="checkbox" data-k="${k}" ${S[k] ? 'checked' : ''}>`;
-      else ctl = `<select data-k="${k}">${a.map(([v, n]) => `<option value="${v}" ${Number(S[k]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+      const v = S[k] === undefined ? DEFAULT_SETTINGS[k] : S[k];
+      if (type === 'range') ctl = `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${v}">`;
+      else if (type === 'check') ctl = `<input type="checkbox" data-k="${k}" ${v !== false && v ? 'checked' : ''}>`;
+      else ctl = `<select data-k="${k}">${a.map(([o, n]) => `<option value="${o}" ${Number(v) === o ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
       const note = type === 'check' ? b : '';
       html += `<div class="set-row"><label>${label}${note ? `<small>${note}</small>` : ''}</label>${ctl}</div>`;
     }
-    const keyName = (k) => (k === ' ' ? 'Space' : k === 'escape' ? 'Esc' : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
-    html += `<div class="set-row keys"><label>Keyboard<small>Click a key, then press the new one. Arrow keys always move too. Touch: thumb stick on the left, buttons on the right.</small></label><div class="keygrid">${KEY_ACTIONS.map(([a, n]) => `<span>${n}</span><button class="btn tiny keybtn" data-key="${a}">${keyName(S.keys[a] || '')}</button>`).join('')}</div></div>`;
-    html += `<div class="set-row"><label>Reset all progress<small>Deletes every gem, tree point and record in this browser.</small></label><button class="btn danger" id="reset-btn">Reset</button></div>`;
+    const keyName = (k) => (k === ' ' ? 'Space' : k === 'escape' ? 'Esc' : !k ? '—' : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
+    if (tab === 'controls') {
+      html += `<div class="set-row keys"><label>Keyboard<small>Click a key, then press the new one. Arrow keys always move too. Touch: thumb stick on the left, buttons on the right.</small></label><div class="keygrid">${KEY_ACTIONS.map(([k, n]) => `<span>${n}</span><button class="btn keybtn" data-key="${k}">${keyName(S.keys[k])}</button>`).join('')}</div></div>`;
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+      html += `<div class="set-row keys"><label>Controller buttons<small>${pads.length ? `Connected: ${esc(pads[0].id.replace(/\(.*\)/, '').trim())}` : 'No controller found yet: connect one and press any button.'}</small></label><div class="keygrid pad-map">${[
+        ['Left stick', 'Move'], ['A / Cross', 'Dodge'], ['X / Square', 'Skill 1'], ['Y / Triangle', 'Skill 2'], ['B / Circle', 'Skill 3'], ['RB / R1', 'Skill 4'], ['LB / L1', 'Aura on / off'],
+        ['LT / L2', 'Health potion'], ['RT / R2', 'Mana potion'], ['D-pad ← →', 'Turn the view'], ['D-pad ↑', 'Next wave'], ['D-pad ↓', 'Repair all'], ['Back / Select', 'Build mode (A builds in front of you, LB / RB pick the tower, B leaves)'],
+        ['Start / Options', 'Pause'], ['In menus', 'Stick or D-pad moves, A presses, B goes back']].map(([b, a]) => `<span>${a}</span><b class="padkey">${b}</b>`).join('')}</div></div>`;
+    }
+    if (tab === 'other') html += `<div class="set-row"><label>Reset all progress<small>Deletes every gem, tree point and record of this hero in this browser.</small></label><button class="btn danger" id="reset-btn">Reset</button></div>`;
+    html += '</div>';
     $('settings-body').innerHTML = html;
+    $('settings-body').querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { this.setTab = b.dataset.stab; this.renderSettings(); }));
     $('settings-body').querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
       const k = el.dataset.k;
       S[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
@@ -762,7 +889,8 @@ export class UI {
         saveProfile(this.P); this.game.applySettings(); this.renderSettings();
       };
     }));
-    $('reset-btn').addEventListener('click', () => {
+    const rb = $('reset-btn');
+    if (rb) rb.addEventListener('click', () => {
       if (!confirm('Delete all progress (gems, trees, records)?')) return;
       const fresh = newProfile();
       for (const k of Object.keys(this.P)) delete this.P[k];
@@ -773,12 +901,117 @@ export class UI {
     });
   }
 
+  /* ------------------------------------------------------------ the village (v13): merchant, wizard, tavern */
+
+  /** A grid of items for the village screens. sel: uid; price(it) -> text; dim(it) -> true for greyed out. */
+  tradeGrid(items, sel, price, dim) {
+    const D = this.data;
+    return items.map((it) => { const b = D.items[it.base] || {}, R = rarityOf(D, it.rarity); return `<div class="trade-item${sel === it.uid ? ' sel' : ''}${dim && dim(it) ? ' eq' : ''}" data-tuid="${it.uid}" style="border-color:${R.color}" title="${esc(it.name || b.name)}">${this.itemPic(b)}<small style="color:${R.color}">${esc(b.name || it.base)}</small>${price ? `<span class="price">${price(it)}</span>` : ''}</div>`; }).join('') || '<div class="muted">Nothing here.</div>';
+  }
+  wornBy(uid) { const P = this.P, inv = ensureInventory(this.data, P); return Object.values(inv.equip).includes(uid) ? 'you' : mercWears(P, uid) ? 'merc' : ''; }
+
+  renderShop() {
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), stock = merchantStock(D, P), S = (D.game.items || {}).merchant || {};
+    this.refreshWallets();
+    const sel = this.shopSel || null;
+    const pick = sel && (sel.side === 'buy' ? stock.find((x) => x.uid === sel.uid) : inv.bag.find((x) => x.uid === sel.uid));
+    let info = '<div class="muted">Tap an item to see it. The merchant sells new things after every battle, and buys anything you are not wearing. Gold comes from what you have left at the end of a battle.</div>';
+    if (pick) {
+      if (sel.side === 'buy') { const pr = buyPrice(D, pick), can = (P.gold || 0) >= pr; info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${can ? '' : ' disabled'}>Buy for 🪙${pr}</button></div>${can ? '' : '<div class="muted">Not enough gold.</div>'}`); }
+      else { const worn = this.wornBy(pick.uid); info = this.itemCardHtml(pick, worn ? `<div class="muted">Worn by ${worn === 'you' ? 'you' : 'your mercenary'}: take it off first to sell it.</div>` : `<div class="learn-row"><button class="btn" id="shop-sell">Sell for 🪙${sellPrice(D, pick)}</button></div>`); }
+    }
+    $('shop-body').innerHTML = `<div class="trade-col"><h3>For sale</h3><div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(stock, sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div><button class="btn ghost tiny" id="shop-refresh">New stock now: 🪙${S.refreshCost || 25}</button>` +
+      `<h3>Your bag (${inv.bag.length} / ${BAG_SIZE})</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? 'worn' : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
+    $('shop-buy-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'buy', uid: el.dataset.tuid }; this.renderShop(); }));
+    $('shop-sell-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'sell', uid: el.dataset.tuid }; this.renderShop(); }));
+    const bb = $('shop-buy'); if (bb) bb.addEventListener('click', () => {
+      const pr = buyPrice(D, pick); if ((P.gold || 0) < pr) return;
+      const it = JSON.parse(JSON.stringify(pick));
+      if (!bagAdd(D, P, it)) { this.toast('Your bag is full', 'Sell or throw something away first', 1.8); return; }
+      P.gold -= pr; P.shop.items = P.shop.items.filter((x) => x.uid !== pick.uid);
+      saveProfile(P); this.shopSel = { side: 'sell', uid: it.uid }; this.game.sfx('coin'); this.toast(`Bought ${it.name}`, `−🪙${pr}`, 1.4); this.renderShop();
+    });
+    const bs = $('shop-sell'); if (bs) bs.addEventListener('click', () => {
+      const pr = sellPrice(D, pick);
+      inv.bag = inv.bag.filter((x) => x.uid !== pick.uid); P.gold = (P.gold || 0) + pr;
+      saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast(`Sold ${pick.name || pick.base}`, `+🪙${pr}`, 1.4); this.renderShop();
+    });
+    $('shop-refresh').addEventListener('click', () => {
+      const c = S.refreshCost || 25; if ((P.gold || 0) < c) { this.toast('Not enough gold', '', 1.4); return; }
+      P.gold -= c; merchantStock(D, P, true); saveProfile(P); this.shopSel = null; this.renderShop();
+    });
+  }
+
+  renderWizard() {
+    const D = this.data, P = this.P, inv = ensureInventory(D, P);
+    this.refreshWallets();
+    const W = this.wiz || (this.wiz = { a: null, b: null });
+    const A = inv.bag.find((x) => x.uid === W.a), B = inv.bag.find((x) => x.uid === W.b);
+    if (!A) W.a = null; if (!B) W.b = null;
+    const slot = (it, k) => { if (!it) return `<div class="wiz-slot" data-wk="${k}">${k === 'a' ? 'First item<br><small>(keeps its kind)</small>' : 'Second item'}</div>`; const b = D.items[it.base]; return `<div class="wiz-slot on" data-wk="${k}" style="border-color:${rarityOf(D, it.rarity).color}">${this.itemPic(b)}<small>${esc(it.name || b.name)}</small></div>`; };
+    const prob = A && B ? combineProblem(D, A, B) : '', cost = A && B && !prob ? combineCost(D, A, B) : 0;
+    let info = '<div class="muted">"Give me two things of the same kind and I shall make one better thing." Tap two items from your bag (two swords, two rings, two helmets…). The new item keeps the first one\'s kind; the best modifier of each item goes into it for sure, and the others may follow. Both items are used up. Items you are wearing must be taken off first.</div>';
+    if (A && B) info += prob ? `<div class="warn">${esc(prob)}</div>` : `<div class="desc">Fee: <b>🪙${cost}</b> (you have 🪙${Math.floor(P.gold || 0)})</div><button class="btn primary" id="wiz-go"${(P.gold || 0) < cost ? ' disabled' : ''}>🔮 Combine</button>`;
+    if (this.wizLast) info += `<h3 style="margin-top:10px">Last result</h3>${this.itemCardHtml(this.wizLast)}`;
+    $('wizard-body').innerHTML = `<div class="trade-col"><div class="wiz-slots">${slot(A, 'a')}<span style="font-size:26px">＋</span>${slot(B, 'b')}</div><h3>Your bag</h3><div class="trade-grid" id="wiz-grid">${this.tradeGrid(inv.bag, null, null, (it) => !!this.wornBy(it.uid) || it.uid === W.a || it.uid === W.b)}</div></div><div class="trade-info">${info}</div>`;
+    $('wizard-body').querySelectorAll('[data-wk]').forEach((el) => el.addEventListener('click', () => { W[el.dataset.wk] = null; this.renderWizard(); }));
+    $('wiz-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => {
+      const uid = el.dataset.tuid;
+      if (this.wornBy(uid)) { this.toast('Take it off first', '', 1.4); return; }
+      if (uid === W.a || uid === W.b) return;
+      if (!W.a) W.a = uid; else W.b = uid;
+      this.renderWizard();
+    }));
+    const go = $('wiz-go'); if (go) go.addEventListener('click', () => {
+      if ((P.gold || 0) < cost) return;
+      const out = combineItems(D, A, B);
+      inv.bag = inv.bag.filter((x) => x.uid !== A.uid && x.uid !== B.uid);
+      bagAdd(D, P, out); P.gold -= cost; saveProfile(P);
+      this.wizLast = out; this.wiz = { a: null, b: null };
+      this.game.sfx('levelup'); this.toast(`The wizard made ${out.name}!`, `−🪙${cost}`, 2.2); this.renderWizard();
+    });
+  }
+
+  renderTavern() {
+    const D = this.data, P = this.P, T = D.game.tavern || {};
+    this.refreshWallets();
+    const types = Object.values(D.mercenaries || {}).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
+    const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
+    const M = P.merc, md = M && D.mercenaries[M.type];
+    const mine = md ? `<div class="merc-card mine"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}${M.song && D.skills[M.song] ? ` · sings ${esc(D.skills[M.song].name)}` : ''}</small><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
+    const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${esc(t.icon || '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
+    $('tavern-body').innerHTML = `<div class="trade-col"><h3>Your mercenary</h3>${mine}<h3>For hire</h3><div class="merc-cards">${cards}</div></div>`;
+    $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
+    const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model);
+    const hb = $('tav-hire'); if (hb) hb.addEventListener('click', () => {
+      if ((P.gold || 0) < price) return;
+      if (P.merc && !confirm(`Send ${P.merc.name} away and hire a new ${td.name.toLowerCase()}? (Their gear goes back to your bag.)`)) return;
+      P.gold -= price;
+      const names = td.names || [td.name];
+      P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, song: td.ability && td.ability.songs ? td.ability.songs[Math.floor(Math.random() * td.ability.songs.length)] : null };
+      for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, mods: 0 }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
+      saveProfile(P); this.game.sfx('levelup'); this.toast(`${P.merc.name} the ${td.name} joins you!`, 'They will fight beside you from the next battle', 2.6); this.renderTavern();
+    });
+    const dg = $('tav-gear'); if (dg) dg.addEventListener('click', () => { this.heroTab = 'inv'; this.mercOpen = true; this.show('hero'); });
+    const dd = $('tav-dismiss'); if (dd) dd.addEventListener('click', () => { if (!confirm(`Dismiss ${M.name}? Their gear goes back to your bag.`)) return; P.merc = null; saveProfile(P); this.renderTavern(); });
+  }
+
+  /** The village: a big button for the station you stand next to. */
+  villagePrompt(st) {
+    const b = $('vprompt'), key = st ? st.id : '';
+    if (key === this.vpKey) return;
+    this.vpKey = key;
+    b.classList.toggle('hidden', !st);
+    if (st) b.innerHTML = `<span class="ic">${st.icon || '❗'}</span><b>${esc(st.name)}</b><small>${document.body.classList.contains('touch') ? 'tap' : 'F'}</small>`;
+  }
+
   /* ------------------------------------------------------------ HUD */
 
   hudStart(w) {
     $('hud').classList.remove('hidden');
     const D = this.data;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
       b.querySelector('.ic').textContent = s ? s.icon || '★' : '🔒';
@@ -797,7 +1030,7 @@ export class UI {
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
     $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v');
-        $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2);
+        $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2); $('skill-3').querySelector('.key').textContent = kn(K.skill3);
     this.hintTimer = 12;
     this.hudT = 0;
   }
@@ -867,7 +1100,7 @@ export class UI {
     const h = w.hero, D = this.data;
     // cooldowns every frame
     const cdFrac = (id, full) => (id && w.hero.cd[id] > 0 ? Math.min(1, w.hero.cd[id] / full) : 0);
-    for (let i = 0; i < 2; i++) { // active skills: recharge, mana, weapon
+    for (let i = 0; i < 3; i++) { // active skills: recharge, mana, weapon
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
       if (!s) continue;
       const full = s.cooldown * (w.stats.cooldown || 1) * factor(w.skillMod(w.P, s, 'cooldown'));
@@ -1070,7 +1303,8 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>Team</span><span>${Object.values(over.per).map((q) => `${esc(q.name)} (level ${q.level})`).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${mm.icon || '♦'}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${over.items.map((id) => { const it = D.items[id] || {}; return `<span class="gem">${it.icon || '◆'} ${esc(it.name || id)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">🪙 +${fmt(over.goldKept)} gold kept</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${mm.icon || '♦'}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${it.icon || '◆'} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? '🏠 Back to the village' : 'Main menu';
     $('over').classList.remove('hidden');
   }
 
@@ -1177,7 +1411,7 @@ export class UI {
       `<div class="muted">${players.length} / ${(lob && lob.max) || 4} players. Each extra player brings more monsters; every player has their own gold, towers and loot.</div>`;
     $('lobby-players').querySelectorAll('[data-kick]').forEach((b) => b.addEventListener('click', () => S.kick(b.dataset.kick)));
     // region and difficulty (the host's choice)
-    const regions = sorted(D.regions);
+    const regions = sorted(D.regions).filter((r) => !r.village);
     if (host) {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);

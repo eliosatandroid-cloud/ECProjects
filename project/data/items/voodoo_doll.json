@@ -1,0 +1,36 @@
+{
+  "id": "voodoo_doll",
+  "name": "Voodoo Doll",
+  "icon": "🪆",
+  "kind": "doll",
+  "slot": "offHand",
+  "twoHanded": false,
+  "model": "item_voodoo_doll",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      90,
+      0
+    ]
+  },
+  "grantSkill": "summon_skeleton",
+  "stats": [
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
+    },
+    {
+      "stat": "minionDamage",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A stitched doll for the off hand. Whoever holds it can Summon Skeletons (no learning needed), and doll spells (Skeleton Archers, Hex of Rot) need it. +10 mana, +10% minion damage.",
+  "minDropLevel": 2
+}

@@ -1,0 +1,231 @@
+{
+  "id": "minion_wolf",
+  "height": 0.9,
+  "note": "A spirit wolf (summoned). Faces +X.",
+  "parts": [
+    {
+      "name": "body",
+      "shape": "box",
+      "pos": [
+        0,
+        0.55,
+        0
+      ],
+      "size": [
+        0.8,
+        0.3,
+        0.3
+      ],
+      "color": "#8fb6d6",
+      "glow": 0.25
+    },
+    {
+      "name": "chest",
+      "shape": "box",
+      "pos": [
+        0.3,
+        0.6,
+        0
+      ],
+      "size": [
+        0.3,
+        0.36,
+        0.32
+      ],
+      "color": "#a8c8e2",
+      "glow": 0.25
+    },
+    {
+      "name": "head",
+      "shape": "box",
+      "pos": [
+        0.55,
+        0.75,
+        0
+      ],
+      "size": [
+        0.26,
+        0.22,
+        0.22
+      ],
+      "color": "#a8c8e2",
+      "glow": 0.3
+    },
+    {
+      "name": "snout",
+      "shape": "box",
+      "pos": [
+        0.72,
+        0.7,
+        0
+      ],
+      "size": [
+        0.16,
+        0.11,
+        0.13
+      ],
+      "color": "#9cbcd8"
+    },
+    {
+      "name": "earL",
+      "shape": "cone",
+      "pos": [
+        0.52,
+        0.92,
+        -0.07
+      ],
+      "radius": 0.05,
+      "height": 0.13,
+      "detail": 4,
+      "color": "#8fb6d6"
+    },
+    {
+      "name": "earR",
+      "shape": "cone",
+      "pos": [
+        0.52,
+        0.92,
+        0.07
+      ],
+      "radius": 0.05,
+      "height": 0.13,
+      "detail": 4,
+      "color": "#8fb6d6"
+    },
+    {
+      "name": "eyeL",
+      "shape": "box",
+      "pos": [
+        0.68,
+        0.8,
+        -0.07
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.03
+      ],
+      "color": "#e8f6ff",
+      "glow": 1
+    },
+    {
+      "name": "eyeR",
+      "shape": "box",
+      "pos": [
+        0.68,
+        0.8,
+        0.07
+      ],
+      "size": [
+        0.02,
+        0.03,
+        0.03
+      ],
+      "color": "#e8f6ff",
+      "glow": 1
+    },
+    {
+      "name": "legFL",
+      "anim": "legL",
+      "shape": "box",
+      "pos": [
+        0.3,
+        0.4,
+        -0.1
+      ],
+      "size": [
+        0.08,
+        0.38,
+        0.08
+      ],
+      "offset": [
+        0,
+        -0.19,
+        0
+      ],
+      "color": "#7fa6c6"
+    },
+    {
+      "name": "legFR",
+      "anim": "legR",
+      "shape": "box",
+      "pos": [
+        0.3,
+        0.4,
+        0.1
+      ],
+      "size": [
+        0.08,
+        0.38,
+        0.08
+      ],
+      "offset": [
+        0,
+        -0.19,
+        0
+      ],
+      "color": "#7fa6c6"
+    },
+    {
+      "name": "legBL",
+      "anim": "legR",
+      "shape": "box",
+      "pos": [
+        -0.28,
+        0.4,
+        -0.1
+      ],
+      "size": [
+        0.08,
+        0.38,
+        0.08
+      ],
+      "offset": [
+        0,
+        -0.19,
+        0
+      ],
+      "color": "#7fa6c6"
+    },
+    {
+      "name": "legBR",
+      "anim": "legL",
+      "shape": "box",
+      "pos": [
+        -0.28,
+        0.4,
+        0.1
+      ],
+      "size": [
+        0.08,
+        0.38,
+        0.08
+      ],
+      "offset": [
+        0,
+        -0.19,
+        0
+      ],
+      "color": "#7fa6c6"
+    },
+    {
+      "name": "tail",
+      "shape": "cone",
+      "pos": [
+        -0.52,
+        0.62,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        110
+      ],
+      "radius": 0.07,
+      "height": 0.4,
+      "detail": 5,
+      "color": "#a8c8e2",
+      "glow": 0.4
+    }
+  ]
+}

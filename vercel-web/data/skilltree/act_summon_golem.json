@@ -1,0 +1,21 @@
+{
+  "id": "act_summon_golem",
+  "branch": "summon_golem",
+  "name": "Stone Golem",
+  "icon": "🗿",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Stone Golem: Raise a slow stone golem that soaks hits: monsters close to it go for it instead of you. One at a time.",
+  "maxPoints": 1,
+  "tab": "active",
+  "summon": true,
+  "unlockActive": "summon_golem"
+}

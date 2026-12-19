@@ -13,6 +13,8 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, minimap: true, fullscreen: true, treeZoom: 1,
+  northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, hudScale: 1, healthBars: true,
+  gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
 };
 export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dodge (class skill)'], ['skill1', 'Active skill 1'], ['skill2', 'Active skill 2'], ['skill3', 'Active skill 3'], ['skill4', 'Active skill 4'], ['potionHp', 'Health potion'], ['potionMana', 'Mana potion'], ['aura', 'Aura on / off'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
@@ -23,7 +25,7 @@ export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : In
 export const factor = (m) => (!m ? 1 : m >= 0 ? 1 + m : 1 / (1 - m));
 
 export function newProfile() {
-  return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, hero: {}, towers: {}, attackForm: {}, skillOrder: {}, inventory: null, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
+  return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, gold: 0, hero: {}, towers: {}, attackForm: {}, skillOrder: {}, inventory: null, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
 }
 
 let memory = null; // when localStorage is blocked (private mode on some phones) progress lives for this session only
@@ -141,6 +143,10 @@ export function canLearn(data, profile, treeKey, node) {
     if (have < need) return { ok: false, reason: `Opens at ${need} points in the ${towerName(data, node.tree)} tree (${have}/${need})`, cost, gem, gate: true };
   }
   for (const r of node.requires || []) if (!(ranks[r] > 0)) return { ok: false, reason: `Needs ${table[r] ? table[r].name : r}`, cost, gem };
+  if (node.gateTri) { // Legion / Endless Horde: each point needs ever more summoning points already spent
+    const need = node.gateTri * (rank + 1) * (rank + 2) / 2, have = summonPoints(data, profile, node.id);
+    if (have < need) return { ok: false, reason: `Needs ${need} points spent on summoning (${have} so far)`, cost, gem, gate: true };
+  }
   if (profile.free && profile.free[treeKey] > 0 && !node.evolution) return { ok: true, reason: '', cost: 0, gem, free: true }; // a starting point: any node that is open
   if ((profile.gems[gem] || 0) < cost) return { ok: false, reason: `Needs ${cost} ${data.materials[gem] ? data.materials[gem].name : gem}`, cost, gem };
   return { ok: true, reason: '', cost, gem };
@@ -155,23 +161,57 @@ export function learn(data, profile, treeKey, node) {
   return true;
 }
 
-/** Give back every gem spent in one tree. */
-export function refundTree(data, profile, treeKey) {
-  const table = treeKey === 'hero' ? data.skilltree : data.towertree;
-  for (const [id, rank] of Object.entries(profile[treeKey] || {})) {
-    const n = table[id];
-    if (!n) continue;
-    for (let r = 0; r < rank; r++) profile.gems[n.cost.gem] = (profile.gems[n.cost.gem] || 0) + nodeCost(n, r);
-  }
-  profile[treeKey] = {};
-  saveProfile(profile);
+/** How deep a node sits in its tree (its root is 0): the longest path of requirements down to it. */
+export function nodeDepth(table, node, seen = new Set()) {
+  if (!node || !(node.requires || []).length || seen.has(node.id)) return 0;
+  seen.add(node.id);
+  return 1 + Math.max(...node.requires.map((r) => nodeDepth(table, table[r], seen)));
 }
+
+/**
+ * A refund of one node (v12): all its points (or just the top one), plus every learned node that would be left hanging
+ * without it (its requirements are no longer met; in tower trees also the evolution side if the primary falls under the
+ * gate). Returns { points: [[id, from, to]], gems: {gem: n}, gold }. Costs gold: game.json "refund".
+ */
+export function refundPlan(data, profile, treeKey, node, onlyOne = false) {
+  const table = treeKey === 'hero' ? data.skilltree : data.towertree, ranks = { ...(profile[treeKey] || {}) }, R = data.game.refund || {};
+  const plan = [], gems = {}; let gold = 0;
+  const take = (n, to) => {
+    const from = ranks[n.id] || 0; if (from <= to) return;
+    const depth = nodeDepth(table, n);
+    for (let r = to; r < from; r++) { const c = nodeCost(n, r); gems[n.cost.gem] = (gems[n.cost.gem] || 0) + c; gold += c * (R.goldPerGem ?? 5) * (1 + (R.depthStep ?? 0.5) * depth); }
+    plan.push([n.id, from, to]); ranks[n.id] = to;
+  };
+  take(node, onlyOne ? Math.max(0, (ranks[node.id] || 0) - 1) : 0);
+  // anything left hanging goes with it
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [id, rk] of Object.entries(ranks)) {
+      const n = table[id]; if (!n || !(rk > 0)) continue;
+      let hang = (n.requires || []).some((r) => !(ranks[r] > 0));
+      if (!hang && treeKey === 'towers' && n.evolution) { let p = 0; for (const [k, v] of Object.entries(ranks)) { const m = table[k]; if (m && m.tree === n.tree && !m.evolution) p += v; } hang = p < evolutionGate(data); }
+      if (hang) { take(n, 0); changed = true; }
+    }
+  }
+  return { points: plan, gems, gold: Math.ceil(gold) };
+}
+export function doRefund(data, profile, treeKey, plan) {
+  if ((profile.gold || 0) < plan.gold) return false;
+  profile.gold = (profile.gold || 0) - plan.gold;
+  for (const [id, , to] of plan.points) { if (to > 0) profile[treeKey][id] = to; else delete profile[treeKey][id]; }
+  for (const [g, v] of Object.entries(plan.gems)) profile.gems[g] = (profile.gems[g] || 0) + v;
+  saveProfile(profile);
+  return true;
+}
+
 
 /* ---------------------------------------------------------------- stats */
 
 const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
   attackArea: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0,
+  furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
+  minionDamage: 1, minionLife: 1, minionRate: 1, minionSpeed: 1, minionLeech: 0, minionCap: 0, // minions (v12)
   hpFlask: 40, manaFlask: 30, flaskSize: 1, flaskRefill: 1, flaskSave: 0, hpPotionShield: 0, hpPotionResist: 0, hpPotionDuration: 0, manaPotionBuff: 0, manaPotionPower: 0, manaPotionDuration: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
 
 function apply(acc, stat, mode, v) {
@@ -192,10 +232,7 @@ export function heroStats(data, profile, classId) {
   const g = data.game || {};
   const base = { ...HERO_DEFAULTS, pickupRadius: (g.hero && g.hero.pickupRadius) || 2.5, cavernHp: (g.cavern && g.cavern.hp) || 1500, startGold: g.startGold || 0, ...(cls ? cls.stats : {}) };
   const acc = { base, add: {}, mult: {} };
-  for (const itemId of Object.values(heroEquip(data, profile, classId))) {
-    const it = data.items[itemId];
-    for (const s of (it && it.stats) || []) apply(acc, s.stat, s.mode, s.value);
-  }
+  for (const it of Object.values(heroEquipItems(data, profile, classId))) for (const s of itemEffects(data, it)) apply(acc, s.stat, s.mode, s.value); // the base item's stats + its rolled modifiers (v13)
   for (const [id, rank] of Object.entries(profile.hero || {})) {
     const n = data.skilltree[id];
     if (!n || !(rank > 0)) continue;
@@ -236,9 +273,9 @@ export function heroAttack(data, profile, classId) {
 /* ---------------------------------------------------------------- inventory (a first framework: equipment slots and a bag) */
 
 /** Equipment slots: [id, name, the item "slot" values it takes]. One-handed melee weapons ("offHand": true) also fit the off hand. */
-export const EQUIP_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['quiver', 'Quiver', ['quiver']],
+export const EQUIP_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['head', 'Head', ['head']], ['body', 'Body', ['body']], ['hands', 'Hands', ['hands']], ['feet', 'Feet', ['feet']], ['quiver', 'Quiver', ['quiver']],
   ['ring1', 'Ring', ['ring']], ['ring2', 'Ring', ['ring']], ['charm1', 'Charm', ['charm']], ['charm2', 'Charm', ['charm']], ['charm3', 'Charm', ['charm']]];
-export const BAG_SIZE = 30;
+export const BAG_SIZE = 40;
 
 /** Make sure the save has an inventory: the class's starting gear (equipped) and one plain weapon of every kind to try. */
 export function ensureInventory(data, profile) {
@@ -259,10 +296,115 @@ export function ensureInventory(data, profile) {
   return inv;
 }
 
+/* ---------------------------------------------------------------- items (v13): rolled instances, the merchant, the wizard */
+// An item in the bag: { uid, base, rarity, ilvl, mods: [{ id, r, fx: [{ stat, mode, value }] }], name }.
+// Items from before v13 are just { uid, base }: common, no modifiers. Rolled values live in the item.
+const MELEE = ['sword', 'dagger', 'mace', 'hammer', 'axe'];
+/** The tags a base item has for modifiers: its kind and slot, weapon / melee / ranged / spell, armour, offhand. */
+export function itemTags(b) {
+  const t = new Set([b.kind, b.slot]);
+  if (b.attack) t.add('weapon');
+  if (MELEE.includes(b.kind)) t.add('melee');
+  if (['bow', 'quiver'].includes(b.kind)) t.add('ranged');
+  if (['staff', 'wand', 'instrument', 'tome', 'doll'].includes(b.kind)) t.add('spell');
+  if (['staff', 'wand'].includes(b.kind)) t.add('ranged');
+  if (b.slot === 'offHand') t.add('offhand');
+  if (b.armourPiece) t.add('armour');
+  return t;
+}
+const rarityKeys = (data) => Object.keys((data.game.items || {}).rarities || { common: {} });
+export const rarityOf = (data, k) => (((data.game.items || {}).rarities || {})[k]) || { label: 'Common', color: '#c8d0dc', value: 1, power: 1 };
+const pickW = (list, w) => { const tot = list.reduce((s, x) => s + w(x), 0); if (tot <= 0) return null; let r = Math.random() * tot; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
+/** "Brutal Sword of Vitality". */
+export function itemName(data, it) {
+  const b = data.items[it.base]; let pre = '', suf = '';
+  for (const m of it.mods || []) { const d = data.modifiers && data.modifiers[m.id]; if (!d) continue; if (!pre && d.prefix) pre = d.prefix; else if (!suf && d.suffix) suf = d.suffix; }
+  return [pre, b ? b.name : it.base, suf].filter(Boolean).join(' ');
+}
+/** Roll a random item. opts: { base, rarity, mods (how many), level }. */
+export function rollItem(data, level, opts = {}) {
+  const I = data.game.items || {}, keys = rarityKeys(data), lvl = Math.max(1, Math.round(level || 1));
+  const bases = Object.values(data.items).filter((b) => (b.minDropLevel || 1) <= lvl && !b.noDrop);
+  const b = opts.base ? data.items[opts.base] : pickW(bases, (x) => x.dropWeight || 10);
+  if (!b) return null;
+  const tags = itemTags(b), mm = I.maxMods || { base: 2, perLevels: 8 };
+  const maxMods = Math.max(1, (mm.base || 2) + Math.floor(lvl / (mm.perLevels || 8)));
+  const rar = () => opts.rarity || pickW(keys, (k) => rarityOf(data, k).weight || 1) || keys[0];
+  let count = typeof opts.mods === 'number' ? opts.mods : Math.floor(Math.random() * (maxMods + 1)); // 0 .. max (plain items too)
+  const pool = Object.values(data.modifiers || {}).filter((m) => (m.minLevel || 1) <= lvl && (m.tags.includes('any') || m.tags.some((t) => tags.has(t))));
+  const mods = [];
+  while (count-- > 0 && pool.length) {
+    const m = pickW(pool, (x) => x.weight || 10); pool.splice(pool.indexOf(m), 1);
+    const r = rar(), sc = (1 + (I.levelScaling || 0.06) * (lvl - 1)) * (rarityOf(data, r).power || 1);
+    mods.push({ id: m.id, r, fx: m.effects.map((e) => { let v = (e.min + Math.random() * (e.max - e.min)) * sc; const big = Math.abs(e.max) >= 1; v = big ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000; return { stat: e.stat, mode: e.mode, value: v }; }) });
+  }
+  const it = { uid: '', base: b.id, rarity: bestRarity(data, mods), ilvl: lvl, mods };
+  it.name = itemName(data, it);
+  return it;
+}
+function bestRarity(data, mods) { const keys = rarityKeys(data); let best = 0; for (const m of mods) best = Math.max(best, keys.indexOf(m.r)); return keys[best] || keys[0]; }
+/** Every stat an item gives: the base item's own plus its modifiers. */
+export function itemEffects(data, it) { const b = it && data.items[it.base]; if (!b) return []; return [...(b.stats || []), ...((it.mods || []).flatMap((m) => m.fx || []))]; }
+/** How valuable an item is (shop prices, the wizard's fee): its modifiers' rarities. */
+export function itemPoints(data, it) { let p = 1; for (const m of it.mods || []) p += rarityOf(data, m.r).value || 1; return p; }
+export function buyPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.round(((S.base ?? 40) + (S.perPoint ?? 30) * itemPoints(data, it)) * (1 + (S.perLevel ?? 0.08) * ((it.ilvl || 1) - 1))); }
+export function sellPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.max(1, Math.round(buyPrice(data, it) * (S.sellShare ?? 0.3))); }
+/** Put a rolled item into the bag (it gets an id). False when the bag is full. */
+export function bagAdd(data, profile, it) {
+  const inv = ensureInventory(data, profile);
+  if (inv.bag.length >= BAG_SIZE) return false;
+  it.uid = 'i' + inv.next++; inv.bag.push(it); return true;
+}
+/** The kind of thing an item is, for the wizard: same slot, and for weapons the same kind. */
+const combineKind = (b) => (b.attack ? 'w:' + b.kind : 's:' + b.slot);
+export function combineProblem(data, a, b) {
+  const ba = a && data.items[a.base], bb = b && data.items[b.base];
+  if (!ba || !bb) return 'Pick two items from your bag.';
+  if (a.uid === b.uid) return 'Pick two different items.';
+  if (combineKind(ba) !== combineKind(bb)) return `Only items of the same kind can be combined (${ba.name} and ${bb.name} are not).`;
+  if (!(a.mods || []).length && !(b.mods || []).length) return 'At least one of them needs a modifier.';
+  return '';
+}
+export function combineCost(data, a, b) {
+  const C = (data.game.items || {}).combine || {};
+  return Math.round((C.minGold ?? 40) + (itemPoints(data, a) + itemPoints(data, b)) * ((C.goldPerPoint ?? 18) + (C.goldPerItemLevel ?? 3) * Math.max(a.ilvl || 1, b.ilvl || 1)));
+}
+/** The wizard's work: item a keeps its base; the best modifier of each joins, the rest may follow (best first), up to the larger count. */
+export function combineItems(data, a, b) {
+  const base = data.items[a.base], tags = itemTags(base), keys = rarityKeys(data), C = (data.game.items || {}).combine || {};
+  const fits = (m) => { const d = data.modifiers[m.id]; return !!d && (d.tags.includes('any') || d.tags.some((t) => tags.has(t))); };
+  const quality = (m) => { const d = data.modifiers[m.id]; if (!d) return 0; let q = 0; d.effects.forEach((e, i) => { const v = Math.abs(((m.fx || [])[i] || {}).value || 0), hi = Math.max(Math.abs(e.min), Math.abs(e.max)) || 1; q += v / hi; }); return q / Math.max(1, d.effects.length); };
+  const score = (m) => keys.indexOf(m.r) * 1000 + quality(m);
+  const best = (l) => (l || []).filter(fits).sort((x, y) => score(y) - score(x));
+  const cap = Math.max((a.mods || []).length, (b.mods || []).length, 1);
+  const ma = best(a.mods), mb = best(b.mods), out = [];
+  const add = (m) => { if (!m || out.length >= cap || out.some((o) => o.id === m.id)) return; out.push(JSON.parse(JSON.stringify(m))); };
+  add(ma[0]); add(mb.find((m) => !out.some((o) => o.id === m.id)));
+  for (const m of [...ma, ...mb].filter((m) => !out.some((o) => o.id === m.id)).sort((x, y) => score(y) - score(x))) { if (out.length >= cap) break; if (Math.random() < (C.transferChance ?? 0.5)) add(m); }
+  const it = { uid: '', base: a.base, rarity: bestRarity(data, out), ilvl: Math.max(a.ilvl || 1, b.ilvl || 1), mods: out };
+  it.name = itemName(data, it);
+  return it;
+}
+/** The merchant's stock: rolled for the hero's level of play, refreshed after every battle. */
+export function merchantStock(data, profile, force) {
+  const S = (data.game.items || {}).merchant || {}, runs = (profile.totals || {}).runs || 0;
+  if (!force && profile.shop && profile.shop.runs === runs && Array.isArray(profile.shop.items)) return profile.shop.items;
+  const lvl = Math.max(1, Math.round(((profile.totals || {}).bestWave || 1) / 3 + 1));
+  const items = [];
+  for (let k = 0; k < (S.stock || 8); k++) { const it = rollItem(data, lvl + Math.floor(Math.random() * 2), { mods: 1 + Math.floor(Math.random() * 3) }); if (it) { it.uid = 's' + k + '_' + Date.now().toString(36); items.push(it); } }
+  profile.shop = { runs, items };
+  return items;
+}
+
 /** Room left in the bag. Items found in a run go here (a full bag loses them). */
-export function addItems(data, profile, bases) {
+export function addItems(data, profile, bases, level = 1) {
   const inv = ensureInventory(data, profile), got = [], lost = [];
-  for (const b of bases) { if (!data.items[b]) continue; if (inv.bag.length >= BAG_SIZE) { lost.push(b); continue; } inv.bag.push({ uid: 'i' + inv.next++, base: b }); got.push(b); }
+  for (const x of bases) {
+    const it = typeof x === 'string' ? (data.items[x] ? rollItem(data, level, { base: x }) : null) : x; // v13: found items are rolled
+    if (!it || !data.items[it.base]) continue;
+    if (inv.bag.length >= BAG_SIZE) { lost.push(it.base); continue; }
+    it.uid = 'i' + inv.next++; inv.bag.push(it); got.push(it);
+  }
   return { got, lost };
 }
 
@@ -272,6 +414,15 @@ export function heroEquip(data, profile, classId) {
   if (!inv || !inv.equip) { const cls = data.classes[classId]; return { ...((cls && cls.items) || {}) }; }
   const out = {};
   for (const [slot, uid] of Object.entries(inv.equip)) { const it = inv.bag.find((x) => x.uid === uid); if (it && data.items[it.base]) out[slot] = it.base; }
+  return out;
+}
+
+/** What the hero wears: { slot: item instance } (class starting items when there is no inventory yet). */
+export function heroEquipItems(data, profile, classId) {
+  const inv = profile && profile.inventory;
+  if (!inv || !inv.equip) { const cls = data.classes[classId]; return Object.fromEntries(Object.entries((cls && cls.items) || {}).map(([k, b]) => [k, { base: b }])); }
+  const out = {};
+  for (const [slot, uid] of Object.entries(inv.equip)) { const it = inv.bag.find((x) => x.uid === uid); if (it && data.items[it.base]) out[slot] = it; }
   return out;
 }
 
@@ -291,21 +442,56 @@ export function equipItem(data, profile, uid, slot) {
   if (!slot) slot = ok.find((s) => !inv.equip[s]) || ok[0];
   if (slot === 'offHand') { const m = inv.bag.find((x) => x.uid === inv.equip.mainHand); if (m && data.items[m.base] && data.items[m.base].twoHanded) return 'Your main weapon needs both hands'; }
   for (const [k, u] of Object.entries(inv.equip)) if (u === uid) delete inv.equip[k]; // moving it from another slot
+  mercTakeOff(profile, uid); // the mercenary hands it over
   inv.equip[slot] = uid;
   if (slot === 'mainHand' && base.twoHanded) delete inv.equip.offHand;
   return '';
 }
 export function unequipItem(data, profile, slot) { const inv = ensureInventory(data, profile); delete inv.equip[slot]; }
+/* mercenaries (v13): their gear is items from the same bag, worn in profile.merc.equip */
+export function mercWears(profile, uid) { return !!(profile.merc && profile.merc.equip && Object.values(profile.merc.equip).includes(uid)); }
+export function mercTakeOff(profile, uid) { if (!profile.merc || !profile.merc.equip) return; for (const [k, u] of Object.entries(profile.merc.equip)) if (u === uid) delete profile.merc.equip[k]; }
+export const MERC_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['head', 'Head', ['head']], ['body', 'Body', ['body']], ['hands', 'Hands', ['hands']], ['feet', 'Feet', ['feet']], ['ring1', 'Ring', ['ring']]];
+export function mercEquip(data, profile, uid, slot) {
+  const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), b = it && data.items[it.base], M = profile.merc;
+  if (!M) return 'Hire a mercenary at the tavern first';
+  if (!b) return 'Unknown item';
+  const fits = MERC_SLOTS.filter(([, , t]) => t.includes(b.slot) || (slot === 'offHand' && b.offHand)).map((s) => s[0]);
+  if (!fits.length) return 'Mercenaries cannot wear that';
+  if (slot && !fits.includes(slot)) return 'It does not fit there';
+  slot = slot || fits[0];
+  const def = data.mercenaries[M.type] || {};
+  if (slot === 'mainHand' && def.weapons && !def.weapons.includes(b.kind)) return `${def.name || 'The mercenary'} can only use: ${def.weapons.join(', ')}`;
+  for (const [k, u] of Object.entries(inv.equip)) if (u === uid) delete inv.equip[k]; // the hero hands it over
+  mercTakeOff(profile, uid);
+  M.equip = M.equip || {}; M.equip[slot] = uid;
+  if (slot === 'mainHand' && b.twoHanded) delete M.equip.offHand;
+  return '';
+}
+/** The mercenary's numbers for a battle: its kind, the hero's level, and what it wears. */
+export function mercStats(data, profile, level) {
+  const M = profile.merc, def = M && data.mercenaries[M.type]; if (!def) return null;
+  const inv = ensureInventory(data, profile), lv = Math.max(1, level || 1), st = { ...def.stats };
+  for (const [k, v] of Object.entries(def.perLevel || {})) st[k] = (st[k] || 0) + v * (lv - 1);
+  const add = {}, mult = {};
+  for (const uid of Object.values(M.equip || {})) { const it = inv.bag.find((x) => x.uid === uid); for (const e of itemEffects(data, it)) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.value; else add[e.stat] = (add[e.stat] || 0) + e.value; } }
+  const out = {};
+  for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (k === 'damage' || k === 'attackSpeed' || k === 'moveSpeed' ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
+  const main = inv.bag.find((x) => x.uid === (M.equip || {}).mainHand);
+  out.weapon = main ? main.base : null;
+  return out;
+}
+
 /** Throw an item away for good (not an equipped one). */
 export function discardItem(data, profile, uid) {
   const inv = ensureInventory(data, profile);
-  if (Object.values(inv.equip).includes(uid)) return 'Take it off first';
+  if (Object.values(inv.equip).includes(uid) || mercWears(profile, uid)) return 'Take it off first';
   inv.bag = inv.bag.filter((x) => x.uid !== uid);
   return '';
 }
 
 /** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
-export const WEAPON_TAGS = { shield: 'shield', melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', twoHandMelee: 'two-handed melee weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
+export const WEAPON_TAGS = { doll: 'voodoo doll', shield: 'shield', melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', twoHandMelee: 'two-handed melee weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
 const MELEE_KINDS = ['sword', 'dagger', 'mace', 'hammer'];
 export function heldTags(data, profile, classId) {
   const eq = heroEquip(data, profile, classId), out = new Set();
@@ -316,10 +502,10 @@ export function heldTags(data, profile, classId) {
     if (it.twoHanded) out.add('twoHanded');
   }
   const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
+  if (off && off.kind === 'doll') out.add('doll'); // a voodoo doll (v12)
   return out;
 }
 
-export function heldKinds(data, profile, classId) { return heldTags(data, profile, classId); }
 /** '' when the skill can be used with what is held, else the reason. */
 export function weaponNeed(data, profile, classId, sk) {
   const need = (sk && sk.weapon) || [], not = (sk && sk.weaponNot) || [];
@@ -329,13 +515,26 @@ export function weaponNeed(data, profile, classId, sk) {
   if (!need.length) return '';
   return need.some((k) => held.has(k)) ? '' : `Needs a ${need.map((k) => WEAPON_TAGS[k] || k).join(' or ')}`;
 }
-export function weaponNeedText(sk) { const need = (sk && sk.weapon) || [], not = (sk && sk.weaponNot) || []; return need.length ? need.map((k) => WEAPON_TAGS[k] || k).join(' or ') : not.length ? `not a ${not.map((k) => WEAPON_TAGS[k] || k).join(' or ')}` : ''; }
 
 /* ---------------------------------------------------------------- active skills */
 
 /** Active skills learned (the first node of their branch). */
 export function learnedActives(data, profile) {
-  return Object.values(data.skilltree).filter((n) => n.unlockActive && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockActive]).map((n) => n.unlockActive);
+  const out = Object.values(data.skilltree).filter((n) => n.unlockActive && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockActive]).map((n) => n.unlockActive);
+  for (const id of grantedSkills(data, profile)) if (!out.includes(id)) out.push(id); // items such as the voodoo doll (v12)
+  return out;
+}
+/** Skills that equipped items give for free (the voodoo doll: Summon Skeleton). */
+export function grantedSkills(data, profile) {
+  const out = [];
+  for (const base of Object.values(heroEquip(data, profile, profile.classId))) { const it = data.items[base]; if (it && it.grantSkill && data.skills[it.grantSkill]) out.push(it.grantSkill); }
+  return out;
+}
+/** Points spent on summoning (every summon branch and Necromancy): what Legion and Endless Horde ask for. */
+export function summonPoints(data, profile, except) {
+  let n = 0;
+  for (const [id, r] of Object.entries(profile.hero || {})) { const m = data.skilltree[id]; if (m && id !== except && (m.summon || m.branch === 'necromancy')) n += r; }
+  return n;
 }
 /** Auras learned (v10). */
 export function learnedAuras(data, profile) {
@@ -350,7 +549,7 @@ export function activePoints(data, profile) {
 /** Every active skill in the player's order: their own order (dragged, saved per class) or most points first. */
 export function activeOrder(data, profile, classId) {
   const pts = activePoints(data, profile);
-  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && !n.movement && !n.aura).map((n) => n.branch))]; // dodge skills and auras are listed apart
+  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && !n.movement).map((n) => n.branch))]; // the dodge skill is listed apart; auras sit in the same list (v12) but never on buttons
   const mine = ((profile.skillOrder || {})[classId] || []).filter((id) => all.includes(id));
   const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || a.localeCompare(b));
   return mine.length ? [...mine, ...rest] : rest;
@@ -360,8 +559,6 @@ export function heroActives(data, profile, classId) {
   const learned = new Set(learnedActives(data, profile));
   return activeOrder(data, profile, classId).filter((id) => learned.has(id) && !weaponNeed(data, profile, classId, data.skills[id])).slice(0, 4); // skills that need a weapon you do not hold are skipped
 }
-/** Old name, kept for anything still asking. */
-export function heroSkills(data, profile, classId) { return heroActives(data, profile, classId); }
 
 /* ---------------------------------------------------------------- build title and strength (title screen) */
 
@@ -375,13 +572,18 @@ export function buildTitle(data, profile) {
   }
   const order = Object.keys(spent).sort((a, b) => spent[b] - spent[a] || ((M[a] || {}).order || 0) - ((M[b] || {}).order || 0));
   const noun = ((T.classNouns || {})[profile.classId]) || (data.classes[profile.classId] || {}).name || 'Hero';
-  if (!order.length) return { title: `${T.none || 'Novice'} ${noun}`, gems: [] };
+  // "... of Cinders": the tower tree with the most points (v12)
+  const TS = T.towerSuffix || {}, tp = {};
+  for (const [id, rank] of Object.entries(profile.towers || {})) { const n = (data.towertree || {})[id]; if (n && rank > 0) tp[n.tree] = (tp[n.tree] || 0) + rank; }
+  const top = Object.keys(tp).filter((k) => TS[k]).sort((a, b) => tp[b] - tp[a])[0];
+  const suf = top && tp[top] >= (TS.min || 5) ? ' ' + TS[top] : '';
+  if (!order.length) return { title: `${T.none || 'Novice'} ${noun}${suf}`, gems: [], tower: suf ? top : null };
   const major = (M[order[0]] || {}).name || order[0];
   const el = (g) => (M[g] || {}).element || g;
   let pre = '';
   if (order.length >= 3) { const k = [el(order[1]), el(order[2])].sort().join('+'); pre = (T.pairs || {})[k] || ''; }
   else if (order.length === 2) pre = (T.singles || {})[el(order[1])] || '';
-  return { title: `${pre ? pre + ' ' : ''}${major} ${noun}`, gems: order.slice(0, 3) };
+  return { title: `${pre ? pre + ' ' : ''}${major} ${noun}${suf}`, gems: order.slice(0, 3), tower: suf ? top : null };
 }
 
 /**

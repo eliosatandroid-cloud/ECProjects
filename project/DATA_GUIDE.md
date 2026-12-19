@@ -209,3 +209,24 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 - Auras: skills with `"type": "aura"`, `radius`, `reserve` (flat mana), `drain` (mana a second) and `effects` (`physicalFlat`, `fireFlat`, ..., `healFlat`, `healPct`, `attackSpeed`, `moveSpeed`, `damage`, `armour`, `towerRate`, `towerDamage`). Nodes: `unlockAura`; stats `skill_<id>_power | area | reserve | drain`.
 - `data/towers/earth_wall.json` is a hidden tower (`"hidden": true`): never in the build menu or trees.
 - Arrow Rain: `skill_arrow_rain_size`; `maxExtra` (default 20) caps Downpour, +2 for every 3 Wide Volley points.
+
+
+## v12 additions
+
+- Summons: `data/skills/summon_*.json` with `"type": "summon"` and `minion`: `name, model, scale, hp, damage, damageType, rate (attacks a second), range, speed, r, count (per cast), cap (at once), ranged, proj, projSpeed, fly, taunt (monsters within this radius go for it)`. Tree stats `skill_<id>_damage | hp | rate | speed | range | cap | cooldown | mana`. Nodes with `gateTri: n` need n x k(k+1)/2 summoning points spent for their k-th point.
+- Hero stats: `minionDamage, minionLife, minionRate, minionSpeed` (multipliers), `minionLeech`, `minionCap`.
+- Items: `"grantSkill": "<skill id>"` gives that skill while equipped (the voodoo doll). `kind: "doll"` counts as the `doll` weapon tag (`weapon: ["doll"]`).
+- Skill types `cloud` (a poison ground: `radius, duration, tick`) and `hex` (`radius, duration, amp`: monsters take more damage). Dodge type `decoy` (`distance, decoyHp, life, taunt`).
+- `game.json` `refund` (`goldPerGem, depthStep, keepGold`); `titles.towerSuffix` (one per tower tree, `min` points).
+
+## v13 additions
+
+- Regions: `"village": true` makes a peaceful hub (no cavern, gates or waves). `placed` props can carry `"station": "board" | "shop" | "wizard" | "tavern" | "stash"` with `label` and `icon`; walking near shows the prompt.
+- `data/modifiers/<id>.json`: `text` ("+{0} flask size"), `prefix` or `suffix` (the name part, e.g. "of Alchemy"), `tags` (any, weapon, melee, ranged, spell, offhand, armour, shield, ring, charm, quiver, head, body, hands, feet), `weight`, `minLevel`, `effects` (`stat, mode, min, max`: rolled between min and max, scaled up by item level).
+- Items: armour has `kind` = `head | body | hands | feet` and `armourPiece: true`. Prices come from `game.json items` (rarities with `weight, power, value`; `maxMods`; `levelScaling`) and `items.merchant`, `items.combine`.
+- `data/mercenaries/<id>.json`: `name, title, icon, color, description, model, weapons (tags it may hold), startItems, stats, perLevel, attack {ranged, damage, damageType, range, rate, proj, projSpeed}, ability ({type: volley | song | heal, ...}), names`. `game.json tavern {hireBase, hirePerLevel, reviveTime}`.
+
+## v14 additions
+
+- Hero stats (Fury branch, all `add`): `furyBurning` (extra damage to burning monsters), `bloodlust` (most Fury stacks; each kill adds one for 5 s, +2% damage each), `furyDuration` (extra seconds), `critIgnite` (chance a crit sets the monster burning for 25% of the hit a second, 3 s), `furyLowHp` (extra damage under half health), `execute` (extra damage to monsters under 35%), `burnKillHeal` (share of max health healed when a burning monster you hit dies).
+- Gem roles: ruby = fire and fury (crits, more hits/projectiles), diamond = physical and weapons, onyx = earth and toughness, emerald = poison and life, sapphire = cold, topaz = lightning and speed, amethyst = arcane, mana and fortune.

@@ -1,0 +1,27 @@
+{
+  "id": "necro_soul",
+  "branch": "necromancy",
+  "name": "Soul Siphon",
+  "icon": "💚",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "minionLeech",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "Your minions heal themselves by 1% of the damage they deal per point.",
+  "maxPoints": 20,
+  "requires": [
+    "necro_bone"
+  ]
+}

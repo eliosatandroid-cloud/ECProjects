@@ -1,0 +1,18 @@
+{
+  "id": "wise",
+  "text": "+{0} Mana",
+  "tags": [
+    "any"
+  ],
+  "weight": 12,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "min": 6,
+      "max": 16
+    }
+  ],
+  "suffix": "of Wisdom"
+}

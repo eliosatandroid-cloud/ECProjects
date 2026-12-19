@@ -3,7 +3,7 @@
 // Add ?dev to the address to load the single files listed in data/index.json instead (no rebuild while editing data;
 // index.json itself only changes when you add or remove a file).
 
-export const TABLES = ['classes', 'skills', 'monsters', 'regions', 'towers', 'towertree', 'skilltree', 'materials', 'items', 'models', 'animations'];
+export const TABLES = ['classes', 'skills', 'monsters', 'regions', 'towers', 'towertree', 'skilltree', 'materials', 'items', 'models', 'animations', 'modifiers', 'mercenaries'];
 
 /** Copy `extends` parents into children: objects merge, everything else replaces, null deletes. */
 function merge(base, own) {

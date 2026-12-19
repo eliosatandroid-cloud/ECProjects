@@ -1,0 +1,21 @@
+{
+  "id": "seismic_pct",
+  "text": "+{0} seismic damage",
+  "tags": [
+    "weapon",
+    "charm",
+    "ring",
+    "head"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "seismicDamage",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.14
+    }
+  ],
+  "suffix": "of the Mountain"
+}

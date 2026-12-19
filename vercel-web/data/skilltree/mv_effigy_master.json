@@ -1,0 +1,48 @@
+{
+  "id": "mv_effigy_master",
+  "branch": "effigy",
+  "name": "Puppet Master",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_hp",
+      "mode": "add",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "skill_effigy_duration",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_effigy_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+5% effigy health, +4% time and +6% burst damage per point. Each point: the dodge costs +3% mana.",
+  "requires": [
+    "mv_effigy_far",
+    "mv_effigy_cd",
+    "mv_effigy_burst"
+  ],
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

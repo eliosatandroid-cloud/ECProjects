@@ -1,0 +1,32 @@
+{
+  "id": "summon_golem",
+  "name": "Stone Golem",
+  "icon": "🗿",
+  "type": "summon",
+  "active": true,
+  "damageType": "seismic",
+  "color": "#c9a879",
+  "sound": "summon",
+  "cooldown": 18,
+  "mana": 35,
+  "damage": 20,
+  "minion": {
+    "name": "Stone Golem",
+    "model": "monster_huge_golem",
+    "scale": 0.45,
+    "hp": 320,
+    "damage": 20,
+    "damageType": "seismic",
+    "rate": 0.6,
+    "range": 1.9,
+    "speed": 3.6,
+    "r": 0.6,
+    "count": 1,
+    "cap": 1,
+    "taunt": 5
+  },
+  "anim": [
+    "cast_summon"
+  ],
+  "description": "Raise a slow stone golem that soaks hits: monsters close to it go for it instead of you. One at a time."
+}

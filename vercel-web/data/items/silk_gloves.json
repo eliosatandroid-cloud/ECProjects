@@ -1,0 +1,36 @@
+{
+  "id": "silk_gloves",
+  "name": "Silk Gloves",
+  "icon": "🧤",
+  "kind": "hands",
+  "slot": "hands",
+  "twoHanded": false,
+  "model": "item_silk_gloves",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "manaOnHit",
+      "mode": "add",
+      "value": 0.5
+    },
+    {
+      "stat": "spellCooldown",
+      "mode": "add",
+      "value": -0.03
+    }
+  ],
+  "description": "Fine gloves for delicate spellwork.",
+  "minDropLevel": 2,
+  "armourPiece": true
+}

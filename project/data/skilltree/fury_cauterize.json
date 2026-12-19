@@ -1,0 +1,27 @@
+{
+  "id": "fury_cauterize",
+  "branch": "fury",
+  "name": "Cauterize",
+  "icon": "❤‍🔥",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "burnKillHeal",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "When a burning monster you hit dies, you heal 1% of your health per point.",
+  "maxPoints": 10,
+  "requires": [
+    "fury_ignition"
+  ]
+}

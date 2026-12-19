@@ -1,0 +1,34 @@
+{
+  "id": "atk_summoner_more",
+  "branch": "attack",
+  "name": "Volley",
+  "icon": "⇶",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+6% chance per point of one more shot (over 100%: always, and the rest is a chance of another). Each point: attacks cost +0.05 mana.",
+  "requires": [
+    "atk_summoner_speed"
+  ],
+  "classes": [
+    "summoner"
+  ]
+}

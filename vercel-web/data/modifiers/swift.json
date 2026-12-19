@@ -1,0 +1,19 @@
+{
+  "id": "swift",
+  "text": "+{0} attack speed",
+  "tags": [
+    "weapon",
+    "hands"
+  ],
+  "weight": 12,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "min": 0.04,
+      "max": 0.1
+    }
+  ],
+  "prefix": "Swift"
+}

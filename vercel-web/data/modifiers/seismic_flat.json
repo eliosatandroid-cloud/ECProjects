@@ -1,0 +1,21 @@
+{
+  "id": "seismic_flat",
+  "text": "+{0} seismic damage per hit",
+  "tags": [
+    "weapon",
+    "quiver",
+    "ring",
+    "offhand"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "seismicFlat",
+      "mode": "add",
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "prefix": "Quaking"
+}

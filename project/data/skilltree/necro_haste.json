@@ -1,0 +1,27 @@
+{
+  "id": "necro_haste",
+  "branch": "necromancy",
+  "name": "Restless Dead",
+  "icon": "👟",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "minionSpeed",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Your minions move 4% faster per point.",
+  "maxPoints": 15,
+  "requires": [
+    "necro_command"
+  ]
+}

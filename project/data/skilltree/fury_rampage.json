@@ -1,0 +1,32 @@
+{
+  "id": "fury_rampage",
+  "branch": "fury",
+  "name": "Rampage",
+  "icon": "🌋",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "furyDuration",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "bloodlust",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "Fury stacks last 1 s longer and you can hold 1 more per point (needs Bloodlust to gain stacks).",
+  "maxPoints": 5,
+  "requires": [
+    "fury_berserk"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "fury_bloodlust",
+  "branch": "fury",
+  "name": "Bloodlust",
+  "icon": "🩸",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "bloodlust",
+      "mode": "add",
+      "perPoint": 2
+    }
+  ],
+  "description": "Every monster you kill gives a Fury stack for 5 s (+2% damage each; a new kill refreshes them). +2 most stacks per point.",
+  "maxPoints": 10,
+  "requires": [
+    "fury_kindling"
+  ]
+}

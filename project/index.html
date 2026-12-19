@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HTM">
-<meta name="description" content="Isometric 3D survival tower defense. Defend your cavern against endless waves.">
+<meta name="description" content="Heroes, Towers, Monsters: an isometric 3D hero and tower defense game. Defend your cavern against endless waves.">
 <title>Heroes, Towers, Monsters</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -21,7 +21,7 @@
 <div id="dim"></div>
 
 <!-- loading -->
-<div id="boot" class="screen show"><div class="boot-box"><div class="logo-small">HEROES · TOWERS · MONSTERS</div><div id="boot-msg">Loading…</div></div></div>
+<div id="boot" class="screen show"><div class="boot-box"><img class="boot-ic" src="icons/logo-128.png" alt=""><div class="logo-small">HEROES · TOWERS · MONSTERS</div><div id="boot-msg">Loading…</div></div></div>
 
 <!-- title -->
 <div id="title" class="screen">
@@ -37,7 +37,7 @@
       <div class="build-title" id="title-build"></div>
       <div class="wallet" id="title-wallet"></div>
       <div class="menu">
-        <button class="btn big primary" data-go="regions">▶ Play solo</button>
+        <button class="btn big primary" id="village-btn">▶ Play</button>
         <button class="btn big primary coop" id="coop-btn">👥 Co-op</button>
         <button class="btn big" data-go="hero">Hero</button>
         <button class="btn big" data-go="saves">👤 Heroes</button>
@@ -138,6 +138,20 @@
   <div class="pane tree-pane" id="towers-tree"><div class="branch-col" id="tower-branches"></div><div class="tree-view" id="tower-tree-view"></div><div class="node-info" id="tower-node-info"></div></div>
 </div>
 
+<!-- the village (v13): merchant, wizard, tavern -->
+<div id="shop" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Merchant</h2><div class="wallet small" id="shop-wallet"></div></div>
+  <div class="pane trade-pane" id="shop-body"></div>
+</div>
+<div id="wizard" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>The Wizard</h2><div class="wallet small" id="wizard-wallet"></div></div>
+  <div class="pane trade-pane" id="wizard-body"></div>
+</div>
+<div id="tavern" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Tavern</h2><div class="wallet small" id="tavern-wallet"></div></div>
+  <div class="pane trade-pane" id="tavern-body"></div>
+</div>
+
 <!-- settings -->
 <!-- save files: one hero each -->
 <div id="saves" class="screen">
@@ -176,11 +190,12 @@
   <div class="potions">
     <button class="pot hp" id="pot-hp" title="Health potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic">❤</span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
     <button class="pot mana" id="pot-mana" title="Mana potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic">🔷</span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>
-    <button class="pot aura off" id="aura-btn" title="Aura on / off (pick one in the Active tab of the hero tree)"><span class="ic">♪</span><b class="amt"></b><small class="key">V</small></button>
   </div>
   <div class="actions">
     <button class="act skill" id="skill-1" data-skill="0"><span class="ic"></span><i class="cd"></i><small class="key">1</small></button>
     <button class="act skill" id="skill-2" data-skill="1"><span class="ic"></span><i class="cd"></i><small class="key">2</small></button>
+    <button class="act skill" id="skill-3" data-skill="2"><span class="ic"></span><i class="cd"></i><small class="key">3</small></button>
+    <button class="act aura-act off" id="aura-btn" title="Aura on / off (pick one in the Active tab of the hero tree)"><span class="ic">♪</span><b class="amt"></b><small class="key">V</small></button>
     <div class="act skill attack-ind" id="attack-ind" title="Your attack (automatic)"><span class="ic"></span><i class="cd"></i><small class="key" id="attack-cost"></small></div>
     <button class="act dash" id="dash-btn"><span class="ic">≫</span><i class="cd"></i><small class="key">Space</small></button>
   </div>
@@ -189,6 +204,9 @@
     <button class="side" id="repair-btn" title="Repair all towers (R)"><span class="ic">🛠</span><span id="repair-cost">Repair</span><small class="key" id="repair-key">R</small></button>
   </div>
   <div class="hint" id="build-hint">Press 🔨 Build to place towers</div>
+  <!-- the village (v13) -->
+  <div class="village-bar"><button class="btn" id="v-menu">🏠 Menu</button><button class="btn" id="v-hero">🧙 Hero</button><button class="btn" id="v-towers">🏰 Towers</button></div>
+  <button class="vprompt hidden" id="vprompt"></button>
   <div class="stick hidden" id="stick"><i></i></div>
   <div class="panel hidden" id="panel"></div>
 </div>

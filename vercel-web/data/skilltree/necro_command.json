@@ -1,0 +1,27 @@
+{
+  "id": "necro_command",
+  "branch": "necromancy",
+  "name": "Dark Command",
+  "icon": "📯",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "minionRate",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Your minions attack 4% faster per point.",
+  "maxPoints": 20,
+  "requires": [
+    "necro_pact"
+  ]
+}

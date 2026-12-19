@@ -1,0 +1,33 @@
+{
+  "id": "act_summon_wisp_hp",
+  "branch": "summon_wisp",
+  "name": "Vigor",
+  "icon": "❤",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_wisp_hp",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_summon_wisp_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Wisps have 12% more health per point. Each point: the spell costs 2% more mana.",
+  "requires": [
+    "act_summon_wisp"
+  ],
+  "tab": "active",
+  "summon": true
+}

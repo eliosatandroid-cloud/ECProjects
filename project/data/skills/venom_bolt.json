@@ -1,0 +1,24 @@
+{
+  "id": "venom_bolt",
+  "name": "Venom Bolt",
+  "icon": "🐍",
+  "type": "projectile",
+  "active": true,
+  "damage": 34,
+  "damageType": "poison",
+  "cooldown": 3,
+  "range": 11,
+  "speed": 15,
+  "radius": 0.35,
+  "color": "#7fe35a",
+  "size": 0.3,
+  "model": "proj_venom_glob",
+  "anim": [
+    "cast_thrust"
+  ],
+  "sound": "cast",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "mana": 10,
+  "description": "A fat glob of venom: heavy poison damage that rots the target over a few seconds."
+}

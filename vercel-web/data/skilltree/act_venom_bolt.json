@@ -1,0 +1,20 @@
+{
+  "id": "act_venom_bolt",
+  "branch": "venom_bolt",
+  "name": "Venom Bolt",
+  "icon": "🐍",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Venom Bolt: A fat glob of venom: heavy poison damage that rots the target over a few seconds.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "venom_bolt"
+}

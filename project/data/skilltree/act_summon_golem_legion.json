@@ -1,0 +1,34 @@
+{
+  "id": "act_summon_golem_legion",
+  "branch": "summon_golem",
+  "name": "Legion",
+  "icon": "👥",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 2,
+    "growth": 1.6
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_golem_cap",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_summon_golem_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+1 Stone Golem out at once per point (no limit). Each point needs more summoning points already spent: 6 for the first, then 18, 36, 60 ... (this or any summon branch, and Necromancy). Each point: the spell costs 5% more mana.",
+  "requires": [
+    "act_summon_golem_haste"
+  ],
+  "tab": "active",
+  "summon": true,
+  "gateTri": 6
+}

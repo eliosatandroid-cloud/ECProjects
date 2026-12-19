@@ -1,0 +1,29 @@
+{
+  "id": "act_summon_wolves_speed",
+  "branch": "summon_wolves",
+  "name": "Swiftness",
+  "icon": "👟",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_wolves_speed",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Spirit Wolfs move 5% faster per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_summon_wolves_hp"
+  ],
+  "tab": "active",
+  "summon": true
+}

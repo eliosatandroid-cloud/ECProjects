@@ -1,0 +1,31 @@
+{
+  "id": "chainmail",
+  "name": "Chainmail",
+  "icon": "🛡",
+  "kind": "body",
+  "slot": "body",
+  "twoHanded": false,
+  "model": "item_chainmail",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 18
+    }
+  ],
+  "description": "Rings of iron linked together.",
+  "minDropLevel": 3,
+  "armourPiece": true
+}

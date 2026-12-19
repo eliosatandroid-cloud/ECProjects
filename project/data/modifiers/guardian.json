@@ -1,0 +1,20 @@
+{
+  "id": "guardian",
+  "text": "+{0} Health",
+  "tags": [
+    "body",
+    "shield",
+    "head"
+  ],
+  "weight": 8,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "maxHp",
+      "mode": "mult",
+      "min": 0.04,
+      "max": 0.1
+    }
+  ],
+  "prefix": "Stalwart"
+}

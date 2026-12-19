@@ -1,0 +1,31 @@
+{
+  "id": "leather_gloves",
+  "name": "Leather Gloves",
+  "icon": "🧤",
+  "kind": "hands",
+  "slot": "hands",
+  "twoHanded": false,
+  "model": "item_leather_gloves",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": 0.04
+    }
+  ],
+  "description": "A good grip makes for quick hands.",
+  "minDropLevel": 1,
+  "armourPiece": true
+}

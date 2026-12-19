@@ -1,0 +1,33 @@
+{
+  "id": "act_summon_wisp_power",
+  "branch": "summon_wisp",
+  "name": "Dark Strength",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_wisp_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_summon_wisp_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Wisps hit 10% harder per point. Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_summon_wisp"
+  ],
+  "tab": "active",
+  "summon": true
+}

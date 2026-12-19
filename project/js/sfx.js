@@ -29,7 +29,6 @@ for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => {
 export function setVolume(v) { volume = Math.min(1, Math.max(0, v)); if (master) master.gain.value = enabled ? volume : 0; }
 export function setEnabled(on) { enabled = !!on; if (master) master.gain.value = enabled ? volume : 0; }
 export function setListener(x, z) { lx = x; lz = z; }
-export function setAssetBase(b) { assetBase = b || ''; }
 
 /* ------------------------------------------------------------ building blocks */
 
@@ -106,12 +105,9 @@ export const SOUNDS = {
   warning: (o, t) => { tone(o, t, { type: 'square', f0: 220, dur: 0.12, gain: 0.08 }); tone(o, t + 0.16, { type: 'square', f0: 220, dur: 0.12, gain: 0.08 }); },
 };
 
-/** Default impact sound of each damage type (a skill can name its own "hitSound"). */
-export const HIT_BY_TYPE = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 // tuning.json "sounds": { variation, files, replace } (see the _readme there)
 let cfg = { variation: { pitch: 0.06, volume: 0.12, brightness: 0.2, noise: 0.03, noiseTone: 3000, start: 0 }, files: {}, replace: {} };
-export function setConfig(c) { if (c && c.variation) cfg = { files: {}, replace: {}, ...c }; }
 
 const pick = (v) => (Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v);
 const isFile = (n) => /\.(wav|ogg|mp3)$/i.test(n);

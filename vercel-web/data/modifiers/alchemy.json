@@ -1,0 +1,20 @@
+{
+  "id": "alchemy",
+  "text": "+{0} flask size",
+  "tags": [
+    "body",
+    "charm",
+    "ring"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "flaskSize",
+      "mode": "mult",
+      "min": 0.06,
+      "max": 0.15
+    }
+  ],
+  "suffix": "of Alchemy"
+}

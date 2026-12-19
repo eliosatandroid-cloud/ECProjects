@@ -1,0 +1,9 @@
+{
+  "id": "torch",
+  "parts": [
+    { "name": "pole",  "pos": [0, 0.7, 0], "shape": "cylinder", "radiusTop": 0.05, "radiusBottom": 0.07, "height": 1.4, "detail": 6, "color": "#5a3b22" },
+    { "name": "cup",   "pos": [0, 1.42, 0], "shape": "cylinder", "radiusTop": 0.15, "radiusBottom": 0.08, "height": 0.16, "detail": 6, "color": "#3d3a38" },
+    { "name": "flame", "pos": [0, 1.62, 0], "shape": "cone", "radius": 0.13, "height": 0.34, "detail": 6, "glow": 1, "color": "#ffb347" },
+    { "name": "core",  "pos": [0, 1.56, 0], "shape": "cone", "radius": 0.07, "height": 0.2, "detail": 6, "glow": 1, "color": "#fff1b0" }
+  ]
+}

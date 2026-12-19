@@ -1,0 +1,31 @@
+{
+  "id": "leather_cap",
+  "name": "Leather Cap",
+  "icon": "🧢",
+  "kind": "head",
+  "slot": "head",
+  "twoHanded": false,
+  "model": "item_leather_cap",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 4
+    }
+  ],
+  "description": "A soft cap of boiled leather.",
+  "minDropLevel": 1,
+  "armourPiece": true
+}

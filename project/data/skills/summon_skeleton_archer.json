@@ -1,0 +1,36 @@
+{
+  "id": "summon_skeleton_archer",
+  "name": "Skeleton Archers",
+  "icon": "🏹",
+  "type": "summon",
+  "active": true,
+  "damageType": "physical",
+  "color": "#b6ff9a",
+  "sound": "summon",
+  "cooldown": 6,
+  "mana": 18,
+  "damage": 8,
+  "minion": {
+    "name": "Skeleton Archer",
+    "model": "monster_skeleton_archer",
+    "scale": 0.85,
+    "hp": 45,
+    "damage": 8,
+    "rate": 0.8,
+    "range": 8,
+    "speed": 4.5,
+    "r": 0.36,
+    "count": 1,
+    "cap": 2,
+    "ranged": true,
+    "proj": "proj_bone_arrow",
+    "projSpeed": 16
+  },
+  "anim": [
+    "cast_summon"
+  ],
+  "description": "Raise a skeleton archer that shoots from range (up to 2 at once). Needs a voodoo doll.",
+  "weapon": [
+    "doll"
+  ]
+}

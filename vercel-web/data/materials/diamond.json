@@ -6,7 +6,7 @@
   "icon": "◆",
   "color": "#e8fbff",
   "shape": "ico",
-  "description": "The gem of physical power and precision. Dropped by physical-enchanted monsters. Kept forever.",
+  "description": "The gem of physical power and weapon skill. Dropped by physical-enchanted monsters. Kept forever.",
   "persist": true,
   "element": "physical"
 }

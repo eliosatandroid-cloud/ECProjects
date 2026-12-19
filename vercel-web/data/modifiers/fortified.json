@@ -1,0 +1,19 @@
+{
+  "id": "fortified",
+  "text": "+{0} armour",
+  "tags": [
+    "body",
+    "shield"
+  ],
+  "weight": 7,
+  "minLevel": 2,
+  "effects": [
+    {
+      "stat": "armour",
+      "mode": "mult",
+      "min": 0.08,
+      "max": 0.18
+    }
+  ],
+  "prefix": "Fortified"
+}

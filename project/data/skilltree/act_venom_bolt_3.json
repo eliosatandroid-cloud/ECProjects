@@ -1,0 +1,28 @@
+{
+  "id": "act_venom_bolt_3",
+  "branch": "venom_bolt",
+  "name": "Wide Reach",
+  "icon": "📏",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_venom_bolt_area",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% range / blast size per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_venom_bolt"
+  ],
+  "tab": "active"
+}

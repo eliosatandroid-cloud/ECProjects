@@ -1,0 +1,18 @@
+{
+  "id": "flurry",
+  "text": "+{0} chance of an extra strike",
+  "tags": [
+    "melee"
+  ],
+  "weight": 6,
+  "minLevel": 2,
+  "effects": [
+    {
+      "stat": "extraHits",
+      "mode": "add",
+      "min": 0.05,
+      "max": 0.15
+    }
+  ],
+  "suffix": "of the Flurry"
+}

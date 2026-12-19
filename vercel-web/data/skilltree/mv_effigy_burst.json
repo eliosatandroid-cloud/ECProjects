@@ -1,0 +1,36 @@
+{
+  "id": "mv_effigy_burst",
+  "branch": "effigy",
+  "name": "Rotten Stuffing",
+  "icon": "☠",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_damage",
+      "mode": "add",
+      "perPoint": 0.15
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "When the effigy falls apart or is broken it bursts in a cloud of poison; +15% burst damage per point. Each point: the dodge costs +4% mana.",
+  "requires": [
+    "mv_effigy_lure"
+  ],
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

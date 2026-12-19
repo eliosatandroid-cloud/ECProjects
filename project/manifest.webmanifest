@@ -1,7 +1,7 @@
 {
   "name": "Heroes, Towers, Monsters",
   "short_name": "HTM",
-  "description": "Isometric 3D survival tower defense. Hold the cavern against endless waves.",
+  "description": "Heroes, Towers, Monsters: isometric 3D hero and tower defense. Hold the cavern against endless waves.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

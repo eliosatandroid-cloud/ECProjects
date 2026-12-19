@@ -1,0 +1,28 @@
+{
+  "id": "act_summon_skeleton_haste",
+  "branch": "summon_skeleton",
+  "name": "Quick Rites",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_skeleton_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The spell recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_summon_skeleton"
+  ],
+  "tab": "active",
+  "summon": true
+}

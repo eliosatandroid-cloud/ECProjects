@@ -1,0 +1,19 @@
+{
+  "id": "deadly",
+  "text": "+{0} crit damage",
+  "tags": [
+    "weapon",
+    "ring"
+  ],
+  "weight": 8,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "min": 0.1,
+      "max": 0.3
+    }
+  ],
+  "prefix": "Deadly"
+}

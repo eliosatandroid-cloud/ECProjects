@@ -1,0 +1,31 @@
+{
+  "id": "iron_greaves",
+  "name": "Iron Greaves",
+  "icon": "🦿",
+  "kind": "feet",
+  "slot": "feet",
+  "twoHanded": false,
+  "model": "item_iron_greaves",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 10
+    }
+  ],
+  "description": "Armoured boots.",
+  "minDropLevel": 3,
+  "armourPiece": true
+}

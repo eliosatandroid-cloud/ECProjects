@@ -33,6 +33,9 @@ export class Preview {
         const weapon = ['offHand', 'mainHand'].map((s2) => this.data.items[eq[s2]]).find((x) => x && x.attack);
         const sk = this.data.skills[weapon ? weapon.attack : c && c.basic];
         this.anim = sk ? resolveAnim(this.data, sk, equipInfo(this.data, eq)) : null;
+      } else if (kind === 'model') { // any model by id (mercenaries, v13)
+        this.model = this.lib.build(id); this.anim = null;
+        for (const [slot, it] of Object.entries(equip || {})) if (it) this.lib.attachItem(this.model, slot, this.data.items[it] || null);
       } else {
         const t = this.data.towers[id];
         this.model = this.lib.build(t ? t.model : null);

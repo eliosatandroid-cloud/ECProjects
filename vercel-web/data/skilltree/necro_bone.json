@@ -1,0 +1,26 @@
+{
+  "id": "necro_bone",
+  "branch": "necromancy",
+  "name": "Bone Armour",
+  "icon": "🦴",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "minionLife",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Your minions have 6% more health per point.",
+  "requires": [
+    "necro_pact"
+  ]
+}

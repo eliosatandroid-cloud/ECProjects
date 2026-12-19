@@ -1,0 +1,21 @@
+{
+  "id": "act_summon_skeleton",
+  "branch": "summon_skeleton",
+  "name": "Summon Skeleton",
+  "icon": "💀",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Summon Skeleton: Raise two skeleton warriors that fight beside you (up to 3 at once; Legion raises it). Free for anyone holding a voodoo doll.",
+  "maxPoints": 1,
+  "tab": "active",
+  "summon": true,
+  "unlockActive": "summon_skeleton"
+}

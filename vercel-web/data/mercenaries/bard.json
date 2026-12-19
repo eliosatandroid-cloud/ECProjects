@@ -1,0 +1,58 @@
+{
+  "id": "bard",
+  "order": 2,
+  "name": "Bard",
+  "title": "Songstress",
+  "icon": "♪",
+  "model": "merc_bard",
+  "color": "#ffe08a",
+  "description": "A cheerful bard with a lute. Throws balls of music at monsters and always sings one song (an aura, free of mana) for every hero near her.",
+  "weapons": [
+    "instrument"
+  ],
+  "startItems": [
+    "lute",
+    "padded_tunic"
+  ],
+  "stats": {
+    "maxHp": 85,
+    "armour": 1,
+    "moveSpeed": 5.4,
+    "damage": 1,
+    "attackSpeed": 1
+  },
+  "perLevel": {
+    "maxHp": 8,
+    "armour": 0.3,
+    "damage": 0.035
+  },
+  "attack": {
+    "ranged": true,
+    "damage": 8,
+    "damageType": "arcane",
+    "range": 8,
+    "rate": 1,
+    "proj": "proj_note",
+    "projSpeed": 13
+  },
+  "ability": {
+    "type": "song",
+    "songs": [
+      "aura_might",
+      "aura_flames",
+      "aura_frost",
+      "aura_storms",
+      "aura_rest"
+    ],
+    "power": 0.8,
+    "name": "Song"
+  },
+  "names": [
+    "Lyra",
+    "Melody",
+    "Wren",
+    "Aria",
+    "Sylvie",
+    "Coralie"
+  ]
+}

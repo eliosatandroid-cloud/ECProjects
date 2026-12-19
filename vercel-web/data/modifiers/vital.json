@@ -1,0 +1,18 @@
+{
+  "id": "vital",
+  "text": "+{0} Health",
+  "tags": [
+    "any"
+  ],
+  "weight": 14,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "maxHp",
+      "mode": "add",
+      "min": 8,
+      "max": 20
+    }
+  ],
+  "suffix": "of Vitality"
+}

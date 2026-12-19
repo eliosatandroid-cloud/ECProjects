@@ -133,16 +133,6 @@ export async function autoLoad() {
 /** All tables, resolved like the game does it ("extends" and so on), plus its warnings. */
 export function resolved() { return buildData(source.files); }
 
-/** Files of one table: { id: { path, obj } } */
-export function tableFiles(table) {
-  const out = {};
-  for (const [p, o] of Object.entries(source.files)) {
-    if (!p.startsWith(table + '/') || !o) continue;
-    const id = o.id || p.slice(table.length + 1).replace(/\.json$/, '');
-    out[id] = { path: p, obj: o };
-  }
-  return out;
-}
 
 async function dirFor(path, create) {
   const parts = path.split('/'); parts.pop();
@@ -215,7 +205,7 @@ export function wireFolderButtons(onLoaded) {
 
 /** Every stat name the game understands, with where it applies (for pickers and checks). */
 export function knownStats(files) {
-  const hero = new Set(['maxHp', 'hpRegen', 'moveSpeed', 'armour', 'damage', 'attackSpeed', 'critChance', 'critDamage', 'cooldown', 'skillDamage', 'pickupRadius', 'goldFind', 'stoneFind', 'gemFind', 'xpGain', 'startGold', 'cavernHp', 'cavernRegen', 'critEffect', 'critDuration', 'critFreeze', 'novaChain', 'maxMana', 'manaRegen', 'manaOnHit', 'manaOnKill', 'manaCost', 'attackManaCost', 'attackDamage', 'attackRange', 'attackArc', 'extraHits', 'extraProj', 'pierce', 'splash', 'dodge', 'dashDistance']);
+  const hero = new Set(['maxHp', 'hpRegen', 'moveSpeed', 'armour', 'damage', 'attackSpeed', 'critChance', 'critDamage', 'cooldown', 'skillDamage', 'pickupRadius', 'goldFind', 'stoneFind', 'gemFind', 'xpGain', 'startGold', 'cavernHp', 'cavernRegen', 'critEffect', 'critDuration', 'critFreeze', 'novaChain', 'maxMana', 'manaRegen', 'manaOnHit', 'manaOnKill', 'manaCost', 'attackManaCost', 'attackDamage', 'attackRange', 'attackArc', 'extraHits', 'extraProj', 'pierce', 'splash', 'dodge', 'dashDistance', 'furyBurning', 'furyLowHp', 'bloodlust', 'furyDuration', 'critIgnite', 'execute', 'burnKillHeal']);
   const tower = new Set(['critEffect', 'critDuration', 'critFreeze', 'novaChain']);
   const TYPES = ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic'];
   const cap = (s) => s[0].toUpperCase() + s.slice(1);

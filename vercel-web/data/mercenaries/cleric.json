@@ -1,0 +1,55 @@
+{
+  "id": "cleric",
+  "order": 3,
+  "name": "Cleric",
+  "title": "Healer",
+  "icon": "✚",
+  "model": "merc_cleric",
+  "color": "#fff1b0",
+  "description": "A calm healer in white and gold. Fights with a mace, and every few seconds heals whichever hero (or mercenary) near her is most hurt.",
+  "weapons": [
+    "mace",
+    "staff",
+    "wand",
+    "hammer"
+  ],
+  "startItems": [
+    "mace",
+    "chainmail"
+  ],
+  "stats": {
+    "maxHp": 110,
+    "armour": 4,
+    "moveSpeed": 5.2,
+    "damage": 1,
+    "attackSpeed": 1
+  },
+  "perLevel": {
+    "maxHp": 10,
+    "armour": 0.5,
+    "damage": 0.03
+  },
+  "attack": {
+    "ranged": false,
+    "damage": 12,
+    "damageType": "physical",
+    "range": 1.6,
+    "rate": 0.9
+  },
+  "ability": {
+    "type": "heal",
+    "cooldown": 6,
+    "share": 0.12,
+    "flat": 8,
+    "range": 10,
+    "name": "Renew"
+  },
+  "names": [
+    "Elena",
+    "Miriam",
+    "Agnes",
+    "Clement",
+    "Benedict",
+    "Honora"
+  ]
+}

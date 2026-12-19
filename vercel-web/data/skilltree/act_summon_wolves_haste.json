@@ -1,0 +1,28 @@
+{
+  "id": "act_summon_wolves_haste",
+  "branch": "summon_wolves",
+  "name": "Quick Rites",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_wolves_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The spell recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_summon_wolves"
+  ],
+  "tab": "active",
+  "summon": true
+}

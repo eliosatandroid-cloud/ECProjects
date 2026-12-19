@@ -1,0 +1,19 @@
+{
+  "id": "collector",
+  "text": "+{0} pickup radius",
+  "tags": [
+    "feet",
+    "hands"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "pickupRadius",
+      "mode": "mult",
+      "min": 0.1,
+      "max": 0.25
+    }
+  ],
+  "suffix": "of the Magpie"
+}

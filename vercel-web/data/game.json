@@ -339,7 +339,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.11.0",
+  "version": "0.15.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -350,6 +350,11 @@
       "id": "power",
       "name": "Power",
       "icon": "💪"
+    },
+    {
+      "id": "fury",
+      "name": "Fury",
+      "icon": "🩸"
     },
     {
       "id": "speed",
@@ -375,6 +380,11 @@
       "id": "potions",
       "name": "Potions",
       "icon": "⚗"
+    },
+    {
+      "id": "necromancy",
+      "name": "Necromancy",
+      "icon": "💀"
     },
     {
       "id": "fortune",
@@ -418,6 +428,56 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.15.0",
+      "title": "Many Monsters",
+      "notes": [
+        "Much faster drawing: every copy of the same body part (monsters, heroes, minions, towers, projectiles, loot) is now drawn in one go, and all the monster shadows together. In a big fight (300 monsters, 60 towers) that is about 10 times fewer draw calls and a 3 times quicker frame, with exactly the same picture.",
+        "Co-op fix: a guest's hero is sent to the host again each time they press Ready, so gems, items and skills gained in an earlier run of the same session count in the next one.",
+        "Fix: the cavern's health bar no longer floats over the village square.",
+        "Clean-up: unused code removed."
+      ]
+    },
+    {
+      "version": "0.14.0",
+      "title": "Fire and Fury",
+      "notes": [
+        "Gem rebalance: Ruby is now the gem of fire AND fury. Crit skills moved from Diamond to Ruby (Precision, Ferocity, Critical Study, Lasting Effects, each class's Keen Edge / Steady Aim, and the tower Keen Eyes, Sharpshooting, Critical Study and Lasting Effects).",
+        "The 'more of it' upgrade of every active skill (more arrows, more hits, more bolts...) now costs Ruby instead of Onyx, except for the earth skills (Ground Slam, Power of Earth, Stone Golem). Vitality now costs Emerald (life) instead of Onyx.",
+        "New Fury branch (Ruby): Kindling (more damage to burning monsters), Bloodlust (kills give stacking damage), Ignition (crits set monsters on fire), Berserker (more damage under half health), Finishing Blow (more damage to badly hurt monsters), Cauterize (heal when a burning monster dies) and Rampage (longer, bigger Bloodlust).",
+        "Points you already put into the moved skills stay. Refunding them now gives back the new gem.",
+        "Faster: area hits, explosions, novas and fire/poison grounds only check the monsters near them; tower auras are worked out 4 times a second instead of every frame; less memory churn while drawing."
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "title": "Haven",
+      "notes": [
+        "Play now takes you to Haven, a village you can walk around. Walk up to the mission board to pick a battle; after a battle you come back to the village. The Menu, Hero and Towers buttons sit on top of the screen.",
+        "The Merchant buys and sells items. New stock comes after every battle, or straight away for a little gold. Selling gives back part of the price.",
+        "The Wizard combines two items of the same kind into one better item. The best modifier of each always carries over, and the others may. Costs gold.",
+        "The Tavern hires a mercenary (Archer, Bard or Cleric) who fights beside you and walks with you in the village. The Bard sings one aura song; the Cleric heals whoever is most hurt; the Archer looses volleys. A fallen mercenary gets back up 25 seconds later.",
+        "The mercenary's gear has its own pull-out tab on the side of the Inventory: drag items onto it, or tap an item and choose 'Give to mercenary'.",
+        "Armour is back: 15 pieces for the head, body, hands and feet, worn by heroes and mercenaries.",
+        "Items now come in Common, Magic, Rare and Epic, with random modifiers that grow stronger with item level. Your bag holds 40 items."
+      ]
+    },
+    {
+      "version": "0.12.0",
+      "title": "The Summoner",
+      "notes": [
+        "New class: the Summoner, a tall old necromancer with a voodoo doll. His dodge, Effigy, leaves a straw double that monsters go for while he hops back.",
+        "Summoning spells: Summon Skeleton (free with a voodoo doll) and Skeleton Archers (need a doll), Stone Golem, Spirit Wolves and Will-o'-Wisp (no doll needed). Legion raises how many can be out at once, with no limit, but each point needs more summoning points spent first. New Necromancy branch for every minion.",
+        "Poison spells: Venom Bolt, Plague Cloud and Hex of Rot (needs a voodoo doll).",
+        "Gold left at the end of a battle is kept. Skill refunds are now per skill (and whatever hangs on it) and cost gold: deeper skills cost more to refund.",
+        "Titles gain an 'of ...' from your favourite tower tree (e.g. 'of Nightshade' for the Venom Tower).",
+        "Three skill buttons round the dodge button; the aura button moved down next to the attack icon.",
+        "Controller support (Settings → Controls has the button map). Settings are now in tabs, with new options: north marker, wave-gate markers, health bars, battle button size, tower-panel speed, pause for level-ups.",
+        "North marker on the field and on the minimap.",
+        "Auras can be moved up and down the Active list; hold-and-drag reordering now works on phones.",
+        "Fixes: towers no longer sparkle when you use a dodge skill or a potion buff; the camera slides aside quickly when the build menu opens; new icon on the loading screen and title (no more 'Tower Defense' while loading)."
+      ]
+    },
     {
       "version": "0.11.0",
       "title": "Classic levels option",
@@ -513,7 +573,8 @@
       "mage": "Sorcerer",
       "ranger": "Archer",
       "harlequin": "Bladedancer",
-      "bard": "Minstrel"
+      "bard": "Minstrel",
+      "summoner": "Necromancer"
     },
     "singles": {
       "physical": "Steel",
@@ -546,6 +607,20 @@
       "arcane+lightning": "Arcstorm",
       "arcane+seismic": "Runestone",
       "lightning+seismic": "Thunderquake"
+    },
+    "towerSuffix": {
+      "_readme": "v12: 'of ...' added to the title for the tower tree with the most points (primary and evolution together; at least 'min' points).",
+      "min": 5,
+      "arrow": "of a Thousand Arrows",
+      "rock": "of Falling Mountains",
+      "fire": "of Cinders",
+      "ice": "of the Long Winter",
+      "poison": "of Nightshade",
+      "lightning": "of the Tempest",
+      "arcane": "of the Starlit Spire",
+      "wall": "of the Unbroken Wall",
+      "healer": "of the Mending Light",
+      "all": "of the Citadel"
     }
   },
   "itemDrops": {
@@ -1184,5 +1259,72 @@
         1.5
       ]
     }
+  },
+  "refund": {
+    "_readme": "v12: refunding a skill or tower-tree node gives its gems back for gold. Each refunded point costs goldPerGem x the gems that point cost x (1 + depthStep x how deep the node sits in its tree: the root is 0). Nodes that needed it (and nothing else holds up) are refunded with it, and priced the same way. keepGold: share of the gold left at the end of a run that the hero keeps.",
+    "goldPerGem": 5,
+    "depthStep": 0.5,
+    "keepGold": 1
+  },
+  "items": {
+    "_readme": "v13: every item is rolled: a rarity and random modifiers (data/modifiers) on top of the base item's own stats. maxMods: base + 1 every perLevels item levels. rarities: weight (how often), power (how strong the rolls), value (shop price points). ilvl of drops: wave/3 + difficulty/20 + 1.",
+    "rarities": {
+      "common": {
+        "label": "Common",
+        "color": "#c8d0dc",
+        "weight": 60,
+        "power": 1,
+        "value": 1
+      },
+      "magic": {
+        "label": "Magic",
+        "color": "#6fa8ff",
+        "weight": 30,
+        "power": 1.25,
+        "value": 2
+      },
+      "rare": {
+        "label": "Rare",
+        "color": "#ffd23f",
+        "weight": 10,
+        "power": 1.6,
+        "value": 4
+      },
+      "epic": {
+        "label": "Epic",
+        "color": "#c77dff",
+        "weight": 2,
+        "power": 2,
+        "value": 8
+      }
+    },
+    "maxMods": {
+      "base": 2,
+      "perLevels": 8
+    },
+    "levelScaling": 0.06,
+    "merchant": {
+      "_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold). Prices: buy = (base + perPoint x value points) x (1 + perLevel x ilvl); sell gives `sellShare` of that.",
+      "stock": 8,
+      "base": 40,
+      "perPoint": 30,
+      "perLevel": 0.08,
+      "sellShare": 0.3,
+      "refreshCost": 25
+    },
+    "combine": {
+      "_readme": "The wizard: two items of the same kind (same slot; weapons of the same kind) become one with the best modifiers of both. Cost: minGold + goldPerPoint x the value points of both, more for higher item levels.",
+      "minGold": 40,
+      "goldPerPoint": 18,
+      "goldPerItemLevel": 3,
+      "transferChance": 0.5
+    }
+  },
+  "tavern": {
+    "_readme": "v13: mercenaries. hireCost grows with the hero's level; a fallen mercenary gets back up after reviveTime seconds in battle.",
+    "hireBase": 150,
+    "hirePerLevel": 25,
+    "reviveTime": 25,
+    "levelOf": "hero"
   }
 }

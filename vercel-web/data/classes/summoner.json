@@ -1,0 +1,19 @@
+{
+  "id": "summoner",
+  "order": 6,
+  "name": "Summoner",
+  "title": "Bones and blight",
+  "model": "hero_summoner",
+  "description": "A tall old necromancer. Fragile like a mage, but never fights alone: skeletons, golems and wolves do the work while his hexes and plagues rot the rest. Starts with a voodoo doll and an empty hand.",
+  "basic": "hex_bolt",
+  "items": {
+    "offHand": "voodoo_doll"
+  },
+  "stats": {
+    "maxHp": 135,
+    "hpRegen": 1.7,
+    "moveSpeed": 5.2,
+    "maxMana": 85,
+    "manaRegen": 4.6
+  }
+}

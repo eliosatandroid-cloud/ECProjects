@@ -1,0 +1,10 @@
+{
+  "id": "fountain",
+  "parts": [
+    { "name": "basin",  "pos": [0, 0.3, 0],  "shape": "cylinder", "radiusTop": 2.2, "radiusBottom": 2.3, "height": 0.6, "detail": 14, "color": "#8d9097" },
+    { "name": "water",  "pos": [0, 0.56, 0], "shape": "cylinder", "radiusTop": 1.95, "radiusBottom": 1.95, "height": 0.12, "detail": 14, "glow": 0.35, "color": "#4aa3d8" },
+    { "name": "column", "pos": [0, 1.0, 0],  "shape": "cylinder", "radiusTop": 0.22, "radiusBottom": 0.32, "height": 1.4, "detail": 8, "color": "#a3a6ad" },
+    { "name": "bowl",   "pos": [0, 1.75, 0], "shape": "cylinder", "radiusTop": 0.8, "radiusBottom": 0.25, "height": 0.35, "detail": 10, "color": "#8d9097" },
+    { "name": "spout",  "pos": [0, 2.05, 0], "shape": "sphere", "radius": 0.22, "detail": 7, "glow": 0.6, "color": "#8fd3ff" }
+  ]
+}

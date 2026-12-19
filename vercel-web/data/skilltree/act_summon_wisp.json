@@ -1,0 +1,21 @@
+{
+  "id": "act_summon_wisp",
+  "branch": "summon_wisp",
+  "name": "Will-o'-Wisp",
+  "icon": "🔮",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Will-o'-Wisp: Call a floating wisp that shoots arcane bolts from afar (up to 2 at once).",
+  "maxPoints": 1,
+  "tab": "active",
+  "summon": true,
+  "unlockActive": "summon_wisp"
+}

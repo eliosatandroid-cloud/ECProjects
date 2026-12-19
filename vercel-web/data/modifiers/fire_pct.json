@@ -1,0 +1,21 @@
+{
+  "id": "fire_pct",
+  "text": "+{0} fire damage",
+  "tags": [
+    "weapon",
+    "charm",
+    "ring",
+    "head"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "fireDamage",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.14
+    }
+  ],
+  "suffix": "of Embers"
+}

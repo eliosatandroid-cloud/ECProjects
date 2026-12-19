@@ -1,0 +1,77 @@
+{
+  "id": "minion_wisp",
+  "height": 1.7,
+  "note": "A will-o'-wisp (summoned): a floating glowing orb with a flame tail.",
+  "parts": [
+    {
+      "name": "core",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.35,
+        0
+      ],
+      "radius": 0.22,
+      "detail": 10,
+      "color": "#b48cff",
+      "glow": 1
+    },
+    {
+      "name": "halo",
+      "shape": "sphere",
+      "pos": [
+        0,
+        1.35,
+        0
+      ],
+      "radius": 0.32,
+      "detail": 8,
+      "color": "#7a4fd8",
+      "glow": 0.5,
+      "alpha": 0.35
+    },
+    {
+      "name": "tail",
+      "shape": "cone",
+      "pos": [
+        -0.05,
+        1.0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        180
+      ],
+      "radius": 0.16,
+      "height": 0.5,
+      "detail": 6,
+      "color": "#9a6af0",
+      "glow": 0.8
+    },
+    {
+      "name": "spark1",
+      "shape": "octa",
+      "pos": [
+        0.25,
+        1.55,
+        0.15
+      ],
+      "radius": 0.05,
+      "color": "#e8d8ff",
+      "glow": 1
+    },
+    {
+      "name": "spark2",
+      "shape": "octa",
+      "pos": [
+        -0.2,
+        1.2,
+        -0.18
+      ],
+      "radius": 0.04,
+      "color": "#e8d8ff",
+      "glow": 1
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "poison_pct",
+  "text": "+{0} poison damage",
+  "tags": [
+    "weapon",
+    "charm",
+    "ring",
+    "head"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "poisonDamage",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.14
+    }
+  ],
+  "suffix": "of Venom"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "fury_berserk",
+  "branch": "fury",
+  "name": "Berserker",
+  "icon": "😤",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "furyLowHp",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage per point while you are under half health.",
+  "maxPoints": 15,
+  "requires": [
+    "fury_kindling"
+  ]
+}

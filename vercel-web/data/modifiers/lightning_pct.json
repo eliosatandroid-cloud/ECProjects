@@ -1,0 +1,21 @@
+{
+  "id": "lightning_pct",
+  "text": "+{0} lightning damage",
+  "tags": [
+    "weapon",
+    "charm",
+    "ring",
+    "head"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "lightningDamage",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.14
+    }
+  ],
+  "suffix": "of Storms"
+}

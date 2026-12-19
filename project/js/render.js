@@ -1,5 +1,5 @@
 // Draws the world with the small WebGL renderer: ground, props, cavern, towers, hero, monsters, effects, and a 2D overlay.
-import { Renderer } from './gl/renderer.js';
+import { Renderer, InstanceBatch } from './gl/renderer.js';
 import { ModelLibrary, updateWorld, animate } from './gl/model.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
 import * as G from './gl/geometry.js';
@@ -33,6 +33,10 @@ class Mesh {
   build(r) { const pos = new Float32Array(this.pos); return pos.length ? r.createGeometry({ pos, nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), count: pos.length / 3, min: [0, 0, 0], max: [0, 0, 0] }) : null; }
 }
 
+
+/** Drop the items failing `keep`, in place (no new array each frame, v14). */
+function keepIf(arr, keep) { let n = 0; for (let i = 0; i < arr.length; i++) if (keep(arr[i])) arr[n++] = arr[i]; arr.length = n; }
+
 export class Scene {
   constructor(glCanvas, overlay) {
     this.canvas = glCanvas; this.overlay = overlay; this.ctx = overlay.getContext('2d');
@@ -42,7 +46,7 @@ export class Scene {
     this.zoom = 9.5; this.yaw = Math.PI / 4; this.yawTarget = this.yaw;
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
-    this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map();
+    this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map(); this.minionViews = new Map();
     this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = [];
     this.parts = { n: 0, px: new Float32Array(MAX_PARTICLES), py: new Float32Array(MAX_PARTICLES), pz: new Float32Array(MAX_PARTICLES), vx: new Float32Array(MAX_PARTICLES), vy: new Float32Array(MAX_PARTICLES), vz: new Float32Array(MAX_PARTICLES), life: new Float32Array(MAX_PARTICLES), max: new Float32Array(MAX_PARTICLES), size: new Float32Array(MAX_PARTICLES), grav: new Float32Array(MAX_PARTICLES), col: new Float32Array(MAX_PARTICLES * 3) };
     this.pbuf = new Float32Array((MAX_PARTICLES + 400) * 8);
@@ -115,9 +119,9 @@ export class Scene {
     // cavern
     const c = w.cavern;
     if (this.cavernView && this.cavernView.geo) this.r.freeGeometry(this.cavernView.geo);
-    this.cavernView = { geo: this.lib.bake([{ ref: (w.G.cavern && w.G.cavern.model) || 'cavern', matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]), flash: 0 }; // one static mesh
+    this.cavernView = w.village ? { geo: null, flash: 0 } : { geo: this.lib.bake([{ ref: (w.G.cavern && w.G.cavern.model) || 'cavern', matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]), flash: 0 }; // one static mesh
     const spec = this.lib.resolve((w.G.cavern && w.G.cavern.model) || 'cavern');
-    for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
+    if (!w.village) for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
     // heroes (one per player)
     this.heroViews = new Map();
     this.heroView = this.heroViewFor(w.P);
@@ -307,6 +311,10 @@ export class Scene {
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
+        case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
+        case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
+        case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) v.atk = 0; if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
+        case 'minionHurt': { const v = this.minionViews.get(e.id); if (v) v.flash = 0.12; break; }
         case 'hit': {
           const v = this.enemyViews.get(e.id);
           const col = hexToRgb(dc[e.type] || '#ffffff');
@@ -408,6 +416,12 @@ export class Scene {
         case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: 'No mana: weak attacks', color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
         case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: 'Dodge', color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
         case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
+        case 'fury': { // Bloodlust at full stacks (v14)
+          if (other) break;
+          this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `Fury ×${e.n}`, color: '#ff3b5c', age: 0, life: 1.4, size: 15, dx: 0 });
+          this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.6, color: [1, 0.25, 0.35], t: 0, dur: 0.5, a: 0.7, follow: e.pid });
+          break;
+        }
         case 'waveGem': {
           if (other) break;
           const m = data.materials[e.mat];
@@ -479,7 +493,8 @@ export class Scene {
         case 'streak': this.lines.push({ x: e.x, z: e.z, face: e.face, len: e.len, w: e.w, color: hexToRgb(e.color), t: 0, dur: 0.4 }); Sfx.play('dash', { x: e.x, z: e.z }); break;
         case 'aura': this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3, color: hexToRgb(e.color || '#ffd56a'), t: 0, dur: 0.5, a: e.on ? 0.8 : 0.3 }); Sfx.play(e.on ? 'summon' : 'thud', { x: e.x, z: e.z, vol: 0.5 }); break;
         case 'dash': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.4, color: [0.75, 0.9, 1], t: 0, dur: 0.3, a: 0.6 }); Sfx.play(e.sound || 'dash', { x: e.x, z: e.z, vol: other ? 0.4 : 1 }); break;
-        case 'buff': { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 7, color: col, t: 0, dur: 0.8, a: 0.7, solid: true }); for (const t of w.towers.values()) this.burst(t.x, 2.6, t.z, col, 8, 1.4, 0.8, 0.14, 1); Sfx.play('summon'); break; }
+        case 'buff': if (e.own) { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.8, color: col, t: 0, dur: 0.5, a: 0.7, follow: e.pid }); this.burst(e.x, 1.2, e.z, col, 10, 1.6, 0.6, 0.12); break; } // a hero's own buff (dodge, potion): on the hero only (v12; it used to light every tower)
+        { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 7, color: col, t: 0, dur: 0.8, a: 0.7, solid: true }); for (const t of w.towers.values()) this.burst(t.x, 2.6, t.z, col, 8, 1.4, 0.8, 0.14, 1); Sfx.play('summon'); break; }
         case 'level': {
           this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3.2, color: [1, 0.85, 0.3], t: 0, dur: 0.9, a: 0.9, follow: e.pid || w.me });
           this.burst(e.x, 0.3, e.z, [1, 0.88, 0.4], other ? 12 : 30, 4.5, 1.0, 0.2, 3.5);
@@ -514,22 +529,22 @@ export class Scene {
     this.time += dt;
     this.updateParticles(dt);
     for (const s of this.sectors) s.t += dt;
-    this.sectors = this.sectors.filter((s) => s.t < s.dur);
+    keepIf(this.sectors, (s) => s.t < s.dur);
     for (const l of this.lines) l.t += dt;
-    this.lines = this.lines.filter((l) => l.t < l.dur);
+    keepIf(this.lines, (l) => l.t < l.dur);
     for (const z of this.zaps) z.t += dt;
-    this.zaps = this.zaps.filter((z) => z.t < z.dur);
+    keepIf(this.zaps, (z) => z.t < z.dur);
     // auras: a slow pulse on the ground around every hero with one on
     this.auraT = (this.auraT || 0) - dt;
     if (this.auraT <= 0 && this.world && this.world.players) { this.auraT = 1.1; for (const P of this.world.players.values()) { const h = P.hero, sk = h && h.auraOn && h.aura && this.data.skills[h.aura]; if (sk && !h.dead) this.rings.push({ x: h.x, z: h.z, r0: (sk.radius || 9) * 0.15, r1: sk.radius || 9, color: hexToRgb(sk.color || '#ffd56a'), t: 0, dur: 1.4, a: 0.22, follow: P.pid }); } }
     for (const q of this.rings) { q.t += dt; if (q.follow) { const h = this.heroOf(q.follow); if (h) { q.x = h.x; q.z = h.z; } } }
-    this.rings = this.rings.filter((q) => q.t < q.dur);
+    keepIf(this.rings, (q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
-    this.teles = this.teles.filter((q) => q.t < q.dur);
+    keepIf(this.teles, (q) => q.t < q.dur);
     for (const f of this.falls) { f.t += dt; if (f.t >= f.dur && !f.landed) { f.landed = true; this.burst(f.x, 0.2, f.z, f.color, 4, 2, 0.3, 0.12); } }
-    this.falls = this.falls.filter((f) => f.t < f.dur + 0.4);
+    keepIf(this.falls, (f) => f.t < f.dur + 0.4);
     for (const f of this.floaters) f.age += dt;
-    this.floaters = this.floaters.filter((f) => f.age < f.life);
+    keepIf(this.floaters, (f) => f.age < f.life);
     if (this.floaters.length > 70) this.floaters.splice(0, this.floaters.length - 70); // a big fight: keep the newest numbers only
     this.shake = Math.max(0, this.shake - dt); this.hurt = Math.max(0, this.hurt - dt);
     if (this.cavernView) this.cavernView.flash = Math.max(0, this.cavernView.flash - dt);
@@ -541,7 +556,9 @@ export class Scene {
     const k = 1 - Math.exp(-dt * 6);
     // building: slide the view so the hero sits in the middle of the free space left of the build panel
     const pan = this.building && document.getElementById('panel'), want = pan && !pan.classList.contains('hidden') && pan.offsetWidth < this.r.cssW * 0.7 ? pan.offsetWidth / 2 : 0;
-    this.camShift = (this.camShift || 0) + (want - (this.camShift || 0)) * (1 - Math.exp(-dt * 7));
+    // opening the build menu slows the game, so the slide out uses real time (and is quicker); the way back keeps game time
+    const cs = this.camShift || 0, opening = want > cs, rdt = this.realDt || dt;
+    this.camShift = cs + (want - cs) * (1 - Math.exp(-(opening ? rdt * 16 : dt * 7)));
     let ox = 0, oz = 0;
     if (this.camShift > 0.5) {
       const a = this.r.unprojectGround(this.r.cssW / 2, this.r.cssH / 2), b = this.r.unprojectGround(this.r.cssW / 2 + this.camShift, this.r.cssH / 2);
@@ -588,8 +605,31 @@ export class Scene {
       else if (v.slowed && Math.random() < dt * 4) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.6, 0, -0.2, 0, 0.5, 0.1, [0.7, 0.92, 1], 0);
       if (v.stunned && Math.random() < dt * 8) { const a = this.time * 6; this.emit(v.x + Math.cos(a) * 0.4, (v.model.height || 1.6) * v.scale + 0.2, v.z + Math.sin(a) * 0.4, 0, 0, 0, 0.3, 0.1, [1, 0.95, 0.5], 0); }
     }
-    for (const id of [...this.enemyViews.keys()]) if (!w.enemies.has(id)) this.enemyViews.delete(id);
-    if (this.dyingViews) { for (const v of this.dyingViews) v.dying += dt; this.dyingViews = this.dyingViews.filter((v) => v.dying < 0.4); }
+    for (const id of this.enemyViews.keys()) if (!w.enemies.has(id)) this.enemyViews.delete(id);
+    // minions and effigies (v12)
+    for (const mn of (w.minions || new Map()).values()) {
+      let v = this.minionViews.get(mn.id);
+      if (!v) {
+        const sk = this.data.skills[mn.kind] || {}, def = sk.minion || {}, cls = this.data.classes[mn.classId];
+        const mk = String(mn.kind).startsWith('merc:') ? String(mn.kind).split(':') : null, md = mk && this.data.mercenaries[mk[1]]; // a mercenary: merc:type:mainHand:offHand
+        const model = mn.decoy ? ((cls && cls.model) || 'hero_mage') : md ? md.model : (def.model || 'monster_skeleton_warrior');
+        const built = this.lib.build(model);
+        if (md) { if (mk[2] && this.data.items[mk[2]]) this.lib.attachItem(built, 'mainHand', this.data.items[mk[2]]); if (mk[3] && this.data.items[mk[3]]) this.lib.attachItem(built, 'offHand', this.data.items[mk[3]]); }
+        v = { id: mn.id, model: built, merc: !!md, name: mn.name, x: mn.x, z: mn.z, face: mn.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, scale: mn.decoy ? 1 : (def.scale || 1), fly: def.fly ? { height: 0.2, bob: 0.15 } : null, decoy: !!mn.decoy, col: hexToRgb((md && md.color) || sk.color || '#b6ff9a') };
+        this.minionViews.set(mn.id, v);
+      }
+      const ox = v.x, oz = v.z;
+      v.x = mn.x; v.z = mn.z; v.m = mn;
+      v.face += angDiff(mn.face, v.face) * Math.min(1, dt * 14);
+      const sp = Math.hypot(v.x - ox, v.z - oz) / Math.max(dt, 1e-4);
+      v.move += (clamp(sp / 3, 0, 1) - v.move) * Math.min(1, dt * 10);
+      v.walk += sp * dt * 2.6;
+      if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
+      v.flash = Math.max(0, (v.flash || 0) - dt);
+      if (!v.merc && Math.random() < dt * (v.decoy ? 3 : 1.5)) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 1.2, v.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, 0.7, 0.08, v.col, 0);
+    }
+    for (const id of this.minionViews.keys()) if (!(w.minions && w.minions.has(id))) this.minionViews.delete(id);
+    if (this.dyingViews) { for (const v of this.dyingViews) v.dying += dt; keepIf(this.dyingViews, (v) => v.dying < 0.4); }
     // towers
     for (const t of w.towers.values()) {
       let v = this.towerViews.get(t.id);
@@ -605,7 +645,7 @@ export class Scene {
         while (v.emAcc >= 1) { v.emAcc -= 1; const o = e.offset || [0, 2, 0]; this.emit(t.x + o[0] + (Math.random() - 0.5) * (e.spread || 0.2), o[1], t.z + o[2] + (Math.random() - 0.5) * (e.spread || 0.2), 0, (e.rise || 1) * (0.6 + Math.random() * 0.8), 0, (e.life || 0.8) * (0.7 + Math.random() * 0.6), e.size || 0.14, hexToRgb(e.color || '#ffb347'), 0); }
       } v.recoil = Math.max(0, v.recoil - dt * 5); v.aim = t.aim; v.built = Math.min(1, v.built + dt / 0.5);
     }
-    for (const id of [...this.towerViews.keys()]) if (!w.towers.has(id)) this.towerViews.delete(id);
+    for (const id of this.towerViews.keys()) if (!w.towers.has(id)) this.towerViews.delete(id);
     // heroes
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
@@ -620,7 +660,7 @@ export class Scene {
       if (h.dashT > 0 || h.pdash > 0) this.emit(h.x, 0.9, h.z, (Math.random() - 0.5) * 0.6, 0.3, (Math.random() - 0.5) * 0.6, 0.3, 0.28, [0.75, 0.9, 1], 0);
       if (w.buff && Math.random() < dt * 8) { const c = hexToRgb(w.buff.color || '#ffd36b'); this.emit(h.x + (Math.random() - 0.5), 0.3, h.z + (Math.random() - 0.5), 0, 1.2, 0, 0.7, 0.1, c, 0); }
     }
-    for (const pid of [...this.heroViews.keys()]) if (!w.players.has(pid)) this.heroViews.delete(pid);
+    for (const pid of this.heroViews.keys()) if (!w.players.has(pid)) this.heroViews.delete(pid);
     // burning / poisoned ground
     for (const g of w.grounds) if (Math.random() < dt * (8 + g.r * 6)) {
       const a = Math.random() * TAU, rr = g.r * Math.sqrt(Math.random()), fire = g.kind !== 'poison' && g.kind !== 'frost';
@@ -631,10 +671,37 @@ export class Scene {
 
   inView(x, z, m) { const p = this.r.project(x, 0, z); return p[0] > -m && p[0] < this.r.cssW + m && p[1] > -m * 1.5 && p[1] < this.r.cssH + m; }
 
+  /** Draw a node tree. One options object is reused for every mesh (the renderer reads it at once): no closure or
+   *  object per mesh per frame (v14). */
   drawTree(root, shadow, opts) {
-    const r = this.r;
-    const walk = (n) => { if (n.mesh) { if (shadow) r.drawShadow(n.mesh.geo, n.world); else r.draw(n.mesh.geo, n.world, n.mesh.color, opts ? { flash: opts.flash, glow: Math.max(n.mesh.glow, opts.glow || 0), alpha: opts.alpha === undefined ? 1 : opts.alpha, solidBlend: !!opts.solid } : { glow: n.mesh.glow, alpha: 1 }); } for (const c of n.children) walk(c); };
-    walk(root);
+    const o = this._treeOpts || (this._treeOpts = { flash: null, glow: 0, alpha: 1, solidBlend: false });
+    this.walkTree(root, shadow, opts, o);
+  }
+
+  /** An opaque mesh in the solid pass: queued for one instanced draw per geometry when the renderer can (v14). */
+  solidDraw(geo, m, color, opts) {
+    if (this.batching && (!opts || ((opts.alpha === undefined || opts.alpha === 1) && !opts.solidBlend))) this.batch.add(geo, m, color, opts && opts.flash, opts ? opts.glow : 0);
+    else this.r.draw(geo, m, color, opts);
+  }
+
+  shadowDraw(geo, m) {
+    if (this.shadowBatching) this.shadowBatch.add(geo, m, null, null, 0);
+    else this.r.drawShadow(geo, m);
+  }
+
+  walkTree(n, shadow, opts, o) {
+    const m = n.mesh;
+    if (m) {
+      if (shadow) this.shadowDraw(m.geo, n.world);
+      else {
+        if (opts) { o.flash = opts.flash; o.glow = Math.max(m.glow, opts.glow || 0); o.alpha = opts.alpha === undefined ? 1 : opts.alpha; o.solidBlend = !!opts.solid; }
+        else { o.flash = null; o.glow = m.glow; o.alpha = 1; o.solidBlend = false; }
+        if (this.batching && o.alpha === 1 && !o.solidBlend) this.batch.add(m.geo, n.world, m.color, o.flash, o.glow);
+        else this.r.draw(m.geo, n.world, m.color, o);
+      }
+    }
+    const ch = n.children;
+    for (let i = 0; i < ch.length; i++) this.walkTree(ch[i], shadow, opts, o);
   }
 
   poseActor(v, x, z, face, scale, extraY = 0) {
@@ -661,21 +728,22 @@ export class Scene {
   render() {
     const r = this.r, w = this.world;
     r.begin();
-    const vis = (this.visChunks = (this.chunks || []).filter((ch) => this.chunkVisible(ch)));
+    const vis = this.visChunks || (this.visChunks = []); vis.length = 0;
+    if (this.chunks) for (const ch of this.chunks) if (this.chunkVisible(ch)) vis.push(ch);
     for (const ch of vis) if (ch.ground) r.draw(ch.ground, null, [1, 1, 1]);
     if (this.wallGeo) r.draw(this.wallGeo, null, [1, 1, 1]);
     for (const ch of vis) if (ch.props) r.draw(ch.props, null, [1, 1, 1]);
     const m = this._m || (this._m = mat4.create());
 
     // pose everything visible
-    const actors = [];
-    const c = w.cavern, cv = this.cavernView;
+    const actors = this._actors || (this._actors = []); actors.length = 0;
+    const cv = this.cavernView;
     // towers: the still parts are ONE baked mesh per tower type (one draw call), only the turret is a node tree
-    const statics = [];
+    const statics = this._statics || (this._statics = []); statics.length = 0;
     for (const v of this.towerViews.values()) {
       if (!this.inView(v.t.x, v.t.z, 120)) continue;
       const s = 0.5 + 0.5 * (1 - Math.pow(1 - v.built, 3));
-      const lv = Object.values(v.t.levels).reduce((a, b) => a + b, 0), evo = v.t.evo || 0;
+      let lv = 0; for (const k in v.t.levels) lv += v.t.levels[k]; const evo = v.t.evo || 0;
       // gold levels make a tower a little bigger; evolution points a little more, and it glows
       const grow = 1 + Math.min(0.18, lv * 0.006) + (evo ? Math.min(0.22, 0.05 + evo * 0.008) : 0);
       const tm = v.tm || (v.tm = mat4.create());
@@ -704,6 +772,13 @@ export class Scene {
       const ghost = (v.e.def.traits || []).includes('ethereal'); // ethereal monsters are drawn see-through, after the solid world
       actors.push({ root: v.model.root, flash: this.tint(v), elite: v.e.elite, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
     }
+    for (const v of this.minionViews.values()) { // minions: tinted in their spell's colour; the effigy is see-through
+      if (!this.inView(v.x, v.z, 120)) continue;
+      const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.4 + v.id) * v.fly.bob : 0;
+      this.poseActor(v, v.x, v.z, v.face, v.scale, lift);
+      const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? null : v.col.map((c) => c * 0.12);
+      actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
+    }
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -712,17 +787,24 @@ export class Scene {
 
     if (this.gfx.shadows) {
       r.shadowBegin();
-      for (const ch of this.chunks || []) if (ch.props && this.chunkVisible(ch, 10)) r.drawShadow(ch.props, null); // props just off screen still throw shadows onto it
-      if (cv.geo) r.drawShadow(cv.geo, null);
-      for (const q of statics) r.drawShadow(q.geo, q.m);
-      // monsters cast a soft round blob, not a shadow per body part: one draw each instead of ~12
-      for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); r.drawShadow(this.disc, m); } else this.drawTree(a.root, true); }
+      this.shadowBatching = !!r.inst;
+      if (this.shadowBatching) (this.shadowBatch || (this.shadowBatch = new InstanceBatch())).reset();
+      for (const ch of this.chunks || []) if (ch.props && this.chunkVisible(ch, 10)) this.shadowDraw(ch.props, null); // props just off screen still throw shadows onto it
+      if (cv.geo) this.shadowDraw(cv.geo, null);
+      for (const q of statics) this.shadowDraw(q.geo, q.m);
+      // monsters cast a soft round blob, not a shadow per body part (all the blobs: one instanced draw)
+      for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
+      if (this.shadowBatching) r.flushShadow(this.shadowBatch);
+      this.shadowBatching = false;
       r.shadowEnd();
     }
-    if (cv.geo) r.draw(cv.geo, null, [1, 1, 1], cv.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
-    for (const q of statics) r.draw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
+    // the solid pass: every opaque mesh copy is queued and drawn per geometry (instanced) just before the effects
+    this.batching = !!r.inst;
+    if (this.batching) (this.batch || (this.batch = new InstanceBatch())).reset();
+    if (cv.geo) this.solidDraw(cv.geo, null, [1, 1, 1], cv.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
+    for (const q of statics) this.solidDraw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
     for (const a of actors) if (!a.ghost) this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
-    this.ghostActors = actors.filter((a) => a.ghost);
+    const ga = this.ghostActors && this.ghostActors !== actors ? this.ghostActors : (this.ghostActors = []); ga.length = 0; for (const a of actors) if (a.ghost) ga.push(a);
 
     // projectiles
     for (const p of w.projs) {
@@ -737,7 +819,7 @@ export class Scene {
         this.drawTree(im.root, false);
       } else {
         mat4.compose(m, p.x, p.y, p.z, 0, 0, 0, p.size || 0.2, p.size || 0.2, p.size || 0.2);
-        r.draw(this.ball, m, hexToRgb(p.color || '#ffffff'), { glow: 1 });
+        this.solidDraw(this.ball, m, hexToRgb(p.color || '#ffffff'), { glow: 1 });
       }
     }
     // arrow rain
@@ -758,7 +840,7 @@ export class Scene {
       if (q.gem) { // the gem floats above a shining cache
         const mat = this.data.materials[q.gem] || {};
         mat4.compose(m, q.x, 1.7 + Math.sin(this.time * 3 + q.id) * 0.15, q.z, 0, this.time * 2, 0, 0.32, 0.42, 0.32);
-        r.draw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.8 });
+        this.solidDraw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.8 });
       }
     }
     // drops: coins, stones, gems
@@ -768,7 +850,7 @@ export class Scene {
       if (d.mat === 'gold') {
         const sz = 0.18 + Math.min(0.14, d.amount * 0.01);
         mat4.compose(m, d.x, y, d.z, this.time * 5 + d.id, 0, Math.PI / 2, sz, sz, sz);
-        r.draw(this.coin, m, [1, 0.8, 0.2], { glow: 0.45 });
+        this.solidDraw(this.coin, m, [1, 0.8, 0.2], { glow: 0.45 });
         continue;
       }
       const mat = this.data.materials[d.mat] || {};
@@ -779,9 +861,12 @@ export class Scene {
         this.drawTree(im.root, false);
       } else {
         mat4.compose(m, d.x, y + 0.2, d.z, 0, this.time * 2.2 + d.id, 0, 0.22, 0.3, 0.22);
-        r.draw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.65 });
+        this.solidDraw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.65 });
       }
     }
+
+    if (this.batching) r.flushMain(this.batch);
+    this.batching = false;
 
     // transparent effects
     r.effectsBegin();
@@ -956,6 +1041,7 @@ export class Scene {
     for (const v of this.enemyViews.values()) {
       const e = v.e;
       if (e.hp >= e.maxHp && !e.elite && !e.ench) continue;
+      if (this.gfx.healthBars === false && !e.elite && !e.ench) continue;
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
       const [sx, sy] = r.project(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
@@ -988,8 +1074,8 @@ export class Scene {
         ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
       }
     }
-    // cavern
-    {
+    // cavern (none in the village: its bar used to float over the empty square)
+    if (!w.village) {
       const c = w.cavern, [sx, sy] = r.project(c.x, 3.6, c.z);
       this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347');
     }
@@ -1005,6 +1091,14 @@ export class Scene {
         ctx.strokeText(label, sx, sy - 10); ctx.fillStyle = '#bfe3ff'; ctx.fillText(label, sx, sy - 10);
       }
     }
+    // mercenaries and minions: a health bar when hurt (mercenaries always, with their name)
+    for (const v of this.minionViews.values()) {
+      const mn = v.m; if (!mn || (!v.merc && mn.hp >= mn.maxHp)) continue;
+      const [sx, sy] = r.project(v.x, (v.model.height || 1.8) * v.scale + 0.35, v.z);
+      if (sx < -40 || sx > r.cssW + 40 || sy < -40 || sy > r.cssH + 40) continue;
+      this.bar(ctx, sx - 16, sy - 4, 32, 4, mn.hp / mn.maxHp, v.merc ? '#7fd3ff' : '#9be36a');
+      if (v.merc && v.name) { ctx.font = font(11); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(v.name, sx, sy - 8); ctx.fillStyle = '#cfeaff'; ctx.fillText(v.name, sx, sy - 8); }
+    }
     // floating numbers
     for (const f of this.floaters) {
       const k = f.age / f.life, [sx, sy] = r.project(f.x, f.y, f.z), oy = -k * 34 - Math.sin(Math.min(1, k * 3) * Math.PI) * 6;
@@ -1014,7 +1108,19 @@ export class Scene {
     }
     ctx.globalAlpha = 1;
     // gates of the next wave: a marker on the edge of the screen when off-screen
-    if (w.waveState.phase === 'break' || w.waveState.phase === 'spawning') {
+    // north (v12): a small N at the edge of the screen, in the direction of the map's north (−z); Settings → Gameplay
+    if (this.gfx.northArrow !== false && w.hero && !w.remoteMenu) {
+      const h = w.hero, [ax, ay] = r.project(h.x, 0, h.z), [bx, by2] = r.project(h.x, 0, h.z - 10);
+      const a = Math.atan2(by2 - ay, bx - ax), cx = r.cssW / 2, cy = r.cssH / 2, dx = Math.cos(a), dy = Math.sin(a);
+      // on an oval well inside the screen edges, so it never hides under the minimap or the corner buttons
+      const ex = cx + dx * (r.cssW / 2 - 90), ey = cy + dy * (r.cssH / 2 - 95);
+      ctx.save(); ctx.globalAlpha = 0.85; ctx.translate(ex, ey);
+      ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fillStyle = 'rgba(12,14,22,0.7)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.stroke();
+      ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(13, -5); ctx.lineTo(13, 5); ctx.closePath(); ctx.fillStyle = '#e8eefc'; ctx.fill(); ctx.restore();
+      ctx.font = font(13); ctx.fillStyle = '#ff6b5a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, 1);
+      ctx.restore(); ctx.textBaseline = 'alphabetic';
+    }
+    if (this.gfx.gateArrows !== false && (w.waveState.phase === 'break' || w.waveState.phase === 'spawning')) {
       for (const g of w.gates) {
         if (!g.active) continue;
         let [sx, sy] = r.project(g.x, 1, g.z);

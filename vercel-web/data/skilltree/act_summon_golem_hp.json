@@ -1,0 +1,33 @@
+{
+  "id": "act_summon_golem_hp",
+  "branch": "summon_golem",
+  "name": "Vigor",
+  "icon": "❤",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_golem_hp",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_summon_golem_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Stone Golems have 12% more health per point. Each point: the spell costs 2% more mana.",
+  "requires": [
+    "act_summon_golem"
+  ],
+  "tab": "active",
+  "summon": true
+}

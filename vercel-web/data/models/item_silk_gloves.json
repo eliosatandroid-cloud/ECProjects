@@ -1,0 +1,66 @@
+{
+  "id": "item_silk_gloves",
+  "parts": [
+    {
+      "name": "glove",
+      "shape": "box",
+      "pos": [
+        0,
+        0.08,
+        -0.08
+      ],
+      "size": [
+        0.12,
+        0.16,
+        0.1
+      ],
+      "color": "#d8c8f0"
+    },
+    {
+      "name": "glove2",
+      "shape": "box",
+      "pos": [
+        0,
+        0.08,
+        0.08
+      ],
+      "size": [
+        0.12,
+        0.16,
+        0.1
+      ],
+      "color": "#d8c8f0"
+    },
+    {
+      "name": "cuff",
+      "shape": "box",
+      "pos": [
+        0,
+        0.18,
+        -0.08
+      ],
+      "size": [
+        0.14,
+        0.05,
+        0.12
+      ],
+      "color": "#d8c8f0"
+    },
+    {
+      "name": "cuff2",
+      "shape": "box",
+      "pos": [
+        0,
+        0.18,
+        0.08
+      ],
+      "size": [
+        0.14,
+        0.05,
+        0.12
+      ],
+      "color": "#d8c8f0"
+    }
+  ],
+  "note": "Silk Gloves: shown in the inventory and the shop."
+}

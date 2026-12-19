@@ -8,7 +8,7 @@
     1
   ],
   "cost": {
-    "gem": "onyx",
+    "gem": "ruby",
     "base": 1,
     "growth": 1.35
   },

@@ -1,0 +1,37 @@
+{
+  "id": "mv_effigy_lure",
+  "branch": "effigy",
+  "name": "Irresistible",
+  "icon": "🧲",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_area",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Monsters 8% further away go for the effigy, per point. Each point: the dodge costs +3% mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_effigy"
+  ],
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

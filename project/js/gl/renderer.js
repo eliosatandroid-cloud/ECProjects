@@ -74,6 +74,92 @@ void main() {
   gl_FragColor = vec4(v_col.rgb, a * v_col.a);
 }`;
 
+// Instanced versions (v14): one draw call for every copy of the same mesh. Per instance: the model matrix's
+// three axis columns and its position (an affine matrix: the 4th row is always 0 0 0 1, so its slots carry the
+// flash colour and the glow), plus the colour tint. 8 vertex attributes in all, the WebGL 1 minimum.
+const VS_MAIN_I = `
+attribute vec3 a_pos;
+attribute vec3 a_nrm;
+attribute vec4 a_col;
+attribute vec4 a_m0;
+attribute vec4 a_m1;
+attribute vec4 a_m2;
+attribute vec4 a_m3;
+attribute vec3 a_tint;
+uniform mat4 u_viewProj;
+varying vec3 v_nrm;
+varying vec4 v_col;
+varying vec3 v_tint;
+varying vec3 v_flash;
+varying float v_glow;
+void main() {
+  mat4 m = mat4(vec4(a_m0.xyz, 0.0), vec4(a_m1.xyz, 0.0), vec4(a_m2.xyz, 0.0), vec4(a_m3.xyz, 1.0));
+  v_nrm = mat3(a_m0.xyz, a_m1.xyz, a_m2.xyz) * a_nrm;
+  v_col = a_col;
+  v_tint = a_tint;
+  v_flash = vec3(a_m0.w, a_m1.w, a_m2.w);
+  v_glow = a_m3.w;
+  gl_Position = u_viewProj * m * vec4(a_pos, 1.0);
+}`;
+
+const FS_MAIN_I = `
+precision mediump float;
+varying vec3 v_nrm;
+varying vec4 v_col;
+varying vec3 v_tint;
+varying vec3 v_flash;
+varying float v_glow;
+uniform vec3 u_sky;
+uniform vec3 u_bounce;
+uniform vec3 u_sun;
+uniform vec3 u_lightDir;
+void main() {
+  vec3 n = normalize(v_nrm);
+  float d = max(dot(n, u_lightDir), 0.0);
+  vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
+  vec3 base = v_col.rgb * v_tint;
+  vec3 lit = base * (amb + u_sun * d);
+  float g = max(v_glow, v_col.a);
+  gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
+}`;
+
+const VS_SHADOW_I = `
+attribute vec3 a_pos;
+attribute vec4 a_m0;
+attribute vec4 a_m1;
+attribute vec4 a_m2;
+attribute vec4 a_m3;
+uniform mat4 u_viewProj;
+uniform mat4 u_shadow;
+void main() {
+  mat4 m = mat4(vec4(a_m0.xyz, 0.0), vec4(a_m1.xyz, 0.0), vec4(a_m2.xyz, 0.0), vec4(a_m3.xyz, 1.0));
+  gl_Position = u_viewProj * u_shadow * m * vec4(a_pos, 1.0);
+}`;
+
+const STRIDE = 19; // floats per instance
+const IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+/** Mesh copies collected over a pass and drawn with one instanced call per geometry (Renderer.flushMain / flushShadow). */
+export class InstanceBatch {
+  constructor() { this.groups = new WeakMap(); this.order = []; }
+  reset() { for (const g of this.order) g.n = 0; this.order.length = 0; }
+  /** m: model matrix (affine) or null; color [r,g,b]; flash [r,g,b] or null; glow 0..1. The matrix is copied now. */
+  add(geo, m, color, flash, glow) {
+    let g = this.groups.get(geo);
+    if (!g) { g = { geo, n: 0, data: new Float32Array(STRIDE * 8), at: 0 }; this.groups.set(geo, g); }
+    if (g.n === 0) this.order.push(g);
+    if ((g.n + 1) * STRIDE > g.data.length) { const d = new Float32Array(g.data.length * 2); d.set(g.data); g.data = d; }
+    const d = g.data, o = g.n * STRIDE, M = m || IDENT;
+    d[o] = M[0]; d[o + 1] = M[1]; d[o + 2] = M[2]; d[o + 3] = flash ? flash[0] : 0;
+    d[o + 4] = M[4]; d[o + 5] = M[5]; d[o + 6] = M[6]; d[o + 7] = flash ? flash[1] : 0;
+    d[o + 8] = M[8]; d[o + 9] = M[9]; d[o + 10] = M[10]; d[o + 11] = flash ? flash[2] : 0;
+    d[o + 12] = M[12]; d[o + 13] = M[13]; d[o + 14] = M[14]; d[o + 15] = glow || 0;
+    if (color) { d[o + 16] = color[0]; d[o + 17] = color[1]; d[o + 18] = color[2]; } else { d[o + 16] = d[o + 17] = d[o + 18] = 1; }
+    g.n++;
+  }
+  get count() { let n = 0; for (const g of this.order) n += g.n; return n; }
+}
+
 function compile(gl, type, src) {
   const sh = gl.createShader(type);
   gl.shaderSource(sh, src);
@@ -86,7 +172,7 @@ function program(gl, vs, fs, attribs) {
   const p = gl.createProgram();
   gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
   gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
-  attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+  attribs.forEach((a, i) => { if (a) gl.bindAttribLocation(p, i, a); });
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Program link error: ' + gl.getProgramInfoLog(p));
   const u = {};
@@ -131,6 +217,89 @@ export class Renderer {
     this.clear = [0.5, 0.6, 0.7];
     this.stats = { draws: 0 };
     this.shadowCasting = true;
+    this.initInstancing();
+  }
+
+  /** Instanced drawing where the browser has it (nearly all do); this.inst stays null otherwise and callers draw one by one. */
+  initInstancing() {
+    const gl = this.gl;
+    this.inst = null;
+    try {
+      const ext = gl.getExtension('ANGLE_instanced_arrays');
+      if (!ext || gl.getParameter(gl.MAX_VERTEX_ATTRIBS) < 8) return;
+      this.mainI = program(gl, VS_MAIN_I, FS_MAIN_I, ['a_pos', 'a_nrm', 'a_col', 'a_m0', 'a_m1', 'a_m2', 'a_m3', 'a_tint']);
+      this.shadowI = program(gl, VS_SHADOW_I, FS_SHADOW, ['a_pos', null, null, 'a_m0', 'a_m1', 'a_m2', 'a_m3']);
+      this.instBuf = gl.createBuffer();
+      this.instData = new Float32Array(STRIDE * 1024);
+      this.inst = ext;
+    } catch (err) { console.warn('Instanced drawing is off:', err); this.inst = null; }
+  }
+
+  /** Copy every group of a batch into one buffer upload; returns false when there is nothing to draw. */
+  uploadBatch(batch) {
+    const total = batch.count;
+    if (!total) return false;
+    if (total * STRIDE > this.instData.length) { let n = this.instData.length; while (n < total * STRIDE) n *= 2; this.instData = new Float32Array(n); }
+    let at = 0;
+    for (const g of batch.order) { this.instData.set(g.data.subarray(0, g.n * STRIDE), at * STRIDE); g.at = at; at += g.n; }
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.instData.subarray(0, total * STRIDE), gl.DYNAMIC_DRAW);
+    return true;
+  }
+
+  instAttribs(g, last) {
+    const gl = this.gl, B = STRIDE * 4, o = g.at * B;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf);
+    for (let i = 0; i < 4; i++) gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, B, o + i * 16);
+    if (last >= 7) gl.vertexAttribPointer(7, 3, gl.FLOAT, false, B, o + 64);
+  }
+
+  instOn(last) { const gl = this.gl, ext = this.inst; for (let i = 3; i <= last; i++) { gl.enableVertexAttribArray(i); ext.vertexAttribDivisorANGLE(i, 1); } }
+  instOff(last) { const gl = this.gl, ext = this.inst; for (let i = 3; i <= last; i++) { ext.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); } }
+
+  /** Draw an opaque batch (lit, alpha 1), one call per geometry. */
+  flushMain(batch) {
+    if (!this.inst || !this.uploadBatch(batch)) return;
+    const gl = this.gl, ext = this.inst, u = this.mainI.u, L = this.light;
+    gl.useProgram(this.mainI.p);
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+    gl.uniform3fv(u.u_sky, L.sky); gl.uniform3fv(u.u_bounce, L.bounce); gl.uniform3fv(u.u_sun, L.sun); gl.uniform3fv(u.u_lightDir, L.dir);
+    gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+    this.instOn(7);
+    for (const g of batch.order) {
+      const geo = g.geo;
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.vNrm); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      if (geo.vCol) { gl.enableVertexAttribArray(2); gl.bindBuffer(gl.ARRAY_BUFFER, geo.vCol); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); }
+      else { gl.disableVertexAttribArray(2); gl.vertexAttrib4f(2, 1, 1, 1, 0); }
+      this.instAttribs(g, 7);
+      ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, geo.count, g.n);
+      this.stats.draws++;
+    }
+    this.instOff(7);
+    this.useMain();
+  }
+
+  /** Draw a shadow batch: call between shadowBegin and shadowEnd. */
+  flushShadow(batch) {
+    if (!this.inst || !this.uploadBatch(batch)) return;
+    const gl = this.gl, ext = this.inst, u = this.shadowI.u;
+    gl.useProgram(this.shadowI.p);
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+    gl.uniformMatrix4fv(u.u_shadow, false, this.shadowMat);
+    gl.uniform1f(u.u_alpha, this.light.shadow);
+    gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+    this.instOn(6);
+    for (const g of batch.order) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.geo.vPos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      this.instAttribs(g, 6);
+      ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, g.geo.count, g.n);
+      this.stats.draws++;
+    }
+    this.instOff(6);
+    gl.useProgram(this.shadow.p);
+    this.shadowGeo = null;
   }
 
   resize(cssW, cssH, dpr) {

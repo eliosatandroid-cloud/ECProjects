@@ -1,0 +1,29 @@
+{
+  "id": "act_summon_skeleton_archer_speed",
+  "branch": "summon_skeleton_archer",
+  "name": "Long Sight",
+  "icon": "🔭",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_skeleton_archer_range",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Skeleton Archers shoot 5% further per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_summon_skeleton_archer_hp"
+  ],
+  "tab": "active",
+  "summon": true
+}

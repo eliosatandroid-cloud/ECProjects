@@ -1,0 +1,31 @@
+{
+  "id": "leather_boots",
+  "name": "Leather Boots",
+  "icon": "🥾",
+  "kind": "feet",
+  "slot": "feet",
+  "twoHanded": false,
+  "model": "item_leather_boots",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "value": 0.04
+    }
+  ],
+  "description": "Sturdy walking boots.",
+  "minDropLevel": 1,
+  "armourPiece": true
+}

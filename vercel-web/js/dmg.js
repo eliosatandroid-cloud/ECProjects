@@ -44,4 +44,3 @@ export function hitExtras(st, type) {
 export const typeName = (data, t) => ((data.game.damageTypes && data.game.damageTypes[t]) || {}).name || cap(t || 'physical');
 export const typeIcon = (data, t) => ((data.game.damageTypes && data.game.damageTypes[t]) || {}).icon || '';
 /** The gem that matches a damage type. */
-export const typeGem = (data, t) => ((data.game.damageTypes && data.game.damageTypes[t]) || {}).gem || 'diamond';

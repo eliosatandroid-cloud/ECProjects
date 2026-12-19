@@ -1,9 +1,8 @@
 import { Renderer } from '../js/gl/renderer.js';
 import { ModelLibrary, updateWorld, animate } from '../js/gl/model.js';
-import { mat4, deg } from '../js/gl/math.js';
+import { mat4 } from '../js/gl/math.js';
 import { fromPart } from '../js/gl/geometry.js';
-import { equipInfo, resolveAnim } from '../js/gl/anim.js';
-import { source, autoLoad, saveFiles, openFolder as openGame, reopenFolder as reopenGame, rebuildBundle } from './common.js';
+import { source, autoLoad, rebuildBundle } from './common.js';
 // Model editor: view and edit data/models/*.json with the game's own renderer.
 
 
@@ -61,7 +60,7 @@ function fmt(v, ind = '') {
 
 /* ---------------------------------------------------------------- renderer */
 
-let r, lib, model = null, groundBox, axisX, axisZ, gridLine;
+let r, lib, model = null, groundBox;
 
 function initGL() {
   r = new Renderer($('gl'), {});

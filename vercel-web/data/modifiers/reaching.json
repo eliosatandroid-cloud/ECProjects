@@ -1,0 +1,19 @@
+{
+  "id": "reaching",
+  "text": "+{0} attack range",
+  "tags": [
+    "ranged",
+    "spell"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.12
+    }
+  ],
+  "suffix": "of Reach"
+}

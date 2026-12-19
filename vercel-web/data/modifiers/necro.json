@@ -1,0 +1,21 @@
+{
+  "id": "necro",
+  "text": "+{0} minion damage",
+  "tags": [
+    "offhand",
+    "head",
+    "charm",
+    "ring"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "minionDamage",
+      "mode": "mult",
+      "min": 0.06,
+      "max": 0.15
+    }
+  ],
+  "prefix": "Necrotic"
+}

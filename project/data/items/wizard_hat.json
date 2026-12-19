@@ -1,0 +1,36 @@
+{
+  "id": "wizard_hat",
+  "name": "Wizard Hat",
+  "icon": "🎩",
+  "kind": "head",
+  "slot": "head",
+  "twoHanded": false,
+  "model": "item_wizard_hat",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 20
+    },
+    {
+      "stat": "spellDamage",
+      "mode": "add",
+      "value": 0.05
+    }
+  ],
+  "description": "A tall pointed hat. More mana, stronger skills.",
+  "minDropLevel": 2,
+  "armourPiece": true
+}

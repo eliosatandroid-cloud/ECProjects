@@ -1,0 +1,160 @@
+{
+  "id": "shop_stall",
+  "note": "Market stall in town (station: shop).",
+  "parts": [
+    {
+      "name": "counter",
+      "pos": [
+        0,
+        0.55,
+        0
+      ],
+      "shape": "box",
+      "color": "#8a5a2b",
+      "size": [
+        2.0,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "name": "top",
+      "pos": [
+        0,
+        1.03,
+        0
+      ],
+      "shape": "box",
+      "color": "#a9743a",
+      "size": [
+        2.15,
+        0.1,
+        1.05
+      ]
+    },
+    {
+      "name": "postL",
+      "pos": [
+        -0.95,
+        1.1,
+        -0.35
+      ],
+      "shape": "box",
+      "color": "#6b4220",
+      "size": [
+        0.12,
+        2.2,
+        0.12
+      ]
+    },
+    {
+      "name": "postR",
+      "pos": [
+        0.95,
+        1.1,
+        -0.35
+      ],
+      "shape": "box",
+      "color": "#6b4220",
+      "size": [
+        0.12,
+        2.2,
+        0.12
+      ]
+    },
+    {
+      "name": "roofA",
+      "pos": [
+        0,
+        2.3,
+        -0.1
+      ],
+      "shape": "box",
+      "color": "#c0453a",
+      "size": [
+        2.5,
+        0.1,
+        1.5
+      ],
+      "rot": [
+        -12,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "roofB",
+      "pos": [
+        0,
+        2.38,
+        -0.1
+      ],
+      "shape": "box",
+      "color": "#e9dcb6",
+      "size": [
+        2.5,
+        0.05,
+        0.5
+      ],
+      "rot": [
+        -12,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "crate",
+      "pos": [
+        0.55,
+        1.28,
+        0.05
+      ],
+      "shape": "box",
+      "color": "#7a5230",
+      "size": [
+        0.5,
+        0.4,
+        0.4
+      ]
+    },
+    {
+      "name": "potion",
+      "pos": [
+        -0.5,
+        1.24,
+        0.05
+      ],
+      "shape": "cylinder",
+      "color": "#6fa8ff",
+      "radiusTop": 0.1,
+      "radiusBottom": 0.14,
+      "height": 0.32,
+      "detail": 6
+    },
+    {
+      "name": "crystal",
+      "pos": [
+        0,
+        1.5,
+        0.1
+      ],
+      "shape": "octa",
+      "color": "#c58bff",
+      "radius": 0.2,
+      "glow": 1
+    }
+  ],
+  "emitter": {
+    "offset": [
+      0,
+      1.6,
+      0.1
+    ],
+    "color": "#c58bff",
+    "rate": 3,
+    "life": 1.0,
+    "size": 0.08,
+    "rise": 0.4,
+    "spread": 0.2
+  }
+}

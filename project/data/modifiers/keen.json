@@ -1,0 +1,20 @@
+{
+  "id": "keen",
+  "text": "+{0} crit chance",
+  "tags": [
+    "weapon",
+    "ring",
+    "hands"
+  ],
+  "weight": 10,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "min": 0.02,
+      "max": 0.05
+    }
+  ],
+  "prefix": "Keen"
+}

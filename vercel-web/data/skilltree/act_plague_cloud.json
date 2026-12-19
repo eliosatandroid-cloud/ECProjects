@@ -1,0 +1,20 @@
+{
+  "id": "act_plague_cloud",
+  "branch": "plague_cloud",
+  "name": "Plague Cloud",
+  "icon": "☁",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Plague Cloud: A green cloud settles where you aim for 6 s, poisoning every monster inside every half second.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "plague_cloud"
+}

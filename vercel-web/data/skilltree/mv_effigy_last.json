@@ -1,0 +1,37 @@
+{
+  "id": "mv_effigy_last",
+  "branch": "effigy",
+  "name": "Lasting Straw",
+  "icon": "⌛",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_duration",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The effigy stands 10% longer per point (4 s to start). Each point: the dodge costs +2% mana.",
+  "maxPoints": 25,
+  "requires": [
+    "mv_effigy"
+  ],
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

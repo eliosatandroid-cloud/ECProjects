@@ -1,0 +1,23 @@
+{
+  "id": "fury_kindling",
+  "branch": "fury",
+  "name": "Kindling",
+  "icon": "🔥",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "furyBurning",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Your hits deal +6% damage per point to burning monsters."
+}

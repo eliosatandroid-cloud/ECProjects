@@ -7,7 +7,8 @@ import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Preview, ItemIcons } from './preview.js';
 import { Minimap } from './minimap.js';
-import { HostSession, ClientSession, publicProfile } from './coop.js';
+import { Gamepads } from './gamepad.js';
+import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
 
@@ -26,6 +27,7 @@ class Game {
     this.scene.setData(this.data);
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
     this.input = new Input($('gl'), $('stick'));
+    this.pads = new Gamepads(this); // controllers (v12)
     this.input.onKey = (k, e) => this.key(k, e);
     this.input.onWheel = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
@@ -74,8 +76,9 @@ class Game {
     const S = this.profile.settings;
     Sfx.setVolume(S.sound); Sfx.setEnabled(S.sound > 0);
     Music.setVolume(S.music); Music.setEnabled(S.music > 0);
-    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid });
+    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, healthBars: S.healthBars !== false });
     this.input.keymap = S.keys;
+    document.documentElement.style.setProperty('--hud-scale', S.hudScale || 1); // bigger or smaller battle buttons (v12)
     this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
   }
 
@@ -95,6 +98,47 @@ class Game {
     this.scene.zoom = 13;
     const r = this.data.regions[id];
     Music.play(r.music || null);
+  }
+
+  /* ------------------------------------------------------------ the village (v13) */
+
+  /** Play: walk around the home village; the mission board, merchant, wizard and tavern are stations you walk up to. */
+  enterVillage() {
+    const step = this.ui.setupStep();
+    if (step) { this.ui.goSetup(step); return; }
+    if (!this.data.regions.village) { this.ui.show('regions'); return; }
+    this.leaveCoop(false);
+    this.mode = 'solo';
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId: 'village', difficulty: 1, me: 'p1', rogue: false });
+  }
+  /** The station the hero stands next to (or null). */
+  nearStation() {
+    const w = this.world; if (!w || !w.village || !w.hero) return null;
+    let best = null, bd = 1e9;
+    for (const s of w.stations) { const d = Math.hypot(s.x - w.hero.x, s.z - w.hero.z); if (d < s.r && d < bd) { bd = d; best = s; } }
+    return best;
+  }
+  /** Open a station's screen over the village (the village waits underneath). */
+  interact(st = this.nearStation()) {
+    if (!st || this.state !== 'play') return;
+    const screen = { board: 'regions', shop: 'shop', wizard: 'wizard', tavern: 'tavern', stash: 'hero' }[st.id];
+    if (!screen) return;
+    this.state = 'vmenu';
+    this.input.reset(); this.input.enabled = false;
+    if (st.id === 'stash') this.ui.heroTab = 'inv';
+    this.ui.show(screen);
+    this.sfx('click');
+  }
+  openVillageScreen(screen) {
+    if (this.state !== 'play' || !this.world || !this.world.village) return;
+    this.state = 'vmenu'; this.input.reset(); this.input.enabled = false;
+    this.ui.show(screen);
+  }
+  backToVillage() {
+    if (this.state !== 'vmenu') return;
+    this.ui.show(null);
+    this.ui.hudStart(this.world);
+    this.state = 'play'; this.input.enabled = true; this.last = performance.now();
   }
 
   startRun(regionId, difficulty, extraEnch, rogue = true) {
@@ -129,7 +173,9 @@ class Game {
     this.input.enabled = true;
     this.state = 'play';
     Music.play(r.music || null);
-    this.ui.toast(r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
+    document.body.classList.toggle('village', !!r.village);
+    if (r.village) this.ui.toast(r.name, 'Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern', 4);
+    else this.ui.toast(r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
     this.goFullscreen();
   }
 
@@ -196,7 +242,7 @@ class Game {
     this.input.reset();
     const w = this.world;
     $('pause-info').textContent = `${w.region.name} · difficulty ${w.difficulty} · wave ${w.run.wave}` + (this.mode !== 'solo' ? ' · co-op: the game goes on!' : '');
-    $('quit-btn').textContent = this.mode === 'host' ? 'End the game for everyone (keep gems)' : this.mode === 'client' ? 'Leave the game (keep gems)' : 'End run (keep gems)';
+    $('quit-btn').textContent = w.village ? 'Leave the village (title screen)' : this.mode === 'host' ? 'End the game for everyone (keep gems)' : this.mode === 'client' ? 'Leave the game (keep gems)' : 'End run (keep gems)';
     $('pause').classList.remove('hidden');
   }
 
@@ -211,6 +257,7 @@ class Game {
   quitRun() {
     if (!this.world || this.world.over) return;
     $('pause').classList.add('hidden');
+    if (this.world.village) { this.toMenu(false, true); return; } // leaving the village: back to the title
     if (this.mode === 'client') {
       const w = this.world;
       w.over = { reason: 'quit', wave: w.wave, kills: w.kills, gems: { ...w.run.gems }, time: w.t, region: w.region.id, difficulty: w.difficulty, coop: true };
@@ -231,8 +278,11 @@ class Game {
     const mine = (o.per && o.per[w.me] && o.per[w.me].gems) || o.gems || {};
     o.gems = mine;
     for (const [g, v] of Object.entries(mine)) P.gems[g] = (P.gems[g] || 0) + v;
+    // v12: the gold you did not spend comes home with you (pays for skill refunds, later the village)
+    { const left = Math.max(0, Math.floor(((w.P && w.P.run ? w.P.run.gold : w.run && w.run.gold) || 0) * ((this.data.game.refund || {}).keepGold ?? 1))); o.goldKept = left; P.gold = (P.gold || 0) + left; }
     const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
-    o.items = found; o.itemsLost = found.length ? addItems(this.data, P, found).lost : [];
+    o.items = found; o.itemsLost = []; o.itemsGot = [];
+    if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1))); o.itemsLost = r.lost; o.itemsGot = r.got; } // v13: rolled items (rarity, modifiers)
     const key = `${o.region}:${o.difficulty}`;
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
@@ -246,7 +296,9 @@ class Game {
     setTimeout(() => this.ui.showOver(o, record && o.wave > 0, unlocked), o.reason === 'quit' ? 0 : 900);
   }
 
-  toMenu(keepSession) {
+  toMenu(keepSession, toTitle) {
+    if (!toTitle && !keepSession && this.mode === 'solo' && this.data.regions.village && this.world && !this.world.village) { $('over').classList.add('hidden'); document.body.classList.remove('playing'); this.enterVillage(); return; } // after a solo battle: home to the village (v13)
+    document.body.classList.remove('village');
     this.ui.hudHide();
     document.body.classList.remove('playing');
     this.state = 'menu';
@@ -272,6 +324,7 @@ class Game {
   }
 
   key(k, e) {
+    if (this.state === 'play' && this.world && this.world.village && (k === 'f' || k === 'enter')) { this.interact(); return true; }
     if (this.state === 'play' && this.ui.lvOpen) {
       if (k === '1' || k === '2' || k === '3') { this.pickLevel(+k - 1); return true; }
       if (k === 'escape') { this.ui.closeLevelUp(false); return true; }
@@ -319,11 +372,6 @@ class Game {
     const t = id && w.towers.get(id);
     if (t) return { i, j, tower: true, towerId: t.id, mine: w.canModify(t), range: !t.def.attack ? 0 : t.def.attack.type === 'nova' ? t.S.radius : t.S.range };
     return { i, j, ok: !w.canBuildAt(i, j) };
-  }
-
-  selectChanged() {
-    const s = this.ui.panelSel;
-    this.scene.select = s ? this.selFor(s.i, s.j) : null;
   }
 
   panelClosed(was) { if (this.scene) this.scene.select = null; if (was && was.build) this.buildMode = null; }
@@ -392,6 +440,7 @@ class Game {
     requestAnimationFrame((t) => this.loop(t));
     let dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
+    if (this.pads) try { this.pads.poll(dt); } catch (err) { if (!this.padErr) { this.padErr = 1; console.warn("pad", err); } }
     const sc = this.scene;
     if (this.state === 'menu') {
       sc.r.yaw += dt * 0.05; sc.yawTarget = sc.r.yaw;
@@ -416,15 +465,16 @@ class Game {
       if (S) { S.sendInput(inp, dt); S.advance(dt, inp); ev = S.takeEvents(); } else ev = [];
       w.events.length = 0; // the host's events come with its pictures
     } else {
-      const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? 0.25 : 1;
+      const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? (this.profile.settings.menuSpeed || 0.25) : 1;
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
-      if (this.mode === 'solo' && this.ui.lvOpen) gdt = 0; // solo: the world waits while you choose
+      if (this.mode === 'solo' && this.ui.lvOpen && this.profile.settings.levelUpPause !== false) gdt = 0; // solo: the world waits while you choose (Settings: can be turned off)
       if (gdt > 0) for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false], potion: [false, false], aura: false }); }
       ev = w.events; w.events = [];
       if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
     }
     for (const e of ev) {
+      if (e.k === 'hurt' && (e.pid || w.me) === w.me && this.pads && this.pads.connected) this.pads.rumble(0.45, 120);
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
       if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
@@ -448,8 +498,9 @@ class Game {
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }
     sc.handleEvents(ev);
-    sc.frame(gdt);
+    sc.realDt = dt; sc.frame(gdt);
     this.ui.hudUpdate(w, dt);
+    if (w.village) this.ui.villagePrompt(this.nearStation());
     this.ui.levelUpdate(w);
     if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.ui.show(null); this.finishRun(); }
   }

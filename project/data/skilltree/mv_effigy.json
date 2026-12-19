@@ -1,0 +1,33 @@
+{
+  "id": "mv_effigy",
+  "branch": "effigy",
+  "name": "Effigy",
+  "icon": "🎎",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_effigy_hp",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_effigy_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Your dodge button (always known). The effigy has 8% more health per point. Each point: the dodge costs +2% mana.",
+  "tab": "active",
+  "classes": [
+    "summoner"
+  ],
+  "movement": true
+}

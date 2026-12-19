@@ -1,0 +1,18 @@
+{
+  "id": "mending",
+  "text": "+{0} Health regeneration a second",
+  "tags": [
+    "any"
+  ],
+  "weight": 10,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "hpRegen",
+      "mode": "add",
+      "min": 0.4,
+      "max": 1.2
+    }
+  ],
+  "suffix": "of Mending"
+}

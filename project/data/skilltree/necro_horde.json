@@ -1,0 +1,28 @@
+{
+  "id": "necro_horde",
+  "branch": "necromancy",
+  "name": "Endless Horde",
+  "icon": "👥",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 4,
+    "growth": 1.7
+  },
+  "effects": [
+    {
+      "stat": "minionCap",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 minion of every kind out at once per point (no limit). Each point needs ever more summoning points already spent: 10, 30, 60, 100 ...",
+  "requires": [
+    "necro_soul",
+    "necro_haste"
+  ],
+  "gateTri": 10
+}

@@ -1,0 +1,34 @@
+{
+  "id": "act_hex_of_rot_master",
+  "branch": "hex_of_rot",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_hex_of_rot_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_hex_of_rot_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_hex_of_rot_power",
+    "act_hex_of_rot_focus",
+    "act_hex_of_rot_3"
+  ],
+  "tab": "active"
+}

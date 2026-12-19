@@ -133,6 +133,7 @@ export class Input {
     if (k.has(km.down) || k.has('arrowdown')) y += 1;
     if (x || y) { const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
     if (this.stick) { const l = Math.hypot(this.stick.dx, this.stick.dy); if (l > 0.15) return { x: this.stick.dx, y: this.stick.dy }; }
+    if (this.padMove) return this.padMove; // a controller's left stick (js/gamepad.js)
     return { x: 0, y: 0 };
   }
 

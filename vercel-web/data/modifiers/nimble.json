@@ -1,0 +1,20 @@
+{
+  "id": "nimble",
+  "text": "+{0} dodge chance",
+  "tags": [
+    "feet",
+    "hands",
+    "body"
+  ],
+  "weight": 7,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "dodge",
+      "mode": "add",
+      "min": 0.01,
+      "max": 0.03
+    }
+  ],
+  "prefix": "Nimble"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "act_hex_of_rot",
+  "branch": "hex_of_rot",
+  "name": "Hex of Rot",
+  "icon": "🪡",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Hex of Rot: Needs a voodoo doll. Stick a pin in it: monsters where you aim take poison damage and 25% more damage from everything for 6 s.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "hex_of_rot"
+}

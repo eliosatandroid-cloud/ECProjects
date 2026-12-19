@@ -1,0 +1,19 @@
+{
+  "id": "sturdy",
+  "text": "+{0} armour",
+  "tags": [
+    "armour",
+    "shield"
+  ],
+  "weight": 14,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "min": 3,
+      "max": 9
+    }
+  ],
+  "prefix": "Sturdy"
+}

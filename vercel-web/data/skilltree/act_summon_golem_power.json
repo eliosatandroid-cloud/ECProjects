@@ -1,0 +1,33 @@
+{
+  "id": "act_summon_golem_power",
+  "branch": "summon_golem",
+  "name": "Dark Strength",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_golem_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_summon_golem_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Stone Golems hit 10% harder per point. Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_summon_golem"
+  ],
+  "tab": "active",
+  "summon": true
+}

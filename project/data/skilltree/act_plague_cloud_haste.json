@@ -1,0 +1,27 @@
+{
+  "id": "act_plague_cloud_haste",
+  "branch": "plague_cloud",
+  "name": "Haste",
+  "icon": "⏱",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_plague_cloud_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+  "requires": [
+    "act_plague_cloud"
+  ],
+  "tab": "active"
+}

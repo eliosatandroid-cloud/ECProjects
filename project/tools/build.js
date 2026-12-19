@@ -67,11 +67,11 @@ for (const p of walk('js')) if (p.endsWith('.js')) mods[p] = read(p);
 const client = bundleModules(mods, 'js/main.js');
 const assets = {};
 for (const p of walk('data/music')) assets[p] = fs.readFileSync(path.join(ROOT, p)).toString('base64');
-const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons/icon-192.png')).toString('base64');
+const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons/logo-128.png')).toString('base64');
 let html = read('index.html');
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', '');
 html = html.replace(/<link rel="(icon|apple-touch-icon)" href="icons\/[a-z0-9-]+\.png">/g, (m, r) => `<link rel="${r}" href="${icon}">`);
-html = html.replace('src="icons/icon-192.png"', `src="${icon}"`); // the title logo
+{ const lg = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons/logo-128.png')).toString('base64'); html = html.split('src="icons/icon-192.png"').join(`src="${lg}"`).split('src="icons/logo-128.png"').join(`src="${lg}"`); } // the title logo and boot icon
 html = html.replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${read('style.css')}\n</style>`);
 // co-op libraries (PeerJS for room codes, a QR code maker) go in first, as plain scripts
 const vendor = walk('vendor').filter((p) => p.endsWith('.js')).map((p) => `<script>\n${read(p).replace(/<\/script/gi, '<\\/script')}\n</script>\n`).join('');

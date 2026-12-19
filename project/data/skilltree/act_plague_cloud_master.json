@@ -1,0 +1,34 @@
+{
+  "id": "act_plague_cloud_master",
+  "branch": "plague_cloud",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_plague_cloud_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_plague_cloud_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage (or buff strength) and 2% faster recharge per point.",
+  "requires": [
+    "act_plague_cloud_power",
+    "act_plague_cloud_focus",
+    "act_plague_cloud_3"
+  ],
+  "tab": "active"
+}

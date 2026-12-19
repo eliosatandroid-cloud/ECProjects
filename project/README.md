@@ -139,6 +139,31 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v15
+
+- **Instanced rendering** (`js/gl/renderer.js`: `InstanceBatch`, `flushMain`, `flushShadow`; needs the WebGL 1 `ANGLE_instanced_arrays` extension, with automatic fallback to one draw per mesh). Opaque meshes in the solid pass and all shadows are queued per geometry and drawn with one call each. Transparent things (ghosts, effects) are still drawn one by one.
+- Co-op guests resend their hero when they press Ready; the cavern bar is hidden in the village; dead code removed.
+
+## New in v14
+
+- **Gem rebalance**: Ruby = fire and fury (crits, the "more of it" node of every non-earth active skill, the new **Fury** branch). Diamond = physical and weapon skill. Vitality is Emerald.
+- **Fury** passives (hero stats `furyBurning, bloodlust, furyDuration, critIgnite, furyLowHp, execute, burnKillHeal`).
+- **Performance**: area damage uses the monster grid (`World.enemiesNear`), tower auras are cached (recomputed 4×/s or when towers change), extra-shot targeting keeps the K nearest without sorting, fewer per-frame allocations in the renderer.
+
+## New in v13
+
+- **Haven (the village)**: ▶ Play enters `data/regions/village.json` (`"village": true`), a walkable map with no waves. Walk up to a station and press F / Enter / tap the prompt / controller A: 📜 mission board (battle list), 💰 merchant, 🔮 wizard, 🍺 tavern, 🎒 chest (your gear). Solo battles return to the village; co-op still uses the lobby.
+- **Items** are now instances with a rarity (Common / Magic / Rare / Epic) and random **modifiers** (`data/modifiers/`). Merchant (buy / sell / new stock), Wizard (combine two items of the same kind for gold).
+- **Mercenaries** (`data/mercenaries/`): Archer, Bard, Cleric, hired at the tavern. They wear their own gear (pull-out tab in the Inventory) and revive 25 s after falling.
+- **Armour**: 15 head / body / hands / feet pieces.
+
+## New in v12
+
+- **Summoner** class: voodoo doll in the off hand (grants Summon Skeleton), Hex Bolt with an empty main hand, Effigy dodge.
+- **Minions**: summon skills (`type: "summon"`, a `minion` block) call minions that follow you, fight, and draw monsters; Legion / Endless Horde raise the cap (gated by summoning points spent). Poison spells: Venom Bolt, Plague Cloud, Hex of Rot.
+- **Gold** you don't spend in a battle is kept (title wallet). **Refunds** are per skill and cost gold (game.json `refund`).
+- **Controller** support (js/gamepad.js), **settings tabs**, **north markers**, three skill buttons, aura button next to the attack icon, title suffix from your top tower tree.
+
 ## New in v11
 
 - **Roguelike level ups** can be switched off on the mission screen (host decides in co-op): levels then only raise basic stats. Rewards don't change.

@@ -1,0 +1,36 @@
+{
+  "id": "gauntlets",
+  "name": "Iron Gauntlets",
+  "icon": "🥊",
+  "kind": "hands",
+  "slot": "hands",
+  "twoHanded": false,
+  "model": "item_gauntlets",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 8
+    },
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "value": 0.04
+    }
+  ],
+  "description": "Iron fists hit harder.",
+  "minDropLevel": 3,
+  "armourPiece": true
+}

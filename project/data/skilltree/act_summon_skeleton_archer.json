@@ -1,0 +1,21 @@
+{
+  "id": "act_summon_skeleton_archer",
+  "branch": "summon_skeleton_archer",
+  "name": "Skeleton Archers",
+  "icon": "🏹",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Skeleton Archers: Raise a skeleton archer that shoots from range (up to 2 at once). Needs a voodoo doll.",
+  "maxPoints": 1,
+  "tab": "active",
+  "summon": true,
+  "unlockActive": "summon_skeleton_archer"
+}

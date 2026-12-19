@@ -1,0 +1,20 @@
+{
+  "id": "scholar",
+  "text": "+{0} experience",
+  "tags": [
+    "head",
+    "ring",
+    "charm"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "xpGain",
+      "mode": "mult",
+      "min": 0.04,
+      "max": 0.1
+    }
+  ],
+  "suffix": "of the Scholar"
+}

@@ -1,0 +1,214 @@
+{
+  "id": "village",
+  "order": 0,
+  "village": true,
+  "name": "Haven",
+  "music": "woods_loop.mid",
+  "description": "Your home village. Walk to the mission board to pick a battle, the merchant to buy and sell, the wizard to combine items, and the tavern to hire a mercenary.",
+  "size": {
+    "base": 44,
+    "perDifficulty": 0,
+    "max": 44,
+    "perPlayer": 0
+  },
+  "clearRadius": 0,
+  "start": [
+    0,
+    0.35
+  ],
+  "ground": {
+    "color": "#6b8a52",
+    "color2": "#7fa062",
+    "edge": "#3d5430",
+    "dirt": "#8a6a44"
+  },
+  "sky": "#a7cbe8",
+  "light": {
+    "sky": "#e0efff",
+    "bounce": "#6e6a4a",
+    "sun": "#fff4d6",
+    "sunDir": [
+      -0.5,
+      0.85,
+      0.35
+    ],
+    "ambient": 0.68,
+    "sunStrength": 0.75
+  },
+  "gates": {},
+  "monsters": [],
+  "props": [
+    {
+      "model": "tree_pine",
+      "zone": "outside",
+      "count": 60,
+      "scale": [
+        0.9,
+        1.4
+      ],
+      "jitter": 0.15
+    },
+    {
+      "model": "bush",
+      "zone": "outside",
+      "count": 30,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.15
+    }
+  ],
+  "placed": [
+    {
+      "model": "fountain",
+      "x": 0,
+      "z": -1,
+      "radius": 2.3
+    },
+    {
+      "model": "mission_board",
+      "x": 0,
+      "z": -14,
+      "rot": 90,
+      "radius": 1.2,
+      "station": "board",
+      "stationName": "Mission Board",
+      "icon": "📜",
+      "stationRadius": 3.6
+    },
+    {
+      "model": "torch",
+      "x": -3,
+      "z": -13,
+      "radius": 0.3
+    },
+    {
+      "model": "torch",
+      "x": 3,
+      "z": -13,
+      "radius": 0.3
+    },
+    {
+      "model": "torch",
+      "x": -4,
+      "z": 11,
+      "radius": 0.3
+    },
+    {
+      "model": "torch",
+      "x": 4,
+      "z": 11,
+      "radius": 0.3
+    },
+    {
+      "model": "tavern",
+      "x": -12.5,
+      "z": -9.5,
+      "rot": 31,
+      "radius": 3.4,
+      "station": "tavern",
+      "stationName": "Tavern",
+      "icon": "🍺",
+      "stationRadius": 5.4
+    },
+    {
+      "model": "torch",
+      "x": -7.2,
+      "z": -7.6,
+      "radius": 0.3
+    },
+    {
+      "model": "merc_cleric_town",
+      "x": -7.78,
+      "z": -8.99,
+      "rot": 30,
+      "radius": 0.35
+    },
+    {
+      "model": "merc_archer_town",
+      "x": -6.46,
+      "z": -9.83,
+      "rot": 50,
+      "radius": 0.35
+    },
+    {
+      "model": "merc_bard_town",
+      "x": -9.86,
+      "z": -5.34,
+      "rot": 10,
+      "radius": 0.35
+    },
+    {
+      "model": "shop_stall",
+      "x": -8,
+      "z": 5,
+      "rot": 25,
+      "radius": 1.4,
+      "station": "shop",
+      "stationName": "Merchant",
+      "icon": "💰",
+      "stationRadius": 3.6
+    },
+    {
+      "model": "npc_old_man",
+      "x": -5.6,
+      "z": 8.2,
+      "rot": 40,
+      "radius": 0.35
+    },
+    {
+      "model": "stash_chest",
+      "x": -12.5,
+      "z": -0.8,
+      "rot": 10,
+      "radius": 1.0,
+      "station": "stash",
+      "stationName": "Your gear",
+      "icon": "🎒",
+      "stationRadius": 3.2
+    },
+    {
+      "model": "wizard_hut",
+      "x": 14,
+      "z": -10,
+      "rot": 144,
+      "radius": 2.3
+    },
+    {
+      "model": "npc_wizard",
+      "x": 10.8,
+      "z": -7.2,
+      "rot": 146,
+      "radius": 0.45,
+      "station": "wizard",
+      "stationName": "Wizard",
+      "icon": "🔮",
+      "stationRadius": 3.4
+    },
+    {
+      "model": "house",
+      "x": -16,
+      "z": 9,
+      "rot": -25,
+      "scale": 0.95,
+      "radius": 2.2
+    },
+    {
+      "model": "house",
+      "x": 15.5,
+      "z": 10,
+      "rot": -147,
+      "scale": 1.0,
+      "radius": 2.2
+    },
+    {
+      "model": "house",
+      "x": -17,
+      "z": -1.5,
+      "rot": 0,
+      "scale": 0.9,
+      "radius": 2.1
+    }
+  ]
+}

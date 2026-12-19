@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v11
+Heroes, Towers, Monsters (HTM) v15
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -16,10 +16,16 @@ project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
   After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/HTM-offline.html).
-  README.md: everything new (v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
+  README.md: everything new (v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
 
 Vercel settings (if you deploy by dragging the folder into an existing project):
   Settings > Build and Deployment: Framework "Other", Build Command, Install Command and Output Directory
   all OFF (empty). Root Directory: the folder that holds the vercel-web contents (index.html at its top).
   The game was renamed in v10 (new name and icon). Phones that installed the old version pick up the new
   name and icon after the update; if the home-screen icon stays old, remove it and add it again.
+
+New icons (since v12): your crest from GitHub is used for the app icon, the loading screen and the title.
+Phones that installed the game earlier may keep the old home-screen icon until you remove it and add it again.
+
+Saves: old saves load fine. Points already spent on skills that now cost a different gem are kept (refunding them gives back the new gem).
+Co-op: battles started from the co-op lobby work as before (the village is solo); a hired mercenary joins you in co-op battles too.

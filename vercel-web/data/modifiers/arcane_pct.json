@@ -1,0 +1,21 @@
+{
+  "id": "arcane_pct",
+  "text": "+{0} arcane damage",
+  "tags": [
+    "weapon",
+    "charm",
+    "ring",
+    "head"
+  ],
+  "weight": 5,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "arcaneDamage",
+      "mode": "mult",
+      "min": 0.05,
+      "max": 0.14
+    }
+  ],
+  "suffix": "of the Arcane"
+}

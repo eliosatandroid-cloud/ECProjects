@@ -1,0 +1,19 @@
+{
+  "id": "volley",
+  "text": "+{0} chance of an extra projectile",
+  "tags": [
+    "ranged",
+    "quiver"
+  ],
+  "weight": 6,
+  "minLevel": 2,
+  "effects": [
+    {
+      "stat": "extraProj",
+      "mode": "add",
+      "min": 0.05,
+      "max": 0.15
+    }
+  ],
+  "suffix": "of the Volley"
+}

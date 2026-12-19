@@ -1,0 +1,31 @@
+{
+  "id": "hunter_hood",
+  "name": "Hunter's Hood",
+  "icon": "🥷",
+  "kind": "head",
+  "slot": "head",
+  "twoHanded": false,
+  "model": "item_hunter_hood",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stats": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.03
+    }
+  ],
+  "description": "A green hood that shades the eyes.",
+  "minDropLevel": 2,
+  "armourPiece": true
+}

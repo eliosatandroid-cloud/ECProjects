@@ -4,10 +4,9 @@ import { NET_VERSION, RoomHost, joinRoom, directInvite, directReply } from './ne
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
-const ONE_SHOT = ['dash', 'skill'];
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid)) } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /* ================================================================ host */
 
@@ -164,6 +163,8 @@ export class HostSession {
     const s = { t: 's', tm: r2(w.t), wv: w.wave, ws: { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? ws.cur.pattern : '', nx: ws.next ? { w: ws.next.wave, p: ws.next.pattern, b: ws.next.boss } : null },
       ga: w.gates.map((g) => (g.active ? 1 : 0)).join(''), cv: [r1(w.cavern.hp), Math.round(w.cavern.maxHp)], bf: w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null, kl: w.kills };
     s.h = [...w.players.values()].map((P) => { const h = P.hero; return [P.pid, r2(h.x), r2(h.z), r2(h.face), Math.round(h.hp), Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.invuln > 0 ? 1 : 0, h.dashT > 0 ? 1 : 0, r1(h.respawn || 0), h.auraOn ? h.aura : 0]; });
+    // minions and effigies (v12): id, owner, kind, x, z, face, hp, max hp, flags (1 effigy, 2 moving), class of an effigy's hero
+    s.mi = [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), r2(m.face), Math.ceil(m.hp), Math.round(m.maxHp), (m.decoy ? 1 : 0) | (m.moving ? 2 : 0), m.classId || 0, m.r, m.name || 0]);
     // monsters: what they are the first time, then just where they are
     const en = [];
     s.e = [];
@@ -210,10 +211,6 @@ export class HostSession {
   }
 
   /** The host ends the game for everyone. */
-  endForAll(why) {
-    for (const L of this.links.values()) L.link.send({ t: 'bye', why: why || 'The host ended the game.' });
-  }
-
   close() {
     for (const L of this.links.values()) { try { L.link.send({ t: 'bye', why: 'The host closed the game.' }); L.link.close(); } catch (e) { /* ignore */ } }
     this.links.clear();
@@ -285,7 +282,8 @@ export class ClientSession {
     } else if (!this.inGame) { G.ui.toast('Disconnected', why, 4); G.leaveCoop(true); }
   }
 
-  setReady(v) { this.ready = v; if (this.link) this.link.send({ t: 'ready', ready: v }); this.onChange(); }
+  // send the hero as it is now first: gems, items and skills may have changed since joining (an earlier run in this session) (v14 fix)
+  setReady(v) { this.ready = v; if (this.link) { if (v) this.sendMe(); this.link.send({ t: 'ready', ready: v }); } this.onChange(); }
   sendMe() { const P = this.game.profile; if (this.link) this.link.send({ t: 'me', classId: P.classId, profile: publicProfile(P), name: P.name }); }
 
   start(m) {
@@ -328,6 +326,11 @@ export class ClientSession {
     w.kills = s.kl;
     // heroes
     const seen = new Set();
+    if (s.mi) { // minions: keep the same objects so they move smoothly
+      const keep = new Map();
+      for (const [id, owner, kind, x, z, face, hp, maxHp, fl, cls, r, nm] of s.mi) { const m = w.minions.get(id) || { id }; Object.assign(m, { owner, kind, x, z, face, hp, maxHp, decoy: !!(fl & 1), moving: fl & 2 ? 1 : 0, classId: cls || null, r: r || 0.4, name: nm || null, merc: String(kind).startsWith('merc:') }); keep.set(id, m); }
+      w.minions = keep;
+    }
     for (const [pid, x, z, face, hp, maxHp, level, xp, dead, inv, dash, resp, au] of s.h) {
       const P = w.players.get(pid);
       if (!P) continue;

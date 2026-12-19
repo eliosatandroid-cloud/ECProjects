@@ -1,0 +1,21 @@
+{
+  "id": "lightning_flat",
+  "text": "+{0} lightning damage per hit",
+  "tags": [
+    "weapon",
+    "quiver",
+    "ring",
+    "offhand"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "lightningFlat",
+      "mode": "add",
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "prefix": "Charged"
+}

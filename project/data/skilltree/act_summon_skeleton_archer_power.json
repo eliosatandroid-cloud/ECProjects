@@ -1,0 +1,33 @@
+{
+  "id": "act_summon_skeleton_archer_power",
+  "branch": "summon_skeleton_archer",
+  "name": "Dark Strength",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_skeleton_archer_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_summon_skeleton_archer_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Skeleton Archers hit 10% harder per point. Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_summon_skeleton_archer"
+  ],
+  "tab": "active",
+  "summon": true
+}

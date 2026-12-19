@@ -83,6 +83,13 @@ export class Minimap {
     for (const Pl of w.players.values()) { const hh = Pl.hero; if (!hh || hh.dead || Pl.pid === w.me) continue; dot(hh.x, hh.z, 2.6, '#6fd0ff', '#082030'); }
     const me = w.hero;
     if (me && !me.dead) dot(me.x, me.z, 3, '#ffffff', '#1a1d26');
+    // north (v12): an N on the edge of the box towards the map's north (the map turns with the camera)
+    if (S.minimapNorth !== false) {
+      const c0 = P(0, 0), c1 = P(0, -h); let dx = c1[0] - c0[0], dy = c1[1] - c0[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      const rr = size / 2 - 9 * dpr, nx = cx + dx * rr, ny = cy + dy * rr;
+      ctx.beginPath(); ctx.arc(nx, ny, 7.5 * dpr, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,12,18,0.85)'; ctx.fill();
+      ctx.font = `bold ${Math.round(10 * dpr)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ff6b5a'; ctx.fillText('N', nx, ny + 0.5 * dpr);
+    }
     // what the screen shows
     const r = sc.r;
     if (r && r.cssW) {

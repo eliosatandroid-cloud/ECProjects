@@ -1,0 +1,21 @@
+{
+  "id": "poison_flat",
+  "text": "+{0} poison damage per hit",
+  "tags": [
+    "weapon",
+    "quiver",
+    "ring",
+    "offhand"
+  ],
+  "weight": 6,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "poisonFlat",
+      "mode": "add",
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "prefix": "Venomous"
+}

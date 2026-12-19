@@ -1,0 +1,45 @@
+{
+  "id": "act_summon_golem_master",
+  "branch": "summon_golem",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_summon_golem_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_summon_golem_hp",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_summon_golem_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    },
+    {
+      "stat": "skill_summon_golem_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+6% Stone Golem damage and health, 2% faster recharge per point. Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_summon_golem_rate",
+    "act_summon_golem_legion",
+    "act_summon_golem_speed"
+  ],
+  "tab": "active",
+  "summon": true
+}
