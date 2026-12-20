@@ -1,0 +1,28 @@
+{
+  "id": "m_fleet",
+  "merc": "all",
+  "branch": "general",
+  "name": "Fleet Foot",
+  "icon": "👟",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "moveSpeed",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Moves 3% faster per point (keeps up with you).",
+  "maxPoints": 10,
+  "requires": [
+    "m_cast"
+  ]
+}

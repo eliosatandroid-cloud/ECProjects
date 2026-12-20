@@ -1,0 +1,265 @@
+{
+  "id": "rocky_plains",
+  "order": 7,
+  "campaign": 7,
+  "name": "Rocky Plains",
+  "music": "woods_loop.mid",
+  "description": "Past the cliffs the land opens into wide, stony plains. Six roads cross them and the boulders give little cover, so monsters can come from almost anywhere.",
+  "map": {
+    "x": 33,
+    "y": 60
+  },
+  "unlock": {
+    "region": "cliff_edge",
+    "wave": 10
+  },
+  "size": {
+    "base": 80,
+    "perDifficulty": 4,
+    "max": 120,
+    "perPlayer": 10
+  },
+  "clearRadius": 3.5,
+  "start": [
+    0,
+    0
+  ],
+  "defend": {
+    "model": "campfire_camp",
+    "name": "Campsite",
+    "short": "campsite"
+  },
+  "ground": {
+    "color": "#8a8a5c",
+    "color2": "#9d9a68",
+    "edge": "#55553a",
+    "dirt": "#7d6a48"
+  },
+  "sky": "#a9c8de",
+  "light": {
+    "sky": "#e6f0fa",
+    "bounce": "#7a7a52",
+    "sun": "#fff2d0",
+    "sunDir": [
+      -0.5,
+      0.85,
+      0.35
+    ],
+    "ambient": 0.64,
+    "sunStrength": 0.8
+  },
+  "wind": {
+    "dir": [
+      0.8,
+      0.3
+    ],
+    "speed": 5,
+    "rate": 18,
+    "color": "#d8d2b8"
+  },
+  "gates": {
+    "n": [
+      0,
+      -1
+    ],
+    "ne": [
+      0.75,
+      -1
+    ],
+    "e": [
+      1,
+      0.1
+    ],
+    "s": [
+      0,
+      1
+    ],
+    "sw": [
+      -0.75,
+      1
+    ],
+    "w": [
+      -1,
+      -0.1
+    ]
+  },
+  "patterns": [
+    {
+      "name": "One road",
+      "weight": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "n"
+        ],
+        [
+          "ne"
+        ],
+        [
+          "e"
+        ],
+        [
+          "s"
+        ],
+        [
+          "sw"
+        ],
+        [
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Two roads",
+      "weight": 3,
+      "minWave": 3,
+      "mode": "random",
+      "pick": 2,
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "s",
+          "sw",
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Three roads",
+      "weight": 2,
+      "minWave": 6,
+      "mode": "random",
+      "pick": 3,
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "s",
+          "sw",
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Stampede",
+      "weight": 1,
+      "minWave": 12,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "ne",
+          "e",
+          "s",
+          "sw",
+          "w"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "grunt",
+      "weight": 5
+    },
+    {
+      "type": "brute",
+      "weight": 2,
+      "minWave": 2
+    },
+    {
+      "type": "skeleton",
+      "weight": 2
+    },
+    {
+      "type": "swordsman",
+      "weight": 1.5,
+      "minWave": 4
+    },
+    {
+      "type": "turtle",
+      "weight": 1,
+      "minWave": 3
+    },
+    {
+      "type": "spitter",
+      "weight": 2
+    }
+  ],
+  "bosses": [
+    "iron_general",
+    "huge_golem"
+  ],
+  "gems": {
+    "onyx": 3,
+    "diamond": 2.5,
+    "topaz": 2,
+    "ruby": 1.5,
+    "emerald": 1,
+    "sapphire": 1,
+    "amethyst": 1
+  },
+  "props": [
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.05,
+      "blocks": true,
+      "scale": [
+        0.6,
+        1.1
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        2,
+        5
+      ]
+    },
+    {
+      "model": "pebbles",
+      "zone": "inside",
+      "density": 0.05,
+      "blocks": false,
+      "scale": [
+        0.7,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "rock_spire",
+      "zone": "inside",
+      "density": 0.01,
+      "blocks": true,
+      "scale": [
+        0.6,
+        1.0
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "bush",
+      "zone": "inside",
+      "density": 0.015,
+      "blocks": false,
+      "scale": [
+        0.5,
+        0.8
+      ],
+      "jitter": 0.15
+    },
+    {
+      "model": "boulder",
+      "zone": "outside",
+      "count": 90,
+      "scale": [
+        0.8,
+        1.6
+      ],
+      "jitter": 0.2
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "m_cleric_haste_power",
+  "merc": "cleric",
+  "branch": "haste",
+  "name": "Stronger",
+  "icon": "💨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "mskill_haste_power",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Blessing of Haste: +6% strength per point.",
+  "maxPoints": 20,
+  "skill": "haste"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "m_archer_rain_empower",
+  "merc": "archer",
+  "branch": "rain",
+  "name": "Storm of Arrows",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Arrow Rain into Storm of Arrows: Twice the arrows over a much wider area. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_archer_rain_power"
+  ],
+  "empower": "rain",
+  "gateBranch": 12,
+  "skill": "rain"
+}

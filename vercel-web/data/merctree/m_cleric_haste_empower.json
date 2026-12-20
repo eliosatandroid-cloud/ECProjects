@@ -1,0 +1,25 @@
+{
+  "id": "m_cleric_haste_empower",
+  "merc": "cleric",
+  "branch": "haste",
+  "name": "Quicksilver",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Blessing of Haste into Quicksilver: The blessing lasts much longer and is stronger. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_cleric_haste_power"
+  ],
+  "empower": "haste",
+  "gateBranch": 12,
+  "skill": "haste"
+}

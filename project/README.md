@@ -139,6 +139,13 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v16: The Village Update
+
+- **Campaign and world map**: regions have `campaign` (mission number), `map: {x, y}` (percent of the world map), `unlock: {region, wave}` (opens when that wave's boss is beaten: `profile.cleared`), optional `linkFrom` (which node the road is drawn from) and `soon: true` (shown, not playable).
+- **Map features** (`js/world.js` terrainFeatures, `js/render.js` buildGround): `defend: {model, name, short}` (what you guard), `rows` and `rel` placed props (palisades, field-relative positions), `pools` (WATER cells: no walking or building, shots fly over), `drop` (VOID cells: a sheer drop), `mountains` (rock sides with cave-mouth gaps), `gateModel` / `gateModels`, `wind`, `waveTuning: {budget, spawn, bossAlone, bossHp, bossDamage}`.
+- **Mercenary skills and tree**: `data/mercenaries/*.json` have `basic`, `pool`, `randomSkills` and `skills` (cast skills name a `base` hero skill plus overrides; `song`, `bless`, `heal` kinds; `empower` = the capstone's stronger version). `data/merctree/*.json` holds the tree nodes. Cast skills run through `World.heroUse` with the mercenary as the caster (`mercProxy`).
+- The tavern is used from its door (`stationFront` on placed stations).
+
 ## New in v15
 
 - **Instanced rendering** (`js/gl/renderer.js`: `InstanceBatch`, `flushMain`, `flushShadow`; needs the WebGL 1 `ANGLE_instanced_arrays` extension, with automatic fallback to one draw per mesh). Opaque meshes in the solid pass and all shadows are queued per geometry and drawn with one call each. Transparent things (ghosts, effects) are still drawn one by one.

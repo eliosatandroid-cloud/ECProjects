@@ -1,0 +1,171 @@
+{
+ "id": "palisade",
+ "note": "A 2 m run of sharpened log wall (along X).",
+ "parts": [
+  {
+   "name": "log0",
+   "pos": [
+    -0.8,
+    1.15,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.19,
+   "radiusBottom": 0.21,
+   "height": 2.3,
+   "detail": 7,
+   "color": "#7d5833"
+  },
+  {
+   "name": "tip0",
+   "pos": [
+    -0.8,
+    2.48,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.19,
+   "height": 0.36,
+   "detail": 7,
+   "color": "#5c3e24"
+  },
+  {
+   "name": "log1",
+   "pos": [
+    -0.4,
+    1.2579011708311092,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.19,
+   "radiusBottom": 0.21,
+   "height": 2.5158023416622184,
+   "detail": 7,
+   "color": "#6b4a2b"
+  },
+  {
+   "name": "tip1",
+   "pos": [
+    -0.4,
+    2.6958023416622185,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.19,
+   "height": 0.36,
+   "detail": 7,
+   "color": "#5c3e24"
+  },
+  {
+   "name": "log2",
+   "pos": [
+    0.0,
+    1.0410530284483013,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.19,
+   "radiusBottom": 0.21,
+   "height": 2.0821060568966026,
+   "detail": 7,
+   "color": "#7d5833"
+  },
+  {
+   "name": "tip2",
+   "pos": [
+    0.0,
+    2.2621060568966027,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.19,
+   "height": 0.36,
+   "detail": 7,
+   "color": "#5c3e24"
+  },
+  {
+   "name": "log3",
+   "pos": [
+    0.40000000000000013,
+    1.1521017375605438,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.19,
+   "radiusBottom": 0.21,
+   "height": 2.3042034751210876,
+   "detail": 7,
+   "color": "#6b4a2b"
+  },
+  {
+   "name": "tip3",
+   "pos": [
+    0.40000000000000013,
+    2.4842034751210877,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.19,
+   "height": 0.36,
+   "detail": 7,
+   "color": "#5c3e24"
+  },
+  {
+   "name": "log4",
+   "pos": [
+    0.8,
+    1.256824863511035,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.19,
+   "radiusBottom": 0.21,
+   "height": 2.51364972702207,
+   "detail": 7,
+   "color": "#7d5833"
+  },
+  {
+   "name": "tip4",
+   "pos": [
+    0.8,
+    2.6936497270220703,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.19,
+   "height": 0.36,
+   "detail": 7,
+   "color": "#5c3e24"
+  },
+  {
+   "name": "band",
+   "pos": [
+    0,
+    1.5,
+    0.2
+   ],
+   "shape": "box",
+   "size": [
+    2.0,
+    0.16,
+    0.06
+   ],
+   "color": "#4a321d"
+  },
+  {
+   "name": "band2",
+   "pos": [
+    0,
+    0.7,
+    0.2
+   ],
+   "shape": "box",
+   "size": [
+    2.0,
+    0.16,
+    0.06
+   ],
+   "color": "#4a321d"
+  }
+ ]
+}

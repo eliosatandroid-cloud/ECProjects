@@ -230,3 +230,24 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 
 - Hero stats (Fury branch, all `add`): `furyBurning` (extra damage to burning monsters), `bloodlust` (most Fury stacks; each kill adds one for 5 s, +2% damage each), `furyDuration` (extra seconds), `critIgnite` (chance a crit sets the monster burning for 25% of the hit a second, 3 s), `furyLowHp` (extra damage under half health), `execute` (extra damage to monsters under 35%), `burnKillHeal` (share of max health healed when a burning monster you hit dies).
 - Gem roles: ruby = fire and fury (crits, more hits/projectiles), diamond = physical and weapons, onyx = earth and toughness, emerald = poison and life, sapphire = cold, topaz = lightning and speed, amethyst = arcane, mana and fortune.
+
+## v16 additions (The Village Update)
+
+Regions
+- `campaign` (mission number), `map: {x, y}` (world-map position in percent), `unlock: {region, wave}` (the boss of that wave in that region must be beaten), `linkFrom` (road drawn from another node), `soon: true` (on the map, not playable).
+- `defend: {model, name, short}`: the thing you guard (model, HUD label, messages). Defaults to the cavern.
+- `placed[]` entries may use `rel: true` (x, z as field fractions; 1.0 is the edge, 1.2 just outside), `stationFront` / `stationFrontRadius` (a trigger spot in front of the door).
+- `rows[]`: `{model, rel, from, to, step, blocks, radius, atDefendZ, skipNearDefend}` lays a model along a line (the palisade).
+- `pools: {count: [min, max], size: [min, max] (m), clear (m kept dry round the defend point)}` and `water` colours. Pools are WATER cells.
+- `drop: {side: n|s|e|w, at (field fraction from the middle), wander, wavelength, depth, rock, rock2, valley, mist}`: everything past the wavy edge is a sheer drop (VOID cells).
+- `mountains[]: {side, height, depth, color, color2, snow, gap, gapDepth}`: rising rock beyond that side (no low wall there), with a gap at its gates.
+- `gateModel` (all gates) and `gateModels: {gateId: model}`; `wind: {dir, speed, rate, color}`.
+- `waveTuning: {budget (x monsters), spawn (x spawn time), bossAlone, bossHp, bossDamage}`.
+- New props: `village_gate`, `campfire_camp`, `cave_mouth`, `palisade`, `tent`, `glow_mushroom`, `crystal_cluster`, `stalagmite`, `reeds`, `lantern_post`, `log_pile`.
+
+Mercenaries
+- `basic: {name, icon, description}`, `pool: [skill keys]`, `randomSkills` (how many are rolled at hire), `skills: {key: {...}}`:
+  - cast skills: `base` (a skill in data/skills) plus any fields to override (cooldown, damage, count, amount, spread, explode...);
+  - `song: <aura skill>` (the Bard switches between her songs every 12 s), `bless: <aura skill>` with `duration` and `cooldown` (cast when fighting), `heal: true` with `share`, `flat`, `range`, `cooldown`;
+  - `empower: {name, description, set: {fields}, stats: {count, area, damage, duration, power}}`: the stronger version.
+- `data/merctree/<id>.json`: `merc` ('all' or a type), `branch` ('general', 'basic' or a skill key), `skill` (only shown if the mercenary knows it), `pos`, `cost`, `maxPoints`, `requires`, `effects` (merc stats: maxHp, armour, attackSpeed, damage, cooldown, critChance, moveSpeed, reviveTime, basicDamage, basicRate, attackRange, `skill_m_<type>_<key>_<damage|cooldown|count|area>`, `mskill_<key>_<power|area|cooldown|hold>`), `empower` + `gateBranch` (the capstone).

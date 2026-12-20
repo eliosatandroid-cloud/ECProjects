@@ -1,0 +1,29 @@
+{
+  "id": "m_archer_fire_arrow_more",
+  "merc": "archer",
+  "branch": "fire_arrow",
+  "name": "Split Shot",
+  "icon": "➕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_archer_fire_arrow_count",
+      "mode": "add",
+      "perPoint": 0.34
+    }
+  ],
+  "description": "Fire Arrow: Each point: a 34% chance of one more projectile (3 points = always one more).",
+  "maxPoints": 10,
+  "requires": [
+    "m_archer_fire_arrow_power"
+  ],
+  "skill": "fire_arrow"
+}

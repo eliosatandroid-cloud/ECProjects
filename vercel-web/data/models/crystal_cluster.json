@@ -1,0 +1,91 @@
+{
+ "id": "crystal_cluster",
+ "note": "Blue crystals growing out of the rock.",
+ "parts": [
+  {
+   "name": "base",
+   "pos": [
+    0,
+    0.15,
+    0
+   ],
+   "shape": "ico",
+   "radius": 0.4,
+   "detail": 0,
+   "color": "#5e584f",
+   "scale": [
+    1,
+    0.5,
+    1
+   ]
+  },
+  {
+   "name": "c1",
+   "pos": [
+    0,
+    0.6,
+    0
+   ],
+   "shape": "octa",
+   "radius": 0.22,
+   "color": "#6fb8ff",
+   "scale": [
+    0.6,
+    2.2,
+    0.6
+   ],
+   "glow": 0.55
+  },
+  {
+   "name": "c2",
+   "pos": [
+    0.25,
+    0.45,
+    0.1
+   ],
+   "shape": "octa",
+   "radius": 0.16,
+   "color": "#8ccaff",
+   "scale": [
+    0.6,
+    2.0,
+    0.6
+   ],
+   "glow": 0.55
+  },
+  {
+   "name": "c3",
+   "pos": [
+    -0.2,
+    0.42,
+    -0.15
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#5aa2f0",
+   "scale": [
+    0.6,
+    2.1,
+    0.6
+   ],
+   "glow": 0.55
+  },
+  {
+   "name": "c4",
+   "pos": [
+    0.05,
+    0.35,
+    0.28
+   ],
+   "shape": "octa",
+   "radius": 0.11,
+   "color": "#a8d8ff",
+   "scale": [
+    0.6,
+    2.0,
+    0.6
+   ],
+   "glow": 0.55
+  }
+ ]
+}

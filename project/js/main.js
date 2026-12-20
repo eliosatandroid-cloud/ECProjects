@@ -115,7 +115,12 @@ class Game {
   nearStation() {
     const w = this.world; if (!w || !w.village || !w.hero) return null;
     let best = null, bd = 1e9;
-    for (const s of w.stations) { const d = Math.hypot(s.x - w.hero.x, s.z - w.hero.z); if (d < s.r && d < bd) { bd = d; best = s; } }
+    for (const s of w.stations) {
+      // how far inside the trigger the hero is (the circle round the building, or the one at its door)
+      let d = Math.hypot(s.x - w.hero.x, s.z - w.hero.z) - s.r;
+      if (s.fr) d = Math.min(d, Math.hypot(s.fx - w.hero.x, s.fz - w.hero.z) - s.fr);
+      if (d < 0 && d < bd) { bd = d; best = s; }
+    }
     return best;
   }
   /** Open a station's screen over the village (the village waits underneath). */
@@ -173,7 +178,7 @@ class Game {
     this.input.enabled = true;
     this.state = 'play';
     Music.play(r.music || null);
-    document.body.classList.toggle('village', !!r.village);
+    document.body.classList.toggle('village', !!r.village); this.ui.updateMercButtons();
     if (r.village) this.ui.toast(r.name, 'Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern', 4);
     else this.ui.toast(r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
     this.goFullscreen();
@@ -286,6 +291,7 @@ class Game {
     const key = `${o.region}:${o.difficulty}`;
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
+    if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0)) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas
     P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
     saveProfile(P);
     let unlocked = '';
@@ -477,6 +483,10 @@ class Game {
       if (e.k === 'hurt' && (e.pid || w.me) === w.me && this.pads && this.pads.connected) this.pads.rumble(0.45, 120);
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
+      if (e.k === 'bossBeaten' && this.world) { // v16: name the areas this opens (they open for good when the run ends)
+        const R = this.world.region, opens = Object.values(this.data.regions).filter((r) => r.unlock && r.unlock.region === R.id && (r.unlock.wave || 10) <= e.wave && !r.soon && !regionUnlocked(this.data, this.profile, r));
+        this.ui.toast(`Wave ${e.wave} boss beaten!`, opens.length ? `New area${opens.length > 1 ? 's' : ''} on the map: ${opens.map((r) => r.name).join(' and ')}. Keep going, or head home.` : 'Well fought!', 5);
+      }
       if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
       if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast(`A shining cache holds a ${m.name || 'gem'}!`, 'Monsters are after it too: find the ✦ on the minimap and get there first', 3.2), 2600); }
       else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }

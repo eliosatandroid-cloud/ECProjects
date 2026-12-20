@@ -1,0 +1,25 @@
+{
+  "id": "m_archer_venom_arrow_empower",
+  "merc": "archer",
+  "branch": "venom_arrow",
+  "name": "Plague Arrows",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Venom Arrow into Plague Arrows: Three poisoned arrows at once, each hitting harder. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_archer_venom_arrow_power"
+  ],
+  "empower": "venom_arrow",
+  "gateBranch": 12,
+  "skill": "venom_arrow"
+}

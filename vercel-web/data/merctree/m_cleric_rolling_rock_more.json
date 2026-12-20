@@ -1,0 +1,29 @@
+{
+  "id": "m_cleric_rolling_rock_more",
+  "merc": "cleric",
+  "branch": "rolling_rock",
+  "name": "Wider",
+  "icon": "➕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_cleric_rolling_rock_area",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Rolling Rock: Bursts and blasts 6% bigger per point.",
+  "maxPoints": 10,
+  "requires": [
+    "m_cleric_rolling_rock_power"
+  ],
+  "skill": "rolling_rock"
+}

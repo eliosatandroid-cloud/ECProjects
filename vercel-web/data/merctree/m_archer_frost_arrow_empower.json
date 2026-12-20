@@ -1,0 +1,25 @@
+{
+  "id": "m_archer_frost_arrow_empower",
+  "merc": "archer",
+  "branch": "frost_arrow",
+  "name": "Glacial Arrows",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Frost Arrow into Glacial Arrows: Three icy arrows at once, each hitting harder. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_archer_frost_arrow_power"
+  ],
+  "empower": "frost_arrow",
+  "gateBranch": 12,
+  "skill": "frost_arrow"
+}

@@ -6,7 +6,7 @@
   "icon": "♪",
   "model": "merc_bard",
   "color": "#ffe08a",
-  "description": "A cheerful bard with a lute. Throws balls of music at monsters and always sings one song (an aura, free of mana) for every hero near her.",
+  "description": "A cheerful bard who plays a lute. Always knows Echo Note, and two songs that help every hero near her (a different two for every bard).",
   "weapons": [
     "instrument"
   ],
@@ -35,18 +35,6 @@
     "proj": "proj_note",
     "projSpeed": 13
   },
-  "ability": {
-    "type": "song",
-    "songs": [
-      "aura_might",
-      "aura_flames",
-      "aura_frost",
-      "aura_storms",
-      "aura_rest"
-    ],
-    "power": 0.8,
-    "name": "Song"
-  },
   "names": [
     "Lyra",
     "Melody",
@@ -54,5 +42,85 @@
     "Aria",
     "Sylvie",
     "Coralie"
-  ]
+  ],
+  "basic": {
+    "name": "Echo Note",
+    "icon": "♪",
+    "description": "A bobbing ball of music that bursts on a monster."
+  },
+  "pool": [
+    "might",
+    "flames",
+    "frost",
+    "storms",
+    "rest"
+  ],
+  "randomSkills": 2,
+  "skills": {
+    "might": {
+      "song": "aura_might",
+      "name": "Song of Might",
+      "icon": "⚔",
+      "description": "Heroes near her hit harder.",
+      "empower": {
+        "name": "Anthem of Might",
+        "description": "She never stops singing it: always on, as well as her other song.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    },
+    "flames": {
+      "song": "aura_flames",
+      "name": "Song of Flames",
+      "icon": "🔥",
+      "description": "Heroes near her deal extra fire damage.",
+      "empower": {
+        "name": "Anthem of Flames",
+        "description": "Always on, as well as her other song.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    },
+    "frost": {
+      "song": "aura_frost",
+      "name": "Song of Frost",
+      "icon": "❄",
+      "description": "Heroes near her deal extra cold damage.",
+      "empower": {
+        "name": "Anthem of Frost",
+        "description": "Always on, as well as her other song.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    },
+    "storms": {
+      "song": "aura_storms",
+      "name": "Song of Storms",
+      "icon": "⚡",
+      "description": "Heroes near her deal extra lightning damage.",
+      "empower": {
+        "name": "Anthem of Storms",
+        "description": "Always on, as well as her other song.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    },
+    "rest": {
+      "song": "aura_rest",
+      "name": "Song of Rest",
+      "icon": "💤",
+      "description": "Heroes near her heal and gain mana faster.",
+      "empower": {
+        "name": "Anthem of Rest",
+        "description": "Always on, as well as her other song.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    }
+  }
 }

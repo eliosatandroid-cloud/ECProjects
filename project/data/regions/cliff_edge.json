@@ -1,0 +1,239 @@
+{
+  "id": "cliff_edge",
+  "order": 6,
+  "campaign": 6,
+  "name": "Cliff Edge",
+  "music": "woods_loop.mid",
+  "description": "A long, winding shelf of rock high on a cliff, with a sheer drop to the south and a wall of stone to the north. The wind never stops. Bandits come along the ledge from both ends.",
+  "map": {
+    "x": 19,
+    "y": 70
+  },
+  "unlock": {
+    "region": "western_forest",
+    "wave": 10
+  },
+  "size": {
+    "base": 76,
+    "perDifficulty": 4,
+    "max": 116,
+    "perPlayer": 10
+  },
+  "clearRadius": 2.5,
+  "start": [
+    0,
+    -0.42
+  ],
+  "defend": {
+    "model": "campfire_camp",
+    "name": "Campsite",
+    "short": "campsite"
+  },
+  "ground": {
+    "color": "#8f8572",
+    "color2": "#a39a84",
+    "edge": "#5a5446",
+    "dirt": "#7a6a52"
+  },
+  "sky": "#b4c8dc",
+  "light": {
+    "sky": "#e4eefa",
+    "bounce": "#8a806a",
+    "sun": "#fff2d8",
+    "sunDir": [
+      -0.45,
+      0.85,
+      0.4
+    ],
+    "ambient": 0.6,
+    "sunStrength": 0.78
+  },
+  "drop": {
+    "side": "s",
+    "at": 0.12,
+    "wander": 0.13,
+    "wavelength": 46,
+    "depth": 16,
+    "rock": "#857a6c",
+    "rock2": "#655d52",
+    "valley": "#4a6a42",
+    "mist": "#c4d2de"
+  },
+  "mountains": [
+    {
+      "side": "n",
+      "height": 10,
+      "depth": 22,
+      "color": "#7c7264",
+      "color2": "#948a7a"
+    }
+  ],
+  "wind": {
+    "dir": [
+      1,
+      -0.18
+    ],
+    "speed": 8,
+    "rate": 45,
+    "color": "#efe9dc"
+  },
+  "gates": {
+    "w": [
+      -1,
+      -0.45
+    ],
+    "e": [
+      1,
+      -0.45
+    ],
+    "crack": [
+      0.45,
+      -1
+    ]
+  },
+  "gateModels": {
+    "crack": "cave_mouth"
+  },
+  "patterns": [
+    {
+      "name": "From the west",
+      "weight": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "From the east",
+      "weight": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "e"
+        ]
+      ]
+    },
+    {
+      "name": "Both ends",
+      "weight": 2,
+      "minWave": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "e"
+        ]
+      ]
+    },
+    {
+      "name": "Out of the rock",
+      "weight": 1,
+      "minWave": 6,
+      "mode": "random",
+      "sets": [
+        [
+          "crack"
+        ],
+        [
+          "crack",
+          "w"
+        ],
+        [
+          "crack",
+          "e"
+        ]
+      ]
+    },
+    {
+      "name": "Everywhere",
+      "weight": 1,
+      "minWave": 11,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "e",
+          "crack"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "bandit",
+      "weight": 6
+    },
+    {
+      "type": "bandit_archer",
+      "weight": 4
+    },
+    {
+      "type": "swordsman",
+      "weight": 1.5,
+      "minWave": 3
+    },
+    {
+      "type": "sorcerer",
+      "weight": 1,
+      "minWave": 5
+    },
+    {
+      "type": "brute",
+      "weight": 0.8,
+      "minWave": 6
+    }
+  ],
+  "bosses": [
+    "bandit_warlord"
+  ],
+  "gems": {
+    "diamond": 3,
+    "topaz": 2.5,
+    "onyx": 2,
+    "ruby": 1.5,
+    "sapphire": 1,
+    "amethyst": 1,
+    "emerald": 1
+  },
+  "props": [
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": true,
+      "scale": [
+        0.5,
+        0.85
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "model": "pebbles",
+      "zone": "inside",
+      "density": 0.04,
+      "blocks": false,
+      "scale": [
+        0.7,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "rock_spire",
+      "zone": "inside",
+      "density": 0.008,
+      "blocks": true,
+      "scale": [
+        0.6,
+        0.9
+      ],
+      "jitter": 0.1
+    }
+  ]
+}

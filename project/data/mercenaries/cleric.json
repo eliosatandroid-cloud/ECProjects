@@ -6,7 +6,7 @@
   "icon": "✚",
   "model": "merc_cleric",
   "color": "#fff1b0",
-  "description": "A calm healer in white and gold. Fights with a mace, and every few seconds heals whichever hero (or mercenary) near her is most hurt.",
+  "description": "A priest who can take a few hits. Always knows Holy Bolt, and two more prayers (a different two for every cleric).",
   "weapons": [
     "mace",
     "staff",
@@ -30,19 +30,13 @@
     "damage": 0.03
   },
   "attack": {
-    "ranged": false,
-    "damage": 12,
-    "damageType": "physical",
-    "range": 1.6,
-    "rate": 0.9
-  },
-  "ability": {
-    "type": "heal",
-    "cooldown": 6,
-    "share": 0.12,
-    "flat": 8,
-    "range": 10,
-    "name": "Renew"
+    "ranged": true,
+    "damage": 9,
+    "damageType": "arcane",
+    "range": 8.5,
+    "rate": 1,
+    "proj": "proj_magic_bolt",
+    "projSpeed": 15
   },
   "names": [
     "Elena",
@@ -51,5 +45,81 @@
     "Clement",
     "Benedict",
     "Honora"
-  ]
+  ],
+  "basic": {
+    "name": "Holy Bolt",
+    "icon": "✦",
+    "description": "A bolt of light at the nearest monster."
+  },
+  "pool": [
+    "hail",
+    "haste",
+    "renew",
+    "rolling_rock"
+  ],
+  "randomSkills": 2,
+  "skills": {
+    "hail": {
+      "base": "merc_hail",
+      "name": "Hailstorm",
+      "icon": "🌨",
+      "description": "Hail hammers the ground around the target and slows monsters.",
+      "empower": {
+        "name": "Blizzard",
+        "description": "A far bigger, longer storm of hail.",
+        "stats": {
+          "count": 12,
+          "area": 0.4,
+          "damage": 0.2
+        }
+      }
+    },
+    "haste": {
+      "bless": "aura_haste",
+      "name": "Blessing of Haste",
+      "icon": "💨",
+      "cooldown": 16,
+      "duration": 8,
+      "description": "For a while, heroes near him attack and move faster.",
+      "empower": {
+        "name": "Quicksilver",
+        "description": "The blessing lasts much longer and is stronger.",
+        "stats": {
+          "duration": 0.8,
+          "power": 0.5
+        }
+      }
+    },
+    "renew": {
+      "heal": true,
+      "name": "Renew",
+      "icon": "✚",
+      "cooldown": 6,
+      "share": 0.12,
+      "flat": 8,
+      "range": 10,
+      "description": "Heals the most hurt friend near him.",
+      "empower": {
+        "name": "Sanctuary",
+        "description": "Heals every friend near him at once, and more.",
+        "stats": {
+          "power": 0.3
+        }
+      }
+    },
+    "rolling_rock": {
+      "base": "merc_rolling_rock",
+      "name": "Rolling Rock",
+      "icon": "🪨",
+      "description": "A boulder rolls through a line of monsters.",
+      "empower": {
+        "name": "Landslide",
+        "description": "Three boulders at once.",
+        "set": {
+          "amount": 3,
+          "spread": 30
+        }
+      }
+    }
+  }
 }

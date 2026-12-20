@@ -1,0 +1,25 @@
+{
+  "id": "m_bard_rest_empower",
+  "merc": "bard",
+  "branch": "rest",
+  "name": "Anthem of Rest",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Song of Rest into Anthem of Rest: Always on, as well as her other song. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_bard_rest_power"
+  ],
+  "empower": "rest",
+  "gateBranch": 12,
+  "skill": "rest"
+}

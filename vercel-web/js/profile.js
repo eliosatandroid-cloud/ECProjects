@@ -92,6 +92,13 @@ export function loadProfile() {
  * gem spent on it comes back (at the old prices). profile.refunded tells the menus to say so.
  */
 function migrate(p) {
+  // v16 campaign: areas open on beaten bosses ("cleared"); a save that already got past wave 10 in the woods counts
+  // as having defended the village, so nobody loses the woods
+  if (!p.cleared) {
+    p.cleared = {};
+    const woods = Object.entries(p.best || {}).filter(([k, w]) => k.startsWith('woods:') && w >= 10);
+    if (woods.length) p.cleared['village_defense:1'] = 10;
+  }
   const v = p.version || 1;
   if (v >= PROFILE_VERSION) return p;
   const back = {};
@@ -207,7 +214,7 @@ export function doRefund(data, profile, treeKey, plan) {
 
 /* ---------------------------------------------------------------- stats */
 
-const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
+export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
   attackArea: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0,
   furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
@@ -469,14 +476,85 @@ export function mercEquip(data, profile, uid, slot) {
   return '';
 }
 /** The mercenary's numbers for a battle: its kind, the hero's level, and what it wears. */
+/* ---------------------------------------------------------------- mercenary skills and skill tree (v16) */
+
+/** Two skills from the type's pool, at random (each mercenary is a little different). */
+export function rollMercSkills(def) {
+  const pool = (def.pool || []).slice(), out = [];
+  while (out.length < (def.randomSkills || 2) && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+/** The hired mercenary, with skills rolled and a tree (older saves get theirs now). */
+export function ensureMerc(data, profile) {
+  const M = profile.merc, def = M && data.mercenaries[M.type];
+  if (!def) return null;
+  if (!Array.isArray(M.skills) || !M.skills.length || M.skills.some((k) => !(def.skills || {})[k])) M.skills = rollMercSkills(def);
+  if (!M.tree) M.tree = {};
+  return M;
+}
+/** Tree nodes for this mercenary: every merc's general ones, its type's basic attack, and the branches of the skills it knows. */
+export function mercNodes(data, profile) {
+  const M = ensureMerc(data, profile); if (!M) return [];
+  return Object.values(data.merctree || {}).filter((n) => (n.merc === 'all' || n.merc === M.type) && (!n.skill || M.skills.includes(n.skill)));
+}
+export function mercBranchPoints(data, M, branch, skip) {
+  let v = 0;
+  for (const [id, r] of Object.entries(M.tree || {})) { const n = data.merctree[id]; if (n && n.branch === branch && id !== skip) v += r; }
+  return v;
+}
+export function mercCanLearn(data, profile, node) {
+  const M = ensureMerc(data, profile); if (!M) return { ok: false, reason: 'No mercenary' };
+  const rank = M.tree[node.id] || 0, cost = nodeCost(node, rank), gem = node.cost.gem;
+  if (rank >= maxOf(node)) return { ok: false, reason: 'Maxed', cost, gem };
+  for (const r of node.requires || []) if (!(M.tree[r] > 0)) return { ok: false, reason: `Needs ${data.merctree[r] ? data.merctree[r].name : r}`, cost, gem };
+  if (node.gateBranch) { const have = mercBranchPoints(data, M, node.branch, node.id); if (have < node.gateBranch) return { ok: false, reason: `Opens at ${node.gateBranch} points in this branch (${have}/${node.gateBranch})`, cost, gem, gate: true }; }
+  if ((profile.gems[gem] || 0) < cost) return { ok: false, reason: `Needs ${cost} ${data.materials[gem] ? data.materials[gem].name : gem}`, cost, gem };
+  return { ok: true, reason: '', cost, gem };
+}
+export function mercLearn(data, profile, node) {
+  const c = mercCanLearn(data, profile, node);
+  if (!c.ok) return false;
+  profile.gems[c.gem] -= c.cost;
+  profile.merc.tree[node.id] = (profile.merc.tree[node.id] || 0) + 1;
+  saveProfile(profile);
+  return true;
+}
+/** Gems spent on the mercenary's tree (what dismissing throws away). */
+export function mercTreeSpent(data, profile) {
+  const M = profile.merc, out = {};
+  for (const [id, r] of Object.entries((M && M.tree) || {})) { const n = data.merctree[id]; if (!n) continue; for (let k = 0; k < r; k++) out[n.cost.gem] = (out[n.cost.gem] || 0) + nodeCost(n, k); }
+  return out;
+}
+/** The mercenary's skills as it will use them: [{ key, kind: cast|song|bless|heal, name, icon, description, empowered, sk (merged skill for casting), stats }]. */
+export function mercSkillList(data, profile) {
+  const M = ensureMerc(data, profile), def = M && data.mercenaries[M.type]; if (!def) return [];
+  const out = [];
+  for (const key of M.skills) {
+    const spec = def.skills[key]; if (!spec) continue;
+    const empowered = Object.values(data.merctree || {}).some((n) => n.merc === M.type && n.empower === key && (M.tree[n.id] || 0) > 0);
+    const emp = spec.empower || {};
+    const kind = spec.song ? 'song' : spec.bless ? 'bless' : spec.heal ? 'heal' : 'cast';
+    let sk = null;
+    if (kind === 'cast' && data.skills[spec.base]) {
+      sk = { ...data.skills[spec.base] };
+      for (const [k, v] of Object.entries(spec)) if (!['base', 'empower', 'song', 'bless', 'heal'].includes(k)) sk[k] = v;
+      sk.id = `m_${M.type}_${key}`;
+      if (empowered) { Object.assign(sk, emp.set || {}); sk.name = emp.name || sk.name; }
+    }
+    out.push({ key, kind, name: empowered ? emp.name || spec.name : spec.name, baseName: spec.name, icon: spec.icon || '', description: empowered ? emp.description || spec.description : spec.description, empowered, sk, spec, stats: empowered ? emp.stats || {} : {} });
+  }
+  return out;
+}
+
 export function mercStats(data, profile, level) {
-  const M = profile.merc, def = M && data.mercenaries[M.type]; if (!def) return null;
+  const M = ensureMerc(data, profile), def = M && data.mercenaries[M.type]; if (!def) return null;
   const inv = ensureInventory(data, profile), lv = Math.max(1, level || 1), st = { ...def.stats };
   for (const [k, v] of Object.entries(def.perLevel || {})) st[k] = (st[k] || 0) + v * (lv - 1);
   const add = {}, mult = {};
+  for (const [id, r] of Object.entries(M.tree || {})) { const n = data.merctree && data.merctree[id]; if (!n || !(r > 0)) continue; for (const e of n.effects || []) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.perPoint * r; else add[e.stat] = (add[e.stat] || 0) + e.perPoint * r; } } // v16: the skill tree
   for (const uid of Object.values(M.equip || {})) { const it = inv.bag.find((x) => x.uid === uid); for (const e of itemEffects(data, it)) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.value; else add[e.stat] = (add[e.stat] || 0) + e.value; } }
   const out = {};
-  for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (k === 'damage' || k === 'attackSpeed' || k === 'moveSpeed' ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
+  for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (['damage', 'attackSpeed', 'moveSpeed', 'basicDamage', 'basicRate', 'attackRange'].includes(k) ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
   const main = inv.bag.find((x) => x.uid === (M.equip || {}).mainHand);
   out.weapon = main ? main.base : null;
   return out;
@@ -643,9 +721,12 @@ export function towerTreeMods(data, profile, towerId) {
 /* ---------------------------------------------------------------- regions */
 
 export function regionUnlocked(data, profile, region) {
+  if (region.soon) return false; // on the world map, not playable yet
+  if (region.village) return true;
   if (profile.settings.unlockAll || !region.unlock) return true;
   const u = region.unlock;
-  return Object.entries(profile.best).some(([k, w]) => k.startsWith(u.region + ':') && w >= (u.wave || 10));
+  // v16: the boss of that wave must have been beaten (reaching the wave is not enough)
+  return Object.entries(profile.cleared || {}).some(([k, w]) => k.startsWith(u.region + ':') && w >= (u.wave || 10));
 }
 
 /** Highest difficulty the player may pick in a region (difficulty n+1 opens after reaching "unlockWave" on n). */

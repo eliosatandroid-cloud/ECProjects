@@ -1,0 +1,29 @@
+{
+  "id": "m_cleric_hail_more",
+  "merc": "cleric",
+  "branch": "hail",
+  "name": "Heavier Hail",
+  "icon": "➕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_cleric_hail_count",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "Hailstorm: +1 hailstone/arrow per point.",
+  "maxPoints": 10,
+  "requires": [
+    "m_cleric_hail_power"
+  ],
+  "skill": "hail"
+}

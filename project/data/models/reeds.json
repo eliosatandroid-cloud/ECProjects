@@ -1,0 +1,219 @@
+{
+ "id": "reeds",
+ "note": "Reeds at the water's edge.",
+ "parts": [
+  {
+   "name": "r0",
+   "pos": [
+    0.25,
+    0.45,
+    0.0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 0.9,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    8.0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "name": "r1",
+   "pos": [
+    -0.18434842888531136,
+    0.55,
+    0.16886579513778774
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.1,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    4.322418446945118,
+    0,
+    6.731767878463172
+   ]
+  },
+  {
+   "name": "r2",
+   "pos": [
+    0.0218747458598616,
+    0.65,
+    -0.24904115220896017
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.3,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    -3.3291746923771393,
+    0,
+    7.274379414605454
+   ]
+  },
+  {
+   "name": "r3",
+   "pos": [
+    0.1520878286330638,
+    0.45,
+    0.19841696596228817
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 0.9,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    -7.919939972803563,
+    0,
+    1.1289600644789377
+   ]
+  },
+  {
+   "name": "r4",
+   "pos": [
+    -0.24617196394853175,
+    0.55,
+    -0.04358169530574491
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.1,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    -5.2291489669088955,
+    0,
+    -6.054419962463426
+   ]
+  },
+  {
+   "name": "r5",
+   "pos": [
+    0.21096348968312303,
+    0.65,
+    -0.13414322950010873
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.3,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    2.26929748370581,
+    0,
+    -7.671394197305108
+   ]
+  },
+  {
+   "name": "r6",
+   "pos": [
+    -0.06495433905343853,
+    0.45,
+    0.2414144441373195
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 0.9,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    7.681362293202928,
+    0,
+    -2.235323985591407
+   ]
+  },
+  {
+   "name": "r7",
+   "pos": [
+    -0.11516964685284063,
+    0.55,
+    -0.22189175839537614
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.1,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    6.031218034746437,
+    0,
+    5.2558927897503125
+   ]
+  },
+  {
+   "name": "r8",
+   "pos": [
+    0.2348050866742177,
+    0.65,
+    0.08582873220497385
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.015,
+   "radiusBottom": 0.03,
+   "height": 1.3,
+   "detail": 4,
+   "color": "#6f8a3a",
+   "rot": [
+    -1.1640002704689083,
+    0,
+    7.914865972987054
+   ]
+  },
+  {
+   "name": "t0",
+   "pos": [
+    0.25,
+    0.95,
+    0.0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.04,
+   "radiusBottom": 0.04,
+   "height": 0.16,
+   "detail": 5,
+   "color": "#5a3b22"
+  },
+  {
+   "name": "t3",
+   "pos": [
+    0.1520878286330638,
+    0.95,
+    0.19841696596228817
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.04,
+   "radiusBottom": 0.04,
+   "height": 0.16,
+   "detail": 5,
+   "color": "#5a3b22"
+  },
+  {
+   "name": "t6",
+   "pos": [
+    -0.06495433905343853,
+    0.95,
+    0.2414144441373195
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.04,
+   "radiusBottom": 0.04,
+   "height": 0.16,
+   "detail": 5,
+   "color": "#5a3b22"
+  }
+ ]
+}

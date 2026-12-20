@@ -197,8 +197,10 @@
       "jitter": 0.1
     }
   ],
-  "unlock": {
-    "region": "beach",
-    "wave": 10
-  }
+  "soon": true,
+  "map": {
+    "x": 66,
+    "y": 34
+  },
+  "campaign": 0
 }

@@ -110,34 +110,39 @@
       "station": "tavern",
       "stationName": "Tavern",
       "icon": "🍺",
-      "stationRadius": 5.4
+      "stationRadius": 5.4,
+      "stationFront": 4.2,
+      "stationFrontRadius": 3.4
     },
     {
       "model": "torch",
-      "x": -7.2,
-      "z": -7.6,
+      "x": -10.34,
+      "z": -5.44,
       "radius": 0.3
     },
     {
       "model": "merc_cleric_town",
-      "x": -7.78,
-      "z": -8.99,
+      "x": -7.96,
+      "z": -11.34,
       "rot": 30,
-      "radius": 0.35
+      "radius": 0.35,
+      "blocks": false
     },
     {
       "model": "merc_archer_town",
-      "x": -6.46,
-      "z": -9.83,
+      "x": -8.64,
+      "z": -12.52,
       "rot": 50,
-      "radius": 0.35
+      "radius": 0.35,
+      "blocks": false
     },
     {
       "model": "merc_bard_town",
-      "x": -9.86,
-      "z": -5.34,
+      "x": -12.16,
+      "z": -4.61,
       "rot": 10,
-      "radius": 0.35
+      "radius": 0.35,
+      "blocks": false
     },
     {
       "model": "shop_stall",
@@ -210,5 +215,9 @@
       "scale": 0.9,
       "radius": 2.1
     }
-  ]
+  ],
+  "map": {
+    "x": 4.5,
+    "y": 8
+  }
 }

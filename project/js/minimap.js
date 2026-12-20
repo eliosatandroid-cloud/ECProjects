@@ -27,7 +27,7 @@ export class Minimap {
     const ground = hex(R.color, '#556b3a'), rock = [38, 40, 46];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = j * N + i, cell = w.cells[k], o = k * 4;
-      const col = cell === ROCK ? rock : ground.map((v) => v * ((i + j) & 1 ? 0.92 : 1));
+      const col = cell === ROCK ? rock : cell === 5 ? [58, 128, 180] : cell === 6 ? [18, 20, 26] : ground.map((v) => v * ((i + j) & 1 ? 0.92 : 1)); // v16: water, the drop
       img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);

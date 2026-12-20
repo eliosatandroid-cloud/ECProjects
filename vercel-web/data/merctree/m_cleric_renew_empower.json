@@ -1,0 +1,25 @@
+{
+  "id": "m_cleric_renew_empower",
+  "merc": "cleric",
+  "branch": "renew",
+  "name": "Sanctuary",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Renew into Sanctuary: Heals every friend near him at once, and more. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_cleric_renew_power"
+  ],
+  "empower": "renew",
+  "gateBranch": 12,
+  "skill": "renew"
+}

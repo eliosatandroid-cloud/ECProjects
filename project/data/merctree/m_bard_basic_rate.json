@@ -1,0 +1,28 @@
+{
+  "id": "m_bard_basic_rate",
+  "merc": "bard",
+  "branch": "basic",
+  "name": "Rhythm",
+  "icon": "⏩",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "basicRate",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Echo Note: 5% faster per point.",
+  "maxPoints": 15,
+  "requires": [
+    "m_bard_basic_power"
+  ]
+}

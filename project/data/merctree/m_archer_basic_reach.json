@@ -1,0 +1,28 @@
+{
+  "id": "m_archer_basic_reach",
+  "merc": "archer",
+  "branch": "basic",
+  "name": "Long Reach",
+  "icon": "📏",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Quick Shot: 5% more range per point.",
+  "maxPoints": 8,
+  "requires": [
+    "m_archer_basic_power"
+  ]
+}

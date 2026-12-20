@@ -1,0 +1,49 @@
+{
+ "id": "stalagmite",
+ "note": "A rock spike rising from the cave floor.",
+ "parts": [
+  {
+   "name": "a",
+   "pos": [
+    0,
+    0.9,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.38,
+   "height": 1.8,
+   "detail": 6,
+   "color": "#6d665c"
+  },
+  {
+   "name": "b",
+   "pos": [
+    0.3,
+    0.45,
+    0.15
+   ],
+   "shape": "cone",
+   "radius": 0.2,
+   "height": 0.9,
+   "detail": 5,
+   "color": "#7a7268"
+  },
+  {
+   "name": "foot",
+   "pos": [
+    0,
+    0.12,
+    0
+   ],
+   "shape": "ico",
+   "radius": 0.45,
+   "detail": 0,
+   "color": "#5e584f",
+   "scale": [
+    1,
+    0.35,
+    1
+   ]
+  }
+ ]
+}

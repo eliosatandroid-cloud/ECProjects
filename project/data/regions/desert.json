@@ -213,8 +213,10 @@
       "jitter": 0.15
     }
   ],
-  "unlock": {
-    "region": "woods",
-    "wave": 10
-  }
+  "soon": true,
+  "map": {
+    "x": 60,
+    "y": 70
+  },
+  "campaign": 0
 }

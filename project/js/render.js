@@ -21,12 +21,14 @@ function noise(x, z) {
 }
 
 class Mesh {
-  constructor() { this.pos = []; this.nrm = []; this.col = []; }
+  constructor() { this.pos = []; this.nrm = []; this.col = []; this.ylo = 0; this.yhi = 0; }
   quad(x0, z0, x1, z1, y, c) { // flat, facing up
+    if (y < this.ylo) this.ylo = y;
     const p = [[x0, y, z0], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0, y, z1], [x1, y, z1]];
     for (const q of p) { this.pos.push(...q); this.nrm.push(0, 1, 0); this.col.push(c[0], c[1], c[2], 0); }
   }
   box(cx, cy, cz, sx, sy, sz, c, glow = 0) {
+    if (cy - sy / 2 < this.ylo) this.ylo = cy - sy / 2; if (cy + sy / 2 > this.yhi) this.yhi = cy + sy / 2;
     const g = G.box(sx, sy, sz);
     for (let i = 0; i < g.count; i++) { this.pos.push(g.pos[i * 3] + cx, g.pos[i * 3 + 1] + cy, g.pos[i * 3 + 2] + cz); this.nrm.push(g.nrm[i * 3], g.nrm[i * 3 + 1], g.nrm[i * 3 + 2]); this.col.push(c[0], c[1], c[2], glow); }
   }
@@ -106,7 +108,8 @@ export class Scene {
     // gate arches
     for (const g of w.gates) {
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
-      inst.push({ x, z, ref: 'portal', matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, 0.75, 0.75, 0.75), jitter: 0 });
+      const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.75 : 1; // v16: cave mouths etc.
+      inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0 });
     }
     const byChunk = new Map();
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
@@ -119,8 +122,9 @@ export class Scene {
     // cavern
     const c = w.cavern;
     if (this.cavernView && this.cavernView.geo) this.r.freeGeometry(this.cavernView.geo);
-    this.cavernView = w.village ? { geo: null, flash: 0 } : { geo: this.lib.bake([{ ref: (w.G.cavern && w.G.cavern.model) || 'cavern', matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]), flash: 0 }; // one static mesh
-    const spec = this.lib.resolve((w.G.cavern && w.G.cavern.model) || 'cavern');
+    const defModel = (w.region.defend && w.region.defend.model) || (w.G.cavern && w.G.cavern.model) || 'cavern'; // v16: the village gate, a campsite...
+    this.cavernView = w.village ? { geo: null, flash: 0 } : { geo: this.lib.bake([{ ref: defModel, matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]), flash: 0 }; // one static mesh
+    const spec = this.lib.resolve(defModel);
     if (!w.village) for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
     // heroes (one per player)
     this.heroViews = new Map();
@@ -153,7 +157,7 @@ export class Scene {
   chunkVisible(ch, margin = 3) {
     const r = this.r;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const x of [ch.x0 - margin, ch.x1 + margin]) for (const z of [ch.z0 - margin, ch.z1 + margin]) for (const y of [0, 9]) {
+    for (const x of [ch.x0 - margin, ch.x1 + margin]) for (const z of [ch.z0 - margin, ch.z1 + margin]) for (const y of [ch.ylo || 0, ch.yhi || 9]) {
       const p = r.project(x, y, z);
       if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
     }
@@ -198,14 +202,55 @@ export class Scene {
       }
       return col.map((v) => v * (1 + (jit - 0.5) * 0.12));
     };
+    // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below)
+    const cellOf = (x, z) => w.cellAt(w.tileOf(x), w.tileOf(z));
+    const inField = (x, z) => Math.abs(x) < h && Math.abs(z) < h;
+    const D = R.drop, DS = w.dropSide;
+    const isVoid = (x, z) => {
+      if (!D || !DS) return false;
+      if (inField(x, z)) return cellOf(x, z) === 6;
+      const u = DS.alongZ ? z : x, v = (DS.alongZ ? x : z) * DS.sgn;
+      return v > w.dropEdge(u) || (v > 0 && Math.abs(DS.alongZ ? x : z) >= h);
+    };
+    const isWater = (x, z) => inField(x, z) && cellOf(x, z) === 5;
+    const bank = (x, z) => { // distance from a water point to the nearest dry tile edge (0 at the bank)
+      const T2 = T, i = w.tileOf(x), j = w.tileOf(z), lx = x - (-h + i * T2), lz = z - (-h + j * T2);
+      let d = 9;
+      if (w.cellAt(i - 1, j) !== 5) d = Math.min(d, lx); if (w.cellAt(i + 1, j) !== 5) d = Math.min(d, T2 - lx);
+      if (w.cellAt(i, j - 1) !== 5) d = Math.min(d, lz); if (w.cellAt(i, j + 1) !== 5) d = Math.min(d, T2 - lz);
+      return d;
+    };
+    const depth = D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || '#655d52');
+    const vall = hexToRgb((D && D.valley) || '#4a6a42'), mist = hexToRgb((D && D.mist) || '#c4d2de');
     for (let x = -h - pad; x < h + pad; x += cell) for (let z = -h - pad; z < h + pad; z += cell) {
-      const col = colorAt(x + cell / 2, z + cell / 2, hash2(x * 3.1, z * 1.7));
+      const mx = x + cell / 2, mz = z + cell / 2;
+      if (isVoid(mx, mz)) {
+        // the valley far below, hazy with mist; the cliff face is a rock column on the edge cells
+        const n = noise(mx * 0.08, mz * 0.08);
+        const col = [0, 1, 2].map((i) => lerp(lerp(vall[i], vall[i] * 0.7, n), mist[i], 0.45));
+        at(mx, mz).quad(x, z, x + cell, z + cell, -depth, col);
+        if (!isVoid(mx + cell, mz) || !isVoid(mx - cell, mz) || !isVoid(mx, mz + cell) || !isVoid(mx, mz - cell)) {
+          const r0 = noise(mx * 0.5, mz * 0.5), top = -0.05 - r0 * 0.35;
+          at(mx, mz).box(mx, (top - depth) / 2, mz, cell, depth + top, cell, [0, 1, 2].map((i) => lerp(rockA[i], rockB[i], r0)));
+        }
+        continue;
+      }
+      if (isWater(mx, mz)) {
+        const b = bank(mx, mz), deep = clamp(b / 1.6, 0, 1), wn = noise(mx * 0.25, mz * 0.25) * 0.6 + noise(mx * 0.7, mz * 0.7) * 0.4;
+        let col = [0, 1, 2].map((i) => lerp(wsh[i], lerp(wc1[i], wc2[i], wn), deep));
+        const foam = clamp(1 - b / 0.45, 0, 1) * 0.7;
+        col = col.map((v, i) => lerp(v, wfo[i], foam));
+        mb.quad(x, z, x + cell, z + cell, -0.14, col);
+        continue;
+      }
+      const col = colorAt(mx, mz, hash2(x * 3.1, z * 1.7));
       mb.quad(x, z, x + cell, z + cell, 0, col);
     }
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
     for (let i = 0; i < w.N; i++) for (let j = 0; j < w.N; j++) {
       if (((i + j) & 1) === 0) continue;
+      { const c = w.cellAt(i, j); if (c === 5 || c === 6) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = colorAt(x0 + T / 2, z0 + T / 2, 0.5).map((v) => v * 0.93);
       mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col);
     }
@@ -226,12 +271,30 @@ export class Scene {
         a = Math.max(a, g1);
       }
     };
-    if (!sea) wallRun(true, -h - th / 2, -h - th, h + th);
-    wallRun(true, h + th / 2, -h - th, h + th);
-    wallRun(false, -h - th / 2, sea ? -h : -h - th, h + th);
-    wallRun(false, h + th / 2, sea ? -h : -h - th, h + th);
+    const open = new Set([...(R.mountains || []).map((m) => m.side), ...(D ? [D.side] : [])]);
+    if (!sea && !open.has('n')) wallRun(true, -h - th / 2, -h - th, h + th);
+    if (!open.has('s')) wallRun(true, h + th / 2, -h - th, h + th);
+    if (!open.has('w')) wallRun(false, -h - th / 2, sea ? -h : -h - th, h + th);
+    if (!open.has('e')) wallRun(false, h + th / 2, sea ? -h : -h - th, h + th);
+    // v16: mountain sides (the Den's mountain, the cliff wall above the ledge, the cave walls): rock columns that climb
+    // away from the field edge, with a gap where a gate is (its cave mouth sits in the gap)
+    for (const M of R.mountains || []) {
+      const ca = hexToRgb(M.color || '#6d665c'), cb = hexToRgb(M.color2 || '#857c70'), cs = hexToRgb(M.snow || M.color2 || '#857c70'), H = M.height || 10, dep = M.depth || 24, st = M.step || 2;
+      const sideGates = w.gates.filter((g) => (M.side === 'n' && g.dir[1] > 0) || (M.side === 's' && g.dir[1] < 0) || (M.side === 'w' && g.dir[0] > 0) || (M.side === 'e' && g.dir[0] < 0));
+      for (let a = -h - pad; a < h + pad; a += st) for (let d = 0; d < dep; d += st) {
+        const along = a + st / 2, outd = d + st / 2;
+        let x, z;
+        if (M.side === 'n') { x = along; z = -h - outd; } else if (M.side === 's') { x = along; z = h + outd; } else if (M.side === 'w') { x = -h - outd; z = along; } else { x = h + outd; z = along; }
+        if (sideGates.some((g) => Math.abs((M.side === 'n' || M.side === 's' ? g.x : g.z) - along) < (M.gap || 3.2) && outd < (M.gapDepth || 7))) continue;
+        const n = noise(x * 0.11, z * 0.11), n2 = noise(x * 0.4 + 7, z * 0.4);
+        const rise = clamp(outd / dep, 0, 1), hgt = H * (0.32 + 0.68 * Math.sqrt(rise)) * (0.72 + 0.5 * n) + n2 * 1.2;
+        const high = clamp((hgt / H - 0.85) * 4, 0, 1);
+        const col = [0, 1, 2].map((i) => lerp(lerp(ca[i], cb[i], n2), cs[i], high));
+        at(x, z).box(x, hgt / 2, z, st * 1.02, hgt, st * 1.02, col);
+      }
+    }
     this.wallGeo = walls.build(this.r);
-    chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); });
+    chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); ch.ylo = Math.min(0, meshes[k].ylo); ch.yhi = Math.max(9, meshes[k].yhi + 1); });
     return chunks;
   }
 
@@ -288,6 +351,16 @@ export class Scene {
       P.vy[i] += P.grav[i] * dt;
       P.px[i] += P.vx[i] * dt; P.py[i] += P.vy[i] * dt; P.pz[i] += P.vz[i] * dt;
       if (P.py[i] < 0.05) { P.py[i] = 0.05; P.vy[i] *= -0.3; P.vx[i] *= 0.7; P.vz[i] *= 0.7; }
+    }
+    const Wd = this.world && this.world.region && this.world.region.wind; // v16: wind blowing dust and leaves across the view
+    if (Wd && this.gfx.particles > 0) {
+      this.windAcc = (this.windAcc || 0) + dt * (Wd.rate || 30) * this.gfx.particles;
+      const col = hexToRgb(Wd.color || '#efe9dc'), sp = Wd.speed || 7, dx = Wd.dir ? Wd.dir[0] : 1, dz = Wd.dir ? Wd.dir[1] : 0, l = Math.hypot(dx, dz) || 1;
+      while (this.windAcc >= 1) {
+        this.windAcc -= 1;
+        const x = this.cam.x + (Math.random() - 0.5) * 40 - (dx / l) * 12, z = this.cam.z + (Math.random() - 0.5) * 40 - (dz / l) * 12;
+        this.emit(x, 0.4 + Math.random() * 3.5, z, (dx / l) * sp * (0.7 + Math.random() * 0.6), (Math.random() - 0.4) * 0.6, (dz / l) * sp * (0.7 + Math.random() * 0.6), 2.4 + Math.random() * 1.5, 0.05 + Math.random() * 0.05, col, 0.05);
+      }
     }
     for (const em of this.emitters) {
       const e = em.e;

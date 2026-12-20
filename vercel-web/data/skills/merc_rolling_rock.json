@@ -1,0 +1,25 @@
+{
+  "id": "merc_rolling_rock",
+  "name": "Rolling Rock",
+  "icon": "🪨",
+  "type": "projectile",
+  "damage": 34,
+  "damageType": "seismic",
+  "cooldown": 8,
+  "range": 13,
+  "speed": 8,
+  "radius": 0.55,
+  "size": 0.5,
+  "color": "#a08a6a",
+  "model": "proj_rock",
+  "spin": [
+    0,
+    0,
+    -360
+  ],
+  "pierce": 6,
+  "critChance": 0.05,
+  "critMultiplier": 1.6,
+  "description": "A boulder that rolls through every monster in a line.",
+  "mercOnly": true
+}

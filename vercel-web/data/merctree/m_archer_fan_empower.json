@@ -1,0 +1,25 @@
+{
+  "id": "m_archer_fan_empower",
+  "merc": "archer",
+  "branch": "fan",
+  "name": "Arrow Nova",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Fan of Arrows into Arrow Nova: Arrows fly out in every direction at once. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_archer_fan_power"
+  ],
+  "empower": "fan",
+  "gateBranch": 12,
+  "skill": "fan"
+}

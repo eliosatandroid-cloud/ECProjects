@@ -1,0 +1,29 @@
+{
+  "id": "m_archer_rain_haste",
+  "merc": "archer",
+  "branch": "rain",
+  "name": "Haste",
+  "icon": "⏱",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_archer_rain_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "Arrow Rain: recharges 5% faster per point.",
+  "maxPoints": 12,
+  "requires": [
+    "m_archer_rain_power"
+  ],
+  "skill": "rain"
+}

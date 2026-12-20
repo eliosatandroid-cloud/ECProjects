@@ -1,0 +1,99 @@
+{
+ "id": "glow_mushroom",
+ "note": "A cluster of glowing cave mushrooms.",
+ "parts": [
+  {
+   "name": "s1",
+   "pos": [
+    0,
+    0.25,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.06,
+   "radiusBottom": 0.08,
+   "height": 0.5,
+   "detail": 6,
+   "color": "#d8d0c0"
+  },
+  {
+   "name": "c1",
+   "pos": [
+    0,
+    0.52,
+    0
+   ],
+   "shape": "sphere",
+   "radius": 0.26,
+   "color": "#5fd4c8",
+   "scale": [
+    1,
+    0.45,
+    1
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "s2",
+   "pos": [
+    0.32,
+    0.16,
+    0.18
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.04,
+   "radiusBottom": 0.05,
+   "height": 0.32,
+   "detail": 6,
+   "color": "#d8d0c0"
+  },
+  {
+   "name": "c2",
+   "pos": [
+    0.32,
+    0.34,
+    0.18
+   ],
+   "shape": "sphere",
+   "radius": 0.17,
+   "color": "#7ae0d4",
+   "scale": [
+    1,
+    0.45,
+    1
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "s3",
+   "pos": [
+    -0.22,
+    0.12,
+    0.26
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.03,
+   "radiusBottom": 0.04,
+   "height": 0.24,
+   "detail": 6,
+   "color": "#d8d0c0"
+  },
+  {
+   "name": "c3",
+   "pos": [
+    -0.22,
+    0.26,
+    0.26
+   ],
+   "shape": "sphere",
+   "radius": 0.12,
+   "color": "#9b7ae0",
+   "scale": [
+    1,
+    0.45,
+    1
+   ],
+   "glow": 0.75
+  }
+ ]
+}

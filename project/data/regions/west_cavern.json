@@ -1,0 +1,276 @@
+{
+  "id": "west_cavern",
+  "order": 5,
+  "campaign": 5,
+  "name": "West Forest Cavern",
+  "music": "woods_loop.mid",
+  "description": "Under the western forest lies a great hollow, lit by glowing mushrooms and crystals. Three tunnels lead in, and an underground lake splits the floor.",
+  "map": {
+    "x": 6,
+    "y": 63
+  },
+  "unlock": {
+    "region": "western_forest",
+    "wave": 10
+  },
+  "size": {
+    "base": 66,
+    "perDifficulty": 4,
+    "max": 106,
+    "perPlayer": 10
+  },
+  "clearRadius": 3,
+  "start": [
+    0,
+    0.55
+  ],
+  "defend": {
+    "model": "campfire_camp",
+    "name": "Camp",
+    "short": "camp"
+  },
+  "ground": {
+    "color": "#625c52",
+    "color2": "#716a5e",
+    "edge": "#2e2b26",
+    "dirt": "#7a6e5c"
+  },
+  "sky": "#1a1d24",
+  "light": {
+    "sky": "#9aa8cc",
+    "bounce": "#4a4650",
+    "sun": "#d4dcff",
+    "sunDir": [
+      -0.35,
+      0.9,
+      0.35
+    ],
+    "ambient": 0.64,
+    "sunStrength": 0.5
+  },
+  "gates": {
+    "n": [
+      0,
+      -1
+    ],
+    "e": [
+      1,
+      -0.3
+    ],
+    "w": [
+      -1,
+      -0.3
+    ]
+  },
+  "gateModel": "cave_mouth",
+  "mountains": [
+    {
+      "side": "n",
+      "height": 11,
+      "depth": 30,
+      "color": "#4c4741",
+      "color2": "#5e5850"
+    },
+    {
+      "side": "e",
+      "height": 11,
+      "depth": 30,
+      "color": "#4c4741",
+      "color2": "#5e5850"
+    },
+    {
+      "side": "w",
+      "height": 11,
+      "depth": 30,
+      "color": "#4c4741",
+      "color2": "#5e5850"
+    },
+    {
+      "side": "s",
+      "height": 9,
+      "depth": 30,
+      "color": "#4c4741",
+      "color2": "#5e5850"
+    }
+  ],
+  "pools": {
+    "count": [
+      2,
+      3
+    ],
+    "size": [
+      3,
+      5
+    ],
+    "clear": 10
+  },
+  "water": {
+    "color": "#1d3550",
+    "color2": "#24456a",
+    "shallow": "#2f6a7a",
+    "foam": "#9fe0e8"
+  },
+  "patterns": [
+    {
+      "name": "One tunnel",
+      "weight": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "n"
+        ],
+        [
+          "e"
+        ],
+        [
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Two tunnels",
+      "weight": 2,
+      "minWave": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "e"
+        ],
+        [
+          "n",
+          "w"
+        ],
+        [
+          "e",
+          "w"
+        ]
+      ]
+    },
+    {
+      "name": "Every tunnel",
+      "weight": 1,
+      "minWave": 9,
+      "mode": "random",
+      "sets": [
+        [
+          "n",
+          "e",
+          "w"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "skeleton",
+      "weight": 5
+    },
+    {
+      "type": "skeleton_archer",
+      "weight": 3
+    },
+    {
+      "type": "wraith",
+      "weight": 2,
+      "minWave": 2
+    },
+    {
+      "type": "sorcerer",
+      "weight": 1.2,
+      "minWave": 4
+    },
+    {
+      "type": "brute",
+      "weight": 1,
+      "minWave": 5
+    }
+  ],
+  "bosses": [
+    "crazy_witch"
+  ],
+  "gems": {
+    "amethyst": 3,
+    "sapphire": 2,
+    "onyx": 2.5,
+    "topaz": 1.5,
+    "ruby": 1,
+    "diamond": 1,
+    "emerald": 1
+  },
+  "props": [
+    {
+      "model": "stalagmite",
+      "zone": "inside",
+      "density": 0.045,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.3
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "model": "glow_mushroom",
+      "zone": "inside",
+      "density": 0.035,
+      "blocks": false,
+      "scale": [
+        0.7,
+        1.3
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "crystal_cluster",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.1
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        2
+      ]
+    },
+    {
+      "model": "boulder",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": true,
+      "scale": [
+        0.5,
+        0.9
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        1,
+        3
+      ]
+    }
+  ],
+  "placed": [
+    {
+      "model": "lantern_post",
+      "rel": true,
+      "x": 0.1,
+      "z": 0.45,
+      "blocks": false
+    },
+    {
+      "model": "lantern_post",
+      "rel": true,
+      "x": -0.1,
+      "z": 0.45,
+      "rot": 180,
+      "blocks": false
+    }
+  ]
+}

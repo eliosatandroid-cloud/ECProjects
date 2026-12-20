@@ -1,0 +1,81 @@
+{
+ "id": "lantern_post",
+ "note": "A lantern on a wooden post.",
+ "parts": [
+  {
+   "name": "pole",
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.06,
+   "radiusBottom": 0.08,
+   "height": 2.0,
+   "detail": 6,
+   "color": "#4a321d"
+  },
+  {
+   "name": "arm",
+   "pos": [
+    0.25,
+    1.95,
+    0
+   ],
+   "shape": "box",
+   "size": [
+    0.55,
+    0.06,
+    0.06
+   ],
+   "color": "#4a321d"
+  },
+  {
+   "name": "cage",
+   "pos": [
+    0.48,
+    1.72,
+    0
+   ],
+   "shape": "box",
+   "size": [
+    0.24,
+    0.32,
+    0.24
+   ],
+   "color": "#2f2a26"
+  },
+  {
+   "name": "light",
+   "pos": [
+    0.48,
+    1.72,
+    0
+   ],
+   "shape": "box",
+   "size": [
+    0.16,
+    0.24,
+    0.16
+   ],
+   "color": "#ffd36a",
+   "glow": 1
+  }
+ ],
+ "emitters": [
+  {
+   "offset": [
+    0.48,
+    1.75,
+    0
+   ],
+   "color": "#ffd36a",
+   "rate": 2,
+   "rise": 0.4,
+   "life": 0.5,
+   "size": 0.08,
+   "spread": 0.05
+  }
+ ]
+}

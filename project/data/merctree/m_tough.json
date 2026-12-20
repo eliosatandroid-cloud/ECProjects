@@ -1,0 +1,28 @@
+{
+  "id": "m_tough",
+  "merc": "all",
+  "branch": "general",
+  "name": "Toughness",
+  "icon": "🛡",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "armour",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 armour per point.",
+  "maxPoints": 20,
+  "requires": [
+    "m_vigor"
+  ]
+}

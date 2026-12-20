@@ -1,0 +1,29 @@
+{
+  "id": "m_archer_fan_more",
+  "merc": "archer",
+  "branch": "fan",
+  "name": "More Arrows",
+  "icon": "➕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_archer_fan_count",
+      "mode": "add",
+      "perPoint": 0.5
+    }
+  ],
+  "description": "Fan of Arrows: Each point: half an arrow more (2 points = one more arrow).",
+  "maxPoints": 10,
+  "requires": [
+    "m_archer_fan_power"
+  ],
+  "skill": "fan"
+}

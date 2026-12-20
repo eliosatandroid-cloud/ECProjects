@@ -1,0 +1,26 @@
+{
+  "id": "m_cleric_rolling_rock_power",
+  "merc": "cleric",
+  "branch": "rolling_rock",
+  "name": "Empower",
+  "icon": "🪨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "skill_m_cleric_rolling_rock_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "Rolling Rock: +10% damage per point.",
+  "maxPoints": 20,
+  "skill": "rolling_rock"
+}

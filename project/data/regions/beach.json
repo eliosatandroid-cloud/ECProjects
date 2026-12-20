@@ -225,8 +225,10 @@
       "notSea": true
     }
   ],
-  "unlock": {
-    "region": "desert",
-    "wave": 10
-  }
+  "soon": true,
+  "map": {
+    "x": 78,
+    "y": 78
+  },
+  "campaign": 0
 }

@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { rollMercSkills, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
@@ -72,6 +72,7 @@ export class UI {
     $('v-menu').addEventListener('click', () => this.game.toMenu(false, true));
     $('v-hero').addEventListener('click', () => this.game.openVillageScreen('hero'));
     $('v-towers').addEventListener('click', () => this.game.openVillageScreen('towers'));
+    $('v-merc').addEventListener('click', () => this.game.openVillageScreen('mercs'));
     $('vprompt').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.interact(); });
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
     $('rot-right').addEventListener('click', () => this.game.rotate(1));
@@ -111,6 +112,7 @@ export class UI {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     document.body.classList.toggle('menu-open', !!id); // a menu over a paused run hides the HUD
     this.screen = id;
+    this.updateMercButtons();
     if (id === 'title') this.renderTitle();
     if (id === 'regions') this.renderRegions();
     if (id === 'hero') this.renderHero();
@@ -123,6 +125,7 @@ export class UI {
     if (id === 'shop') this.renderShop();
     if (id === 'wizard') this.renderWizard();
     if (id === 'tavern') this.renderTavern();
+    if (id === 'mercs') this.renderMercTree();
     if (id === 'title') this.settingsReturn = 'title';
   }
 
@@ -131,7 +134,7 @@ export class UI {
     return `<span class="gem gold" title="Gold kept from battles (pays for refunds)">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${m.icon || '♦'}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
   }
 
-  refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet', 'shop-wallet', 'wizard-wallet', 'tavern-wallet']) if ($(id)) $(id).innerHTML = this.walletHtml(); }
+  refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet', 'shop-wallet', 'wizard-wallet', 'tavern-wallet', 'mercs-wallet']) if ($(id)) $(id).innerHTML = this.walletHtml(); }
 
   /* ------------------------------------------------------------ title */
 
@@ -191,29 +194,86 @@ export class UI {
 
   /* ------------------------------------------------------------ regions */
 
+  /** v16: the notice board's world map. Missions are nodes joined by roads; locked ones say what opens them; the
+   *  east is uncharted (the old maps wait there as "coming soon"). The card beside the map shows the picked mission. */
   renderRegions() {
     this.refreshWallets();
-    const list = $('region-list');
-    const regions = sorted(this.data.regions).filter((r) => !r.village);
-    // each save remembers its own map and difficulty (v10)
-    const L = this.P.last || {};
-    if (this.pickSave !== this.P) { this.pickSave = this.P; this.regionSel = null; this.diff = 0; }
-    if (!this.regionSel || !this.data.regions[this.regionSel]) this.regionSel = L.region && this.data.regions[L.region] ? L.region : regions[0].id;
-    list.innerHTML = '';
-    for (const r of regions) {
-      const open = regionUnlocked(this.data, this.P, r);
-      const best = Math.max(0, ...Object.entries(this.P.best).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
-      const el = document.createElement('div');
-      el.className = `region${r.id === this.regionSel ? ' sel' : ''}${open ? '' : ' locked'}`;
-      el.innerHTML = `<canvas class="mini" width="320" height="200"></canvas><h3>${esc(r.name)}</h3><p>${esc(r.description || '')}</p><div class="meta"><span>${Object.keys(r.gates || {}).length} gates</span><span>${best ? `Best wave ${best}` : 'Not played yet'}</span></div>` +
-        (open ? '' : `<div class="lock">🔒 Reach wave ${r.unlock.wave} in ${esc((this.data.regions[r.unlock.region] || {}).name || r.unlock.region)}</div>`);
-      this.drawMini(el.querySelector('canvas'), r);
-      if (open) el.addEventListener('click', () => { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(this.data, this.P, r)); this.rememberPick(); this.renderRegions(); this.game.previewRegion(r.id); });
-      list.appendChild(el);
+    const D = this.data, P = this.P;
+    const regions = sorted(D.regions).filter((r) => !r.village);
+    const playable = regions.filter((r) => !r.soon);
+    const L = P.last || {};
+    if (this.pickSave !== P) { this.pickSave = P; this.regionSel = null; this.diff = 0; }
+    if (!this.regionSel || !D.regions[this.regionSel] || D.regions[this.regionSel].soon) this.regionSel = L.region && D.regions[L.region] && !D.regions[L.region].soon ? L.region : playable[0].id;
+    if (!regionUnlocked(D, P, D.regions[this.regionSel])) this.regionSel = playable[0].id;
+    this.mapFocus = this.mapFocus && D.regions[this.mapFocus] ? this.mapFocus : this.regionSel;
+    const cleared = (r) => Math.max(0, ...Object.entries(P.cleared || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
+    const best = (r) => Math.max(0, ...Object.entries(P.best || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
+    const Y = 0.625, pos = (r) => [r.map.x, r.map.y * Y];
+    const withMap = regions.filter((r) => r.map);
+    // roads: from the area that opens a mission (or the one it is drawn from)
+    let roads = '';
+    const home = D.regions.village;
+    for (const r of withMap) {
+      const fromId = r.linkFrom || (r.unlock && r.unlock.region), from = fromId ? D.regions[fromId] : (r.campaign === 1 ? home : null);
+      if (!from || !from.map) continue;
+      const [x0, y0] = pos(from), [x1, y1] = pos(r), open = regionUnlocked(D, P, r);
+      roads += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="road${open ? ' open' : ''}${r.soon ? ' soon' : ''}"/>`;
     }
-    const sel = this.data.regions[this.regionSel];
-    if (!regionUnlocked(this.data, this.P, sel)) this.regionSel = regions[0].id;
-    this.diff = Math.max(1, Math.min(this.diff || (this.P.last.difficulty || 1), maxDifficulty(this.data, this.P, this.data.regions[this.regionSel])));
+    // the way on into the uncharted east
+    const last = withMap.filter((r) => r.campaign).sort((a, b) => b.campaign - a.campaign)[0];
+    if (last) { const [x, y] = pos(last); roads += `<path d="M${x} ${y} Q ${x + 8} ${y - 6} 46 ${30}" class="road soon"/>`; }
+    let nodes = '';
+    for (const r of withMap) {
+      const [x, y] = pos(r), open = regionUnlocked(D, P, r), cl = cleared(r) >= 10, sel = r.id === this.mapFocus;
+      const cls = r.soon ? 'soon' : open ? (cl ? 'done' : 'open') : 'locked';
+      nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" y="-2.3">${esc(r.name)}</text></g>`;
+    }
+    const [hx, hy] = home && home.map ? pos(home) : [6, 4];
+    const svg = `<svg viewBox="0 0 100 62.5" preserveAspectRatio="xMidYMid meet" class="wmap">
+      <defs>
+        <pattern id="wm-hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="rgba(60,50,30,.18)" stroke-width=".35"/></pattern>
+        <radialGradient id="wm-fog" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#d9cdb0" stop-opacity=".2"/><stop offset="1" stop-color="#bfb193" stop-opacity=".85"/></radialGradient>
+      </defs>
+      <rect x="0" y="0" width="100" height="62.5" class="paper"/>
+      <path class="sea" d="M100 0 L100 62.5 L70 62.5 Q74 56 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 Z"/>
+      <path class="land-forest" d="M2 22 Q6 16 14 18 Q24 15 31 21 Q36 28 33 36 Q30 46 22 48 Q12 51 5 47 Q0 40 2 30 Z"/>
+      <path class="land-forest" d="M15 6 Q22 4 25 9 Q24 14 18 14 Q13 12 15 6 Z"/>
+      <path class="land-rock" d="M2 56 Q8 50 16 52 Q26 49 38 52 Q44 56 42 61 L2 61 Z"/>
+      <g class="mtn">${[[21, 13], [25, 11.5], [28.5, 13.2], [32, 11.8], [18, 12.4]].map(([x, y]) => `<path d="M${x - 2.4} ${y + 1.8} L${x} ${y - 2.4} L${x + 2.4} ${y + 1.8} Z"/><path class="snow" d="M${x - 0.8} ${y - 1} L${x} ${y - 2.4} L${x + 0.8} ${y - 1} Z"/>`).join('')}</g>
+      <g class="mtn">${[[12, 40], [15, 42], [26, 41], [29.5, 39]].map(([x, y]) => `<path d="M${x - 1.8} ${y + 1.3} L${x} ${y - 1.8} L${x + 1.8} ${y + 1.3} Z"/>`).join('')}</g>
+      <path class="river" d="M0 33 Q6 34 9 31 Q13 27 19 29 Q24 31 28 27 Q31 24 36 25"/>
+      <g class="trees">${Array.from({ length: 46 }, (_, k) => { const a = k * 2.399, rr = 3 + (k % 9) * 1.45, x = 17 + Math.cos(a) * rr * 1.2, y = 32 + Math.sin(a) * rr * 0.72; return `<path d="M${x.toFixed(2)} ${(y - 1).toFixed(2)} l.7 1.5 h-1.4 Z"/>`; }).join('')}</g>
+      <g class="uncharted"><rect x="44" y="10" width="54" height="47" rx="2" class="fogbox"/><rect x="44" y="10" width="54" height="47" rx="2" fill="url(#wm-hatch)"/>
+        <path class="land-sand" d="M54 38 Q60 34 68 38 Q72 44 66 48 Q58 50 54 45 Z"/><g class="mtn dim">${[[62, 22], [65.5, 20.5], [69, 22.4], [72, 21]].map(([x, y]) => `<path d="M${x - 2} ${y + 1.6} L${x} ${y - 2} L${x + 2} ${y + 1.6} Z"/>`).join('')}</g>
+        <text x="71" y="14" class="unc-title">Uncharted lands</text><text x="71" y="16.6" class="unc-sub">More of the campaign is on its way</text>
+        ${[['Frostpeak Pass', 52, 18], ['Sunken Marsh', 56, 53], ['The Black Citadel', 90, 22]].map(([n, x, y]) => `<g transform="translate(${x} ${y})" class="node fake"><circle r="1.2" class="ring"/><text class="lbl" y="-1.9">${n}</text></g>`).join('')}
+      </g>
+      <path class="sea-edge" d="M100 0 L100 62.5 L70 62.5 Q74 56 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 Z" fill="none"/>
+      <g class="roads">${roads}</g>
+      <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">Haven</text></g>
+      <g class="nodes">${nodes}</g>
+      <g class="compass" transform="translate(95 57)"><circle r="2.4"/><path d="M0 -2 L0.6 0 L0 2 L-0.6 0 Z"/><text y="-2.8">N</text></g>
+    </svg>`;
+    $('world-map').innerHTML = svg;
+    for (const g of $('world-map').querySelectorAll('.node[data-id]')) g.addEventListener('click', () => {
+      const r = D.regions[g.dataset.id];
+      this.mapFocus = r.id;
+      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(D, P, r)); this.rememberPick(); this.game.previewRegion(r.id); }
+      this.renderRegions();
+    });
+    // the mission card
+    const f = D.regions[this.mapFocus], open = regionUnlocked(D, P, f);
+    const unlockTxt = f.soon ? 'Coming soon: this part of the campaign is still being made.'
+      : !open && f.unlock ? `🔒 Beat the wave ${f.unlock.wave || 10} boss in ${esc((D.regions[f.unlock.region] || {}).name || f.unlock.region)} to open this area.` : '';
+    const boss = (f.bosses || []).map((b) => (D.monsters[b] || {}).name || b).join(' or ');
+    const card = $('mission-card');
+    card.innerHTML = `${f.campaign ? `<div class="mc-num">Mission ${f.campaign}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
+      <p>${esc(f.description || '')}</p>
+      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}</div>
+      ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : '<div class="mc-ready">Ready: set the difficulty below and press Start.</div>'}`;
+    this.drawMini(card.querySelector('canvas'), f);
+    $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
+    this.diff = Math.max(1, Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
     this.renderRegionFoot();
   }
 
@@ -264,6 +324,12 @@ export class UI {
     if (r.sea === 'north') { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.fillRect(0, 0, W, oy + 4); }
     ctx.fillStyle = g.color || '#556'; ctx.fillRect(ox, oy, s, s);
     ctx.strokeStyle = g.edge || '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, s, s);
+    // v16 features: mountain sides, the cliff drop, pools, a palisade
+    const band = (side, col, d) => { ctx.fillStyle = col; if (side === 'n') ctx.fillRect(ox, oy, s, d); else if (side === 's') ctx.fillRect(ox, oy + s - d, s, d); else if (side === 'w') ctx.fillRect(ox, oy, d, s); else ctx.fillRect(ox + s - d, oy, d, s); };
+    for (const m of r.mountains || []) band(m.side, m.color2 || '#857c70', s * 0.07);
+    if (r.drop) { band(r.drop.side, (r.drop.valley || '#4a6a42'), s * (0.5 - (r.drop.at || 0) / 2)); }
+    if (r.pools) { ctx.fillStyle = (r.water && r.water.color2) || '#2e6a8c'; for (const [px, py, pr] of [[0.25, 0.3, 0.08], [0.7, 0.25, 0.06], [0.72, 0.68, 0.09], [0.3, 0.75, 0.06]]) { ctx.beginPath(); ctx.ellipse(ox + px * s, oy + py * s, pr * s, pr * s * 0.7, 0, 0, Math.PI * 2); ctx.fill(); } }
+    for (const row of r.rows || []) { const zz = oy + (((r.start || [0, 0])[1] + 1) / 2) * s; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
     // a few props
     let seed = r.id.length * 97;
     const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -979,22 +1045,86 @@ export class UI {
     const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
     const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
     const M = P.merc, md = M && D.mercenaries[M.type];
-    const mine = md ? `<div class="merc-card mine"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}${M.song && D.skills[M.song] ? ` · sings ${esc(D.skills[M.song].name)}` : ''}</small><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
+    const mine = md ? `<div class="merc-card mine"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${esc(md.basic ? md.basic.icon + ' ' + md.basic.name : '')}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${esc(k.icon)} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
     const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${esc(t.icon || '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
     $('tavern-body').innerHTML = `<div class="trade-col"><h3>Your mercenary</h3>${mine}<h3>For hire</h3><div class="merc-cards">${cards}</div></div>`;
     $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
     const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model);
     const hb = $('tav-hire'); if (hb) hb.addEventListener('click', () => {
       if ((P.gold || 0) < price) return;
-      if (P.merc && !confirm(`Send ${P.merc.name} away and hire a new ${td.name.toLowerCase()}? (Their gear goes back to your bag.)`)) return;
+      if (P.merc && !confirm(`Send ${P.merc.name} away and hire a new ${td.name.toLowerCase()}? Their gear goes back to your bag, but every gem spent on their skill tree is lost.`)) return;
       P.gold -= price;
       const names = td.names || [td.name];
-      P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, song: td.ability && td.ability.songs ? td.ability.songs[Math.floor(Math.random() * td.ability.songs.length)] : null };
+      P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, skills: rollMercSkills(td), tree: {} }; // v16: two skills at random
       for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, mods: 0 }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
-      saveProfile(P); this.game.sfx('levelup'); this.toast(`${P.merc.name} the ${td.name} joins you!`, 'They will fight beside you from the next battle', 2.6); this.renderTavern();
+      saveProfile(P); this.game.sfx('levelup'); this.toast(`${P.merc.name} the ${td.name} joins you!`, `Knows ${mercSkillList(D, P).map((k) => k.name).join(' and ')}. Train them under 🛡 Mercenary.`, 3.2); this.renderTavern(); this.updateMercButtons();
     });
     const dg = $('tav-gear'); if (dg) dg.addEventListener('click', () => { this.heroTab = 'inv'; this.mercOpen = true; this.show('hero'); });
-    const dd = $('tav-dismiss'); if (dd) dd.addEventListener('click', () => { if (!confirm(`Dismiss ${M.name}? Their gear goes back to your bag.`)) return; P.merc = null; saveProfile(P); this.renderTavern(); });
+    const dt = $('tav-tree'); if (dt) dt.addEventListener('click', () => this.show('mercs'));
+    const dd = $('tav-dismiss'); if (dd) dd.addEventListener('click', () => {
+      const lost = Object.entries(mercTreeSpent(D, P)).map(([g, v]) => `${v} ${(D.materials[g] || {}).name || g}`).join(', ');
+      if (!confirm(`Dismiss ${M.name}? Their gear goes back to your bag.${lost ? ` The gems spent on their skill tree are lost: ${lost}.` : ''}`)) return;
+      P.merc = null; saveProfile(P); this.renderTavern(); this.updateMercButtons();
+    });
+  }
+
+  /** The Mercenary button (village bar and main menu) shows only when one is hired (v16). */
+  updateMercButtons() {
+    const has = !!(this.P && this.P.merc && this.data.mercenaries[this.P.merc.type]);
+    for (const id of ['v-merc', 'merc-btn']) if ($(id)) $(id).classList.toggle('hidden', !has);
+  }
+
+  /** v16: the mercenary's skill tree. Branches: general passives, the basic attack, then one per skill it knows; a
+   *  branch's 🌟 capstone turns the skill into a stronger version. Paid in gems; lost if the mercenary is dismissed. */
+  renderMercTree() {
+    const D = this.data, P = this.P;
+    this.refreshWallets();
+    const M = ensureMerc(D, P), def = M && D.mercenaries[M.type];
+    const view = $('merc-tree-view'), col = $('merc-branches'), info = $('merc-node-info');
+    if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = '<div class="muted">No mercenary yet. Hire one at the 🍺 Tavern in Haven.</div>'; return; }
+    const nodes = mercNodes(D, P), skills = mercSkillList(D, P);
+    const branches = [{ id: 'general', name: 'General', icon: '⭐', sub: 'Health, armour, speed' }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: 'Basic attack' },
+      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? 'Song' : k.kind === 'bless' ? 'Blessing' : k.kind === 'heal' ? 'Heal' : 'Skill', emp: k.empowered }))];
+    if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
+    const pts = (b) => mercBranchPoints(D, M, b);
+    col.innerHTML = `<div class="merc-head"><b>${esc(def.icon || '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${b.icon}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
+    col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => { this.mercBranch = el.dataset.branch; this.selMercNode = null; this.renderMercTree(); }));
+    const list = nodes.filter((n) => n.branch === this.mercBranch);
+    const GX = 92, GY = 92, W = Math.max(...list.map((n) => n.pos[0])) * GX + 70, H = Math.max(...list.map((n) => n.pos[1])) * GY + 70;
+    let lines = '';
+    for (const n of list) for (const r of n.requires || []) { const m = D.merctree[r]; if (!m || m.branch !== n.branch) continue; const on = (M.tree[r] || 0) > 0; lines += `<line x1="${m.pos[0] * GX + 35}" y1="${m.pos[1] * GY + 35}" x2="${n.pos[0] * GX + 35}" y2="${n.pos[1] * GY + 35}" stroke="${on ? '#d9a640' : '#3a4152'}" stroke-width="${on ? 4 : 3}" />`; }
+    if (!this.selMercNode || !list.some((n) => n.id === this.selMercNode)) this.selMercNode = (list.find((n) => !(n.requires || []).length) || list[0] || {}).id;
+    const z = this.treeZoom();
+    let html = this.zoomHtml() + `<div class="tree-sizer" style="width:${(W + 40) * z}px;height:${(H + 40) * z}px"><div class="tree-inner" style="width:${W}px;height:${H}px;transform:scale(${z})"><svg width="${W}" height="${H}">${lines}</svg>`;
+    for (const n of list) {
+      const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {}, reqOk = (n.requires || []).every((r) => (M.tree[r] || 0) > 0);
+      const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this.selMercNode === n.id ? 'sel' : '', n.empower ? 'form' : ''].join(' ');
+      html += `<div class="${cls}" data-node="${n.id}" style="left:${n.pos[0] * GX + 35}px;top:${n.pos[1] * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + maxOf(n) : ''}</span></div>`;
+    }
+    view.innerHTML = html + '</div></div>';
+    view.querySelectorAll('.node[data-node]').forEach((el) => el.addEventListener('click', () => { this.selMercNode = el.dataset.node; this.renderMercTree(); }));
+    this.wireZoom(view);
+    // the info panel: the skill this branch is about, then the picked node
+    const k = skills.find((x) => x.key === this.mercBranch);
+    let ih = '';
+    if (k) {
+      const emp = (k.spec.empower || {});
+      ih += `<div class="form-card"><b>${esc(k.icon)} ${esc(k.name)}</b>${k.empowered ? ' <span class="using-tag">🌟 Empowered</span>' : ''}<div class="desc">${esc(k.description || '')}</div>` +
+        (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
+        (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` : '') + '</div>';
+    } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${esc(def.basic.icon)} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
+    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${esc(def.basic.icon + ' ' + def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${esc(x.icon)} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">The two skills are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
+    const n = this.selMercNode && D.merctree[this.selMercNode];
+    if (n) {
+      const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {};
+      ih += `<h3>${n.icon || ''} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div><div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + maxOf(n) : ' (no limit)'}</div>` +
+        (rk < maxOf(n) ? `<div class="cost">Next point: <span style="color:${gem.color}">${gem.icon || '♦'} ${c.cost} ${esc(gem.name || n.cost.gem)}</span></div>` : '') +
+        (c.ok ? `<div class="learn-row"><button class="btn primary" id="mlearn-btn">Learn</button>${maxOf(n) > 1 ? '<button class="btn" id="mlearn5-btn">+5</button>' : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`);
+    }
+    info.innerHTML = ih;
+    const go = (times) => { let got = 0; while (got < times && mercLearn(D, P, n)) got++; if (got) { this.game.sfx('levelup'); if (n.empower) this.toast(`${M.name} learned ${n.name}!`, 'The stronger skill is used from the next battle', 2.6); } this.renderMercTree(); };
+    const lb = $('mlearn-btn'); if (lb) lb.addEventListener('click', () => go(1));
+    const l5 = $('mlearn5-btn'); if (l5) l5.addEventListener('click', () => go(5));
   }
 
   /** The village: a big button for the station you stand next to. */
@@ -1150,6 +1280,7 @@ export class UI {
     $('hud-level').textContent = h.level;
     if (this.hudT <= 0) { const rc = w.repairAllCost(); $('repair-cost').textContent = rc ? `🪙 ${fmt(rc)}` : 'Repair'; $('repair-btn').classList.toggle('need', rc > 0); }
     $('hud-cavern').style.width = `${(w.cavern.hp / w.cavern.maxHp) * 100}%`;
+    { const lab = (w.region.defend && w.region.defend.name) || 'Cavern', el = document.querySelector('.cav-label'); if (el && el.textContent !== lab) el.textContent = lab; }
     if (this.game.minimap) this.game.minimap.update(w, dt);
     const ws = w.waveState;
     if (ws.phase === 'break') {

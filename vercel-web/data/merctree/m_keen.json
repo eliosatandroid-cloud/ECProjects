@@ -1,0 +1,28 @@
+{
+  "id": "m_keen",
+  "merc": "all",
+  "branch": "general",
+  "name": "Keen Eye",
+  "icon": "🎯",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.01
+    }
+  ],
+  "description": "+1% crit chance per point.",
+  "maxPoints": 15,
+  "requires": [
+    "m_might"
+  ]
+}

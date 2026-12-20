@@ -1,0 +1,28 @@
+{
+  "id": "m_swift",
+  "merc": "all",
+  "branch": "general",
+  "name": "Quick Hands",
+  "icon": "⚡",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Attacks 4% faster per point.",
+  "maxPoints": 20,
+  "requires": [
+    "m_vigor"
+  ]
+}

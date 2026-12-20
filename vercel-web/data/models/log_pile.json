@@ -1,0 +1,101 @@
+{
+ "id": "log_pile",
+ "note": "Stacked logs.",
+ "parts": [
+  {
+   "name": "l0",
+   "pos": [
+    0,
+    0.18,
+    -0.32
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.16,
+   "radiusBottom": 0.16,
+   "height": 1.6,
+   "detail": 7,
+   "color": "#6b4a2b",
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "name": "l1",
+   "pos": [
+    0,
+    0.18,
+    0.0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.16,
+   "radiusBottom": 0.16,
+   "height": 1.6,
+   "detail": 7,
+   "color": "#7d5833",
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "name": "l2",
+   "pos": [
+    0,
+    0.18,
+    0.32
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.16,
+   "radiusBottom": 0.16,
+   "height": 1.6,
+   "detail": 7,
+   "color": "#6b4a2b",
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "name": "l3",
+   "pos": [
+    0,
+    0.48,
+    -0.16
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.16,
+   "radiusBottom": 0.16,
+   "height": 1.6,
+   "detail": 7,
+   "color": "#7d5833",
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "name": "l4",
+   "pos": [
+    0,
+    0.48,
+    0.16
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.16,
+   "radiusBottom": 0.16,
+   "height": 1.6,
+   "detail": 7,
+   "color": "#6b4a2b",
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  }
+ ]
+}

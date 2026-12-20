@@ -1,0 +1,25 @@
+{
+  "id": "m_archer_fire_arrow_empower",
+  "merc": "archer",
+  "branch": "fire_arrow",
+  "name": "Inferno Volley",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Fire Arrow into Inferno Volley: Three burning arrows at once, each hitting harder. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_archer_fire_arrow_power"
+  ],
+  "empower": "fire_arrow",
+  "gateBranch": 12,
+  "skill": "fire_arrow"
+}

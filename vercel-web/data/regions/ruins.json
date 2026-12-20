@@ -251,8 +251,10 @@
       "jitter": 0.1
     }
   ],
-  "unlock": {
-    "region": "crags",
-    "wave": 10
-  }
+  "soon": true,
+  "map": {
+    "x": 84,
+    "y": 46
+  },
+  "campaign": 0
 }

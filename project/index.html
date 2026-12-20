@@ -42,6 +42,7 @@
         <button class="btn big" data-go="hero">Hero</button>
         <button class="btn big" data-go="saves">👤 Heroes</button>
         <button class="btn big" data-go="towers">Towers</button>
+        <button class="btn big hidden" id="merc-btn" data-go="mercs">🛡 Mercenary</button>
         <button class="btn big" data-go="settings">Settings</button>
         <button class="btn big ghost hidden" id="install-btn">⬇ Install app</button>
       </div>
@@ -113,8 +114,8 @@
 
 <!-- region select -->
 <div id="regions" class="screen">
-  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Choose a region</h2><div class="wallet small" id="regions-wallet"></div></div>
-  <div class="region-row" id="region-list"></div>
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>World map</h2><div class="wallet small" id="regions-wallet"></div></div>
+  <div class="world-body"><div class="world-map" id="world-map"></div><div class="mission-card" id="mission-card"></div></div>
   <div class="region-foot">
     <div class="hero-pick" id="hero-pick"></div>
     <div class="diff"><span>Difficulty</span><button class="btn round" id="diff-minus">−</button><b id="diff-val">1</b><button class="btn round" id="diff-plus">+</button><small id="diff-note"></small></div>
@@ -136,6 +137,12 @@
 <div id="towers" class="screen">
   <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Towers</h2><div class="wallet small" id="towers-wallet"></div><div class="tabs" id="tower-tabs"></div></div>
   <div class="pane tree-pane" id="towers-tree"><div class="branch-col" id="tower-branches"></div><div class="tree-view" id="tower-tree-view"></div><div class="node-info" id="tower-node-info"></div></div>
+</div>
+
+<!-- the mercenary's skill tree (v16) -->
+<div id="mercs" class="screen">
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Mercenary</h2><div class="wallet small" id="mercs-wallet"></div></div>
+  <div class="pane tree-pane" id="mercs-tree"><div class="branch-col" id="merc-branches"></div><div class="tree-view" id="merc-tree-view"></div><div class="node-info" id="merc-node-info"></div></div>
 </div>
 
 <!-- the village (v13): merchant, wizard, tavern -->
@@ -205,7 +212,7 @@
   </div>
   <div class="hint" id="build-hint">Press 🔨 Build to place towers</div>
   <!-- the village (v13) -->
-  <div class="village-bar"><button class="btn" id="v-menu">🏠 Menu</button><button class="btn" id="v-hero">🧙 Hero</button><button class="btn" id="v-towers">🏰 Towers</button></div>
+  <div class="village-bar"><button class="btn" id="v-menu">🏠 Menu</button><button class="btn" id="v-hero">🧙 Hero</button><button class="btn" id="v-towers">🏰 Towers</button><button class="btn hidden" id="v-merc">🛡 Mercenary</button></div>
   <button class="vprompt hidden" id="vprompt"></button>
   <div class="stick hidden" id="stick"><i></i></div>
   <div class="panel hidden" id="panel"></div>

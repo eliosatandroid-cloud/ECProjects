@@ -339,7 +339,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.15.0",
+  "version": "0.16.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -428,6 +428,22 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.16.0",
+      "title": "The Village Update",
+      "notes": [
+        "A campaign: the notice board in Haven now opens a world map. Beat the wave 10 boss of a mission to open the next area (waves still go on as long as you last).",
+        "Mission 1, Defend the Village: hold the village gate in the palisade; portals to the north, east and west.",
+        "Mission 2, Into the Dark Woods: monsters from all four sides; you guard your campsite and its campfire.",
+        "Mission 3, Monster's Den: everything comes out of one cave in the mountain, but more and faster, and on boss waves the Huge Golem walks out alone (and much tougher).",
+        "Mission 4, Western Forest: deep pools nobody can walk across, but arrows and spells fly over them.",
+        "Missions 5 and 6 open together after the Western Forest: West Forest Cavern (an underground hollow with three tunnels) and Cliff Edge (a windy ledge with a sheer drop, bandits from both ends). Beat Cliff Edge for Mission 7, Rocky Plains (six roads).",
+        "The older maps wait in the uncharted east of the world map as 'coming soon'. An old save that had passed wave 10 in the woods keeps the woods open.",
+        "Mercenaries now know their basic attack plus two skills rolled when you hire them (Archer: 2 of 5, Bard: 2 of 5 songs, Cleric: 2 of 4 prayers). The Cleric's basic attack is now Holy Bolt.",
+        "New Mercenary screen (village bar and main menu, once you have one): a skill tree paid in gems, with general passives, the basic attack, and a branch for each skill. 12 points in a skill's branch open its capstone: a stronger version (Storm of Arrows, Arrow Nova, Blizzard, Sanctuary, Landslide... and a Bard's empowered song is always on). The tree goes with the mercenary if you dismiss them.",
+        "Fix: the tavern now works from its front door (the mercenaries lounging outside used to block it)."
+      ]
+    },
     {
       "version": "0.15.0",
       "title": "Many Monsters",

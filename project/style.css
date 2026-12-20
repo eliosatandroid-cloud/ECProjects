@@ -577,3 +577,55 @@ body.village .vprompt.hidden { display: none; }
 .merc-card { background: rgba(16, 19, 28, 0.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .merc-card.mine { border-color: var(--gold); } .merc-card .preview-box { height: 140px; }
 @media (max-width: 760px) { .trade-pane { flex-direction: column; } .trade-info { width: auto; } }
+
+/* v16: the world map on the notice board */
+.world-body { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.world-map { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; background: #2a241a; border: 2px solid #5a4a2e; border-radius: 14px; overflow: hidden; }
+.wmap { width: 100%; height: 100%; display: block; font-family: var(--display); user-select: none; }
+.wmap .paper { fill: #e6d8b8; }
+.wmap .sea { fill: #8fb6c4; } .wmap .sea-edge { stroke: #5d8796; stroke-width: .35; }
+.wmap .land-forest { fill: #a9bf86; opacity: .75; } .wmap .land-rock { fill: #c9b892; opacity: .8; } .wmap .land-sand { fill: #e8cf94; opacity: .8; }
+.wmap .mtn path { fill: #8d7e66; stroke: #5c5040; stroke-width: .15; } .wmap .mtn path.snow { fill: #f4f1e8; stroke: none; } .wmap .mtn.dim path { fill: #a89a80; }
+.wmap .river { fill: none; stroke: #6fa3b8; stroke-width: .6; stroke-linecap: round; }
+.wmap .trees path { fill: #4f7a3e; opacity: .85; }
+.wmap .fogbox { fill: url(#wm-fog); stroke: #8a7a5a; stroke-width: .3; stroke-dasharray: 1 .8; }
+.wmap .unc-title { font-size: 2.4px; fill: #5a4a2e; text-anchor: middle; font-weight: 700; } .wmap .unc-sub { font-size: 1.5px; fill: #6d5d3e; text-anchor: middle; }
+.wmap .road { stroke: #9a8866; stroke-width: .45; stroke-dasharray: .9 .7; fill: none; } .wmap .road.open { stroke: #6b4a2b; stroke-width: .55; stroke-dasharray: none; } .wmap .road.soon { stroke: #a89a7c; opacity: .7; }
+.wmap .node { cursor: pointer; } .wmap .node .hit { fill: transparent; }
+.wmap .node .ring { fill: #fff; stroke: #1d2d50; stroke-width: .75; } .wmap .node .dot { fill: #1d2d50; }
+.wmap .node.open .dot { fill: #e0a32a; } .wmap .node.done .ring { stroke: #2f6b3a; } .wmap .node.done .dot { fill: #3f9a4f; }
+.wmap .node.locked .ring { stroke: #7a7060; fill: #d8ccb0; } .wmap .node.locked .dot { fill: #7a7060; }
+.wmap .node.soon .ring, .wmap .node.fake .ring { stroke: #8a7a5a; fill: #d8ccb0; stroke-dasharray: .5 .4; } .wmap .node.soon .dot { fill: none; } .wmap .node.fake { cursor: default; }
+.wmap .node.picked .ring { stroke: #e0a32a; stroke-width: 1; } .wmap .node .halo { fill: rgba(255, 207, 90, .35); stroke: #ffcf5a; stroke-width: .25; }
+.wmap .node .lbl, .wmap .home .lbl { font-size: 2px; fill: #2a2214; text-anchor: middle; paint-order: stroke; stroke: #f2e8d0; stroke-width: .5px; font-weight: 700; }
+.wmap .node.soon .lbl, .wmap .node.fake .lbl, .wmap .node.locked .lbl { fill: #6d5d3e; }
+.wmap .node .tick { font-size: 1.6px; fill: #fff; text-anchor: middle; font-weight: 800; } .wmap .node .lockic { font-size: 1.3px; text-anchor: middle; }
+.wmap .home .roof { fill: #8c3b2a; } .wmap .home .wall { fill: #c9a46a; stroke: #5c3e24; stroke-width: .15; }
+.wmap .compass circle { fill: rgba(255,255,255,.4); stroke: #5a4a2e; stroke-width: .2; } .wmap .compass path { fill: #8c3b2a; } .wmap .compass text { font-size: 1.6px; text-anchor: middle; fill: #5a4a2e; font-weight: 700; }
+.mission-card { flex: 0 0 300px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px; overflow: auto; }
+.mission-card .mc-num { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
+.mission-card h3 { margin: 0; font-family: var(--display); font-size: 20px; color: #f4ead2; }
+.mission-card canvas.mini { position: static; width: 100%; height: auto; aspect-ratio: 1.6; border-radius: 8px; background: #000; }
+.mission-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.mission-card .mc-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: #cfc6b2; } .mission-card .mc-meta .ok { color: #7fd48a; font-weight: 700; }
+.mission-card .mc-lock { padding: 8px 10px; border-radius: 10px; background: rgba(10, 12, 18, 0.55); color: #ffd9a0; font-weight: 700; font-size: 13px; }
+.mission-card .mc-ready { color: #9fe0a8; font-size: 12.5px; }
+#start-btn:disabled { opacity: .45; }
+@media (max-height: 520px) {
+  .mission-card { flex-basis: 230px; padding: 8px; gap: 4px; } .mission-card h3 { font-size: 16px; } .mission-card p { font-size: 11.5px; } .mission-card canvas.mini { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .world-body { flex-direction: column; overflow: auto; }
+  .world-map { flex: 0 0 auto; aspect-ratio: 1.6; }
+  .mission-card { flex: 0 0 auto; }
+}
+
+/* v16: mercenary skills and tree */
+.merc-skills { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.merc-skills .msk { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+.merc-skills .msk.emp { border-color: var(--gold); color: #ffe7a6; background: rgba(255, 207, 90, 0.12); }
+#merc-branches .merc-head { display: flex; flex-direction: column; padding: 4px 4px 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+#merc-branches .branch { display: flex; align-items: center; gap: 8px; }
+#merc-branches .branch .bname { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+#merc-branches .branch .bname b { font-size: 13px; } #merc-branches .branch .bname small { font-size: 11px; }
+@media (max-width: 760px) { #merc-branches .branch .bname { display: none; } }

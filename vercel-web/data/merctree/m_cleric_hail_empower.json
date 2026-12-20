@@ -1,0 +1,25 @@
+{
+  "id": "m_cleric_hail_empower",
+  "merc": "cleric",
+  "branch": "hail",
+  "name": "Blizzard",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Hailstorm into Blizzard: A far bigger, longer storm of hail. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_cleric_hail_power"
+  ],
+  "empower": "hail",
+  "gateBranch": 12,
+  "skill": "hail"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "m_cleric_rolling_rock_empower",
+  "merc": "cleric",
+  "branch": "rolling_rock",
+  "name": "Landslide",
+  "icon": "🌟",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 8,
+    "growth": 1
+  },
+  "effects": [],
+  "description": "Turns Rolling Rock into Landslide: Three boulders at once. Opens once 12 points are spent in this branch.",
+  "maxPoints": 1,
+  "requires": [
+    "m_cleric_rolling_rock_power"
+  ],
+  "empower": "rolling_rock",
+  "gateBranch": 12,
+  "skill": "rolling_rock"
+}
