@@ -17,8 +17,19 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+4% firing rate (Arcane Towers) per point.",
-  "branch": "arcane_runes"
+  "description": "+4% firing rate (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "arcane_runes",
+  "creep": true
 }

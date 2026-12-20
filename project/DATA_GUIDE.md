@@ -251,3 +251,10 @@ Mercenaries
   - `song: <aura skill>` (the Bard switches between her songs every 12 s), `bless: <aura skill>` with `duration` and `cooldown` (cast when fighting), `heal: true` with `share`, `flat`, `range`, `cooldown`;
   - `empower: {name, description, set: {fields}, stats: {count, area, damage, duration, power}}`: the stronger version.
 - `data/merctree/<id>.json`: `merc` ('all' or a type), `branch` ('general', 'basic' or a skill key), `skill` (only shown if the mercenary knows it), `pos`, `cost`, `maxPoints`, `requires`, `effects` (merc stats: maxHp, armour, attackSpeed, damage, cooldown, critChance, moveSpeed, reviveTime, basicDamage, basicRate, attackRange, `skill_m_<type>_<key>_<damage|cooldown|count|area>`, `mskill_<key>_<power|area|cooldown|hold>`), `empower` + `gateBranch` (the capstone).
+
+## v17 additions
+
+- Tower tree stats: `buildCostFlat` (gold, + or -), `buildCostPct` (+0.01 = 1% dearer), `upgradeCostFlat`, `upgradeCostPct`, `upgradeCostCut` (0.03 = 3% off upgrades, capped at 90% in all). Build cost = base x buildCost discount x (1 + buildCostPct) + buildCostFlat, never below 1 gold; upgrades likewise. Nodes marked `"creep": true` had the cost creep added by the v17 script.
+- `game.difficulty`: `levels: 0` means no top; `resistPerLevel` (0.01) and `resistCap` (0.99) for the random monster resistances (damage types and "crit").
+- `game.tavern`: `faintTime` (10), `faintGemsPerSecond` (100). `game.mercAI`: `keepAway` (4.2 m), `followDistance` (3.2 m).
+- Merc tree: branches `el_<type>` are shown only for the two damage types the mercenary was given (`profile.merc.elements`). Merc stats now include `<type>Flat`, `<type>Damage`, `gain<From><To>`, `<type>CritPower`, `critDamage`.

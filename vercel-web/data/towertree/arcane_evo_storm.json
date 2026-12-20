@@ -18,11 +18,22 @@
       "stat": "extraProjChance",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+8% chance of an extra shot (Arcane Towers) per point.",
+  "description": "+8% chance of an extra shot (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_evo_core"
   ],
-  "branch": "arcane_evo_core"
+  "branch": "arcane_evo_core",
+  "creep": true
 }

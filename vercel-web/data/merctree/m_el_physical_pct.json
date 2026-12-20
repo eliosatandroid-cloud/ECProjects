@@ -1,0 +1,27 @@
+{
+  "id": "m_el_physical_pct",
+  "merc": "all",
+  "branch": "el_physical",
+  "name": "Brute Force",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "physicalDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% physical damage per point (no limit).",
+  "requires": [
+    "m_el_physical_flat"
+  ]
+}

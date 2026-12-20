@@ -18,12 +18,23 @@
       "stat": "gainArcaneLightning",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals lightning damage (with its own resistances and crit effect). +5% of arcane hits added as lightning damage (Arcane Towers) per point.",
+  "description": "Each hit also deals lightning damage (with its own resistances and crit effect). +5% of arcane hits added as lightning damage (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_evo_seal"
   ],
-  "branch": "arcane_evo_core"
+  "branch": "arcane_evo_core",
+  "creep": true
 }

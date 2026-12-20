@@ -17,11 +17,22 @@
       "stat": "execute",
       "mode": "add",
       "perPoint": 0.06
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+6% damage to monsters under 35% health (Fire Towers) per point.",
+  "description": "+6% damage to monsters under 35% health (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_eye"
   ],
-  "branch": "fire_heat"
+  "branch": "fire_heat",
+  "creep": true
 }

@@ -1,0 +1,28 @@
+{
+  "id": "all_eng_upg_pct",
+  "tree": "all",
+  "branch": "engineering",
+  "name": "Bulk Orders",
+  "icon": "📦",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "upgradeCostCut",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "requires": [
+    "engineering"
+  ],
+  "description": "Upgrades for every tower cost 3% less per point (up to 90% at 30 points).",
+  "maxPoints": 30
+}

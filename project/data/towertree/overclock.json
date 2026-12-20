@@ -17,11 +17,22 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "+3% firing rate (all towers) per point.",
+  "description": "+3% firing rate (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
   "requires": [
     "masonry"
   ],
-  "branch": "masonry"
+  "branch": "masonry",
+  "creep": true
 }

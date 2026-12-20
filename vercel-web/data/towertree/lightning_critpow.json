@@ -17,12 +17,23 @@
       "stat": "lightningCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
+  "description": "+8% lightning crit power (stronger, longer shock) (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_critfx"
   ],
-  "branch": "lightning_quick"
+  "branch": "lightning_quick",
+  "creep": true
 }

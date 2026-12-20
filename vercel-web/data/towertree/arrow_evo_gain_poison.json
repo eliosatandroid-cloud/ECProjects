@@ -18,12 +18,23 @@
       "stat": "gainPhysicalPoison",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals poison damage (with its own resistances and crit effect). +5% of physical hits added as poison damage (Arrow Towers) per point.",
+  "description": "Each hit also deals poison damage (with its own resistances and crit effect). +5% of physical hits added as poison damage (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_evo_ballista"
   ],
-  "branch": "arrow_evo_gale"
+  "branch": "arrow_evo_gale",
+  "creep": true
 }

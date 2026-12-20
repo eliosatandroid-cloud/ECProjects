@@ -17,12 +17,23 @@
       "stat": "critEffect",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Weaker crits already chill. Crits count +5% stronger for their effect (Ice Towers) per point.",
+  "description": "Weaker crits already chill. Crits count +5% stronger for their effect (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "ice_linger"
   ],
-  "branch": "ice_chill"
+  "branch": "ice_chill",
+  "creep": true
 }

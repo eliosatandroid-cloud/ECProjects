@@ -1,0 +1,27 @@
+{
+  "id": "m_deadly",
+  "merc": "all",
+  "branch": "general",
+  "name": "Deadly Strikes",
+  "icon": "💀",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "critDamage",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Crits hit 5% harder per point (no limit).",
+  "requires": [
+    "m_keen"
+  ]
+}

@@ -17,11 +17,22 @@
       "stat": "critChance",
       "mode": "add",
       "perPoint": 0.02
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+2% crit chance (Seismic Towers) per point.",
+  "description": "+2% crit chance (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_crush"
   ],
-  "branch": "rock_heavy"
+  "branch": "rock_heavy",
+  "creep": true
 }

@@ -11,7 +11,7 @@
   "cost": {
     "gem": "emerald",
     "base": 1,
-    "growth": 1.3
+    "growth": 1.25
   },
   "effects": [
     {
@@ -20,6 +20,5 @@
       "perPoint": 0.08
     }
   ],
-  "description": "+8% health per point.",
-  "maxPoints": 20
+  "description": "+8% health per point."
 }

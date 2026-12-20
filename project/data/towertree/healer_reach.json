@@ -17,8 +17,19 @@
       "stat": "range",
       "mode": "mult",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+4% range (Healing Towers) per point.",
-  "branch": "healer_reach"
+  "description": "+4% range (Healing Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "healer_reach",
+  "creep": true
 }

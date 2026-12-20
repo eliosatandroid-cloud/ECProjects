@@ -1,0 +1,27 @@
+{
+  "id": "m_el_cold_pct",
+  "merc": "all",
+  "branch": "el_cold",
+  "name": "Frostbitten",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "coldDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% cold damage per point (no limit).",
+  "requires": [
+    "m_el_cold_flat"
+  ]
+}

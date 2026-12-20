@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, HERO_DEFAULTS } from './profile.js';
+import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
 import { TYPES, hitExtras, typeDamageStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -198,6 +198,11 @@ export class World {
         this.stations.push(st);
       }
     }
+    // a wall running through the defended gate (the village palisade) closes right up to it: no way round the sides (v17)
+    if ((R.rows || []).some((r) => r.atDefendZ && r.blocks)) {
+      const c = this.cavern;
+      for (let j = c.cj; j < c.cj + c.n; j++) for (const i of [c.ci - 1, c.ci + c.n]) if (this.inGrid(i, j) && this.cells[j * N + i] === FREE) this.cells[j * N + i] = ROCK;
+    }
     this.flowDirty = true;
     if (!R.village) this.computeFlow();
   }
@@ -215,7 +220,7 @@ export class World {
       const rot = row.rot !== undefined ? row.rot : (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
       for (let k = 0; k <= n; k++) {
         const u = k / n, x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
-        if (row.skipNearDefend && Math.hypot(x - this.cavern.x, z - this.cavern.z) < this.cavern.half + 1.2) continue;
+        if (row.skipNearDefend && Math.hypot(x - this.cavern.x, z - this.cavern.z) < this.cavern.half + 0.35) continue;
         out.push({ model: row.model, x, z, rot, scale: row.scale, radius: row.radius || step * 0.6, blocks: row.blocks });
       }
     }
@@ -224,7 +229,7 @@ export class World {
 
   /** v16 terrain: a sheer drop along one side (VOID cells), pools of water (WATER cells). Nothing cuts the gates off. */
   terrainFeatures(rand) {
-    const R = this.region, N = this.N, T = this.tile;
+    const R = this.region, N = this.N;
     const D = R.drop;
     if (D) {
       // the ledge edge: a wavy line at "at" (field fraction from the middle) on side n/s/e/w; past it there is no ground
@@ -419,10 +424,11 @@ export class World {
     const C = this.G.caches;
     if (!C || !n) return;
     const N = this.N, T = this.tile, c = this.cavern, minD = C.minFromCavern || 14, max = C.max || 4;
+    const reach = this.heroReach(); // v17: only where a hero can walk (never behind the village palisade)
     for (let k = 0; k < n && this.caches.length < max; k++) {
       for (let tries = 0; tries < 60; tries++) {
         const i = 1 + Math.floor(Math.random() * (N - 2)), j = 1 + Math.floor(Math.random() * (N - 2)), kk = j * N + i;
-        if (this.cells[kk] !== FREE || !(this.flowDirect[kk] < 1e8)) continue;
+        if (this.cells[kk] !== FREE || !reach[kk] || !(this.flowDirect[kk] < 1e8)) continue;
         const x = this.tx(i), z = this.tx(j);
         if (Math.hypot(x - c.x, z - c.z) < minD) continue;
         if (this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < T * 5)) continue;
@@ -436,6 +442,25 @@ export class World {
         break;
       }
     }
+  }
+
+  /** Tiles a hero can walk to from where the heroes are (or from in front of the defended spot): 1 = reachable. */
+  heroReach() {
+    const N = this.N, out = new Uint8Array(N * N), q = [];
+    const seed = (x, z) => { const i = this.tileOf(x), j = this.tileOf(z); if (this.inGrid(i, j) && !this.solid(i, j) && !out[j * N + i]) { out[j * N + i] = 1; q.push(j * N + i); } };
+    for (const h of this.heroes()) seed(h.x, h.z);
+    if (!q.length) { const c = this.cavern, f = c.face || 0; for (let d = 1; d < 6 && !q.length; d++) seed(c.x + Math.cos(f) * (c.half + d), c.z + Math.sin(f) * (c.half + d)); }
+    while (q.length) {
+      const k = q.pop(), i = k % N, j = (k - i) / N;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const a = i + di, b = j + dj;
+        if (!this.inGrid(a, b) || out[b * N + a] || this.solid(a, b)) continue;
+        if (di && dj && (this.solid(i + di, j) || this.solid(i, j + dj))) continue;
+        out[b * N + a] = 1; q.push(b * N + a);
+      }
+    }
+    return out;
   }
 
   /** A hero who walks up to a cache opens it: the loot is theirs (in co-op only they see it). */
@@ -655,6 +680,7 @@ export class World {
     // the strong skill: a boss slam, or the elemental burst of an enchanted monster
     e.slam = def.slam ? { ...def.slam, type: def.slam.type || 'physical' } : En ? { ...(En.burst || {}), type: q.ench, color: (this.G.damageColors || {})[q.ench] || '#ffffff' } : null;
     if (e.slam) e.slamCd = (e.slam.cooldown || 6) * 0.6;
+    this.rollResists(e);
     this.enemies.set(e.id, e);
     if (e.r > (this.maxR || 0)) this.maxR = e.r; // the biggest monster so far: area look-ups pad by it (v14)
     this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite, ench: e.ench, type: e.type });
@@ -912,13 +938,18 @@ export class World {
   }
 
   damageMinion(m, d, type) {
-    if (!this.minions.has(m.id)) return;
+    if (!this.minions.has(m.id) || m.down) return; // a fainted mercenary is left alone
     if (m.armour > 0) d *= 50 / (50 + m.armour); // mercenaries wear armour
     m.hp -= d; m.flash = 0.15;
     this.emit({ k: 'minionHurt', id: m.id, x: m.x, z: m.z, d: Math.round(d), type });
     if (m.hp <= 0) this.minionDie(m);
   }
   minionDie(m) {
+    if (m.merc) { // v17: a mercenary faints where it stands (stars over its head) and gets back up later
+      m.down = true; m.hp = 0; m.tgt = 0; m.moving = 0; m.downUntil = this.t + (m.downTime || 10);
+      this.emit({ k: 'mercDown', pid: m.owner, id: m.id, name: m.name, x: m.x, z: m.z, t: Math.round(m.downTime || 10) });
+      return;
+    }
     this.minions.delete(m.id);
     this.emit({ k: 'minionGone', id: m.id, x: m.x, z: m.z, decoy: !!m.decoy });
     if (m.merc) { const rt = ((this.G.tavern || {}).reviveTime || 25) * (m.reviveMult || 1), P = this.players.get(m.owner); if (P) P.mercDownUntil = this.t + rt; this.emit({ k: 'mercDown', pid: m.owner, name: m.name, x: m.x, z: m.z, t: Math.round(rt) }); }
@@ -947,10 +978,20 @@ export class World {
     // v16: its rolled skills (cast ones go through the hero's skill code with the merc as the caster), songs, revive time
     m.ability = null; m.song = null;
     m.reviveMult = factor(st.reviveTime || 0);
+    { // fainting time: 10 s, +1 s per 100 gems spent on its tree, less Second Wind (v17)
+      const spent = Object.values(mercTreeSpent(this.data, P.profile)).reduce((a, b) => a + b, 0), T = this.G.tavern || {};
+      m.downTime = ((T.faintTime || 10) + Math.floor(spent / (T.faintGemsPerSecond || 100))) * m.reviveMult;
+    }
     m.skills = mercSkillList(this.data, P.profile).map((s) => ({ ...s, cd: 2 + Math.random() * 3 }));
     m.mst = st;
     m.pstats = { ...HERO_DEFAULTS, damage: st.damage || 1, critChance: st.critChance || 0, critDamage: st.critDamage || 0, attackSpeed: st.attackSpeed || 1, spellCooldown: st.cooldown || 0, armourPierce: st.armourPierce || 0 };
-    for (const [k, v] of Object.entries(st)) if (k.startsWith('skill_')) m.pstats[k] = v;
+    for (const [k, v] of Object.entries(st)) if (k.startsWith('skill_') || /(Flat|Damage|CritPower)$/.test(k) || k.startsWith('gain')) m.pstats[k] = v; // v17: damage gifts and crits reach its skills
+    { // ... and its basic attack: flat damage of each type, "infused" types, crits and crit effects
+      const A0 = def.attack || {}, ty0 = A0.damageType || 'physical', lv0 = lvd;
+      const hx = hitExtras(st, ty0), ex = hx.extra.slice();
+      for (const t of TYPES) { const f = st[t + 'Flat'] || 0; if (f <= 0) continue; const v = f * lv0 * (st.damage || 1) * (st[t + 'Damage'] || 1); if (t === ty0) m.dmg += v; else ex.push({ type: t, share: v / Math.max(1, m.dmg) }); }
+      m.hitExtra = ex; m.hitCe = hx.ce; m.crit = 0.05 + (st.critChance || 0); m.critMul = 1.5 + (st.critDamage || 0);
+    }
     for (const s of m.skills) if (s.sk) for (const [k, v] of Object.entries(s.stats || {})) m.pstats[`skill_${s.sk.id}_${k}`] = (m.pstats[`skill_${s.sk.id}_${k}`] || 0) + v; // empowered
     this.collide(m, false);
     this.minions.set(m.id, m);
@@ -967,7 +1008,7 @@ export class World {
     if (a.type === 'heal') {
       let best = null, bf = 0.92;
       for (const P of this.players.values()) { const o = P.hero; if (!o.dead && Math.hypot(o.x - m.x, o.z - m.z) < (a.range || 10) && o.hp / o.maxHp < bf) { bf = o.hp / o.maxHp; best = o; } }
-      for (const o of this.minions.values()) if (o.merc && o.hp / o.maxHp < bf && Math.hypot(o.x - m.x, o.z - m.z) < (a.range || 10)) { bf = o.hp / o.maxHp; best = o; }
+      for (const o of this.minions.values()) if (o.merc && !o.down && o.hp / o.maxHp < bf && Math.hypot(o.x - m.x, o.z - m.z) < (a.range || 10)) { bf = o.hp / o.maxHp; best = o; }
       if (!best) return;
       const v = best.maxHp * (a.share || 0.12) + (a.flat || 8);
       best.hp = Math.min(best.maxHp, best.hp + v);
@@ -975,6 +1016,21 @@ export class World {
       this.emit({ k: 'minionAtk', id: m.id, face: m.face, ranged: true });
       m.abCd = a.cooldown || 6;
     }
+  }
+
+  /** A minion's (or mercenary's) own attack: a swing, or a homing shot, when ready. */
+  minionStrike(m, tg) {
+    if (m.cd > 0) return;
+    m.cd = 1 / m.rate; m.act = 0.3;
+    const hit = { mainShare: 1, dmg: m.dmg, type: m.type, crit: m.crit || 0.05, critMul: m.critMul || 1.5, kb: m.ranged ? 0 : 0.15, src: 'minion', pid: m.owner, extra: m.hitExtra ? m.hitExtra.slice() : [], ce: m.hitCe };
+    if (m.ranged) {
+      const sp = m.projSpeed;
+      this.projs.push({ id: this.nextId++, owner: 'hero', kind: 'homing', target: tg.id, x: m.x, z: m.z, y: m.fly ? 1.3 : 1, vx: Math.cos(m.face) * sp, vz: Math.sin(m.face) * sp, speed: sp, left: m.range + 3, r: 0.25, model: m.proj, color: m.color, hit, pid: m.owner, minion: m.id });
+    } else {
+      const done = this.damageEnemy(tg, hit, m.x, m.z) || 0;
+      if (m.leech && done > 0) m.hp = Math.min(m.maxHp, m.hp + done * m.leech);
+    }
+    this.emit({ k: 'minionAtk', id: m.id, face: m.face, ranged: m.ranged });
   }
 
   /** A stand-in "player" so a mercenary can cast hero skills: its own stats, the owner's id (kills, loot) and auras. */
@@ -1004,7 +1060,7 @@ export class World {
         const sp = s.spec, pw = 1 + (st[`mskill_${s.key}_power`] || 0) + ((s.stats || {}).power || 0), range = (sp.range || 10) * (1 + (st[`mskill_${s.key}_area`] || 0));
         const hurt = [];
         for (const Q of this.players.values()) { const o = Q.hero; if (!o.dead && Math.hypot(o.x - m.x, o.z - m.z) < range && o.hp < o.maxHp * 0.92) hurt.push(o); }
-        for (const o of this.minions.values()) if (o.merc && o.hp < o.maxHp * 0.92 && Math.hypot(o.x - m.x, o.z - m.z) < range) hurt.push(o);
+        for (const o of this.minions.values()) if (o.merc && !o.down && o.hp < o.maxHp * 0.92 && Math.hypot(o.x - m.x, o.z - m.z) < range) hurt.push(o);
         if (!hurt.length) { s.cd = 0.5; continue; }
         hurt.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
         for (const o of s.empowered ? hurt : hurt.slice(0, 1)) { // Sanctuary: everyone at once
@@ -1036,6 +1092,10 @@ export class World {
     }
     for (const m of [...this.minions.values()]) {
       m.flash = Math.max(0, (m.flash || 0) - dt); m.act = Math.max(0, m.act - dt);
+      if (m.down) { // fainted: back on its feet when the time is up, at full health
+        if (this.t >= m.downUntil) { m.down = false; m.hp = m.maxHp; this.emit({ k: 'mercUp', pid: m.owner, id: m.id, name: m.name, x: m.x, z: m.z }); }
+        else { m.moving = 0; continue; }
+      }
       if (m.until && this.t >= m.until) { this.minionDie(m); continue; }
       const P = this.players.get(m.owner);
       if (!P) { this.minions.delete(m.id); continue; }
@@ -1057,25 +1117,35 @@ export class World {
       }
       let dx = 0, dz = 0;
       if (m.merc && !tg && m.abCd <= 0 && m.ability && m.ability.type === 'heal') this.mercAbility(m, null);
-      if (dh > 14 || (!tg && dh > 3.2)) { dx = h.x - m.x; dz = h.z - m.z; if (dh > 30) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } } // keep up (teleport if far behind)
+      if (dh > 30 && !h.dead) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } // far behind: catch up at once
+      if (m.ranged && !m.fly) {
+        // v17, as in the original game: stay close to the hero, back away from monsters that come up to it, and step
+        // closer only when the target is out of reach; it keeps shooting while it moves
+        const T = this.G.mercAI || {}, KA = T.keepAway || 4.2, FD = T.followDistance || 3.2;
+        let vx = 0, vz = 0;
+        if (!h.dead && dh > FD) { const k = Math.min(1.5, (dh - FD) / 2); vx += ((h.x - m.x) / dh) * k; vz += ((h.z - m.z) / dh) * k; }
+        else if (!h.dead && dh < 1.1) { vx -= ((h.x - m.x) / Math.max(dh, 0.1)) * 0.5; vz -= ((h.z - m.z) / Math.max(dh, 0.1)) * 0.5; } // not inside the hero
+        const near = this.nearestEnemy(m.x, m.z, KA + 1.5, (e) => e.inside && !(e.def.attack && e.def.attack.type === 'projectile'));
+        if (near) { const nd = Math.max(0.1, Math.hypot(near.x - m.x, near.z - m.z) - near.r); if (nd < KA) { const k = ((KA - nd) / KA) * 1.6; vx += ((m.x - near.x) / nd) * k; vz += ((m.z - near.z) / nd) * k; } }
+        if (tg) {
+          const td = Math.hypot(tg.x - m.x, tg.z - m.z) || 1e-3, d = td - tg.r - m.r;
+          m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
+          if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
+          if (d <= m.range) this.minionStrike(m, tg);
+          else if (dh < FD + 6 || h.dead) { vx += ((tg.x - m.x) / td) * 0.7; vz += ((tg.z - m.z) / td) * 0.7; }
+        }
+        const len = Math.hypot(vx, vz);
+        if (len > 0.15) { const sp = m.speed * Math.min(1, len) * dt; if (!tg) m.face = Math.atan2(vz, vx); this.moveCircle(m, (vx / len) * sp, (vz / len) * sp, false); m.moving = 1; }
+        else m.moving = 0;
+        continue;
+      }
+      if (dh > 14 || (!tg && dh > 3.2)) { dx = h.x - m.x; dz = h.z - m.z; } // keep up
       else if (tg) {
         const d = Math.hypot(tg.x - m.x, tg.z - m.z) - tg.r - m.r;
         m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
         if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
-        if (d <= m.range) {
-          if (m.cd <= 0) {
-            m.cd = 1 / m.rate; m.act = 0.3;
-            const hit = { mainShare: 1, dmg: m.dmg, type: m.type, crit: m.crit || 0.05, critMul: 1.5, kb: m.ranged ? 0 : 0.15, src: 'minion', pid: m.owner, extra: [] };
-            if (m.ranged) {
-              const sp = m.projSpeed;
-              this.projs.push({ id: this.nextId++, owner: 'hero', kind: 'homing', target: tg.id, x: m.x, z: m.z, y: m.fly ? 1.3 : 1, vx: Math.cos(m.face) * sp, vz: Math.sin(m.face) * sp, speed: sp, left: m.range + 3, r: 0.25, model: m.proj, color: m.color, hit, pid: m.owner, minion: m.id });
-            } else {
-              const done = this.damageEnemy(tg, hit, m.x, m.z) || 0;
-              if (m.leech && done > 0) m.hp = Math.min(m.maxHp, m.hp + done * m.leech);
-            }
-            this.emit({ k: 'minionAtk', id: m.id, face: m.face, ranged: m.ranged });
-          }
-        } else { dx = tg.x - m.x; dz = tg.z - m.z; }
+        if (d <= m.range) this.minionStrike(m, tg);
+        else { dx = tg.x - m.x; dz = tg.z - m.z; }
       }
       const l = Math.hypot(dx, dz);
       if (l > 0.05) { const sp = m.speed * dt; m.face = Math.atan2(dz, dx); if (m.fly) { m.x += dx / l * sp; m.z += dz / l * sp; this.collide(m, false); } else this.moveCircle(m, dx / l * sp, dz / l * sp, false); m.moving = 1; }
@@ -1116,7 +1186,7 @@ export class World {
     }
     // a Bard mercenary's songs (v16: she switches between her two; an empowered song is always on) and a Cleric's blessing
     for (const m of this.minions.values()) {
-      if (!m.merc) continue;
+      if (!m.merc || m.down) continue;
       const st = m.mst || {}, on = [];
       const songs = (m.skills || []).filter((s) => s.kind === 'song');
       if (songs.length) {
@@ -1560,7 +1630,7 @@ export class World {
 
   distTo(x, z, tg) {
     if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return h ? Math.hypot(h.x - x, h.z - z) - h.r : 1e9; }
-    if (tg.kind === 'minion') { const m = this.minions.get(tg.id); return m ? Math.hypot(m.x - x, m.z - z) - m.r : 1e9; }
+    if (tg.kind === 'minion') { const m = this.minions.get(tg.id); return m && !m.down ? Math.hypot(m.x - x, m.z - z) - m.r : 1e9; }
     if (tg.kind === 'spot') return Math.hypot(tg.x - x, tg.z - z);
     if (tg.kind === 'cavern') { const c = this.cavern; return Math.max(0, Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half))); }
     const t = this.towers.get(tg.id);
@@ -1642,6 +1712,7 @@ export class World {
       if (this.minions.size && e.inside && !e.carry && def.focus !== 'cavern') {
         let mt = null, md = 1e9;
         for (const m of this.minions.values()) {
+          if (m.down) continue; // a fainted mercenary is not worth hitting
           const d = Math.hypot(m.x - e.x, m.z - e.z);
           if (m.taunt && d < m.taunt) { if (!mt || !mt.taunt || d < md) { mt = m; md = d; } continue; }
           if (mt && mt.taunt) continue;
@@ -1658,6 +1729,22 @@ export class World {
         // turn and swing (or shoot)
         const tp = this.targetPos(tg);
         if (tp) e.face = Math.atan2(tp.z - e.z, tp.x - e.x);
+        // v17: an archer or caster keeps its distance from a hero or minion between shots: it backs off when they get close
+        // and sidesteps otherwise (as in the original game), so it does not just stand there to be hit
+        if (A.type === 'projectile' && tp && (tg.kind === 'hero' || tg.kind === 'minion') && e.cd > 0 && !e.boss) {
+          const dd = Math.hypot(tp.x - e.x, tp.z - e.z) || 1e-3, close = Math.max(2.4, reach - 2.5);
+          let mx, mz;
+          if (dd < close) { mx = ((e.x - tp.x) / dd) * 0.8; mz = ((e.z - tp.z) / dd) * 0.8; }
+          else {
+            e.strafeT = (e.strafeT || 0) - dt;
+            if (e.strafeT <= 0) { e.strafe = -(e.strafe || 1); e.strafeT = 1.5 + Math.random() * 3; }
+            mx = (-(tp.z - e.z) / dd) * e.strafe * 0.5; mz = ((tp.x - e.x) / dd) * e.strafe * 0.5;
+          }
+          const sp = e.speed * (1 - slow);
+          this.moveCircle(e, mx * sp * dt, mz * sp * dt, true);
+          e.moving = sp * Math.hypot(mx, mz);
+          continue;
+        }
         e.moving = 0;
         if (e.cd <= 0) { e.windup = e.windupMax = A.windup || 0.3; this.emit({ k: 'windup', id: e.id, anim: A.anim || null, dur: A.windup || 0.3 }); }
         continue;
@@ -1783,7 +1870,7 @@ export class World {
     this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color, type: ty });
     for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r) this.damageHero(P, dmg, ty, e.x, e.z); }
     for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8) this.damageTower(t, dmg, ty, e);
-    for (const m of [...this.minions.values()]) if (Math.hypot(m.x - e.x, m.z - e.z) < r + m.r) this.damageMinion(m, dmg, ty);
+    for (const m of [...this.minions.values()]) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < r + m.r) this.damageMinion(m, dmg, ty);
     if (this.distTo(e.x, e.z, { kind: 'cavern' }) < r) this.damageCavern(dmg);
   }
 
@@ -1807,6 +1894,26 @@ export class World {
     if (c.hp > 0 && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + regen * dt);
   }
 
+  /** v17: each difficulty level gives the monster 1% resistance to one of 8 things at random (the 7 damage types and
+   *  critical hits). A kind tops out at 99%; points over that go to another kind; once all 8 are full the rest is lost. */
+  rollResists(e) {
+    const Dif = this.G.difficulty || {}, per = Dif.resistPerLevel === undefined ? 0.01 : Dif.resistPerLevel, cap = Dif.resistCap || 0.99;
+    const n = Math.round(this.difficulty * (per / 0.01)); // points of 1%
+    if (!(n > 0) || !(per > 0)) return;
+    const kinds = [...TYPES, 'crit'], capPts = Math.round(cap * 100), pts = {};
+    for (const k of kinds) pts[k] = 0;
+    let left = n, open = kinds.slice();
+    if (n >= capPts * kinds.length) { for (const k of kinds) pts[k] = capPts; left = 0; }
+    while (left > 0 && open.length) {
+      const k = open[Math.floor(Math.random() * open.length)];
+      pts[k]++; left--;
+      if (pts[k] >= capPts) open = open.filter((x) => x !== k);
+    }
+    e.dres = {};
+    for (const k of TYPES) if (pts[k]) e.dres[k] = pts[k] / 100;
+    e.critRes = pts.crit / 100;
+  }
+
   /** How much damage of one type a monster takes (1 = normal): its traits, its enchantment, its states (chilled, frozen, burning, shocked). */
   typeMult(e, type) {
     const G = this.G, TR = G.traits || {}, SR = G.statusRules || {};
@@ -1821,6 +1928,7 @@ export class World {
     if (this.t < e.frozenUntil) st('frozen'); else if (this.t < e.slowUntil) st('chilled');
     if (this.t < e.burnUntil && e.burnDps > 0) st('burning');
     if (this.t < e.shockUntil) m *= 1 + e.shockAmp;
+    if (e.dres && e.dres[type]) m *= 1 - e.dres[type]; // difficulty resistance (v17)
     return m;
   }
 
@@ -1835,7 +1943,7 @@ export class World {
     if (!this.enemies.has(e.id)) return 0;
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
-    const cc = opts.noCrit ? 0 : hit.crit || 0;
+    const cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)); // difficulty: resists being crit (v17)
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
     let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
     if (this.t < e.frozenUntil && hit.shatter) base *= 1 + hit.shatter;
@@ -2153,7 +2261,12 @@ export class World {
   /** Your own towers, or towers of a player who has left. */
   canModify(t, pid = this.me) { return !t.def.hidden && (t.owner === pid || !this.players.has(t.owner)); }
 
-  buildCost(def, pid = this.me) { const m = towerTreeMods(this.data, this.playerOf(pid).profile, def.id); return Math.round(def.cost * factor(m.mult.buildCost)); }
+  /** v17: discounts (%, flat) against the creep that power points add (+1% per point in a tower's tree, +1 gold per point in
+   *  the all-towers tree); never below 1 gold. */
+  buildCost(def, pid = this.me) {
+    const m = towerTreeMods(this.data, this.playerOf(pid).profile, def.id);
+    return Math.max(1, Math.round(def.cost * factor(m.mult.buildCost) * (1 + (m.add.buildCostPct || 0)) + (m.add.buildCostFlat || 0)));
+  }
 
   build(towerId, i, j, pid = this.me) {
     const def = this.data.towers[towerId], P = this.players.get(pid);
@@ -2270,7 +2383,8 @@ export class World {
 
   upgradeCost(t, key) {
     const u = t.def.upgrades[key];
-    return Math.round(u.cost.base * Math.pow(u.cost.growth || 1.14, t.levels[key] || 0) * factor(t.mods.mult.upgradeCost));
+    const A = t.mods.add || {};
+    return Math.max(1, Math.round(u.cost.base * Math.pow(u.cost.growth || 1.14, t.levels[key] || 0) * factor(t.mods.mult.upgradeCost) * (1 + (A.upgradeCostPct || 0)) * (1 - Math.min(0.9, A.upgradeCostCut || 0)) + (A.upgradeCostFlat || 0)));
   }
 
   upgrade(t, key, pid = this.me) {
@@ -2620,7 +2734,7 @@ export class World {
         // hits a hero, a tower or the cavern
         let hitHero = null, hitMin = null;
         for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < h.r + p.r) { hitHero = P; break; } }
-        if (!hitHero) for (const m of this.minions.values()) if (!m.fly && Math.hypot(m.x - p.x, m.z - p.z) < m.r + p.r) { hitMin = m; break; }
+        if (!hitHero) for (const m of this.minions.values()) if (!m.fly && !m.down && Math.hypot(m.x - p.x, m.z - p.z) < m.r + p.r) { hitMin = m; break; }
         if (hitMin) { this.enemyProjHit(p, { kind: 'minion', id: hitMin.id }); done = true; }
         else if (hitHero) { this.enemyProjHit(p, { kind: 'hero', pid: hitHero.pid }); done = true; }
         else {

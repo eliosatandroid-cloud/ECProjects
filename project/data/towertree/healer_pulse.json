@@ -17,12 +17,23 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+5% firing rate (Healing Towers) per point.",
+  "description": "+5% firing rate (Healing Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "healer_balm",
     "healer_reach"
   ],
-  "branch": "healer_balm"
+  "branch": "healer_balm",
+  "creep": true
 }

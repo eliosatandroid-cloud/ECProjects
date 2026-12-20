@@ -22,11 +22,22 @@
       "stat": "groundDuration",
       "mode": "add",
       "perPoint": 0.15
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+6% burning-ground damage, +0.15s burning time (Venom Towers) per point.",
+  "description": "+6% burning-ground damage, +0.15s burning time (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_double"
   ],
-  "branch": "poison_potent"
+  "branch": "poison_potent",
+  "creep": true
 }

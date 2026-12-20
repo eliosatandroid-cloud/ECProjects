@@ -23,11 +23,22 @@
       "stat": "splitChance",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+5% chance to bounce on, +3% chance to split (Arrow Towers) per point.",
+  "description": "+5% chance to bounce on, +3% chance to split (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_evo_bodkin"
   ],
-  "branch": "arrow_evo_gale"
+  "branch": "arrow_evo_gale",
+  "creep": true
 }

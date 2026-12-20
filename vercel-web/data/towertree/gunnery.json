@@ -17,8 +17,19 @@
       "stat": "damage",
       "mode": "mult",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "+4% damage (all towers) per point.",
-  "branch": "gunnery"
+  "description": "+4% damage (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
+  "branch": "gunnery",
+  "creep": true
 }

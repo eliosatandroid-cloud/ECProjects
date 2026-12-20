@@ -18,12 +18,23 @@
       "stat": "gainColdArcane",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals arcane damage (with its own resistances and crit effect). +5% of cold hits added as arcane damage (Ice Towers) per point.",
+  "description": "Each hit also deals arcane damage (with its own resistances and crit effect). +5% of cold hits added as arcane damage (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "ice_evo_permafrost"
   ],
-  "branch": "ice_evo_glacier"
+  "branch": "ice_evo_glacier",
+  "creep": true
 }

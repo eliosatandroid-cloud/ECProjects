@@ -23,11 +23,22 @@
       "stat": "bounty",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Arcane Towers) per point.",
+  "description": "+12% damage to monsters under 35% health, +5% gold from monsters it kills (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_evo_elite"
   ],
-  "branch": "arcane_evo_core"
+  "branch": "arcane_evo_core",
+  "creep": true
 }

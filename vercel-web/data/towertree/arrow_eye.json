@@ -17,11 +17,22 @@
       "stat": "critChance",
       "mode": "add",
       "perPoint": 0.02
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+2% crit chance (Arrow Towers) per point.",
+  "description": "+2% crit chance (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_barbs"
   ],
-  "branch": "arrow_sharp"
+  "branch": "arrow_sharp",
+  "creep": true
 }

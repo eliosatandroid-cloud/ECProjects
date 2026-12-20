@@ -18,11 +18,22 @@
       "stat": "eliteDamage",
       "mode": "add",
       "perPoint": 0.12
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+12% damage to elites and bosses (Arcane Towers) per point.",
+  "description": "+12% damage to elites and bosses (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_evo_crit"
   ],
-  "branch": "arcane_evo_core"
+  "branch": "arcane_evo_core",
+  "creep": true
 }

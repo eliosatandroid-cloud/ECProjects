@@ -1,0 +1,27 @@
+{
+  "id": "all_eng_upg_flat",
+  "tree": "all",
+  "branch": "engineering",
+  "name": "Guild Rates",
+  "icon": "🤝",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": -1
+    }
+  ],
+  "requires": [
+    "all_eng_upg_pct"
+  ],
+  "description": "Upgrades for every tower cost 1 gold less per point (no limit; never below 1 gold)."
+}

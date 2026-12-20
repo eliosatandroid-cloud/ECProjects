@@ -17,11 +17,22 @@
       "stat": "eliteDamage",
       "mode": "add",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "+4% damage to elites and bosses (all towers) per point.",
+  "description": "+4% damage to elites and bosses (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
   "requires": [
     "all_sharp"
   ],
-  "branch": "gunnery"
+  "branch": "gunnery",
+  "creep": true
 }

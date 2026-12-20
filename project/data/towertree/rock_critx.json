@@ -17,12 +17,23 @@
       "stat": "novaChain",
       "mode": "add",
       "perPoint": 0.25
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 4,
-  "description": "Seismic novas chain +0.25 more times (Seismic Towers) per point.",
+  "description": "Seismic novas chain +0.25 more times (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_critpow"
   ],
-  "branch": "rock_reach"
+  "branch": "rock_reach",
+  "creep": true
 }

@@ -18,8 +18,19 @@
       "stat": "damage",
       "mode": "mult",
       "perPoint": 0.1
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+10% damage (Storm Towers) per point.",
-  "branch": "lightning_evo_core"
+  "description": "+10% damage (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "lightning_evo_core",
+  "creep": true
 }

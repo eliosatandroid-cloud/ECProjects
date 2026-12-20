@@ -17,11 +17,22 @@
       "stat": "range",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% range (Arcane Towers) per point.",
+  "description": "+3% range (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_runes"
   ],
-  "branch": "arcane_runes"
+  "branch": "arcane_runes",
+  "creep": true
 }

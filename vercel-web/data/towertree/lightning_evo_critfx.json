@@ -18,12 +18,23 @@
       "stat": "critEffect",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 8,
-  "description": "Crits count +8% stronger for their effect (Storm Towers) per point.",
+  "description": "Crits count +8% stronger for their effect (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_evo_gain_fire"
   ],
-  "branch": "lightning_evo_core"
+  "branch": "lightning_evo_core",
+  "creep": true
 }

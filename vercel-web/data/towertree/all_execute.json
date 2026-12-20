@@ -17,11 +17,22 @@
       "stat": "execute",
       "mode": "add",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "+4% damage to monsters under 35% health (all towers) per point.",
+  "description": "+4% damage to monsters under 35% health (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
   "requires": [
     "all_giant"
   ],
-  "branch": "gunnery"
+  "branch": "gunnery",
+  "creep": true
 }

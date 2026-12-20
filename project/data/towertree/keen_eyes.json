@@ -17,11 +17,22 @@
       "stat": "critChance",
       "mode": "add",
       "perPoint": 0.015
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "+1.5% crit chance (all towers) per point.",
+  "description": "+1.5% crit chance (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
   "requires": [
     "gunnery"
   ],
-  "branch": "gunnery"
+  "branch": "gunnery",
+  "creep": true
 }

@@ -17,12 +17,23 @@
       "stat": "poisonCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% poison crit power (stronger, longer weakening) (Venom Towers) per point.",
+  "description": "+8% poison crit power (stronger, longer weakening) (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_critfx"
   ],
-  "branch": "poison_sludge"
+  "branch": "poison_sludge",
+  "creep": true
 }

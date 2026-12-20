@@ -23,11 +23,22 @@
       "stat": "critDamage",
       "mode": "add",
       "perPoint": 0.12
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% crit chance, +0.12× crit multiplier (Venom Towers) per point.",
+  "description": "+3% crit chance, +0.12× crit multiplier (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_evo_core"
   ],
-  "branch": "poison_evo_core"
+  "branch": "poison_evo_core",
+  "creep": true
 }

@@ -1,0 +1,27 @@
+{
+  "id": "m_lucky",
+  "merc": "all",
+  "branch": "general",
+  "name": "Lucky Streak",
+  "icon": "🍀",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 2,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "perPoint": 0.005
+    }
+  ],
+  "description": "+0.5% crit chance per point, beyond Keen Eye (no limit; each point costs more).",
+  "requires": [
+    "m_keen"
+  ]
+}

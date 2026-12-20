@@ -22,12 +22,23 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +3% damage, +3% firing rate (Arrow Towers) per point.",
+  "description": "Capstone. +3% damage, +3% firing rate (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_ricochet",
     "arrow_bodkin"
   ],
-  "branch": "arrow_sharp"
+  "branch": "arrow_sharp",
+  "creep": true
 }

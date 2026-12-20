@@ -18,12 +18,23 @@
       "stat": "gainSeismicPhysical",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals physical damage (with its own resistances and crit effect). +5% of seismic hits added as physical damage (Seismic Towers) per point.",
+  "description": "Each hit also deals physical damage (with its own resistances and crit effect). +5% of seismic hits added as physical damage (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_evo_aftershock"
   ],
-  "branch": "rock_evo_titan"
+  "branch": "rock_evo_titan",
+  "creep": true
 }

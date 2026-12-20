@@ -18,12 +18,23 @@
       "stat": "gainLightningFire",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of lightning hits added as fire damage (Storm Towers) per point.",
+  "description": "Each hit also deals fire damage (with its own resistances and crit effect). +5% of lightning hits added as fire damage (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_evo_rod"
   ],
-  "branch": "lightning_evo_core"
+  "branch": "lightning_evo_core",
+  "creep": true
 }

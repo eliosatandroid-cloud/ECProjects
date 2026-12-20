@@ -17,12 +17,23 @@
       "stat": "critEffect",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Weaker crits already shock. Crits count +5% stronger for their effect (Storm Towers) per point.",
+  "description": "Weaker crits already shock. Crits count +5% stronger for their effect (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_rod"
   ],
-  "branch": "lightning_quick"
+  "branch": "lightning_quick",
+  "creep": true
 }

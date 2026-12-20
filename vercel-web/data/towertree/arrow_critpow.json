@@ -17,12 +17,23 @@
       "stat": "physicalCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% physical crit power (stronger, longer stun) (Arrow Towers) per point.",
+  "description": "+8% physical crit power (stronger, longer stun) (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_critfx"
   ],
-  "branch": "arrow_draw"
+  "branch": "arrow_draw",
+  "creep": true
 }

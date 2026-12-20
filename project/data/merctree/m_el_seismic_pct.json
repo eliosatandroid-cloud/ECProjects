@@ -1,0 +1,27 @@
+{
+  "id": "m_el_seismic_pct",
+  "merc": "all",
+  "branch": "el_seismic",
+  "name": "Earthbound",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "seismicDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% seismic damage per point (no limit).",
+  "requires": [
+    "m_el_seismic_flat"
+  ]
+}

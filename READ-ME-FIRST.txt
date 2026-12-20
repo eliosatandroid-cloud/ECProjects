@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v16
+Heroes, Towers, Monsters (HTM) v17
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -16,7 +16,7 @@ project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
   After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/HTM-offline.html).
-  README.md: everything new (v16, The Village Update: campaign world map, 7 missions, mercenary skills and skill tree, tavern fix; v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
+  README.md: everything new (v17, The Village Update part 2: merc gifts and unlimited skills, fainting, merc/monster AI, tower cost rework, unlimited difficulty with monster resistances, map zoom, village fixes; v16, The Village Update: campaign world map, 7 missions, mercenary skills and skill tree, tavern fix; v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
 
 Vercel settings (if you deploy by dragging the folder into an existing project):
   Settings > Build and Deployment: Framework "Other", Build Command, Install Command and Output Directory

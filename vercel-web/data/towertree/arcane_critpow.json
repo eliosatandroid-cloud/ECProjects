@@ -17,12 +17,23 @@
       "stat": "arcaneCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% arcane crit power (stronger, longer disruption) (Arcane Towers) per point.",
+  "description": "+8% arcane crit power (stronger, longer disruption) (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_critfx"
   ],
-  "branch": "arcane_runes"
+  "branch": "arcane_runes",
+  "creep": true
 }

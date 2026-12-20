@@ -20,8 +20,8 @@
       "perPoint": 0.01
     }
   ],
-  "description": "+1% crit chance per point.",
-  "maxPoints": 15,
+  "description": "+1% crit chance per point (attacks and skills).",
+  "maxPoints": 25,
   "requires": [
     "m_might"
   ]

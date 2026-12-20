@@ -22,12 +22,23 @@
       "stat": "splitChance",
       "mode": "add",
       "perPoint": 0.01
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+2% chance to bounce on, +1% chance to split (Arrow Towers) per point.",
+  "description": "+2% chance to bounce on, +1% chance to split (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_bounce"
   ],
-  "branch": "arrow_sharp"
+  "branch": "arrow_sharp",
+  "creep": true
 }

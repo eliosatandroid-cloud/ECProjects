@@ -18,11 +18,22 @@
       "stat": "pierceChance",
       "mode": "add",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Now and then a huge bolt goes through every monster in a line. +4% chance of a piercing ballista bolt (Arrow Towers) per point.",
+  "description": "Now and then a huge bolt goes through every monster in a line. +4% chance of a piercing ballista bolt (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_evo_gale"
   ],
-  "branch": "arrow_evo_gale"
+  "branch": "arrow_evo_gale",
+  "creep": true
 }

@@ -17,8 +17,19 @@
       "stat": "damage",
       "mode": "mult",
       "perPoint": 0.01
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
-  "description": "Mastery: no limit. +1% damage (all towers) per point.",
-  "branch": "mastery_damage"
+  "description": "Mastery: no limit. +1% damage (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
+  "branch": "mastery_damage",
+  "creep": true
 }

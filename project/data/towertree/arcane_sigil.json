@@ -17,12 +17,23 @@
       "stat": "markChance",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Marked monsters take more damage from everything. +3% chance to mark (Arcane Towers) per point.",
+  "description": "Marked monsters take more damage from everything. +3% chance to mark (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_giant"
   ],
-  "branch": "arcane_power"
+  "branch": "arcane_power",
+  "creep": true
 }

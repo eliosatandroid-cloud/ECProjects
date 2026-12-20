@@ -385,6 +385,8 @@ export class Scene {
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
+        case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} fainted (${e.t} s)`, color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
+        case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} is back up!`, color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
         case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) v.atk = 0; if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
         case 'minionHurt': { const v = this.minionViews.get(e.id); if (v) v.flash = 0.12; break; }
@@ -699,6 +701,8 @@ export class Scene {
       v.walk += sp * dt * 2.6;
       if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
       v.flash = Math.max(0, (v.flash || 0) - dt);
+      v.lie = (v.lie || 0) + ((mn.down ? 1 : 0) - (v.lie || 0)) * Math.min(1, dt * 7); // v17: a fainted mercenary lies on the ground
+      if (mn.down) { v.move = 0; v.atk = -1; }
       if (!v.merc && Math.random() < dt * (v.decoy ? 3 : 1.5)) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 1.2, v.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, 0.7, 0.08, v.col, 0);
     }
     for (const id of this.minionViews.keys()) if (!(w.minions && w.minions.has(id))) this.minionViews.delete(id);
@@ -849,6 +853,10 @@ export class Scene {
       if (!this.inView(v.x, v.z, 120)) continue;
       const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.4 + v.id) * v.fly.bob : 0;
       this.poseActor(v, v.x, v.z, v.face, v.scale, lift);
+      if (v.m && v.m.down && v.lie > 0.6 && this.gfx.particles > 0) { // ... with stars going round its head
+        const W = v.model.root.world, hy = 1.45, hx = W[4] * hy + W[12], hz = W[6] * hy + W[14], top = W[5] * hy + W[13] + 0.35;
+        for (let k = 0; k < 4; k++) { const a = this.time * 3.2 + k * 1.571; this.emit(hx + Math.cos(a) * 0.5, top + Math.sin(a * 2) * 0.06, hz + Math.sin(a) * 0.5, 0, 0, 0, 0.08, 0.16, [1, 0.9, 0.35], 0); }
+      }
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? null : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }

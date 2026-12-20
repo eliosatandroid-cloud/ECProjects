@@ -18,12 +18,23 @@
       "stat": "gainFireSeismic",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Each hit also deals seismic damage (with its own resistances and crit effect). +5% of fire hits added as seismic damage (Fire Towers) per point.",
+  "description": "Each hit also deals seismic damage (with its own resistances and crit effect). +5% of fire hits added as seismic damage (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_evo_pyre"
   ],
-  "branch": "fire_evo_inferno"
+  "branch": "fire_evo_inferno",
+  "creep": true
 }

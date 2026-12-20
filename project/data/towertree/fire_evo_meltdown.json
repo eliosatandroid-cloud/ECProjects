@@ -18,11 +18,22 @@
       "stat": "shred",
       "mode": "add",
       "perPoint": 3
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Each hit strips 3 armour (Fire Towers) per point.",
+  "description": "Each hit strips 3 armour (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_evo_inferno"
   ],
-  "branch": "fire_evo_inferno"
+  "branch": "fire_evo_inferno",
+  "creep": true
 }

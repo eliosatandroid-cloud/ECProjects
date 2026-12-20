@@ -1,0 +1,24 @@
+{
+  "id": "m_el_poison_flat",
+  "merc": "all",
+  "branch": "el_poison",
+  "name": "Venom Touch",
+  "icon": "🧪",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "poisonFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 poison damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

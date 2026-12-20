@@ -17,12 +17,23 @@
       "stat": "critEffect",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 10,
-  "description": "Weaker crits already weakening. Crits count +5% stronger for their effect (Venom Towers) per point.",
+  "description": "Weaker crits already weakening. Crits count +5% stronger for their effect (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_spout"
   ],
-  "branch": "poison_sludge"
+  "branch": "poison_sludge",
+  "creep": true
 }

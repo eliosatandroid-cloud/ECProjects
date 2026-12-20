@@ -17,12 +17,23 @@
       "stat": "fireCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% fire crit power (stronger, longer burning) (Fire Towers) per point.",
+  "description": "+8% fire crit power (stronger, longer burning) (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_critfx"
   ],
-  "branch": "fire_fuel"
+  "branch": "fire_fuel",
+  "creep": true
 }

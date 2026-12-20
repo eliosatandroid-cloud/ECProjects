@@ -1,0 +1,28 @@
+{
+  "id": "m_el_cold_critp",
+  "merc": "all",
+  "branch": "el_cold",
+  "name": "Harsh Crits",
+  "icon": "💢",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "coldCritPower",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% cold crit power per point: its cold crits hit with a stronger effect.",
+  "maxPoints": 15,
+  "requires": [
+    "m_el_cold_pct"
+  ]
+}

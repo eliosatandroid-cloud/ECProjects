@@ -17,8 +17,19 @@
       "stat": "range",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% range (Seismic Towers) per point.",
-  "branch": "rock_reach"
+  "description": "+3% range (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "rock_reach",
+  "creep": true
 }

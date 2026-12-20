@@ -11,7 +11,7 @@
   "cost": {
     "gem": "topaz",
     "base": 1,
-    "growth": 1.3
+    "growth": 1.25
   },
   "effects": [
     {
@@ -20,7 +20,6 @@
       "perPoint": 0.06
     }
   ],
-  "description": "Song of Storms: +6% strength per point.",
-  "maxPoints": 20,
+  "description": "Song of Storms: +6% strength per point (no limit).",
   "skill": "storms"
 }

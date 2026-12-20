@@ -22,12 +22,23 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +4% damage, +3% firing rate (Arcane Towers) per point.",
+  "description": "Capstone. +4% damage, +3% firing rate (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_resonance",
     "arcane_sigil"
   ],
-  "branch": "arcane_power"
+  "branch": "arcane_power",
+  "creep": true
 }

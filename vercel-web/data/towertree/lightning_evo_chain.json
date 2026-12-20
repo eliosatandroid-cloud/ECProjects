@@ -18,11 +18,22 @@
       "stat": "chains",
       "mode": "add",
       "perPoint": 0.2
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+0.2 bolt jumps (fractions are chances) (Storm Towers) per point.",
+  "description": "+0.2 bolt jumps (fractions are chances) (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_evo_core"
   ],
-  "branch": "lightning_evo_core"
+  "branch": "lightning_evo_core",
+  "creep": true
 }

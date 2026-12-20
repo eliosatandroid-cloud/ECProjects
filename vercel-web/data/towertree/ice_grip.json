@@ -22,12 +22,23 @@
       "stat": "slow",
       "mode": "add",
       "perPoint": 0.01
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +4% damage, +1% slow (Ice Towers) per point.",
+  "description": "Capstone. +4% damage, +1% slow (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "ice_deep",
     "ice_crack"
   ],
-  "branch": "ice_bite"
+  "branch": "ice_bite",
+  "creep": true
 }

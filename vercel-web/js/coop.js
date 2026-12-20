@@ -164,7 +164,7 @@ export class HostSession {
       ga: w.gates.map((g) => (g.active ? 1 : 0)).join(''), cv: [r1(w.cavern.hp), Math.round(w.cavern.maxHp)], bf: w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null, kl: w.kills };
     s.h = [...w.players.values()].map((P) => { const h = P.hero; return [P.pid, r2(h.x), r2(h.z), r2(h.face), Math.round(h.hp), Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.invuln > 0 ? 1 : 0, h.dashT > 0 ? 1 : 0, r1(h.respawn || 0), h.auraOn ? h.aura : 0]; });
     // minions and effigies (v12): id, owner, kind, x, z, face, hp, max hp, flags (1 effigy, 2 moving), class of an effigy's hero
-    s.mi = [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), r2(m.face), Math.ceil(m.hp), Math.round(m.maxHp), (m.decoy ? 1 : 0) | (m.moving ? 2 : 0), m.classId || 0, m.r, m.name || 0]);
+    s.mi = [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), r2(m.face), Math.ceil(m.hp), Math.round(m.maxHp), (m.decoy ? 1 : 0) | (m.moving ? 2 : 0) | (m.down ? 4 : 0), m.classId || 0, m.r, m.name || 0]);
     // monsters: what they are the first time, then just where they are
     const en = [];
     s.e = [];
@@ -328,7 +328,7 @@ export class ClientSession {
     const seen = new Set();
     if (s.mi) { // minions: keep the same objects so they move smoothly
       const keep = new Map();
-      for (const [id, owner, kind, x, z, face, hp, maxHp, fl, cls, r, nm] of s.mi) { const m = w.minions.get(id) || { id }; Object.assign(m, { owner, kind, x, z, face, hp, maxHp, decoy: !!(fl & 1), moving: fl & 2 ? 1 : 0, classId: cls || null, r: r || 0.4, name: nm || null, merc: String(kind).startsWith('merc:') }); keep.set(id, m); }
+      for (const [id, owner, kind, x, z, face, hp, maxHp, fl, cls, r, nm] of s.mi) { const m = w.minions.get(id) || { id }; Object.assign(m, { owner, kind, x, z, face, hp, maxHp, decoy: !!(fl & 1), moving: fl & 2 ? 1 : 0, down: !!(fl & 4), classId: cls || null, r: r || 0.4, name: nm || null, merc: String(kind).startsWith('merc:') }); keep.set(id, m); }
       w.minions = keep;
     }
     for (const [pid, x, z, face, hp, maxHp, level, xp, dead, inv, dash, resp, au] of s.h) {

@@ -23,12 +23,23 @@
       "stat": "aoe",
       "mode": "mult",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 4,
-  "description": "Seismic novas reach further through a crowd. Seismic novas chain +0.5 more times, +4% area (Seismic Towers) per point.",
+  "description": "Seismic novas reach further through a crowd. Seismic novas chain +0.5 more times, +4% area (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_evo_monolith"
   ],
-  "branch": "rock_evo_titan"
+  "branch": "rock_evo_titan",
+  "creep": true
 }

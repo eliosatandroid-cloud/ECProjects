@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { rollMercSkills, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
@@ -59,6 +59,10 @@ export class UI {
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
+    const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(1, Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
+    $('diff-minus10').addEventListener('click', () => stepDiff(-10));
+    $('diff-plus10').addEventListener('click', () => stepDiff(10));
+    $('diff-max').addEventListener('click', () => stepDiff('top'));
     $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike !== false));
     $('rogue-tog').addEventListener('change', (e) => { this.P.settings.roguelike = e.target.checked; saveProfile(this.P); this.renderRegionFoot(); });
     $('hero-tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; this.heroTab = t.dataset.tab; this.renderHero(); });
@@ -229,7 +233,8 @@ export class UI {
       nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" y="-2.3">${esc(r.name)}</text></g>`;
     }
     const [hx, hy] = home && home.map ? pos(home) : [6, 4];
-    const svg = `<svg viewBox="0 0 100 62.5" preserveAspectRatio="xMidYMid meet" class="wmap">
+    const V = this.mapView || (this.mapView = { x: 0, y: 0, w: 100 });
+    const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${V.w * 0.625}" preserveAspectRatio="xMidYMid meet" class="wmap">
       <defs>
         <pattern id="wm-hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="rgba(60,50,30,.18)" stroke-width=".35"/></pattern>
         <radialGradient id="wm-fog" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#d9cdb0" stop-opacity=".2"/><stop offset="1" stop-color="#bfb193" stop-opacity=".85"/></radialGradient>
@@ -254,8 +259,10 @@ export class UI {
       <g class="nodes">${nodes}</g>
       <g class="compass" transform="translate(95 57)"><circle r="2.4"/><path d="M0 -2 L0.6 0 L0 2 L-0.6 0 Z"/><text y="-2.8">N</text></g>
     </svg>`;
-    $('world-map').innerHTML = svg;
+    $('world-map').innerHTML = svg + `<div class="wm-zoom"><button class="btn round" data-wz="1" title="Zoom in">+</button><button class="btn round" data-wz="-1" title="Zoom out">−</button><button class="btn round" data-wz="0" title="Whole map">⤢</button></div>`;
+    this.wireMapZoom();
     for (const g of $('world-map').querySelectorAll('.node[data-id]')) g.addEventListener('click', () => {
+      if (this.mapDragged) return; // the end of a drag, not a click
       const r = D.regions[g.dataset.id];
       this.mapFocus = r.id;
       if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(D, P, r)); this.rememberPick(); this.game.previewRegion(r.id); }
@@ -277,15 +284,51 @@ export class UI {
     this.renderRegionFoot();
   }
 
+  /** v17: zoom (wheel, pinch, buttons) and drag on the world map; the view is a viewBox kept between redraws. */
+  setMapView(z, fx = 0.5, fy = 0.5) {
+    const V = this.mapView, w = Math.max(18, Math.min(100, V.w / z)), h = w * 0.625;
+    const cx = V.x + V.w * fx, cy = V.y + V.w * 0.625 * fy;
+    V.x = Math.max(0, Math.min(100 - w, cx - w * fx)); V.y = Math.max(0, Math.min(62.5 - h, cy - h * fy)); V.w = w;
+    const svg = $('world-map').querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${h}`);
+  }
+  wireMapZoom() {
+    const host = $('world-map');
+    host.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = +b.dataset.wz; if (!k) { this.mapView = { x: 0, y: 0, w: 100 }; this.setMapView(1); } else this.setMapView(k > 0 ? 1.4 : 1 / 1.4); }));
+    if (host.dataset.zoomWired) return;
+    host.dataset.zoomWired = '1';
+    // where a screen point falls inside the drawn map (0..1 across and down), letterboxing allowed for
+    const frac = (cx, cy) => { const svg = host.querySelector('svg.wmap'), r = svg.getBoundingClientRect(), s = Math.min(r.width / 100, r.height / 62.5), w = 100 * s, h = 62.5 * s, ox = r.left + (r.width - w) / 2, oy = r.top + (r.height - h) / 2; return [Math.max(0, Math.min(1, (cx - ox) / w)), Math.max(0, Math.min(1, (cy - oy) / h)), w]; };
+    host.addEventListener('wheel', (e) => { e.preventDefault(); const [fx, fy] = frac(e.clientX, e.clientY); this.setMapView(e.deltaY < 0 ? 1.15 : 1 / 1.15, fx, fy); }, { passive: false });
+    const pts = new Map(); let pinch = 0, last = null, moved = 0;
+    host.addEventListener('pointerdown', (e) => { if (e.target.closest('.wm-zoom')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; moved = 0; this.mapDragged = false; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    host.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch > 0) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 1) return;
+        const [fx, fy] = frac((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); this.setMapView(d / pinch, fx, fy); pinch = d; this.mapDragged = true; return;
+      }
+      if (pts.size !== 1 || !last) return;
+      const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 6) return;
+      this.mapDragged = true;
+      const [, , wpx] = frac(e.clientX, e.clientY), V = this.mapView, k = V.w / wpx;
+      V.x = Math.max(0, Math.min(100 - V.w, V.x - dx * k)); V.y = Math.max(0, Math.min(62.5 - V.w * 0.625, V.y - dy * k));
+      const svg = host.querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * 0.625}`);
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { last = null; setTimeout(() => { this.mapDragged = false; }, 0); } };
+    host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  }
+
   /** The save keeps the map and difficulty picked last (also before a run is started). */
   rememberPick() { this.P.last = { ...(this.P.last || {}), region: this.regionSel, difficulty: this.diff }; saveProfile(this.P); }
 
   renderRegionFoot() {
     const r = this.data.regions[this.regionSel], maxD = maxDifficulty(this.data, this.P, r), D = this.data.game.difficulty || {};
     $('diff-val').textContent = this.diff;
-    $('diff-minus').disabled = this.diff <= 1; $('diff-plus').disabled = this.diff >= maxD;
+    $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= 1; $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
-    $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff >= maxD && maxD < (D.levels || 10) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
+    $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff > 1 ? ` · Each monster: ${this.diff}% resistance spread at random over 8 kinds` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
     { const on = this.P.settings.roguelike !== false; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Pick a column of run-only cards at each level' : 'Levels only raise your basic stats'; }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
@@ -329,7 +372,7 @@ export class UI {
     for (const m of r.mountains || []) band(m.side, m.color2 || '#857c70', s * 0.07);
     if (r.drop) { band(r.drop.side, (r.drop.valley || '#4a6a42'), s * (0.5 - (r.drop.at || 0) / 2)); }
     if (r.pools) { ctx.fillStyle = (r.water && r.water.color2) || '#2e6a8c'; for (const [px, py, pr] of [[0.25, 0.3, 0.08], [0.7, 0.25, 0.06], [0.72, 0.68, 0.09], [0.3, 0.75, 0.06]]) { ctx.beginPath(); ctx.ellipse(ox + px * s, oy + py * s, pr * s, pr * s * 0.7, 0, 0, Math.PI * 2); ctx.fill(); } }
-    for (const row of r.rows || []) { const zz = oy + (((r.start || [0, 0])[1] + 1) / 2) * s; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
+    if ((r.rows || []).length) { const zz = oy + (((r.start || [0, 0])[1] + 1) / 2) * s; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
     // a few props
     let seed = r.id.length * 97;
     const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -1055,7 +1098,7 @@ export class UI {
       if (P.merc && !confirm(`Send ${P.merc.name} away and hire a new ${td.name.toLowerCase()}? Their gear goes back to your bag, but every gem spent on their skill tree is lost.`)) return;
       P.gold -= price;
       const names = td.names || [td.name];
-      P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, skills: rollMercSkills(td), tree: {} }; // v16: two skills at random
+      P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, skills: rollMercSkills(td), elements: rollMercElements(td), tree: {} }; // two skills and two damage types at random
       for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, mods: 0 }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
       saveProfile(P); this.game.sfx('levelup'); this.toast(`${P.merc.name} the ${td.name} joins you!`, `Knows ${mercSkillList(D, P).map((k) => k.name).join(' and ')}. Train them under 🛡 Mercenary.`, 3.2); this.renderTavern(); this.updateMercButtons();
     });
@@ -1084,7 +1127,8 @@ export class UI {
     if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = '<div class="muted">No mercenary yet. Hire one at the 🍺 Tavern in Haven.</div>'; return; }
     const nodes = mercNodes(D, P), skills = mercSkillList(D, P);
     const branches = [{ id: 'general', name: 'General', icon: '⭐', sub: 'Health, armour, speed' }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: 'Basic attack' },
-      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? 'Song' : k.kind === 'bless' ? 'Blessing' : k.kind === 'heal' ? 'Heal' : 'Skill', emp: k.empowered }))];
+      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? 'Song' : k.kind === 'bless' ? 'Blessing' : k.kind === 'heal' ? 'Heal' : 'Skill', emp: k.empowered })),
+      ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIcon(D, el) || '✦', sub: 'Damage type' }))];
     if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
     const pts = (b) => mercBranchPoints(D, M, b);
     col.innerHTML = `<div class="merc-head"><b>${esc(def.icon || '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${b.icon}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
@@ -1113,7 +1157,8 @@ export class UI {
         (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
         (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` : '') + '</div>';
     } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${esc(def.basic.icon)} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
-    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${esc(def.basic.icon + ' ' + def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${esc(x.icon)} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">The two skills are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
+    else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${esc(typeIcon(D, el) || '')} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
+    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${esc(def.basic.icon + ' ' + def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${esc(x.icon)} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
     const n = this.selMercNode && D.merctree[this.selMercNode];
     if (n) {
       const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {};
@@ -1547,12 +1592,14 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label>`;
+      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label>`;
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
       $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion); S.broadcastLobby(); });
       $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
+      $('lobby-dm10').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 10); S.broadcastLobby(); });
+      $('lobby-dp10').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 10); S.broadcastLobby(); });
     } else {
       const r = lob && D.regions[lob.region];
       $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b> · difficulty ${lob.difficulty} · roguelike level ups ${lob.rogue === false ? 'off' : 'on'}</div>` : '';

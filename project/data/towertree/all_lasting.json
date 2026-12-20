@@ -17,12 +17,23 @@
       "stat": "critDuration",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": 1
     }
   ],
   "maxPoints": 10,
-  "description": "+3% crit effect duration (all towers) per point.",
+  "description": "+3% crit effect duration (all towers) per point. Each point also adds 1 gold to the build and upgrade cost of every tower.",
   "requires": [
     "all_mending"
   ],
-  "branch": "masonry"
+  "branch": "masonry",
+  "creep": true
 }

@@ -139,6 +139,14 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v17: The Village Update, part 2
+
+- Mercenaries: `elements` (2 damage gifts rolled at hire; `data/merctree/m_el_*`), unlimited power nodes, crit nodes, fainting (`game.tavern.faintTime` 10 s, `faintGemsPerSecond` 100, Second Wind shortens it; `m.down`), prototype-style movement for ranged minions (`game.mercAI.keepAway`, `followDistance`).
+- Ranged monsters back off / sidestep between shots when a hero or minion is their target.
+- Tower costs: `buildCostFlat`, `buildCostPct`, `upgradeCostFlat`, `upgradeCostPct`, `upgradeCostCut` (max 90%); power nodes carry `"creep": true` cost effects.
+- Difficulty: `game.difficulty.levels` 0 = no top; `resistPerLevel`, `resistCap`: random per-monster resistances (`e.dres`, `e.critRes`).
+- World map zoom/pan; caches use `World.heroReach()`; the village palisade seals the tiles beside the gate.
+
 ## New in v16: The Village Update
 
 - **Campaign and world map**: regions have `campaign` (mission number), `map: {x, y}` (percent of the world map), `unlock: {region, wave}` (opens when that wave's boss is beaten: `profile.cleared`), optional `linkFrom` (which node the road is drawn from) and `soon: true` (shown, not playable).

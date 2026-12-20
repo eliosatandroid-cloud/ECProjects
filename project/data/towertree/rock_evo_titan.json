@@ -18,8 +18,19 @@
       "stat": "damage",
       "mode": "mult",
       "perPoint": 0.12
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+12% damage (Seismic Towers) per point.",
-  "branch": "rock_evo_titan"
+  "description": "+12% damage (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "rock_evo_titan",
+  "creep": true
 }

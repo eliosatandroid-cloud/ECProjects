@@ -1,0 +1,24 @@
+{
+  "id": "m_el_seismic_flat",
+  "merc": "all",
+  "branch": "el_seismic",
+  "name": "Stone Touch",
+  "icon": "🪨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "seismicFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 seismic damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

@@ -18,11 +18,22 @@
       "stat": "heal",
       "mode": "mult",
       "perPoint": 0.1
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+10% healing (Healing Towers) per point.",
+  "description": "+10% healing (Healing Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "healer_evo_fury"
   ],
-  "branch": "healer_evo_core"
+  "branch": "healer_evo_core",
+  "creep": true
 }

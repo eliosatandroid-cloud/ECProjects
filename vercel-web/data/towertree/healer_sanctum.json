@@ -22,12 +22,23 @@
       "stat": "range",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +6% healing, +3% range (Healing Towers) per point.",
+  "description": "Capstone. +6% healing, +3% range (Healing Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "healer_grace",
     "healer_bloom"
   ],
-  "branch": "healer_balm"
+  "branch": "healer_balm",
+  "creep": true
 }

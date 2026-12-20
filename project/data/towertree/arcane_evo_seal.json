@@ -23,11 +23,22 @@
       "stat": "markAmp",
       "mode": "add",
       "perPoint": 0.02
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+6% chance to mark, +2% damage taken by marked monsters (Arcane Towers) per point.",
+  "description": "+6% chance to mark, +2% damage taken by marked monsters (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_evo_core"
   ],
-  "branch": "arcane_evo_core"
+  "branch": "arcane_evo_core",
+  "creep": true
 }

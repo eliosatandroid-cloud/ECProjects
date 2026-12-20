@@ -1,0 +1,24 @@
+{
+  "id": "m_el_fire_flat",
+  "merc": "all",
+  "branch": "el_fire",
+  "name": "Ember Touch",
+  "icon": "🔥",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "fireFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 fire damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

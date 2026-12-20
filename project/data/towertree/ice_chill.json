@@ -17,8 +17,19 @@
       "stat": "slow",
       "mode": "add",
       "perPoint": 0.02
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+2% slow (Ice Towers) per point.",
-  "branch": "ice_chill"
+  "description": "+2% slow (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "ice_chill",
+  "creep": true
 }

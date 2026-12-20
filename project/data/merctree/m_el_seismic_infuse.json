@@ -1,0 +1,53 @@
+{
+  "id": "m_el_seismic_infuse",
+  "merc": "all",
+  "branch": "el_seismic",
+  "name": "Infused",
+  "icon": "🌀",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "gainFireSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "gainColdSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "gainLightningSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "gainPoisonSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "gainArcaneSeismic",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "All its other hits also deal seismic damage: +4% of the hit per point.",
+  "maxPoints": 15,
+  "requires": [
+    "m_el_seismic_pct"
+  ]
+}

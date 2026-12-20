@@ -17,11 +17,22 @@
       "stat": "execute",
       "mode": "add",
       "perPoint": 0.06
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+6% damage to monsters under 35% health (Storm Towers) per point.",
+  "description": "+6% damage to monsters under 35% health (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_eye"
   ],
-  "branch": "lightning_volt"
+  "branch": "lightning_volt",
+  "creep": true
 }

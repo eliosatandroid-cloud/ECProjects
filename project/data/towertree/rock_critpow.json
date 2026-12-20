@@ -17,12 +17,23 @@
       "stat": "seismicCritPower",
       "mode": "add",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "+8% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point.",
+  "description": "+8% seismic crit power (stronger, longer quake (knockback, stun, nova)) (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_critfx"
   ],
-  "branch": "rock_reach"
+  "branch": "rock_reach",
+  "creep": true
 }

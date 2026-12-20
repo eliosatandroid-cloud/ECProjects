@@ -23,11 +23,22 @@
       "stat": "extraProjChance",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+10% area, +5% chance of an extra shot (Fire Towers) per point.",
+  "description": "+10% area, +5% chance of an extra shot (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_evo_napalm"
   ],
-  "branch": "fire_evo_inferno"
+  "branch": "fire_evo_inferno",
+  "creep": true
 }

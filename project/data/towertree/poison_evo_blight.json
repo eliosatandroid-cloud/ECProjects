@@ -23,11 +23,22 @@
       "stat": "groundDps",
       "mode": "mult",
       "perPoint": 0.1
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +8% damage, +10% burning-ground damage (Venom Towers) per point.",
+  "description": "Capstone. +8% damage, +10% burning-ground damage (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_evo_pestilence"
   ],
-  "branch": "poison_evo_core"
+  "branch": "poison_evo_core",
+  "creep": true
 }

@@ -17,12 +17,23 @@
       "stat": "bounceChance",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% chance to bounce on (Arrow Towers) per point.",
+  "description": "+3% chance to bounce on (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_volley",
     "arrow_split"
   ],
-  "branch": "arrow_sharp"
+  "branch": "arrow_sharp",
+  "creep": true
 }

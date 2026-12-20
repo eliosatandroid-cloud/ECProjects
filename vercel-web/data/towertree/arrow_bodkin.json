@@ -17,12 +17,23 @@
       "stat": "armourPierce",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
   "maxPoints": 15,
-  "description": "Ignores 5% of monster armour (Arrow Towers) per point.",
+  "description": "Ignores 5% of monster armour (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_giant"
   ],
-  "branch": "arrow_sharp"
+  "branch": "arrow_sharp",
+  "creep": true
 }

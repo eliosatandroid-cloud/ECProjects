@@ -1,0 +1,27 @@
+{
+  "id": "all_eng_flat",
+  "tree": "all",
+  "branch": "engineering",
+  "name": "Supply Lines",
+  "icon": "🪵",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "buildCostFlat",
+      "mode": "add",
+      "perPoint": -1
+    }
+  ],
+  "requires": [
+    "engineering"
+  ],
+  "description": "Every tower costs 1 gold less to build per point (no limit; never below 1 gold)."
+}

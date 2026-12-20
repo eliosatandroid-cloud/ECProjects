@@ -484,18 +484,26 @@ export function rollMercSkills(def) {
   while (out.length < (def.randomSkills || 2) && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
 }
+const MERC_ELEMENTS = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane', 'seismic'];
+/** Two damage types the mercenary can learn (never its basic attack's own type): their branches show in its tree (v17). */
+export function rollMercElements(def) {
+  const own = (def.attack && def.attack.damageType) || 'physical', pool = MERC_ELEMENTS.filter((t) => t !== own), out = [];
+  while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
 /** The hired mercenary, with skills rolled and a tree (older saves get theirs now). */
 export function ensureMerc(data, profile) {
   const M = profile.merc, def = M && data.mercenaries[M.type];
   if (!def) return null;
   if (!Array.isArray(M.skills) || !M.skills.length || M.skills.some((k) => !(def.skills || {})[k])) M.skills = rollMercSkills(def);
   if (!M.tree) M.tree = {};
+  if (!Array.isArray(M.elements) || M.elements.length < 2) M.elements = rollMercElements(def);
   return M;
 }
 /** Tree nodes for this mercenary: every merc's general ones, its type's basic attack, and the branches of the skills it knows. */
 export function mercNodes(data, profile) {
   const M = ensureMerc(data, profile); if (!M) return [];
-  return Object.values(data.merctree || {}).filter((n) => (n.merc === 'all' || n.merc === M.type) && (!n.skill || M.skills.includes(n.skill)));
+  return Object.values(data.merctree || {}).filter((n) => (n.merc === 'all' || n.merc === M.type) && (!n.skill || M.skills.includes(n.skill)) && (!n.branch.startsWith('el_') || M.elements.includes(n.branch.slice(3))));
 }
 export function mercBranchPoints(data, M, branch, skip) {
   let v = 0;
@@ -554,7 +562,7 @@ export function mercStats(data, profile, level) {
   for (const [id, r] of Object.entries(M.tree || {})) { const n = data.merctree && data.merctree[id]; if (!n || !(r > 0)) continue; for (const e of n.effects || []) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.perPoint * r; else add[e.stat] = (add[e.stat] || 0) + e.perPoint * r; } } // v16: the skill tree
   for (const uid of Object.values(M.equip || {})) { const it = inv.bag.find((x) => x.uid === uid); for (const e of itemEffects(data, it)) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.value; else add[e.stat] = (add[e.stat] || 0) + e.value; } }
   const out = {};
-  for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (['damage', 'attackSpeed', 'moveSpeed', 'basicDamage', 'basicRate', 'attackRange'].includes(k) ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
+  for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (['damage', 'attackSpeed', 'moveSpeed', 'basicDamage', 'basicRate', 'attackRange'].includes(k) || /^(physical|fire|cold|lightning|poison|arcane|seismic)Damage$/.test(k) ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
   const main = inv.bag.find((x) => x.uid === (M.equip || {}).mainHand);
   out.weapon = main ? main.base : null;
   return out;
@@ -731,10 +739,10 @@ export function regionUnlocked(data, profile, region) {
 
 /** Highest difficulty the player may pick in a region (difficulty n+1 opens after reaching "unlockWave" on n). */
 export function maxDifficulty(data, profile, region) {
-  const levels = (data.game.difficulty && data.game.difficulty.levels) || 10;
-  if (profile.settings.unlockAll) return levels;
+  const levels = (data.game.difficulty && data.game.difficulty.levels) || 0; // 0: no top (v17)
+  if (profile.settings.unlockAll) return levels > 0 ? levels : 999;
   const need = (data.game.difficulty && data.game.difficulty.unlockWave) || 10;
   let d = 1;
-  while (d < levels && (profile.best[`${region.id}:${d}`] || 0) >= need) d++;
+  while ((levels <= 0 || d < levels) && (profile.best[`${region.id}:${d}`] || 0) >= need) d++;
   return d;
 }

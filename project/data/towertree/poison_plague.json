@@ -22,12 +22,23 @@
       "stat": "aoe",
       "mode": "mult",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +4% damage, +3% area (Venom Towers) per point.",
+  "description": "Capstone. +4% damage, +3% area (Venom Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "poison_miasma",
     "poison_corrode"
   ],
-  "branch": "poison_potent"
+  "branch": "poison_potent",
+  "creep": true
 }

@@ -1,0 +1,27 @@
+{
+  "id": "m_el_arcane_pct",
+  "merc": "all",
+  "branch": "el_arcane",
+  "name": "Arcane Gift",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "arcaneDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% arcane damage per point (no limit).",
+  "requires": [
+    "m_el_arcane_flat"
+  ]
+}

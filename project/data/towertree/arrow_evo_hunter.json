@@ -23,11 +23,22 @@
       "stat": "execute",
       "mode": "add",
       "perPoint": 0.06
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+8% gold from monsters it kills, +6% damage to monsters under 35% health (Arrow Towers) per point.",
+  "description": "+8% gold from monsters it kills, +6% damage to monsters under 35% health (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arrow_evo_deadeye"
   ],
-  "branch": "arrow_evo_gale"
+  "branch": "arrow_evo_gale",
+  "creep": true
 }

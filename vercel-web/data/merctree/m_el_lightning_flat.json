@@ -1,0 +1,24 @@
+{
+  "id": "m_el_lightning_flat",
+  "merc": "all",
+  "branch": "el_lightning",
+  "name": "Spark Touch",
+  "icon": "⚡",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "lightningFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 lightning damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

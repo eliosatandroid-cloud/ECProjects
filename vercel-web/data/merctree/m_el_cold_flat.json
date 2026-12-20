@@ -1,0 +1,24 @@
+{
+  "id": "m_el_cold_flat",
+  "merc": "all",
+  "branch": "el_cold",
+  "name": "Frost Touch",
+  "icon": "❄",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "coldFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 cold damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

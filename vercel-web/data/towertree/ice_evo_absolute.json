@@ -23,11 +23,22 @@
       "stat": "aoe",
       "mode": "mult",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +8% damage, +5% area (Ice Towers) per point.",
+  "description": "Capstone. +8% damage, +5% area (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "ice_evo_zero"
   ],
-  "branch": "ice_evo_glacier"
+  "branch": "ice_evo_glacier",
+  "creep": true
 }

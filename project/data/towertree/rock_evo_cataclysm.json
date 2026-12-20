@@ -23,11 +23,22 @@
       "stat": "armourPierce",
       "mode": "add",
       "perPoint": 0.05
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Capstone. +8% damage, ignores 5% of monster armour (Seismic Towers) per point.",
+  "description": "Capstone. +8% damage, ignores 5% of monster armour (Seismic Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "rock_evo_colossus"
   ],
-  "branch": "rock_evo_titan"
+  "branch": "rock_evo_titan",
+  "creep": true
 }

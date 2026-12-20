@@ -17,8 +17,19 @@
       "stat": "rate",
       "mode": "mult",
       "perPoint": 0.04
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+4% firing rate (Arrow Towers) per point.",
-  "branch": "arrow_draw"
+  "description": "+4% firing rate (Arrow Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "arrow_draw",
+  "creep": true
 }

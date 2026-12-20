@@ -22,11 +22,22 @@
       "stat": "bounceChance",
       "mode": "add",
       "perPoint": 0.01
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% damage, +1% chance to bounce on (Arcane Towers) per point.",
+  "description": "+3% damage, +1% chance to bounce on (Arcane Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "arcane_rebound"
   ],
-  "branch": "arcane_power"
+  "branch": "arcane_power",
+  "creep": true
 }

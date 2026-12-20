@@ -1,0 +1,24 @@
+{
+  "id": "m_el_arcane_flat",
+  "merc": "all",
+  "branch": "el_arcane",
+  "name": "Mystic Touch",
+  "icon": "✨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.22
+  },
+  "effects": [
+    {
+      "stat": "arcaneFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "+1 arcane damage per point to its attacks and skills (rises with its level and every damage bonus; no limit)."
+}

@@ -18,12 +18,23 @@
       "stat": "lightningCritPower",
       "mode": "add",
       "perPoint": 0.12
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "Shocked monsters take even more. +12% lightning crit power (stronger, longer shock) (Storm Towers) per point.",
+  "description": "Shocked monsters take even more. +12% lightning crit power (stronger, longer shock) (Storm Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "lightning_evo_rod",
     "lightning_evo_chain"
   ],
-  "branch": "lightning_evo_core"
+  "branch": "lightning_evo_core",
+  "creep": true
 }

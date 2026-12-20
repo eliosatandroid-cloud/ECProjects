@@ -1,0 +1,27 @@
+{
+  "id": "m_el_fire_pct",
+  "merc": "all",
+  "branch": "el_fire",
+  "name": "Kindled",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "fireDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% fire damage per point (no limit).",
+  "requires": [
+    "m_el_fire_flat"
+  ]
+}

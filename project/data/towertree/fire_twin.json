@@ -17,12 +17,23 @@
       "stat": "extraProjChance",
       "mode": "add",
       "perPoint": 0.03
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+3% chance of an extra shot (Fire Towers) per point.",
+  "description": "+3% chance of an extra shot (Fire Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
   "requires": [
     "fire_blast",
     "fire_linger"
   ],
-  "branch": "fire_heat"
+  "branch": "fire_heat",
+  "creep": true
 }

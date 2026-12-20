@@ -1,0 +1,27 @@
+{
+  "id": "poison_cheap_upg_flat",
+  "tree": "poison",
+  "branch": "poison_cheap",
+  "name": "Haggling",
+  "icon": "🤝",
+  "pos": [
+    4,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "upgradeCostFlat",
+      "mode": "add",
+      "perPoint": -1
+    }
+  ],
+  "requires": [
+    "poison_cheap_upg_pct"
+  ],
+  "description": "Upgrades for this tower cost 1 gold less per point (no limit; never below 1 gold)."
+}

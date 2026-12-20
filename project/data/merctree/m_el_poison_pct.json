@@ -1,0 +1,27 @@
+{
+  "id": "m_el_poison_pct",
+  "merc": "all",
+  "branch": "el_poison",
+  "name": "Venomous",
+  "icon": "📈",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.25
+  },
+  "effects": [
+    {
+      "stat": "poisonDamage",
+      "mode": "mult",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% poison damage per point (no limit).",
+  "requires": [
+    "m_el_poison_flat"
+  ]
+}

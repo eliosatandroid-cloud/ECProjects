@@ -629,3 +629,9 @@ body.village .vprompt.hidden { display: none; }
 #merc-branches .branch .bname { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 #merc-branches .branch .bname b { font-size: 13px; } #merc-branches .branch .bname small { font-size: 11px; }
 @media (max-width: 760px) { #merc-branches .branch .bname { display: none; } }
+.diff .btn.round.wide { width: auto; padding: 0 9px; font-size: 12px; }
+/* v17: world map zoom */
+.world-map { position: relative; touch-action: none; cursor: grab; }
+.world-map:active { cursor: grabbing; }
+.wm-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.wm-zoom .btn.round { width: 34px; height: 34px; padding: 0; font-size: 18px; }

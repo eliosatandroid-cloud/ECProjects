@@ -17,8 +17,19 @@
       "stat": "damage",
       "mode": "mult",
       "perPoint": 0.08
+    },
+    {
+      "stat": "buildCostPct",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "upgradeCostPct",
+      "mode": "add",
+      "perPoint": 0.01
     }
   ],
-  "description": "+8% damage (Ice Towers) per point.",
-  "branch": "ice_bite"
+  "description": "+8% damage (Ice Towers) per point. Each point also makes this tower 1% dearer to build and upgrade.",
+  "branch": "ice_bite",
+  "creep": true
 }
