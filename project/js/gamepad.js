@@ -99,7 +99,7 @@ export class Gamepads {
     const k = Math.max(0, list.findIndex((t) => t.id === g.buildMode.type));
     const next = list[(k + dir + list.length) % list.length];
     g.buildMode = { type: next.id }; g.lastBuild = next.id;
-    g.ui.panelKey = ''; g.ui.toast(`${next.icon || ''} ${next.name}`, 'A: build in front of your hero', 1);
+    g.ui.panelKey = ''; g.ui.toast(`${next.icon && !/\.(svg|png|jpe?g|webp|gif)$/i.test(next.icon) ? next.icon : ''} ${next.name}`, 'A: build in front of your hero', 1);
   }
 
   /* ------------------------------------------------------------ menus: move the focus between buttons */

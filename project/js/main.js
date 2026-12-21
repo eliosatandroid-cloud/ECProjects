@@ -11,6 +11,7 @@ import { Gamepads } from './gamepad.js';
 import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
+import { iconText } from './icon.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -462,8 +463,8 @@ class Game {
       this.handleTaps();
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
-      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, autoAttack: this.profile.settings.autoAttack };
-      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false;
+      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, autoAttack: this.profile.settings.autoAttack };
+      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false; this.input.stanceQueued = false;
     }
     let ev, gdt = dt;
     if (this.mode === 'client') {
@@ -495,15 +496,15 @@ class Game {
       if (e.k === 'cacheOpen' && e.gem && e.pid === w.me) { const m = this.data.materials[e.gem] || {}; this.ui.toast(`+1 ${m.name || 'gem'} from the cache`, 'Every player gets one', 2.2); }
       if (e.k === 'spawn' && e.ench) {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
-        this.ui.toast(`${T.icon || ''} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
+        this.ui.toast(`${iconText(T.icon)} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
       }
-      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`Item found: ${it ? `${it.icon || ''} ${it.name}` : e.item}`, 'It goes into your bag when the run ends', 3); Sfx.play('levelup', { vol: 0.5 }); }
+      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`Item found: ${it ? `${iconText(it.icon)} ${it.name}` : e.item}`, 'It goes into your bag when the run ends', 3); Sfx.play('levelup', { vol: 0.5 }); }
       if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'No rare monsters this wave, but you found a gem lying on the ground!', 2.8); }
       if (e.k === 'lvPick' && e.pid === w.me) {
         const P = this.profile; P.levelUpPicks = P.levelUpPicks || {};
         for (const id of e.ids) P.levelUpPicks[id] = (P.levelUpPicks[id] || 0) + 1;
         saveProfile(P);
-        this.ui.toast('Level-up bonuses taken', e.ids.map((id) => { const o = w.levelCard(id); return o ? `${o.icon} ${o.name}` : id; }).join(' · '), 2.4);
+        this.ui.toast('Level-up bonuses taken', e.ids.map((id) => { const o = w.levelCard(id); return o ? `${iconText(o.icon)} ${o.name}` : id; }).join(' · '), 2.4);
       }
       if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
     }

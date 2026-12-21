@@ -83,7 +83,7 @@ export class HostSession {
         const P = w.players.get(pid);
         if (!P) break;
         const prev = P.input || {};
-        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au };
+        P.input = { mx: +m.mx || 0, mz: +m.mz || 0, autoAttack: m.aa !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au, stance: !!prev.stance || !!m.st };
         break;
       }
       case 'lp': { if (this.inGame && w && !w.over) w.pickLevel(w.players.get(pid), +m.c); break; }
@@ -299,12 +299,12 @@ export class ClientSession {
   sendInput(inp, dt) {
     if (!this.link || !this.inGame) return;
     this.inT -= dt;
-    const one = inp.dash || inp.aura || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
+    const one = inp.dash || inp.aura || inp.stance || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
     const key = `${r2(inp.mx)},${r2(inp.mz)},${inp.autoAttack}`;
     if (!one && this.inT > 0) return;
     if (!one && key === this.lastIn && this.inT > -0.5) return; // nothing changed: a keep-alive every half second is enough
     this.inT = 0.05; this.lastIn = key;
-    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0 });
+    this.link.send({ t: 'in', mx: r2(inp.mx), mz: r2(inp.mz), aa: inp.autoAttack, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0, st: inp.stance ? 1 : 0 });
   }
 
   command(c, a) { if (this.link) this.link.send({ t: 'cmd', c, a }); }

@@ -342,7 +342,25 @@ function renderPart(pane) {
     al.oninput = () => { if (+al.value < 1) p.alpha = +al.value; else delete p.alpha; rebuild(); };
     al.onchange = () => commit();
     gl2.append(...field('Opacity', al));
-    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Look'), gl2));
+    // v18: a texture wrapped on the part (no UVs needed: it is projected from three sides). It multiplies the colour.
+    const known = new Set(['art/textures/bricks.svg', 'art/textures/planks.svg', 'art/textures/stone.svg', 'art/textures/scales.svg']);
+    const walkT = (ps) => { for (const q of ps || []) { if (typeof q.texture === 'string' && !q.texture.startsWith('data:')) known.add(q.texture); walkT(q.children); } };
+    for (const m of Object.values(st.models)) if (m) walkT(m.parts);
+    const dl = el('datalist', { id: 'tex-list' }, ...[...known].sort().map((v) => el('option', { value: v })));
+    const tx = el('input', { type: 'text', value: p.texture || '', placeholder: '(none) e.g. art/textures/bricks.svg' }); tx.setAttribute('list', 'tex-list');
+    tx.onchange = () => { const v = tx.value.trim(); if (v) p.texture = v; else { delete p.texture; delete p.texScale; delete p.texStrength; } commit(); };
+    gl2.append(...field('Texture', el('div', { style: 'display:flex;gap:6px;min-width:0' }, tx, dl)));
+    if (p.texture) {
+      const ts = el('input', { type: 'number', min: 0.05, step: 0.05, value: p.texScale === undefined ? 1 : p.texScale, style: 'width:70px' });
+      ts.onchange = () => { if (+ts.value > 0 && +ts.value !== 1) p.texScale = +ts.value; else delete p.texScale; commit(); };
+      gl2.append(...field('Repeats / m', ts));
+      const tst = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: p.texStrength === undefined ? 1 : p.texStrength });
+      tst.onchange = () => { if (+tst.value < 1) p.texStrength = +tst.value; else delete p.texStrength; commit(); };
+      gl2.append(...field('Strength', tst));
+      gl2.append(el('span'), el('button', { className: 'small', textContent: 'Use on every part of this model', onclick: () => { const t = { texture: p.texture, texScale: p.texScale, texStrength: p.texStrength }; const all = (ps) => { for (const q of ps || []) { if (q.shape) { q.texture = t.texture; if (t.texScale !== undefined) q.texScale = t.texScale; else delete q.texScale; if (t.texStrength !== undefined) q.texStrength = t.texStrength; else delete q.texStrength; } all(q.children); } }; all(spec.parts); commit(); } }));
+    }
+    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Look'), gl2,
+      el('div', { className: 'note' }, 'Texture: a picture file (SVG best, also PNG / JPG) from the game\'s art/textures folder, or draw one in the Icons & textures editor. It is tinted by the colour above, so light grey textures work best.')));
   }
 
   const ga = el('div', { className: 'grid2' });

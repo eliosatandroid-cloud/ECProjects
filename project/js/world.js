@@ -803,6 +803,7 @@ export class World {
     const afx = P.auraFx || {};
     if ((afx.healFlat || afx.healPct) && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + ((afx.healFlat || 0) + (afx.healPct || 0) * h.maxHp) * dt); // Song of Rest
     if (input && input.aura) { input.aura = false; this.setAura(P, !h.auraOn); } // used up at once: a frame can run the world twice
+    if (input && input.stance) { input.stance = false; P.mercStance = P.mercStance === 'defend' ? 'follow' : 'defend'; this.emit({ k: 'stance', pid: P.pid, v: P.mercStance }); }
     if (h.act) { h.act.t += dt; if (h.act.t >= h.act.dur) h.act = null; }
 
     // dash
@@ -939,7 +940,7 @@ export class World {
 
   damageMinion(m, d, type) {
     if (!this.minions.has(m.id) || m.down) return; // a fainted mercenary is left alone
-    if (m.armour > 0) d *= 50 / (50 + m.armour); // mercenaries wear armour
+    { const ar = (m.armour || 0) + ((m.auraFx && m.auraFx.armour) || 0); if (ar > 0) d *= 50 / (50 + ar); } // mercenaries wear armour; auras add some
     m.hp -= d; m.flash = 0.15;
     this.emit({ k: 'minionHurt', id: m.id, x: m.x, z: m.z, d: Math.round(d), type });
     if (m.hp <= 0) this.minionDie(m);
@@ -1022,7 +1023,9 @@ export class World {
   minionStrike(m, tg) {
     if (m.cd > 0) return;
     m.cd = 1 / m.rate; m.act = 0.3;
-    const hit = { mainShare: 1, dmg: m.dmg, type: m.type, crit: m.crit || 0.05, critMul: m.critMul || 1.5, kb: m.ranged ? 0 : 0.15, src: 'minion', pid: m.owner, extra: m.hitExtra ? m.hitExtra.slice() : [], ce: m.hitCe };
+    const AF = m.auraFx || {}, dmg = m.dmg * (1 + (AF.damage || 0));
+    const hit = { mainShare: 1, dmg, type: m.type, crit: m.crit || 0.05, critMul: m.critMul || 1.5, kb: m.ranged ? 0 : 0.15, src: 'minion', pid: m.owner, extra: m.hitExtra ? m.hitExtra.slice() : [], ce: m.hitCe };
+    for (const t of TYPES) { const f = AF[t + 'Flat']; if (!f) continue; if (t === m.type) hit.dmg += f; else hit.extra.push({ type: t, share: f / Math.max(1, dmg) }); } // songs and auras (v18)
     if (m.ranged) {
       const sp = m.projSpeed;
       this.projs.push({ id: this.nextId++, owner: 'hero', kind: 'homing', target: tg.id, x: m.x, z: m.z, y: m.fly ? 1.3 : 1, vx: Math.cos(m.face) * sp, vz: Math.sin(m.face) * sp, speed: sp, left: m.range + 3, r: 0.25, model: m.proj, color: m.color, hit, pid: m.owner, minion: m.id });
@@ -1038,7 +1041,7 @@ export class World {
     if (!m.proxy) m.proxy = { pid: P.pid, merc: true, mercId: m.id, hero: { cd: {}, act: null, mana: 1e9, maxMana: 1e9, level: 1, pid: P.pid }, stats: m.pstats, auraFx: {} };
     const ph = m.proxy.hero;
     ph.x = m.x; ph.z = m.z; ph.face = m.face; ph.level = P.hero.level; ph.hp = m.hp; ph.maxHp = m.maxHp;
-    m.proxy.auraFx = P.auraFx || {};
+    m.proxy.auraFx = m.auraFx || {};
     return m.proxy;
   }
   /** The mercenary's two rolled skills: cast when ready and there is something to use them on (v16). */
@@ -1081,6 +1084,17 @@ export class World {
     }
   }
 
+  /** v18: where a mercenary on "Defend" stands — just outside the cavern, on the side of the nearest threat (else toward the middle of the map). */
+  guardSpot() {
+    if (this.guardT === this.t && this.guard) return this.guard;
+    const c = this.cavern; let tx = -c.x, tz = -c.z;
+    const e = this.nearestEnemy(c.x, c.z, c.half + 14, (q) => q.inside);
+    if (e) { tx = e.x - c.x; tz = e.z - c.z; }
+    const l = Math.hypot(tx, tz) || 1, d = c.half + 2.2, f = Math.atan2(tz, tx);
+    this.guardT = this.t; this.guard = { x: c.x + (tx / l) * d, z: c.z + (tz / l) * d, face: f, dead: false };
+    return this.guard;
+  }
+
   updateMinions(dt) {
     // mercenaries join (and get back up a while after falling)
     for (const P of this.players.values()) {
@@ -1100,8 +1114,13 @@ export class World {
       const P = this.players.get(m.owner);
       if (!P) { this.minions.delete(m.id); continue; }
       if (m.decoy) continue; // an effigy just stands there
-      const h = P.hero;
-      m.cd = Math.max(0, m.cd - dt);
+      const AF = m.auraFx || {};
+      if ((AF.healFlat || AF.healPct) && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + ((AF.healFlat || 0) + (AF.healPct || 0) * m.maxHp) * dt); // Song of Rest
+      m.spMul = 1 + (AF.moveSpeed || 0);
+      // v18: a mercenary on "Defend" stays by the defended spot instead of following its hero
+      let h = P.hero;
+      if (m.merc && P.mercStance === 'defend' && !this.village && this.cavern) h = this.guardSpot();
+      m.cd = Math.max(0, m.cd - dt * (1 + (AF.attackSpeed || 0)));
       if (m.merc) m.abCd = Math.max(0, (m.abCd || 0) - dt);
       if (m.merc && m.skills) { const t0 = m.tgt && this.enemies.get(m.tgt); this.mercSkills(m, P, t0 || this.nearestEnemy(m.x, m.z, 12), dt); }
       const dh = Math.hypot(h.x - m.x, h.z - m.z);
@@ -1117,7 +1136,7 @@ export class World {
       }
       let dx = 0, dz = 0;
       if (m.merc && !tg && m.abCd <= 0 && m.ability && m.ability.type === 'heal') this.mercAbility(m, null);
-      if (dh > 30 && !h.dead) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } // far behind: catch up at once
+      if (dh > 30 && !h.dead && !(m.merc && P.mercStance === 'defend')) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } // far behind: catch up at once
       if (m.ranged && !m.fly) {
         // v17, as in the original game: stay close to the hero, back away from monsters that come up to it, and step
         // closer only when the target is out of reach; it keeps shooting while it moves
@@ -1135,7 +1154,7 @@ export class World {
           else if (dh < FD + 6 || h.dead) { vx += ((tg.x - m.x) / td) * 0.7; vz += ((tg.z - m.z) / td) * 0.7; }
         }
         const len = Math.hypot(vx, vz);
-        if (len > 0.15) { const sp = m.speed * Math.min(1, len) * dt; if (!tg) m.face = Math.atan2(vz, vx); this.moveCircle(m, (vx / len) * sp, (vz / len) * sp, false); m.moving = 1; }
+        if (len > 0.15) { const sp = m.speed * (m.spMul || 1) * Math.min(1, len) * dt; if (!tg) m.face = Math.atan2(vz, vx); this.moveCircle(m, (vx / len) * sp, (vz / len) * sp, false); m.moving = 1; }
         else m.moving = 0;
         continue;
       }
@@ -1148,7 +1167,7 @@ export class World {
         else { dx = tg.x - m.x; dz = tg.z - m.z; }
       }
       const l = Math.hypot(dx, dz);
-      if (l > 0.05) { const sp = m.speed * dt; m.face = Math.atan2(dz, dx); if (m.fly) { m.x += dx / l * sp; m.z += dz / l * sp; this.collide(m, false); } else this.moveCircle(m, dx / l * sp, dz / l * sp, false); m.moving = 1; }
+      if (l > 0.05) { const sp = m.speed * (m.spMul || 1) * dt; m.face = Math.atan2(dz, dx); if (m.fly) { m.x += dx / l * sp; m.z += dz / l * sp; this.collide(m, false); } else this.moveCircle(m, dx / l * sp, dz / l * sp, false); m.moving = 1; }
       else m.moving = 0;
     }
   }
@@ -1172,6 +1191,8 @@ export class World {
   /** Every hero (and, for the Anthem, every tower) in reach of an aura gets its effects; the same aura twice counts once (the strongest). */
   updateAuras() {
     for (const P of this.players.values()) P.auraFx = {};
+    for (const m of this.minions.values()) m.auraFx = {}; // v18: auras and songs reach mercenaries and summons too
+    const toMinions = (x, z, r, fx) => { for (const m of this.minions.values()) { if (m.down || m.decoy || Math.hypot(m.x - x, m.z - z) > r) continue; for (const [k, v] of Object.entries(fx)) if (!k.startsWith('tower')) m.auraFx[k] = Math.max(m.auraFx[k] || 0, v); } };
     this.towerAura = null;
     for (const P of this.players.values()) {
       const h = P.hero; if (!h.auraOn || h.dead) continue;
@@ -1182,6 +1203,7 @@ export class World {
         const o = Q.hero; if (o.dead || Math.hypot(o.x - h.x, o.z - h.z) > r) continue;
         for (const [k, v] of Object.entries(fx)) if (!k.startsWith('tower')) Q.auraFx[k] = Math.max(Q.auraFx[k] || 0, v);
       }
+      toMinions(h.x, h.z, r, fx);
       if (fx.towerRate || fx.towerDamage) (this.towerAura = this.towerAura || []).push({ x: h.x, z: h.z, r, rate: fx.towerRate || 0, damage: fx.towerDamage || 0 });
     }
     // a Bard mercenary's songs (v16: she switches between her two; an empowered song is always on) and a Cleric's blessing
@@ -1199,6 +1221,7 @@ export class World {
       if (m.bless && m.bless.until > this.t && m.bless.sk) list.push({ sk: m.bless.sk, pw: m.bless.power, r: m.bless.r });
       for (const { sk, pw, r } of list) {
       if (!sk) continue;
+      toMinions(m.x, m.z, r, Object.fromEntries(Object.entries(sk.effects || {}).map(([k, v]) => [k, v * pw])));
       for (const Q of this.players.values()) { const o = Q.hero; if (o.dead || Math.hypot(o.x - m.x, o.z - m.z) > r) continue; for (const [k, v] of Object.entries(sk.effects || {})) if (!k.startsWith('tower')) Q.auraFx[k] = Math.max(Q.auraFx[k] || 0, v * pw); }
       }
     }
@@ -2600,6 +2623,11 @@ export class World {
       if (h.dead || h.hp >= h.maxHp || Math.hypot(h.x - t.x, h.z - t.z) > S.range) continue;
       const v = Math.min(h.maxHp - h.hp, h.maxHp * S.healHero); h.hp += v; any = true;
       this.emit({ k: 'healT', pid: P.pid, x: h.x, z: h.z, v: Math.round(v) });
+    }
+    for (const m of this.minions.values()) { // v18: mercenaries and summons get the heroes' share
+      if (m.down || m.decoy || m.hp >= m.maxHp || Math.hypot(m.x - t.x, m.z - t.z) > S.range) continue;
+      const v = Math.min(m.maxHp - m.hp, m.maxHp * S.healHero); m.hp += v; any = true;
+      this.emit({ k: 'healT', x: m.x, z: m.z, v: Math.round(v) });
     }
     t.cd = 1 / S.rate;
     if (any) this.emit({ k: 'heal', id: t.id, x: t.x, z: t.z, r: S.range, sound: 'heal' });

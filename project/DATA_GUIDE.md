@@ -258,3 +258,19 @@ Mercenaries
 - `game.difficulty`: `levels: 0` means no top; `resistPerLevel` (0.01) and `resistCap` (0.99) for the random monster resistances (damage types and "crit").
 - `game.tavern`: `faintTime` (10), `faintGemsPerSecond` (100). `game.mercAI`: `keepAway` (4.2 m), `followDistance` (3.2 m).
 - Merc tree: branches `el_<type>` are shown only for the two damage types the mercenary was given (`profile.merc.elements`). Merc stats now include `<type>Flat`, `<type>Damage`, `gain<From><To>`, `<type>CritPower`, `critDamage`.
+
+## v18 additions
+
+* **Picture icons.** Every `"icon"` field (skills, skill-tree and tower-tree nodes, towers, items, gems, mercenaries, monsters…) may be
+  an emoji as before **or** a picture path ending in `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp` or `.gif`, e.g.
+  `"icon": "art/icons/fireball.svg"`. Paths are relative to the game folder. SVG is recommended.
+* **Model part textures.** In `data/models/*.json`, any part with a `shape` may add:
+  * `"texture"`: picture path (e.g. `"art/textures/bricks.svg"`), SVG recommended;
+  * `"texScale"`: how many times it repeats per metre (default `1`);
+  * `"texStrength"`: `0`..`1`, how strongly it shows (default `1`).
+  The texture multiplies the part's `color`, so a light-grey texture takes the part's colour. It is mapped from three sides, so no UVs
+  are needed; baked scenery and tower bases keep their textures.
+* **Build step.** `node tools/build.js` replaces every such `icon` / `texture` path by the picture itself (a `data:` URL) inside
+  `data/bundle.json`. The source JSON files keep the paths. A path that does not exist is reported and left as it is.
+* **Keys.** `settings.keys.stance` (default `g`): the mercenary Follow / Defend switch.
+

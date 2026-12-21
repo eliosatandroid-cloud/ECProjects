@@ -34,6 +34,26 @@ for (const p of dataFiles) {
 }
 if (errors.length) { console.error('JSON errors:\n  ' + errors.join('\n  ')); process.exitCode = 1; }
 fs.writeFileSync(path.join(ROOT, 'data/index.json'), JSON.stringify(Object.keys(files)));
+// v18: picture icons and textures ("icon": "art/icons/x.svg", "texture": "art/textures/y.svg") go into the bundle as data: URLs,
+// so the offline file and the packed web build need no extra files (?dev mode still loads them from the folder)
+const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+let inlined = 0; const missing = new Set();
+const inline = (o) => {
+  if (Array.isArray(o)) return o.forEach(inline);
+  if (!o || typeof o !== 'object') return;
+  for (const [k, v] of Object.entries(o)) {
+    if ((k === 'icon' || k === 'texture') && typeof v === 'string' && /\.(svg|png|jpe?g|webp|gif)$/i.test(v) && !v.startsWith('data:')) {
+      const f = path.join(ROOT, v);
+      if (!fs.existsSync(f)) { missing.add(v); continue; }
+      const ext = v.split('.').pop().toLowerCase(), buf = fs.readFileSync(f);
+      o[k] = ext === 'svg' ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buf.toString('utf8').replace(/\s+/g, ' ').trim()) : `data:${MIME[ext]};base64,${buf.toString('base64')}`;
+      inlined++;
+    } else inline(v);
+  }
+};
+inline(files);
+if (missing.size) console.warn('Picture files not found (left as paths): ' + [...missing].join(', '));
+if (inlined) console.log(`Pictures put into the bundle: ${inlined}`);
 const bundle = JSON.stringify(files);
 fs.writeFileSync(path.join(ROOT, 'data/bundle.json'), bundle);
 

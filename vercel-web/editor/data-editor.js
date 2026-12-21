@@ -191,7 +191,7 @@ function renderRules(box) {
   for (const ty of TYPES) {
     const D = g.damageTypes[ty]; if (!D) continue; D.crit = D.crit || {};
     const name = el('input', { type: 'text', value: D.name || '' }); name.oninput = () => change(() => { D.name = name.value; });
-    const icon = el('input', { type: 'text', value: D.icon || '', style: 'width:40px' }); icon.oninput = () => change(() => { D.icon = icon.value; });
+    const icon = el('input', { type: 'text', value: D.icon || '', style: 'width:160px', placeholder: 'emoji or art/icons/x.svg', title: 'An emoji, or a picture file such as art/icons/fire.svg' }); icon.oninput = () => change(() => { D.icon = icon.value; });
     const gem = el('select'); for (const x of gems) gem.append(el('option', { value: x, textContent: x, selected: D.gem === x })); gem.onchange = () => change(() => { D.gem = gem.value; });
     const arm = el('input', { type: 'checkbox', checked: D.armour !== false }); arm.onchange = () => change(() => { D.armour = arm.checked; });
     const other = el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start' });

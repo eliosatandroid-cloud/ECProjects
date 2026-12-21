@@ -3,6 +3,7 @@ import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoin
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
+import { iconHtml, setIcon } from './icon.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
 
 const $ = (id) => document.getElementById(id);
@@ -89,6 +90,7 @@ export class UI {
     for (const b of [$('skill-1'), $('skill-2'), $('skill-3')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
     $('lv-pill').addEventListener('click', (e) => { e.stopPropagation(); const w = this.game.world; const ch = w && w.myLevelChoice(); if (ch) this.openLevelUp(w, ch); });
     $('aura-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.auraQueued = true; });
+    $('stance-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.stanceQueued = true; });
     for (const [id, k] of [['pot-hp', 0], ['pot-mana', 1]]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.potionQueued[k] = true; });
     $('save-new').addEventListener('click', () => { if (!confirm('Start a new hero? Your current hero stays saved under Heroes.')) return; saveProfile(this.P); newSave(); location.reload(); });
     // the phone keyboard's Done/Go key (or Enter) confirms the name too
@@ -135,7 +137,7 @@ export class UI {
 
   walletHtml(only) {
     const mats = sorted(this.data.materials).filter((m) => m.kind === 'gem');
-    return `<span class="gem gold" title="Gold kept from battles (pays for refunds)">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${m.icon || '♦'}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
+    return `<span class="gem gold" title="Gold kept from battles (pays for refunds)">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
   }
 
   refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet', 'shop-wallet', 'wizard-wallet', 'tavern-wallet', 'mercs-wallet']) if ($(id)) $(id).innerHTML = this.walletHtml(); }
@@ -149,7 +151,7 @@ export class UI {
     $('title-hello').textContent = this.P.name ? `Commander ${this.P.name}` : '';
     if (this.P.name) {
       const bt = buildTitle(this.data, this.P), pw = heroPower(this.data, this.P, this.P.classId);
-      const dots = bt.gems.map((g) => { const m = this.data.materials[g] || {}; return `<span style="color:${m.color}">${m.icon || '♦'}</span>`; }).join('');
+      const dots = bt.gems.map((g) => { const m = this.data.materials[g] || {}; return `<span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>`; }).join('');
       $('title-build').innerHTML = `${esc(bt.title)} <span class="gems">${dots}</span><small>⚔ ${pw.dps.toFixed(1)} DPS · Strength ${pw.strength.toFixed(3)}</small>`;
     } else $('title-build').innerHTML = '';
     { // version and patch notes (data/game.json "version", "patchNotes")
@@ -348,7 +350,7 @@ export class UI {
     const cur = this.enchFor(sel, diff), used = Object.values(cur).reduce((a, b) => a + b, 0), D = this.data.game.damageTypes || {};
     host.innerHTML = `<span class="muted">Extra enchanted per wave <b>${used} / ${allow}</b></span>` + TYPES.map((t) => {
       const d = D[t] || {}, g = this.data.materials[d.gem] || {};
-      return `<span class="chip ench${cur[t] ? ' sel' : ''}" data-et="${t}" title="Tap: one more ${esc(d.name || t)}-enchanted monster each wave (drops ${esc(g.name || '')}). Hold or right-click: one fewer.">${d.icon || ''} ${cur[t] ? '×' + cur[t] : ''}</span>`;
+      return `<span class="chip ench${cur[t] ? ' sel' : ''}" data-et="${t}" title="Tap: one more ${esc(d.name || t)}-enchanted monster each wave (drops ${esc(g.name || '')}). Hold or right-click: one fewer.">${iconHtml(d.icon, '')} ${cur[t] ? '×' + cur[t] : ''}</span>`;
     }).join('') + (used ? '<span class="chip" data-et="clear">Clear</span>' : '');
     host.querySelectorAll('[data-et]').forEach((c) => {
       const t = c.dataset.et;
@@ -409,13 +411,13 @@ export class UI {
       const st = heroStats(D, this.P, c.id);
       const basic = D.skills[heroAttack(D, this.P, c.id)];
       const forms = attackForms(D, this.P, c.id).slice(1).map((id) => D.skills[id]).filter(Boolean);
-      const skills = forms.length ? forms.map((s) => `${s.icon || ''} ${esc(s.name)}`) : ['<em>New forms in the Attack branch</em>'];
+      const skills = forms.length ? forms.map((s) => `${iconHtml(s.icon, '')} ${esc(s.name)}`) : ['<em>New forms in the Attack branch</em>'];
       const items = Object.values(heroEquip(D, this.P, c.id)).map((id) => D.items[id]).filter(Boolean);
       const bt = buildTitle(D, this.P), pw = heroPower(D, this.P, c.id);
       return `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">
         <h3>${esc(this.P.name || c.name)}</h3><div class="sub">${esc(bt.title)} · ${esc(c.name)}</div><p>${esc(c.description || '')}</p>
         <div class="kv"><span>Best DPS</span><span>${pw.dps.toFixed(1)}</span><span>Strength</span><span>${pw.strength.toFixed(3)} <em class="muted">(DPS ÷ (health + regen))</em></span></div>
-        <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${basic.icon || ''} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
+        <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${iconHtml(basic.icon, '')} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
         <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => `${STAT_NAMES[s.stat] || s.stat} ${s.mode === 'mult' ? pct(s.value) : (s.value > 0 ? '+' : '') + s.value}`).join(', '))}</em></div>`).join('')}</div>
       </div>`;
     });
@@ -475,10 +477,10 @@ export class UI {
     return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · item level ${it.ilvl || 1} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? ' · two-handed' : ''}</div><div class="desc">${esc(b.description || '')}</div>` +
       ((b.stats || []).length ? `<div class="mods base">${b.stats.map((x) => `<div>${esc(this.fxText(x))}</div>`).join('')}</div>` : '') +
       ((it.mods || []).length ? `<div class="mods">${it.mods.map((m) => `<div style="color:${rarityOf(D, m.r).color}">${(m.fx || []).map((x) => esc(this.fxText(x, m.id))).join(', ')}</div>`).join('')}</div>` : '') +
-      (atk ? `<div class="desc">Attack: <b>${atk.icon || ''} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
+      (atk ? `<div class="desc">Attack: <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
       (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') + extra;
   }
-  itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${b.icon || '◆'}</span>`; }
+  itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`; }
 
   /** A preview of its own for the mercenary drawer, so the hero preview beside it keeps showing (v13). */
   mercPreview() { if (!this._mercPrev) this._mercPrev = new this.game.preview.constructor(this.game.data); return this._mercPrev; }
@@ -522,10 +524,10 @@ export class UI {
       let ms = '';
       for (const [slot, name] of MERC_SLOTS) { const it = itemOf((M.equip || {})[slot]), b = it && D.items[it.base]; ms += `<div class="slot mslot${b ? ' filled' : ''}${sel && sel.merc && sel.slot === slot ? ' sel' : ''}" data-mslot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''}>${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`; }
       const st = mercStats(D, P, 1) || {};
-      merc = `<div class="merc-head"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">Health ${Math.round(st.maxHp || 0)} · armour ${Math.round(st.armour || 0)} (at level 1; grows with your level). Uses: ${esc((md.weapons || []).join(', '))}.</div>`;
+      merc = `<div class="merc-head"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">Health ${Math.round(st.maxHp || 0)} · armour ${Math.round(st.armour || 0)} (at level 1; grows with your level). Uses: ${esc((md.weapons || []).join(', '))}.</div>`;
     } else merc = '<div class="muted">No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.</div>';
     $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag" id="inv-bag">${bag}</div></div><div class="inv-info">${info}</div>` +
-      `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${md ? md.icon || '🗡' : '🗡'}<span>Mercenary</span></button><div class="merc-body">${merc}</div></div>`;
+      `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${iconHtml(md && md.icon, '🗡')}<span>Mercenary</span></button><div class="merc-body">${merc}</div></div>`;
     const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
     const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
     const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) unequipItem(D, P, on[0]); done(''); });
@@ -604,10 +606,32 @@ export class UI {
 
   /* ------------------------------------------------------------ trees */
 
+  /** v18: a pull tab on a tree's branch column. Pulled, the column opens over the tree as a list of every branch,
+   *  grouped; picking one closes it again and opens that branch. groups: [{ name, items: [{ id, icon, name, sub, pts }] }] */
+  branchIndex(paneId, groups, current, pick) {
+    const pane = $(paneId); if (!pane) return;
+    this.indexOpen = this.indexOpen || {};
+    let tab = pane.querySelector(':scope > .pull-tab'), box = pane.querySelector(':scope > .branch-index');
+    if (!tab) {
+      tab = document.createElement('button'); tab.className = 'pull-tab'; tab.title = 'Show every skill, grouped';
+      tab.addEventListener('click', () => { this.indexOpen[paneId] = !this.indexOpen[paneId]; pane.classList.toggle('index-open', this.indexOpen[paneId]); });
+      pane.appendChild(tab);
+      box = document.createElement('div'); box.className = 'branch-index'; pane.appendChild(box);
+    }
+    tab.innerHTML = '<span>›</span><b>All</b>';
+    const n = groups.reduce((a, g) => a + g.items.length, 0);
+    box.innerHTML = `<div class="bi-head"><b>All skills</b> <small class="muted">${n} · pick one to open its tree</small><button class="btn small bi-close" title="Close">‹ Back</button></div>` + groups.filter((g) => g.items.length).map((g) =>
+      `<div class="bi-group"><div class="bi-title">${esc(g.name)} <small>${g.items.length}</small></div><div class="bi-items">${g.items.map((it) =>
+        `<button class="bi-item${it.id === current ? ' on' : ''}${it.pts ? ' has' : ''}" data-pick="${esc(it.id)}"><span class="bi-ic">${iconHtml(it.icon || '•')}</span><span class="bi-txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${it.pts ? `<span class="bi-pts">${it.pts}</span>` : ''}</button>`).join('')}</div></div>`).join('');
+    box.querySelector('.bi-close').addEventListener('click', () => { this.indexOpen[paneId] = false; pane.classList.remove('index-open'); });
+    box.querySelectorAll('[data-pick]').forEach((el) => el.addEventListener('click', () => { this.indexOpen[paneId] = false; pane.classList.remove('index-open'); pick(el.dataset.pick); const on = pane.querySelector('.branch-col .branch.on'); if (on) on.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+    pane.classList.toggle('index-open', !!this.indexOpen[paneId]);
+  }
+
   renderTowers() {
     this.refreshWallets();
-    const tabs = [{ id: 'all', name: 'All towers' }, ...sorted(this.data.towers).map((t) => ({ id: t.id, name: `${t.icon || ''} ${t.name.replace(' Tower', '')}` }))];
-    $('tower-tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === this.towerTab ? ' active' : ''}" data-tab="${t.id}">${esc(t.name)}</button>`).join('');
+    const tabs = [{ id: 'all', name: 'All towers' }, ...sorted(this.data.towers).map((t) => ({ id: t.id, name: t.name.replace(' Tower', ''), icon: t.icon }))];
+    $('tower-tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === this.towerTab ? ' active' : ''}" data-tab="${t.id}">${t.icon ? iconHtml(t.icon, '') + ' ' : ''}${esc(t.name)}</button>`).join('');
     $('tower-tabs').querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; if (b.dataset.tab === 'all') this.towerEvo = false; this.renderTowers(); }));
     this.renderTree('towers');
   }
@@ -670,12 +694,17 @@ export class UI {
       col.innerHTML = shut ? '' : branches.map((b) => {
         const n = b.root, rk = P.towers[n.id] || 0, c = canLearn(D, P, 'towers', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
-        return `<div class="branch${b.id === this.towerBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : `${b.nodes.length} skills`}</small></div></div>`;
+        return `<div class="branch${b.id === this.towerBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : `${b.nodes.length} skills`}</small></div></div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => {
         const b = branches.find((x) => x.id === el.dataset.branch);
         this.towerBranch = b.id; this.selTowerNode = b.root.id; this.renderTree('towers');
       }));
+      { // v18: grouped by the gem the branch is paid in
+        const byGem = new Map();
+        for (const b of shut ? [] : branches) { const g = b.root.cost.gem, m = D.materials[g] || {}; if (!byGem.has(g)) byGem.set(g, { name: `${iconHtml(m.icon, '')} ${m.name || g} skills`.trim(), items: [] }); byGem.get(g).items.push({ id: b.id, icon: b.root.icon, name: b.root.name, sub: b.nodes.length > 1 ? `${b.nodes.length} skills` : '', pts: b.spent }); }
+        this.branchIndex('towers-tree', [...byGem.values()], this.towerBranch, (id) => { const b = branches.find((x) => x.id === id); if (!b) return; this.towerBranch = b.id; this.selTowerNode = b.root.id; this.renderTree('towers'); });
+      }
     }
     if (treeKey === 'hero') {
       const col = $('hero-branches');
@@ -685,7 +714,7 @@ export class UI {
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
         const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
         const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : '<div class="slotno muted">Aura</div>'}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : '';
-        return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${n.icon || b.icon}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
+        return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon || b.icon)}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
         if (e.target.closest('.order-btns') || performance.now() - (this.dragJustEnded || 0) < 300) return;
@@ -693,6 +722,21 @@ export class UI {
         this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero');
       }));
       if (active) this.wireSkillOrder(col, branches.filter((b) => b.kind === 'skill' || b.kind === 'aura').map((b) => b.id));
+      { // v18: every branch, grouped (actives: dodge, auras, summons, then by damage type)
+        const groups = new Map(), add = (k, name, it) => { if (!groups.has(k)) groups.set(k, { name, items: [] }); groups.get(k).items.push(it); };
+        const order = ['move', 'aura', 'summon', ...TYPES, 'support', 'tree'];
+        for (const b of branches) {
+          const sk = D.skills[b.id] || {}, it = { id: b.id, icon: b.root.icon || b.icon, name: b.name, sub: b.nodes.length > 1 ? `${b.nodes.length} skills` : '', pts: b.spent };
+          if (!active) add('tree', 'Passive trees', it);
+          else if (b.kind === 'move') add('move', 'Dodge', it);
+          else if (b.kind === 'aura') add('aura', 'Auras', it);
+          else if (/^summon_|^effigy/.test(b.id) || sk.summon) add('summon', 'Summons', it);
+          else if (sk.damageType) add(sk.damageType, `${typeIcon(D, sk.damageType) || ''} ${typeName(D, sk.damageType)} skills`.trim(), it);
+          else add('support', 'Songs & support', it);
+        }
+        const list = [...groups.entries()].sort((a, b) => ((order.indexOf(a[0]) + 1) || 50) - ((order.indexOf(b[0]) + 1) || 50)).map((e) => e[1]);
+        this.branchIndex('hero-tree', list, this.heroBranch, (id) => { const b = branches.find((x) => x.id === id); if (!b) return; this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero'); });
+      }
     }
     const minX = Math.min(...nodes.map((n) => n.pos[0])), minY = Math.min(...nodes.map((n) => n.pos[1]));
     const ox = nodes.length ? minX : 0, oy = nodes.length ? minY : 0;
@@ -716,7 +760,7 @@ export class UI {
       const reqOk = (n.requires || []).every((r) => (ranks[r] || 0) > 0);
       const using = n.unlockAttack && n.unlockAttack === inUse;
       const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this[selKey] === n.id ? 'sel' : '', n.unlockAttack ? 'form' : '', using ? 'using' : ''].join(' ');
-      html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? 'in use' : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
+      html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? 'in use' : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
     }
     html += '</div></div>';
     const vkey = treeKey === 'hero' ? `${this.heroTab}:${this.heroBranch}` : `${this.towerTab}:${this.towerEvo}:${this.towerBranch || ''}`;
@@ -745,15 +789,15 @@ export class UI {
             const needTxt = need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : notNeed ? `${notNeed}${why ? ' (change it in the Inventory)' : ' ✔'}` : 'Needs no weapon';
             if (n.movement) {
               const cost = (sk.mana || 0) * factor(pts('mana')), cd = sk.cooldown * factor(pts('cooldown'));
-              extra = `<div class="form-card"><b>${sk.icon || ''} ${esc(sk.name)}</b> <span class="muted">${cd.toFixed(1)}s recharge · 🔷${cost.toFixed(1)} mana</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">On the dodge button${why ? ' (a plain sidestep until then)' : ''}</div><div class="muted">${esc(sk.description || '')}</div></div>`;
+              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${cd.toFixed(1)}s recharge · 🔷${cost.toFixed(1)} mana</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">On the dodge button${why ? ' (a plain sidestep until then)' : ''}</div><div class="muted">${esc(sk.description || '')}</div></div>`;
             } else {
               const learned = (P.hero['act_' + sk.id] || 0) > 0, on = P.aura === sk.id;
               const res = (sk.reserve || 0) + pts('reserve'), dr = (sk.drain || 0) + pts('drain');
-              extra = `<div class="form-card"><b>${sk.icon || ''} ${esc(sk.name)}</b> <span class="muted">reserves 🔷${res.toFixed(0)} · drains 🔷${dr.toFixed(2)}/s · radius ${((sk.radius || 9) * (1 + pts('area'))).toFixed(1)} m</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div>` +
+              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">reserves 🔷${res.toFixed(0)} · drains 🔷${dr.toFixed(2)}/s · radius ${((sk.radius || 9) * (1 + pts('area'))).toFixed(1)} m</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div>` +
                 (learned ? `<button class="btn${on ? ' primary' : ''}" id="aura-toggle">${on ? '✔ This is your aura (tap to turn it off)' : 'Use this aura'}</button><div class="muted">One aura at a time. In battle the aura button (key ${esc((P.settings.keys.aura || 'v').toUpperCase())}) turns it on and off.</div>` : '<div class="muted">Learn it to use it.</div>') + '</div>';
             }
           } else
-          extra = `<div class="form-card"><b>${sk.icon || ''} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` +
+          extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` +
             `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
             (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">Granted by your ${esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || 'item')}: no need to learn it (learn it to upgrade it)</div>` : '') +
             (n.gateTri ? `<div class="muted">Summoning points spent: ${summonPoints(D, P, n.id)} · next point needs ${n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2}</div>` : '') +
@@ -762,12 +806,12 @@ export class UI {
       }
       if (formId && D.skills[formId]) {
         const f = D.skills[formId], has = attackForms(D, P, P.classId).includes(formId), using = heroAttack(D, P, P.classId) === formId;
-        extra = `<div class="form-card"><b>${f.icon || ''} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` +
+        extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` +
           (using ? '<div class="using-tag">✔ Your attack now</div>' : has ? '<button class="btn" id="use-attack">Use this attack</button>' : '<div class="muted">Learn it to use it.</div>') + '</div>';
       }
       const evoNote = n.evolution ? `<div class="desc evo-note">⚡ Evolution: every point here also makes your ${esc((D.towers[n.tree] || {}).name || n.tree)}s look a little stronger.</div>` : '';
-      ih = `<h3>${n.icon || ''} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + n.maxPoints : ' (no limit)'}</div>` +
-        (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">Free starting point: costs no gems</div>` : `<div class="cost">Next point: <span style="color:${gem.color}">${gem.icon || '♦'} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">(you have ${P.gems[n.cost.gem] || 0})</span></div>`) : '') +
+      ih = `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + n.maxPoints : ' (no limit)'}</div>` +
+        (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">Free starting point: costs no gems</div>` : `<div class="cost">Next point: <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">(you have ${P.gems[n.cost.gem] || 0})</span></div>`) : '') +
         (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">Learn</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`) +
         ((n.requires || []).length ? `<div class="muted">Requires: ${n.requires.map((r) => esc((table[r] || {}).name || r)).join(', ')}</div>` : '');
     } else ih = `<div class="muted">Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.</div>`;
@@ -777,7 +821,7 @@ export class UI {
     if (n && (ranks[n.id] || 0) > 0) {
       const all = refundPlan(D, P, treeKey, n, false), one = refundPlan(D, P, treeKey, n, true);
       rPlans = { all, one };
-      const gemTxt = (pl) => Object.entries(pl.gems).map(([g, v]) => `${(D.materials[g] || {}).icon || '♦'}${v}`).join(' ');
+      const gemTxt = (pl) => Object.entries(pl.gems).map(([g, v]) => `${iconHtml((D.materials[g] || {}).icon, '♦')}${v}`).join(' ');
       const extra = all.points.length > 1 ? `<div class="muted">Also refunds ${all.points.length - 1} skill${all.points.length > 2 ? 's' : ''} that need${all.points.length > 2 ? '' : 's'} it: ${all.points.slice(1).map(([id]) => esc((table[id] || {}).name || id)).join(', ')}.</div>` : '';
       const have = Math.floor(P.gold || 0);
       ih += `<div class="refund-box"><b>Refund</b> <span class="muted">(you have 🪙${have}; gold comes from what is left at the end of a battle)</span>${extra}<div class="refund-btns">` +
@@ -918,7 +962,7 @@ export class UI {
     if (!t) return '';
     const A = t.attack;
     const stats = A && A.type === 'heal' ? `Heals ${Math.round(A.heal * 100)}% + ${A.healFlat} · Range ${A.range} m · ${A.rate}/s` : A ? `Damage ${A.damage} · Range ${A.range} m · ${A.rate}/s` : `Health ${t.hp}, +${Math.round(((t.upgrades.hp || {}).perLevel || 0) * 100)}% per gold level`;
-    return `<div class="preview-box" id="tw-preview"></div><div class="tower-base"><b>${t.icon || ''} ${esc(t.name)}</b> — ${esc(t.description)}<br>Cost ${t.cost} gold · ${stats}<br><b>Energy stone upgrades (during a run):</b><ul>${(t.specials || []).map((s) => `<li>${s.icon || ''} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
+    return `<div class="preview-box" id="tw-preview"></div><div class="tower-base"><b>${iconHtml(t.icon, '')} ${esc(t.name)}</b> — ${esc(t.description)}<br>Cost ${t.cost} gold · ${stats}<br><b>Energy stone upgrades (during a run):</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
   }
 
   /* ------------------------------------------------------------ settings */
@@ -1088,8 +1132,8 @@ export class UI {
     const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
     const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
     const M = P.merc, md = M && D.mercenaries[M.type];
-    const mine = md ? `<div class="merc-card mine"><b>${esc(md.icon || '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${esc(md.basic ? md.basic.icon + ' ' + md.basic.name : '')}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${esc(k.icon)} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
-    const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${esc(t.icon || '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
+    const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${esc(md.basic ? md.basic.icon + ' ' + md.basic.name : '')}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
+    const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${iconHtml(t.icon, '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
     $('tavern-body').innerHTML = `<div class="trade-col"><h3>Your mercenary</h3>${mine}<h3>For hire</h3><div class="merc-cards">${cards}</div></div>`;
     $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
     const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model);
@@ -1131,8 +1175,13 @@ export class UI {
       ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIcon(D, el) || '✦', sub: 'Damage type' }))];
     if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
     const pts = (b) => mercBranchPoints(D, M, b);
-    col.innerHTML = `<div class="merc-head"><b>${esc(def.icon || '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${b.icon}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
+    col.innerHTML = `<div class="merc-head"><b>${iconHtml(def.icon, '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${iconHtml(b.icon)}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
     col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => { this.mercBranch = el.dataset.branch; this.selMercNode = null; this.renderMercTree(); }));
+    { // v18: the pull-out list of every branch
+      const it = (b) => ({ id: b.id, icon: b.icon, name: b.name, sub: b.sub, pts: pts(b.id) });
+      this.branchIndex('mercs-tree', [{ name: 'General & basic attack', items: branches.filter((b) => b.id === 'general' || b.id === 'basic').map(it) }, { name: 'Skills, songs & blessings', items: branches.filter((b) => skills.some((k) => k.key === b.id)).map(it) }, { name: 'Damage types', items: branches.filter((b) => b.id.startsWith('el_')).map(it) }],
+        this.mercBranch, (id) => { this.mercBranch = id; this.selMercNode = null; this.renderMercTree(); });
+    }
     const list = nodes.filter((n) => n.branch === this.mercBranch);
     const GX = 92, GY = 92, W = Math.max(...list.map((n) => n.pos[0])) * GX + 70, H = Math.max(...list.map((n) => n.pos[1])) * GY + 70;
     let lines = '';
@@ -1143,7 +1192,7 @@ export class UI {
     for (const n of list) {
       const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {}, reqOk = (n.requires || []).every((r) => (M.tree[r] || 0) > 0);
       const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this.selMercNode === n.id ? 'sel' : '', n.empower ? 'form' : ''].join(' ');
-      html += `<div class="${cls}" data-node="${n.id}" style="left:${n.pos[0] * GX + 35}px;top:${n.pos[1] * GY + 35}px" title="${esc(n.name)}">${n.icon || '•'}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + maxOf(n) : ''}</span></div>`;
+      html += `<div class="${cls}" data-node="${n.id}" style="left:${n.pos[0] * GX + 35}px;top:${n.pos[1] * GY + 35}px" title="${esc(n.name)}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + maxOf(n) : ''}</span></div>`;
     }
     view.innerHTML = html + '</div></div>';
     view.querySelectorAll('.node[data-node]').forEach((el) => el.addEventListener('click', () => { this.selMercNode = el.dataset.node; this.renderMercTree(); }));
@@ -1153,17 +1202,17 @@ export class UI {
     let ih = '';
     if (k) {
       const emp = (k.spec.empower || {});
-      ih += `<div class="form-card"><b>${esc(k.icon)} ${esc(k.name)}</b>${k.empowered ? ' <span class="using-tag">🌟 Empowered</span>' : ''}<div class="desc">${esc(k.description || '')}</div>` +
+      ih += `<div class="form-card"><b>${iconHtml(k.icon, '')} ${esc(k.name)}</b>${k.empowered ? ' <span class="using-tag">🌟 Empowered</span>' : ''}<div class="desc">${esc(k.description || '')}</div>` +
         (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
         (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` : '') + '</div>';
-    } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${esc(def.basic.icon)} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
+    } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
     else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${esc(typeIcon(D, el) || '')} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
-    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${esc(def.basic.icon + ' ' + def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${esc(x.icon)} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
+    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
     const n = this.selMercNode && D.merctree[this.selMercNode];
     if (n) {
       const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {};
-      ih += `<h3>${n.icon || ''} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div><div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + maxOf(n) : ' (no limit)'}</div>` +
-        (rk < maxOf(n) ? `<div class="cost">Next point: <span style="color:${gem.color}">${gem.icon || '♦'} ${c.cost} ${esc(gem.name || n.cost.gem)}</span></div>` : '') +
+      ih += `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div><div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + maxOf(n) : ' (no limit)'}</div>` +
+        (rk < maxOf(n) ? `<div class="cost">Next point: <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span></div>` : '') +
         (c.ok ? `<div class="learn-row"><button class="btn primary" id="mlearn-btn">Learn</button>${maxOf(n) > 1 ? '<button class="btn" id="mlearn5-btn">+5</button>' : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`);
     }
     info.innerHTML = ih;
@@ -1178,7 +1227,7 @@ export class UI {
     if (key === this.vpKey) return;
     this.vpKey = key;
     b.classList.toggle('hidden', !st);
-    if (st) b.innerHTML = `<span class="ic">${st.icon || '❗'}</span><b>${esc(st.name)}</b><small>${document.body.classList.contains('touch') ? 'tap' : 'F'}</small>`;
+    if (st) b.innerHTML = `<span class="ic">${iconHtml(st.icon, '❗')}</span><b>${esc(st.name)}</b><small>${document.body.classList.contains('touch') ? 'tap' : 'F'}</small>`;
   }
 
   /* ------------------------------------------------------------ HUD */
@@ -1189,11 +1238,11 @@ export class UI {
     for (let i = 0; i < 3; i++) {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
-      b.querySelector('.ic').textContent = s ? s.icon || '★' : '🔒';
+      setIcon(b.querySelector('.ic'), s ? s.icon || '★' : '🔒');
       b.title = s ? `${s.name}: ${s.description}` : 'Learn active skills in Hero → Active skills';
     }
     const atk = D.skills[w.P.attack];
-    $('attack-ind').querySelector('.ic').textContent = atk ? atk.icon || '⚔' : '⚔';
+    setIcon($('attack-ind').querySelector('.ic'), atk ? atk.icon || '⚔' : '⚔');
     $('attack-ind').title = atk ? `${atk.name} (automatic): ${atk.description}` : '';
     this.closePanel();
     $('build-hint').style.opacity = 1;
@@ -1204,7 +1253,7 @@ export class UI {
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
-    $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v');
+    $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v'); $('stance-btn').querySelector('.key').textContent = kn(K.stance || 'g');
         $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2); $('skill-3').querySelector('.key').textContent = kn(K.skill3);
     this.hintTimer = 12;
     this.hudT = 0;
@@ -1254,7 +1303,7 @@ export class UI {
 
   openLevelUp(w, ch) {
     const picks = this.P.levelUpPicks || {};
-    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}">${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${o.icon || '•'}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
+    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}">${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${iconHtml(o.icon, '•')}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
     const taken = w.myLevelTaken ? w.myLevelTaken() : [];
     $('lv-taken').textContent = taken.length ? `This run: ${taken.length} cards taken` : 'Cards picked before come up more often (★).';
     $('lv-grid').querySelectorAll('[data-col]').forEach((el) => el.addEventListener('click', () => this.game.pickLevel(+el.dataset.col)));
@@ -1301,14 +1350,19 @@ export class UI {
       const b = $('attack-ind');
       b.classList.toggle('weak', weak);
       if (this.lastAtkCost !== cost) { this.lastAtkCost = cost; $('attack-cost').textContent = `🔷${cost.toFixed(1)}`; }
-      if (this.lastAtk !== w.P.attack) { this.lastAtk = w.P.attack; b.querySelector('.ic').textContent = atk ? atk.icon || '⚔' : '⚔'; }
+      if (this.lastAtk !== w.P.attack) { this.lastAtk = w.P.attack; setIcon(b.querySelector('.ic'), atk ? atk.icon || '⚔' : '⚔'); }
       $('hud-mp').style.width = `${h.maxMana ? (h.mana / h.maxMana) * 100 : 0}%`;
       $('hud-mp-res').style.width = `${h.maxMana ? Math.min(100, ((h.reserve || 0) / h.maxMana) * 100) : 0}%`;
       { // the aura button: lit while on; the number is the mana it holds back
         const b = $('aura-btn'), sk = D.skills[h.auraId || w.P.auraId];
         b.classList.toggle('none', !sk); b.classList.toggle('on', !!h.auraOn); b.classList.toggle('off', !h.auraOn);
-        if (sk && this.lastAura !== sk.id) { this.lastAura = sk.id; b.querySelector('.ic').textContent = sk.icon || '♪'; b.style.setProperty('--aura', sk.color || '#ffd56a'); b.title = `${sk.name}: on / off`; }
+        if (sk && this.lastAura !== sk.id) { this.lastAura = sk.id; setIcon(b.querySelector('.ic'), sk.icon || '♪'); b.style.setProperty('--aura', sk.color || '#ffd56a'); b.title = `${sk.name}: on / off`; }
         b.querySelector('.amt').textContent = h.auraOn ? `−${Math.round(h.reserve || 0)}` : '';
+      }
+      { // v18: the mercenary's stance (follow you / defend the base)
+        const b = $('stance-btn'), has = !!(w.P.profile && w.P.profile.merc) && !w.village, st = w.P.mercStance === 'defend' ? 'defend' : 'follow';
+        b.classList.toggle('hidden', !has);
+        if (has && this.lastStance !== st) { this.lastStance = st; b.classList.toggle('on', st === 'defend'); b.querySelector('.ic').textContent = st === 'defend' ? '🛡' : '👣'; b.querySelector('.amt').textContent = st === 'defend' ? 'Defend' : 'Follow'; b.title = st === 'defend' ? 'Mercenary is defending the base (click: follow me)' : 'Mercenary is following you (click: defend the base)'; }
       }
       $('hud-mp-txt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana || 0)}`;
       $('hud-mp').parentNode.classList.toggle('low', weak);
@@ -1317,7 +1371,7 @@ export class UI {
       const dcd = h.cd.dash || 0; if (dcd <= 0) this.dashFull = 0; else if (dcd > (this.dashFull || 0)) this.dashFull = dcd;
       $('dash-btn').querySelector('.cd').style.height = `${dcd > 0 ? Math.min(1, dcd / this.dashFull) * 100 : 0}%`;
       const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => x.movement === w.P.classId);
-      if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; $('dash-btn').querySelector('.ic').textContent = ms.icon || '≫'; $('dash-btn').title = ms.name; }
+      if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
     }
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
     $('hud-hp-txt').textContent = h.dead && w.coop ? `Back in ${Math.ceil(h.respawn || 0)}s` : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;
@@ -1346,7 +1400,7 @@ export class UI {
     // resources (cheap to rebuild 4x a second)
     if (this.hudT <= 0) {
       this.hudT = 0.25;
-      const gems = Object.entries(w.run.gems).filter(([, v]) => v > 0).map(([k, v]) => { const m = D.materials[k] || {}; return `<span class="r gem" title="${esc(m.name || k)}"><span style="color:${m.color}">${m.icon || '♦'}</span>${v}</span>`; }).join('');
+      const gems = Object.entries(w.run.gems).filter(([, v]) => v > 0).map(([k, v]) => { const m = D.materials[k] || {}; return `<span class="r gem" title="${esc(m.name || k)}"><span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>${v}</span>`; }).join('');
       const html = `<span class="r gold">🪙 ${fmt(w.run.gold)}</span><span class="r stone">🔷 ${w.run.stones}</span>${gems}`;
       if (html !== this.resHtml) { $('hud-res').innerHTML = html; this.resHtml = html; }
       if (w.coop) {
@@ -1373,7 +1427,7 @@ export class UI {
       html += `<div class="preview-box" id="build-preview"></div>`;
       for (const t of sorted(D.towers)) {
         const cost = w.buildCost(t);
-        html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${t.icon || '▲'}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
+        html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
       }
       html += `<div class="muted">${sel ? `Tap free tiles to place ${esc(D.towers[sel].name)}s. Tap 🔨 Build again (or ✕) to stop.` : 'Pick a tower, then tap free tiles to place it.'}</div>`;
     } else if (s.towerId) {
@@ -1383,7 +1437,7 @@ export class UI {
       const caps = {};
       for (const sp of def.specials || []) { const rk = t.specials[sp.id] || 0; for (const [k, v] of Object.entries(sp.effects || {})) caps[k] = (caps[k] || 0) + v * rk; }
       const mine = w.canModify(t);
-      html += `<h3>${def.icon || ''} ${esc(def.name)}<button class="btn round x" data-act="close">✕</button></h3>`;
+      html += `<h3>${iconHtml(def.icon, '')} ${esc(def.name)}<button class="btn round x" data-act="close">✕</button></h3>`;
       if (w.coop) html += `<div class="owner${t.owner === w.me ? ' me' : ''}">${t.owner === w.me ? 'Your tower' : `${esc(t.ownerName || 'A player')}'s tower`}${t.evo ? ` · ⚡ ${t.evo}` : ''}${!mine ? ' · you can repair it' : !w.players.has(t.owner) ? ' · left behind: yours to look after' : ''}</div>`;
       else if (t.evo) html += `<div class="owner">⚡ Evolution ${t.evo}</div>`;
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
@@ -1433,7 +1487,7 @@ export class UI {
       if (mine && (def.specials || []).length) html += `<div class="sec">Energy stone specials</div>`;
       for (const sp of mine ? def.specials || [] : []) {
         const rk = t.specials[sp.id] || 0, cost = w.specialCost(t, sp), maxed = sp.max && rk >= sp.max;
-        html += `<div class="up-row"><div><div class="nm">${sp.icon || ''} ${esc(sp.name)} <span class="rk">${rk}${sp.max ? '/' + sp.max : ''}</span></div><div class="vl">${esc(sp.description)}</div></div>${maxed ? '<span class="muted">Max</span>' : `<button class="btn stone" data-act="sp" data-k="${sp.id}" ${stones < cost ? 'disabled' : ''}>🔷 ${cost}</button>`}</div>`;
+        html += `<div class="up-row"><div><div class="nm">${iconHtml(sp.icon, '')} ${esc(sp.name)} <span class="rk">${rk}${sp.max ? '/' + sp.max : ''}</span></div><div class="vl">${esc(sp.description)}</div></div>${maxed ? '<span class="muted">Max</span>' : `<button class="btn stone" data-act="sp" data-k="${sp.id}" ${stones < cost ? 'disabled' : ''}>🔷 ${cost}</button>`}</div>`;
       }
       if (mine) html += `<button class="btn danger" data-act="sell" style="margin-top:6px">Sell for 🪙 ${w.sellValue(t)}</button>`;
       else html += `<div class="muted">Only ${esc(t.ownerName || 'its owner')} can upgrade or sell it.</div>`;
@@ -1479,7 +1533,7 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>Team</span><span>${Object.values(over.per).map((q) => `${esc(q.name)} (level ${q.level})`).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">🪙 +${fmt(over.goldKept)} gold kept</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${mm.icon || '♦'}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${it.icon || '◆'} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">🪙 +${fmt(over.goldKept)} gold kept</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
     $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? '🏠 Back to the village' : 'Main menu';
     $('over').classList.remove('hidden');
   }

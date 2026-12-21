@@ -9,18 +9,37 @@ attribute vec3 a_nrm;
 attribute vec4 a_col;
 uniform mat4 u_viewProj;
 uniform mat4 u_model;
+uniform float u_texScale;
 varying vec3 v_nrm;
 varying vec4 v_col;
+varying vec3 v_tp;
+varying vec3 v_tn;
 void main() {
   v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * a_nrm;
   v_col = a_col;
+  v_tp = a_pos * u_texScale; v_tn = a_nrm;
   gl_Position = u_viewProj * u_model * vec4(a_pos, 1.0);
 }`;
 
 const FS_MAIN = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec3 v_nrm;
 varying vec4 v_col;
+varying vec3 v_tp;
+varying vec3 v_tn;
+uniform sampler2D u_tex;
+uniform vec3 u_texP; // on (0/1), strength, unused
+// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+// low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
+vec3 texCol() {
+  vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
+  vec4 t = texture2D(u_tex, v_tp.zy) * w.x + texture2D(u_tex, v_tp.xz) * w.y + texture2D(u_tex, v_tp.xy) * w.z;
+  return mix(vec3(1.0), t.rgb, t.a * u_texP.y);
+}
 uniform vec3 u_color;
 uniform vec3 u_flash;
 uniform float u_glow;
@@ -34,6 +53,7 @@ void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
+  if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * (amb + u_sun * d);
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
@@ -87,12 +107,16 @@ attribute vec4 a_m2;
 attribute vec4 a_m3;
 attribute vec3 a_tint;
 uniform mat4 u_viewProj;
+uniform float u_texScale;
 varying vec3 v_nrm;
 varying vec4 v_col;
 varying vec3 v_tint;
 varying vec3 v_flash;
 varying float v_glow;
+varying vec3 v_tp;
+varying vec3 v_tn;
 void main() {
+  v_tp = a_pos * u_texScale; v_tn = a_nrm;
   mat4 m = mat4(vec4(a_m0.xyz, 0.0), vec4(a_m1.xyz, 0.0), vec4(a_m2.xyz, 0.0), vec4(a_m3.xyz, 1.0));
   v_nrm = mat3(a_m0.xyz, a_m1.xyz, a_m2.xyz) * a_nrm;
   v_col = a_col;
@@ -103,7 +127,22 @@ void main() {
 }`;
 
 const FS_MAIN_I = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
+varying vec3 v_tp;
+varying vec3 v_tn;
+uniform sampler2D u_tex;
+uniform vec3 u_texP; // on (0/1), strength, unused
+// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+// low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
+vec3 texCol() {
+  vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
+  vec4 t = texture2D(u_tex, v_tp.zy) * w.x + texture2D(u_tex, v_tp.xz) * w.y + texture2D(u_tex, v_tp.xy) * w.z;
+  return mix(vec3(1.0), t.rgb, t.a * u_texP.y);
+}
 varying vec3 v_nrm;
 varying vec4 v_col;
 varying vec3 v_tint;
@@ -118,6 +157,7 @@ void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
+  if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * (amb + u_sun * d);
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
@@ -145,6 +185,8 @@ export class InstanceBatch {
   reset() { for (const g of this.order) g.n = 0; this.order.length = 0; }
   /** m: model matrix (affine) or null; color [r,g,b]; flash [r,g,b] or null; glow 0..1. The matrix is copied now. */
   add(geo, m, color, flash, glow) {
+    if (geo.subs) for (const s of geo.subs) this.add(s, m, color, flash, glow);
+    if (!geo.count) return;
     let g = this.groups.get(geo);
     if (!g) { g = { geo, n: 0, data: new Float32Array(STRIDE * 8), at: 0 }; this.groups.set(geo, g); }
     if (g.n === 0) this.order.push(g);
@@ -273,6 +315,7 @@ export class Renderer {
       gl.bindBuffer(gl.ARRAY_BUFFER, geo.vNrm); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
       if (geo.vCol) { gl.enableVertexAttribArray(2); gl.bindBuffer(gl.ARRAY_BUFFER, geo.vCol); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0); }
       else { gl.disableVertexAttribArray(2); gl.vertexAttrib4f(2, 1, 1, 1, 0); }
+      this.bindTex(u, geo);
       this.instAttribs(g, 7);
       ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, geo.count, g.n);
       this.stats.draws++;
@@ -368,12 +411,58 @@ export class Renderer {
   createGeometry(g) {
     const gl = this.gl;
     const mk = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
-    return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null };
+    return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null, tex: g.tex || null, subs: g.subs || null };
   }
 
   freeGeometry(geo) {
     const gl = this.gl;
     gl.deleteBuffer(geo.vPos); gl.deleteBuffer(geo.vNrm); if (geo.vCol) gl.deleteBuffer(geo.vCol);
+    if (geo.subs) for (const s of geo.subs) this.freeGeometry(s);
+  }
+
+  /* -------------------------------------------------------------- textures (v18) */
+
+  /** A texture by its source (a data: URL, or a path such as art/textures/bricks.svg). SVG, PNG, JPG, WebP all work:
+   *  the picture is drawn onto a 256 x 256 canvas (power of two, so it can repeat) and uploaded once, then shared. */
+  texture(src) {
+    this.textures = this.textures || new Map();
+    let t = this.textures.get(src);
+    if (t) return t;
+    const gl = this.gl;
+    t = { tex: gl.createTexture(), ready: false, failed: false };
+    this.textures.set(src, t);
+    if (typeof Image === 'undefined' || typeof document === 'undefined') return t;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const N = 256, c = document.createElement('canvas'); c.width = N; c.height = N;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, N, N);
+        gl.bindTexture(gl.TEXTURE_2D, t.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        const an = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+        t.ready = true;
+      } catch (e) { t.failed = true; console.warn('Texture could not be used:', src.slice(0, 80), e.message); }
+    };
+    img.onerror = () => { t.failed = true; console.warn('Texture not found:', src.slice(0, 80)); };
+    img.src = /^(data:|https?:|blob:)/.test(src) ? src : (typeof location !== 'undefined' && /\/editor\//.test(location.pathname) ? '../' : '') + src;
+    return t;
+  }
+
+  /** Set the texture uniforms for one geometry (geo.tex = { src, scale, strength } or null). */
+  bindTex(u, geo) {
+    const gl = this.gl, T = geo.tex, t = T && this.texture(T.src);
+    if (t && t.ready) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      gl.uniform1i(u.u_tex, 0); gl.uniform3f(u.u_texP, 1, T.strength, 0); gl.uniform1f(u.u_texScale, T.scale);
+    } else gl.uniform3f(u.u_texP, 0, 0, 0);
   }
 
   /* -------------------------------------------------------------- frame */
@@ -432,7 +521,10 @@ export class Renderer {
   /** Draw a lit mesh. opts: flash [r,g,b] added colour, glow 0..1 self light, alpha. */
   draw(geo, model, color, opts) {
     const gl = this.gl, u = this.main.u;
+    if (geo.subs) for (const s of geo.subs) this.draw(s, model, color, opts);
+    if (!geo.count) return;
     this.bindMain(geo);
+    this.bindTex(u, geo);
     gl.uniformMatrix4fv(u.u_model, false, model || this.identity);
     gl.uniform3fv(u.u_color, color || [1, 1, 1]);
     if (opts) {
@@ -474,6 +566,8 @@ export class Renderer {
 
   drawShadow(geo, model) {
     const gl = this.gl;
+    if (geo.subs) for (const sg of geo.subs) this.drawShadow(sg, model);
+    if (!geo.count) return;
     if (this.shadowGeo !== geo) {
       gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);

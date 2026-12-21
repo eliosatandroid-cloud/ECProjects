@@ -8,7 +8,7 @@ export class Input {
     this.keys = new Set();
     this.dashQueued = false;
     this.skillQueued = [false, false, false, false];
-    this.potionQueued = [false, false]; this.auraQueued = false;
+    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false;
     this.stick = null; // { id, x0, y0, dx, dy }
     this.taps = []; // { x, y, button }
     this.hoverPos = null;
@@ -19,7 +19,7 @@ export class Input {
     this.onPinch = () => {};
     this.enabled = false;
     this.touch = false;
-    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v' }; // set from Settings
+    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g' }; // set from Settings
     this.capture = null; // Settings: the next key press is a new binding
     this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
@@ -39,6 +39,7 @@ export class Input {
       if (k === km.potionHp) this.potionQueued[0] = true;
       if (k === km.potionMana) this.potionQueued[1] = true;
       if (k === km.aura) this.auraQueued = true;
+      if (k === (km.stance || 'g')) this.stanceQueued = true;
       if (k === ' ') e.preventDefault();
       if (k.startsWith('arrow')) e.preventDefault();
     });
@@ -139,5 +140,5 @@ export class Input {
 
   takeTaps() { const t = this.taps; this.taps = []; return t; }
   reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false];
-    this.potionQueued = [false, false]; this.auraQueued = false; this.showStick(); }
+    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.showStick(); }
 }

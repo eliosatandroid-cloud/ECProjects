@@ -341,7 +341,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.17.0",
+  "version": "0.18.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -430,6 +430,21 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.18.0",
+      "title": "Pictures & Stances",
+      "notes": [
+        "Healing Towers now heal mercenaries and summons in range too, not only heroes and towers.",
+        "Auras and songs reach mercenaries and summons: Song of Rest heals them, Haste speeds their attacks and steps, Anthem adds damage and armour, and the elemental songs add their damage to every hit. A mercenary's own songs and blessings strengthen your other minions as well.",
+        "Mercenary stance: a new battle button (or G) switches your mercenary between Follow (stays with you, as before) and Defend (holds the ground just outside the cavern, facing the nearest threat, and fights whatever comes close). The key can be changed in Settings.",
+        "Skill trees: a pull tab on the branch column (hero active and passive trees, tower trees, mercenary tree) opens a list of every branch, grouped (dodge, auras, summons and damage types for active skills; by gem for towers). Picking one closes the list and opens that branch.",
+        "Picture icons: any icon can now be an SVG, PNG, JPG or WebP file (e.g. art/icons/fire.svg) instead of an emoji, on skills, tree nodes, towers, items and the battle buttons. Emoji keep working.",
+        "Textures on 3D models: a model part can have a texture (e.g. art/textures/bricks.svg). It is wrapped on without UV maps and tinted by the part's colour. SVG textures work.",
+        "New editor: Icons & textures (editor/svg-editor.html) draws small vector pictures with layers, gradients, undo, starters and a tiled preview, and saves them into art/. The Model editor has Texture, Repeats and Strength fields; the tree and data editors show picture icons.",
+        "Pictures used in the data are packed into the game by node tools/build.js, so the offline file and the web build need nothing extra.",
+        "'by EC Games' on the title screen."
+      ]
+    },
     {
       "version": "0.17.0",
       "title": "The Village Update, part 2",

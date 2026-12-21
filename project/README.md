@@ -139,6 +139,24 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v18: Pictures & Stances
+
+* **Healing Towers** heal mercenaries and summons in range. **Auras and songs** (yours and your mercenary's) now reach mercenaries
+  and summons too: healing, attack and move speed, extra damage, armour, and the elemental damage of the songs.
+* **Mercenary stance**: a battle button (key `G`, changeable in Settings) switches between *Follow* (with you, as before) and
+  *Defend* (holds the ground just outside the cavern, on the side of the nearest monster). Works in co-op.
+* **Skill tree pull tab**: the branch column of every tree has a tab that opens a grouped list of all branches; picking one opens it.
+* **Picture icons**: any `"icon"` may be a picture file (`art/icons/x.svg`, `.png`, `.jpg`, `.webp`) instead of an emoji.
+  **SVG is the better choice**: a few hundred bytes, sharp at every size and on every screen, transparent, and recolourable by editing.
+  JPG has no transparency (a square box round every icon) and blurs when scaled; PNG is fine but larger and fixed in resolution.
+* **Model textures**: a model part may have `"texture": "art/textures/x.svg"` (also `texScale` = repeats per metre, `texStrength` 0..1).
+  The texture is projected from three sides (triplanar), so the low-poly shapes need no UV maps, and it is multiplied by the part's
+  colour (draw textures in light greys). **SVG textures work**: they are drawn to a 256 × 256 canvas once and then used like any image.
+* **Icons & textures editor** (`editor/svg-editor.html`): see Editors below. Starter textures are in `art/textures/`
+  (bricks, planks, stone, scales) and a sample icon in `art/icons/`.
+* `node tools/build.js` packs every picture used in the data into `data/bundle.json`, so the offline file and the Vercel build need
+  no extra files. Pictures that are not used anywhere are not packed.
+
 ## New in v17: The Village Update, part 2
 
 - Mercenaries: `elements` (2 damage gifts rolled at hire; `data/merctree/m_el_*`), unlimited power nodes, crit nodes, fainting (`game.tavern.faintTime` 10 s, `faintGemsPerSecond` 100, Second Wind shortens it; `m.down`), prototype-style movement for ranged minions (`game.mercAI.keepAway`, `followDistance`).
@@ -207,6 +225,12 @@ Open `http://localhost:8080/editor/` (after `start.sh` / `start.bat`) or `/edito
 * **Data** (`editor/data-editor.html`): towers, monsters, hero skills, classes, regions, gems, items, and a **Damage & rules** page for the damage
   types, traits, status rules, crit-effect strength and enchanted monsters. Shows a 3D preview and, for monsters, the damage taken per type.
 * **Models** (`editor/model-editor.html`): the model editor, now running on the game's own renderer.
+  v18: each part has *Texture*, *Repeats / m* and *Strength* fields, and *Use on every part of this model*.
+* **Icons & textures** (`editor/svg-editor.html`, v18): draw small vector pictures: boxes, circles, stars and polygons, free shapes
+  (click points, Enter to finish, drag the yellow points to reshape), lines and text or emoji; fill, two-colour blend, outline,
+  see-through, turn; layers with show/hide and order; undo/redo; starters. *Icon* mode previews it at the game's sizes, *Texture* mode
+  shows a 3 × 3 tiling so seams show. Save writes `art/icons/<name>.svg` or `art/textures/<name>.svg` into the game folder (Chrome / Edge),
+  otherwise it downloads the file. Files made here re-open with all their layers; other SVGs open as one picture layer.
 
 No data is packed into the editors: they read the live `data/` folder. In **Chrome or Edge** press *Open game folder…*: saving writes
 into `data/` and also rewrites `data/index.json`, `data/bundle.json` and `sw.js`'s version, so a reload of the game shows the change.

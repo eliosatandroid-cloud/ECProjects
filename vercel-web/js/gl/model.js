@@ -32,6 +32,13 @@ function* meshNodes(node) {
 }
 
 /** Geometry cache + model factory bound to one renderer. */
+/** v18: a part's texture: "texture": "art/textures/x.svg" (or a data: URL), "texScale" repeats per metre (1), "texStrength" 0..1 (1). */
+function texOf(p) {
+  if (!p || typeof p.texture !== 'string' || !p.texture) return null;
+  const n = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  return { src: p.texture, scale: Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
+}
+
 export class ModelLibrary {
   constructor(renderer) {
     this.r = renderer;
@@ -58,10 +65,11 @@ export class ModelLibrary {
   geo(part) {
     const spec = fromPart(part);
     if (!spec) return null;
-    let g = this.geos.get(spec.key);
+    const tex = texOf(part), key = tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.scale}|${tex.strength}` : spec.key;
+    let g = this.geos.get(key);
     if (!g) {
-      g = this.r.createGeometry(spec.make());
-      this.geos.set(spec.key, g);
+      g = this.r.createGeometry({ ...spec.make(), tex });
+      this.geos.set(key, g);
     }
     return g;
   }
@@ -205,7 +213,7 @@ export class ModelLibrary {
   /** Bake many instances of models into ONE static geometry (used for terrain props). */
   bake(instances) {
     // instances: [{ref, matrix, jitter}]
-    const pos = [], nrm = [], col = [];
+    const plain = { pos: [], nrm: [], col: [] }, byTex = new Map(); // v18: textured parts stay separate meshes (one per texture)
     const nm = new Float32Array(9);
     const world0 = mat4.create();
     for (const inst of instances) {
@@ -224,6 +232,9 @@ export class ModelLibrary {
         nm[3] = (c * h - b * i) * det; nm[4] = (a * i - c * gg) * det; nm[5] = (b * gg - a * h) * det;
         nm[6] = (b * f - c * e) * det; nm[7] = (c * d - a * f) * det; nm[8] = (a * e - b * d) * det;
         const cr = n.mesh.color[0] * jit, cg = n.mesh.color[1] * jit, cb = n.mesh.color[2] * jit, cw = n.mesh.glow;
+        let out = plain;
+        if (g.tex) { const k = `${g.tex.src}|${g.tex.scale}|${g.tex.strength}`; if (!byTex.has(k)) byTex.set(k, { pos: [], nrm: [], col: [], tex: g.tex }); out = byTex.get(k); }
+        const { pos, nrm, col } = out;
         for (let v = 0; v < g.count; v++) {
           const x = g.pos[v * 3], y = g.pos[v * 3 + 1], z = g.pos[v * 3 + 2];
           pos.push(w[0] * x + w[4] * y + w[8] * z + w[12], w[1] * x + w[5] * y + w[9] * z + w[13], w[2] * x + w[6] * y + w[10] * z + w[14]);
@@ -235,9 +246,10 @@ export class ModelLibrary {
         }
       }
     }
-    if (!pos.length) return null;
-    const P = new Float32Array(pos);
-    return this.r.createGeometry({ pos: P, nrm: new Float32Array(nrm), col: new Float32Array(col), count: P.length / 3, min: [0, 0, 0], max: [0, 0, 0] });
+    const mk = (o, extra) => { const P = new Float32Array(o.pos); return this.r.createGeometry({ pos: P, nrm: new Float32Array(o.nrm), col: new Float32Array(o.col), count: P.length / 3, min: [0, 0, 0], max: [0, 0, 0], ...extra }); };
+    if (!plain.pos.length && !byTex.size) return null;
+    const subs = [...byTex.values()].map((o) => mk(o, { tex: o.tex }));
+    return mk(plain, subs.length ? { subs } : {});
   }
 }
 

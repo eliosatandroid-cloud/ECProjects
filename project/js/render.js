@@ -385,6 +385,7 @@ export class Scene {
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
+        case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? 'Defending the base' : 'Following', color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
         case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} fainted (${e.t} s)`, color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
         case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} is back up!`, color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;

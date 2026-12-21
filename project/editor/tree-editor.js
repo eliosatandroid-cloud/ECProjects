@@ -64,6 +64,8 @@ function safeResolved() {
   try { const save = source.files; source.files = files(); resCache = resolved(); source.files = save; } catch (e) { resCache = null; }
   resKey = k; return resCache;
 }
+// v18: an icon may be a picture file (art/icons/x.svg); the editors sit in editor/, so the path is one folder up
+const iconEl = (v) => (/\.(svg|png|jpe?g|webp|gif)$/i.test(v || '') ? el('img', { src: '../' + v, style: 'width:30px;height:30px;object-fit:contain;pointer-events:none', alt: '' }) : (v || '•'));
 function towerName(id) { if (id === 'all') return '✦ All towers'; const t = (safeResolved() || {}).towers; const d = t && t[id]; return d ? `${d.icon || ''} ${d.name}` : id; }
 
 /** Hero tree branches ("branch" on each node; game.json "heroBranches" gives names and order). */
@@ -186,7 +188,7 @@ function renderView() {
     const n = st.work[p];
     const cls = ['node', p === st.sel ? 'sel' : '', sel && (sel.requires || []).includes(n.id) ? 'req' : '', sel && (n.requires || []).includes(sel.id) ? 'child' : '', bad.has(p) ? 'warn' : '', isDirty(p) ? 'dirty' : '', n.evolution ? 'evo' : ''].join(' ');
     const d = el('div', { className: cls, style: `left:${PAD + n.pos[0] * GX}px;top:${PAD + n.pos[1] * GY}px`, title: `${n.name} (${n.id})` },
-      n.icon || '•', el('span', { className: 'gd', style: `background:${gemColor(n.cost && n.cost.gem)}` }),
+      iconEl(n.icon), el('span', { className: 'gd', style: `background:${gemColor(n.cost && n.cost.gem)}` }),
       el('span', { className: 'pts' }, `${n.maxPoints || '∞'} · ${(n.cost && n.cost.base) || 1}`),
       n.classes ? el('span', { className: 'cls' }, n.classes.join(',')) : '');
     dragNode(d, p);
@@ -319,6 +321,7 @@ function renderPane() {
   f.append(...field('Id', txt(n.id, (v) => renameNode(p, v), false)));
   f.append(...field('Name', txt(n.name, (v) => soft(() => { n.name = v; }))));
   f.append(...field('Icon', txt(n.icon, (v) => soft(() => { n.icon = v; }))));
+  f.append(el('div', { className: 'muted', style: 'grid-column:1/-1;font-size:11px' }, 'An emoji, or a picture file such as art/icons/fire.svg (draw one in the Icons & textures editor).'));
   const pos = el('div', { className: 'rowl', style: 'grid-template-columns:1fr 1fr' }, num(n.pos[0], (v) => change(() => { n.pos[0] = Math.max(0, v | 0); })), num(n.pos[1], (v) => change(() => { n.pos[1] = Math.max(0, v | 0); })));
   f.append(...field('Cell (x, y)', pos));
   f.append(...field('Max points', num(n.maxPoints, (v) => soft(() => { if (v > 0) n.maxPoints = v | 0; else delete n.maxPoints; updCosts(); }), 1)));
