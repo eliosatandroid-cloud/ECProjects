@@ -1,0 +1,28 @@
+{
+  "id": "act_multishot_overwhelm",
+  "branch": "multishot",
+  "name": "Overwhelm",
+  "icon": "🌀",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "skill_multishot_overwhelm",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits count as 10% stronger per point when their stun is worked out, so smaller crits still stun and bigger ones reach the full effect (up to 10 points).",
+  "requires": [
+    "act_multishot_ailment"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

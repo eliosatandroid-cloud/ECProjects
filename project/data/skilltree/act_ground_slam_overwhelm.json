@@ -1,0 +1,28 @@
+{
+  "id": "act_ground_slam_overwhelm",
+  "branch": "ground_slam",
+  "name": "Overwhelm",
+  "icon": "🌀",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "skill_ground_slam_overwhelm",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits count as 10% stronger per point when their quake (knock back, stun and a seismic nova) is worked out, so smaller crits still quake (knock back, stun and a seismic nova) and bigger ones reach the full effect (up to 10 points).",
+  "requires": [
+    "act_ground_slam_ailment"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

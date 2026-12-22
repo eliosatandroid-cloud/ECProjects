@@ -4,7 +4,7 @@
 (async () => {
   try {
     if (!('DecompressionStream' in window)) throw new Error('please update your browser (needs Chrome 80+, Safari 16.4+ or Firefox 113+)');
-    const parts = ["pack/7548b6d8-0.bin","pack/7548b6d8-1.bin","pack/7548b6d8-2.bin","pack/7548b6d8-3.bin","pack/7548b6d8-4.bin","pack/7548b6d8-5.bin","pack/7548b6d8-6.bin","pack/7548b6d8-7.bin","pack/7548b6d8-8.bin","pack/7548b6d8-9.bin","pack/7548b6d8-10.bin","pack/7548b6d8-11.bin","pack/7548b6d8-12.bin","pack/7548b6d8-13.bin","pack/7548b6d8-14.bin","pack/7548b6d8-15.bin","pack/7548b6d8-16.bin","pack/7548b6d8-17.bin","pack/7548b6d8-18.bin","pack/7548b6d8-19.bin","pack/7548b6d8-20.bin"];
+    const parts = ["pack/c8a01950-0.bin","pack/c8a01950-1.bin","pack/c8a01950-2.bin","pack/c8a01950-3.bin","pack/c8a01950-4.bin","pack/c8a01950-5.bin","pack/c8a01950-6.bin","pack/c8a01950-7.bin","pack/c8a01950-8.bin","pack/c8a01950-9.bin","pack/c8a01950-10.bin","pack/c8a01950-11.bin","pack/c8a01950-12.bin","pack/c8a01950-13.bin","pack/c8a01950-14.bin","pack/c8a01950-15.bin","pack/c8a01950-16.bin","pack/c8a01950-17.bin","pack/c8a01950-18.bin","pack/c8a01950-19.bin","pack/c8a01950-20.bin"];
     const bufs = await Promise.all(parts.map((p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' + r.status); return r.arrayBuffer(); })));
     const html = await new Response(new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     document.open(); document.write(html); document.close();

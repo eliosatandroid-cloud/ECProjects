@@ -478,6 +478,9 @@ export class UI {
     if (sk.slow) bits.push(`chills ${Math.round(sk.slow.amount * 100)}% for ${(sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)}s`);
     if (sk.freeze) bits.push(`${Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100)}% to freeze for ${(sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)}s`);
     if (sk.stun) bits.push(`stuns for ${(sk.stun * ail * (1 + pts('stun'))).toFixed(1)}s`);
+    { const T = (D.game.damageTypes || {})[sk.damageType || 'physical'], ap = pts('ailment'), ov = pts('overwhelm'), vir = pts('dot'); // v20
+      if (sk.damage && T && T.crit && T.crit.effect) bits.push(`crits ${esc(T.crit.effect)}${ap ? ` +${Math.round(ap * 100)}%` : ''}${ov ? ` · overwhelm +${Math.round(ov * 100)}%` : ''}`);
+      if (vir) bits.push(`poison +${Math.round(vir * 100)}% damage, ${Math.round(vir * 62.5)}% faster`); }
     const tags = (sk.tags || []).map((t) => `<span class="sk-tag t-${esc(t.toLowerCase().replace(/[^a-z]/g, ''))}">${esc(t)}</span>`).join('');
     return (tags ? `<div class="sk-tags">${tags}</div>` : '') + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
   }

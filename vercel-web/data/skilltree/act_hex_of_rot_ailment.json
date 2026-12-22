@@ -1,0 +1,28 @@
+{
+  "id": "act_hex_of_rot_ailment",
+  "branch": "hex_of_rot",
+  "name": "Withering Venom",
+  "icon": "☠",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_hex_of_rot_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits weakens: the monster deals less damage: 10% stronger and longer per point (up to 10 points).",
+  "requires": [
+    "act_hex_of_rot_3"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

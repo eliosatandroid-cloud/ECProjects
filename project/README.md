@@ -139,6 +139,18 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v20: Ailments & Camps
+
+* **Crit ailment nodes** in every damaging active branch: *<Effect>* (e.g. Staggering Blows, Searing Flames, Withering Venom,
+  Aftershock: the crit effect of the skill's damage type +10% stronger and longer per point) and *Overwhelm* (crits count 10%
+  stronger per point when the effect is worked out). Poison skills add *Virulence* (+8% poison damage, 5% faster per point).
+  Plague Cloud's ticks can crit (with the skill's crit chance). Frost Nova keeps its own chill and freeze nodes.
+* **Tents fixed**: the roof panels were upside down (tent and campsite models).
+* **Random big props**: region `props` entries may have `"footprint": [w, d]`. They are placed at random on whole tiles, turned at
+  random; 2 × 2 (and bigger) keep 2 clear tiles from the defended spot, the gates and the entrance (`"clearance"` overrides it);
+  1 × 2 may touch the defended spot but never the two rows in front of its entrance. The Dark Woods and the Western Forest have
+  1–2 tents and 1–3 log piles this way instead of the fixed ones.
+
 ## New in v19: Bodies & Paths
 
 * **Minion paths**: mercenaries and summons walk straight when nothing is in the way, otherwise along a tile path (A*) round the

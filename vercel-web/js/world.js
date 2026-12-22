@@ -149,6 +149,7 @@ export class World {
     const nearGate = (i, j) => this.gates.some((g) => Math.abs(g.i - i) + Math.abs(g.j - j) < 4);
     for (const pr of R.props || []) {
       if (pr.zone === 'outside') { this.scatterOutside(pr, rand); continue; }
+      if (pr.footprint) { this.placeFootprints(pr, rand); continue; } // v20: big props on whole tiles (tents, log piles)
       const count = pr.count || Math.round((pr.density || 0) * N * N);
       const placeRock = (i, j, sc) => {
         const k = j * N + i;
@@ -272,6 +273,41 @@ export class World {
         if (!this.gatesReachCavern()) { for (const k of tiles) this.cells[k] = FREE; continue; }
         made++;
       }
+    }
+  }
+
+  /** v20: props that cover a block of tiles ("footprint": [w, d]), at random spots. 2 x 2 (and bigger) ones keep at least
+   *  2 clear tiles from the defended spot, the gates and the entrance; 1 x 2 ones may stand right beside the defended spot,
+   *  but never in front of its entrance or in a gate's mouth. They never cut a gate off. */
+  placeFootprints(pr, rand) {
+    const N = this.N, T = this.tile, c = this.cavern, [W0, D0] = pr.footprint;
+    const big = W0 >= 2 && D0 >= 2, gapNeed = pr.clearance !== undefined ? pr.clearance : big ? 2 : 0;
+    const n = Array.isArray(pr.count) ? pr.count[0] + Math.floor(rand() * (pr.count[1] - pr.count[0] + 1)) : pr.count || Math.round((pr.density || 0) * N * N);
+    // the tiles in front of the entrance (the side the defended spot faces), two deep
+    const fx = Math.round(Math.cos(c.face)), fz = Math.round(Math.sin(c.face)), front = new Set();
+    for (let k = 1; k <= 2; k++) for (let s2 = -1; s2 <= c.n; s2++) {
+      const i = fx ? (fx > 0 ? c.ci + c.n - 1 + k : c.ci - k) : c.ci + s2, j = fz ? (fz > 0 ? c.cj + c.n - 1 + k : c.cj - k) : c.cj + s2;
+      front.add(j * N + i);
+    }
+    const gapRect = (i0, j0, i1, j1, a0, b0, a1, b1) => Math.max(a0 - i1 - 1, i0 - a1 - 1, b0 - j1 - 1, j0 - b1 - 1); // tiles between two boxes
+    let made = 0;
+    for (let tries = 0; made < n && tries < n * 60; tries++) {
+      const swap = W0 !== D0 && rand() < 0.5, w = swap ? D0 : W0, d = swap ? W0 : D0;
+      const i0 = Math.floor(rand() * (N - w)), j0 = Math.floor(rand() * (N - d)), i1 = i0 + w - 1, j1 = j0 + d - 1;
+      let ok = true;
+      for (let i = i0; i <= i1 && ok; i++) for (let j = j0; j <= j1 && ok; j++) if (this.cells[j * N + i] !== FREE || front.has(j * N + i)) ok = false;
+      if (!ok) continue;
+      if (gapRect(i0, j0, i1, j1, c.ci, c.cj, c.ci + c.n - 1, c.cj + c.n - 1) < gapNeed) continue;
+      if (this.gates.some((g) => gapRect(i0, j0, i1, j1, g.i - 1, g.j - 1, g.i + 1, g.j + 1) < Math.max(1, gapNeed))) continue;
+      if (big) { let near = false; for (const k of front) { const fi = k % N, fj = (k / N) | 0; if (gapRect(i0, j0, i1, j1, fi, fj, fi, fj) < gapNeed) { near = true; break; } } if (near) continue; }
+      const took = [];
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { this.cells[j * N + i] = ROCK; took.push(j * N + i); }
+      if (!this.gatesReachCavern()) { for (const k of took) this.cells[k] = FREE; continue; }
+      const x = -this.half + ((i0 + i1 + 1) / 2) * T, z = -this.half + ((j0 + j1 + 1) / 2) * T;
+      const turns = W0 === D0 ? Math.floor(rand() * 4) * 90 : (swap ? 90 : 0) + (rand() < 0.5 ? 180 : 0);
+      const sc = Array.isArray(pr.scale) ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : pr.scale || 1;
+      this.props.push({ model: pr.model, x, z, rot: turns + (pr.rot || 0), scale: sc, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0) });
+      made++;
     }
   }
 
@@ -1519,6 +1555,11 @@ export class World {
     const frzDur = sk.freeze ? sk.freeze.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'freezeDuration') : 0)) : 0;
     const stunDur = sk.stun ? sk.stun * ail * (1 + (isSkill ? this.skillMod(P, sk, 'stun') : 0)) : 0;
     const brittle = isSkill ? this.skillMod(P, sk, 'brittle') : 0; // more damage to chilled or frozen monsters
+    if (isSkill) { // v20: the skill's own crit ailment nodes (stronger/longer effect of its type, and Overwhelm) and poison Virulence
+      const ap = this.skillMod(P, sk, 'ailment'), ov = this.skillMod(P, sk, 'overwhelm'), vir = this.skillMod(P, sk, 'dot');
+      if (ap || ov) { const ce = hit.ce || {}; hit.ce = { ...ce, eff: (ce.eff || 0) + ov, pow: { ...(ce.pow || {}), [ty]: ((ce.pow || {})[ty] || 0) + ap } }; }
+      if (vir) { hit.dotMul = 1 + vir; hit.dotFast = 1 + vir * 0.625; }
+    }
     const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1);
     if (P.merc) { hit.merc = true; this.emit({ k: 'minionAtk', id: P.mercId, face, ranged: true }); } // a mercenary casting (v16): its own swing, not the hero's
     else this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
@@ -1586,7 +1627,7 @@ export class World {
       }
       case 'cloud': { // Plague Cloud: a poison cloud where you aim
         const r = (sk.radius || 3) * area, x = tx, z = tz;
-        this.grounds.push({ x, z, r, t: 0, dur: (sk.duration || 6) * (1 + this.skillMod(P, sk, 'duration')), dps: base / (sk.tick || 0.5), kind: 'poison', tick: 0, src: 'hero', pid: P.pid });
+        this.grounds.push({ x, z, r, t: 0, dur: (sk.duration || 6) * (1 + this.skillMod(P, sk, 'duration')), dps: (base / (sk.tick || 0.5)) * (hit.dotMul || 1), kind: 'poison', tick: 0, src: 'hero', pid: P.pid, crit: hit.crit, critMul: hit.critMul, ce: hit.ce }); // v20: its ticks can crit too
         this.emit({ k: 'boom', x, z, r, color: sk.color, small: true });
         break;
       }
@@ -2143,6 +2184,7 @@ export class World {
 
   /** Poison: the damage arrives over `dur` seconds (stacks add up). */
   addPoison(e, d, dur, hit) {
+    if (hit.dotMul) { d *= hit.dotMul; dur /= hit.dotFast || 1; } // v20: Virulence
     e.poison.push({ dps: d / dur, until: this.t + dur, tower: hit.tower || 0 });
     if (e.poison.length > 12) { e.poison.sort((a, b) => b.dps * (b.until - this.t) - a.dps * (a.until - this.t)); e.poison.length = 12; }
   }
@@ -2966,8 +3008,8 @@ export class World {
         if (g.kind === 'frost') { // Permafrost: a cold field that slows, no damage
           for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.slowEnemy(e, g.slow, 0.6);
         } else {
-          const hit = { dmg: g.dps * step, type: g.kind === 'poison' ? 'poison' : 'fire', crit: 0, src: g.src, combust: g.combust };
-          for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: true });
+          const hit = { dmg: g.dps * step, type: g.kind === 'poison' ? 'poison' : 'fire', crit: g.crit || 0, critMul: g.critMul || 1.5, ce: g.ce, src: g.src, combust: g.combust };
+          for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: !g.crit });
         }
       }
       if (g.t >= g.dur) this.grounds.splice(i, 1);

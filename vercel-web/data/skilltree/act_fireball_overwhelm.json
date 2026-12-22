@@ -1,0 +1,28 @@
+{
+  "id": "act_fireball_overwhelm",
+  "branch": "fireball",
+  "name": "Overwhelm",
+  "icon": "🌀",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_overwhelm",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits count as 10% stronger per point when their burn is worked out, so smaller crits still burn and bigger ones reach the full effect (up to 10 points).",
+  "requires": [
+    "act_fireball_ailment"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

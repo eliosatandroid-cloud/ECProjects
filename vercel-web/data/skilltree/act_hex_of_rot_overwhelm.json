@@ -1,0 +1,28 @@
+{
+  "id": "act_hex_of_rot_overwhelm",
+  "branch": "hex_of_rot",
+  "name": "Overwhelm",
+  "icon": "🌀",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.4
+  },
+  "effects": [
+    {
+      "stat": "skill_hex_of_rot_overwhelm",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits count as 10% stronger per point when their weaken is worked out, so smaller crits still weaken and bigger ones reach the full effect (up to 10 points).",
+  "requires": [
+    "act_hex_of_rot_ailment"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

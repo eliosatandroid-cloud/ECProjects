@@ -1,0 +1,28 @@
+{
+  "id": "act_ground_slam_ailment",
+  "branch": "ground_slam",
+  "name": "Aftershock",
+  "icon": "〰",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_ground_slam_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits knocks back and stuns; the monster trembles out a seismic nova that can chain through a crowd: 10% stronger and longer per point (up to 10 points).",
+  "requires": [
+    "act_ground_slam_3"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

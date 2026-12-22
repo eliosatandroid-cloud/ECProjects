@@ -1,0 +1,28 @@
+{
+  "id": "act_fireball_ailment",
+  "branch": "fireball",
+  "name": "Searing Flames",
+  "icon": "🔥",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits sets on fire: burning damage over time, melts chill and freeze: 10% stronger and longer per point (up to 10 points).",
+  "requires": [
+    "act_fireball_3"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

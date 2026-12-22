@@ -1,0 +1,28 @@
+{
+  "id": "act_spinning_strike_ailment",
+  "branch": "spinning_strike",
+  "name": "Staggering Blows",
+  "icon": "⚔",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spinning_strike_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "This skill's critical hits stuns: 10% stronger and longer per point (up to 10 points).",
+  "requires": [
+    "act_spinning_strike_3"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

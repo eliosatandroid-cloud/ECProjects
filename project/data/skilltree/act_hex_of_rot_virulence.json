@@ -1,0 +1,28 @@
+{
+  "id": "act_hex_of_rot_virulence",
+  "branch": "hex_of_rot",
+  "name": "Virulence",
+  "icon": "🧪",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_hex_of_rot_dot",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "The poison from this skill deals 8% more damage per point and works it in 5% faster (up to 10 points).",
+  "requires": [
+    "act_hex_of_rot_overwhelm"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

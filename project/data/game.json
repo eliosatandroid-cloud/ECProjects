@@ -341,7 +341,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.19.0",
+  "version": "0.20.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -430,6 +430,15 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.20.0",
+      "title": "Ailments & Camps",
+      "notes": [
+        "Every damaging active skill has crit ailment nodes for its damage type (stun, burn, weaken, quake...): one makes the effect stronger and longer, Overwhelm lets smaller crits trigger it. Poison skills also get Virulence (more poison damage, dealt faster). Plague Cloud's ticks can now crit.",
+        "The tents (the big one and the small ones in the campsite) had their roofs upside down: fixed.",
+        "Tents (2 x 2) and log piles (1 x 2) in the Dark Woods and the Western Forest are random scenery now, not fixed beside the campsite. 2 x 2 props always keep 2 clear tiles from the campsite, the gates and the entrance; 1 x 2 props may stand right beside the campsite, but never in front of its entrance."
+      ]
+    },
     {
       "version": "0.19.0",
       "title": "Bodies & Paths",

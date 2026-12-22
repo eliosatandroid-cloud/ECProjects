@@ -230,6 +230,30 @@
         1.7
       ],
       "jitter": 0.2
+    },
+    {
+      "model": "tent",
+      "footprint": [
+        2,
+        2
+      ],
+      "count": [
+        1,
+        2
+      ],
+      "scale": 2.3
+    },
+    {
+      "model": "log_pile",
+      "footprint": [
+        2,
+        1
+      ],
+      "count": [
+        1,
+        3
+      ],
+      "scale": 2.2
     }
   ],
   "campaign": 4,
@@ -247,18 +271,6 @@
     "wave": 10
   },
   "placed": [
-    {
-      "model": "tent",
-      "rel": true,
-      "x": 0.1,
-      "z": -0.12,
-      "rot": 180,
-      "footprint": [
-        2,
-        2
-      ],
-      "scale": 2.3
-    },
     {
       "model": "lantern_post",
       "rel": true,

@@ -289,3 +289,11 @@ Mercenaries
 * **Items.** A shield (`"kind": "shield"`) also fits the Back slot (`quiver`). `"backGrip": { "pos": [...], "rot": [...] }` places it
   on the back (a default is used otherwise).
 
+## v20 additions
+
+* **Per-skill stats**: `ailment` (the skill's crit effect: +0.1 = 10% stronger and longer), `overwhelm` (crits count that much
+  stronger for their effect), `dot` (poison: +0.08 = 8% more damage, dealt 5% faster).
+* **Random footprint props** in a region's `props`: `{ "model": "tent", "footprint": [2, 2], "count": [1, 2], "scale": 2.3 }`.
+  `count` may be a number or [min, max]; `clearance` sets the clear tiles kept round the defended spot, gates and entrance
+  (default 2 for 2 × 2 and bigger, 0 for smaller); `rot` adds a fixed turn.
+
