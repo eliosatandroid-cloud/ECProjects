@@ -20,5 +20,10 @@
   "critChance": 0.05,
   "critMultiplier": 1.5,
   "mana": 10,
-  "description": "A fat glob of venom: heavy poison damage that rots the target over a few seconds."
+  "description": "A fat glob of venom: heavy poison damage that rots the target over a few seconds.",
+  "tags": [
+    "Spell",
+    "Projectile",
+    "Poison"
+  ]
 }

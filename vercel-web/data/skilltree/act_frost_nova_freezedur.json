@@ -1,0 +1,28 @@
+{
+  "id": "act_frost_nova_freezedur",
+  "branch": "frost_nova",
+  "name": "Deep Freeze",
+  "icon": "🥶",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_freezeDuration",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "Frozen monsters stay frozen 8% longer per point (up to 10 points; bosses are still frozen for less).",
+  "requires": [
+    "act_frost_nova_freeze"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

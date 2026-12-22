@@ -32,5 +32,9 @@
   "description": "Raise a skeleton archer that shoots from range (up to 2 at once). Needs a voodoo doll.",
   "weapon": [
     "doll"
+  ],
+  "tags": [
+    "Summon",
+    "Minion"
   ]
 }

@@ -25,8 +25,16 @@
   "sound": "ice",
   "critChance": 0.05,
   "critMultiplier": 1.5,
-  "description": "A ring of frost: damages, slows and may freeze everything near you.",
+  "description": "A spell: a ring of frost bursts out around you, damaging, chilling (slowing) and maybe freezing every monster near you. Its branch can raise its crit, chill, freeze and area.",
   "active": true,
   "weapon": [],
-  "mana": 14
+  "mana": 14,
+  "tags": [
+    "Spell",
+    "Area",
+    "Nova",
+    "Cold",
+    "Chill",
+    "Freeze"
+  ]
 }

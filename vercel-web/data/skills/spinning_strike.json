@@ -22,5 +22,10 @@
   "weapon": [
     "melee"
   ],
-  "mana": 12
+  "mana": 12,
+  "tags": [
+    "Attack",
+    "Melee",
+    "Area"
+  ]
 }

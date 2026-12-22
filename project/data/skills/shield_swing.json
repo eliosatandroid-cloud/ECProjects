@@ -19,5 +19,11 @@
   "anim": [
     "slash"
   ],
-  "description": "Bash everything in front of you with your shield: physical damage and a hard knockback."
+  "description": "Bash everything in front of you with your shield: physical damage and a hard knockback.",
+  "tags": [
+    "Attack",
+    "Melee",
+    "Shield",
+    "Area"
+  ]
 }

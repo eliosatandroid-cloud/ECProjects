@@ -1,0 +1,28 @@
+{
+  "id": "act_toxic_note_crit",
+  "branch": "toxic_note",
+  "name": "Focused Casting",
+  "icon": "🎯",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_toxic_note_crit",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% critical strike chance for this skill per point (up to 10 points).",
+  "requires": [
+    "act_toxic_note_power"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

@@ -151,8 +151,10 @@ export class ModelLibrary {
     if (!base) return;
     const im = this.build(base.model);
     im.root.isHeld = true;
-    im.root.pos = base.grip.pos.slice();
-    im.root.rot = base.grip.rot.map((d) => d * deg);
+    // v19: a shield in the Back slot hangs flat across the back ("backGrip" in the item, else a default)
+    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : base.grip;
+    im.root.pos = g.pos.slice();
+    im.root.rot = g.rot.map((d) => d * deg);
     im.root.gripRot = im.root.rot.slice();
     sock.children.push(im.root);
   }

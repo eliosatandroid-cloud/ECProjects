@@ -20,5 +20,10 @@
   "weapon": [
     "instrument"
   ],
-  "mana": 20
+  "mana": 20,
+  "tags": [
+    "Song",
+    "Buff",
+    "Duration"
+  ]
 }

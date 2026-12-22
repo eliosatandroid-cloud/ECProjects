@@ -24,5 +24,10 @@
   "weapon": [
     "oneHandMelee"
   ],
-  "mana": 14
+  "mana": 14,
+  "tags": [
+    "Attack",
+    "Melee",
+    "Multi-hit"
+  ]
 }

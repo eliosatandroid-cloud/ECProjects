@@ -1,0 +1,28 @@
+{
+  "id": "act_arrow_rain_critdmg",
+  "branch": "arrow_rain",
+  "name": "Brutality",
+  "icon": "💢",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_arrow_rain_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "requires": [
+    "act_arrow_rain_crit"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

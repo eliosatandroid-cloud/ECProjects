@@ -39,5 +39,11 @@
     "staff",
     "wand"
   ],
-  "mana": 14
+  "mana": 14,
+  "tags": [
+    "Spell",
+    "Projectile",
+    "Area",
+    "Fire"
+  ]
 }

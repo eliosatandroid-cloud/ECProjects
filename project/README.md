@@ -139,6 +139,22 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v19: Bodies & Paths
+
+* **Minion paths**: mercenaries and summons walk straight when nothing is in the way, otherwise along a tile path (A*) round the
+  campsite, walls, towers and rocks. A minion walking round something no longer gives up on its target as "stuck".
+* **Minion bodies**: mercenaries and summons push each other apart and never stand inside a hero. Effigies stand firm. Flying wisps
+  still pass over walls (they are spirits) but not through each other.
+* **Campsite props**: placed objects can have `"footprint": [w, d]` (tiles). They then sit exactly on those tiles, and the tent (2 × 2)
+  and log pile (2 × 1) beside the campsite are drawn to fill them.
+* **HUD**: the hero bar (level, health, mana, xp) is in the lower left.
+* **Inventory**: a paper doll round the hero preview; the quiver slot is now the **Back** slot. The bag has a scroll bar of its own.
+* **Shield on the back**: a shield in the Back slot gives half its stats and modifiers and lets shield skills be used with 50% longer
+  recharge and half damage (`SHIELD_BACK` in `js/profile.js`). A shield in the off hand works in full, as before.
+* **Skill tags and crit**: skills have `"tags"`; the tree shows them with the skill's crit and ailments. Every damaging active
+  branch has crit chance and crit damage nodes; Frost Nova has chill, freeze chance, freeze duration, a second ring and Shatter;
+  Ground Slam has a longer stun. Spellcasting has Spell Precision, Ruinous Spells and Lingering Magic.
+
 ## New in v18: Pictures & Stances
 
 * **Healing Towers** heal mercenaries and summons in range. **Auras and songs** (yours and your mercenary's) now reach mercenaries

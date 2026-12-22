@@ -216,7 +216,7 @@ export function doRefund(data, profile, treeKey, plan) {
 
 export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
-  attackArea: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0,
+  attackArea: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
   furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
   minionDamage: 1, minionLife: 1, minionRate: 1, minionSpeed: 1, minionLeech: 0, minionCap: 0, // minions (v12)
   hpFlask: 40, manaFlask: 30, flaskSize: 1, flaskRefill: 1, flaskSave: 0, hpPotionShield: 0, hpPotionResist: 0, hpPotionDuration: 0, manaPotionBuff: 0, manaPotionPower: 0, manaPotionDuration: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
@@ -239,7 +239,10 @@ export function heroStats(data, profile, classId) {
   const g = data.game || {};
   const base = { ...HERO_DEFAULTS, pickupRadius: (g.hero && g.hero.pickupRadius) || 2.5, cavernHp: (g.cavern && g.cavern.hp) || 1500, startGold: g.startGold || 0, ...(cls ? cls.stats : {}) };
   const acc = { base, add: {}, mult: {} };
-  for (const it of Object.values(heroEquipItems(data, profile, classId))) for (const s of itemEffects(data, it)) apply(acc, s.stat, s.mode, s.value); // the base item's stats + its rolled modifiers (v13)
+  for (const [slot, it] of Object.entries(heroEquipItems(data, profile, classId))) {
+    const k = slot === 'quiver' && data.items[it.base] && data.items[it.base].kind === 'shield' ? SHIELD_BACK.stats : 1; // v19: a shield on the back: half
+    for (const s of itemEffects(data, it)) apply(acc, s.stat, s.mode, s.value * k); // the base item's stats + its rolled modifiers (v13)
+  }
   for (const [id, rank] of Object.entries(profile.hero || {})) {
     const n = data.skilltree[id];
     if (!n || !(rank > 0)) continue;
@@ -280,7 +283,7 @@ export function heroAttack(data, profile, classId) {
 /* ---------------------------------------------------------------- inventory (a first framework: equipment slots and a bag) */
 
 /** Equipment slots: [id, name, the item "slot" values it takes]. One-handed melee weapons ("offHand": true) also fit the off hand. */
-export const EQUIP_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['head', 'Head', ['head']], ['body', 'Body', ['body']], ['hands', 'Hands', ['hands']], ['feet', 'Feet', ['feet']], ['quiver', 'Quiver', ['quiver']],
+export const EQUIP_SLOTS = [['mainHand', 'Main hand', ['mainHand']], ['offHand', 'Off hand', ['offHand']], ['head', 'Head', ['head']], ['body', 'Body', ['body']], ['hands', 'Hands', ['hands']], ['feet', 'Feet', ['feet']], ['quiver', 'Back', ['quiver']],
   ['ring1', 'Ring', ['ring']], ['ring2', 'Ring', ['ring']], ['charm1', 'Charm', ['charm']], ['charm2', 'Charm', ['charm']], ['charm3', 'Charm', ['charm']]];
 export const BAG_SIZE = 40;
 
@@ -436,7 +439,15 @@ export function heroEquipItems(data, profile, classId) {
 /** The slots an item can go into. */
 export function slotsFor(data, base) {
   const b = data.items[base]; if (!b) return [];
-  return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand)).map((s) => s[0]);
+  return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand) || (id === 'quiver' && b.kind === 'shield')).map((s) => s[0]);
+}
+
+/** v19: a shield slung on the back (the "Back" slot, where quivers go) gives half its stats and modifiers, and lets shield
+ *  skills be used, at a cost (see SHIELD_BACK). */
+export const SHIELD_BACK = { stats: 0.5, cooldown: 1.5, damage: 0.5 };
+export function shieldOnBack(data, profile, classId) {
+  const eq = heroEquip(data, profile, classId), off = data.items[eq.offHand], back = data.items[eq.quiver];
+  return !!(back && back.kind === 'shield' && !(off && off.kind === 'shield'));
 }
 
 /** Equip a bag item (uid) in a slot (or the best one for it). Two-handed weapons empty the off hand. Returns '' or why not. */
@@ -588,6 +599,7 @@ export function heldTags(data, profile, classId) {
     if (it.twoHanded) out.add('twoHanded');
   }
   const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
+  const back = data.items[eq.quiver]; if (back && back.kind === 'shield') out.add('shield'); // v19: one on the back works too (slower, weaker)
   if (off && off.kind === 'doll') out.add('doll'); // a voodoo doll (v12)
   return out;
 }

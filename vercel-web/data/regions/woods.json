@@ -232,16 +232,24 @@
       "rel": true,
       "x": 0.1,
       "z": -0.12,
-      "rot": 200,
-      "radius": 0.9
+      "rot": 180,
+      "footprint": [
+        2,
+        2
+      ],
+      "scale": 2.3
     },
     {
       "model": "log_pile",
       "rel": true,
       "x": -0.12,
       "z": 0.1,
-      "rot": 30,
-      "radius": 0.8
+      "rot": 0,
+      "footprint": [
+        2,
+        1
+      ],
+      "scale": 2.2
     },
     {
       "model": "lantern_post",

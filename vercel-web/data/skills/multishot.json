@@ -25,5 +25,10 @@
   "weapon": [
     "bow"
   ],
-  "mana": 10
+  "mana": 10,
+  "tags": [
+    "Attack",
+    "Bow",
+    "Projectile"
+  ]
 }

@@ -28,5 +28,10 @@
   "anim": [
     "cast_summon"
   ],
-  "description": "Raise a slow stone golem that soaks hits: monsters close to it go for it instead of you. One at a time."
+  "description": "Raise a slow stone golem that soaks hits: monsters close to it go for it instead of you. One at a time.",
+  "tags": [
+    "Spell",
+    "Summon",
+    "Minion"
+  ]
 }

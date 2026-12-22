@@ -20,5 +20,12 @@
     "cast_summon"
   ],
   "sound": "cast",
-  "description": "Needs a voodoo doll. Stick a pin in it: monsters where you aim take poison damage and 25% more damage from everything for 6 s."
+  "description": "Needs a voodoo doll. Stick a pin in it: monsters where you aim take poison damage and 25% more damage from everything for 6 s.",
+  "tags": [
+    "Spell",
+    "Curse",
+    "Area",
+    "Duration",
+    "Poison"
+  ]
 }

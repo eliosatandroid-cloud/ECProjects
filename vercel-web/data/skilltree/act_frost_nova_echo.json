@@ -1,0 +1,28 @@
+{
+  "id": "act_frost_nova_echo",
+  "branch": "frost_nova",
+  "name": "Echoing Nova",
+  "icon": "〰",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_count",
+      "mode": "add",
+      "perPoint": 0.2
+    }
+  ],
+  "description": "+20% chance per point of a second ring right after the first (100% at 5 points).",
+  "requires": [
+    "act_frost_nova_3"
+  ],
+  "tab": "active",
+  "maxPoints": 5
+}

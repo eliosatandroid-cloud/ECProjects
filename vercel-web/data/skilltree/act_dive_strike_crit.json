@@ -1,0 +1,28 @@
+{
+  "id": "act_dive_strike_crit",
+  "branch": "dive_strike",
+  "name": "Precision",
+  "icon": "🎯",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_dive_strike_crit",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% critical strike chance for this skill per point (up to 10 points).",
+  "requires": [
+    "act_dive_strike_power"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

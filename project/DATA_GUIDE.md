@@ -274,3 +274,18 @@ Mercenaries
   `data/bundle.json`. The source JSON files keep the paths. A path that does not exist is reported and left as it is.
 * **Keys.** `settings.keys.stance` (default `g`): the mercenary Follow / Defend switch.
 
+## v19 additions
+
+* **Skill tags.** `"tags": ["Spell", "Area", "Cold"]` on a skill: shown in the tree (colours for Spell, Attack, elements and Area).
+  Informational: the Spellcasting passives ("active skill" damage, area, cost, recharge, crit) still apply to every active skill.
+* **New per-skill stats** for tree nodes (`skill_<skillId>_<what>`, mode `add`): `crit` (crit chance, 0.02 = +2%), `critDamage`
+  (crit multiplier, 0.1 = +0.1), `chill` (slow duration, 0.1 = +10%), `freezeChance` (0.03 = +3%), `freezeDuration` (0.08 = +8%),
+  `stun` (stun duration), `brittle` (more damage to monsters already chilled or frozen). `count` on a melee/nova skill adds extra
+  pulses (fractions are a chance).
+* **New hero stats**: `spellCrit`, `spellCritDamage` (all active skills), `ailmentDuration` (chill, freeze and stun from active skills).
+* **Node caps.** `"maxPoints": n` limits a node (the new crit and ailment nodes use 5–20).
+* **Placed objects.** `"footprint": [w, d]` in a region's `placed` list: the object snaps to the tile grid and blocks exactly w × d
+  tiles (instead of the round `radius`). Scale the model with `"scale"` to fill them.
+* **Items.** A shield (`"kind": "shield"`) also fits the Back slot (`quiver`). `"backGrip": { "pos": [...], "rot": [...] }` places it
+  on the back (a default is used otherwise).
+

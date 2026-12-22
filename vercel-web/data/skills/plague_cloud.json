@@ -17,5 +17,11 @@
     "cast_summon"
   ],
   "sound": "cast",
-  "description": "A green cloud settles where you aim for 6 s, poisoning every monster inside every half second."
+  "description": "A green cloud settles where you aim for 6 s, poisoning every monster inside every half second.",
+  "tags": [
+    "Spell",
+    "Area",
+    "Duration",
+    "Poison"
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "id": "act_ground_slam_critdmg",
+  "branch": "ground_slam",
+  "name": "Brutality",
+  "icon": "💢",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_ground_slam_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "requires": [
+    "act_ground_slam_crit"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

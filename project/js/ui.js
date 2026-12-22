@@ -1,6 +1,6 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
-import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate } from './profile.js';
+import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon } from './dmg.js';
 import { iconHtml, setIcon } from './icon.js';
@@ -468,6 +468,20 @@ export class UI {
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
     return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat)}`;
   }
+  /** v19: a skill's tags (Spell, Attack, Area, Cold...) and, for damaging skills, its crit and ailments with the points spent. */
+  skillTagsHtml(sk) {
+    const P = this.P, D = this.data;
+    const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
+    const st = heroStats(D, P, P.classId), bits = [];
+    if (sk.damage) bits.push(`crit ${(((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + (st.spellCrit || 0)) * 100).toFixed(1)}% × ${((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + (st.spellCritDamage || 0)).toFixed(2)}`);
+    const ail = 1 + (st.ailmentDuration || 0);
+    if (sk.slow) bits.push(`chills ${Math.round(sk.slow.amount * 100)}% for ${(sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)}s`);
+    if (sk.freeze) bits.push(`${Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100)}% to freeze for ${(sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)}s`);
+    if (sk.stun) bits.push(`stuns for ${(sk.stun * ail * (1 + pts('stun'))).toFixed(1)}s`);
+    const tags = (sk.tags || []).map((t) => `<span class="sk-tag t-${esc(t.toLowerCase().replace(/[^a-z]/g, ''))}">${esc(t)}</span>`).join('');
+    return (tags ? `<div class="sk-tags">${tags}</div>` : '') + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
+  }
+
   /** An item's card (inventory, shop, wizard): name in its rarity's colour, level, base stats and modifiers. */
   itemCardHtml(it, extra = '') {
     const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity);
@@ -478,7 +492,8 @@ export class UI {
       ((b.stats || []).length ? `<div class="mods base">${b.stats.map((x) => `<div>${esc(this.fxText(x))}</div>`).join('')}</div>` : '') +
       ((it.mods || []).length ? `<div class="mods">${it.mods.map((m) => `<div style="color:${rarityOf(D, m.r).color}">${(m.fx || []).map((x) => esc(this.fxText(x, m.id))).join(', ')}</div>`).join('')}</div>` : '') +
       (atk ? `<div class="desc">Attack: <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
-      (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') + extra;
+      (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') +
+      (b.kind === 'shield' ? '<div class="muted">Can also be slung on your <b>Back</b>: half its stats and modifiers, and shield skills still work, with 50% longer cooldowns and half damage.</div>' : '') + extra;
   }
   itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`; }
 
@@ -498,9 +513,12 @@ export class UI {
     const sel = this.invSel || null;
     const rc = (it) => rarityOf(D, it.rarity).color;
     let slots = '';
+    // v19: a paper doll: head on top, weapons beside the body, the back (quiver or a slung shield) below, rings and charms at the sides
+    const AREA = { head: 'head', mainHand: 'main', offHand: 'off', body: 'body', hands: 'hands', feet: 'feet', quiver: 'back', ring1: 'ring1', ring2: 'ring2', charm1: 'ch1', charm2: 'ch2', charm3: 'ch3' };
+    const HINT = { head: '⛑', mainHand: '⚔', offHand: '🛡', body: '👕', hands: '🧤', feet: '👢', quiver: '🎒', ring1: '💍', ring2: '💍', charm1: '✦', charm2: '✦', charm3: '✦' };
     for (const [slot, name] of EQUIP_SLOTS) {
       const it = itemOf(eq[slot]), b = it && D.items[it.base];
-      slots += `<div class="slot${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
+      slots += `<div style="grid-area:${AREA[slot] || 'auto'}" class="slot${slot === 'quiver' && b && b.kind === 'shield' ? ' slung' : ''}${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : `<span class="ic ghost">${HINT[slot] || '＋'}</span>`}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
     }
     let bag = '';
     for (let i = 0; i < BAG_SIZE; i++) {
@@ -526,7 +544,8 @@ export class UI {
       const st = mercStats(D, P, 1) || {};
       merc = `<div class="merc-head"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">Health ${Math.round(st.maxHp || 0)} · armour ${Math.round(st.armour || 0)} (at level 1; grows with your level). Uses: ${esc((md.weapons || []).join(', '))}.</div>`;
     } else merc = '<div class="muted">No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.</div>';
-    $('hero-inv').innerHTML = `<div class="inv-left"><div class="preview-box" id="inv-preview"></div><div class="equip-grid">${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag" id="inv-bag">${bag}</div></div><div class="inv-info">${info}</div>` +
+    const keepScroll = $('inv-bag') ? $('inv-bag').scrollTop : 0;
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="doll"><div class="preview-box" id="inv-preview" style="grid-area:prev"></div>${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag-wrap"><div class="bag" id="inv-bag">${bag}</div><div class="vscroll" id="inv-bag-scroll" title="Scroll the bag"><button class="vs-btn up" aria-label="Scroll up">▲</button><div class="vs-track"><i class="vs-thumb"></i></div><button class="vs-btn down" aria-label="Scroll down">▼</button></div></div></div><div class="inv-info">${info}</div>` +
       `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${iconHtml(md && md.icon, '🗡')}<span>Mercenary</span></button><div class="merc-body">${merc}</div></div>`;
     const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
     const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
@@ -536,8 +555,39 @@ export class UI {
     const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm(`Throw away ${pick.name || pb.name} for good?`)) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
     $('merc-tab').addEventListener('click', () => { this.mercOpen = !this.mercOpen; $('merc-drawer').classList.toggle('open', this.mercOpen); if (this.mercOpen && md) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); });
     this.wireInventoryDrag(inv);
+    $('inv-bag').scrollTop = keepScroll;
+    this.scrollbar($('inv-bag'), $('inv-bag-scroll'));
     this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
     if (this.mercOpen && md) setTimeout(() => { if ($('merc-preview')) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); }, 0);
+  }
+
+  /** v19: a scroll bar of its own for a list whose items catch touches (the bag: its cells are for dragging).
+   *  Drag the thumb, tap the track to jump, or use the arrows; it follows the mouse wheel too. */
+  scrollbar(box, bar) {
+    if (!box || !bar) return;
+    const track = bar.querySelector('.vs-track'), thumb = bar.querySelector('.vs-thumb');
+    const sync = () => {
+      const H = box.scrollHeight, h = box.clientHeight, th = track.clientHeight;
+      bar.classList.toggle('idle', H <= h + 2);
+      const size = Math.max(28, th * Math.min(1, h / Math.max(1, H)));
+      thumb.style.height = size + 'px';
+      thumb.style.transform = `translateY(${H > h ? ((box.scrollTop / (H - h)) * (th - size)) : 0}px)`;
+    };
+    box.addEventListener('scroll', sync, { passive: true });
+    const toY = (clientY, grab) => { const r = track.getBoundingClientRect(), size = thumb.offsetHeight, f = Math.min(1, Math.max(0, (clientY - r.top - grab) / Math.max(1, r.height - size))); box.scrollTop = f * (box.scrollHeight - box.clientHeight); };
+    track.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const tr = thumb.getBoundingClientRect(), grab = e.target === thumb ? e.clientY - tr.top : thumb.offsetHeight / 2;
+      toY(e.clientY, grab);
+      track.setPointerCapture(e.pointerId);
+      const mv = (ev) => toY(ev.clientY, grab), up = () => { track.removeEventListener('pointermove', mv); track.removeEventListener('pointerup', up); track.removeEventListener('pointercancel', up); };
+      track.addEventListener('pointermove', mv); track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+    });
+    const step = (d) => box.scrollBy({ top: d * box.clientHeight * 0.6, behavior: 'smooth' });
+    bar.querySelector('.vs-btn.up').addEventListener('click', () => step(-1));
+    bar.querySelector('.vs-btn.down').addEventListener('click', () => step(1));
+    if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(box); } // a new view: the old observer goes with the old box
+    requestAnimationFrame(sync); sync();
   }
 
   /** Drag and drop: hold an item (bag or slot) and drop it on a slot to equip it (yours or the mercenary's), or on the bag to take it off. A tap selects. */
@@ -797,7 +847,8 @@ export class UI {
                 (learned ? `<button class="btn${on ? ' primary' : ''}" id="aura-toggle">${on ? '✔ This is your aura (tap to turn it off)' : 'Use this aura'}</button><div class="muted">One aura at a time. In battle the aura button (key ${esc((P.settings.keys.aura || 'v').toUpperCase())}) turns it on and off.</div>` : '<div class="muted">Learn it to use it.</div>') + '</div>';
             }
           } else
-          extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` +
+          extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` + this.skillTagsHtml(sk) +
+            ((sk.weapon || []).includes('shield') && shieldOnBack(D, P, P.classId) ? '<div class="muted">Using the shield on your back: 50% longer recharge and half damage. Hold it in the off hand for the full skill.</div>' : '') +
             `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
             (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">Granted by your ${esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || 'item')}: no need to learn it (learn it to upgrade it)</div>` : '') +
             (n.gateTri ? `<div class="muted">Summoning points spent: ${summonPoints(D, P, n.id)} · next point needs ${n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2}</div>` : '') +
@@ -1204,7 +1255,7 @@ export class UI {
       const emp = (k.spec.empower || {});
       ih += `<div class="form-card"><b>${iconHtml(k.icon, '')} ${esc(k.name)}</b>${k.empowered ? ' <span class="using-tag">🌟 Empowered</span>' : ''}<div class="desc">${esc(k.description || '')}</div>` +
         (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
-        (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` : '') + '</div>';
+        (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
     } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
     else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${esc(typeIcon(D, el) || '')} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
     else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;

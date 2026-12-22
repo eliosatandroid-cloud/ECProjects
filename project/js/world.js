@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
+import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, shieldOnBack, SHIELD_BACK, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
 import { TYPES, hitExtras, typeDamageStat } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -181,9 +181,18 @@ export class World {
     // the village (v13): buildings at fixed spots block the tiles they stand on; some are stations you walk up to
     this.stations = [];
     for (const pl0 of this.expandPlaced(R)) {
-      const pl = pl0;
-      this.props.push({ model: pl.model, x: pl.x, z: pl.z, rot: pl.rot || 0, scale: pl.scale || 1, jitter: 0 });
-      if (pl.blocks !== false) {
+      const pl = { ...pl0 };
+      // v19: "footprint": [w, d] in tiles: the object sits squarely on exactly those tiles (and its model is scaled to fill them)
+      if (pl.footprint && pl.blocks !== false) {
+        const [fw, fd] = pl.footprint, snap = (v, n) => (n % 2 ? this.tx(this.tileOf(v)) : -this.half + Math.round((v + this.half) / T) * T);
+        pl.x = snap(pl.x, fw); pl.z = snap(pl.z, fd);
+        const i0 = Math.round((pl.x + this.half) / T - fw / 2), j0 = Math.round((pl.z + this.half) / T - fd / 2), took = [];
+        for (let i = i0; i < i0 + fw; i++) for (let j = j0; j < j0 + fd; j++) if (this.inGrid(i, j) && this.cells[j * N + i] === FREE) { this.cells[j * N + i] = ROCK; took.push(j * N + i); }
+        if (!this.gatesReachCavern()) for (const k of took) this.cells[k] = FREE;
+        this.props.push({ model: pl.model, x: pl.x, z: pl.z, rot: pl.rot || 0, scale: pl.scale || 1, jitter: 0 });
+        if (!pl.station) continue;
+      } else this.props.push({ model: pl.model, x: pl.x, z: pl.z, rot: pl.rot || 0, scale: pl.scale || 1, jitter: 0 });
+      if (pl.blocks !== false && !pl.footprint) {
         const rr = pl.radius || 0.5;
         for (let i = this.tileOf(pl.x - rr); i <= this.tileOf(pl.x + rr); i++) for (let j = this.tileOf(pl.z - rr); j <= this.tileOf(pl.z + rr); j++) {
           if (!this.inGrid(i, j)) continue;
@@ -391,6 +400,7 @@ export class World {
       const st = heroStats(this.data, P.profile, P.classId);
       P.stats = st;
       P.equip = heroEquip(this.data, P.profile, P.classId); // what the hero holds (the inventory)
+      P.shieldBack = shieldOnBack(this.data, P.profile, P.classId); // v19: shield skills from a shield on the back
       P.actives = heroActives(this.data, P.profile, P.classId); // active skills on buttons 1-2 (keys 1-4)
       P.skills = P.actives;
       P.attack = heroAttack(this.data, P.profile, P.classId);
@@ -762,6 +772,7 @@ export class World {
   heroDamageMult(P, skill) {
     const lv = (this.G.hero && this.G.hero.perLevel) || {};
     let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1)) * this.auraMult(P, 'damage');
+    if (P.shieldBack && skill && (skill.weapon || []).includes('shield')) m *= SHIELD_BACK.damage; // v19: a shield skill from the back
     return m * (P.stats.attackDamage || 1);
   }
 
@@ -1127,7 +1138,8 @@ export class World {
       // a target: near the minion, or near the hero it guards
       let tg = m.tgt && this.enemies.get(m.tgt);
       // give up on a monster it cannot get closer to (behind something solid) for a few seconds
-      if (tg && !m.ranged) { const d0 = Math.hypot(tg.x - m.x, tg.z - m.z); if (m.lastD !== undefined && d0 > m.range + tg.r + m.r && d0 > m.lastD - 0.02) m.stuckT = (m.stuckT || 0) + dt; else m.stuckT = 0; m.lastD = d0; if (m.stuckT > 1.2) { (m.skip || (m.skip = new Map())).set(tg.id, this.t + 4); tg = null; m.tgt = 0; m.stuckT = 0; m.lastD = undefined; } }
+      if (tg && !m.ranged) { const d0 = Math.hypot(tg.x - m.x, tg.z - m.z), mv = m.lastP ? Math.hypot(m.x - m.lastP[0], m.z - m.lastP[1]) : 1; m.lastP = [m.x, m.z]; if (m.lastD !== undefined && d0 > m.range + tg.r + m.r && d0 > m.lastD - 0.02 && (!m.path || mv < 0.01)) m.stuckT = (m.stuckT || 0) + dt; else m.stuckT = 0; m.lastD = d0; // v19: walking round on a path is not being stuck
+      if (m.stuckT > 1.2) { (m.skip || (m.skip = new Map())).set(tg.id, this.t + 4); tg = null; m.tgt = 0; m.stuckT = 0; m.lastD = undefined; } }
       if (!tg || !tg.inside || Math.hypot(tg.x - m.x, tg.z - m.z) > 12 || dh > 16) {
         const ok = (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t);
         const reach = m.ranged ? m.range + 3 : 7;
@@ -1142,7 +1154,7 @@ export class World {
         // closer only when the target is out of reach; it keeps shooting while it moves
         const T = this.G.mercAI || {}, KA = T.keepAway || 4.2, FD = T.followDistance || 3.2;
         let vx = 0, vz = 0;
-        if (!h.dead && dh > FD) { const k = Math.min(1.5, (dh - FD) / 2); vx += ((h.x - m.x) / dh) * k; vz += ((h.z - m.z) / dh) * k; }
+        if (!h.dead && dh > FD) { const k = Math.min(1.5, (dh - FD) / 2), [sx, sz] = this.steer(m, h.x, h.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * k; vz += (sz / sl) * k; } // v19: around walls and the base
         else if (!h.dead && dh < 1.1) { vx -= ((h.x - m.x) / Math.max(dh, 0.1)) * 0.5; vz -= ((h.z - m.z) / Math.max(dh, 0.1)) * 0.5; } // not inside the hero
         const near = this.nearestEnemy(m.x, m.z, KA + 1.5, (e) => e.inside && !(e.def.attack && e.def.attack.type === 'projectile'));
         if (near) { const nd = Math.max(0.1, Math.hypot(near.x - m.x, near.z - m.z) - near.r); if (nd < KA) { const k = ((KA - nd) / KA) * 1.6; vx += ((m.x - near.x) / nd) * k; vz += ((m.z - near.z) / nd) * k; } }
@@ -1151,25 +1163,119 @@ export class World {
           m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
           if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
           if (d <= m.range) this.minionStrike(m, tg);
-          else if (dh < FD + 6 || h.dead) { vx += ((tg.x - m.x) / td) * 0.7; vz += ((tg.z - m.z) / td) * 0.7; }
+          else if (dh < FD + 6 || h.dead) { const [sx, sz] = this.steer(m, tg.x, tg.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * 0.7; vz += (sz / sl) * 0.7; }
         }
         const len = Math.hypot(vx, vz);
         if (len > 0.15) { const sp = m.speed * (m.spMul || 1) * Math.min(1, len) * dt; if (!tg) m.face = Math.atan2(vz, vx); this.moveCircle(m, (vx / len) * sp, (vz / len) * sp, false); m.moving = 1; }
         else m.moving = 0;
         continue;
       }
-      if (dh > 14 || (!tg && dh > 3.2)) { dx = h.x - m.x; dz = h.z - m.z; } // keep up
+      if (dh > 14 || (!tg && dh > 3.2)) [dx, dz] = this.steer(m, h.x, h.z); // keep up (v19: around walls and the base)
       else if (tg) {
         const d = Math.hypot(tg.x - m.x, tg.z - m.z) - tg.r - m.r;
         m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
         if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
         if (d <= m.range) this.minionStrike(m, tg);
-        else { dx = tg.x - m.x; dz = tg.z - m.z; }
+        else [dx, dz] = this.steer(m, tg.x, tg.z);
       }
       const l = Math.hypot(dx, dz);
       if (l > 0.05) { const sp = m.speed * (m.spMul || 1) * dt; m.face = Math.atan2(dz, dx); if (m.fly) { m.x += dx / l * sp; m.z += dz / l * sp; this.collide(m, false); } else this.moveCircle(m, dx / l * sp, dz / l * sp, false); m.moving = 1; }
       else m.moving = 0;
     }
+    this.separateMinions();
+  }
+
+  /** v19: every mercenary and summon has a body: they push each other apart (and step out of the heroes), so they can't stand on
+   *  one spot. Fainted ones lie where they fell; an effigy stands firm and only pushes. Flying wisps float over walls but not
+   *  through each other. */
+  separateMinions() {
+    const L = [];
+    for (const m of this.minions.values()) if (!m.down) L.push(m);
+    if (!L.length) return;
+    const heroes = []; for (const P of this.players.values()) if (P.hero && !P.hero.dead) heroes.push(P.hero);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let a = 0; a < L.length; a++) {
+        const A = L[a];
+        for (let b = a + 1; b < L.length; b++) {
+          const B = L[b], dx = B.x - A.x, dz = B.z - A.z, need = ((A.r || 0.4) + (B.r || 0.4)) * 0.95;
+          if (Math.abs(dx) > need || Math.abs(dz) > need) continue;
+          let d = Math.hypot(dx, dz);
+          if (d >= need) continue;
+          let nx, nz;
+          if (d < 1e-4) { const ang = (A.id * 2.399 + B.id) % (Math.PI * 2); nx = Math.cos(ang); nz = Math.sin(ang); d = 0; } else { nx = dx / d; nz = dz / d; }
+          const push = need - d, wa = A.decoy ? 0 : B.decoy ? 1 : 0.5, wb = 1 - wa;
+          A.x -= nx * push * wa; A.z -= nz * push * wa; B.x += nx * push * wb; B.z += nz * push * wb;
+        }
+        if (!A.decoy) for (const h of heroes) { // never inside a hero (the hero is not pushed)
+          const dx = A.x - h.x, dz = A.z - h.z, need = ((A.r || 0.4) + (h.r || 0.45)) * 0.9, d = Math.hypot(dx, dz);
+          if (d < need) { const nx = d > 1e-4 ? dx / d : Math.cos(A.id), nz = d > 1e-4 ? dz / d : Math.sin(A.id); A.x = h.x + nx * need; A.z = h.z + nz * need; }
+        }
+      }
+    }
+    for (const m of L) if (!m.decoy) this.collide(m, false);
+  }
+
+  /* =============================================================== minion paths (v19) */
+
+  /** Can a body of radius r go in a straight line from (x0, z0) to (x1, z1) without touching a solid tile? */
+  lineClear(x0, z0, x1, z1, r) {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 0.35)), rr = r * 0.9;
+    for (let s = 1; s <= n; s++) {
+      const x = x0 + ((x1 - x0) * s) / n, z = z0 + ((z1 - z0) * s) / n;
+      if (this.solid(this.tileOf(x - rr), this.tileOf(z - rr)) || this.solid(this.tileOf(x + rr), this.tileOf(z - rr)) || this.solid(this.tileOf(x - rr), this.tileOf(z + rr)) || this.solid(this.tileOf(x + rr), this.tileOf(z + rr))) return false;
+    }
+    return true;
+  }
+
+  /** A* over the tiles from one point to another (solid tiles, towers and the cavern block; no cutting corners).
+   *  Returns tile centres to walk through, or null. Stops next to the goal when the goal itself is solid. */
+  gridPath(x0, z0, x1, z1) {
+    const N = this.N, si = this.tileOf(x0), sj = this.tileOf(z0), gi = this.tileOf(x1), gj = this.tileOf(z1);
+    if (!this.inGrid(si, sj) || !this.inGrid(gi, gj)) return null;
+    const gSolid = this.solid(gi, gj), NN = N * N;
+    if (!this._pg || this._pg.length < NN) { this._pg = new Float32Array(NN); this._pf = new Int32Array(NN); this._ps = new Uint32Array(NN); this._pstamp = 0; }
+    const G = this._pg, from = this._pf, seen = this._ps; const stamp = ++this._pstamp;
+    const open = [], push = (f, k) => { open.push([f, k]); let i = open.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p][0] <= f) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return top; };
+    const hfn = (i, j) => { const dx = Math.abs(i - gi), dj = Math.abs(j - gj); return Math.max(dx, dj) + 0.414 * Math.min(dx, dj); };
+    const sk = sj * N + si; G[sk] = 0; from[sk] = -1; seen[sk] = stamp; push(hfn(si, sj), sk);
+    const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1], DW = [1, 1, 1, 1, 1.414, 1.414, 1.414, 1.414];
+    let end = -1, budget = Math.min(NN, 2500);
+    while (open.length && budget-- > 0) {
+      const [, k] = pop(), i = k % N, j = (k / N) | 0;
+      if ((i === gi && j === gj) || (gSolid && Math.max(Math.abs(i - gi), Math.abs(j - gj)) <= 1)) { end = k; break; }
+      for (let d = 0; d < 8; d++) {
+        const a = i + DI[d], b = j + DJ[d];
+        if (!this.inGrid(a, b) || this.solid(a, b)) continue;
+        if (DI[d] && DJ[d] && (this.solid(a, j) || this.solid(i, b))) continue;
+        const kk = b * N + a, g = G[k] + DW[d];
+        if (seen[kk] === stamp && G[kk] <= g) continue;
+        seen[kk] = stamp; G[kk] = g; from[kk] = k; push(g + hfn(a, b), kk);
+      }
+    }
+    if (end < 0) return null;
+    const pts = [];
+    for (let k = end; k !== sk && k >= 0; k = from[k]) pts.push([this.tx(k % N), this.tx((k / N) | 0)]);
+    pts.reverse();
+    if (!gSolid) pts.push([x1, z1]);
+    return pts;
+  }
+
+  /** Where a walking minion should head to reach (gx, gz): straight there when nothing is in the way, otherwise the
+   *  furthest point of a tile path it can see. Paths are kept for a moment and redone when the goal moves. */
+  steer(m, gx, gz) {
+    if (m.fly || this.lineClear(m.x, m.z, gx, gz, m.r || 0.4)) { m.path = null; return [gx - m.x, gz - m.z]; }
+    const gk = this.tileOf(gx) * 7919 + this.tileOf(gz);
+    if (!m.path || m.pathKey !== gk || this.t > m.pathT + 0.8) { m.path = this.gridPath(m.x, m.z, gx, gz); m.pathKey = gk; m.pathT = this.t; m.pathI = 0; }
+    const P = m.path;
+    if (!P || !P.length) return [gx - m.x, gz - m.z];
+    // skip ahead to the furthest point in sight (a few at most)
+    let best = m.pathI || 0;
+    for (let k = best; k < Math.min(P.length, best + 6); k++) if (this.lineClear(m.x, m.z, P[k][0], P[k][1], m.r || 0.4)) best = k;
+    m.pathI = best;
+    const [wx, wz] = P[best];
+    if (Math.hypot(wx - m.x, wz - m.z) < 0.35 && best < P.length - 1) m.pathI = best + 1;
+    return [wx - m.x, wz - m.z];
   }
 
   /* =============================================================== auras (v10) */
@@ -1378,7 +1484,7 @@ export class World {
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
     const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
     const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + (st.spellCooldown || 0)) : sk.cooldown / as;
-    if (isSkill) h.cd[sk.id] = cd; else h.cd.attack = cd;
+    if (isSkill) h.cd[sk.id] = cd * (P.shieldBack && (sk.weapon || []).includes('shield') ? SHIELD_BACK.cooldown : 1); else h.cd.attack = cd;
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
     const cost = isSkill ? 0 : this.attackCost(P, sk), weak = !isSkill && h.mana < cost;
     if (!isSkill && !weak) h.mana -= cost;
@@ -1405,6 +1511,14 @@ export class World {
     }
     if (pb && pb.stat === 'elemental') extra.push({ type: pb.el, share: pb.value });
     const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
+    // v19: a skill's own crit nodes, the Spellcasting crit nodes, and its ailments (chill, freeze, stun) made longer or likelier
+    if (isSkill) { hit.crit += this.skillMod(P, sk, 'crit') + (st.spellCrit || 0); hit.critMul += this.skillMod(P, sk, 'critDamage') + (st.spellCritDamage || 0); }
+    const ail = isSkill ? 1 + (st.ailmentDuration || 0) : 1;
+    const slowDur = sk.slow ? sk.slow.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'chill') : 0)) : 0;
+    const frzChance = sk.freeze ? sk.freeze.chance + (isSkill ? this.skillMod(P, sk, 'freezeChance') : 0) : 0;
+    const frzDur = sk.freeze ? sk.freeze.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'freezeDuration') : 0)) : 0;
+    const stunDur = sk.stun ? sk.stun * ail * (1 + (isSkill ? this.skillMod(P, sk, 'stun') : 0)) : 0;
+    const brittle = isSkill ? this.skillMod(P, sk, 'brittle') : 0; // more damage to chilled or frozen monsters
     const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1);
     if (P.merc) { hit.merc = true; this.emit({ k: 'minionAtk', id: P.mercId, face, ranged: true }); } // a mercenary casting (v16): its own swing, not the hero's
     else this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
@@ -1420,10 +1534,11 @@ export class World {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
               if (d > range + e.r) continue;
               if (arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (arc * Math.PI) / 360 + 0.15) continue;
-              this.damageEnemy(e, hit, h.x, h.z); struck.push(e);
-              if (sk.slow) this.slowEnemy(e, sk.slow.amount, sk.slow.duration);
-              if (sk.freeze && Math.random() < sk.freeze.chance) this.freezeEnemy(e, sk.freeze.duration);
-              if (sk.stun) this.stunEnemy(e, sk.stun);
+              const cold = brittle > 0 && (e.frozenUntil > this.t || e.slowUntil > this.t);
+              this.damageEnemy(e, cold ? { ...hit, dmg: hit.dmg * (1 + brittle) } : hit, h.x, h.z); struck.push(e);
+              if (sk.slow) this.slowEnemy(e, sk.slow.amount, slowDur);
+              if (sk.freeze && Math.random() < frzChance) this.freezeEnemy(e, frzDur * Math.max(1, frzChance));
+              if (sk.stun) this.stunEnemy(e, stunDur);
             }
             // Shockwave: each struck monster bursts around itself (half damage)
             if (splash > 0) for (const e of struck) { const x = e.x, z = e.z; this.emit({ k: 'boom', x, z, r: splash, color: sk.color }); for (const q of this.enemiesNear(x, z, splash)) if (q !== e && Math.hypot(q.x - x, q.z - z) < splash + q.r) this.damageEnemy(q, { ...hit, dmg: hit.dmg * 0.5, kb: 0 }, x, z, { noFx: true }); }

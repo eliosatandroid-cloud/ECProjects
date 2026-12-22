@@ -252,8 +252,12 @@
       "rel": true,
       "x": 0.1,
       "z": -0.12,
-      "rot": 200,
-      "radius": 0.9
+      "rot": 180,
+      "footprint": [
+        2,
+        2
+      ],
+      "scale": 2.3
     },
     {
       "model": "lantern_post",

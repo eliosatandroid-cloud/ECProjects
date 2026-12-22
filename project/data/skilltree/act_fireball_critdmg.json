@@ -1,0 +1,28 @@
+{
+  "id": "act_fireball_critdmg",
+  "branch": "fireball",
+  "name": "Shattering Power",
+  "icon": "💢",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_fireball_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "requires": [
+    "act_fireball_crit"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

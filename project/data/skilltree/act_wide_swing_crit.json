@@ -1,0 +1,28 @@
+{
+  "id": "act_wide_swing_crit",
+  "branch": "wide_swing",
+  "name": "Precision",
+  "icon": "🎯",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_wide_swing_crit",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+2% critical strike chance for this skill per point (up to 10 points).",
+  "requires": [
+    "act_wide_swing_power"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

@@ -26,5 +26,10 @@
   "anim": [
     "cast_summon"
   ],
-  "description": "Call two fast spirit wolves that hunt down monsters (up to 4 at once)."
+  "description": "Call two fast spirit wolves that hunt down monsters (up to 4 at once).",
+  "tags": [
+    "Spell",
+    "Summon",
+    "Minion"
+  ]
 }

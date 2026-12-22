@@ -24,5 +24,11 @@
   "weapon": [
     "bow"
   ],
-  "mana": 18
+  "mana": 18,
+  "tags": [
+    "Attack",
+    "Bow",
+    "Area",
+    "Duration"
+  ]
 }

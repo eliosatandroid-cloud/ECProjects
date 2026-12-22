@@ -20,5 +20,10 @@
   "anim": [
     "slash"
   ],
-  "description": "Swing your two-handed melee weapon in a full circle: damages and knocks back every monster around you."
+  "description": "Swing your two-handed melee weapon in a full circle: damages and knocks back every monster around you.",
+  "tags": [
+    "Attack",
+    "Melee",
+    "Area"
+  ]
 }

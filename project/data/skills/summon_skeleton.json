@@ -29,5 +29,9 @@
   "description": "Raise two skeleton warriors that fight beside you (up to 3 at once; Legion raises it). Free for anyone holding a voodoo doll.",
   "weapon": [
     "doll"
+  ],
+  "tags": [
+    "Summon",
+    "Minion"
   ]
 }

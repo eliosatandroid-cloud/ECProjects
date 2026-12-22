@@ -23,5 +23,11 @@
   "weapon": [
     "twoHanded"
   ],
-  "mana": 16
+  "mana": 16,
+  "tags": [
+    "Attack",
+    "Melee",
+    "Area",
+    "Stun"
+  ]
 }

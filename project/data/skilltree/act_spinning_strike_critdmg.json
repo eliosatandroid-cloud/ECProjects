@@ -1,0 +1,28 @@
+{
+  "id": "act_spinning_strike_critdmg",
+  "branch": "spinning_strike",
+  "name": "Brutality",
+  "icon": "💢",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_spinning_strike_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "requires": [
+    "act_spinning_strike_crit"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

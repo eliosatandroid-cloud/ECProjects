@@ -1,0 +1,28 @@
+{
+  "id": "act_hex_of_rot_critdmg",
+  "branch": "hex_of_rot",
+  "name": "Shattering Power",
+  "icon": "💢",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_hex_of_rot_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "requires": [
+    "act_hex_of_rot_crit"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

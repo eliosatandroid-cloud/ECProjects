@@ -31,5 +31,10 @@
   "anim": [
     "cast_summon"
   ],
-  "description": "Call a floating wisp that shoots arcane bolts from afar (up to 2 at once)."
+  "description": "Call a floating wisp that shoots arcane bolts from afar (up to 2 at once).",
+  "tags": [
+    "Spell",
+    "Summon",
+    "Minion"
+  ]
 }

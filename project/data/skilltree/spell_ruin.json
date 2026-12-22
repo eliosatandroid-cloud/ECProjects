@@ -1,0 +1,27 @@
+{
+  "id": "spell_ruin",
+  "branch": "spellcasting",
+  "name": "Ruinous Spells",
+  "icon": "💢",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.3
+  },
+  "effects": [
+    {
+      "stat": "spellCritDamage",
+      "mode": "add",
+      "perPoint": 0.08
+    }
+  ],
+  "description": "+8% critical strike damage for your active skills per point (up to 15 points).",
+  "requires": [
+    "channeling"
+  ],
+  "maxPoints": 15
+}

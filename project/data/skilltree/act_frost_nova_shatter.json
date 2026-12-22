@@ -1,0 +1,28 @@
+{
+  "id": "act_frost_nova_shatter",
+  "branch": "frost_nova",
+  "name": "Shatter",
+  "icon": "💎",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_frost_nova_brittle",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "+6% damage per point to monsters that are already chilled or frozen when the ring hits (up to 10 points).",
+  "requires": [
+    "act_frost_nova_master"
+  ],
+  "tab": "active",
+  "maxPoints": 10
+}

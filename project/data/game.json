@@ -341,7 +341,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.18.0",
+  "version": "0.19.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -430,6 +430,21 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.19.0",
+      "title": "Bodies & Paths",
+      "notes": [
+        "Mercenaries and summons find their way: they walk around the campsite, walls, towers and rocks along a path instead of pushing into them.",
+        "Every mercenary and summon has a body: they push each other apart and step out of the heroes, so they no longer stand on one spot. Wisps still float over walls, but not through each other.",
+        "The tent and log pile beside the campsite now sit squarely on the tiles they block, and are drawn big enough to fill them.",
+        "The health / mana bar moved to the lower left, leaving room beside the action buttons.",
+        "Inventory: the equipment is laid out round the hero: head on top, charms at the sides, weapons beside the body, the Back slot (quivers) below. The bag has its own scroll bar with arrows.",
+        "Shields can be slung on the Back: half the shield's stats and modifiers, and shield skills still work, with 50% longer recharge and half damage. It shows on the hero's back.",
+        "Skills have tags (Spell, Attack, Area, Cold, Freeze...) and their crit and ailments show in the tree.",
+        "Every damaging active skill has two new nodes: +crit chance and +crit damage. Frost Nova also gets Deep Chill, Permafrost, Deep Freeze, Echoing Nova and Shatter; Ground Slam gets Concussion (longer stun).",
+        "Spellcasting tree: Spell Precision (crit chance), Ruinous Spells (crit damage) and Lingering Magic (longer chills, freezes and stuns) for all active skills."
+      ]
+    },
     {
       "version": "0.18.0",
       "title": "Pictures & Stances",
