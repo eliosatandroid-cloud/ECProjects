@@ -1036,6 +1036,10 @@ export class UI {
         ['healthBars', 'Monster health bars', 'check', '', 'Bars over hurt monsters.'],
       ]],
       display: ['Display', [
+        ['look', 'Graphics', 'select', [['classic', 'Classic'], ['comic', 'Comic'], ['light', 'Comic light (faster)']], 'Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.'],
+        ['effects', 'Effects', 'select', [['basic', 'Basic'], ['full', 'Full']], 'Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.'],
+        ['lines', 'Comic outlines', 'select', [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['bold', 'Bold']]],
+        ['brightness', 'Comic brightness', 'select', [[0.84, 'Low'], [1, 'Normal'], [1.18, 'High'], [1.38, 'Very high']]],
         ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
         ['minimapNorth', 'North on the minimap', 'check', '', 'An N on the minimap\'s edge (the map turns with the camera).'],
         ['showGrid', 'Show the tile grid under the mouse', 'check'],
@@ -1066,7 +1070,7 @@ export class UI {
       const v = S[k] === undefined ? DEFAULT_SETTINGS[k] : S[k];
       if (type === 'range') ctl = `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${v}">`;
       else if (type === 'check') ctl = `<input type="checkbox" data-k="${k}" ${v !== false && v ? 'checked' : ''}>`;
-      else ctl = `<select data-k="${k}">${a.map(([o, n]) => `<option value="${o}" ${Number(v) === o ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+      else ctl = `<select data-k="${k}">${a.map(([o, n]) => `<option value="${o}" ${(typeof o === 'string' ? v : Number(v)) === o ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
       const note = type === 'check' ? b : '';
       html += `<div class="set-row"><label>${label}${note ? `<small>${note}</small>` : ''}</label>${ctl}</div>`;
     }
@@ -1085,7 +1089,7 @@ export class UI {
     $('settings-body').querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { this.setTab = b.dataset.stab; this.renderSettings(); }));
     $('settings-body').querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
       const k = el.dataset.k;
-      S[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
+      S[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && Number.isNaN(Number(el.value)) ? el.value : Number(el.value);
       saveProfile(this.P);
       this.game.applySettings();
     }));

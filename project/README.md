@@ -139,6 +139,29 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v22: The Smooth Update
+
+Drawing only: `js/world.js`, `js/coop.js`, `js/net.js`, saves and all game data (apart from the version and patch notes) are as in v21.
+Changed files: `js/render.js`, `js/smoke.js`, `js/gl/model.js`, `js/gl/renderer.js`, `js/gl/comic.js`.
+
+* **Monster bodies**: each monster's model is flattened once (`flatten`, `updateFlat` in `js/gl/model.js`); parts that never turn are not worked out again.
+* **Crowds**: with more than `CROWD` (60, top of `js/render.js`) monsters on screen, limbs are posed every second frame, turn and turn about.
+  Bosses, wind-ups and special attacks are always posed in full. Set `CROWD` to `Infinity` to switch this off.
+* **Comic look**: the painted patterns come from one small picture made when the look is switched on (`noiseTexture`), and the ground is drawn after what hides it.
+* With *Classic* and up to 60 monsters on screen the picture is the same as v21, pixel for pixel.
+
+## New in v21: The Comic Update
+
+Everything here is optional (Settings, Display). With *Graphics: Classic* and *Effects: Basic* (the defaults) the picture is the same as v20, pixel for pixel.
+
+* **Graphics**: *Classic*, *Comic*, *Comic light* (drawn at 70% size). Comic: ink outlines in a deep shade of each object's colour, stepped
+  light, painted ground, smoke made of solid puffs that holes eat away, and scenery that opens up in front of actors.
+  Needs WebGL depth textures and instancing; a device without them stays on Classic and says so.
+* **Effects**: *Basic* or *Full*, with any look. All numbers are in `data/fx.json`.
+* **Footstep dust**: coloured from the ground under the feet. `dust.perTile` (4) limits the puffs on one tile, `dust.max` (160) in all.
+* **Comic outlines** and **Comic brightness**.
+* The code is in its own files: `js/gl/comic.js` (look), `js/smoke.js` (smoke, cut-aways), `js/fx.js` (effects), `js/gl/program.js`.
+
 ## New in v20: Ailments & Camps
 
 * **Crit ailment nodes** in every damaging active branch: *<Effect>* (e.g. Staggering Blows, Searing Flames, Withering Venom,

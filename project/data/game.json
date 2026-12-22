@@ -341,7 +341,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.20.0",
+  "version": "0.22.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -430,6 +430,27 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.22.0",
+      "title": "The Smooth Update",
+      "notes": [
+        "Big crowds take less work to draw: monsters are prepared about twice as fast. With more than 60 monsters on screen, their arms and legs move every second frame; they still walk smoothly, and bosses and wind-ups are always drawn in full.",
+        "The Comic look needs less work for every pixel, with the same picture.",
+        "Smaller savings in cut-aways, smoke and finding what is on screen.",
+        "Nothing in the rules, the numbers, saves or co-op has changed."
+      ]
+    },
+    {
+      "version": "0.21.0",
+      "title": "The Comic Update",
+      "notes": [
+        "New Graphics setting (Settings, Display): Classic (the default, exactly as before), Comic, and Comic light for slower devices. Comic adds ink outlines, stepped light, painted ground, drawn smoke that is eaten away, and trees, towers and camps that open up when they hide your hero, mercenary or nearby monsters. It can be switched during a battle, and in co-op everyone picks their own.",
+        "New Effects setting: Basic (as before) or Full, with any Graphics choice. Full adds air lines behind arrows, sparkles for healing, curved slashes, embers and scorch marks, ice, lightning forks, poison bubbles, cracks, notes for songs, and starbursts for critical hits and level-ups.",
+        "Footstep dust (Full effects): heroes, mercenaries, summons and monsters raise small puffs in the colour of the ground. A tile holds only a few at once, so crowds raise no more dust. Nothing that flies raises any.",
+        "Frost Nova and the Frost Tower have their own ice effect (Full effects): an icy front runs out, and snowflakes and crystals rise in a ring at its reach.",
+        "Comic outlines (Off, Soft, Normal, Bold) and Comic brightness can be set too."
+      ]
+    },
     {
       "version": "0.20.0",
       "title": "Ailments & Camps",

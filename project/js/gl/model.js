@@ -20,10 +20,67 @@ export class Node {
   }
 }
 
+/** A node's own matrix. Same results as mat4.compose, to the last bit; it skips the terms that are always 0 (v22). */
+function localOf(node) {
+  const b = node.local, p = node.pos, r = node.rot, s = node.scl;
+  if (r[0] === 0 && r[1] === 0) { // most parts only swing round one axis, or do not turn at all
+    const e = r[2] === 0 ? 1 : Math.cos(r[2]), f = r[2] === 0 ? 0 : Math.sin(r[2]);
+    b[0] = e * s[0]; b[1] = f * s[0]; b[2] = 0; b[4] = -f * s[1]; b[5] = e * s[1]; b[6] = 0; b[8] = 0; b[9] = 0; b[10] = s[2];
+    b[3] = b[7] = b[11] = 0; b[12] = p[0]; b[13] = p[1]; b[14] = p[2]; b[15] = 1;
+  } else mat4.compose(b, p[0], p[1], p[2], r[0], r[1], r[2], s[0], s[1], s[2]);
+}
+
+/** o = a * b for affine matrices (the bottom row is 0 0 0 1). Same results as mat4.multiply, to the last bit (v22). */
+function mulAffine(o, a, b) {
+  const a0 = a[0], a1 = a[1], a2 = a[2], a4 = a[4], a5 = a[5], a6 = a[6], a8 = a[8], a9 = a[9], a10 = a[10];
+  for (let c = 0; c < 12; c += 4) {
+    const x = b[c], y = b[c + 1], z = b[c + 2];
+    o[c] = a0 * x + a4 * y + a8 * z; o[c + 1] = a1 * x + a5 * y + a9 * z; o[c + 2] = a2 * x + a6 * y + a10 * z; o[c + 3] = 0;
+  }
+  const x = b[12], y = b[13], z = b[14];
+  o[12] = a0 * x + a4 * y + a8 * z + a[12]; o[13] = a1 * x + a5 * y + a9 * z + a[13]; o[14] = a2 * x + a6 * y + a10 * z + a[14]; o[15] = 1;
+}
+
 export function updateWorld(node, parent) {
-  mat4.compose(node.local, node.pos[0], node.pos[1], node.pos[2], node.rot[0], node.rot[1], node.rot[2], node.scl[0], node.scl[1], node.scl[2]);
-  mat4.multiply(node.world, parent, node.local);
-  for (const c of node.children) updateWorld(c, node.world);
+  localOf(node);
+  mulAffine(node.world, parent, node.local);
+  const ch = node.children;
+  for (let i = 0; i < ch.length; i++) updateWorld(ch[i], node.world);
+}
+
+/**
+ * v22: a built model as flat lists, for models whose parts never change after they are built (monsters):
+ * nodes (parents before children, in drawing order), parents (their indexes), moves (does animate() turn it?), meshes.
+ */
+export function flatten(root) {
+  const F = { nodes: [], parents: [], moves: [], meshes: [], ready: false };
+  const add = (n, p) => {
+    const i = F.nodes.push(n) - 1; F.parents.push(p); F.moves.push(i === 0 || !!n.anim || !!n.isHeld);
+    if (n.mesh) F.meshes.push(n);
+    for (const c of n.children) add(c, i);
+  };
+  add(root, -1);
+  // all its matrices side by side in memory; each node keeps a window onto its own
+  const n = F.nodes.length; F.world = new Float32Array(n * 16); F.local = new Float32Array(n * 16);
+  F.nodes.forEach((q, i) => { q.world = F.world.subarray(i * 16, i * 16 + 16); q.local = F.local.subarray(i * 16, i * 16 + 16); });
+  return F;
+}
+
+/** updateWorld for a flattened model: parts that never turn keep their local matrix. Same results, to the last bit. */
+export function updateFlat(F, parent) {
+  const { nodes, parents, moves, ready, world: W, local: B } = F;
+  for (let i = 0, k = 0; i < nodes.length; i++, k += 16) {
+    if (moves[i] || !ready) localOf(nodes[i]);
+    const A = i ? W : parent, p = i ? parents[i] * 16 : 0;
+    const a0 = A[p], a1 = A[p + 1], a2 = A[p + 2], a4 = A[p + 4], a5 = A[p + 5], a6 = A[p + 6], a8 = A[p + 8], a9 = A[p + 9], a10 = A[p + 10];
+    for (let c = k; c < k + 12; c += 4) {
+      const x = B[c], y = B[c + 1], z = B[c + 2];
+      W[c] = a0 * x + a4 * y + a8 * z; W[c + 1] = a1 * x + a5 * y + a9 * z; W[c + 2] = a2 * x + a6 * y + a10 * z;
+    }
+    const x = B[k + 12], y = B[k + 13], z = B[k + 14];
+    W[k + 12] = a0 * x + a4 * y + a8 * z + A[p + 12]; W[k + 13] = a1 * x + a5 * y + a9 * z + A[p + 13]; W[k + 14] = a2 * x + a6 * y + a10 * z + A[p + 14]; W[k + 15] = 1;
+  }
+  F.ready = true;
 }
 
 function* meshNodes(node) {
@@ -270,16 +327,16 @@ export function animate(model, st) {
   // whole-body rotation (degrees, track "root"): spins, twists, leans. poseView applies model.bodyRot to the root node.
   model.bodyRot = null;
   if (act && act.anim.tracks.root) { const s = sample(act.anim.tracks.root, act.t); model.bodyRot = [s[0] * deg, s[1] * deg, s[2] * deg]; }
-  let env = 0;
+  let env = 0; const sw = Math.sin(st.walk);
   if (act) { env = clamp(Math.min(act.t / 0.1, (1 - act.t) / 0.15), 0, 1); env = env * env * (3 - 2 * env); }
   for (const n of model.anims) {
     const b = n.base;
     n.rot[0] = b[0]; n.rot[1] = b[1]; n.rot[2] = b[2];
     switch (n.anim) {
-      case 'legL': n.rot[2] = b[2] + Math.sin(st.walk) * 0.85 * st.move; break;
-      case 'legR': n.rot[2] = b[2] - Math.sin(st.walk) * 0.85 * st.move; break;
-      case 'armL': n.rot[2] = b[2] - Math.sin(st.walk) * 0.6 * st.move; break;
-      case 'armR': n.rot[2] = b[2] + Math.sin(st.walk) * 0.6 * st.move; break;
+      case 'legL': n.rot[2] = b[2] + sw * 0.85 * st.move; break;
+      case 'legR': n.rot[2] = b[2] - sw * 0.85 * st.move; break;
+      case 'armL': n.rot[2] = b[2] - sw * 0.6 * st.move; break;
+      case 'armR': n.rot[2] = b[2] + sw * 0.6 * st.move; break;
       case 'weapon': {
         // legacy: a part that swings by itself (monsters)
         if (st.atk >= 0 && n.swing) {
@@ -293,12 +350,13 @@ export function animate(model, st) {
         } else if (st.windup > 0 && n.swing) {
           n.rot[2] = lerp(b[2], n.swing[0] * 0.8, st.windup);
         } else {
-          n.rot[2] = b[2] + Math.sin(st.walk) * 0.6 * st.move;
+          n.rot[2] = b[2] + sw * 0.6 * st.move;
         }
         break;
       }
       default: break;
     }
+    if (!(act && env > 0) && !(bw > 0) && !n.socket) continue; // nothing to blend in (v22: most monsters, most of the time)
     // Hand sockets are special: the tracks of "mainHand"/"offHand" set the ABSOLUTE orientation of the held item
     // (replacing its grip rotation), so one animation works for every weapon. Other parts get offsets added to their own rotation.
     let tgt = n, tb = b;

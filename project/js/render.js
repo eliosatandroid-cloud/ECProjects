@@ -1,10 +1,12 @@
 // Draws the world with the small WebGL renderer: ground, props, cavern, towers, hero, monsters, effects, and a 2D overlay.
 import { Renderer, InstanceBatch } from './gl/renderer.js';
-import { ModelLibrary, updateWorld, animate } from './gl/model.js';
+import { ModelLibrary, updateWorld, flatten, updateFlat, animate } from './gl/model.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
 import * as G from './gl/geometry.js';
 import { mat4, hexToRgb, deg, clamp, lerp } from './gl/math.js';
 import * as Sfx from './sfx.js';
+import { FxLayer } from './fx.js';
+import { smokeMethods } from './smoke.js';
 
 const TAU = Math.PI * 2;
 const MAX_PARTICLES = 2200;
@@ -15,6 +17,8 @@ function roman(n) { let out = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM']
 const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
+const CROWD = 60; // v22: with more monsters than this on screen, their limbs move every second frame
+
 function noise(x, z) {
   const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, s = (t) => t * t * (3 - 2 * t);
   return lerp(lerp(hash2(xi, zi), hash2(xi + 1, zi), s(xf)), lerp(hash2(xi, zi + 1), hash2(xi + 1, zi + 1), s(xf)), s(zf));
@@ -43,6 +47,8 @@ export class Scene {
   constructor(glCanvas, overlay) {
     this.canvas = glCanvas; this.overlay = overlay; this.ctx = overlay.getContext('2d');
     this.r = new Renderer(glCanvas);
+    this.fx = new FxLayer(this); // v21: the optional full effects
+    this.puffs = []; this.cutBuf = new Float32Array(32);
     this.lib = new ModelLibrary(this.r);
     this.gfx = { renderScale: 1, shadows: true, particles: 1, damageNumbers: true, showGrid: true };
     this.zoom = 9.5; this.yaw = Math.PI / 4; this.yawTarget = this.yaw;
@@ -88,6 +94,16 @@ export class Scene {
 
   setGfx(g) { this.gfx = { ...this.gfx, ...g }; this.resize(); }
 
+  /** v21: the look ('classic' | 'comic' | 'light'), full effects on or off, outline strength and brightness. Returns the look in use. */
+  setLook(look, full, lines, bright) {
+    const r = this.r;
+    if (r.look !== look) { r.setLook(look); this.puffs.length = 0; }
+    if (this.fx.on !== !!full) this.fx.setOn(!!full);
+    const L = { off: [0, 1], soft: [0.55, 1], normal: [1, 1], bold: [1, 1.6] }[lines] || [0.55, 1]; r.lines = L[0]; r.lineW = L[1];
+    r.bright = bright || 1;
+    return r.look;
+  }
+
   model(id) { let m = this.modelCache.get(id); if (!m) { m = this.lib.build(id); this.modelCache.set(id, m); } return m; }
 
   /* ------------------------------------------------------------ world setup */
@@ -99,7 +115,7 @@ export class Scene {
     this.r.setLight({ sky: hexToRgb(L.sky || '#cfe6ff').map((v) => v * amb), bounce: hexToRgb(L.bounce || '#6b6a4a').map((v) => v * amb * 0.85), sun: hexToRgb(L.sun || '#fff2d0').map((v) => v * (L.sunStrength === undefined ? 0.8 : L.sunStrength)), dir: L.sunDir || [-0.5, 0.85, 0.4], shadow: 0.3 });
     this.r.clear = hexToRgb(R.sky || '#8fb8c9');
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.parts.n = 0;
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.parts.n = 0; this.puffs = []; this.fx.clear();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
@@ -164,6 +180,17 @@ export class Scene {
     return x1 > 0 && x0 < r.cssW && y1 > 0 && y0 < r.cssH;
   }
 
+  /** The chunks on screen, and those near enough to throw a shadow onto it. Looked up again only when the camera moved (v22). */
+  findChunks() {
+    const r = this.r, V = r.viewProj, key = this._visKey || (this._visKey = new Float32Array(18));
+    let same = this._visFor === this.chunks && key[16] === r.cssW && key[17] === r.cssH;
+    for (let i = 0; same && i < 16; i++) same = key[i] === V[i];
+    if (same) return;
+    key.set(V); key[16] = r.cssW; key[17] = r.cssH; this._visFor = this.chunks;
+    const vis = this.visChunks || (this.visChunks = []), sh = this.shadowChunks || (this.shadowChunks = []); vis.length = sh.length = 0;
+    for (const ch of this.chunks || []) if (this.chunkVisible(ch, 10)) { sh.push(ch); if (this.chunkVisible(ch)) vis.push(ch); } // the wide test covers the narrow one
+  }
+
   buildGround(w) {
     const R = w.region, g = R.ground || {};
     const CH = 16, hh0 = w.half + 44, n = Math.ceil((hh0 * 2) / CH);
@@ -202,6 +229,7 @@ export class Scene {
       }
       return col.map((v) => v * (1 + (jit - 0.5) * 0.12));
     };
+    this.groundColor = (x, z) => colorAt(x, z, 0.5); // v21: dust takes the colour of the ground
     // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below)
     const cellOf = (x, z) => w.cellAt(w.tileOf(x), w.tileOf(z));
     const inField = (x, z) => Math.abs(x) < h && Math.abs(z) < h;
@@ -340,6 +368,8 @@ export class Scene {
   }
 
   updateParticles(dt) {
+    this.updatePuffs(dt);
+    this.fx.update(dt);
     const P = this.parts;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -381,6 +411,8 @@ export class Scene {
     const hx = w.hero.x, hz = w.hero.z;
     Sfx.setListener(hx, hz);
     for (const e of events) {
+      if (this.r.comic) this.smokeFor(e);
+      if (this.fx.on) this.fx.event(e);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
@@ -782,8 +814,10 @@ export class Scene {
     for (let i = 0; i < ch.length; i++) this.walkTree(ch[i], shadow, opts, o);
   }
 
-  poseActor(v, x, z, face, scale, extraY = 0) {
-    animate(v.model, { walk: v.walk, move: v.move, atk: v.atk === undefined ? -1 : v.atk, windup: v.windup || 0, block: 0, act: v.act, hold: null });
+  poseActor(v, x, z, face, scale, extraY = 0, flat = null) {
+    const st = this._pose || (this._pose = { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act: null, hold: null });
+    st.walk = v.walk; st.move = v.move; st.atk = v.atk === undefined ? -1 : v.atk; st.windup = v.windup || 0; st.act = v.act;
+    animate(v.model, st);
     const root = v.model.root, br = v.model.bodyRot;
     root.rot[2] = 0.3 * (v.windup || 0) + (br ? br[2] : 0);
     root.rot[0] = (v.lie || 0) * Math.PI / 2 + (br ? br[0] : 0);
@@ -791,7 +825,29 @@ export class Scene {
     root.pos[1] = Math.abs(Math.sin(v.walk)) * 0.07 * v.move;
     const m = this._pm || (this._pm = mat4.create());
     mat4.compose(m, x, extraY, z, 0, -face, 0, scale, scale, scale);
-    updateWorld(root, m);
+    if (flat) updateFlat(flat, m); else updateWorld(root, m);
+  }
+
+  /**
+   * v22: a monster's body. In a crowd (more than CROWD monsters on screen) every other monster keeps last frame's limbs and only
+   * moves along, turn and turn about, so half the posing is saved. Bosses, wind-ups and special attacks are always posed in full,
+   * and so is everyone when frames are slow (limbs never wait longer than 0.1 s).
+   */
+  poseMonster(v, lift) {
+    if (!v.flat || v.loading) { v.loading = v.model.loading; v.flat = flatten(v.model.root); } // again while a glTF model is still loading
+    const F = v.flat, L = F.meshes, P = v.pose || (v.pose = { f: -9, t: 0, x: 0, y: 0, z: 0, scale: 0 }), f = this.frameNo;
+    if (F.ready && this.crowded && ((f + v.id) & 1) && P.f === f - 1 && P.scale === v.scale && this.time - P.t < 0.1 && !v.e.boss && !v.act && !(v.windup > 0)) {
+      const dx = v.x - P.x, dy = lift - P.y, dz = v.z - P.z;
+      for (let i = 0; i < L.length; i++) { const W = L[i].world; W[12] += dx; W[13] += dy; W[14] += dz; }
+    } else { this.poseActor(v, v.x, v.z, v.face, v.scale, lift, F); P.t = this.time; P.scale = v.scale; }
+    P.f = f; P.x = v.x; P.y = lift; P.z = v.z;
+  }
+
+  /** The solid pass for a monster: its flat list of meshes, no walk through the tree. */
+  drawMonster(L, flash) {
+    if (!this.batching) { for (const n of L) this.r.draw(n.mesh.geo, n.world, n.mesh.color, { flash, glow: n.mesh.glow, alpha: 1, solidBlend: false }); return; }
+    const B = this.batch;
+    for (let i = 0; i < L.length; i++) { const n = L[i], m = n.mesh; B.add(m.geo, n.world, m.color, flash, m.glow); }
   }
 
   tint(v) {
@@ -805,12 +861,16 @@ export class Scene {
 
   render() {
     const r = this.r, w = this.world;
+    if (r.comic) this.findCuts();
     r.begin();
-    const vis = this.visChunks || (this.visChunks = []); vis.length = 0;
-    if (this.chunks) for (const ch of this.chunks) if (this.chunkVisible(ch)) vis.push(ch);
-    for (const ch of vis) if (ch.ground) r.draw(ch.ground, null, [1, 1, 1]);
+    this.findChunks();
+    const vis = this.visChunks;
+    const ground = () => { for (const ch of vis) if (ch.ground) r.draw(ch.ground, null, [1, 1, 1]); };
+    if (!r.comic) ground();
     if (this.wallGeo) r.draw(this.wallGeo, null, [1, 1, 1]);
+    if (r.comic) r.cut(true);
     for (const ch of vis) if (ch.props) r.draw(ch.props, null, [1, 1, 1]);
+    if (r.comic) { r.cut(false); ground(); } // v22: the painted ground is the dearest thing to draw, so it comes after what hides it
     const m = this._m || (this._m = mat4.create());
 
     // pose everything visible
@@ -843,12 +903,14 @@ export class Scene {
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
     const h = w.hero;
+    this.frameNo = (this.frameNo || 0) + 1; this.crowded = this.seen > CROWD; this.seen = 0;
     for (const v of this.enemyViews.values()) {
       if (!this.inView(v.x, v.z, 120)) continue;
+      this.seen++;
       const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : 0;
-      this.poseActor(v, v.x, v.z, v.face, v.scale, lift);
-      const ghost = (v.e.def.traits || []).includes('ethereal'); // ethereal monsters are drawn see-through, after the solid world
-      actors.push({ root: v.model.root, flash: this.tint(v), elite: v.e.elite, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
+      this.poseMonster(v, lift);
+      const ghost = v.ghost === undefined ? (v.ghost = (v.e.def.traits || []).includes('ethereal')) : v.ghost; // ethereal monsters are drawn see-through, after the solid world
+      actors.push({ root: v.model.root, meshes: v.flat.meshes, flash: this.tint(v), glow: 0, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
     }
     for (const v of this.minionViews.values()) { // minions: tinted in their spell's colour; the effigy is see-through
       if (!this.inView(v.x, v.z, 120)) continue;
@@ -871,11 +933,12 @@ export class Scene {
       r.shadowBegin();
       this.shadowBatching = !!r.inst;
       if (this.shadowBatching) (this.shadowBatch || (this.shadowBatch = new InstanceBatch())).reset();
-      for (const ch of this.chunks || []) if (ch.props && this.chunkVisible(ch, 10)) this.shadowDraw(ch.props, null); // props just off screen still throw shadows onto it
+      for (const ch of this.shadowChunks) if (ch.props) this.shadowDraw(ch.props, null); // props just off screen still throw shadows onto it
       if (cv.geo) this.shadowDraw(cv.geo, null);
       for (const q of statics) this.shadowDraw(q.geo, q.m);
       // monsters cast a soft round blob, not a shadow per body part (all the blobs: one instanced draw)
       for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
+      for (const q of this.puffs) if (q.t > 0 && q.eat < 0.7) { const k = q.r * (1 - q.eat * 0.6); mat4.compose(m, q.x, q.y, q.z, 0, 0, 0, k, k, k); this.shadowDraw(this.ball, m); }
       if (this.shadowBatching) r.flushShadow(this.shadowBatch);
       this.shadowBatching = false;
       r.shadowEnd();
@@ -885,7 +948,8 @@ export class Scene {
     if (this.batching) (this.batch || (this.batch = new InstanceBatch())).reset();
     if (cv.geo) this.solidDraw(cv.geo, null, [1, 1, 1], cv.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
     for (const q of statics) this.solidDraw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
-    for (const a of actors) if (!a.ghost) this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
+    if (this.batching && r.comic) { r.cut(true); r.flushMain(this.batch); r.cut(false); this.batch.reset(); } // Comic: towers and the campsite open up too
+    for (const a of actors) if (a.ghost) continue; else if (a.meshes) this.drawMonster(a.meshes, a.flash); else this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
     const ga = this.ghostActors && this.ghostActors !== actors ? this.ghostActors : (this.ghostActors = []); ga.length = 0; for (const a of actors) if (a.ghost) ga.push(a);
 
     // projectiles
@@ -950,6 +1014,8 @@ export class Scene {
     if (this.batching) r.flushMain(this.batch);
     this.batching = false;
 
+    if (r.comic) r.drawPuffs(this.puffs);
+
     // transparent effects
     r.effectsBegin();
     // gates that will spawn (or are spawning) glow
@@ -970,7 +1036,7 @@ export class Scene {
     }
     // the tile grid while building
     if (this.building || this.select || (this.gfx.showGrid && this.hover)) this.drawGrid(m);
-    for (const s of this.sectors) {
+    if (!this.fx.on) for (const s of this.sectors) { // full effects draw slashes instead
       const key = Math.round(s.arc * 100);
       let g = this.sectorGeos.get(key);
       if (!g) { g = r.createGeometry(G.sector(s.arc, Math.max(6, Math.round(s.arc * 6)), 0.25)); this.sectorGeos.set(key, g); }
@@ -1047,15 +1113,17 @@ export class Scene {
       }
     }
     r.effectsEnd();
+    this.fx.draw();
 
     // point sprites
     const P = this.parts, buf = this.pbuf;
     let n = 0;
     const put = (x, y, z, cr, cg, cb, a, s) => { const o = n * 8; buf[o] = x; buf[o + 1] = y; buf[o + 2] = z; buf[o + 3] = cr; buf[o + 4] = cg; buf[o + 5] = cb; buf[o + 6] = a; buf[o + 7] = s; n++; };
     for (let i = 0; i < P.n; i++) { const t = P.life[i] / P.max[i]; put(P.px[i], P.py[i], P.pz[i], P.col[i * 3], P.col[i * 3 + 1], P.col[i * 3 + 2], t * 0.95, P.size[i] * (0.5 + 0.5 * t) * 2.2); }
-    for (const p of w.projs) { if (n >= MAX_PARTICLES + 390) break; const c = hexToRgb(p.color || '#ffffff'); put(p.x, p.y, p.z, c[0], c[1], c[2], 0.8, p.model ? 0.5 : 1.2); }
+    for (const p of w.projs) { if (n >= MAX_PARTICLES + 390) break; if (this.fx.on && /arrow/.test(p.model || '')) continue; /* the air lines replace the glow */ const c = hexToRgb(p.color || '#ffffff'); put(p.x, p.y, p.z, c[0], c[1], c[2], 0.8, p.model ? 0.5 : 1.2); }
     for (const d of w.drops) { if (n >= MAX_PARTICLES + 399 || d.mat === 'gold' || (d.owner && d.owner !== w.me)) continue; const mm = this.data.materials[d.mat]; const c = hexToRgb((mm && mm.color) || '#ffffff'); put(d.x, 0.7, d.z, c[0], c[1], c[2], 0.5 + 0.3 * Math.sin(this.time * 6 + d.id), 1.1); }
     r.drawPoints(buf, n);
+    if (r.comic) r.comicEnd();
   }
 
   drawGrid(m) {
@@ -1225,3 +1293,5 @@ export class Scene {
     }
   }
 }
+
+Object.assign(Scene.prototype, smokeMethods);

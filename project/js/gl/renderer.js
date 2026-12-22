@@ -2,6 +2,8 @@
 // planar (stencil-masked) shadows, additive point-sprite particles.
 // It is deliberately tiny and dependency free; swap it for three.js later if you wish.
 import { mat4 } from './math.js';
+import { program } from './program.js';
+import { comicMethods } from './comic.js';
 
 const VS_MAIN = `
 attribute vec3 a_pos;
@@ -179,16 +181,19 @@ void main() {
 const STRIDE = 19; // floats per instance
 const IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
+let batches = 0;
+
 /** Mesh copies collected over a pass and drawn with one instanced call per geometry (Renderer.flushMain / flushShadow). */
 export class InstanceBatch {
-  constructor() { this.groups = new WeakMap(); this.order = []; }
+  constructor() { this.id = batches++; this.order = []; } // v22: a geometry keeps its own group per batch (geo.slots), no look-up table
   reset() { for (const g of this.order) g.n = 0; this.order.length = 0; }
   /** m: model matrix (affine) or null; color [r,g,b]; flash [r,g,b] or null; glow 0..1. The matrix is copied now. */
   add(geo, m, color, flash, glow) {
     if (geo.subs) for (const s of geo.subs) this.add(s, m, color, flash, glow);
     if (!geo.count) return;
-    let g = this.groups.get(geo);
-    if (!g) { g = { geo, n: 0, data: new Float32Array(STRIDE * 8), at: 0 }; this.groups.set(geo, g); }
+    const sl = geo.slots || (geo.slots = []);
+    let g = sl[this.id];
+    if (!g) g = sl[this.id] = { geo, n: 0, data: new Float32Array(STRIDE * 8), at: 0 };
     if (g.n === 0) this.order.push(g);
     if ((g.n + 1) * STRIDE > g.data.length) { const d = new Float32Array(g.data.length * 2); d.set(g.data); g.data = d; }
     const d = g.data, o = g.n * STRIDE, M = m || IDENT;
@@ -200,30 +205,6 @@ export class InstanceBatch {
     g.n++;
   }
   get count() { let n = 0; for (const g of this.order) n += g.n; return n; }
-}
-
-function compile(gl, type, src) {
-  const sh = gl.createShader(type);
-  gl.shaderSource(sh, src);
-  gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error('Shader error: ' + gl.getShaderInfoLog(sh));
-  return sh;
-}
-
-function program(gl, vs, fs, attribs) {
-  const p = gl.createProgram();
-  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
-  attribs.forEach((a, i) => { if (a) gl.bindAttribLocation(p, i, a); });
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Program link error: ' + gl.getProgramInfoLog(p));
-  const u = {};
-  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-  for (let i = 0; i < n; i++) {
-    const info = gl.getActiveUniform(p, i);
-    u[info.name] = gl.getUniformLocation(p, info.name);
-  }
-  return { p, u };
 }
 
 export class Renderer {
@@ -259,6 +240,7 @@ export class Renderer {
     this.clear = [0.5, 0.6, 0.7];
     this.stats = { draws: 0 };
     this.shadowCasting = true;
+    this.src = { VS_SHADOW, VS_SHADOW_I }; this.look = 'classic'; this.comic = false; // v21: see gl/comic.js
     this.initInstancing();
   }
 
@@ -307,6 +289,7 @@ export class Renderer {
     gl.useProgram(this.mainI.p);
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
     gl.uniform3fv(u.u_sky, L.sky); gl.uniform3fv(u.u_bounce, L.bounce); gl.uniform3fv(u.u_sun, L.sun); gl.uniform3fv(u.u_lightDir, L.dir);
+    if (this.comic) this.comicUniforms(u, this.cutOn);
     gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
     this.instOn(7);
     for (const g of batch.order) {
@@ -469,8 +452,9 @@ export class Renderer {
 
   begin() {
     const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.width, this.height);
+    this.rw = this.width; this.rh = this.height; this.cutOn = false;
+    if (this.comic) this.comicTarget(); else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.rw, this.rh);
     gl.clearColor(this.clear[0], this.clear[1], this.clear[2], this.transparent ? 0 : 1);
     gl.clearStencil(0);
     gl.depthMask(true);
@@ -494,6 +478,7 @@ export class Renderer {
     gl.uniform3fv(u.u_bounce, L.bounce);
     gl.uniform3fv(u.u_sun, L.sun);
     gl.uniform3fv(u.u_lightDir, L.dir);
+    if (this.comic) this.comicUniforms(u, this.cutOn);
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
     gl.disableVertexAttribArray(3);
@@ -610,7 +595,7 @@ export class Renderer {
     const gl = this.gl, u = this.points.u;
     gl.useProgram(this.points.p);
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
-    gl.uniform1f(u.u_scale, this.pixelsPerUnit * (this.width / this.cssW));
+    gl.uniform1f(u.u_scale, this.pixelsPerUnit * ((this.rw || this.width) / this.cssW));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.depthMask(false);
@@ -632,3 +617,5 @@ export class Renderer {
     this.stats.draws++;
   }
 }
+
+Object.assign(Renderer.prototype, comicMethods);

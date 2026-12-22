@@ -297,3 +297,11 @@ Mercenaries
   `count` may be a number or [min, max]; `clearance` sets the clear tiles kept round the defended spot, gates and entrance
   (default 2 for 2 × 2 and bigger, 0 for smaller); `rot` adds a fixed turn.
 
+## v21 additions
+
+* **`data/fx.json`**: the full effects. One block per effect with colours (`#rrggbb`), sizes (metres), times (seconds) and counts:
+  `trails` (by projectile model, `default` for the rest), `heal`, `slash`, `fire`, `frost`, `lightning`, `poison`, `dust`, `crit`, `level`, `cracks`, `auras`.
+* **A skill's own effect**: melee and burst skills may name one with `"fx"`: `slash`, `frost`, `spark`, `fire`, `poison`, `cracks` or `none`, and
+  `"fxColor": "#rrggbb"`. Without it, a burst around the caster follows the skill's `damageType` (cold = frost, fire = fire, poison = poison,
+  seismic = cracks, physical = slash, others = spark), and a swing in an arc is a slash.
+* **Settings** (`settings.look`: `classic` | `comic` | `light`; `effects`: `basic` | `full`; `lines`: `off` | `soft` | `normal` | `bold`; `brightness`: number).

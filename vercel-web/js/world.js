@@ -1569,7 +1569,7 @@ export class World {
         const arc = Math.min(360, (sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : (st.splash || 0) * aArea;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
-            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring' });
+            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty });
             const struck = [];
             for (const e of [...this.enemies.values()]) {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
@@ -1635,7 +1635,7 @@ export class World {
         const r = (sk.radius || 3) * area, x = tx, z = tz, dur = (sk.duration || 6) * (1 + this.skillMod(P, sk, 'duration'));
         const hx2 = { ...hit, mark: { chance: 1, dur, amp: (sk.amp || 0.25) * (1 + this.skillMod(P, sk, 'damage') * 0.5) } };
         this.emit({ k: 'boom', x, z, r, color: sk.color });
-        this.emit({ k: 'swing', x, z, face: 0, range: r, arc: 360, color: sk.color, ring: true });
+        this.emit({ k: 'swing', x, z, face: 0, range: r, arc: 360, color: sk.color, ring: true, skill: sk.id, type: sk.damageType });
         for (const e of this.enemiesNear(x, z, r)) if (Math.hypot(e.x - x, e.z - z) < r + e.r) this.damageEnemy(e, hx2, x, z);
         break;
       }

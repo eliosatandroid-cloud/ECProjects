@@ -45,6 +45,7 @@ export function buildData(files) {
   for (const t of TABLES) raw[t] = {};
   for (const [path, obj] of Object.entries(files)) {
     if (path === 'game.json') { data.game = obj; continue; }
+    if (path === 'fx.json') { data.fx = obj; continue; } // v21: full effects
     const [dir, file] = path.split('/');
     if (!raw[dir] || !file) continue;
     if (!obj || typeof obj !== 'object') { warnings.push(`${path}: not a JSON object`); continue; }
