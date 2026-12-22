@@ -1,31 +1,31 @@
 {
-  "id": "el_poison",
-  "branch": "poison",
-  "name": "Poison Affinity",
-  "icon": "☠",
-  "pos": [
-    1,
-    1
-  ],
-  "cost": {
-    "gem": "emerald",
-    "base": 1,
-    "growth": 1.35
+ "id": "el_poison",
+ "branch": "poison",
+ "name": "Poison Affinity",
+ "icon": "☠",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "poisonDamage",
+   "mode": "mult",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "poisonDamage",
-      "mode": "mult",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% poison damage per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "el_poison_flat"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% poison damage per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "el_poison_flat"
+ ]
 }

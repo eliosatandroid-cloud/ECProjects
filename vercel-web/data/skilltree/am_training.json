@@ -1,0 +1,28 @@
+{
+ "id": "am_training",
+ "branch": "attack_mastery",
+ "name": "Martial Training",
+ "icon": "🗡",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackPower",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "attackCost",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+5% damage with attacks (basic attack and attack skills) per point. Each point: they cost 2% more mana."
+}

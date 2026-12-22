@@ -1,18 +1,18 @@
 {
-  "id": "sweeping",
-  "text": "+{0} attack area",
-  "tags": [
-    "melee"
-  ],
-  "weight": 6,
-  "minLevel": 1,
-  "effects": [
-    {
-      "stat": "attackArea",
-      "mode": "add",
-      "min": 0.05,
-      "max": 0.12
-    }
-  ],
-  "prefix": "Sweeping"
+ "id": "sweeping",
+ "text": "+{0} attack area",
+ "tags": [
+  "melee"
+ ],
+ "weight": 6,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "attackArea",
+   "mode": "add",
+   "min": 0.05,
+   "max": 0.12
+  }
+ ],
+ "prefix": "Sweeping"
 }

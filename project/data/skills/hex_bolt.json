@@ -1,24 +1,25 @@
 {
-  "id": "hex_bolt",
-  "name": "Hex Bolt",
-  "icon": "☠",
-  "type": "projectile",
-  "damage": 10,
-  "damageType": "poison",
-  "cooldown": 0.6,
-  "range": 10,
-  "speed": 14,
-  "radius": 0.3,
-  "color": "#8be36a",
-  "size": 0.24,
-  "model": "proj_hex_orb",
-  "anim": [
-    "cast_thrust"
-  ],
-  "sound": "cast",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "mana": 1.6,
-  "attack": true,
-  "description": "A sickly green bolt of hex magic: poison damage that rots over a few seconds."
+ "id": "hex_bolt",
+ "name": "Hex Bolt",
+ "icon": "☠",
+ "type": "projectile",
+ "damage": 10,
+ "damageType": "poison",
+ "cooldown": 0.6,
+ "range": 10,
+ "speed": 14,
+ "radius": 0.3,
+ "color": "#8be36a",
+ "size": 0.24,
+ "model": "proj_hex_orb",
+ "anim": [
+  "cast_thrust"
+ ],
+ "sound": "cast",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "mana": 1.6,
+ "attack": true,
+ "description": "A sickly green bolt of hex magic: poison damage that rots over a few seconds.",
+ "school": "spell"
 }

@@ -1,29 +1,29 @@
 {
-  "id": "el_seismic_flat",
-  "branch": "seismic",
-  "name": "Tremor Touch",
-  "icon": "🪨",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "onyx",
-    "base": 1,
-    "growth": 1.25
+ "id": "el_seismic_flat",
+ "branch": "seismic",
+ "name": "Tremor Touch",
+ "icon": "🪨",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "seismicFlat",
+   "mode": "add",
+   "perPoint": 1
   },
-  "effects": [
-    {
-      "stat": "seismicFlat",
-      "mode": "add",
-      "perPoint": 1
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Every attack deals +1 seismic damage per point (raised by your damage bonuses; added to the attack if it is seismic, otherwise an extra hit of seismic). Each point: attacks cost +0.05 mana.",
-  "maxPoints": 30
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Every attack and skill hit deals +1 seismic damage per point (raised by your damage bonuses; added to the hit if it is seismic, otherwise an extra hit of seismic). Each point: your basic attack costs +0.05 mana.",
+ "maxPoints": 30
 }

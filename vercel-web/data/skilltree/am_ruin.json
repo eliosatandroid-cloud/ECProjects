@@ -1,0 +1,27 @@
+{
+ "id": "am_ruin",
+ "branch": "attack_mastery",
+ "name": "Ruinous Blows",
+ "icon": "💢",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.3
+ },
+ "effects": [
+  {
+   "stat": "attackCritDamage",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% critical strike damage with attacks (basic attack and attack skills) per point (up to 15 points).",
+ "requires": [
+  "am_wind"
+ ],
+ "maxPoints": 15
+}

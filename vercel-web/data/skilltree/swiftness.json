@@ -1,23 +1,23 @@
 {
-  "id": "swiftness",
-  "branch": "speed",
-  "name": "Swiftness",
-  "icon": "💨",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "topaz",
-    "base": 1,
-    "growth": 1.35
-  },
-  "effects": [
-    {
-      "stat": "attackSpeed",
-      "mode": "mult",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+5% attack speed per point."
+ "id": "swiftness",
+ "branch": "speed",
+ "name": "Swiftness",
+ "icon": "💨",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+5% basic attack speed per point."
 }

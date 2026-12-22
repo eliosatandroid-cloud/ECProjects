@@ -1,27 +1,27 @@
 {
-  "id": "frugal",
-  "branch": "spellcasting",
-  "name": "Frugal Casting",
-  "icon": "🪙",
-  "pos": [
-    0,
-    1
-  ],
-  "cost": {
-    "gem": "sapphire",
-    "base": 1,
-    "growth": 1.35
-  },
-  "effects": [
-    {
-      "stat": "spellCost",
-      "mode": "add",
-      "perPoint": -0.04
-    }
-  ],
-  "description": "Active skills cost 4% less mana per point (up to 10 points).",
-  "maxPoints": 10,
-  "requires": [
-    "spellcraft"
-  ]
+ "id": "frugal",
+ "branch": "spellcasting",
+ "name": "Frugal Casting",
+ "icon": "🪙",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "spellCost",
+   "mode": "add",
+   "perPoint": -0.04
+  }
+ ],
+ "description": "Spells cost 4% less mana per point, your basic spell too (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "spellcraft"
+ ]
 }

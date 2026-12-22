@@ -1,34 +1,35 @@
 {
-  "id": "multishot",
-  "name": "Multishot",
-  "icon": "⇶",
-  "type": "projectile",
-  "damage": 11,
-  "amount": 5,
-  "spread": 40,
-  "damageType": "physical",
-  "cooldown": 3,
-  "range": 12,
-  "speed": 20,
-  "radius": 0.25,
-  "color": "#f2e6c8",
-  "size": 0.14,
-  "model": "proj_arrow",
-  "anim": [
-    "draw_bow"
-  ],
-  "sound": "bow",
-  "critChance": 0.08,
-  "critMultiplier": 1.5,
-  "description": "Loose a fan of five arrows.",
-  "active": true,
-  "weapon": [
-    "bow"
-  ],
-  "mana": 10,
-  "tags": [
-    "Attack",
-    "Bow",
-    "Projectile"
-  ]
+ "id": "multishot",
+ "name": "Multishot",
+ "icon": "⇶",
+ "type": "projectile",
+ "damage": 11,
+ "amount": 5,
+ "spread": 40,
+ "damageType": "physical",
+ "cooldown": 3,
+ "range": 12,
+ "speed": 20,
+ "radius": 0.25,
+ "color": "#f2e6c8",
+ "size": 0.14,
+ "model": "proj_arrow",
+ "anim": [
+  "draw_bow"
+ ],
+ "sound": "bow",
+ "critChance": 0.08,
+ "critMultiplier": 1.5,
+ "description": "Loose a fan of five arrows.",
+ "active": true,
+ "weapon": [
+  "bow"
+ ],
+ "mana": 10,
+ "tags": [
+  "Attack",
+  "Bow",
+  "Projectile"
+ ],
+ "school": "attack"
 }

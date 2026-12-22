@@ -1,7 +1,7 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
 import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, shieldOnBack, SHIELD_BACK, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
-import { TYPES, hitExtras, typeDamageStat } from './dmg.js';
+import { TYPES, hitExtras, typeDamageStat, mastery, schoolOf } from './dmg.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -325,10 +325,24 @@ export class World {
       if (side === 0) { x = along; z = -out; } else if (side === 1) { x = out; z = along; } else if (side === 2) { x = along; z = out; } else { x = -out; z = along; }
       if (R.sea === 'north' && z < -h && pr.notSea !== false) continue; // nothing grows in the sea
       { const sd = ['n', 'e', 's', 'w'][side]; if ((R.mountains || []).some((m) => m.side === sd) || (R.drop && R.drop.side === sd) || (pr.sides && !pr.sides.includes(sd))) continue; } // v16: not on a mountain or over the drop
+      if (R.paths && this.pathDist(x, z) < 1.2) continue; // v23: no trees on a walkpath
       if (this.gates.some((g) => Math.hypot(g.sx - x, g.sz - z) < 5)) continue; // keep the paths to the gates clear
       const sc = pr.scale ? pr.scale[0] + rand() * (pr.scale[1] - pr.scale[0]) : 1;
       this.props.push({ model: pr.model, x, z, rot: rand() * 360, scale: sc, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0), outside: true });
     }
+  }
+
+  /** v23: how far a spot is from the edge of the nearest walkpath (region "paths": [{ points: [[x, z], ...], width }, { x, z, r }]); below 0: on it. */
+  pathDist(x, z) {
+    let d = 99;
+    for (const p of this.region.paths || []) {
+      if (p.r) { d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); continue; }
+      for (let i = 1; i < p.points.length; i++) {
+        const [ax, az] = p.points[i - 1], dx = p.points[i][0] - ax, dz = p.points[i][1] - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        d = Math.min(d, Math.hypot(ax + dx * u - x, az + dz * u - z) - (p.width || 2) / 2);
+      }
+    }
+    return d;
   }
 
   tx(i) { return -this.half + (i + 0.5) * this.tile; }
@@ -442,7 +456,7 @@ export class World {
       P.attack = heroAttack(this.data, P.profile, P.classId);
       P.moveSkill = (Object.values(this.data.skills).find((s) => s.movement === P.classId) || {}).id || null; // the class's dodge skill
       { const au = P.profile.aura, sk = this.data.skills[au]; P.auraId = sk && learnedAuras(this.data, P.profile).includes(au) && !weaponNeed(this.data, P.profile, P.classId, sk) ? au : null; } // the aura picked in the tree
-      P.auraFx = {}; // the weapon's attack, or the form picked in the Attack branch
+      P.auraFx = {}; // the weapon's attack, or the form picked in the Basic Attack branch
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
       P.hero = {
         pid: P.pid, x: c.x + Math.cos(a) * off, z: c.z + Math.sin(a) * off, face: c.face, r: 0.4,
@@ -964,7 +978,7 @@ export class World {
 
   /** Call minions: a few per cast, up to the cap (the oldest makes way). */
   summon(P, sk, tx, tz) {
-    const h = P.hero, mn = sk.minion, st = P.stats, mod = (k) => this.skillMod(P, sk, k);
+    const h = P.hero, mn = sk.minion, st = P.stats, mod = (k) => this.skillMod(P, sk, k), M = mastery(st, sk);
     const cap = this.minionCap(P, sk), lv = 1 + 0.06 * (h.level - 1);
     const n = Math.max(1, (mn.count || 1) + this.rollCount(mod('count')));
     for (let k = 0; k < n; k++) {
@@ -974,7 +988,7 @@ export class World {
       const hp = mn.hp * lv * (1 + mod('hp')) * (st.minionLife || 1);
       const m = {
         id: this.nextId++, owner: P.pid, kind: sk.id, born: this.t, x: h.x + Math.cos(a) * d, z: h.z + Math.sin(a) * d, face: h.face, r: mn.r || 0.4, inside: true,
-        hp, maxHp: hp, dmg: mn.damage * (this.heroDamageMult(P, sk) / (st.attackDamage || 1)) * (1 + mod('damage')) * (st.minionDamage || 1),
+        hp, maxHp: hp, dmg: mn.damage * (this.heroDamageMult(P, sk) / (st.attackDamage || 1)) * (1 + mod('damage') + M.dmg) * (st.minionDamage || 1),
         type: mn.damageType || sk.damageType || 'physical', rate: (mn.rate || 1) * (1 + mod('rate')) * (st.minionRate || 1), range: (mn.range || 1.4) * (1 + mod('range')),
         speed: (mn.speed || 4.5) * (1 + mod('speed')) * (st.minionSpeed || 1), ranged: !!mn.ranged, proj: mn.proj, projSpeed: mn.projSpeed || 15, fly: !!mn.fly, taunt: mn.taunt || 0,
         leech: st.minionLeech || 0, cd: 0.4 + Math.random() * 0.4, moving: 0, act: 0, color: sk.color,
@@ -1032,7 +1046,7 @@ export class World {
     }
     m.skills = mercSkillList(this.data, P.profile).map((s) => ({ ...s, cd: 2 + Math.random() * 3 }));
     m.mst = st;
-    m.pstats = { ...HERO_DEFAULTS, damage: st.damage || 1, critChance: st.critChance || 0, critDamage: st.critDamage || 0, attackSpeed: st.attackSpeed || 1, spellCooldown: st.cooldown || 0, armourPierce: st.armourPierce || 0 };
+    m.pstats = { ...HERO_DEFAULTS, damage: st.damage || 1, critChance: st.critChance || 0, critDamage: st.critDamage || 0, attackSpeed: st.attackSpeed || 1, spellCooldown: st.cooldown || 0, attackCooldown: st.cooldown || 0, armourPierce: st.armourPierce || 0 };
     for (const [k, v] of Object.entries(st)) if (k.startsWith('skill_') || /(Flat|Damage|CritPower)$/.test(k) || k.startsWith('gain')) m.pstats[k] = v; // v17: damage gifts and crits reach its skills
     { // ... and its basic attack: flat damage of each type, "infused" types, crits and crit effects
       const A0 = def.attack || {}, ty0 = A0.damageType || 'physical', lv0 = lvd;
@@ -1384,18 +1398,18 @@ export class World {
     if (!why && h.mana < cost) why = 'Not enough mana';
     if (why) { if (sk && !(h.noDodgeAt > this.t - 4)) { h.noDodgeAt = this.t; this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: `${why}: sidestep` }); } return this.heroDash(P, { mx: dx, mz: dz }); }
     h.mana -= cost;
-    const mod = (k) => this.skillMod(P, sk, k), st = P.stats;
+    const mod = (k) => this.skillMod(P, sk, k), st = P.stats, M = mastery(st, sk);
     h.cd.dash = sk.cooldown * factor(mod('cooldown'));
     h.face = Math.atan2(dz, dx);
     const ty = sk.damageType || 'physical';
-    const mkHit = (dmg, kb) => ({ mainShare: 1, pierceArm: st.armourPierce || 0, dmg: dmg * (this.heroDamageMult(P, sk) / (st.attackDamage || 1)) * (1 + mod('damage')) * (st[typeDamageStat(ty)] || 1),
-      type: ty, crit: st.critChance || 0, critMul: 1.5 + (st.critDamage || 0), kb: kb || 0, src: 'hero', pid: P.pid, skill: sk.id, extra: [], ce: hitExtras(st, ty).ce });
+    const mkHit = (dmg, kb) => ({ mainShare: 1, pierceArm: st.armourPierce || 0, dmg: dmg * (this.heroDamageMult(P, sk) / (st.attackDamage || 1)) * (1 + mod('damage') + M.dmg) * (st[typeDamageStat(ty)] || 1), // v24: the mastery of its school counts for a dodge skill too
+      type: ty, crit: (st.critChance || 0) + M.crit, critMul: 1.5 + (st.critDamage || 0) + M.critDmg, kb: kb || 0, src: 'hero', pid: P.pid, skill: sk.id, attack: schoolOf(sk) === 'attack', extra: [], ce: hitExtras(st, ty).ce });
     const dashTo = (dist, dur) => { h.dashT = dur; h.dashVx = dx * dist / dur; h.dashVz = dz * dist / dur; h.invuln = Math.max(h.invuln, dur + 0.1); };
     const buffFor = (o) => { const pw = 1 + mod('power'); h.mbuff = { until: this.t + (sk.duration || 0.2) + (sk.buffTime || 2) * (1 + mod('duration')), guard: ((o.guard || 0) + mod('guard')) * pw, dodge: ((o.dodge || 0) + mod('dodge')) * pw, as: ((o.as || 0) + mod('as')) * pw, crit: ((o.crit || 0) + mod('crit')) * pw, color: sk.color, name: sk.name }; };
     this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound });
     switch (sk.type) {
       case 'charge': { // Shield Charge: shove aside along the way, then a shockwave
-        const dist = sk.distance * (1 + mod('distance')), ar = 1 + mod('area'), kb = 1 + mod('kb');
+        const dist = sk.distance * (1 + mod('distance')), ar = 1 + mod('area') + M.area, kb = 1 + mod('kb');
         dashTo(dist, sk.duration);
         h.dashStrike = { hit: mkHit(sk.damage, sk.sideKb * kb), w: sk.width * ar, hitSet: new Set() };
         this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: sk.width * ar, color: sk.color });
@@ -1409,7 +1423,7 @@ export class World {
       case 'earthwall': { // Power of Earth: a line of rock walls across your path, a blast that throws monsters back
         const n = (sk.length || 3) + this.rollCount(mod('count')), px = -dz, pz = dx, T = this.tile;
         const cx = h.x + dx * (sk.ahead || 2.2), cz = h.z + dz * (sk.ahead || 2.2), done = new Set(), struck = new Set();
-        const hit = mkHit(sk.damage, sk.kb * (1 + mod('kb'))), r = sk.radius * (1 + mod('area'));
+        const hit = mkHit(sk.damage, sk.kb * (1 + mod('kb'))), r = sk.radius * (1 + mod('area') + M.area);
         const life = (sk.life || 3) * (1 + mod('duration')), hp = (sk.wallHp || 150) * (1 + mod('hp')) * (1 + 0.04 * (h.level - 1));
         for (let k = 0; k < n; k++) {
           const off = (k - (n - 1) / 2) * T, x = cx + px * off, z = cz + pz * off, i = this.tileOf(x), j = this.tileOf(z), key = j * this.N + i;
@@ -1442,7 +1456,7 @@ export class World {
       case 'spindance': { // Spinning Dance: spin away nicking monsters, then faster attacks and sharper crits
         const dist = sk.distance * (1 + mod('distance'));
         dashTo(dist, sk.duration);
-        h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area')), hitSet: new Set() };
+        h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area') + M.area), hitSet: new Set() };
         buffFor({ as: sk.attackSpeed, crit: sk.crit });
         this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: 1.4, arc: 360, color: sk.color, ring: true });
         this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: sk.width, color: sk.color });
@@ -1450,7 +1464,7 @@ export class World {
         break;
       }
       case 'blast': { // Blast: stun everything around; Shove knocks some back; deep nodes heal heroes in it
-        const r = sk.radius * (1 + mod('area')), stun = sk.stun * (1 + mod('stun')), kbC = (sk.kbChance || 0) + mod('kbChance');
+        const r = sk.radius * (1 + mod('area') + M.area), stun = sk.stun * (1 + mod('stun')), kbC = (sk.kbChance || 0) + mod('kbChance');
         const hit = mkHit(sk.damage, 0), hitKb = mkHit(sk.damage, sk.kb * (1 + mod('kb')));
         h.invuln = Math.max(h.invuln, 0.25);
         this.emit({ k: 'boom', x: h.x, z: h.z, r, color: sk.color });
@@ -1499,16 +1513,16 @@ export class World {
   }
 
   /** Mana one attack costs: the attack's own cost plus what the damage passives add, times the cost cuts. */
-  attackCost(P, sk) { return Math.max(0, ((sk.mana || 0) + (P.stats.attackManaCost || 0)) * (P.stats.manaCost || 1)); }
+  attackCost(P, sk) { return Math.max(0, ((sk.mana || 0) + (P.stats.attackManaCost || 0)) * (P.stats.manaCost || 1) * factor(mastery(P.stats, sk).cost)); }
 
   /** A per-skill bonus from the active skill tree (skill_<id>_<what>, all "add"). */
   skillMod(P, sk, what) { return (P.stats && P.stats[`skill_${sk.id}_${what}`]) || 0; }
   /** Mana an active skill costs: its own cost; Focus makes it cheaper, damage points a little dearer. */
-  skillCost(P, sk) { return Math.max(0, (sk.mana || 0) * factor(this.skillMod(P, sk, 'mana') + (P.stats.spellCost || 0))); }
+  skillCost(P, sk) { return Math.max(0, (sk.mana || 0) * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost)); }
 
   /** The hero's attack towards aim ({x, z} or null: the nearest enemy, else straight ahead). Costs mana; with too little, a weak free attack. */
   heroUse(P, sk, aim, isSkill = false) {
-    const h = P.hero, st = P.stats, H = this.G.hero || {};
+    const h = P.hero, st = P.stats, H = this.G.hero || {}, M = mastery(st, sk); // v24: Attack or Spell Mastery, whichever fits this skill or basic attack
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
       const t = this.nearestEnemy(h.x, h.z, (sk.range || 6) + 2);
@@ -1519,16 +1533,16 @@ export class World {
     const pb = h.pbuff && h.pbuff.until > this.t ? h.pbuff : null; // a battle buff from the mana potion
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
     const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
-    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + (st.spellCooldown || 0)) : sk.cooldown / as;
+    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) : (sk.cooldown / as) * factor(M.cd);
     if (isSkill) h.cd[sk.id] = cd * (P.shieldBack && (sk.weapon || []).includes('shield') ? SHIELD_BACK.cooldown : 1); else h.cd.attack = cd;
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
     const cost = isSkill ? 0 : this.attackCost(P, sk), weak = !isSkill && h.mana < cost;
     if (!isSkill && !weak) h.mana -= cost;
     else if (isSkill) { /* paid by the caller */ } else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
     const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
-    const area = isSkill ? 1 + this.skillMod(P, sk, 'area') + (st.spellArea || 0) : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
-    const aArea = isSkill ? 1 : 1 + (st.attackArea || 0); // Wide Strikes: the attack's reach and blasts
-    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + (st.spellDamage || 0)) : this.heroDamageMult(P, sk)) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
+    const area = isSkill ? 1 + this.skillMod(P, sk, 'area') + M.area : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
+    const aArea = isSkill ? 1 : 1 + M.area; // the basic attack's reach and blasts
+    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
     const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
     let base = (sk.damage || 0) * dm;
     const extra = weak ? [] : hx.extra.slice();
@@ -1546,10 +1560,12 @@ export class World {
       if (c > 0) { mainShare -= c; extra.push({ type: t, share: c * (st[typeDamageStat(t)] || 1) / (st[typeDamageStat(ty)] || 1) }); }
     }
     if (pb && pb.stat === 'elemental') extra.push({ type: pb.el, share: pb.value });
-    const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce };
-    // v19: a skill's own crit nodes, the Spellcasting crit nodes, and its ailments (chill, freeze, stun) made longer or likelier
-    if (isSkill) { hit.crit += this.skillMod(P, sk, 'crit') + (st.spellCrit || 0); hit.critMul += this.skillMod(P, sk, 'critDamage') + (st.spellCritDamage || 0); }
-    const ail = isSkill ? 1 + (st.ailmentDuration || 0) : 1;
+    const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce, attack: schoolOf(sk) === 'attack' };
+    if (!isSkill && !weak) hit.crit += (st.basicCrit || 0) + M.crit; // the Basic Attack branch's crit passives: the basic attack only
+    if (!isSkill) hit.critMul += M.critDmg;
+    // v19: a skill's own crit nodes, the mastery's, and its ailments (chill, freeze, stun) made longer or likelier
+    if (isSkill) { hit.crit += this.skillMod(P, sk, 'crit') + M.crit; hit.critMul += this.skillMod(P, sk, 'critDamage') + M.critDmg; }
+    const ail = 1 + M.ail;
     const slowDur = sk.slow ? sk.slow.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'chill') : 0)) : 0;
     const frzChance = sk.freeze ? sk.freeze.chance + (isSkill ? this.skillMod(P, sk, 'freezeChance') : 0) : 0;
     const frzDur = sk.freeze ? sk.freeze.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'freezeDuration') : 0)) : 0;
@@ -1668,7 +1684,7 @@ export class World {
     const L = this.G.levelUp, picks = (P.profile && P.profile.levelUpPicks) || {}, kind = this.attackKind(P);
     const cols = [[], [], []];
     L.rows.forEach((row, ri) => {
-      let pool = row.options.filter((o) => !o.weapon || o.weapon === kind);
+      let pool = row.options.filter((o) => (!o.weapon || o.weapon === kind) && (!o.school || o.school === schoolOf(this.data.skills[P.attack])));
       for (let c = 0; c < 3 && pool.length; c++) {
         const wts = pool.map((o) => 1 + (L.repeatBoost || 0) * Math.min(L.repeatCap || 5, picks[o.id] || 0));
         let r = Math.random() * wts.reduce((a, b) => a + b, 0), k = 0;
@@ -2147,7 +2163,7 @@ export class World {
     if (hit.src === 'hero' && hit.pid && !opts.dot && !hit.merc) {
       e.lastHero = hit.pid; e.lastHeroT = this.t;
       const P = this.players.get(hit.pid);
-      if (P && P.stats.manaOnHit && !opts.noFx) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnHit);
+      if (P && P.stats.manaOnHit && hit.attack && !opts.noFx) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnHit);
     }
     const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - e.shred);
     const comps = [[hit.type || 'physical', hit.mainShare === undefined ? 1 : hit.mainShare]];

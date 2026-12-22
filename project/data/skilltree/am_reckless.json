@@ -1,0 +1,32 @@
+{
+ "id": "am_reckless",
+ "branch": "attack_mastery",
+ "name": "Reckless Force",
+ "icon": "🔥",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackPower",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "attackCost",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+10% damage with attacks (basic attack and attack skills) per point, but they cost 6% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "am_training"
+ ]
+}

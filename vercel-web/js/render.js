@@ -7,6 +7,7 @@ import { mat4, hexToRgb, deg, clamp, lerp } from './gl/math.js';
 import * as Sfx from './sfx.js';
 import { FxLayer } from './fx.js';
 import { smokeMethods } from './smoke.js';
+import { skyMethods } from './sky.js';
 
 const TAU = Math.PI * 2;
 const MAX_PARTICLES = 2200;
@@ -205,12 +206,15 @@ export class Scene {
     const wc1 = hexToRgb(W.color || '#2f7fb5'), wc2 = hexToRgb(W.color2 || '#3c95c9'), wsh = hexToRgb(W.shallow || '#5fb9c9'), wfo = hexToRgb(W.foam || '#eef8ff');
     const T = w.tile, h = w.half, pad = 44, cell = 1;
     const c = w.cavern;
+    const cp = hexToRgb(g.path || '#a08a66');
+    const pave = (x, z) => clamp((0.35 - w.pathDist(x, z) - (noise(x * 0.5 + 9, z * 0.5) - 0.5) * 0.5) / 0.6, 0, 1) * 0.85;
     const colorAt = (x, z, jit) => {
       const n = noise(x * 0.12, z * 0.12) * 0.7 + noise(x * 0.45, z * 0.45) * 0.3;
       let col = [0, 1, 2].map((i) => lerp(c1[i], c2[i], n));
+      if (R.paths) { const p = pave(x, z); if (p > 0) col = col.map((v, i) => lerp(v, cp[i] * (0.86 + 0.28 * noise(x * 0.7, z * 0.7)), p)); } // v23: walkpaths
       // trampled earth around the cavern and along the gate paths
       const dc = Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half));
-      let dirt = clamp(1 - dc / 2.6, 0, 1) * 0.8;
+      let dirt = w.village ? 0 : clamp(1 - dc / 2.6, 0, 1) * 0.8;
       for (const gt of w.gates) {
         const ax = gt.x, az = gt.z, bx = c.x, bz = c.z, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
         const u = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * u - x, az + dz * u - z);
@@ -276,11 +280,21 @@ export class Scene {
     }
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
-    for (let i = 0; i < w.N; i++) for (let j = 0; j < w.N; j++) {
+    for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
       { const c = w.cellAt(i, j); if (c === 5 || c === 6) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = colorAt(x0 + T / 2, z0 + T / 2, 0.5).map((v) => v * 0.93);
       mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col);
+    }
+    // v23: flagstones on the walkpaths, set a little unevenly
+    if (R.paths) {
+      const s1 = hexToRgb(g.stone || '#b9b2a2'), s2 = hexToRgb(g.stone2 || '#8f8a80'), s = 0.62;
+      for (let x = -h; x < h; x += s) for (let z = -h - 1; z < h + 14; z += s) {
+        const k = Math.round(x / s), q = hash2(k * 1.31, Math.round(z / s) * 2.17), oz = (k & 1) * s * 0.5, cx = x + s / 2, cz = z + s / 2 + oz, d = w.pathDist(cx, cz);
+        if (d > -0.12 - q * 0.25 || q < 0.1 + Math.max(0, cz - h) / 13) continue; // (fewer and fewer stones on the way out of town)
+        const a = 0.24 + q * 0.045, b = 0.24 + ((q * 7) % 1) * 0.045, dx = (((q * 13) % 1) - 0.5) * 0.06, col = [0, 1, 2].map((i) => lerp(s1[i], s2[i], (q * 31) % 1));
+        mb.quad(cx - a + dx, cz - b, cx + a + dx, cz + b, 0.02, col);
+      }
     }
     // low walls around the field, with openings at the gates
     const wallC = ce.map((v) => Math.min(1, v * 1.4 + 0.05)), th = 0.5, hh = 0.7;
@@ -300,6 +314,7 @@ export class Scene {
       }
     };
     const open = new Set([...(R.mountains || []).map((m) => m.side), ...(D ? [D.side] : [])]);
+    if (R.wall === false) for (const q of ['n', 'e', 's', 'w']) open.add(q); // v23: a region with fences of its own
     if (!sea && !open.has('n')) wallRun(true, -h - th / 2, -h - th, h + th);
     if (!open.has('s')) wallRun(true, h + th / 2, -h - th, h + th);
     if (!open.has('w')) wallRun(false, -h - th / 2, sea ? -h : -h - th, h + th);
@@ -636,6 +651,7 @@ export class Scene {
     dt = Math.min(dt, 0.1);
     this.time += dt;
     this.updateParticles(dt);
+    this.updateSky(dt);
     for (const s of this.sectors) s.t += dt;
     keepIf(this.sectors, (s) => s.t < s.dur);
     for (const l of this.lines) l.t += dt;
@@ -939,6 +955,7 @@ export class Scene {
       // monsters cast a soft round blob, not a shadow per body part (all the blobs: one instanced draw)
       for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
       for (const q of this.puffs) if (q.t > 0 && q.eat < 0.7) { const k = q.r * (1 - q.eat * 0.6); mat4.compose(m, q.x, q.y, q.z, 0, 0, 0, k, k, k); this.shadowDraw(this.ball, m); }
+      this.drawBirds(m); // v23
       if (this.shadowBatching) r.flushShadow(this.shadowBatch);
       this.shadowBatching = false;
       r.shadowEnd();
@@ -1294,4 +1311,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods);

@@ -1,27 +1,28 @@
 {
-  "id": "plague_cloud",
-  "name": "Plague Cloud",
-  "icon": "☁",
-  "type": "cloud",
-  "active": true,
-  "damage": 5,
-  "damageType": "poison",
-  "cooldown": 9,
-  "range": 9,
-  "radius": 3,
-  "duration": 6,
-  "tick": 0.5,
-  "color": "#9be36a",
-  "mana": 22,
-  "anim": [
-    "cast_summon"
-  ],
-  "sound": "cast",
-  "description": "A green cloud settles where you aim for 6 s, poisoning every monster inside every half second.",
-  "tags": [
-    "Spell",
-    "Area",
-    "Duration",
-    "Poison"
-  ]
+ "id": "plague_cloud",
+ "name": "Plague Cloud",
+ "icon": "☁",
+ "type": "cloud",
+ "active": true,
+ "damage": 5,
+ "damageType": "poison",
+ "cooldown": 9,
+ "range": 9,
+ "radius": 3,
+ "duration": 6,
+ "tick": 0.5,
+ "color": "#9be36a",
+ "mana": 22,
+ "anim": [
+  "cast_summon"
+ ],
+ "sound": "cast",
+ "description": "A green cloud settles where you aim for 6 s, poisoning every monster inside every half second.",
+ "tags": [
+  "Spell",
+  "Area",
+  "Duration",
+  "Poison"
+ ],
+ "school": "spell"
 }

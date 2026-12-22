@@ -1,31 +1,31 @@
 {
-  "id": "precision",
-  "branch": "power",
-  "name": "Precision",
-  "icon": "🎯",
-  "pos": [
-    0,
-    1
-  ],
-  "cost": {
-    "gem": "ruby",
-    "base": 1,
-    "growth": 1.35
+ "id": "precision",
+ "branch": "power",
+ "name": "Precision",
+ "icon": "🎯",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "perPoint": 0.02
   },
-  "effects": [
-    {
-      "stat": "critChance",
-      "mode": "add",
-      "perPoint": 0.02
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+2% crit chance per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "power"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+2% crit chance for attacks and skills per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "power"
+ ]
 }

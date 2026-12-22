@@ -1,31 +1,31 @@
 {
-  "id": "el_cold",
-  "branch": "cold",
-  "name": "Cold Affinity",
-  "icon": "❄",
-  "pos": [
-    1,
-    1
-  ],
-  "cost": {
-    "gem": "sapphire",
-    "base": 1,
-    "growth": 1.35
+ "id": "el_cold",
+ "branch": "cold",
+ "name": "Cold Affinity",
+ "icon": "❄",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "coldDamage",
+   "mode": "mult",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "coldDamage",
-      "mode": "mult",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% cold damage per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "el_cold_flat"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% cold damage per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "el_cold_flat"
+ ]
 }

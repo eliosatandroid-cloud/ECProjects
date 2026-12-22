@@ -1,0 +1,27 @@
+{
+ "id": "am_lasting",
+ "branch": "attack_mastery",
+ "name": "Lasting Wounds",
+ "icon": "⏳",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackAilment",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Chills, freezes and stuns from your attacks and attack skills last 5% longer per point (up to 10 points).",
+ "requires": [
+  "am_warlord"
+ ],
+ "maxPoints": 10
+}

@@ -209,6 +209,13 @@ body.touch .key { display: none; }
 .act .ic { font-size: 24px; position: relative; z-index: 1; }
 .act .key { position: relative; z-index: 1; }
 .act .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, 0.65); }
+.act.cooling { background: #04060b; border-color: #35405a; }
+.act.cooling .cd { background: linear-gradient(0deg, rgba(22, 88, 190, 0.85), rgba(74, 176, 255, 0.92)); box-shadow: 0 -2px 0 #d4f2ff; }
+.act .cdn { position: absolute; top: 2px; left: 0; right: 0; z-index: 2; display: none; justify-content: center; line-height: 1.1; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 1px 3px #000; pointer-events: none; }
+.act.dash .cdn { top: 5px; font-size: 16px; }
+.act.cooling .cdn { display: flex; }
+.act.recharged { animation: recharged 0.45s ease-out; }
+@keyframes recharged { 0% { box-shadow: 0 0 0 0 rgba(255, 236, 170, 0.95), 0 0 22px 8px rgba(255, 220, 120, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(255, 236, 170, 0), 0 0 22px 8px rgba(255, 220, 120, 0); } }
 .act.dash { width: 78px; height: 78px; right: 0; bottom: 0; }
 .act.skill { width: 62px; height: 62px; }
 /* v12: three skills in an arc round the dodge button; attack and aura sit further left on the bottom row */

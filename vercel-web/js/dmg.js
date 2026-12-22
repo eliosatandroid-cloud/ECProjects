@@ -15,6 +15,17 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
  *   novaChain         (add)         seismic novas chain that many more times
  */
 export const typeDamageStat = (t) => `${t}Damage`;
+/**
+ * v24: what a mastery adds to a skill or basic attack. Every skill has a "school" in its file: 'attack' (blades, bows, shields) or 'spell'
+ * (magic, songs, summons). Attack Mastery (attackPower, attackCrit ...) reaches only attacks, Spell Mastery (spellDamage, spellCrit ...) only spells.
+ */
+export const schoolOf = (sk) => (sk && sk.school === 'spell' ? 'spell' : 'attack');
+export function mastery(st, sk) {
+  return schoolOf(sk) === 'spell'
+    ? { dmg: st.spellDamage || 0, crit: st.spellCrit || 0, critDmg: st.spellCritDamage || 0, area: st.spellArea || 0, cd: st.spellCooldown || 0, cost: st.spellCost || 0, ail: st.ailmentDuration || 0 }
+    : { dmg: st.attackPower || 0, crit: st.attackCrit || 0, critDmg: st.attackCritDamage || 0, area: st.attackArea || 0, cd: st.attackCooldown || 0, cost: st.attackCost || 0, ail: st.attackAilment || 0 };
+}
+
 export const critPowerStat = (t) => `${t}CritPower`;
 export const gainStat = (from, to) => `gain${cap(from)}${cap(to)}`;
 

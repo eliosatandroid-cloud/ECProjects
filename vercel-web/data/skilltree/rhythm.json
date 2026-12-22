@@ -1,31 +1,31 @@
 {
-  "id": "rhythm",
-  "branch": "speed",
-  "name": "Battle Rhythm",
-  "icon": "🥁",
-  "pos": [
-    2,
-    1
-  ],
-  "cost": {
-    "gem": "topaz",
-    "base": 1,
-    "growth": 1.35
+ "id": "rhythm",
+ "branch": "speed",
+ "name": "Battle Rhythm",
+ "icon": "🥁",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "perPoint": 0.02
   },
-  "effects": [
-    {
-      "stat": "attackSpeed",
-      "mode": "mult",
-      "perPoint": 0.02
-    },
-    {
-      "stat": "moveSpeed",
-      "mode": "mult",
-      "perPoint": 0.02
-    }
-  ],
-  "description": "+2% attack speed and +2% move speed per point.",
-  "requires": [
-    "swiftness"
-  ]
+  {
+   "stat": "moveSpeed",
+   "mode": "mult",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% basic attack speed and +2% move speed per point.",
+ "requires": [
+  "swiftness"
+ ]
 }

@@ -1,0 +1,33 @@
+{
+ "id": "am_warlord",
+ "branch": "attack_mastery",
+ "name": "Warlord",
+ "icon": "👑",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackPower",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "attackCooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+5% damage and 2% faster recharge and basic attacks per point, for attacks (basic attack and attack skills).",
+ "requires": [
+  "am_reckless",
+  "am_reserves",
+  "am_wind"
+ ]
+}

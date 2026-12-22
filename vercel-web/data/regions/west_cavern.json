@@ -3,7 +3,7 @@
   "order": 5,
   "campaign": 5,
   "name": "West Forest Cavern",
-  "music": "woods_loop.mid",
+  "music": "echoes_loop.mid",
   "description": "Under the western forest lies a great hollow, lit by glowing mushrooms and crystals. Three tunnels lead in, and an underground lake splits the floor.",
   "map": {
     "x": 6,
@@ -272,5 +272,6 @@
       "rot": 180,
       "blocks": false
     }
-  ]
+  ],
+  "ambience": false
 }

@@ -16,7 +16,9 @@ varying vec3 v_nrm;
 varying vec4 v_col;
 varying vec3 v_tp;
 varying vec3 v_tn;
+varying vec2 v_wxz;
 void main() {
+  v_wxz = (u_model * vec4(a_pos, 1.0)).xz;
   v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * a_nrm;
   v_col = a_col;
   v_tp = a_pos * u_texScale; v_tn = a_nrm;
@@ -33,6 +35,10 @@ varying vec3 v_nrm;
 varying vec4 v_col;
 varying vec3 v_tp;
 varying vec3 v_tn;
+varying vec2 v_wxz;
+uniform sampler2D u_noise;
+uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
+vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
 uniform vec3 u_texP; // on (0/1), strength, unused
 // v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
@@ -56,7 +62,7 @@ void main() {
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
   if (u_texP.x > 0.5) base *= texCol();
-  vec3 lit = base * (amb + u_sun * d);
+  vec3 lit = base * (amb + u_sun * d) * clouds(v_wxz);
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
 }`;
@@ -117,7 +123,9 @@ varying vec3 v_flash;
 varying float v_glow;
 varying vec3 v_tp;
 varying vec3 v_tn;
+varying vec2 v_wxz;
 void main() {
+  v_wxz = a_m0.xz * a_pos.x + a_m1.xz * a_pos.y + a_m2.xz * a_pos.z + a_m3.xz;
   v_tp = a_pos * u_texScale; v_tn = a_nrm;
   mat4 m = mat4(vec4(a_m0.xyz, 0.0), vec4(a_m1.xyz, 0.0), vec4(a_m2.xyz, 0.0), vec4(a_m3.xyz, 1.0));
   v_nrm = mat3(a_m0.xyz, a_m1.xyz, a_m2.xyz) * a_nrm;
@@ -136,6 +144,10 @@ precision mediump float;
 #endif
 varying vec3 v_tp;
 varying vec3 v_tn;
+varying vec2 v_wxz;
+uniform sampler2D u_noise;
+uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
+vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
 uniform vec3 u_texP; // on (0/1), strength, unused
 // v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
@@ -160,7 +172,7 @@ void main() {
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
   if (u_texP.x > 0.5) base *= texCol();
-  vec3 lit = base * (amb + u_sun * d);
+  vec3 lit = base * (amb + u_sun * d) * clouds(v_wxz);
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
 }`;
@@ -290,6 +302,7 @@ export class Renderer {
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
     gl.uniform3fv(u.u_sky, L.sky); gl.uniform3fv(u.u_bounce, L.bounce); gl.uniform3fv(u.u_sun, L.sun); gl.uniform3fv(u.u_lightDir, L.dir);
     if (this.comic) this.comicUniforms(u, this.cutOn);
+    this.cloudUniforms(u);
     gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
     this.instOn(7);
     for (const g of batch.order) {
@@ -470,6 +483,15 @@ export class Renderer {
     this.useMain();
   }
 
+  /** v23: cloud shadows: [offset x, offset y, strength, scale] or null for none. The pattern is the ready-made noise picture of the Comic look. */
+  setClouds(c) { if (c) this.noise(); this.clouds = c; }
+
+  cloudUniforms(u) {
+    const c = this.clouds, gl = this.gl;
+    if (!c) { gl.uniform4f(u.u_cloud, 0, 0, 0, 0); return; }
+    gl.uniform1i(u.u_noise, 2); gl.uniform4f(u.u_cloud, c[0], c[1], c[2], c[3]);
+  }
+
   useMain() {
     const gl = this.gl, u = this.main.u, L = this.light;
     gl.useProgram(this.main.p);
@@ -479,6 +501,7 @@ export class Renderer {
     gl.uniform3fv(u.u_sun, L.sun);
     gl.uniform3fv(u.u_lightDir, L.dir);
     if (this.comic) this.comicUniforms(u, this.cutOn);
+    this.cloudUniforms(u);
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
     gl.disableVertexAttribArray(3);

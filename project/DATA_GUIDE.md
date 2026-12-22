@@ -297,6 +297,19 @@ Mercenaries
   `count` may be a number or [min, max]; `clearance` sets the clear tiles kept round the defended spot, gates and entrance
   (default 2 for 2 × 2 and bigger, 0 for smaller); `rot` adds a fixed turn.
 
+## v24 additions
+
+* Skill `"school"`: `"attack"` or `"spell"`: which mastery helps it, and whether its hits siphon mana. Without it: attack.
+* Stats: see README, *New in v24*. `basicCrit` replaces v23's `attackCrit` for the basic attack alone; `attackCrit` is now Attack Mastery's.
+* Level-up card `"school"`: offered only to heroes whose basic attack is of that school.
+
+## v23 additions
+
+* `game.json` `"ambience"`: cloud shadows (`clouds` 0..1, `cloudSize` m, `cloudSpeed` m/s, `cloudDir`) and birds (`birds` true / false, `birdEvery` [from, to] s, `flock` [from, to], `birdSpeed`, `birdSize`). A region's own `"ambience": { ... }` changes them; `"ambience": false` for caves.
+* Region `"paths"`: walkpaths: `{ "points": [[x, z], ...], "width": 2 }` or a round place `{ "x", "z", "r" }`. Colours: `ground.path`, `ground.stone`, `ground.stone2`.
+* Region `"wall": false`: no low wall round the field (lay fences with `"rows"` instead, `"blocks": false`).
+* Hero stat `attackCrit`: crit chance for the attack only (`critChance`: attack and skills; `spellCrit`: skills only).
+
 ## v21 additions
 
 * **`data/fx.json`**: the full effects. One block per effect with colours (`#rrggbb`), sizes (metres), times (seconds) and counts:

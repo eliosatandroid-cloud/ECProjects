@@ -1,40 +1,41 @@
 {
-  "id": "summon_wisp",
-  "name": "Will-o'-Wisp",
-  "icon": "🔮",
-  "type": "summon",
-  "active": true,
-  "damageType": "arcane",
-  "color": "#c9a7ff",
-  "sound": "summon",
-  "cooldown": 7,
-  "mana": 20,
+ "id": "summon_wisp",
+ "name": "Will-o'-Wisp",
+ "icon": "🔮",
+ "type": "summon",
+ "active": true,
+ "damageType": "arcane",
+ "color": "#c9a7ff",
+ "sound": "summon",
+ "cooldown": 7,
+ "mana": 20,
+ "damage": 10,
+ "minion": {
+  "name": "Wisp",
+  "model": "minion_wisp",
+  "scale": 1,
+  "hp": 35,
   "damage": 10,
-  "minion": {
-    "name": "Wisp",
-    "model": "minion_wisp",
-    "scale": 1,
-    "hp": 35,
-    "damage": 10,
-    "damageType": "arcane",
-    "rate": 0.9,
-    "range": 8.5,
-    "speed": 6,
-    "r": 0.3,
-    "count": 1,
-    "cap": 2,
-    "ranged": true,
-    "proj": "proj_magic_bolt",
-    "projSpeed": 15,
-    "fly": true
-  },
-  "anim": [
-    "cast_summon"
-  ],
-  "description": "Call a floating wisp that shoots arcane bolts from afar (up to 2 at once).",
-  "tags": [
-    "Spell",
-    "Summon",
-    "Minion"
-  ]
+  "damageType": "arcane",
+  "rate": 0.9,
+  "range": 8.5,
+  "speed": 6,
+  "r": 0.3,
+  "count": 1,
+  "cap": 2,
+  "ranged": true,
+  "proj": "proj_magic_bolt",
+  "projSpeed": 15,
+  "fly": true
+ },
+ "anim": [
+  "cast_summon"
+ ],
+ "description": "Call a floating wisp that shoots arcane bolts from afar (up to 2 at once).",
+ "tags": [
+  "Spell",
+  "Summon",
+  "Minion"
+ ],
+ "school": "spell"
 }

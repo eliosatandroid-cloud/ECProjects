@@ -1,31 +1,32 @@
 {
-  "id": "hex_of_rot",
-  "name": "Hex of Rot",
-  "icon": "🪡",
-  "type": "hex",
-  "active": true,
-  "weapon": [
-    "doll"
-  ],
-  "damage": 20,
-  "damageType": "poison",
-  "cooldown": 10,
-  "range": 9,
-  "radius": 3,
-  "duration": 6,
-  "amp": 0.25,
-  "color": "#5fd35a",
-  "mana": 20,
-  "anim": [
-    "cast_summon"
-  ],
-  "sound": "cast",
-  "description": "Needs a voodoo doll. Stick a pin in it: monsters where you aim take poison damage and 25% more damage from everything for 6 s.",
-  "tags": [
-    "Spell",
-    "Curse",
-    "Area",
-    "Duration",
-    "Poison"
-  ]
+ "id": "hex_of_rot",
+ "name": "Hex of Rot",
+ "icon": "🪡",
+ "type": "hex",
+ "active": true,
+ "weapon": [
+  "doll"
+ ],
+ "damage": 20,
+ "damageType": "poison",
+ "cooldown": 10,
+ "range": 9,
+ "radius": 3,
+ "duration": 6,
+ "amp": 0.25,
+ "color": "#5fd35a",
+ "mana": 20,
+ "anim": [
+  "cast_summon"
+ ],
+ "sound": "cast",
+ "description": "Needs a voodoo doll. Stick a pin in it: monsters where you aim take poison damage and 25% more damage from everything for 6 s.",
+ "tags": [
+  "Spell",
+  "Curse",
+  "Area",
+  "Duration",
+  "Poison"
+ ],
+ "school": "spell"
 }

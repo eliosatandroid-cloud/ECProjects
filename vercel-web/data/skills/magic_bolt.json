@@ -1,29 +1,30 @@
 {
-  "id": "magic_bolt",
-  "name": "Magic Bolt",
-  "icon": "✦",
-  "type": "projectile",
-  "damage": 12,
-  "damageType": "arcane",
-  "cooldown": 0.55,
-  "range": 10,
-  "speed": 15,
-  "radius": 0.3,
-  "color": "#8fd3ff",
-  "size": 0.22,
-  "model": "proj_magic_bolt",
-  "spin": [
-    360,
-    0,
-    0
-  ],
-  "anim": [
-    "cast_thrust"
-  ],
-  "sound": "cast",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "description": "A bolt of raw magic.",
-  "mana": 1.8,
-  "attack": true
+ "id": "magic_bolt",
+ "name": "Magic Bolt",
+ "icon": "✦",
+ "type": "projectile",
+ "damage": 12,
+ "damageType": "arcane",
+ "cooldown": 0.55,
+ "range": 10,
+ "speed": 15,
+ "radius": 0.3,
+ "color": "#8fd3ff",
+ "size": 0.22,
+ "model": "proj_magic_bolt",
+ "spin": [
+  360,
+  0,
+  0
+ ],
+ "anim": [
+  "cast_thrust"
+ ],
+ "sound": "cast",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "A bolt of raw magic.",
+ "mana": 1.8,
+ "attack": true,
+ "school": "spell"
 }

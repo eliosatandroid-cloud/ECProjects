@@ -1,20 +1,20 @@
 {
-  "id": "arcane_pow",
-  "text": "+{0} skill damage",
-  "tags": [
-    "spell",
-    "offhand",
-    "head"
-  ],
-  "weight": 8,
-  "minLevel": 1,
-  "effects": [
-    {
-      "stat": "spellDamage",
-      "mode": "add",
-      "min": 0.05,
-      "max": 0.12
-    }
-  ],
-  "prefix": "Mystic"
+ "id": "arcane_pow",
+ "text": "+{0} spell damage",
+ "tags": [
+  "spell",
+  "offhand",
+  "head"
+ ],
+ "weight": 8,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "spellDamage",
+   "mode": "add",
+   "min": 0.05,
+   "max": 0.12
+  }
+ ],
+ "prefix": "Mystic"
 }

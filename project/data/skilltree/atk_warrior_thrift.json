@@ -1,29 +1,29 @@
 {
-  "id": "atk_warrior_thrift",
-  "branch": "attack",
-  "name": "Economy of Motion",
-  "icon": "🔷",
-  "pos": [
-    1,
-    2
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 1,
-    "growth": 1.35
-  },
-  "effects": [
-    {
-      "stat": "manaCost",
-      "mode": "mult",
-      "perPoint": -0.03
-    }
-  ],
-  "description": "Attacks cost 3% less mana per point (shrinks more and more slowly).",
-  "requires": [
-    "atk_warrior_reach"
-  ],
-  "classes": [
-    "warrior"
-  ]
+ "id": "atk_warrior_thrift",
+ "branch": "attack",
+ "name": "Economy of Motion",
+ "icon": "🔷",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "manaCost",
+   "mode": "mult",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "Your basic attack costs 3% less mana per point (shrinks more and more slowly).",
+ "requires": [
+  "atk_warrior_reach"
+ ],
+ "classes": [
+  "warrior"
+ ]
 }

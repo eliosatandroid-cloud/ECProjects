@@ -1,33 +1,34 @@
 {
-  "id": "blade_flurry",
-  "name": "Blade Flurry",
-  "icon": "✶",
-  "type": "melee",
-  "damage": 14,
-  "pulses": 4,
-  "pulseGap": 0.14,
-  "damageType": "physical",
-  "cooldown": 5,
-  "range": 3,
-  "arc": 360,
-  "knockback": 0.2,
-  "color": "#ffb3e6",
-  "hitEffect": "ring",
-  "anim": [
-    "spin_attack"
-  ],
-  "sound": "swing",
-  "critChance": 0.15,
-  "critMultiplier": 1.7,
-  "description": "A whirl of blades that hits everything around you four times.",
-  "active": true,
-  "weapon": [
-    "oneHandMelee"
-  ],
-  "mana": 14,
-  "tags": [
-    "Attack",
-    "Melee",
-    "Multi-hit"
-  ]
+ "id": "blade_flurry",
+ "name": "Blade Flurry",
+ "icon": "✶",
+ "type": "melee",
+ "damage": 14,
+ "pulses": 4,
+ "pulseGap": 0.14,
+ "damageType": "physical",
+ "cooldown": 5,
+ "range": 3,
+ "arc": 360,
+ "knockback": 0.2,
+ "color": "#ffb3e6",
+ "hitEffect": "ring",
+ "anim": [
+  "spin_attack"
+ ],
+ "sound": "swing",
+ "critChance": 0.15,
+ "critMultiplier": 1.7,
+ "description": "A whirl of blades that hits everything around you four times.",
+ "active": true,
+ "weapon": [
+  "oneHandMelee"
+ ],
+ "mana": 14,
+ "tags": [
+  "Attack",
+  "Melee",
+  "Multi-hit"
+ ],
+ "school": "attack"
 }

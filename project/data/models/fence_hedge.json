@@ -1,0 +1,170 @@
+{
+ "id": "fence_hedge",
+ "note": "A 2 m run of clipped, flowering hedge in a planter (along X).",
+ "parts": [
+  {
+   "name": "plank",
+   "pos": [
+    0,
+    0.17,
+    0
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    2,
+    0.3,
+    0.46
+   ]
+  },
+  {
+   "name": "postA",
+   "pos": [
+    -0.98,
+    0.5,
+    0
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.14,
+    1,
+    0.14
+   ]
+  },
+  {
+   "name": "leaf0",
+   "pos": [
+    -0.68,
+    0.62,
+    0
+   ],
+   "shape": "ico",
+   "color": "#3f7d3a",
+   "radius": 0.44,
+   "detail": 1,
+   "scale": [
+    1,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "leaf1",
+   "pos": [
+    -0.2,
+    0.7,
+    0
+   ],
+   "shape": "ico",
+   "color": "#4c8f43",
+   "radius": 0.5,
+   "detail": 1,
+   "scale": [
+    1,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "leaf2",
+   "pos": [
+    0.3,
+    0.64,
+    0
+   ],
+   "shape": "ico",
+   "color": "#3f7d3a",
+   "radius": 0.46,
+   "detail": 1,
+   "scale": [
+    1,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "leaf3",
+   "pos": [
+    0.76,
+    0.68,
+    0
+   ],
+   "shape": "ico",
+   "color": "#478a40",
+   "radius": 0.46,
+   "detail": 1,
+   "scale": [
+    1,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "fl0",
+   "pos": [
+    -0.6,
+    0.98,
+    0.2
+   ],
+   "shape": "octa",
+   "color": "#ff8fae",
+   "radius": 0.09
+  },
+  {
+   "name": "fl1",
+   "pos": [
+    -0.05,
+    1.05,
+    0.26
+   ],
+   "shape": "octa",
+   "color": "#fff1a8",
+   "radius": 0.09
+  },
+  {
+   "name": "fl2",
+   "pos": [
+    0.4,
+    0.95,
+    0.3
+   ],
+   "shape": "octa",
+   "color": "#ff8fae",
+   "radius": 0.09
+  },
+  {
+   "name": "fl3",
+   "pos": [
+    0.82,
+    1.0,
+    0.2
+   ],
+   "shape": "octa",
+   "color": "#ffffff",
+   "radius": 0.09
+  },
+  {
+   "name": "fl4",
+   "pos": [
+    -0.3,
+    0.98,
+    -0.26
+   ],
+   "shape": "octa",
+   "color": "#ffffff",
+   "radius": 0.09
+  },
+  {
+   "name": "fl5",
+   "pos": [
+    0.6,
+    1.02,
+    -0.24
+   ],
+   "shape": "octa",
+   "color": "#ff8fae",
+   "radius": 0.09
+  }
+ ]
+}

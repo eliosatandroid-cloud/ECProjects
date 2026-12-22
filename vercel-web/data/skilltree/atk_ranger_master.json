@@ -1,39 +1,39 @@
 {
-  "id": "atk_ranger_master",
-  "branch": "attack",
-  "name": "Weapon Master",
-  "icon": "👑",
-  "pos": [
-    1,
-    4
-  ],
-  "cost": {
-    "gem": "diamond",
-    "base": 3,
-    "growth": 1.35
+ "id": "atk_ranger_master",
+ "branch": "attack",
+ "name": "Weapon Master",
+ "icon": "👑",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "perPoint": 0.04
   },
-  "effects": [
-    {
-      "stat": "attackDamage",
-      "mode": "mult",
-      "perPoint": 0.04
-    },
-    {
-      "stat": "attackSpeed",
-      "mode": "mult",
-      "perPoint": 0.02
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+4% attack damage and +2% attack speed per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "atk_ranger_form_frost_arrow"
-  ],
-  "classes": [
-    "ranger"
-  ]
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+4% basic attack damage and +2% basic attack speed per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "atk_ranger_form_frost_arrow"
+ ],
+ "classes": [
+  "ranger"
+ ]
 }

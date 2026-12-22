@@ -3,7 +3,7 @@
   "order": 3,
   "campaign": 3,
   "name": "Monster's Den",
-  "music": "woods_loop.mid",
+  "music": "echoes_loop.mid",
   "description": "The monsters' lair: a cave in the side of the mountain to the north. Everything comes out of that one mouth, but more of them and faster, and on boss waves the den's master walks out alone.",
   "map": {
     "x": 24,

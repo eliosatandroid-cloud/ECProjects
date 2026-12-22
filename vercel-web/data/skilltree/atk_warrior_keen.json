@@ -1,35 +1,35 @@
 {
-  "id": "atk_warrior_keen",
-  "branch": "attack",
-  "name": "Keen Edge",
-  "icon": "🎯",
-  "pos": [
-    2,
-    1
-  ],
-  "cost": {
-    "gem": "ruby",
-    "base": 1,
-    "growth": 1.35
+ "id": "atk_warrior_keen",
+ "branch": "attack",
+ "name": "Keen Edge",
+ "icon": "🎯",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "basicCrit",
+   "mode": "add",
+   "perPoint": 0.012
   },
-  "effects": [
-    {
-      "stat": "critChance",
-      "mode": "add",
-      "perPoint": 0.012
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+1.2% crit chance per point. Each point: attacks cost +0.05 mana.",
-  "maxPoints": 25,
-  "requires": [
-    "atk_warrior_root"
-  ],
-  "classes": [
-    "warrior"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+1.2% crit chance for your basic attack per point. Each point: your basic attack costs +0.05 mana.",
+ "maxPoints": 25,
+ "requires": [
+  "atk_warrior_root"
+ ],
+ "classes": [
+  "warrior"
+ ]
 }

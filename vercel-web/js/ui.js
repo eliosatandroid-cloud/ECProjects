@@ -2,7 +2,7 @@
 import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
 import { capBonus } from './world.js';
-import { TYPES, typeName, typeIcon } from './dmg.js';
+import { TYPES, typeName, typeIcon, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon } from './icon.js';
 import { cleanCode, qrSvg, scanQR } from './net.js';
 
@@ -11,7 +11,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
-const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Attack speed', critChance: 'Crit chance', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per hit', manaOnKill: 'Mana per kill', manaCost: 'Attack mana cost ×', attackManaCost: 'Extra mana per attack', attackDamage: 'Attack damage', attackRange: 'Attack range', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+
+const MASTERY_STAT = /^(basicCrit|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
 /** A readable name for any stat (items and trees). */
 function statName(k) {
@@ -411,7 +413,7 @@ export class UI {
       const st = heroStats(D, this.P, c.id);
       const basic = D.skills[heroAttack(D, this.P, c.id)];
       const forms = attackForms(D, this.P, c.id).slice(1).map((id) => D.skills[id]).filter(Boolean);
-      const skills = forms.length ? forms.map((s) => `${iconHtml(s.icon, '')} ${esc(s.name)}`) : ['<em>New forms in the Attack branch</em>'];
+      const skills = forms.length ? forms.map((s) => `${iconHtml(s.icon, '')} ${esc(s.name)}`) : ['<em>New forms in the first branch of the skill tree</em>'];
       const items = Object.values(heroEquip(D, this.P, c.id)).map((id) => D.items[id]).filter(Boolean);
       const bt = buildTitle(D, this.P), pw = heroPower(D, this.P, c.id);
       return `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">
@@ -423,7 +425,7 @@ export class UI {
     });
     const st = heroStats(D, this.P, this.P.classId);
     const summary = Object.entries(STAT_NAMES).map(([k, n]) => {
-      let v = st[k]; if (v === undefined) return '';
+      let v = st[k]; if (v === undefined || MASTERY_STAT.test(k)) return ''; // (the masteries have their own lines below)
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
       if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
       v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' || k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
@@ -435,6 +437,8 @@ export class UI {
         const cp = st[t + 'CritPower']; if (cp) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} crit power</span><span>+${Math.round(cp * 100)}%</span>`;
         if (st[t + 'Flat']) o += `<span>${typeIcon(D, t)} Flat ${t} damage</span><span>+${st[t + 'Flat']}</span>`;
       }
+      // v24: the basic attack's own, then the two masteries
+      for (const [k, n] of [['basicCrit', '⚔ Basic attack crit chance'], ['attackPower', '🗡 Attack damage'], ['attackCrit', '🗡 Attack crit chance'], ['attackCritDamage', '🗡 Attack crit damage'], ['attackArea', '🗡 Attack area'], ['attackCooldown', '🗡 Attack recharge time'], ['attackCost', '🗡 Attack mana cost'], ['spellDamage', '📖 Spell damage'], ['spellCrit', '📖 Spell crit chance'], ['spellCritDamage', '📖 Spell crit damage'], ['spellArea', '📖 Spell area'], ['spellCooldown', '📖 Spell recharge time'], ['spellCost', '📖 Spell mana cost']]) if (st[k]) o += `<span>${n}</span><span>${st[k] > 0 ? '+' : '−'}${Math.round(Math.abs(st[k]) * 1000) / 10}%</span>`;
       if (st.critEffect) o += `<span>Crit effect strength</span><span>+${Math.round(st.critEffect * 100)}%</span>`;
       if (st.critDuration) o += `<span>Crit effect duration</span><span>+${Math.round(st.critDuration * 100)}%</span>`;
       if (st.critFreeze) o += `<span>Cold crits freeze</span><span>${Math.round(st.critFreeze * 100)}%</span>`;
@@ -462,19 +466,26 @@ export class UI {
 
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
-    const D = this.data, PCT = new Set(['critChance', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
+    const D = this.data, PCT = new Set(['critChance', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
     const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
     return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat)}`;
   }
   /** v19: a skill's tags (Spell, Attack, Area, Cold...) and, for damaging skills, its crit and ailments with the points spent. */
+  /** v24: which mastery helps this skill or basic attack, and with how much so far. */
+  schoolHtml(sk) {
+    if (!sk || !sk.school) return '';
+    const spell = schoolOf(sk) === 'spell', M = mastery(heroStats(this.data, this.P, this.P.classId), sk), pc = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 1000) / 10}%`;
+    const got = [[M.dmg, 'damage'], [M.crit, 'crit'], [M.critDmg, 'crit damage'], [M.area, 'area'], [M.cd, 'recharge time'], [M.cost, 'mana cost']].filter((x) => x[0]).map((x) => `${pc(x[0])} ${x[1]}`);
+    return `<div class="muted">${spell ? '📖 A spell: helped by <b>Spell Mastery</b>' : '🗡 An attack: helped by <b>Attack Mastery</b>'}${got.length ? ` (${got.join(', ')})` : ''}</div>`;
+  }
   skillTagsHtml(sk) {
     const P = this.P, D = this.data;
     const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
-    const st = heroStats(D, P, P.classId), bits = [];
-    if (sk.damage) bits.push(`crit ${(((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + (st.spellCrit || 0)) * 100).toFixed(1)}% × ${((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + (st.spellCritDamage || 0)).toFixed(2)}`);
-    const ail = 1 + (st.ailmentDuration || 0);
+    const st = heroStats(D, P, P.classId), MA = mastery(st, sk), bits = [];
+    if (sk.damage) bits.push(`crit ${(((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1)}% × ${((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)}`);
+    const ail = 1 + MA.ail;
     if (sk.slow) bits.push(`chills ${Math.round(sk.slow.amount * 100)}% for ${(sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)}s`);
     if (sk.freeze) bits.push(`${Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100)}% to freeze for ${(sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)}s`);
     if (sk.stun) bits.push(`stuns for ${(sk.stun * ail * (1 + pts('stun'))).toFixed(1)}s`);
@@ -482,7 +493,7 @@ export class UI {
       if (sk.damage && T && T.crit && T.crit.effect) bits.push(`crits ${esc(T.crit.effect)}${ap ? ` +${Math.round(ap * 100)}%` : ''}${ov ? ` · overwhelm +${Math.round(ov * 100)}%` : ''}`);
       if (vir) bits.push(`poison +${Math.round(vir * 100)}% damage, ${Math.round(vir * 62.5)}% faster`); }
     const tags = (sk.tags || []).map((t) => `<span class="sk-tag t-${esc(t.toLowerCase().replace(/[^a-z]/g, ''))}">${esc(t)}</span>`).join('');
-    return (tags ? `<div class="sk-tags">${tags}</div>` : '') + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
+    return (tags ? `<div class="sk-tags">${tags}</div>` : '') + this.schoolHtml(sk) + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
   }
 
   /** An item's card (inventory, shop, wizard): name in its rarity's colour, level, base stats and modifiers. */
@@ -711,6 +722,7 @@ export class UI {
       const nodes = all.filter((n) => (n.branch || 'other') === id);
       const meta = active ? { name: (D.skills[id] || {}).name || id, icon: (D.skills[id] || {}).icon || '✦' } : (D.game.heroBranches || []).find((b) => b.id === id) || { name: id, icon: '•' };
       const root = nodes.find((n) => !(n.requires || []).length) || nodes[0];
+      if (id === 'attack' && !active) { const b = D.skills[weaponAttack(D, P.classId, P)]; if (b && schoolOf(b) === 'spell') return { id, name: b.name, icon: b.icon || meta.icon, root, nodes, kind: 'tree', spent: nodes.reduce((a, n) => a + (P.hero[n.id] || 0), 0) }; } // v24: a caster's basic attack is a spell: the branch carries its name
       return { id, name: meta.name, icon: meta.icon, root, nodes, kind: active ? kindOf(id) : 'tree', spent: nodes.reduce((a, n) => a + (P.hero[n.id] || 0), 0) };
     });
   }
@@ -841,8 +853,8 @@ export class UI {
             const notNeed = sk.weaponNot ? `Not with a ${sk.weaponNot.map((k) => k === 'twoHanded' ? 'two-handed weapon' : k).join(' or ')}` : '';
             const needTxt = need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : notNeed ? `${notNeed}${why ? ' (change it in the Inventory)' : ' ✔'}` : 'Needs no weapon';
             if (n.movement) {
-              const cost = (sk.mana || 0) * factor(pts('mana')), cd = sk.cooldown * factor(pts('cooldown'));
-              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${cd.toFixed(1)}s recharge · 🔷${cost.toFixed(1)} mana</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">On the dodge button${why ? ' (a plain sidestep until then)' : ''}</div><div class="muted">${esc(sk.description || '')}</div></div>`;
+              const cost = (sk.mana || 0) * factor(pts('mana') + mastery(heroStats(D, P, P.classId), sk).cost), cd = sk.cooldown * factor(pts('cooldown'));
+              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${cd.toFixed(1)}s recharge · 🔷${cost.toFixed(1)} mana</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">On the dodge button${why ? ' (a plain sidestep until then)' : ''}</div><div class="muted">${esc(sk.description || '')}</div>${sk.damage ? this.schoolHtml(sk) : ''}</div>`;
             } else {
               const learned = (P.hero['act_' + sk.id] || 0) > 0, on = P.aura === sk.id;
               const res = (sk.reserve || 0) + pts('reserve'), dr = (sk.drain || 0) + pts('drain');
@@ -860,7 +872,7 @@ export class UI {
       }
       if (formId && D.skills[formId]) {
         const f = D.skills[formId], has = attackForms(D, P, P.classId).includes(formId), using = heroAttack(D, P, P.classId) === formId;
-        extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` +
+        extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` + this.schoolHtml(f) +
           (using ? '<div class="using-tag">✔ Your attack now</div>' : has ? '<button class="btn" id="use-attack">Use this attack</button>' : '<div class="muted">Learn it to use it.</div>') + '</div>';
       }
       const evoNote = n.evolution ? `<div class="desc evo-note">⚡ Evolution: every point here also makes your ${esc((D.towers[n.tree] || {}).name || n.tree)}s look a little stronger.</div>` : '';
@@ -1036,7 +1048,7 @@ export class UI {
         ['healthBars', 'Monster health bars', 'check', '', 'Bars over hurt monsters.'],
       ]],
       display: ['Display', [
-        ['look', 'Graphics', 'select', [['classic', 'Classic'], ['comic', 'Comic'], ['light', 'Comic light (faster)']], 'Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.'],
+        ['look', 'Graphics', 'select', [['comic', 'Comic'], ['light', 'Comic light (faster)'], ['classic', 'Classic (fastest)']], 'Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.'],
         ['effects', 'Effects', 'select', [['basic', 'Basic'], ['full', 'Full']], 'Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.'],
         ['lines', 'Comic outlines', 'select', [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['bold', 'Bold']]],
         ['brightness', 'Comic brightness', 'select', [[0.84, 'Low'], [1, 'Normal'], [1.18, 'High'], [1.38, 'Very high']]],
@@ -1046,6 +1058,7 @@ export class UI {
         ['hudScale', 'Battle button size', 'select', [[0.85, 'Small'], [1, 'Normal'], [1.15, 'Large'], [1.3, 'Extra large']]],
         ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
         ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
+        ['skyShadows', 'Cloud and bird shadows', 'check', '', 'Cloud shadows drift slowly over the land, and now and then a few birds fly over. (Birds need Shadows on.)'],
         ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
         ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
         ['particles', 'Particles', 'select', [[0.35, 'Few'], [0.7, 'Some'], [1, 'All']]],
@@ -1342,9 +1355,9 @@ export class UI {
 
   cardText(o) {
     if (o.text && !o.mods) return esc(o.text);
-    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage', spellCooldown: 'spell recharge', spellArea: 'spell area', manaOnHit: 'mana per hit', armourPierce: 'armour pierce' };
-    const pct = new Set(['critChance', 'lifeLeech', 'extraProj', 'extraHits', 'attackArea', 'spellDamage', 'spellArea', 'spellCooldown']);
-    const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${e.stat === 'spellCooldown' ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${e.stat === 'spellCooldown' ? ' speed' : ''}`; };
+    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', attackPower: 'attack damage (basic and skills)', attackCooldown: 'attack and attack skill', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage (basic and skills)', spellCooldown: 'spell', spellArea: 'spell area', manaOnHit: 'mana per attack hit', armourPierce: 'armour pierce' };
+    const pct = new Set(['critChance', 'lifeLeech', 'extraProj', 'extraHits', 'attackArea', 'attackPower', 'attackCooldown', 'spellDamage', 'spellArea', 'spellCooldown']);
+    const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${/Cooldown$/.test(e.stat) ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${/Cooldown$/.test(e.stat) ? ' speed' : ''}`; };
     if (o.stats) return (o.text ? esc(o.text) : o.stats.map(f).join(', '));
     const MN = { hp: 'health', dmg: 'damage', speed: 'speed', count: 'numbers', range: 'shooting range' };
     const bad = [], good = [];
@@ -1376,18 +1389,31 @@ export class UI {
     if (!done) this.lvLater = true;
   }
 
+  /** v23: a skill button while it recharges: the icon vanishes when the skill is used and comes back bit by bit, a bright blue
+   *  tide rises behind it, and a number counts the seconds. Returns the part still to go (1 just used .. 0 ready). */
+  recharge(b, id, left) {
+    const R = this.cdFull || (this.cdFull = {}), k = b.id;
+    if (!R[k] || R[k].id !== id) R[k] = { id, full: 0 };
+    const q = R[k]; q.full = left > 0 ? Math.max(q.full, left) : 0; // the longest wait seen since it was used: always the true full time
+    const f = left > 0 ? Math.min(1, left / q.full) : 0, on = f > 0;
+    if (!on && !q.on) return 0;
+    if (!q.n) { q.n = b.querySelector('.cdn'); if (!q.n) { q.n = document.createElement('b'); q.n.className = 'cdn'; b.appendChild(q.n); } }
+    b.querySelector('.ic').style.opacity = on ? (1 - f).toFixed(3) : '';
+    b.querySelector('.cd').style.height = on ? `${(1 - f) * 100}%` : '0';
+    const txt = on ? (left >= 1 ? String(Math.ceil(left)) : left.toFixed(1)) : ''; if (q.txt !== txt) { q.txt = txt; q.n.textContent = txt; }
+    if (on !== !!q.on) { b.classList.toggle('cooling', on); if (!on) { b.classList.remove('recharged'); void b.offsetWidth; b.classList.add('recharged'); } else b.classList.remove('recharged'); q.on = on; }
+    return f;
+  }
+
   hudUpdate(w, dt) {
     this.hudT -= dt;
     if (this.hintTimer > 0) { this.hintTimer -= dt; if (this.hintTimer <= 0) $('build-hint').style.opacity = 0; }
     const h = w.hero, D = this.data;
     // cooldowns every frame
-    const cdFrac = (id, full) => (id && w.hero.cd[id] > 0 ? Math.min(1, w.hero.cd[id] / full) : 0);
     for (let i = 0; i < 3; i++) { // active skills: recharge, mana, weapon
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
       if (!s) continue;
-      const full = s.cooldown * (w.stats.cooldown || 1) * factor(w.skillMod(w.P, s, 'cooldown'));
-      const f = cdFrac(id, full);
-      b.querySelector('.cd').style.height = `${f * 100}%`;
+      const f = this.recharge(b, id, h.cd[id] || 0);
       b.classList.toggle('ready', f === 0 && h.mana >= w.skillCost(w.P, s));
       b.classList.toggle('nomana', h.mana < w.skillCost(w.P, s));
       if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.P.profile, w.P.classId, s));
@@ -1426,8 +1452,7 @@ export class UI {
       $('hud-mp').parentNode.classList.toggle('low', weak);
     }
     { // the dodge button: the class's dodge skill (its icon), shaded while it recharges
-      const dcd = h.cd.dash || 0; if (dcd <= 0) this.dashFull = 0; else if (dcd > (this.dashFull || 0)) this.dashFull = dcd;
-      $('dash-btn').querySelector('.cd').style.height = `${dcd > 0 ? Math.min(1, dcd / this.dashFull) * 100 : 0}%`;
+      this.recharge($('dash-btn'), 'dash', h.cd.dash || 0);
       const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => x.movement === w.P.classId);
       if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
     }

@@ -1,31 +1,31 @@
 {
-  "id": "atk_summoner_root",
-  "branch": "attack",
-  "name": "Hex Bolt",
-  "icon": "☠",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "emerald",
-    "base": 1,
-    "growth": 1.35
+ "id": "atk_summoner_root",
+ "branch": "attack",
+ "name": "Hex Bolt",
+ "icon": "☠",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "perPoint": 0.05
   },
-  "effects": [
-    {
-      "stat": "attackDamage",
-      "mode": "mult",
-      "perPoint": 0.05
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Your attack, from your : A sickly green bolt of hex magic: poison damage that rots over a few seconds. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
-  "classes": [
-    "summoner"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Your basic spell, from your : A sickly green bolt of hex magic: poison damage that rots over a few seconds. +5% basic spell damage per point. Each point: your basic spell costs +0.05 mana.",
+ "classes": [
+  "summoner"
+ ]
 }

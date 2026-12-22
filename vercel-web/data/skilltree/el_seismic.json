@@ -1,31 +1,31 @@
 {
-  "id": "el_seismic",
-  "branch": "seismic",
-  "name": "Seismic Affinity",
-  "icon": "〰",
-  "pos": [
-    1,
-    1
-  ],
-  "cost": {
-    "gem": "onyx",
-    "base": 1,
-    "growth": 1.35
+ "id": "el_seismic",
+ "branch": "seismic",
+ "name": "Seismic Affinity",
+ "icon": "〰",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "seismicDamage",
+   "mode": "mult",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "seismicDamage",
-      "mode": "mult",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% seismic damage per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "el_seismic_flat"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% seismic damage per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "el_seismic_flat"
+ ]
 }

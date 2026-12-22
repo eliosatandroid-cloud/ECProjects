@@ -1,37 +1,39 @@
 {
-  "id": "summon_skeleton",
-  "name": "Summon Skeleton",
-  "icon": "💀",
-  "type": "summon",
-  "active": true,
-  "damageType": "physical",
-  "color": "#b6ff9a",
-  "sound": "summon",
-  "cooldown": 5,
-  "mana": 16,
+ "id": "summon_skeleton",
+ "name": "Summon Skeleton",
+ "icon": "💀",
+ "type": "summon",
+ "active": true,
+ "damageType": "physical",
+ "color": "#b6ff9a",
+ "sound": "summon",
+ "cooldown": 5,
+ "mana": 16,
+ "damage": 9,
+ "minion": {
+  "name": "Skeleton",
+  "model": "monster_skeleton_warrior",
+  "scale": 0.85,
+  "hp": 70,
   "damage": 9,
-  "minion": {
-    "name": "Skeleton",
-    "model": "monster_skeleton_warrior",
-    "scale": 0.85,
-    "hp": 70,
-    "damage": 9,
-    "rate": 1.0,
-    "range": 1.5,
-    "speed": 4.8,
-    "r": 0.38,
-    "count": 2,
-    "cap": 3
-  },
-  "anim": [
-    "cast_summon"
-  ],
-  "description": "Raise two skeleton warriors that fight beside you (up to 3 at once; Legion raises it). Free for anyone holding a voodoo doll.",
-  "weapon": [
-    "doll"
-  ],
-  "tags": [
-    "Summon",
-    "Minion"
-  ]
+  "rate": 1.0,
+  "range": 1.5,
+  "speed": 4.8,
+  "r": 0.38,
+  "count": 2,
+  "cap": 3
+ },
+ "anim": [
+  "cast_summon"
+ ],
+ "description": "Raise two skeleton warriors that fight beside you (up to 3 at once; Legion raises it). Free for anyone holding a voodoo doll.",
+ "weapon": [
+  "doll"
+ ],
+ "tags": [
+  "Spell",
+  "Summon",
+  "Minion"
+ ],
+ "school": "spell"
 }

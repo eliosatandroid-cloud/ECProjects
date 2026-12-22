@@ -1,34 +1,34 @@
 {
-  "id": "atk_harlequin_more",
-  "branch": "attack",
-  "name": "Follow-through",
-  "icon": "⚔",
-  "pos": [
-    0,
-    2
-  ],
-  "cost": {
-    "gem": "diamond",
-    "base": 1,
-    "growth": 1.35
+ "id": "atk_harlequin_more",
+ "branch": "attack",
+ "name": "Follow-through",
+ "icon": "⚔",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "extraHits",
+   "mode": "add",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "extraHits",
-      "mode": "add",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% chance per point that a swing hits twice (over 100%: always, and the rest is a chance of a third). Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "atk_harlequin_speed"
-  ],
-  "classes": [
-    "harlequin"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% chance per point that a swing hits twice (over 100%: always, and the rest is a chance of a third). Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "atk_harlequin_speed"
+ ],
+ "classes": [
+  "harlequin"
+ ]
 }

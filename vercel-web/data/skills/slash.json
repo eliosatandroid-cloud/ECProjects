@@ -1,23 +1,24 @@
 {
-  "id": "slash",
-  "name": "Slash",
-  "icon": "⚔",
-  "type": "melee",
-  "damage": 16,
-  "damageType": "physical",
-  "cooldown": 0.6,
-  "range": 2.3,
-  "arc": 120,
-  "knockback": 0.3,
-  "color": "#dfe8ff",
-  "anim": [
-    "swing_dual",
-    "swing_1h"
-  ],
-  "sound": "swing",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "description": "A sweeping cut at the enemies in front.",
-  "mana": 1.5,
-  "attack": true
+ "id": "slash",
+ "name": "Slash",
+ "icon": "⚔",
+ "type": "melee",
+ "damage": 16,
+ "damageType": "physical",
+ "cooldown": 0.6,
+ "range": 2.3,
+ "arc": 120,
+ "knockback": 0.3,
+ "color": "#dfe8ff",
+ "anim": [
+  "swing_dual",
+  "swing_1h"
+ ],
+ "sound": "swing",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "A sweeping cut at the enemies in front.",
+ "mana": 1.5,
+ "attack": true,
+ "school": "attack"
 }

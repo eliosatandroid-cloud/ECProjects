@@ -1,32 +1,32 @@
 {
-  "id": "el_lightning_3",
-  "branch": "lightning",
-  "name": "Static Edge",
-  "icon": "🗡",
-  "pos": [
-    2,
-    2
-  ],
-  "cost": {
-    "gem": "topaz",
-    "base": 2,
-    "growth": 1.35
+ "id": "el_lightning_3",
+ "branch": "lightning",
+ "name": "Static Edge",
+ "icon": "🗡",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "gainPhysicalLightning",
+   "mode": "add",
+   "perPoint": 0.05
   },
-  "effects": [
-    {
-      "stat": "gainPhysicalLightning",
-      "mode": "add",
-      "perPoint": 0.05
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Physical hits also deal lightning damage. +5% per point. Each point: attacks cost +0.05 mana.",
-  "maxPoints": 10,
-  "requires": [
-    "el_lightning"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Physical hits also deal lightning damage. +5% per point. Each point: your basic attack costs +0.05 mana.",
+ "maxPoints": 10,
+ "requires": [
+  "el_lightning"
+ ]
 }

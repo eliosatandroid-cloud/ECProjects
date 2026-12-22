@@ -46,7 +46,7 @@ for c in classes:
     node(f'{p}_speed', 'attack', 'Quick Hands', '⏱', (0, 1), 'topaz', [('attackSpeed', M, 0.03)], '+3% attack speed per point.', [f'{p}_root'], extra=X)
     node(f'{p}_reach', 'attack', 'Long Reach' if not melee else 'Wide Swing', '📏', (1, 1), 'topaz', [('attackRange', M, 0.04)] + ([] if not melee else [('attackArc', A, 6)]),
          '+4% attack range per point' + ('' if not melee else ' and +6° wider swings') + '.', [f'{p}_root'], maxp=15, extra=X)
-    node(f'{p}_keen', 'attack', 'Keen Edge' if melee else 'Steady Aim', '🎯', (2, 1), 'diamond', [('critChance', A, 0.012)], '+1.2% crit chance per point.', [f'{p}_root'], maxp=25, dmg=True, extra=X)
+    node(f'{p}_keen', 'attack', 'Keen Edge' if melee else 'Steady Aim', '🎯', (2, 1), 'diamond', [('basicCrit', A, 0.012)], '+1.2% crit chance for your attack per point.', [f'{p}_root'], maxp=25, dmg=True, extra=X)
     if melee:
         node(f'{p}_more', 'attack', 'Follow-through', '⚔', (0, 2), g, [('extraHits', A, 0.06)], '+6% chance per point that a swing hits twice (over 100%: always, and the rest is a chance of a third).', [f'{p}_speed'], dmg=True, extra=X)
         node(f'{p}_impact', 'attack', 'Shockwave', '💥', (2, 2), 'onyx', [('splash', A, 0.12)], 'Each hit bursts around the monster: +0.12 m per point (half damage).', [f'{p}_keen'], maxp=15, dmg=True, extra=X)
@@ -69,7 +69,7 @@ node('crit_study', 'power', 'Critical Study', '🧠', (0, 2), 'diamond', [('crit
 node('lasting', 'power', 'Lasting Effects', '⏳', (2, 2), 'diamond', [('critDuration', A, 0.04)], 'Every crit effect lasts 4% longer per point.', ['ferocity'], base=2, maxp=10)
 # area of effect (v9): no limit, 1% per point, cheap to keep raising
 node('attack_area', 'power', 'Wide Strikes', '🌀', (0, 3), 'onyx', [('attackArea', A, 0.01)], '+1% area of effect for your attack per point (swing reach, blasts and shockwaves). No limit.', ['crit_study'], base=1, growth=1.03)
-node('spell_area', 'power', 'Wide Spells', '🌌', (2, 3), 'amethyst', [('spellArea', A, 0.01)], '+1% area of effect for your active skills per point (blasts, novas, rain, reach). No limit.', ['lasting'], base=1, growth=1.03)
+node('spell_area', 'spellcasting', 'Wide Spells', '🌌', (1, 2), 'amethyst', [('spellArea', A, 0.02)], '+2% area of effect for your active skills per point (blasts, novas, rain, clouds, reach). No limit.', ['overcharge'], base=1, growth=1.03)
 # ---- spellcasting (v9): the active skills as a whole; stronger or faster casting costs more mana
 node('spellcraft', 'spellcasting', 'Spellcraft', '📖', (1, 0), 'amethyst', [('spellDamage', A, 0.05), ('spellCost', A, 0.02)], '+5% active skill damage per point. Each point: skills cost 2% more mana.')
 node('frugal', 'spellcasting', 'Frugal Casting', '🪙', (0, 1), 'sapphire', [('spellCost', A, -0.04)], 'Active skills cost 4% less mana per point (up to 10 points).', ['spellcraft'], maxp=10)

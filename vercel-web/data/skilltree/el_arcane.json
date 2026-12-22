@@ -1,31 +1,31 @@
 {
-  "id": "el_arcane",
-  "branch": "arcane",
-  "name": "Arcane Affinity",
-  "icon": "✦",
-  "pos": [
-    1,
-    1
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 1,
-    "growth": 1.35
+ "id": "el_arcane",
+ "branch": "arcane",
+ "name": "Arcane Affinity",
+ "icon": "✦",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "arcaneDamage",
+   "mode": "mult",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "arcaneDamage",
-      "mode": "mult",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% arcane damage per point. Each point: attacks cost +0.05 mana.",
-  "requires": [
-    "el_arcane_flat"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% arcane damage per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "el_arcane_flat"
+ ]
 }

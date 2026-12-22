@@ -139,6 +139,26 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v24: Blade & Spell
+
+* Every skill file has a `"school"`: `"attack"` or `"spell"` (basic attacks and dodge skills too). `mastery()` in `js/dmg.js` gives what a mastery adds.
+* **Attack Mastery** (`attack_mastery`): `attackPower`, `attackCrit`, `attackCritDamage`, `attackArea`, `attackCooldown`, `attackCost`, `attackAilment`. **Spell Mastery** (`spellcasting`): `spellDamage`,
+  `spellCrit`, `spellCritDamage`, `spellArea`, `spellCooldown`, `spellCost`, `ailmentDuration`. Each reaches skills and the basic attack of its school (summons: damage).
+* **Basic Attack** branch (id `attack`): the basic attack only: `attackDamage`, `attackSpeed`, `basicCrit`, `attackRange`, `pierce`, `splash`, `extraHits`, `extraProj`. For casters it shows as *Magic Bolt*, *Echo Note*, *Hex Bolt*.
+* `manaOnHit` (Siphon): hits of attacks and attack skills only. Level-up cards can have a `"school"` too.
+* Old saves: `splitMastery` in `js/profile.js` moves points once (profile.mastery = 24).
+* Music: `canopy_loop.mid` (woods, western forest), `echoes_loop.mid` (cavern, den), written by `tools/gen_music_v24.py`.
+
+## New in v23: Haven Grows
+
+* **Skill buttons** (`recharge` in `js/ui.js`): icon opacity = part recharged, blue tide, seconds, golden flash when ready.
+* **Who a passive helps**: the *Attack* branch: the attack only (`attackCrit`, `attackArea`, `attackDamage`, `manaOnHit` ...). *Spellcasting*: active and
+  dodge skills only (`spellDamage`, `spellCrit`, `spellCritDamage`, `spellArea` ...). *Power*, *Fury* and the elements (`damage`, `critChance`, `critDamage`, `fireFlat` ...): both.
+* **Spellcasting**: *Wide Spells* moved here (2% area per point); *Spell Precision* has no `maxPoints`.
+* **Comic** is the default look (`look` in `js/profile.js`). Saves from before v23 that were on Classic change once.
+* **Haven** (`data/regions/village.json`): `"wall": false` (no low wall), `"rows"` of fence models, `"paths"` (walkpaths with flagstones), new models `fence_*`, `town_*`, `house_brick*`, `npc_villager_*`.
+* **Sky shadows** (`js/sky.js`, numbers in `data/game.json` "ambience"; a region can have its own, or `"ambience": false`).
+
 ## New in v22: The Smooth Update
 
 Drawing only: `js/world.js`, `js/coop.js`, `js/net.js`, saves and all game data (apart from the version and patch notes) are as in v21.

@@ -1,25 +1,25 @@
 {
-  "id": "atk_ranger_form_venom_arrow",
-  "branch": "attack",
-  "name": "Venom Arrow",
-  "icon": "🧪",
-  "pos": [
-    2,
-    3
-  ],
-  "cost": {
-    "gem": "emerald",
-    "base": 4,
-    "growth": 1.35
-  },
-  "effects": [],
-  "description": "New attack form: A poisoned arrow: damage over time that ignores armour. Crits weaken. Once learned, choose it with \"Use this attack\". Costs 1.6 mana per attack.",
-  "maxPoints": 1,
-  "requires": [
-    "atk_ranger_impact"
-  ],
-  "classes": [
-    "ranger"
-  ],
-  "unlockAttack": "venom_arrow"
+ "id": "atk_ranger_form_venom_arrow",
+ "branch": "attack",
+ "name": "Venom Arrow",
+ "icon": "🧪",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack: A poisoned arrow: damage over time that ignores armour. Crits weaken. Once learned, choose it with \"Use this attack\". Costs 1.6 mana per attack.",
+ "maxPoints": 1,
+ "requires": [
+  "atk_ranger_impact"
+ ],
+ "classes": [
+  "ranger"
+ ],
+ "unlockAttack": "venom_arrow"
 }

@@ -1,7 +1,7 @@
 // Permanent progress (kept in this browser): gems, the hero skill tree, the tower passive trees, unlocked regions, records.
 // Also the stat maths shared by the menus and the game: what the hero and each tower end up with.
 
-import { HERO_TYPE_DEFAULTS } from './dmg.js';
+import { HERO_TYPE_DEFAULTS, mastery } from './dmg.js';
 import { LEGACY_COSTS, LEGACY_HERO_V5 } from './legacy.js';
 
 const KEY = 'towerdefense.profile.v1'; // v1-v6: the one save (moved into the save list on first load)
@@ -12,7 +12,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'classic', effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
@@ -82,6 +82,7 @@ export function loadProfile() {
   if (!p && memory && memory.saveId === S.current) p = memory;
   const base = newProfile();
   const shared = ls.get(SETTINGS_KEY) || (p && p.settings) || {};
+  if (!(shared.lookV >= 23) && shared.look === 'classic') delete shared.look; // v23: Comic is the default now; saves from before get it once (Classic can be picked again)
   const settings = { ...DEFAULT_SETTINGS, ...shared, keys: { ...DEFAULT_SETTINGS.keys, ...((shared && shared.keys) || {}) } };
   if (!p || typeof p !== 'object') return { ...base, saveId: S.current, settings };
   return migrate({ ...base, ...p, saveId: S.current, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings, totals: { ...base.totals, ...(p.totals || {}) } });
@@ -91,7 +92,22 @@ export function loadProfile() {
  * v4 -> v5: the trees now cost the gem of the matching damage type, so every learned node is unlearned once and every
  * gem spent on it comes back (at the old prices). profile.refunded tells the menus to say so.
  */
+const SPELL_ACTS = ['fireball', 'frost_nova', 'hex_of_rot', 'plague_cloud', 'venom_bolt', 'toxic_note', 'song_valor', 'summon_golem', 'summon_skeleton', 'summon_skeleton_archer', 'summon_wisp', 'summon_wolves'];
+const ATTACK_ACTS = ['arrow_rain', 'blade_flurry', 'dive_strike', 'ground_slam', 'multishot', 'shield_swing', 'spinning_strike', 'wide_swing'];
+const TWIN = { spellcraft: 'am_training', frugal: 'am_measured', overcharge: 'am_reckless', quick_recall: 'am_relentless', reservoir: 'am_reserves', channeling: 'am_wind', archmage: 'am_warlord', spell_precision: 'am_precision', spell_ruin: 'am_ruin', lingering_magic: 'am_lasting', spell_area: 'attack_area' };
+/** v24: Spellcasting used to help every active skill. A hero that fights with attacks gets those points in the matching Attack Mastery
+ *  passives, one for one; a caster's Wide Strikes points (they used to widen the basic spell) go to Wide Spells. */
+function splitMastery(p) {
+  if (p.mastery >= 24) return;
+  p.mastery = 24;
+  const H = p.hero || {}; let a = 0, s = 0;
+  for (const [id, r] of Object.entries(H)) if (r > 0 && id.startsWith('act_')) { if (SPELL_ACTS.includes(id.slice(4))) s++; else if (ATTACK_ACTS.includes(id.slice(4))) a++; }
+  const fights = a !== s ? a > s : ['warrior', 'harlequin', 'ranger'].includes(p.classId);
+  for (const [from, to] of fights ? Object.entries(TWIN) : [['attack_area', 'spell_area']]) if (H[from] > 0) { H[to] = (H[to] || 0) + H[from]; delete H[from]; }
+}
+
 function migrate(p) {
+  splitMastery(p);
   // v16 campaign: areas open on beaten bosses ("cleared"); a save that already got past wave 10 in the woods counts
   // as having defended the village, so nobody loses the woods
   if (!p.cleared) {
@@ -216,7 +232,7 @@ export function doRefund(data, profile, treeKey, plan) {
 
 export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
-  attackArea: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
+  basicCrit: 0, attackPower: 0, attackCrit: 0, attackCritDamage: 0, attackArea: 0, attackCooldown: 0, attackCost: 0, attackAilment: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
   furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
   minionDamage: 1, minionLife: 1, minionRate: 1, minionSpeed: 1, minionLeech: 0, minionCap: 0, // minions (v12)
   hpFlask: 40, manaFlask: 30, flaskSize: 1, flaskRefill: 1, flaskSave: 0, hpPotionShield: 0, hpPotionResist: 0, hpPotionDuration: 0, manaPotionBuff: 0, manaPotionPower: 0, manaPotionDuration: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
@@ -691,15 +707,15 @@ export function buildTitle(data, profile) {
 export function heroPower(data, profile, classId) {
   const st = heroStats(data, profile, classId), sk = data.skills[heroAttack(data, profile, classId)];
   if (!sk) return { dps: 0, strength: 0, hp: st.maxHp };
-  const ty = sk.damageType || 'physical', m = st.damage * (st.attackDamage || 1);
+  const ty = sk.damageType || 'physical', M = mastery(st, sk), m = st.damage * (st.attackDamage || 1) * (1 + M.dmg);
   let hit = (sk.damage || 0) * m * (st[ty + 'Damage'] || 1);
   let extra = 0;
   for (const [k, v] of Object.entries(st)) { const g = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (g && v > 0 && g[1].toLowerCase() === ty) extra += hit * v; }
   for (const t of ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic']) { const f = st[t + 'Flat'] || 0; if (f) extra += f * m * (st[t + 'Damage'] || 1); }
   hit += extra;
-  const c = (sk.critChance || 0) + st.critChance, mul = (sk.critMultiplier || 1.5) + st.critDamage;
+  const c = (sk.critChance || 0) + st.critChance + (st.basicCrit || 0) + M.crit, mul = (sk.critMultiplier || 1.5) + st.critDamage + M.critDmg;
   const hits = sk.type === 'melee' ? (sk.pulses || 1) + (st.extraHits || 0) : (sk.amount || 1) + (st.extraProj || 0);
-  const dps = hit * (1 + c * (mul - 1)) * hits * (st.attackSpeed / sk.cooldown);
+  const dps = hit * (1 + c * (mul - 1)) * hits * (st.attackSpeed / sk.cooldown / factor(M.cd));
   return { dps, hp: st.maxHp, regen: st.hpRegen, strength: dps / Math.max(1, st.maxHp + st.hpRegen) };
 }
 

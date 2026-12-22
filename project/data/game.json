@@ -3,6 +3,37 @@
   "title": "Heroes, Towers, Monsters",
   "tileSize": 2,
   "startGold": 150,
+  "ambience": {
+    "_readme": "Shadows from the sky (looks only): clouds = strength 0..1, cloudSize = metres of one blotch, cloudSpeed = metres a second; birds: a flock of birds every birdEvery [from, to] seconds. A region's own \"ambience\" changes these; \"ambience\": false = no open sky.",
+    "clouds": 0.6,
+    "cloudSize": 16,
+    "cloudSpeed": 1.1,
+    "cloudDir": [
+      0.9,
+      0.45
+    ],
+    "birds": true,
+    "birdFirst": [
+      4,
+      10
+    ],
+    "birdEvery": [
+      25,
+      55
+    ],
+    "flock": [
+      1,
+      5
+    ],
+    "birdSpeed": [
+      6,
+      9
+    ],
+    "birdSize": [
+      1.1,
+      1.45
+    ]
+  },
   "camera": {
     "zoom": 9.5,
     "minZoom": 6,
@@ -341,12 +372,22 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.22.0",
+  "version": "0.24.0",
   "heroBranches": [
     {
       "id": "attack",
-      "name": "Attack",
+      "name": "Basic Attack",
       "icon": "⚔"
+    },
+    {
+      "id": "attack_mastery",
+      "name": "Attack Mastery",
+      "icon": "🗡"
+    },
+    {
+      "id": "spellcasting",
+      "name": "Spell Mastery",
+      "icon": "📖"
     },
     {
       "id": "power",
@@ -367,11 +408,6 @@
       "id": "mana",
       "name": "Mana",
       "icon": "🔷"
-    },
-    {
-      "id": "spellcasting",
-      "name": "Spellcasting",
-      "icon": "📖"
     },
     {
       "id": "survival",
@@ -430,6 +466,31 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.24.0",
+      "title": "Blade & Spell",
+      "notes": [
+        "Every skill is now an attack (blades, bows, shields) or a spell (magic, songs, summons). The basic attacks too: Magic Bolt, Echo Note and Hex Bolt, with all their forms, are spells; slashes and arrows are attacks.",
+        "The Attack branch is now called after your basic attack (Magic Bolt, Echo Note, Hex Bolt, or Basic Attack) and helps only that.",
+        "New branch Attack Mastery, the twin of Spell Mastery (was Spellcasting): damage, area, crit chance (no limit), crit damage, speed and mana cost. Attack Mastery helps attack skills and a basic attack that is an attack; Spell Mastery helps spells, summons and a basic spell.",
+        "Points are kept: heroes who fight with attacks find their Spellcasting points in the same Attack Mastery passives. Wide Strikes moved from Power to Attack Mastery (2% per point); a caster's points in it are now in Wide Spells.",
+        "Siphon (passive, items, level-up card) gives mana only for hits of attacks and attack skills, never for spells.",
+        "New item modifiers for attackers (attack skill damage and recharge) and a new level-up card, Battle Focus.",
+        "New music: Whispering Canopy in the woods and the western forest, Echoes Below in the cavern and the Monster's Den."
+      ]
+    },
+    {
+      "version": "0.23.0",
+      "title": "Haven Grows",
+      "notes": [
+        "Skill buttons: the icon vanishes the moment a skill is used and comes back as it recharges, with a bright blue tide rising behind it, the seconds left, and a golden flash when it is ready. The dodge button does the same.",
+        "Spellcasting: Wide Spells (area of effect) has moved here from Power, keeps your points, and gives 2% per point (was 1%). Spell Precision (crit chance) has no limit any more.",
+        "Passives of the Attack branch now help only your attack, and passives of Spellcasting only your skills (dodge skills too). Keen Edge / Steady Aim no longer add crit to skills, and Siphon gives mana for attack hits only. Power, Fury and the elements still help both, and say so.",
+        "Comic graphics are the default now. Classic is still in Settings, Display.",
+        "Haven has a proper fence all round (pickets, rails, dry stone and flowering hedges), a town gate, seven brick houses and a bakery, paved walkpaths, a well, benches, flower beds and a few more villagers.",
+        "Cloud shadows drift slowly over the land, and now and then the shadows of a few birds cross it, in town and in battle (Settings, Display: Cloud and bird shadows)."
+      ]
+    },
     {
       "version": "0.22.0",
       "title": "The Smooth Update",
@@ -1104,11 +1165,30 @@
                 "mode": "add",
                 "value": -0.12
               }
+            ],
+            "school": "spell"
+          },
+          {
+            "id": "lv_attackpow",
+            "name": "Battle Focus",
+            "icon": "🗡",
+            "school": "attack",
+            "stats": [
+              {
+                "stat": "attackPower",
+                "mode": "add",
+                "value": 0.25
+              },
+              {
+                "stat": "attackCooldown",
+                "mode": "add",
+                "value": -0.12
+              }
             ]
           },
           {
             "id": "lv_area",
-            "name": "Wide Magic",
+            "name": "Wide Reach",
             "icon": "⭕",
             "stats": [
               {
@@ -1119,7 +1199,7 @@
               {
                 "stat": "attackArea",
                 "mode": "add",
-                "value": 0.1
+                "value": 0.2
               }
             ]
           },
@@ -1133,7 +1213,8 @@
                 "mode": "add",
                 "value": 1
               }
-            ]
+            ],
+            "school": "attack"
           },
           {
             "id": "lv_pierce_arm",

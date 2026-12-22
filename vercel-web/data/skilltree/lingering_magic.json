@@ -1,27 +1,27 @@
 {
-  "id": "lingering_magic",
-  "branch": "spellcasting",
-  "name": "Lingering Magic",
-  "icon": "⏳",
-  "pos": [
-    1,
-    4
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 2,
-    "growth": 1.35
-  },
-  "effects": [
-    {
-      "stat": "ailmentDuration",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Chills, freezes and stuns from your active skills last 5% longer per point (up to 10 points).",
-  "requires": [
-    "archmage"
-  ],
-  "maxPoints": 10
+ "id": "lingering_magic",
+ "branch": "spellcasting",
+ "name": "Lingering Magic",
+ "icon": "⏳",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "ailmentDuration",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Chills, freezes and stuns from your spells last 5% longer per point (up to 10 points).",
+ "requires": [
+  "archmage"
+ ],
+ "maxPoints": 10
 }

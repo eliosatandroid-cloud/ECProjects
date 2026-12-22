@@ -1,31 +1,31 @@
 {
-  "id": "atk_mage_root",
-  "branch": "attack",
-  "name": "Magic Bolt",
-  "icon": "✦",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 1,
-    "growth": 1.35
+ "id": "atk_mage_root",
+ "branch": "attack",
+ "name": "Magic Bolt",
+ "icon": "✦",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "perPoint": 0.05
   },
-  "effects": [
-    {
-      "stat": "attackDamage",
-      "mode": "mult",
-      "perPoint": 0.05
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Your attack, from your Staff: A bolt of raw magic. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
-  "classes": [
-    "mage"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Your basic spell, from your Staff: A bolt of raw magic. +5% basic spell damage per point. Each point: your basic spell costs +0.05 mana.",
+ "classes": [
+  "mage"
+ ]
 }

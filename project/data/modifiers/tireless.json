@@ -1,0 +1,22 @@
+{
+ "id": "tireless",
+ "text": "attacks {0} faster",
+ "tags": [
+  "melee",
+  "bow",
+  "quiver",
+  "offhand",
+  "head"
+ ],
+ "weight": 6,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "attackCooldown",
+   "mode": "add",
+   "min": -0.03,
+   "max": -0.07
+  }
+ ],
+ "suffix": "of the Tireless"
+}

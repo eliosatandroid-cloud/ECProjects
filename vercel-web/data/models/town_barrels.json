@@ -1,0 +1,169 @@
+{
+ "id": "town_barrels",
+ "note": "Barrels, a crate and a sack.",
+ "parts": [
+  {
+   "name": "b1",
+   "pos": [
+    -0.35,
+    0.45,
+    -0.3
+   ],
+   "shape": "cylinder",
+   "color": "#8a6238",
+   "radiusTop": 0.32,
+   "radiusBottom": 0.32,
+   "height": 0.9,
+   "detail": 10
+  },
+  {
+   "name": "h1",
+   "pos": [
+    -0.35,
+    0.65,
+    -0.3
+   ],
+   "shape": "torus",
+   "color": "#4a4f58",
+   "radius": 0.33,
+   "tube": 0.03,
+   "detail": 12,
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "h2",
+   "pos": [
+    -0.35,
+    0.25,
+    -0.3
+   ],
+   "shape": "torus",
+   "color": "#4a4f58",
+   "radius": 0.33,
+   "tube": 0.03,
+   "detail": 12,
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "b2",
+   "pos": [
+    -0.3,
+    0.45,
+    0.45
+   ],
+   "shape": "cylinder",
+   "color": "#9c7246",
+   "radiusTop": 0.32,
+   "radiusBottom": 0.32,
+   "height": 0.9,
+   "detail": 10
+  },
+  {
+   "name": "h3",
+   "pos": [
+    -0.3,
+    0.65,
+    0.45
+   ],
+   "shape": "torus",
+   "color": "#4a4f58",
+   "radius": 0.33,
+   "tube": 0.03,
+   "detail": 12,
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "crate",
+   "pos": [
+    0.4,
+    0.3,
+    -0.1
+   ],
+   "shape": "box",
+   "color": "#a9824e",
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "rot": [
+    0,
+    14,
+    0
+   ]
+  },
+  {
+   "name": "crateX",
+   "pos": [
+    0.4,
+    0.3,
+    -0.1
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.64,
+    0.1,
+    0.64
+   ],
+   "rot": [
+    0,
+    14,
+    0
+   ]
+  },
+  {
+   "name": "sack",
+   "pos": [
+    0.35,
+    0.24,
+    0.65
+   ],
+   "shape": "sphere",
+   "color": "#cdb98c",
+   "radius": 0.3,
+   "detail": 8,
+   "scale": [
+    1,
+    0.85,
+    1
+   ]
+  },
+  {
+   "name": "ap",
+   "pos": [
+    0.35,
+    0.66,
+    -0.1
+   ],
+   "shape": "sphere",
+   "color": "#c0453a",
+   "radius": 0.1,
+   "detail": 6
+  },
+  {
+   "name": "ap2",
+   "pos": [
+    0.5,
+    0.66,
+    0.02
+   ],
+   "shape": "sphere",
+   "color": "#d9a03a",
+   "radius": 0.1,
+   "detail": 6
+  }
+ ]
+}

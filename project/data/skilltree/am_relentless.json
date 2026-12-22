@@ -1,0 +1,32 @@
+{
+ "id": "am_relentless",
+ "branch": "attack_mastery",
+ "name": "Relentless",
+ "icon": "⏱",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackCooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  },
+  {
+   "stat": "attackCost",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Attack skills recharge, and your basic attack strikes, 5% faster per point (shrinks more and more slowly), but they cost 4% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "am_training"
+ ]
+}

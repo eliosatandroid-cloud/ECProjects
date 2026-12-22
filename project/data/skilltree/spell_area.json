@@ -1,26 +1,26 @@
 {
-  "id": "spell_area",
-  "branch": "power",
-  "name": "Wide Spells",
-  "icon": "🌌",
-  "pos": [
-    2,
-    3
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 1,
-    "growth": 1.03
-  },
-  "effects": [
-    {
-      "stat": "spellArea",
-      "mode": "add",
-      "perPoint": 0.01
-    }
-  ],
-  "description": "+1% area of effect for your active skills per point (blasts, novas, rain, reach). No limit.",
-  "requires": [
-    "lasting"
-  ]
+ "id": "spell_area",
+ "branch": "spellcasting",
+ "name": "Wide Spells",
+ "icon": "🌌",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.03
+ },
+ "effects": [
+  {
+   "stat": "spellArea",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% area of effect with spells (basic spell and spell skills) per point (blasts, novas, clouds, reach). No limit.",
+ "requires": [
+  "overcharge"
+ ]
 }

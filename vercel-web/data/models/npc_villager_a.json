@@ -1,0 +1,243 @@
+{
+ "id": "npc_villager_a",
+ "note": "A villager in green.",
+ "parts": [
+  {
+   "name": "legL",
+   "pos": [
+    0,
+    0.42,
+    -0.1
+   ],
+   "shape": "box",
+   "size": [
+    0.14,
+    0.42,
+    0.14
+   ],
+   "offset": [
+    0,
+    -0.21,
+    0
+   ],
+   "color": "#4a3a2a"
+  },
+  {
+   "name": "legR",
+   "pos": [
+    0,
+    0.42,
+    0.1
+   ],
+   "shape": "box",
+   "size": [
+    0.14,
+    0.42,
+    0.14
+   ],
+   "offset": [
+    0,
+    -0.21,
+    0
+   ],
+   "color": "#4a3a2a"
+  },
+  {
+   "name": "robe",
+   "pos": [
+    0,
+    0.62,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.2,
+   "radiusBottom": 0.3,
+   "height": 0.64,
+   "detail": 9,
+   "color": "#5b6e8a"
+  },
+  {
+   "name": "body",
+   "pos": [
+    0.04,
+    1.08,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ],
+   "shape": "box",
+   "size": [
+    0.3,
+    0.46,
+    0.42
+   ],
+   "color": "#4f8a5a"
+  },
+  {
+   "name": "belt",
+   "pos": [
+    0.02,
+    0.92,
+    0
+   ],
+   "shape": "box",
+   "size": [
+    0.32,
+    0.06,
+    0.44
+   ],
+   "color": "#c9a24a"
+  },
+  {
+   "name": "head",
+   "pos": [
+    0.15,
+    1.42,
+    0
+   ],
+   "shape": "sphere",
+   "radius": 0.17,
+   "detail": 8,
+   "color": "#e2b894"
+  },
+  {
+   "name": "bald",
+   "pos": [
+    0.1,
+    1.5,
+    0
+   ],
+   "shape": "sphere",
+   "radius": 0.15,
+   "detail": 8,
+   "color": "#6b4326"
+  },
+  {
+   "name": "hairL",
+   "pos": [
+    0.08,
+    1.42,
+    -0.15
+   ],
+   "shape": "box",
+   "size": [
+    0.14,
+    0.1,
+    0.05
+   ],
+   "color": "#6b4326"
+  },
+  {
+   "name": "hairR",
+   "pos": [
+    0.08,
+    1.42,
+    0.15
+   ],
+   "shape": "box",
+   "size": [
+    0.14,
+    0.1,
+    0.05
+   ],
+   "color": "#6b4326"
+  },
+  {
+   "name": "brows",
+   "pos": [
+    0.3,
+    1.47,
+    0
+   ],
+   "shape": "box",
+   "size": [
+    0.03,
+    0.03,
+    0.2
+   ],
+   "color": "#6b4326"
+  },
+  {
+   "name": "nose",
+   "pos": [
+    0.32,
+    1.41,
+    0
+   ],
+   "shape": "sphere",
+   "radius": 0.04,
+   "detail": 5,
+   "color": "#d9a37e"
+  },
+  {
+   "name": "armL",
+   "pos": [
+    0.05,
+    1.24,
+    -0.23
+   ],
+   "rot": [
+    0,
+    0,
+    10
+   ],
+   "shape": "box",
+   "size": [
+    0.11,
+    0.42,
+    0.11
+   ],
+   "offset": [
+    0,
+    -0.21,
+    0
+   ],
+   "color": "#4f8a5a"
+  },
+  {
+   "name": "armR",
+   "pos": [
+    0.05,
+    1.24,
+    0.23
+   ],
+   "rot": [
+    0,
+    0,
+    40
+   ],
+   "shape": "box",
+   "size": [
+    0.11,
+    0.42,
+    0.11
+   ],
+   "offset": [
+    0,
+    -0.21,
+    0
+   ],
+   "color": "#4f8a5a",
+   "children": [
+    {
+     "name": "hand",
+     "pos": [
+      0,
+      -0.44,
+      0
+     ],
+     "shape": "box",
+     "size": [
+      0.1,
+      0.1,
+      0.1
+     ],
+     "color": "#e2b894"
+    }
+   ]
+  }
+ ]
+}

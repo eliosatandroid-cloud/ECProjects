@@ -1,40 +1,41 @@
 {
-  "id": "frost_nova",
-  "name": "Frost Nova",
-  "icon": "❄",
-  "type": "melee",
-  "damage": 22,
-  "damageType": "cold",
-  "cooldown": 7,
-  "range": 4,
-  "arc": 360,
-  "knockback": 0.5,
-  "slow": {
-    "amount": 0.5,
-    "duration": 3
-  },
-  "freeze": {
-    "chance": 0.35,
-    "duration": 1.2
-  },
-  "color": "#7fc4ff",
-  "hitEffect": "ring",
-  "anim": [
-    "cast_summon"
-  ],
-  "sound": "ice",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "description": "A spell: a ring of frost bursts out around you, damaging, chilling (slowing) and maybe freezing every monster near you. Its branch can raise its crit, chill, freeze and area.",
-  "active": true,
-  "weapon": [],
-  "mana": 14,
-  "tags": [
-    "Spell",
-    "Area",
-    "Nova",
-    "Cold",
-    "Chill",
-    "Freeze"
-  ]
+ "id": "frost_nova",
+ "name": "Frost Nova",
+ "icon": "❄",
+ "type": "melee",
+ "damage": 22,
+ "damageType": "cold",
+ "cooldown": 7,
+ "range": 4,
+ "arc": 360,
+ "knockback": 0.5,
+ "slow": {
+  "amount": 0.5,
+  "duration": 3
+ },
+ "freeze": {
+  "chance": 0.35,
+  "duration": 1.2
+ },
+ "color": "#7fc4ff",
+ "hitEffect": "ring",
+ "anim": [
+  "cast_summon"
+ ],
+ "sound": "ice",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "A spell: a ring of frost bursts out around you, damaging, chilling (slowing) and maybe freezing every monster near you. Its branch can raise its crit, chill, freeze and area.",
+ "active": true,
+ "weapon": [],
+ "mana": 14,
+ "tags": [
+  "Spell",
+  "Area",
+  "Nova",
+  "Cold",
+  "Chill",
+  "Freeze"
+ ],
+ "school": "spell"
 }

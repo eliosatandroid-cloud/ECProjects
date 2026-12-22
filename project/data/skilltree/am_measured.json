@@ -1,0 +1,27 @@
+{
+ "id": "am_measured",
+ "branch": "attack_mastery",
+ "name": "Measured Blows",
+ "icon": "🪙",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackCost",
+   "mode": "add",
+   "perPoint": -0.04
+  }
+ ],
+ "description": "Attacks and attack skills cost 4% less mana per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "am_training"
+ ]
+}

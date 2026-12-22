@@ -1,25 +1,25 @@
 {
-  "id": "atk_mage_form_frost_shard",
-  "branch": "attack",
-  "name": "Frost Shard",
-  "icon": "❄",
-  "pos": [
-    2,
-    3
-  ],
-  "cost": {
-    "gem": "sapphire",
-    "base": 4,
-    "growth": 1.35
-  },
-  "effects": [],
-  "description": "New attack form: A fast shard of ice that goes through one monster. Crits chill. Once learned, choose it with \"Use this attack\". Costs 1.8 mana per attack.",
-  "maxPoints": 1,
-  "requires": [
-    "atk_mage_impact"
-  ],
-  "classes": [
-    "mage"
-  ],
-  "unlockAttack": "frost_shard"
+ "id": "atk_mage_form_frost_shard",
+ "branch": "attack",
+ "name": "Frost Shard",
+ "icon": "❄",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic spell: A fast shard of ice that goes through one monster. Crits chill. Once learned, choose it with \"Use this attack\". Costs 1.8 mana per attack.",
+ "maxPoints": 1,
+ "requires": [
+  "atk_mage_impact"
+ ],
+ "classes": [
+  "mage"
+ ],
+ "unlockAttack": "frost_shard"
 }

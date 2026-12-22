@@ -2,7 +2,7 @@
   "id": "woods",
   "order": 2,
   "name": "Into the Dark Woods",
-  "music": "woods_loop.mid",
+  "music": "canopy_loop.mid",
   "description": "You have pitched camp in a clearing deep in the dark woods. Monsters come out of the trees on all four sides. Guard the campfire.",
   "size": {
     "base": 76,

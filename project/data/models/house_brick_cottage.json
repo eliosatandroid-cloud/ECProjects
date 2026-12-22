@@ -1,0 +1,542 @@
+{
+ "id": "house_brick_cottage",
+ "note": "A one-storey brick cottage with a thatched roof and a porch (front +X).",
+ "parts": [
+  {
+   "name": "plinth",
+   "pos": [
+    0,
+    0.16,
+    0
+   ],
+   "shape": "box",
+   "color": "#8b857a",
+   "size": [
+    3.4,
+    0.32,
+    4.1
+   ]
+  },
+  {
+   "name": "walls",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "shape": "box",
+   "color": "#c98a5e",
+   "size": [
+    3.2,
+    1.9,
+    3.9
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "gable",
+   "pos": [
+    0,
+    2.2,
+    0
+   ],
+   "shape": "box",
+   "color": "#c98a5e",
+   "size": [
+    2.178,
+    2.178,
+    3.86
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "roofR",
+   "pos": [
+    0.934,
+    2.966,
+    0
+   ],
+   "shape": "box",
+   "color": "#c2a052",
+   "size": [
+    2.683,
+    0.16,
+    4.4
+   ],
+   "rot": [
+    0,
+    0,
+    -45
+   ]
+  },
+  {
+   "name": "roofBR",
+   "pos": [
+    0.934,
+    3.066,
+    0
+   ],
+   "shape": "box",
+   "color": "#977c3f",
+   "size": [
+    0.14,
+    0.12,
+    4.42
+   ],
+   "rot": [
+    0,
+    0,
+    -45
+   ]
+  },
+  {
+   "name": "roofL",
+   "pos": [
+    -0.934,
+    2.966,
+    0
+   ],
+   "shape": "box",
+   "color": "#c2a052",
+   "size": [
+    2.683,
+    0.16,
+    4.4
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "roofBL",
+   "pos": [
+    -0.934,
+    3.066,
+    0
+   ],
+   "shape": "box",
+   "color": "#977c3f",
+   "size": [
+    0.14,
+    0.12,
+    4.42
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "ridge",
+   "pos": [
+    0,
+    3.95,
+    0
+   ],
+   "shape": "box",
+   "color": "#977c3f",
+   "size": [
+    0.26,
+    0.26,
+    4.46
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "quoinA",
+   "pos": [
+    1.6,
+    1.25,
+    1.95
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    1.9,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinB",
+   "pos": [
+    1.6,
+    1.25,
+    -1.95
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    1.9,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinC",
+   "pos": [
+    -1.6,
+    1.25,
+    1.95
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    1.9,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinD",
+   "pos": [
+    -1.6,
+    1.25,
+    -1.95
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    1.9,
+    0.2
+   ]
+  },
+  {
+   "name": "chimney",
+   "pos": [
+    -0.6,
+    3.55,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#9a4a36",
+   "size": [
+    0.56,
+    2.2,
+    0.56
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "chimTop",
+   "pos": [
+    -0.6,
+    4.69,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#8b857a",
+   "size": [
+    0.7,
+    0.14,
+    0.7
+   ]
+  },
+  {
+   "name": "doorF",
+   "pos": [
+    1.62,
+    0.98,
+    -0.5
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.1,
+    1.5,
+    0.98
+   ]
+  },
+  {
+   "name": "door",
+   "pos": [
+    1.66,
+    0.95,
+    -0.5
+   ],
+   "shape": "box",
+   "color": "#8a3d34",
+   "size": [
+    0.1,
+    1.36,
+    0.78
+   ]
+  },
+  {
+   "name": "knob",
+   "pos": [
+    1.73,
+    0.95,
+    -0.24
+   ],
+   "shape": "sphere",
+   "color": "#ffd24a",
+   "radius": 0.05,
+   "detail": 5
+  },
+  {
+   "name": "step",
+   "pos": [
+    1.88,
+    0.12,
+    -0.5
+   ],
+   "shape": "box",
+   "color": "#a8a296",
+   "size": [
+    0.6,
+    0.24,
+    1.2
+   ]
+  },
+  {
+   "name": "w1F",
+   "pos": [
+    1.62,
+    1.25,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.98
+   ]
+  },
+  {
+   "name": "w1",
+   "pos": [
+    1.65,
+    1.25,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.8
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w1V",
+   "pos": [
+    1.68,
+    1.25,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w1H",
+   "pos": [
+    1.68,
+    1.25,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.8
+   ]
+  },
+  {
+   "name": "w1S",
+   "pos": [
+    1.67,
+    0.78,
+    1.0
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    1.06
+   ]
+  },
+  {
+   "name": "g1F",
+   "pos": [
+    0,
+    1.3,
+    1.95
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.78,
+    0.78,
+    0.08
+   ]
+  },
+  {
+   "name": "g1",
+   "pos": [
+    0,
+    1.3,
+    1.98
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.6,
+    0.6,
+    0.08
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "g2F",
+   "pos": [
+    0,
+    1.3,
+    -1.95
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.78,
+    0.78,
+    0.08
+   ]
+  },
+  {
+   "name": "g2",
+   "pos": [
+    0,
+    1.3,
+    -1.98
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.6,
+    0.6,
+    0.08
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "porch",
+   "pos": [
+    2.12,
+    2.0,
+    -0.5
+   ],
+   "shape": "box",
+   "color": "#a98a44",
+   "size": [
+    1.1,
+    0.1,
+    1.5
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ]
+  },
+  {
+   "name": "pp1",
+   "pos": [
+    2.54,
+    0.95,
+    -1.12
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.1,
+    1.8,
+    0.1
+   ]
+  },
+  {
+   "name": "pp2",
+   "pos": [
+    2.54,
+    0.95,
+    0.12
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.1,
+    1.8,
+    0.1
+   ]
+  },
+  {
+   "name": "log1",
+   "pos": [
+    1.87,
+    0.18,
+    1.55
+   ],
+   "shape": "box",
+   "color": "#8a6238",
+   "size": [
+    0.5,
+    0.22,
+    0.5
+   ]
+  },
+  {
+   "name": "log2",
+   "pos": [
+    1.87,
+    0.38,
+    1.5
+   ],
+   "shape": "box",
+   "color": "#9c7246",
+   "size": [
+    0.45,
+    0.2,
+    0.4
+   ]
+  }
+ ],
+ "emitters": [
+  {
+   "offset": [
+    -0.6,
+    4.8500000000000005,
+    1.0
+   ],
+   "color": "#d9d6d0",
+   "rate": 1.6,
+   "rise": 0.7,
+   "life": 1.8,
+   "size": 0.32,
+   "spread": 0.12
+  }
+ ]
+}

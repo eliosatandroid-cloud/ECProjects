@@ -1,0 +1,866 @@
+{
+ "id": "house_brick",
+ "note": "A two-storey brick house with a gable roof (front +X).",
+ "parts": [
+  {
+   "name": "plinth",
+   "pos": [
+    0,
+    0.16,
+    0
+   ],
+   "shape": "box",
+   "color": "#8b857a",
+   "size": [
+    3.6,
+    0.32,
+    4.4
+   ]
+  },
+  {
+   "name": "walls",
+   "pos": [
+    0,
+    1.8,
+    0
+   ],
+   "shape": "box",
+   "color": "#b8573f",
+   "size": [
+    3.4,
+    3.0,
+    4.2
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "gable",
+   "pos": [
+    0,
+    3.3,
+    0
+   ],
+   "shape": "box",
+   "color": "#b8573f",
+   "size": [
+    2.319,
+    2.319,
+    4.16
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "roofR",
+   "pos": [
+    0.984,
+    4.116,
+    0
+   ],
+   "shape": "box",
+   "color": "#5b6b84",
+   "size": [
+    2.824,
+    0.16,
+    4.7
+   ],
+   "rot": [
+    0,
+    0,
+    -45
+   ]
+  },
+  {
+   "name": "roofBR",
+   "pos": [
+    0.984,
+    4.216,
+    0
+   ],
+   "shape": "box",
+   "color": "#465366",
+   "size": [
+    0.14,
+    0.12,
+    4.72
+   ],
+   "rot": [
+    0,
+    0,
+    -45
+   ]
+  },
+  {
+   "name": "roofL",
+   "pos": [
+    -0.984,
+    4.116,
+    0
+   ],
+   "shape": "box",
+   "color": "#5b6b84",
+   "size": [
+    2.824,
+    0.16,
+    4.7
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "roofBL",
+   "pos": [
+    -0.984,
+    4.216,
+    0
+   ],
+   "shape": "box",
+   "color": "#465366",
+   "size": [
+    0.14,
+    0.12,
+    4.72
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "ridge",
+   "pos": [
+    0,
+    5.15,
+    0
+   ],
+   "shape": "box",
+   "color": "#465366",
+   "size": [
+    0.26,
+    0.26,
+    4.76
+   ],
+   "rot": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "name": "quoinA",
+   "pos": [
+    1.7,
+    1.8,
+    2.1
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    3.0,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinB",
+   "pos": [
+    1.7,
+    1.8,
+    -2.1
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    3.0,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinC",
+   "pos": [
+    -1.7,
+    1.8,
+    2.1
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    3.0,
+    0.2
+   ]
+  },
+  {
+   "name": "quoinD",
+   "pos": [
+    -1.7,
+    1.8,
+    -2.1
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    0.2,
+    3.0,
+    0.2
+   ]
+  },
+  {
+   "name": "chimney",
+   "pos": [
+    -0.7,
+    4.75,
+    -0.9
+   ],
+   "shape": "box",
+   "color": "#9a4a36",
+   "size": [
+    0.56,
+    2.2,
+    0.56
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 0.75
+  },
+  {
+   "name": "chimTop",
+   "pos": [
+    -0.7,
+    5.89,
+    -0.9
+   ],
+   "shape": "box",
+   "color": "#8b857a",
+   "size": [
+    0.7,
+    0.14,
+    0.7
+   ]
+  },
+  {
+   "name": "course",
+   "pos": [
+    0,
+    1.8,
+    0
+   ],
+   "shape": "box",
+   "color": "#cfc6b2",
+   "size": [
+    3.5,
+    0.14,
+    4.3
+   ]
+  },
+  {
+   "name": "doorF",
+   "pos": [
+    1.72,
+    0.98,
+    0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.1,
+    1.5,
+    0.98
+   ]
+  },
+  {
+   "name": "door",
+   "pos": [
+    1.76,
+    0.95,
+    0
+   ],
+   "shape": "box",
+   "color": "#2f6b57",
+   "size": [
+    0.1,
+    1.36,
+    0.78
+   ]
+  },
+  {
+   "name": "knob",
+   "pos": [
+    1.83,
+    0.95,
+    0.26
+   ],
+   "shape": "sphere",
+   "color": "#ffd24a",
+   "radius": 0.05,
+   "detail": 5
+  },
+  {
+   "name": "step",
+   "pos": [
+    1.98,
+    0.12,
+    0
+   ],
+   "shape": "box",
+   "color": "#a8a296",
+   "size": [
+    0.6,
+    0.24,
+    1.2
+   ]
+  },
+  {
+   "name": "w1F",
+   "pos": [
+    1.72,
+    1.15,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.78
+   ]
+  },
+  {
+   "name": "w1",
+   "pos": [
+    1.75,
+    1.15,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.6
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w1V",
+   "pos": [
+    1.78,
+    1.15,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w1H",
+   "pos": [
+    1.78,
+    1.15,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.6
+   ]
+  },
+  {
+   "name": "w1S",
+   "pos": [
+    1.77,
+    0.68,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    0.86
+   ]
+  },
+  {
+   "name": "w2F",
+   "pos": [
+    1.72,
+    1.15,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.78
+   ]
+  },
+  {
+   "name": "w2",
+   "pos": [
+    1.75,
+    1.15,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.6
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w2V",
+   "pos": [
+    1.78,
+    1.15,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w2H",
+   "pos": [
+    1.78,
+    1.15,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.6
+   ]
+  },
+  {
+   "name": "w2S",
+   "pos": [
+    1.77,
+    0.68,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    0.86
+   ]
+  },
+  {
+   "name": "w3F",
+   "pos": [
+    1.72,
+    2.6,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.78
+   ]
+  },
+  {
+   "name": "w3",
+   "pos": [
+    1.75,
+    2.6,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.6
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w3V",
+   "pos": [
+    1.78,
+    2.6,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w3H",
+   "pos": [
+    1.78,
+    2.6,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.6
+   ]
+  },
+  {
+   "name": "w3S",
+   "pos": [
+    1.77,
+    2.13,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    0.86
+   ]
+  },
+  {
+   "name": "w4F",
+   "pos": [
+    1.72,
+    2.6,
+    0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.68
+   ]
+  },
+  {
+   "name": "w4",
+   "pos": [
+    1.75,
+    2.6,
+    0
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.5
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w4V",
+   "pos": [
+    1.78,
+    2.6,
+    0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w4H",
+   "pos": [
+    1.78,
+    2.6,
+    0
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.5
+   ]
+  },
+  {
+   "name": "w4S",
+   "pos": [
+    1.77,
+    2.13,
+    0
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    0.76
+   ]
+  },
+  {
+   "name": "w5F",
+   "pos": [
+    1.72,
+    2.6,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.08,
+    0.88,
+    0.78
+   ]
+  },
+  {
+   "name": "w5",
+   "pos": [
+    1.75,
+    2.6,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.08,
+    0.7,
+    0.6
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "w5V",
+   "pos": [
+    1.78,
+    2.6,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.7,
+    0.06
+   ]
+  },
+  {
+   "name": "w5H",
+   "pos": [
+    1.78,
+    2.6,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.06,
+    0.06,
+    0.6
+   ]
+  },
+  {
+   "name": "w5S",
+   "pos": [
+    1.77,
+    2.13,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.2,
+    0.08,
+    0.86
+   ]
+  },
+  {
+   "name": "g1F",
+   "pos": [
+    0,
+    2.5,
+    2.1
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.78,
+    0.88,
+    0.08
+   ]
+  },
+  {
+   "name": "g1",
+   "pos": [
+    0,
+    2.5,
+    2.13
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.6,
+    0.7,
+    0.08
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "g2F",
+   "pos": [
+    0,
+    2.5,
+    -2.1
+   ],
+   "shape": "box",
+   "color": "#e8dfca",
+   "size": [
+    0.78,
+    0.88,
+    0.08
+   ]
+  },
+  {
+   "name": "g2",
+   "pos": [
+    0,
+    2.5,
+    -2.13
+   ],
+   "shape": "box",
+   "color": "#ffe0a0",
+   "size": [
+    0.6,
+    0.7,
+    0.08
+   ],
+   "glow": 0.75
+  },
+  {
+   "name": "box1",
+   "pos": [
+    1.9,
+    0.72,
+    -1.3
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.26,
+    0.18,
+    0.8
+   ]
+  },
+  {
+   "name": "bf1",
+   "pos": [
+    1.92,
+    0.88,
+    -1.5
+   ],
+   "shape": "octa",
+   "color": "#ff7f9e",
+   "radius": 0.11
+  },
+  {
+   "name": "bf2",
+   "pos": [
+    1.92,
+    0.9,
+    -1.25
+   ],
+   "shape": "octa",
+   "color": "#ffe27a",
+   "radius": 0.11
+  },
+  {
+   "name": "bf3",
+   "pos": [
+    1.92,
+    0.88,
+    -1.05
+   ],
+   "shape": "octa",
+   "color": "#ff7f9e",
+   "radius": 0.11
+  },
+  {
+   "name": "box2",
+   "pos": [
+    1.9,
+    0.72,
+    1.3
+   ],
+   "shape": "box",
+   "color": "#735030",
+   "size": [
+    0.26,
+    0.18,
+    0.8
+   ]
+  },
+  {
+   "name": "bf4",
+   "pos": [
+    1.92,
+    0.88,
+    1.1
+   ],
+   "shape": "octa",
+   "color": "#ffffff",
+   "radius": 0.11
+  },
+  {
+   "name": "bf5",
+   "pos": [
+    1.92,
+    0.9,
+    1.35
+   ],
+   "shape": "octa",
+   "color": "#ff7f9e",
+   "radius": 0.11
+  }
+ ],
+ "emitters": [
+  {
+   "offset": [
+    -0.7,
+    6.05,
+    -0.9
+   ],
+   "color": "#d9d6d0",
+   "rate": 1.6,
+   "rise": 0.7,
+   "life": 1.8,
+   "size": 0.32,
+   "spread": 0.12
+  }
+ ]
+}

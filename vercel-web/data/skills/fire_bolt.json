@@ -1,29 +1,30 @@
 {
-  "id": "fire_bolt",
-  "name": "Fire Bolt",
-  "icon": "🔥",
-  "type": "projectile",
-  "damage": 13,
-  "damageType": "fire",
-  "cooldown": 0.55,
-  "range": 10,
-  "speed": 15,
-  "radius": 0.3,
-  "color": "#ff8a3d",
-  "size": 0.22,
-  "model": "proj_fireball",
-  "anim": [
-    "cast_thrust"
-  ],
-  "sound": "cast",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "description": "A small fireball. Crits set monsters burning.",
-  "mana": 2.0,
-  "attack": true,
-  "explode": {
-    "radius": 1.0,
-    "damage": 0.5
-  },
-  "form": "magic_bolt"
+ "id": "fire_bolt",
+ "name": "Fire Bolt",
+ "icon": "🔥",
+ "type": "projectile",
+ "damage": 13,
+ "damageType": "fire",
+ "cooldown": 0.55,
+ "range": 10,
+ "speed": 15,
+ "radius": 0.3,
+ "color": "#ff8a3d",
+ "size": 0.22,
+ "model": "proj_fireball",
+ "anim": [
+  "cast_thrust"
+ ],
+ "sound": "cast",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "A small fireball. Crits set monsters burning.",
+ "mana": 2.0,
+ "attack": true,
+ "explode": {
+  "radius": 1.0,
+  "damage": 0.5
+ },
+ "form": "magic_bolt",
+ "school": "spell"
 }

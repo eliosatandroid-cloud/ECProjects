@@ -1,23 +1,29 @@
 {
-  "id": "spin_dance",
-  "name": "Spinning Dance",
-  "icon": "🌀",
-  "type": "spindance",
-  "movement": "harlequin",
-  "weaponNot": [
-    "twoHanded"
-  ],
-  "damageType": "physical",
-  "color": "#ff9fd6",
-  "sound": "swing",
-  "distance": 5,
-  "duration": 0.3,
-  "width": 1.2,
-  "damage": 6,
-  "cooldown": 5,
-  "mana": 6,
-  "buffTime": 3,
-  "attackSpeed": 0.15,
-  "crit": 0.05,
-  "description": "Your dodge (Harlequin, not with a two-handed weapon). Spin away, nicking whatever you pass; for 3 s after you attack 15% faster with +5% crit chance."
+ "id": "spin_dance",
+ "name": "Spinning Dance",
+ "icon": "🌀",
+ "type": "spindance",
+ "movement": "harlequin",
+ "weaponNot": [
+  "twoHanded"
+ ],
+ "damageType": "physical",
+ "color": "#ff9fd6",
+ "sound": "swing",
+ "distance": 5,
+ "duration": 0.3,
+ "width": 1.2,
+ "damage": 6,
+ "cooldown": 5,
+ "mana": 6,
+ "buffTime": 3,
+ "attackSpeed": 0.15,
+ "crit": 0.05,
+ "description": "Your dodge (Harlequin, not with a two-handed weapon). Spin away, nicking whatever you pass; for 3 s after you attack 15% faster with +5% crit chance.",
+ "school": "attack",
+ "tags": [
+  "Attack",
+  "Dodge",
+  "Melee"
+ ]
 }

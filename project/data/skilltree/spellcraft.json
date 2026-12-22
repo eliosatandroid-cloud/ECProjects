@@ -1,28 +1,28 @@
 {
-  "id": "spellcraft",
-  "branch": "spellcasting",
-  "name": "Spellcraft",
-  "icon": "📖",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 1,
-    "growth": 1.35
+ "id": "spellcraft",
+ "branch": "spellcasting",
+ "name": "Spellcraft",
+ "icon": "📖",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "spellDamage",
+   "mode": "add",
+   "perPoint": 0.05
   },
-  "effects": [
-    {
-      "stat": "spellDamage",
-      "mode": "add",
-      "perPoint": 0.05
-    },
-    {
-      "stat": "spellCost",
-      "mode": "add",
-      "perPoint": 0.02
-    }
-  ],
-  "description": "+5% active skill damage per point. Each point: skills cost 2% more mana."
+  {
+   "stat": "spellCost",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+5% damage with spells (basic spell and spell skills) per point. Each point: they cost 2% more mana."
 }

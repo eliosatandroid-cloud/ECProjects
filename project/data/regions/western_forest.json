@@ -2,7 +2,7 @@
   "id": "western_forest",
   "order": 4,
   "name": "Western Forest",
-  "music": "woods_loop.mid",
+  "music": "canopy_loop.mid",
   "description": "Old forest full of still, deep pools. Nothing can wade across them, but arrows and spells fly over just fine: build on the banks and shoot across.",
   "size": {
     "base": 76,

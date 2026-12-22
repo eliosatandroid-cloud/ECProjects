@@ -1,29 +1,30 @@
 {
-  "id": "shield_swing",
-  "name": "Shield Swing",
-  "icon": "🛡",
-  "type": "melee",
-  "active": true,
-  "weapon": [
-    "shield"
-  ],
-  "damageType": "physical",
-  "color": "#e8d7a8",
-  "sound": "clang",
-  "damage": 20,
-  "range": 2.4,
-  "arc": 150,
-  "knockback": 1.0,
-  "cooldown": 5,
-  "mana": 10,
-  "anim": [
-    "slash"
-  ],
-  "description": "Bash everything in front of you with your shield: physical damage and a hard knockback.",
-  "tags": [
-    "Attack",
-    "Melee",
-    "Shield",
-    "Area"
-  ]
+ "id": "shield_swing",
+ "name": "Shield Swing",
+ "icon": "🛡",
+ "type": "melee",
+ "active": true,
+ "weapon": [
+  "shield"
+ ],
+ "damageType": "physical",
+ "color": "#e8d7a8",
+ "sound": "clang",
+ "damage": 20,
+ "range": 2.4,
+ "arc": 150,
+ "knockback": 1.0,
+ "cooldown": 5,
+ "mana": 10,
+ "anim": [
+  "slash"
+ ],
+ "description": "Bash everything in front of you with your shield: physical damage and a hard knockback.",
+ "tags": [
+  "Attack",
+  "Melee",
+  "Shield",
+  "Area"
+ ],
+ "school": "attack"
 }

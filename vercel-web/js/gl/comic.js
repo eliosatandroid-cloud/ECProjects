@@ -64,6 +64,8 @@ vec3 paintIt(vec3 b, float ny, float w){
   }
   return b*(0.94 + 0.07*smoothstep(0.40,0.43,w) + 0.08*smoothstep(0.56,0.585,w));
 }
+uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
+vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
 uniform vec3 u_texP; // on (0/1), strength, unused
 // v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
@@ -89,7 +91,7 @@ void main() {
   vec3 base = v_col.rgb * u_color;
   if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
-  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12); }
+  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz); }
   else lit = base * (amb + u_sun * d);
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && n.y > 0.98 && v_lp.y < 0.06 && u_alpha > 0.99) ? 0.0 : u_alpha);
@@ -162,6 +164,8 @@ vec3 paintIt(vec3 b, float ny, float w){
   }
   return b*(0.94 + 0.07*smoothstep(0.40,0.43,w) + 0.08*smoothstep(0.56,0.585,w));
 }
+uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
+vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
 uniform vec3 u_texP; // on (0/1), strength, unused
 // v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
@@ -188,7 +192,7 @@ void main() {
   vec3 base = v_col.rgb * v_tint;
   if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
-  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12); }
+  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz); }
   else lit = base * (amb + u_sun * d);
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
@@ -323,7 +327,7 @@ export const comicMethods = {
         T = T.map((f) => f.map(nz));
         for (let k = 0; k < 2; k++) T = T.flatMap(([p, q, o]) => { const x = mid(p, q), y = mid(q, o), z = mid(o, p); return [[p, x, z], [x, q, y], [z, y, o], [x, y, z]]; });
         const P = new Float32Array(T.flat(2)); F.ballN = P.length / 3; F.ball = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, F.ball); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW);
-        F.noise = noiseTexture(gl);
+        this.noise();
         for (const P of [F.main, F.mainI, F.puff]) { gl.useProgram(P.p); gl.uniform1i(P.u.u_noise, 2); }
         this.fx = F;
       } catch (err) { console.warn('Comic look is off:', err.message); look = 'classic'; this.lookErr = err.message; }
@@ -334,6 +338,9 @@ export const comicMethods = {
     this.look = look; this.comic = look !== 'classic';
     return look;
   },
+
+  /** The ready-made noise picture (made at the first use, on texture unit 2). */
+  noise() { return this.noiseTex || (this.noiseTex = noiseTexture(this.gl)); },
 
   comicTarget() {
     const gl = this.gl, F = this.fx, k = this.look === 'light' ? 0.7 : 1, W = Math.max(2, Math.round(this.width * k)), H = Math.max(2, Math.round(this.height * k));

@@ -1,31 +1,31 @@
 {
-  "id": "atk_harlequin_root",
-  "branch": "attack",
-  "name": "Twin Slash",
-  "icon": "⚔",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "diamond",
-    "base": 1,
-    "growth": 1.35
+ "id": "atk_harlequin_root",
+ "branch": "attack",
+ "name": "Twin Slash",
+ "icon": "⚔",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "perPoint": 0.05
   },
-  "effects": [
-    {
-      "stat": "attackDamage",
-      "mode": "mult",
-      "perPoint": 0.05
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "Your attack, from your Sword, Dagger: Two quick blades, over and over. +5% attack damage per point. Each point: attacks cost +0.05 mana.",
-  "classes": [
-    "harlequin"
-  ]
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Your basic attack, from your Sword, Dagger: Two quick blades, over and over. +5% basic attack damage per point. Each point: your basic attack costs +0.05 mana.",
+ "classes": [
+  "harlequin"
+ ]
 }

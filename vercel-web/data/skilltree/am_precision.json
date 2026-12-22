@@ -1,0 +1,26 @@
+{
+ "id": "am_precision",
+ "branch": "attack_mastery",
+ "name": "Deadly Precision",
+ "icon": "🎯",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.3
+ },
+ "effects": [
+  {
+   "stat": "attackCrit",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "+1% critical strike chance with attacks (basic attack and attack skills) per point. No limit: over 100%, the rest is the chance of a double critical hit.",
+ "requires": [
+  "am_reserves"
+ ]
+}

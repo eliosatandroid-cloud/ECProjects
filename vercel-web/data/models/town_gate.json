@@ -1,0 +1,442 @@
+{
+ "id": "town_gate",
+ "note": "The town gate: brick piers, shut double doors and a hanging sign (4 m along X, front +Z).",
+ "parts": [
+  {
+   "name": "pfoot-1",
+   "pos": [
+    -1.75,
+    0.15,
+    0
+   ],
+   "shape": "box",
+   "color": "#7c766b",
+   "size": [
+    1.0,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "name": "pier-1",
+   "pos": [
+    -1.75,
+    1.55,
+    0
+   ],
+   "shape": "box",
+   "color": "#a8553f",
+   "size": [
+    0.78,
+    2.6,
+    0.78
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 1.1
+  },
+  {
+   "name": "pcap-1",
+   "pos": [
+    -1.75,
+    2.93,
+    0
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.98,
+    0.16,
+    0.98
+   ]
+  },
+  {
+   "name": "ball-1",
+   "pos": [
+    -1.75,
+    3.2,
+    0
+   ],
+   "shape": "sphere",
+   "color": "#b3ad9f",
+   "radius": 0.22,
+   "detail": 8
+  },
+  {
+   "name": "leaf-1",
+   "pos": [
+    -0.68,
+    1.0,
+    0
+   ],
+   "shape": "box",
+   "color": "#8a6238",
+   "size": [
+    1.3,
+    1.9,
+    0.12
+   ]
+  },
+  {
+   "name": "brA-1",
+   "pos": [
+    -0.68,
+    1.6,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    1.3,
+    0.14,
+    0.06
+   ]
+  },
+  {
+   "name": "brB-1",
+   "pos": [
+    -0.68,
+    0.45,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    1.3,
+    0.14,
+    0.06
+   ]
+  },
+  {
+   "name": "brC-1",
+   "pos": [
+    -0.68,
+    1.02,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    0.12,
+    1.55,
+    0.05
+   ],
+   "rot": [
+    0,
+    0,
+    -42
+   ]
+  },
+  {
+   "name": "ring-1",
+   "pos": [
+    -0.16,
+    1.05,
+    0.13
+   ],
+   "shape": "torus",
+   "color": "#c9a24a",
+   "radius": 0.1,
+   "tube": 0.025,
+   "detail": 10
+  },
+  {
+   "name": "lamp-1",
+   "pos": [
+    -1.75,
+    1.95,
+    0.47
+   ],
+   "shape": "box",
+   "color": "#ffd98a",
+   "size": [
+    0.2,
+    0.3,
+    0.16
+   ],
+   "glow": 0.95
+  },
+  {
+   "name": "pfoot1",
+   "pos": [
+    1.75,
+    0.15,
+    0
+   ],
+   "shape": "box",
+   "color": "#7c766b",
+   "size": [
+    1.0,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "name": "pier1",
+   "pos": [
+    1.75,
+    1.55,
+    0
+   ],
+   "shape": "box",
+   "color": "#a8553f",
+   "size": [
+    0.78,
+    2.6,
+    0.78
+   ],
+   "texture": "art/textures/bricks.svg",
+   "texScale": 1.1
+  },
+  {
+   "name": "pcap1",
+   "pos": [
+    1.75,
+    2.93,
+    0
+   ],
+   "shape": "box",
+   "color": "#b3ad9f",
+   "size": [
+    0.98,
+    0.16,
+    0.98
+   ]
+  },
+  {
+   "name": "ball1",
+   "pos": [
+    1.75,
+    3.2,
+    0
+   ],
+   "shape": "sphere",
+   "color": "#b3ad9f",
+   "radius": 0.22,
+   "detail": 8
+  },
+  {
+   "name": "leaf1",
+   "pos": [
+    0.68,
+    1.0,
+    0
+   ],
+   "shape": "box",
+   "color": "#8a6238",
+   "size": [
+    1.3,
+    1.9,
+    0.12
+   ]
+  },
+  {
+   "name": "brA1",
+   "pos": [
+    0.68,
+    1.6,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    1.3,
+    0.14,
+    0.06
+   ]
+  },
+  {
+   "name": "brB1",
+   "pos": [
+    0.68,
+    0.45,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    1.3,
+    0.14,
+    0.06
+   ]
+  },
+  {
+   "name": "brC1",
+   "pos": [
+    0.68,
+    1.02,
+    0.08
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    0.12,
+    1.55,
+    0.05
+   ],
+   "rot": [
+    0,
+    0,
+    42
+   ]
+  },
+  {
+   "name": "ring1",
+   "pos": [
+    0.16,
+    1.05,
+    0.13
+   ],
+   "shape": "torus",
+   "color": "#c9a24a",
+   "radius": 0.1,
+   "tube": 0.025,
+   "detail": 10
+  },
+  {
+   "name": "lamp1",
+   "pos": [
+    1.75,
+    1.95,
+    0.47
+   ],
+   "shape": "box",
+   "color": "#ffd98a",
+   "size": [
+    0.2,
+    0.3,
+    0.16
+   ],
+   "glow": 0.95
+  },
+  {
+   "name": "beam",
+   "pos": [
+    0,
+    3.15,
+    0
+   ],
+   "shape": "box",
+   "color": "#5a3d26",
+   "size": [
+    3.0,
+    0.22,
+    0.3
+   ]
+  },
+  {
+   "name": "beam2",
+   "pos": [
+    0,
+    3.5,
+    0
+   ],
+   "shape": "box",
+   "color": "#5a3d26",
+   "size": [
+    2.2,
+    0.14,
+    0.24
+   ]
+  },
+  {
+   "name": "sign",
+   "pos": [
+    0,
+    2.62,
+    0.05
+   ],
+   "shape": "box",
+   "color": "#8a6238",
+   "size": [
+    1.7,
+    0.62,
+    0.12
+   ]
+  },
+  {
+   "name": "signRim",
+   "pos": [
+    0,
+    2.62,
+    0.045
+   ],
+   "shape": "box",
+   "color": "#4a3220",
+   "size": [
+    1.86,
+    0.78,
+    0.06
+   ]
+  },
+  {
+   "name": "signSun",
+   "pos": [
+    0,
+    2.62,
+    0.13
+   ],
+   "shape": "cylinder",
+   "color": "#ffd36a",
+   "radiusTop": 0.18,
+   "radiusBottom": 0.18,
+   "height": 0.05,
+   "detail": 10,
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "glow": 0.4
+  },
+  {
+   "name": "chainL",
+   "pos": [
+    -0.7,
+    2.98,
+    0.05
+   ],
+   "shape": "box",
+   "color": "#2f2a26",
+   "size": [
+    0.04,
+    0.22,
+    0.04
+   ]
+  },
+  {
+   "name": "chainR",
+   "pos": [
+    0.7,
+    2.98,
+    0.05
+   ],
+   "shape": "box",
+   "color": "#2f2a26",
+   "size": [
+    0.04,
+    0.22,
+    0.04
+   ]
+  },
+  {
+   "name": "signSunB",
+   "pos": [
+    0,
+    2.62,
+    -0.03
+   ],
+   "shape": "cylinder",
+   "color": "#ffd36a",
+   "radiusTop": 0.18,
+   "radiusBottom": 0.18,
+   "height": 0.05,
+   "detail": 10,
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "glow": 0.4
+  }
+ ]
+}

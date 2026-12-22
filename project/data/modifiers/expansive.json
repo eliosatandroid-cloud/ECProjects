@@ -1,19 +1,19 @@
 {
-  "id": "expansive",
-  "text": "+{0} skill area",
-  "tags": [
-    "spell",
-    "offhand"
-  ],
-  "weight": 5,
-  "minLevel": 1,
-  "effects": [
-    {
-      "stat": "spellArea",
-      "mode": "add",
-      "min": 0.05,
-      "max": 0.12
-    }
-  ],
-  "prefix": "Expansive"
+ "id": "expansive",
+ "text": "+{0} spell area",
+ "tags": [
+  "spell",
+  "offhand"
+ ],
+ "weight": 5,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "spellArea",
+   "mode": "add",
+   "min": 0.05,
+   "max": 0.12
+  }
+ ],
+ "prefix": "Expansive"
 }

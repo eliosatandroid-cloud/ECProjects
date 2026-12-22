@@ -1,25 +1,25 @@
 {
-  "id": "atk_warrior_form_earthsplitter",
-  "branch": "attack",
-  "name": "Earthsplitter",
-  "icon": "🌋",
-  "pos": [
-    1,
-    3
-  ],
-  "cost": {
-    "gem": "onyx",
-    "base": 4,
-    "growth": 1.35
-  },
-  "effects": [],
-  "description": "New attack form: A slow, crushing blow into the ground. Crits quake. Once learned, choose it with \"Use this attack\". Costs 2.9 mana per attack.",
-  "maxPoints": 1,
-  "requires": [
-    "atk_warrior_thrift"
-  ],
-  "classes": [
-    "warrior"
-  ],
-  "unlockAttack": "earthsplitter"
+ "id": "atk_warrior_form_earthsplitter",
+ "branch": "attack",
+ "name": "Earthsplitter",
+ "icon": "🌋",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack: A slow, crushing blow into the ground. Crits quake. Once learned, choose it with \"Use this attack\". Costs 2.9 mana per attack.",
+ "maxPoints": 1,
+ "requires": [
+  "atk_warrior_thrift"
+ ],
+ "classes": [
+  "warrior"
+ ],
+ "unlockAttack": "earthsplitter"
 }

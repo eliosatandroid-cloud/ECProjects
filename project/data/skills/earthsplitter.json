@@ -1,24 +1,25 @@
 {
-  "id": "earthsplitter",
-  "name": "Earthsplitter",
-  "icon": "🌋",
-  "type": "melee",
-  "damage": 30,
-  "damageType": "seismic",
-  "cooldown": 1.1,
-  "range": 3.0,
-  "arc": 70,
-  "knockback": 1.0,
-  "color": "#d9a35b",
-  "anim": [
-    "swing_dual",
-    "swing_1h"
-  ],
-  "sound": "thud",
-  "critChance": 0.05,
-  "critMultiplier": 1.5,
-  "description": "A slow, crushing blow into the ground. Crits quake.",
-  "mana": 2.9,
-  "attack": true,
-  "form": "slash"
+ "id": "earthsplitter",
+ "name": "Earthsplitter",
+ "icon": "🌋",
+ "type": "melee",
+ "damage": 30,
+ "damageType": "seismic",
+ "cooldown": 1.1,
+ "range": 3.0,
+ "arc": 70,
+ "knockback": 1.0,
+ "color": "#d9a35b",
+ "anim": [
+  "swing_dual",
+  "swing_1h"
+ ],
+ "sound": "thud",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "A slow, crushing blow into the ground. Crits quake.",
+ "mana": 2.9,
+ "attack": true,
+ "form": "slash",
+ "school": "attack"
 }

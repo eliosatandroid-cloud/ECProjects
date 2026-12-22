@@ -1,28 +1,28 @@
 {
-  "id": "power",
-  "branch": "power",
-  "name": "Power",
-  "icon": "💪",
-  "pos": [
-    1,
-    0
-  ],
-  "cost": {
-    "gem": "diamond",
-    "base": 1,
-    "growth": 1.35
+ "id": "power",
+ "branch": "power",
+ "name": "Power",
+ "icon": "💪",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "damage",
+   "mode": "mult",
+   "perPoint": 0.06
   },
-  "effects": [
-    {
-      "stat": "damage",
-      "mode": "mult",
-      "perPoint": 0.06
-    },
-    {
-      "stat": "attackManaCost",
-      "mode": "add",
-      "perPoint": 0.05
-    }
-  ],
-  "description": "+6% hero damage (every type) per point. Each point: attacks cost +0.05 mana."
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+6% hero damage (every type, attacks and skills) per point. Each point: your basic attack costs +0.05 mana."
 }

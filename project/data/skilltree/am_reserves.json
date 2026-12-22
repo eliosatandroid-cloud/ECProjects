@@ -1,0 +1,26 @@
+{
+ "id": "am_reserves",
+ "branch": "attack_mastery",
+ "name": "Deep Reserves",
+ "icon": "🏺",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "maxMana",
+   "mode": "mult",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% maximum mana per point.",
+ "requires": [
+  "am_measured"
+ ]
+}
