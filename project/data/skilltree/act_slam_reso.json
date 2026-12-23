@@ -1,0 +1,28 @@
+{
+  "id": "act_slam_reso",
+  "branch": "slam",
+  "name": "Resonance",
+  "icon": "🔔",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_reso",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Every monster a Slam strikes shortens its recharge by 0.05 s per point (the first 8 monsters count; up to 10 points).",
+  "maxPoints": 10,
+  "requires": [
+    "act_slam_echo"
+  ],
+  "tab": "active"
+}

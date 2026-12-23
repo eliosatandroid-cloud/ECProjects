@@ -1,0 +1,45 @@
+{
+  "id": "slam",
+  "name": "Slam",
+  "icon": "⛏",
+  "type": "wave",
+  "damage": 30,
+  "damageType": "physical",
+  "also": {
+    "type": "seismic",
+    "share": 0.6
+  },
+  "cooldown": 7,
+  "mana": 14,
+  "range": 7,
+  "width": 1.6,
+  "widthEnd": 3.2,
+  "ahead": 0.8,
+  "delay": 0.24,
+  "waveTime": 0.42,
+  "knockback": 1.2,
+  "stun": 0.4,
+  "epicentre": 2.4,
+  "faultTime": 3,
+  "resoMax": 8,
+  "color": "#e0a860",
+  "weapon": [
+    "hammer"
+  ],
+  "anim": [
+    "slam"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.6,
+  "description": "Slam your hammer into the ground (needs a hammer, mace or morning star): a shockwave runs 7 m forward and strikes everything on its way for physical and seismic damage, with a short stun.",
+  "tags": [
+    "Attack",
+    "Melee",
+    "Hammer",
+    "Area",
+    "Stun"
+  ],
+  "active": true,
+  "school": "attack"
+}

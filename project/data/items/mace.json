@@ -25,8 +25,13 @@
       "stat": "armourPierce",
       "mode": "add",
       "value": 0.15
+    },
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.05
     }
   ],
-  "description": "A one-handed flanged mace: knocks enemies back and punches through armour.",
+  "description": "A one-handed flanged mace: knocks enemies back and punches through armour. Counts as a hammer for hammer skills.",
   "minDropLevel": 3
 }

@@ -13,7 +13,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
-  northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, hudScale: 1, healthBars: true,
+  northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'p' },
 };
@@ -103,7 +103,7 @@ function splitMastery(p) {
   p.mastery = 24;
   const H = p.hero || {}; let a = 0, s = 0;
   for (const [id, r] of Object.entries(H)) if (r > 0 && id.startsWith('act_')) { if (SPELL_ACTS.includes(id.slice(4))) s++; else if (ATTACK_ACTS.includes(id.slice(4))) a++; }
-  const fights = a !== s ? a > s : ['warrior', 'harlequin', 'ranger', 'beastmaster'].includes(p.classId);
+  const fights = a !== s ? a > s : ['warrior', 'harlequin', 'ranger', 'beastmaster', 'engineer'].includes(p.classId);
   for (const [from, to] of fights ? Object.entries(TWIN) : [['attack_area', 'spell_area']]) if (H[from] > 0) { H[to] = (H[to] || 0) + H[from]; delete H[from]; }
 }
 
@@ -303,7 +303,7 @@ export function attackForms(data, profile, classId) {
   const wa = out[0];
   for (const n of Object.values(data.skilltree)) {
     // a form works with the weapon whose attack it is a form of
-    if (n.unlockAttack && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockAttack] && data.skills[n.unlockAttack].form === wa) out.push(n.unlockAttack);
+    if (n.unlockAttack && (profile.hero[n.id] || 0) > 0 && data.skills[n.unlockAttack] && (data.skills[n.unlockAttack].form === wa || data.skills[n.unlockAttack].form === (data.skills[wa] || {}).like)) out.push(n.unlockAttack);
   }
   return out.filter(Boolean);
 }
@@ -600,6 +600,7 @@ export function heldTags(data, profile, classId) {
   for (const slot of ['mainHand', 'offHand']) {
     const it = data.items[eq[slot]]; if (!it || !it.attack) continue;
     out.add(it.kind);
+    if (it.kind === 'mace') out.add('hammer'); // v37: maces and the morning star work for hammer skills
     if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
     if (it.twoHanded) out.add('twoHanded');
   }

@@ -3,7 +3,8 @@
 import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, shieldOnBack, SHIELD_BACK, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
-import { TYPES, hitExtras, typeDamageStat, mastery, schoolOf } from './dmg.js';
+import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
+import { engineerMethods } from './engineer.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1498,6 +1499,7 @@ export class World {
         this.emit({ k: 'dash', pid: P.pid, x: h.x, z: h.z, sound: sk.sound });
         break;
       }
+      case 'quickfix': this.quickFix(P, sk, mkHit, dashTo); break; // v37 (Engineer)
       default: return this.heroDash(P, { mx: dx, mz: dz });
     }
   }
@@ -1612,6 +1614,7 @@ export class World {
       if (c > 0) { mainShare -= c; extra.push({ type: t, share: c * (st[typeDamageStat(t)] || 1) / (st[typeDamageStat(ty)] || 1) }); }
     }
     if (pb && pb.stat === 'elemental') extra.push({ type: pb.el, share: pb.value });
+    if (sk.also) extra.push({ type: sk.also.type, share: sk.also.share * (st[typeDamageStat(sk.also.type)] || 1) / (st[typeDamageStat(ty)] || 1) }); // v37: a skill of two damage types (Slam)
     const hit = { mainShare, pierceArm: st.armourPierce || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce, attack: schoolOf(sk) === 'attack' };
     if (!isSkill && !weak) hit.crit += (st.basicCrit || 0) + M.crit; // the Basic Attack branch's crit passives: the basic attack only
     if (!isSkill) hit.critMul += M.critDmg;
@@ -1711,6 +1714,8 @@ export class World {
         break;
       }
       case 'roar': this.roarBuff(P, sk, area); break;
+      case 'wave': this.slamWave(P, sk, hit, area, face); break; // v37
+      case 'overdrive': this.overdrive(P, sk, area); break; // v37
       case 'buff': {
         const pw = 1 + this.skillMod(P, sk, 'damage'), dur = sk.duration * (1 + this.skillMod(P, sk, 'duration'));
         const b = { ...sk.buff }; for (const k of Object.keys(b)) if (typeof b[k] === 'number') b[k] *= pw;
@@ -1742,7 +1747,7 @@ export class World {
     L.rows.forEach((row, ri) => {
       let pool = row.options.filter((o) => (!o.weapon || o.weapon === kind) && (!o.school || o.school === schoolOf(this.data.skills[P.attack])));
       for (let c = 0; c < 3 && pool.length; c++) {
-        const wts = pool.map((o) => 1 + (L.repeatBoost || 0) * Math.min(L.repeatCap || 5, picks[o.id] || 0));
+        const wts = pool.map((o) => (o.w || 1) * (1 + (L.repeatBoost || 0) * Math.min(L.repeatCap || 5, picks[o.id] || 0)));
         let r = Math.random() * wts.reduce((a, b) => a + b, 0), k = 0;
         while (k < pool.length - 1 && (r -= wts[k]) > 0) k++;
         cols[c][ri] = pool[k].id; pool = pool.filter((_, i) => i !== k);
@@ -1769,6 +1774,7 @@ export class World {
       const o = this.levelCard(id); if (!o) continue;
       for (const e of o.stats || []) { if (!(e.stat in st)) st[e.stat] = 0; if (e.mode === 'mult') st[e.stat] *= factor(e.value); else st[e.stat] += e.value; }
       if (o.hero && o.hero.dmgTaken) P.lm.dmgTaken *= o.hero.dmgTaken;
+      if (o.tower) this.addTowerCard(P, o.tower); // v37: the middle row strengthens this player's towers
       // curses and rewards add up (two +20% health cards give +40%), each total kept within game.json "levelUp.caps"
       const M = this.mods, C = (this.G.levelUp && this.G.levelUp.caps) || {}, clamp = (k, v) => (C[k] ? Math.min(C[k][1], Math.max(C[k][0], v)) : v);
       for (const [k, v] of Object.entries({ ...(o.mods || {}), ...(o.reward || {}) })) {
@@ -2400,6 +2406,7 @@ export class World {
       if (!left && e.wave > (this.bossWave || 0)) { this.bossWave = e.wave; this.emit({ k: 'bossBeaten', wave: e.wave }); this.openPortals(e.wave); }
     }
     this.kills++;
+    if (e.lastTower) this.overdriveKill(this.towers.get(e.lastTower)); // v37: Chain Reaction
     for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
     this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: e.boss, ench: e.ench });
     if (e.lastHero && this.t - (e.lastHeroT || 0) < 3) { const P = this.players.get(e.lastHero); if (P && P.stats.manaOnKill) P.hero.mana = Math.min(P.hero.maxMana, P.hero.mana + P.stats.manaOnKill); if (P && P.stats.lifeOnKill && !P.hero.dead) P.hero.hp = Math.min(P.hero.maxHp, P.hero.hp + P.stats.lifeOnKill); }
@@ -2564,6 +2571,7 @@ export class World {
       levels: o.levels || Object.fromEntries(Object.keys(def.upgrades || {}).map((k) => [k, 0])), specials: o.specials || {}, invested: o.invested || 0, stones: o.stones || 0,
       cd: 0.4, aim: o.aim || 0, hp: 1, maxHp: 1, lastHit: -99, built: o.built === undefined ? this.t : o.built, kills: 0, dealt: 0, target: 0, flash: 0, ver: o.ver || 0, scanT: 0, spikeT: 0 };
     t.mods = towerTreeMods(this.data, (owner || this.players.get(this.hostPid)).profile, o.type);
+    t.cards = (owner && owner.towerCards) || null; // v37: level-up cards for towers
     return t;
   }
 
@@ -2576,7 +2584,8 @@ export class World {
 
   /** Effective tower stats: base attack, gold levels, energy stone specials, permanent trees (primary + evolution). */
   recalcTower(t, fresh) {
-    const def = t.def, A = def.attack || {}, U = def.upgrades || {}, M = t.mods, add = M.add, mult = M.mult;
+    const def = t.def, A = def.attack || {}, U = def.upgrades || {}, M = t.mods, V = t.cards, mult = M.mult, card = (k) => (V ? factor(V.mult[k]) : 1); // (v37: the level-up cards multiply what the trees give)
+    const add = V ? { ...M.add } : M.add; if (V) for (const [k, v] of Object.entries(V.add)) add[k] = (add[k] || 0) + v;
     const sp = {}; // summed special effects
     for (const s of def.specials || []) {
       const rk = t.specials[s.id] || 0;
@@ -2585,10 +2594,10 @@ export class World {
     // gold upgrades: "step"/"cap" = closer and closer to the cap; "perLevel" = a flat bonus per level, no limit
     const bonus = (key, capAdd = 0) => { const u = U[key], lv = t.levels[key] || 0; if (!u) return 0; return u.perLevel ? u.perLevel * lv : capBonus(lv, u.step, (u.cap || 1) + capAdd); };
     const S = {};
-    S.damage = (A.damage || 0) * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage);
-    S.range = (A.range || 0) * (1 + bonus('range', sp.rangeCap || 0)) * factor(mult.range);
-    S.rate = (A.rate || 0) * (1 + bonus('rate', sp.rateCap || 0)) * factor(mult.rate);
-    S.aoe = (1 + (sp.aoe || 0)) * factor(mult.aoe);
+    S.damage = (A.damage || 0) * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage) * card('damage');
+    S.range = (A.range || 0) * (1 + bonus('range', sp.rangeCap || 0)) * factor(mult.range) * card('range');
+    S.rate = (A.rate || 0) * (1 + bonus('rate', sp.rateCap || 0)) * factor(mult.rate) * card('rate');
+    S.aoe = (1 + (sp.aoe || 0)) * factor(mult.aoe) * card('aoe');
     S.crit = (A.critChance || 0) + (add.critChance || 0);
     S.critMul = (A.critMultiplier || 1.5) + (add.critDamage || 0);
     S.extraShots = (sp.extraProjChance || 0) + (add.extraProjChance || 0);
@@ -2600,7 +2609,7 @@ export class World {
     S.slowDur = A.slow ? A.slow.duration + (sp.slowDuration || 0) + (add.slowDuration || 0) : 0;
     S.splash = (A.splash || 0) * S.aoe;
     S.explode = (A.explode || 0) * S.aoe;
-    if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe); // Frost Reach grows the ring past the gold limit
+    if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe) * card('aoe'); // Frost Reach grows the ring past the gold limit
     S.ground = A.ground ? { radius: A.ground.radius * S.aoe, duration: A.ground.duration + (sp.groundDuration || 0) + (add.groundDuration || 0), dps: A.ground.dps * (1 + (sp.groundDps || 0)) * factor(mult.groundDps), kind: A.ground.kind } : null;
     // resistances (Stone Walls): per damage type plus "all", never above 90%; reflection of melee damage
     const all = (sp.resistAll || 0) + (add.resistAll || 0);
@@ -2615,9 +2624,9 @@ export class World {
     S.armourPierce = Math.min(1, add.armourPierce || 0);                     // share of monster armour ignored
     S.bounty = add.bounty || 0;                                              // more gold from monsters it kills
     S.chains = (A.chains || 0) + (sp.chains || 0) + (add.chains || 0);       // Storm Tower: extra jumps of each bolt
-    S.turn = (A.turnSpeed || (this.G.towers && this.G.towers.turnSpeed) || 240) * factor(mult.turnSpeed) * (1 + (sp.turnSpeed || 0)); // degrees a second the turret turns
+    S.turn = (A.turnSpeed || (this.G.towers && this.G.towers.turnSpeed) || 240) * factor(mult.turnSpeed) * (1 + (sp.turnSpeed || 0)) * card('turnSpeed'); // degrees a second the turret turns
     if (A.type === 'heal') { // Healing Tower: share of max health per pulse; evolution: an aura for the towers around it
-      S.heal = (A.heal || 0.05) * (1 + bonus('heal', sp.healCap || 0)) * factor(mult.heal);
+      S.heal = (A.heal || 0.05) * (1 + bonus('heal', sp.healCap || 0)) * factor(mult.heal) * card('damage');
       S.healFlat = (A.healFlat || 0) * (1 + bonus('heal', sp.healCap || 0));
       S.healHero = (A.healHeroes || 0) * (1 + (sp.heroHeal || 0)) * factor(mult.heal);
       S.guard = (sp.guard || 0) + (add.guard || 0);
@@ -2626,6 +2635,7 @@ export class World {
     // crit effects and gained damage types (tree points: critEffect, critDuration, <type>CritPower, gain<From><To> ...)
     const crAdd = { ...add };
     for (const [k, v] of Object.entries(sp)) if (k.startsWith('gain') || k.startsWith('crit') || k.endsWith('CritPower') || k === 'novaChain') crAdd[k] = (crAdd[k] || 0) + v;
+    if (V) for (const [k, v] of Object.entries(V.gain)) { const own = A.damageType || 'physical'; if (k === own) S.damage *= 1 + v; else { const g = gainStat(own, k); crAdd[g] = (crAdd[g] || 0) + v; } } // "Burning Shots": a share of each hit again as fire
     const hx = hitExtras(crAdd, A.damageType || 'physical');
     S.ce = hx.ce; S.extra = hx.extra;
     // evolution trees (the wilder side): see DATA_GUIDE.md
@@ -2643,7 +2653,7 @@ export class World {
     S.reflectRanged = add.reflectRanged || 0;
     t.evo = M.evo || 0;
     const lv = (t.levels.damage || 0) + (t.levels.range || 0) + (t.levels.rate || 0);
-    const maxHp = def.hp * factor(mult.hp) * (1 + 0.03 * lv) * (1 + bonus('hp'));
+    const maxHp = def.hp * factor(mult.hp) * card('hp') * (1 + 0.03 * lv) * (1 + bonus('hp'));
     if (fresh) t.hp = maxHp; else t.hp = Math.min(maxHp, t.hp + Math.max(0, maxHp - t.maxHp));
     t.maxHp = maxHp;
     t.S = S;
@@ -2653,7 +2663,7 @@ export class World {
   upgradeCost(t, key) {
     const u = t.def.upgrades[key];
     const A = t.mods.add || {};
-    return Math.max(1, Math.round(u.cost.base * Math.pow(u.cost.growth || 1.14, t.levels[key] || 0) * factor(t.mods.mult.upgradeCost) * (1 + (A.upgradeCostPct || 0)) * (1 - Math.min(0.9, A.upgradeCostCut || 0)) + (A.upgradeCostFlat || 0)));
+    return Math.max(1, Math.round(u.cost.base * Math.pow(u.cost.growth || 1.14, t.levels[key] || 0) * factor(t.mods.mult.upgradeCost) * (t.cards ? factor(t.cards.mult.upgradeCost) : 1) * (1 + (A.upgradeCostPct || 0)) * (1 - Math.min(0.9, A.upgradeCostCut || 0)) + (A.upgradeCostFlat || 0)));
   }
 
   upgrade(t, key, pid = this.me) {
@@ -2693,7 +2703,7 @@ export class World {
   repairCost(t) {
     if (t.hp >= t.maxHp - 0.5) return 0;
     const k = (this.G.towers && this.G.towers.repairCost) || 0.5;
-    return Math.max(1, Math.ceil(((t.maxHp - t.hp) / t.maxHp) * t.invested * k * factor(t.mods.mult.repairCost)));
+    return Math.max(1, Math.ceil(((t.maxHp - t.hp) / t.maxHp) * t.invested * k * factor(t.mods.mult.repairCost) * (t.cards ? factor(t.cards.mult.repairCost) : 1)));
   }
 
   /** Anyone may repair any tower (paying from their own gold). */
@@ -2751,6 +2761,7 @@ export class World {
     if (type === 'poison') { this.emit({ k: 'immune', id: t.id, x: t.x, z: t.z }); return; } // stone and timber cannot be poisoned
     const S = t.S || {};
     if (t.guardUntil > this.t) d *= 1 - Math.min(0.5, t.guard || 0); // Bulwark (Healing Tower)
+    if (t.od && t.od.guardUntil > this.t) { const k = (this.G.armour && this.G.armour.k) || 50; d *= (k / (k + t.od.armour)) * (1 - Math.min(0.75, t.od.resist)); } // v37: Tower Overdrive
     // a monster's blow can be a critical hit; crit resistance makes that rarer and softer
     let crit = 0;
     if (attacker && attacker.crit > 0) {
@@ -2810,7 +2821,8 @@ export class World {
   updateTowerList(dt, T, rm) {
     for (const t of this.towers.values()) {
       t.flash = Math.max(0, t.flash - dt);
-      const S = t.S;
+      const S = t.S, O = t.od ? (t.od = this.t < t.od.until ? t.od : null) : null, J = t.jury ? (t.jury = this.t < t.jury.until ? t.jury : null) : null, fast = (O ? 1 + O.rate : 1) * (J ? 1 + J.rate : 1); // v37: Tower Overdrive, Quick Fix
+      if (O && O.mend > 0 && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * O.mend * dt);
       if (this.t - t.lastHit > (T.regenAfter || 5) && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * ((T.regen || 0.03) + (S.regen || 0)) * dt);
       if (S.regenCombat > 0 && t.hp < t.maxHp) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * S.regenCombat * dt); // Living Stone
       if (S.spikes > 0) { // Earthspikes: hurts whatever stands against the wall
@@ -2824,9 +2836,9 @@ export class World {
         }
       }
       if (!t.def.attack) continue; // Stone Walls only stand there
-      if (t.def.attack.type === 'heal') { this.healPulse(t, dt, rm); continue; }
+      if (t.def.attack.type === 'heal') { this.healPulse(t, dt, rm * fast); continue; }
       const built = this.t - t.built < ((T.buildTime) || 0.6);
-      t.cd -= dt * rm;
+      t.cd -= dt * rm * fast;
       const A = t.def.attack;
       const range = (A.type === 'nova' ? S.radius : S.range) * (1 + (t.aura ? t.aura.range : 0));
       // keep aiming at the current target; with none, look again 5 times a second (not every tick)
@@ -2840,7 +2852,7 @@ export class World {
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
       let aimed = true;
       if (tgt && A.type !== 'nova') {
-        const want = Math.atan2(tgt.z - t.z, tgt.x - t.x), d = angDiff(want, t.aim), step = ((S.turn || 240) * Math.PI / 180) * dt;
+        const want = Math.atan2(tgt.z - t.z, tgt.x - t.x), d = angDiff(want, t.aim), step = ((S.turn || 240) * (O ? 1 + O.turn : 1) * Math.PI / 180) * dt;
         t.aim += Math.max(-step, Math.min(step, d));
         aimed = Math.abs(angDiff(want, t.aim)) < 0.22;
       }
@@ -2881,7 +2893,7 @@ export class World {
 
   towerHit(t) {
     const S = t.S;
-    const h = { dmg: S.damage * (1 + (t.aura ? t.aura.damage : 0)), type: t.def.attack.damageType || 'physical', crit: S.crit + (t.aura ? t.aura.crit : 0), critMul: S.critMul, kb: 0, src: 'tower', tower: t.id, ce: S.ce, extra: S.extra };
+    const O = t.od, h = { dmg: S.damage * (1 + (t.aura ? t.aura.damage : 0)) * (O ? 1 + O.dmg : 1), type: t.def.attack.damageType || 'physical', crit: S.crit + (t.aura ? t.aura.crit : 0) + (O ? O.crit : 0), critMul: S.critMul, kb: 0, src: 'tower', tower: t.id, ce: S.ce, extra: S.extra };
     if (S.mark) h.mark = S.mark;
     if (S.shred) h.shred = S.shred;
     if (S.shatter) h.shatter = S.shatter;
@@ -2930,7 +2942,7 @@ export class World {
         this.projs.push({ owner: 'tower', kind: 'lob', tower: t.id, sx: t.x, sz: t.z, sy: top, ex, ez, x: t.x, z: t.z, y: top, t: 0, dur: fl, arc: P.arc || 3, model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.5, t.evo * 0.03)), color: A.color, hit: this.towerHit(t), splash: Math.max(0.6, S.splash), stun: S.stun, stunDur: S.stunDur, aftershock: S.aftershock, shards: S.shards, id: this.nextId++ });
       } else if (S.pierce && Math.random() < S.pierce) { // Ballista Bolt: a heavy bolt straight through the whole line
         const a = Math.atan2(e.z - t.z, e.x - t.x), spd = (P.speed || 20) * 1.3;
-        const hit = { ...this.towerHit(t), dmg: S.damage * 1.5 };
+        const hit = this.towerHit(t); hit.dmg *= 1.5; // (v37: shrines, songs and Overdrive count for the bolt too)
         this.projs.push({ owner: 'tower', kind: 'straight', bolt: true, child: true, tower: t.id, x: t.x + Math.cos(a) * 0.5, z: t.z + Math.sin(a) * 0.5, y: top, vx: Math.cos(a) * spd, vz: Math.sin(a) * spd, speed: spd, left: S.range * 1.7 + 2, r: 0.45, model: P.model, scale: (P.scale || 1) * 1.8, spin: P.spin, color: '#ffe9a8', size: 0.3, hit, pierce: 99, hitSet: new Set(), id: this.nextId++, t: 0 });
         this.emit({ k: 'bolt', x: t.x, z: t.z });
       } else {
@@ -3097,8 +3109,8 @@ export class World {
         if (g.kind === 'frost') { // Permafrost: a cold field that slows, no damage
           for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.slowEnemy(e, g.slow, 0.6);
         } else {
-          const hit = { dmg: g.dps * step, type: g.kind === 'poison' ? 'poison' : 'fire', crit: g.crit || 0, critMul: g.critMul || 1.5, ce: g.ce, src: g.src, combust: g.combust };
-          for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: !g.crit });
+          const hit = { dmg: g.dps * step, type: g.type || (g.kind === 'poison' ? 'poison' : 'fire'), crit: g.crit || 0, critMul: g.critMul || 1.5, ce: g.ce, src: g.src, combust: g.combust };
+          for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) { if (g.slow) this.slowEnemy(e, g.slow, 0.6); this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: !g.crit }); }
         }
       }
       if (g.t >= g.dur) this.grounds.splice(i, 1);
@@ -3113,4 +3125,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods);

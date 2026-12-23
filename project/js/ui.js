@@ -21,6 +21,7 @@ function statName(k) {
   if (STAT_NAMES[k]) return STAT_NAMES[k];
   let m;
   if ((m = /^([a-z]+)Flat$/.exec(k))) return `Flat ${m[1]} damage`;
+  if ((m = /^(physical|fire|cold|poison|arcane|lightning|seismic)Damage$/.exec(k))) return `${m[1][0].toUpperCase() + m[1].slice(1)} damage`; // (v37)
   if ((m = /^([a-z]+)CritPower$/.exec(k))) return `${m[1][0].toUpperCase() + m[1].slice(1)} crit power`;
   if ((m = /^convert([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} → ${m[2].toLowerCase()}`;
   if ((m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} adds ${m[2].toLowerCase()}`;
@@ -67,7 +68,7 @@ export class UI {
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
     $('diff-max').addEventListener('click', () => stepDiff('top'));
-    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike !== false, this.nightOn()));
+    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike === true, this.nightOn()));
     $('night-tog').addEventListener('change', (e) => { this.P.last = { ...(this.P.last || {}), night: e.target.checked }; saveProfile(this.P); this.renderRegions(); this.game.previewRegion(this.regionSel, this.nightOn()); });
     $('portals-ok').addEventListener('click', () => this.closePortals());
     $('rogue-tog').addEventListener('change', (e) => { this.P.settings.roguelike = e.target.checked; saveProfile(this.P); this.renderRegionFoot(); });
@@ -342,7 +343,7 @@ export class UI {
     $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= 1; $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
     $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff > 1 ? ` · Each monster: ${this.diff}% resistance spread at random over 8 kinds` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
-    { const on = this.P.settings.roguelike !== false; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Run-only cards at each level' : 'Levels only raise basic stats'; }
+    { const on = this.P.settings.roguelike === true; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Run-only cards at each level' : 'Levels only raise basic stats'; }
     { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? 'No night here' : !open ? `Beat the wave ${(this.data.game.night || {}).from || 10} boss first` : on ? 'Darker and harder' : 'Play it after dark'; }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
@@ -554,7 +555,7 @@ export class UI {
     const pb = pick && D.items[pick.base];
     if (pb) {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
-      const tags = new Set([pb.kind]); if (['sword', 'dagger', 'claw', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
+      const tags = new Set([pb.kind]); if (pb.kind === 'mace') tags.add('hammer'); if (['sword', 'dagger', 'claw', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
       info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') + `<div class="muted">Sells for 🪙${sellPrice(D, pick)} at the merchant.</div>` +
         `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : mw ? `<button class="btn" id="inv-munequip">Take it off the mercenary</button>` : `<button class="btn primary" id="inv-equip">Equip</button>${M ? '<button class="btn" id="inv-mequip">Give to mercenary</button>' : ''}<button class="btn danger" id="inv-trash" title="Throw it away">🗑</button>`}</div>`);
@@ -1340,9 +1341,19 @@ export class UI {
     $('lv-pill').classList.toggle('hidden', this.lvOpen || !this.lvLater);
   }
 
+  /** v37: what a tower card gives, in words. */
+  towerCardText(o) {
+    const N = { damage: 'tower damage', rate: 'fire rate', range: 'range', hp: 'tower health', aoe: 'blast size', turnSpeed: 'turning speed', upgradeCost: 'upgrade cost', repairCost: 'repair cost', resistAll: 'resistance to all damage', critChance: 'tower crit chance', critDamage: 'tower crit damage', armourPierce: 'monster armour ignored', extraProjChance: 'chance of an extra shot', execute: 'damage to weak monsters', eliteDamage: 'tower damage to elites and bosses', regenCombat: 'health a second', reflect: 'melee damage thrown back', bounty: 'gold from tower kills', critResist: 'resistance to monster crits' };
+    const T = o.tower, p = (v) => `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%`, out = [];
+    for (const k of ['mult', 'add']) for (const [s, v] of Object.entries(T[k] || {})) out.push(`${p(v)} ${N[s] || s}`);
+    for (const [t, v] of Object.entries(T.gain || {})) out.push(`tower hits deal ${p(v)} as ${t} damage`);
+    return esc(o.text || out.join(', '));
+  }
+
   cardText(o) {
+    if (o.tower) return this.towerCardText(o);
     if (o.text && !o.mods) return esc(o.text);
-    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', attackPower: 'attack damage (basic and skills)', attackCooldown: 'attack and attack skill', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage (basic and skills)', spellCooldown: 'spell', spellArea: 'spell area', manaOnHit: 'mana per attack hit', armourPierce: 'armour pierce' };
+    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', attackPower: 'attack damage (basic and skills)', attackCooldown: 'attack and attack skill', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', seismicFlat: 'seismic damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage (basic and skills)', spellCooldown: 'spell', spellArea: 'spell area', manaOnHit: 'mana per attack hit', armourPierce: 'armour pierce' };
     const pct = new Set(['critChance', 'lifeLeech', 'extraProj', 'extraHits', 'attackArea', 'attackPower', 'attackCooldown', 'spellDamage', 'spellArea', 'spellCooldown']);
     const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${/Cooldown$/.test(e.stat) ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${/Cooldown$/.test(e.stat) ? ' speed' : ''}`; };
     if (o.stats) return (o.text ? esc(o.text) : o.stats.map(f).join(', '));
@@ -1361,7 +1372,7 @@ export class UI {
 
   openLevelUp(w, ch) {
     const picks = this.P.levelUpPicks || {};
-    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}">${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${iconHtml(o.icon, '•')}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
+    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}"><span class="who">${['You', 'Your towers', 'Monsters'][r]}</span>${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${iconHtml(o.icon, '•')}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
     const taken = w.myLevelTaken ? w.myLevelTaken() : [];
     $('lv-taken').textContent = taken.length ? `This run: ${taken.length} cards taken` : 'Cards picked before come up more often (★).';
     $('lv-grid').querySelectorAll('[data-col]').forEach((el) => el.addEventListener('click', () => this.game.pickLevel(+el.dataset.col)));
@@ -1734,7 +1745,7 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>🌙 Night</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `Beat the wave ${(D.game.night || {}).from || 10} boss here first`}</small></label>`;
+      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue === true ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue === true ? 'For every player' : 'Off: levels only raise basic stats'}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>🌙 Night</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `Beat the wave ${(D.game.night || {}).from || 10} boss here first`}</small></label>`;
       $('lobby-night').addEventListener('change', (e) => { this.coopNight = e.target.checked; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); this.renderLobby(); });
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
@@ -1761,6 +1772,6 @@ export class UI {
   startCoop() {
     const S = this.game.session;
     if (!S || S.role !== 'host' || !S.allReady()) return;
-    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue !== false, this.coopNightOn());
+    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue === true, this.coopNightOn());
   }
 }

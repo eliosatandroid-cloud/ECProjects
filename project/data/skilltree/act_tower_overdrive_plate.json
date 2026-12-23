@@ -1,0 +1,40 @@
+{
+  "id": "act_tower_overdrive_plate",
+  "branch": "tower_overdrive",
+  "name": "Hardened Plating",
+  "icon": "🛡",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_plate",
+      "mode": "add",
+      "perPoint": 4
+    },
+    {
+      "stat": "skill_tower_overdrive_guard",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+4 armour for overdriven towers per point, and the armour and resistance last 4% longer. Each point: the spell costs 2% more mana.",
+  "requires": [
+    "act_tower_overdrive"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

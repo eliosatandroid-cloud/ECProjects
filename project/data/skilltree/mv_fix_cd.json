@@ -1,0 +1,36 @@
+{
+  "id": "mv_fix_cd",
+  "branch": "quick_fix",
+  "name": "Quick Recovery",
+  "icon": "⏱",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Recharges 5% faster per point (shrinks more and more slowly). Each point: the dodge costs 2% more mana.",
+  "requires": [
+    "mv_fix"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

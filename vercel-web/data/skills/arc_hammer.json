@@ -1,0 +1,25 @@
+{
+  "id": "arc_hammer",
+  "name": "Arc Hammer",
+  "icon": "⚡",
+  "type": "melee",
+  "damage": 20,
+  "damageType": "lightning",
+  "cooldown": 0.74,
+  "range": 1.95,
+  "arc": 110,
+  "knockback": 0.8,
+  "color": "#fff08a",
+  "anim": [
+    "swing_dual",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "Coils in the hammer head let sparks fly. Crits shock.",
+  "mana": 2.4,
+  "attack": true,
+  "school": "attack",
+  "form": "hammer_blow"
+}

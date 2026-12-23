@@ -55,6 +55,7 @@ export class Lights {
   event(e, colours) {
     switch (e.k) {
       case 'boom': this.flash(e.x, e.z, (e.r || 2) * 1.8, hexToRgb(e.color || '#ffd9a0'), e.small ? 0.22 : 0.4, e.small ? 0.7 : 1.1); break;
+      case 'overdrive': this.flash(e.x, e.z, e.r * 1.3, hexToRgb(e.color), 0.6, 1.1); break; // v37
       case 'nova': this.flash(e.x, e.z, (e.r || 3) * 1.3, hexToRgb(e.color || '#ffffff'), 0.5, 0.9); break;
       case 'zap': { const c = hexToRgb(e.color || colours.lightning || '#fff36b'), P = e.pts || []; for (let i = 0; i < P.length && i < 6; i++) this.flash(P[i][0], P[i][2], 3.4, c, 0.24, 0.9); break; }
       case 'cacheOpen': this.flash(e.x, e.z, 5, [1, 0.8, 0.35], 0.7, 1); break;
@@ -89,7 +90,7 @@ export class Lights {
       if (p.shines === undefined) p.shines = shines(p); if (!p.shines || !near(p.x, p.z)) continue;
       put(p.x, p.z, (S.r || 3) * (1 + Math.min(1, (p.scale || 1) - 1) * 0.5), col(p.color, '#ffd9a0'), S.power || 1);
     }
-    for (const g of w.grounds) if (near(g.x, g.z)) put(g.x, g.z, g.r * 1.7 + 1, col(g.kind === 'poison' ? '#6fe05a' : g.kind === 'frost' ? '#9fd4ff' : '#ff7a26'), (g.kind === 'poison' ? 0.55 : g.kind === 'frost' ? 0.6 : 1.05 * wob * wob) * Math.min(1, g.t * 4) * (1 - (g.t / g.dur) ** 2));
+    for (const g of w.grounds) if (g.kind !== 'quake' && near(g.x, g.z)) put(g.x, g.z, g.r * 1.7 + 1, col(g.kind === 'poison' ? '#6fe05a' : g.kind === 'frost' ? '#9fd4ff' : '#ff7a26'), (g.kind === 'poison' ? 0.55 : g.kind === 'frost' ? 0.6 : 1.05 * wob * wob) * Math.min(1, g.t * 4) * (1 - (g.t / g.dur) ** 2));
     for (const v of s.enemyViews.values()) if (left > 8 && (v.burning || v.e.boss || v.e.ench) && near(v.x, v.z)) { if (v.burning) put(v.x, v.z, 2.6, col('#ff7a26'), 0.8 * wob); else if (v.e.boss) put(v.x, v.z, 4.5, col('#ff5a48'), 0.7); else put(v.x, v.z, 2.4, col((s.data.game.damageColors || {})[v.e.ench], '#ffffff'), 0.6); }
     for (const v of s.minionViews.values()) if (left > 6 && near(v.x, v.z)) { if (v.merc) { const o = s.data.items[String(v.kind).split(':')[3]], sp = o && s.lib.resolve(o.model), T = sp && sp.lamp; if (T) put(v.x, v.z, 5.5, this.lampC(T), 0.75 * wob); else put(v.x, v.z, 2.6, this.heroC, 0.7); } else put(v.x, v.z, 2, [v.col[0], v.col[1], v.col[2]], 0.45); }
     for (const q of w.caches || []) if (near(q.x, q.z)) put(q.x, q.z, 3, col('#ffcf5a'), 0.9);

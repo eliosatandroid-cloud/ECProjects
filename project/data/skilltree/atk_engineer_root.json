@@ -1,0 +1,31 @@
+{
+  "id": "atk_engineer_root",
+  "branch": "attack",
+  "name": "Hammer Blow",
+  "icon": "🔨",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "attackManaCost",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Your basic attack, from your hammer: a heavy blow at arm's length. +5% basic attack damage per point. Each point: your basic attack costs +0.05 mana.",
+  "classes": [
+    "engineer"
+  ]
+}

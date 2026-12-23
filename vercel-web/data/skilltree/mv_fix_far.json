@@ -1,0 +1,37 @@
+{
+  "id": "mv_fix_far",
+  "branch": "quick_fix",
+  "name": "Spring Boots",
+  "icon": "🏃",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_distance",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+6% dash distance per point. Each point: the dodge costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_fix_cd"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

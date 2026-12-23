@@ -1,0 +1,33 @@
+{
+  "id": "act_slam_fork",
+  "branch": "slam",
+  "name": "Split Earth",
+  "icon": "🔱",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_fork",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_slam_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+10% chance per point that the ground splits: two more waves run out to the left and right, 60% as strong (up to 10 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 10,
+  "requires": [
+    "act_slam_ailment"
+  ],
+  "tab": "active"
+}

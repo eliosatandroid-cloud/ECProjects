@@ -1,0 +1,33 @@
+{
+  "id": "act_slam_echo",
+  "branch": "slam",
+  "name": "Aftershock",
+  "icon": "📳",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_echo",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_slam_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+8% chance per point that a second wave follows the first, 60% as strong (over 100%: always, and the rest is a chance of a third). Each point: the skill costs 3% more mana.",
+  "maxPoints": 25,
+  "requires": [
+    "act_slam_focus"
+  ],
+  "tab": "active"
+}

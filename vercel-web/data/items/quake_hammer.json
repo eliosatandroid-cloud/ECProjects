@@ -1,0 +1,47 @@
+{
+  "id": "quake_hammer",
+  "name": "Quakestone Hammer",
+  "icon": "🪨",
+  "kind": "hammer",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_quake_hammer",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "hammer_blow",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.1
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.05
+    },
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.35
+    },
+    {
+      "stat": "seismicDamage",
+      "mode": "mult",
+      "value": 0.18
+    }
+  ],
+  "description": "A one-handed hammer with a head of living stone. It trembles in the hand; the ground trembles with it.",
+  "minDropLevel": 9
+}

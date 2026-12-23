@@ -1,0 +1,48 @@
+{
+  "id": "act_tower_overdrive",
+  "branch": "tower_overdrive",
+  "name": "Tower Overdrive",
+  "icon": "⚙",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_power",
+      "mode": "add",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "skill_tower_overdrive_duration",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_tower_overdrive_area",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "skill_tower_overdrive_cooldown",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Stand wide, raise your hammer and send out a nova (7 m): for 6 s every tower it reaches hits 20% harder, fires 20% faster and turns 50% faster, and for the first half of that time has 20 armour and 12% resistance to everything. Every point: all these bonuses 5% stronger, 4% longer and a 3% wider nova, but it recharges 2% slower. Each point: the spell costs 5% more mana.",
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "unlockActive": "tower_overdrive"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mv_fix_reach",
+  "branch": "quick_fix",
+  "name": "Long Arms",
+  "icon": "⭕",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_reach",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "You repair towers 6% further away per point. Each point: the dodge costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_fix"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

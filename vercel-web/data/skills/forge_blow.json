@@ -1,0 +1,25 @@
+{
+  "id": "forge_blow",
+  "name": "Forge Blow",
+  "icon": "🔥",
+  "type": "melee",
+  "damage": 22,
+  "damageType": "fire",
+  "cooldown": 0.8,
+  "range": 1.95,
+  "arc": 110,
+  "knockback": 0.8,
+  "color": "#ff9a4a",
+  "anim": [
+    "swing_dual",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A red-hot hammer head. Crits set monsters on fire.",
+  "mana": 2.4,
+  "attack": true,
+  "school": "attack",
+  "form": "hammer_blow"
+}

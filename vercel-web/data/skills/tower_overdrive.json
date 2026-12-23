@@ -1,0 +1,36 @@
+{
+  "id": "tower_overdrive",
+  "name": "Tower Overdrive",
+  "icon": "⚙",
+  "type": "overdrive",
+  "radius": 7,
+  "duration": 6,
+  "cooldown": 22,
+  "mana": 24,
+  "delay": 0.38,
+  "overdrive": {
+    "damage": 0.2,
+    "rate": 0.2,
+    "turn": 0.5,
+    "armour": 20,
+    "resist": 0.12,
+    "guard": 3,
+    "chainMax": 6
+  },
+  "color": "#ffcf5a",
+  "weapon": [],
+  "anim": [
+    "overdrive"
+  ],
+  "sound": "summon",
+  "active": true,
+  "school": "spell",
+  "tags": [
+    "Spell",
+    "Buff",
+    "Towers",
+    "Area",
+    "Duration"
+  ],
+  "description": "Stand wide, raise your hammer and send out a nova (7 m). For 6 s every tower it reaches deals 20% more damage, fires 20% faster and turns 50% faster; for the first 3 s it also has 20 armour and 12% resistance to everything."
+}

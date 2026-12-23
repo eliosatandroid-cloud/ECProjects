@@ -14,7 +14,7 @@
     "growth": 1
   },
   "effects": [],
-  "description": "Turns Song of Flames into Anthem of Flames: Always on, as well as her other song. Opens once 12 points are spent in this branch.",
+  "description": "Turns Song of Flames into Anthem of Flames: Always on, as well as his other song. Opens once 12 points are spent in this branch.",
   "maxPoints": 1,
   "requires": [
     "m_bard_flames_power"

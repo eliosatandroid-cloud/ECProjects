@@ -139,6 +139,15 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v37: Hammer and Gears
+
+* The Engineer: `data/classes/engineer.json`, his attacks, skills, trees and all hammers are written by `tools/gen_engineer_class.py`, his model by `tools/gen_engineer.py`. Rules: `js/engineer.js` (Tower Overdrive, Quick Fix, Slam, tower cards).
+* Skill types: `overdrive` (towers around the hero), `wave` (a shockwave along a line), `quickfix` (dodge). `"also": { "type", "share" }` gives a skill a second damage type.
+* Hammers (`kind: "hammer"`, one- or two-handed) attack with `hammer_blow`; `"like": "slash"` lets the Warrior's forms of Slash work with them. Maces count as hammers for skills. Models of the one-handed ones: `tools/gen_hammers.py`.
+* Level-up grid (`game.json` `levelUp`): rows are now hero, towers, monsters; off by default. Tower cards: `"tower": { "mult", "add", "gain" }`.
+* Mercenaries: `tools/gen_mercs.py`. A model can be another one holding things (`"base"`, `"hold"`), and figures with joints that stand in the village breathe and blink.
+* Two-handed weapons go over the head properly (`reachFor` in `js/gl/rig.js`).
+
 ## New in v36: Arms and Torchlight
 
 * New item models from the concept sheets: `tools/gen_items.py` writes the three shields, the lute, the four long staffs and the torch.

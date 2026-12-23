@@ -1,0 +1,37 @@
+{
+  "id": "mv_fix_jury",
+  "branch": "quick_fix",
+  "name": "Jury-Rigged",
+  "icon": "⚙",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_jury",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "The towers you patch up also fire 2% faster per point for 4 s (up to 15 points). Each point: the dodge costs 3% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_fix_reach"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

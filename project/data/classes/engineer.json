@@ -1,0 +1,20 @@
+{
+  "id": "engineer",
+  "order": 8,
+  "name": "Engineer",
+  "title": "Hammer and gears",
+  "model": "hero_engineer",
+  "description": "A builder with a heavy hammer. Tower Overdrive sends every tower around him beyond its limits, and his dodge patches them up.",
+  "basic": "hammer_blow",
+  "items": {
+    "mainHand": "hammer"
+  },
+  "stats": {
+    "maxHp": 175,
+    "hpRegen": 2.2,
+    "moveSpeed": 5.4,
+    "armour": 6,
+    "maxMana": 75,
+    "manaRegen": 4.2
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "atk_engineer_reach",
+  "branch": "attack",
+  "name": "Longer Handle",
+  "icon": "📏",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "perPoint": 6
+    }
+  ],
+  "description": "+4% basic attack range per point and +6° wider swings.",
+  "maxPoints": 15,
+  "requires": [
+    "atk_engineer_root"
+  ],
+  "classes": [
+    "engineer"
+  ]
+}

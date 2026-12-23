@@ -2023,10 +2023,11 @@ const local = (o, n) => mat4.compose(o, n.pos[0], n.pos[1], n.pos[2], n.rot[0], 
 function reachFor(R, s, T, w, way) {
   const L = R.L, A = L['arm' + s], E = L['elbow' + s], u = R['u' + s], a = R.elbow, b = R.reach - a, side = s === 'L' ? -1 : 1;
   const at = (n) => { const m = mat4.multiply(_m[2], local(_m[0], A), local(_m[1], E)); return mat4.transform(m, u[0] * n, u[1] * n, u[2] * n); };
-  if (w < 1) { const now = at(b); T = [lerp(now[0], T[0], w), lerp(now[1], T[1], w), lerp(now[2], T[2], w)]; }
+  if (w < 0.004) return; // (v37: at rest it must not touch the arm: a raised two-handed weapon used to tip over forwards)
+  let bent = null; if (w < 1) { const now = at(b), m = local(_m[0], A), el = mat4.transform(m, u[0] * a, u[1] * a, u[2] * a), n = [now[0] - A.pos[0], now[1] - A.pos[1], now[2] - A.pos[2]], N = unit(n), g = [el[0] - A.pos[0], el[1] - A.pos[1], el[2] - A.pos[2]], k = dot(g, N); bent = unit([g[0] - N[0] * k, g[1] - N[1] * k, g[2] - N[2] * k]); T = [lerp(now[0], T[0], w), lerp(now[1], T[1], w), lerp(now[2], T[2], w)]; }
   const v = [T[0] - A.pos[0], T[1] - A.pos[1], T[2] - A.pos[2]], r = clamp(Math.hypot(v[0], v[1], v[2]), 0.12, R.reach * 0.995), V = unit(v);
   const e = Math.acos(clamp((r * r - a * a - b * b) / (2 * a * b), -1, 1)), ce = Math.cos(e), se = Math.sin(e);
-  const h = unit([u[0] * a + (u[0] * ce - u[1] * se) * b, u[1] * a + (u[0] * se + u[1] * ce) * b, u[2] * R.reach]), pole = way ? [way[0], way[1], side * way[2]] : [-0.55, -1, side * 0.75]; // (way: where the elbow points)
+  const h = unit([u[0] * a + (u[0] * ce - u[1] * se) * b, u[1] * a + (u[0] * se + u[1] * ce) * b, u[2] * R.reach]), P0 = unit(way ? [way[0], way[1], side * way[2]] : [-0.55, -1, side * 0.75]), pole = bent ? [0, 1, 2].map((i) => lerp(bent[i], P0[i], w)) : P0; // (way: where the elbow points)
   const kq = dot(u, h), q = unit([u[0] - h[0] * kq, u[1] - h[1] * kq, u[2] - h[2] * kq]), kp = dot(pole, V), p = unit([pole[0] - V[0] * kp, pole[1] - V[1] * kp, pole[2] - V[2] * kp]), c = cross(h, q), d = cross(V, p);
   const M = (i, j) => V[i] * h[j] + p[i] * q[j] + d[i] * c[j]; // the rotation that takes the bent arm to where it has to be
   setRot(A, Math.atan2(-M(1, 2), M(2, 2)), Math.asin(clamp(M(0, 2), -1, 1)), Math.atan2(-M(0, 1), M(0, 0)));
@@ -2431,8 +2432,17 @@ class ModelLibrary {
     return g;
   }
 
+  /** v37: a model that is another one holding things: "base": "merc_bard", "hold": [{ "at": "gripL" (a part's name; none: the model itself), "model": "item_lute", "pos", "rot" }], plus "parts" of its own. */
+  compose(m) {
+    const C = this.composed || (this.composed = new WeakMap()); let q = C.get(m); if (q) return q;
+    const b = this.resolve(m.base) || { parts: [] }; q = { ...b, ...m, parts: JSON.parse(JSON.stringify(b.parts || [])).concat(m.parts || []) };
+    const find = (L, n) => { for (const p of L || []) { if (p.name === n) return p; const f = find(p.children, n); if (f) return f; } return null; };
+    (m.hold || []).forEach((h, i) => { const it = this.resolve(h.model), to = h.at && find(q.parts, h.at), part = { name: `held${i}`, pos: h.pos, rot: h.rot, children: (it && it.parts) || [] }; if (to) (to.children || (to.children = [])).push(part); else q.parts.push(part); });
+    C.set(m, q); return q;
+  }
+
   resolve(ref) {
-    if (typeof ref === 'string') return this.models[ref] || null;
+    if (typeof ref === 'string') { const m = this.models[ref] || null; return m && m.base ? this.compose(m) : m; }
     return ref && typeof ref === 'object' ? ref : null;
   }
 
@@ -2648,7 +2658,7 @@ class ModelLibrary {
           let ox = nm[0] * nx + nm[3] * ny + nm[6] * nz, oy = nm[1] * nx + nm[4] * ny + nm[7] * nz, oz = nm[2] * nx + nm[5] * ny + nm[8] * nz;
           const l = Math.hypot(ox, oy, oz) || 1;
           nrm.push(ox / l, oy / l, oz / l);
-          col.push(cr, cg, cb, cw);
+          if (g.col) col.push(cr * g.col[v * 4], cg * g.col[v * 4 + 1], cb * g.col[v * 4 + 2], Math.max(cw, g.col[v * 4 + 3])); else col.push(cr, cg, cb, cw); // (joined models keep a colour per corner, v37)
         }
       }
     }

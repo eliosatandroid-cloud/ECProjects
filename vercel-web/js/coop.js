@@ -119,7 +119,7 @@ export class HostSession {
   lobbyState() {
     const G = this.game, P = G.profile;
     return {
-      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue !== false, night: G.ui.coopNightOn(), max: this.maxPlayers,
+      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue === true, night: G.ui.coopNightOn(), max: this.maxPlayers,
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }
@@ -199,6 +199,7 @@ export class HostSession {
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? h.aura : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
     put('mi', [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), Math.round(m.maxHp), m.decoy ? 1 : 0, m.classId || 0, m.r, m.name || 0, m.singing ? r1(m.songR || 9) : 0]), [...w.minions.values()].map((m) => [m.id, Math.round(m.maxHp), m.singing ? 1 : 0, r1(m.songR || 0)]));
     put('me', { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, ac: P.attack, au: P.auraId || 0, mm: Math.round(P.hero.maxMana), lc: P.lvChoice || null, lt: P.lvTaken || [] });
+    put('tc', Object.fromEntries([...w.players.values()].filter((Q) => Q.towerCards).map((Q) => [Q.pid, Q.towerCards]))); // v37: level-up cards for towers (everyone's: a guest works out every tower himself)
     { // recharge times count down over there too: news only when one starts, jumps or ends early
       const cd = {}; let jump = false; for (const [k, v] of Object.entries(P.hero.cd)) if (v > 0 && k !== 'attack') { cd[k] = r2(v); const was = L.cd[k]; if (was === undefined || Math.abs(was - (v + w.t)) > 0.12) jump = true; }
       for (const [k, end] of Object.entries(L.cd)) if (!(k in cd) && end - w.t > 0.12) jump = true;
@@ -356,6 +357,7 @@ export class ClientSession {
     }
     if (r.me) { const R = w.run, m = r.me; R.gold = m.g; R.stones = m.st; R.gems = m.gm || {}; R.kills = m.k; if (m.ac) w.P.attack = m.ac; w.hero.auraId = m.au || null; w.hero.maxMana = m.mm; w.lvMe = m.lc || null; w.lvTakenMe = m.lt || []; }
     if (r.cd) w.hero.cd = r.cd;
+    if (r.tc) for (const [pid, c] of Object.entries(r.tc)) { const Q = w.players.get(pid); if (Q) { Q.towerCards = c; w.refreshTowerCards(Q); } }
     // monsters
     for (const [id, type, maxHp, rr, scale, boss, elite, speed, ench, x, z, face] of r.en || []) {
       const def = G.data.monsters[type]; if (!def) continue;

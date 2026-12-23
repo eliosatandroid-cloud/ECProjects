@@ -20,7 +20,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "Song of Storms: she sings it 8% longer each time before switching, per point.",
+  "description": "Song of Storms: he sings it 8% longer each time before switching, per point.",
   "maxPoints": 12,
   "requires": [
     "m_bard_storms_power"

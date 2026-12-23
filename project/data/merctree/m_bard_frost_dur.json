@@ -20,7 +20,7 @@
       "perPoint": 0.08
     }
   ],
-  "description": "Song of Frost: she sings it 8% longer each time before switching, per point.",
+  "description": "Song of Frost: he sings it 8% longer each time before switching, per point.",
   "maxPoints": 12,
   "requires": [
     "m_bard_frost_power"

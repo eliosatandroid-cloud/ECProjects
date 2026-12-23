@@ -1,0 +1,37 @@
+{
+  "id": "mv_fix_blast",
+  "branch": "quick_fix",
+  "name": "Bigger Barrel",
+  "icon": "💥",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_area",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The blast of the charge is 6% wider per point. Each point: the dodge costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_fix_scrap"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

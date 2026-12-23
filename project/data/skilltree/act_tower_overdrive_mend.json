@@ -1,0 +1,36 @@
+{
+  "id": "act_tower_overdrive_mend",
+  "branch": "tower_overdrive",
+  "name": "Self-Repair",
+  "icon": "💚",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_mend",
+      "mode": "add",
+      "perPoint": 0.004
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Overdriven towers mend 0.4% of their health a second per point (up to 15 points). Each point: the spell costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_tower_overdrive_ward"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

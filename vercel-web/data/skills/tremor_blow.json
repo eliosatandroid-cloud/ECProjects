@@ -1,0 +1,25 @@
+{
+  "id": "tremor_blow",
+  "name": "Tremor Blow",
+  "icon": "🌋",
+  "type": "melee",
+  "damage": 25,
+  "damageType": "seismic",
+  "cooldown": 0.95,
+  "range": 1.95,
+  "arc": 130,
+  "knockback": 0.8,
+  "color": "#d9a35b",
+  "anim": [
+    "swing_dual",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A blow that goes into the ground. All its damage is seismic; crits quake.",
+  "mana": 2.6,
+  "attack": true,
+  "school": "attack",
+  "form": "hammer_blow"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "act_slam_master",
+  "branch": "slam",
+  "name": "Mastery",
+  "icon": "👑",
+  "pos": [
+    1,
+    5
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_slam_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    }
+  ],
+  "description": "+6% skill damage and 2% faster recharge per point.",
+  "requires": [
+    "act_slam_epic",
+    "act_slam_reso",
+    "act_slam_fault"
+  ],
+  "tab": "active"
+}

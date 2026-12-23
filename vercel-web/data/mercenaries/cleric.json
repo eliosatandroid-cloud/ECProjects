@@ -6,7 +6,7 @@
   "icon": "✚",
   "model": "merc_cleric",
   "color": "#fff1b0",
-  "description": "A priest who can take a few hits. Always knows Holy Bolt, and two more prayers (a different two for every cleric).",
+  "description": "A priestess who can take a few hits. Always knows Holy Bolt, and two more prayers (a different two for every cleric).",
   "weapons": [
     "mace",
     "staff",
@@ -42,8 +42,8 @@
     "Elena",
     "Miriam",
     "Agnes",
-    "Clement",
-    "Benedict",
+    "Clementine",
+    "Beatrice",
     "Honora"
   ],
   "basic": {

@@ -1,0 +1,41 @@
+{
+  "id": "act_tower_overdrive_ward",
+  "branch": "tower_overdrive",
+  "name": "Grounding",
+  "icon": "🔰",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_ward",
+      "mode": "add",
+      "perPoint": 0.015
+    },
+    {
+      "stat": "skill_tower_overdrive_guard",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+1.5% resistance to every damage type for overdriven towers per point, and the armour and resistance last 4% longer (up to 20 points). Each point: the spell costs 2% more mana.",
+  "maxPoints": 20,
+  "requires": [
+    "act_tower_overdrive_plate"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

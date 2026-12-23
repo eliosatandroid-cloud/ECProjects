@@ -1,0 +1,37 @@
+{
+  "id": "hammer",
+  "name": "Smith's Hammer",
+  "icon": "🔨",
+  "kind": "hammer",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_hammer",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "hammer_blow",
+  "stats": [
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.2
+    },
+    {
+      "stat": "seismicDamage",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A one-handed hammer: slower and shorter than a sword, but it hits harder, and every blow shakes the ground for seismic damage.",
+  "minDropLevel": 1
+}

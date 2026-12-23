@@ -63,6 +63,7 @@ export const smokeMethods = {
           const a = Math.random() * TAU, u = Math.sqrt(Math.random()) * g.r * 0.9, x = g.x + Math.cos(a) * u, z = g.z + Math.sin(a) * u;
           if (g.kind === 'poison') { if (!this.fx.on || Math.random() < 0.6) this.puff(x, 0.15, z, { vy: 0.35, r0: 0.15, r1: 0.5 + Math.random() * 0.25, dur: 1.5, c0: [0.72, 0.95, 0.38], c1: [0.45, 0.7, 0.36], from: 0.3 }); }
           else if (g.kind === 'frost') this.puff(x, 0.1, z, { vy: 0.2, r0: 0.15, r1: 0.45 + Math.random() * 0.2, dur: 1.3, c0: [1, 1, 1], c1: [0.72, 0.88, 1], from: 0.25 });
+          else if (g.kind === 'quake') { if (Math.random() < 0.3) this.puff(x, 0.1, z, { vy: 0.5, r0: 0.14, r1: 0.4, dur: 0.9, c0: [0.9, 0.82, 0.68], c1: [0.74, 0.66, 0.54], from: 0.3 }); }
           else this.puff(x, 0.15, z, { vy: 1.3, r0: 0.28, r1: 0.4, dur: 0.75, c0: [1, 0.48, 0.12], c1: [0.55, 0.3, 0.3], hot0: 1, from: 0.3 });
         }
       }

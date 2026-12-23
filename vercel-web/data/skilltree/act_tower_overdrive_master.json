@@ -1,0 +1,42 @@
+{
+  "id": "act_tower_overdrive_master",
+  "branch": "tower_overdrive",
+  "name": "Grand Design",
+  "icon": "👑",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_power",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_tower_overdrive_duration",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Every bonus of the Overdrive 6% stronger and 3% longer per point. Each point: the spell costs 4% more mana.",
+  "requires": [
+    "act_tower_overdrive_crit",
+    "act_tower_overdrive_chain",
+    "act_tower_overdrive_mend"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

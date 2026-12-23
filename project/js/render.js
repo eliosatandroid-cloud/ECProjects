@@ -62,7 +62,7 @@ export class Scene {
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
     this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map(); this.minionViews = new Map();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = [];
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map();
     this.parts = { n: 0, px: new Float32Array(MAX_PARTICLES), py: new Float32Array(MAX_PARTICLES), pz: new Float32Array(MAX_PARTICLES), vx: new Float32Array(MAX_PARTICLES), vy: new Float32Array(MAX_PARTICLES), vz: new Float32Array(MAX_PARTICLES), life: new Float32Array(MAX_PARTICLES), max: new Float32Array(MAX_PARTICLES), size: new Float32Array(MAX_PARTICLES), grav: new Float32Array(MAX_PARTICLES), col: new Float32Array(MAX_PARTICLES * 3) };
     this.pbuf = new Float32Array((MAX_PARTICLES + 400) * 8);
     this.emitters = [];
@@ -127,7 +127,7 @@ export class Scene {
     this.world = w;
     this.setLight(w);
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
@@ -139,6 +139,8 @@ export class Scene {
       const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.75 : 1; // v16: cave mouths etc.
       inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
     }
+    // v37: figures with joints that stand about (the hired heroes in the village) are not baked into the ground's mesh: they breathe, blink and their clothes hang
+    this.folk = []; for (let i = inst.length - 1; i >= 0; i--) { const q = inst[i], sp = !q.gate && this.lib.resolve(q.ref); if (!sp || !sp.rig) continue; const p = w.props[i]; inst.splice(i, 1); this.folk.push({ model: this.lib.build(q.ref), x: q.x, z: q.z, face: p.rot * deg, scale: p.scale, walk: 0, move: 0, id: 11 + i * 3 }); }
     const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
     for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list);
@@ -668,6 +670,19 @@ export class Scene {
           this.shake = Math.max(this.shake, 0.5);
           break;
         }
+        case 'slamWave': { // v37: Slam: the ground bursts open along a line (fx.js draws the cracks)
+          this.quakes.push({ ...e, t: 0, at: 0 }); this.sectors.push({ x: e.x, z: e.z, face: e.face, range: e.len, arc: 2 * Math.atan2(e.w1 / 2 + 0.3, e.len), color: hexToRgb(e.color), t: 0, dur: 0.42 });
+          if (e.first) { this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 2, color: hexToRgb(e.color), t: 0, dur: 0.35, a: 0.85, solid: true }); this.burst(e.x, 0.3, e.z, [0.42, 0.34, 0.24], 22, 5, 0.5, 0.2); Sfx.play('thunder', { x: e.x, z: e.z, vol: 0.55 }); this.shake = Math.max(this.shake, other ? 0.12 : 0.38); }
+          break;
+        }
+        case 'overdrive': { // v37: a golden nova from the raised hammer; every tower it reaches lights up
+          const col = hexToRgb(e.color); for (let i = 0; i < 3; i++) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: e.r * (1 - i * 0.12), color: i === 1 ? [1, 0.95, 0.8] : col, t: -i * 0.09, dur: 0.6, a: 0.85, solid: true });
+          this.burst(e.x, 2.5, e.z, col, 26, 5, 0.6, 0.18); this.burst(e.x, 0.3, e.z, [0.8, 0.72, 0.55], 14, 5, 0.5, 0.2);
+          for (const id of e.ids) { const t = w.towers.get(id); this.odT.set(id, { until: w.t + e.dur, guard: w.t + e.guard, col }); if (t) this.burst(t.x, 2.5, t.z, col, 9, 1.8, 0.7, 0.14, 1); }
+          Sfx.play('summon', { x: e.x, z: e.z }); this.shake = Math.max(this.shake, other ? 0.08 : 0.22); break;
+        }
+        case 'overdriveMore': { const q = this.odT.get(e.id); if (q) q.until = w.t + e.dur; break; }
+        case 'juryRig': { const q = this.odT.get(e.id); if (!q || q.until < w.t + e.dur) this.odT.set(e.id, { until: w.t + e.dur, guard: q ? q.guard : 0, col: [1, 0.7, 0.28], jury: true }); break; }
         case 'mark': this.rings.push({ x: e.x, z: e.z, r0: e.r, r1: e.r, color: hexToRgb(e.color), t: 0, dur: e.dur, a: 0.35 }); break;
         case 'drop': this.falls.push({ x: e.x, z: e.z, t: 0, dur: 0.28, model: e.model, color: hexToRgb(e.color) }); break;
         case 'streak': this.lines.push({ x: e.x, z: e.z, face: e.face, len: e.len, w: e.w, color: hexToRgb(e.color), t: 0, dur: 0.4 }); Sfx.play('dash', { x: e.x, z: e.z }); break;
@@ -719,6 +734,11 @@ export class Scene {
     for (const q of this.chevrons) { q.t += dt; const h = this.heroOf(q.pid); if (h) { q.x = h.x; q.z = h.z; } }
     keepIf(this.chevrons, (q) => q.t < CHEV.dur + CHEV.gap * (CHEV.n - 1));
     for (const l of this.lines) l.t += dt;
+    for (const q of this.quakes) { // v37: earth and dust thrown up as the shockwave passes
+      q.t += dt; const far = Math.min(1, q.t / q.dur) * q.len;
+      for (; q.at < far; q.at += 0.45) { const c = Math.cos(q.face), s = Math.sin(q.face), wd = q.w0 + (q.w1 - q.w0) * q.at / q.len, n = this.gfx.particles < 1 ? 2 : 5; for (let i = 0; i < n; i++) { const o = (Math.random() - 0.5) * wd; this.emit(q.x + c * q.at - s * o, 0.15, q.z + s * q.at + c * o, c * 1.4 + (Math.random() - 0.5), 2.2 + Math.random() * 2, s * 1.4 + (Math.random() - 0.5), 0.5, 0.12 + Math.random() * 0.1, i % 2 ? [0.34, 0.26, 0.18] : [0.5, 0.37, 0.22], 7); } }
+    }
+    keepIf(this.quakes, (q) => q.t < q.dur);
     keepIf(this.lines, (l) => l.t < l.dur);
     for (const z of this.zaps) z.t += dt;
     keepIf(this.zaps, (z) => z.t < z.dur);
@@ -863,6 +883,7 @@ export class Scene {
     // burning / poisoned ground
     for (const g of w.grounds) if (Math.random() < dt * (8 + g.r * 6)) {
       const a = Math.random() * TAU, rr = g.r * Math.sqrt(Math.random()), fire = g.kind !== 'poison' && g.kind !== 'frost';
+      if (g.kind === 'quake') { if (Math.random() < 0.6) this.emit(g.x + Math.cos(a) * rr, 0.1, g.z + Math.sin(a) * rr, (Math.random() - 0.5) * 0.6, 1.6 + Math.random(), (Math.random() - 0.5) * 0.6, 0.4, 0.12, [0.68, 0.54, 0.38], 7); continue; } // v37: split ground
       if (g.kind === 'frost') { if (Math.random() < 0.4) this.emit(g.x + Math.cos(a) * rr, 0.9 + Math.random() * 0.6, g.z + Math.sin(a) * rr, 0, -0.5, 0, 0.9, 0.11, [0.85, 0.95, 1], 0); continue; }
       this.emit(g.x + Math.cos(a) * rr, 0.15, g.z + Math.sin(a) * rr, 0, fire ? 1.4 + Math.random() : 0.5, 0, fire ? 0.5 : 0.9, fire ? 0.16 : 0.26, fire ? [1, 0.45 + Math.random() * 0.35, 0.1] : [0.45, 1, 0.4], 0);
     }
@@ -1003,6 +1024,7 @@ export class Scene {
       this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
+    for (const v of this.folk || []) if (this.inView(v.x, v.z, 120)) { this.poseActor(v, v.x, v.z, v.face, v.scale); actors.push({ root: v.model.root, flash: null }); }
     const h = w.hero;
     this.frameNo = (this.frameNo || 0) + 1; this.crowded = this.seen > CROWD; this.seen = 0;
     for (const v of this.enemyViews.values()) {
@@ -1155,7 +1177,7 @@ export class Scene {
       r.draw(this.disc, m, [1, 0.25, 0.15], { glow: 1, alpha: 0.25 + 0.2 * k });
     }
     for (const g of w.grounds) { // burning ground / poison cloud / freezing field
-      const k = g.t / g.dur, fade = Math.min(1, g.t * 4) * (1 - k * k), col = g.kind === 'poison' ? [0.4, 1, 0.35] : g.kind === 'frost' ? [0.6, 0.85, 1] : [1, 0.45, 0.1];
+      const k = g.t / g.dur, fade = Math.min(1, g.t * 4) * (1 - k * k), col = g.kind === 'poison' ? [0.4, 1, 0.35] : g.kind === 'frost' ? [0.6, 0.85, 1] : g.kind === 'quake' ? [0.72, 0.5, 0.26] : [1, 0.45, 0.1];
       mat4.compose(m, g.x, 0.1, g.z, 0, 0, 0, g.r, 1, g.r);
       r.draw(this.disc, m, col, { glow: 1, alpha: 0.22 * fade });
     }
@@ -1182,6 +1204,15 @@ export class Scene {
     }
     // song of valor: a golden ring around every tower
     if (w.buff) for (const t of w.towers.values()) { mat4.compose(m, t.x, 0.15, t.z, 0, 0, 0, 1.1, 1, 1.1); r.draw(this.thinRing, m, hexToRgb(w.buff.color || '#ffd36b'), { glow: 1, alpha: 0.4 + 0.2 * Math.sin(this.time * 6) }); }
+    // v37: towers in Overdrive: two rings turning against each other and sparks; a pale blue one while the armour holds
+    if (this.odT.size) for (const [id, q] of this.odT) {
+      const t = w.towers.get(id); if (!t || w.t >= q.until) { this.odT.delete(id); continue; }
+      if (!this.inView(t.x, t.z, 80)) continue;
+      const left = q.until - w.t, on = left < 1.5 ? 0.45 + 0.55 * Math.abs(Math.sin(left * 7)) : 1, k = q.jury ? 0.5 : 1;
+      for (let i = 0; i < (q.jury ? 1 : 2); i++) { const rr = 1.12 + i * 0.16 + 0.05 * Math.sin(this.time * 9 + i * 2); mat4.compose(m, t.x, 0.17 + i * 0.03, t.z, 0, this.time * (i ? -3 : 3.6), 0, rr, 1, rr); r.draw(this.thinRing, m, i ? [1, 0.95, 0.78] : q.col, { glow: 1, alpha: 0.8 * on * k }); }
+      if (w.t < q.guard) { mat4.compose(m, t.x, 0.9, t.z, 0, -this.time * 2, 0, 0.98, 1, 0.98); r.draw(this.thinRing, m, [0.62, 0.82, 1], { glow: 1, alpha: 0.6 }); }
+      if (dt > 0 && this.gfx.particles > 0 && Math.random() < dt * 9 * k) { const a = Math.random() * TAU; this.emit(t.x + Math.cos(a) * 0.8, 0.4 + Math.random() * 2, t.z + Math.sin(a) * 0.8, Math.cos(a) * 0.5, 1.6, Math.sin(a) * 0.5, 0.45, 0.13, q.col, -1); }
+    }
     // elite monsters: a golden ring underfoot; marked ones (Hunter's Mark): a red one
     for (const v of this.enemyViews.values()) {
       if (v.e.elite || v.e.boss) { mat4.compose(m, v.x, 0.12, v.z, 0, 0, 0, v.e.r * 1.6, 1, v.e.r * 1.6); r.draw(this.thinRing, m, v.e.boss ? [1, 0.3, 0.2] : [1, 0.82, 0.3], { glow: 1, alpha: 0.6 }); }

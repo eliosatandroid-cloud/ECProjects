@@ -1,0 +1,28 @@
+{
+  "id": "act_slam_epic",
+  "branch": "slam",
+  "name": "Epicentre",
+  "icon": "🎇",
+  "pos": [
+    0,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_epic",
+      "mode": "add",
+      "perPoint": 0.06
+    }
+  ],
+  "description": "Monsters within 2.4 m of where the hammer lands take up to 6% more damage per point: the closer, the more (up to 20 points).",
+  "maxPoints": 20,
+  "requires": [
+    "act_slam_critdmg"
+  ],
+  "tab": "active"
+}

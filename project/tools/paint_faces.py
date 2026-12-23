@@ -87,6 +87,11 @@ FACES = {
     'bard': dict(skin='#fbdcc8', iris=('#301d1a', '#6c3a2c', '#d28d6d'), lash='#231819', brow='#4b352e', brows='firm', dy=-14.5, browdy=-14, mouth=-80, nose=-46, chin=-115, blush=.26),
     'mage': dict(skin='#f3d5c2', iris=('#38384c', '#77789a', '#bdb6cd'), lash='#26232b', brow='#cbc6d0', brows='bushy', dy=-19, tall=.7, wide=.93, iw=16, mouth=-80, nose=-52, chin=-108, blush=.12, old=True, glint=.9),
     'harlequin': dict(skin='#fbdccd', iris=('#3c1023', '#80203f', '#f0607c'), lash='#25100f', brow='#a94c60', dy=-10.5, browdy=-9.5, mouth=-76, nose=-44, chin=-109, blush=.55, warm='#ee8f86', hair=.42),
+    # v37: the Engineer and the three mercenaries
+    'engineer': dict(skin='#fbdcc8', iris=('#2e1d1a', '#6a4034', '#b98a72'), lash='#231819', brow='#4a332c', brows='firm', dy=-7, browdy=-13, tall=1.08, wide=1.06, iw=19.5, mouth=-72, nose=-40, chin=-106, blush=.26, hair=.36),
+    'merc_bard': dict(skin='#fbdcc8', iris=('#2a2120', '#574a47', '#a59389'), lash='#231819', brow='#4b352e', brows='soft', dy=-8, browdy=-13, tall=1.06, wide=1.05, iw=19.5, hair=.36, mouth=-73, nose=-39, chin=-107, blush=.26),
+    'merc_archer': dict(skin='#fbdcc8', iris=('#301c18', '#70422f', '#c98a68'), lash='#231819', brow='#45302a', brows='firm', dy=-10, browdy=-15, tall=1.05, wide=1.05, iw=19.5, mouth=-75, nose=-42, chin=-109, blush=.24),
+    'merc_cleric': dict(skin='#fbdcca', iris=('#2f1d1b', '#6d4238', '#c39480'), lash='#241719', brow='#55392f', brows='thin', dy=-11, browdy=-10, mouth=-77, nose=-45, chin=-109, blush=.5),
 }
 if __name__ == '__main__':
     for n, o in FACES.items(): paint(n, **o)

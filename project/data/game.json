@@ -401,7 +401,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.36.0",
+  "version": "0.37.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -495,6 +495,19 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.37.0",
+      "title": "Hammer and Gears",
+      "notes": [
+        "New class: the Engineer. He fights with a hammer, his dodge (Quick Fix) leaves a scrap charge behind and patches up towers, and his own spell sends towers beyond their limits.",
+        "Tower Overdrive (Engineer): a nova from his raised hammer. Every tower it reaches hits harder, fires and turns faster, and is armoured and resistant for the first half. It has no highest level.",
+        "New skill for every class: Slam. With a hammer, mace or morning star in hand, a shockwave runs forward through the ground. Its branch can add aftershocks, side waves, an epicentre, split ground and a faster recharge.",
+        "One-handed hammers: Smith's Hammer and Quakestone Hammer. All hammers now deal seismic damage on top. The morning star is as long as a sword, hits harder and works for hammer skills.",
+        "Level-up cards: the middle row now strengthens your towers. The hero's cards share the top row. The cards are off unless you tick 'Roguelike level ups' before a run.",
+        "New models for the three mercenaries: bard, archer and cleric, in battle and in the village.",
+        "Fixed: a two-handed weapon tipped forwards when it was raised for a blow. Fixed: the card 'Armour Breaker' ignored all armour; it now ignores 12%."
+      ]
+    },
     {
       "version": "0.36.0",
       "title": "Arms and Torchlight",
@@ -915,7 +928,8 @@
       "harlequin": "Bladedancer",
       "bard": "Minstrel",
       "summoner": "Necromancer",
-      "beastmaster": "Beastmaster"
+      "beastmaster": "Beastmaster",
+      "engineer": "Machinist"
     },
     "singles": {
       "physical": "Steel",
@@ -1003,623 +1017,84 @@
     ]
   },
   "levelUp": {
-    "_readme": "Each level up offers a 3x3 grid: one card per row in each of three columns (row 1 stats, row 2 skills/elements, row 3 monster curses with rewards). The player takes a whole column. Cards last for this run only. 'weapon': 'ranged' or 'melee' shows the card only for that kind of attack. Monster 'mods' and 'reward' stack by adding: two picks of hp 1.2 give 1.4 (not 1.44); projChance, armour and elem shares add as they are. 'caps' keeps each total within [min, max]. Rewards: gold, xp (small: experience feeds more level ups), loot (item drop chance). Cards picked before (in any run) come up more often: weight = 1 + repeatBoost x picks (picks counted up to repeatCap).",
+    "_readme": "Off unless the player ticks 'Roguelike level ups' (v37). Each level up offers a 3x3 grid: one card per row in each of three columns (row 1 the hero, row 2 all your own towers, row 3 a monster curse with a reward). The player takes a whole column. Cards last for this run only. Hero cards: 'stats'. Tower cards (v37): 'tower' with 'mult' (damage, rate, range, hp, aoe, turnSpeed, upgradeCost, repairCost ...), 'add' (the same names as in the tower trees) and 'gain' (a share of each hit again as another damage type); cards of a kind add up, and the sum is multiplied with everything else; they count for towers standing and towers built later. 'w' makes a card rarer (1 = normal). 'weapon': 'ranged' or 'melee' shows the card only for that kind of attack. Monster 'mods' and 'reward' stack by adding: two picks of hp 1.2 give 1.4 (not 1.44); projChance, armour and elem shares add as they are. 'caps' keeps each total within [min, max]. Rewards: gold, xp (small: experience feeds more level ups), loot (item drop chance). Cards picked before (in any run) come up more often: weight = 1 + repeatBoost x picks (picks counted up to repeatCap).",
     "repeatBoost": 0.6,
     "repeatCap": 5,
-    "rows": [
-      {
-        "id": "stats",
-        "name": "Body",
-        "options": [
-          {
-            "id": "lv_swift",
-            "name": "Quicksilver",
-            "icon": "⚡",
-            "stats": [
-              {
-                "stat": "attackSpeed",
-                "mode": "mult",
-                "value": 0.15
-              }
-            ]
-          },
-          {
-            "id": "lv_vigor",
-            "name": "Giant's Heart",
-            "icon": "❤",
-            "stats": [
-              {
-                "stat": "maxHp",
-                "mode": "mult",
-                "value": 0.2
-              }
-            ]
-          },
-          {
-            "id": "lv_might",
-            "name": "Brute Force",
-            "icon": "💪",
-            "stats": [
-              {
-                "stat": "damage",
-                "mode": "mult",
-                "value": 0.15
-              }
-            ]
-          },
-          {
-            "id": "lv_fleet",
-            "name": "Wind Step",
-            "icon": "👟",
-            "stats": [
-              {
-                "stat": "moveSpeed",
-                "mode": "mult",
-                "value": 0.1
-              }
-            ]
-          },
-          {
-            "id": "lv_keen",
-            "name": "Hawk Eye",
-            "icon": "🎯",
-            "stats": [
-              {
-                "stat": "critChance",
-                "mode": "add",
-                "value": 0.06
-              }
-            ]
-          },
-          {
-            "id": "lv_brutal",
-            "name": "Executioner",
-            "icon": "💀",
-            "stats": [
-              {
-                "stat": "critDamage",
-                "mode": "add",
-                "value": 0.4
-              }
-            ]
-          },
-          {
-            "id": "lv_regen",
-            "name": "Troll Blood",
-            "icon": "🩸",
-            "stats": [
-              {
-                "stat": "hpRegen",
-                "mode": "add",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "id": "lv_well",
-            "name": "Wellspring",
-            "icon": "💧",
-            "stats": [
-              {
-                "stat": "maxMana",
-                "mode": "mult",
-                "value": 0.25
-              },
-              {
-                "stat": "manaRegen",
-                "mode": "mult",
-                "value": 0.2
-              }
-            ]
-          },
-          {
-            "id": "lv_iron",
-            "name": "Iron Skin",
-            "icon": "🛡",
-            "stats": [
-              {
-                "stat": "armour",
-                "mode": "add",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "id": "lv_leech",
-            "name": "Vampiric",
-            "icon": "🦇",
-            "stats": [
-              {
-                "stat": "lifeLeech",
-                "mode": "add",
-                "value": 0.02
-              }
-            ]
-          },
-          {
-            "id": "lv_glass",
-            "name": "Glass Cannon",
-            "icon": "🔮",
-            "stats": [
-              {
-                "stat": "damage",
-                "mode": "mult",
-                "value": 0.35
-              }
-            ],
-            "hero": {
-              "dmgTaken": 1.2
-            },
-            "text": "+35% damage, but you take 20% more damage"
-          },
-          {
-            "id": "lv_flask",
-            "name": "Alchemist",
-            "icon": "⚗",
-            "stats": [
-              {
-                "stat": "flaskRefill",
-                "mode": "mult",
-                "value": 0.5
-              },
-              {
-                "stat": "flaskSize",
-                "mode": "mult",
-                "value": 0.2
-              }
-            ]
-          },
-          {
-            "id": "lv_magnet",
-            "name": "Magnet",
-            "icon": "🧲",
-            "stats": [
-              {
-                "stat": "pickupRadius",
-                "mode": "mult",
-                "value": 0.6
-              },
-              {
-                "stat": "xpGain",
-                "mode": "mult",
-                "value": 0.1
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "skills",
-        "name": "Technique",
-        "options": [
-          {
-            "id": "lv_volley",
-            "name": "Volley",
-            "icon": "🏹",
-            "weapon": "ranged",
-            "stats": [
-              {
-                "stat": "extraProj",
-                "mode": "add",
-                "value": 0.35
-              }
-            ],
-            "text": "35% chance of an extra projectile (more past 100%)"
-          },
-          {
-            "id": "lv_pierce",
-            "name": "Skewer",
-            "icon": "📌",
-            "weapon": "ranged",
-            "stats": [
-              {
-                "stat": "pierce",
-                "mode": "add",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "id": "lv_reach",
-            "name": "Long Shot",
-            "icon": "🔭",
-            "weapon": "ranged",
-            "stats": [
-              {
-                "stat": "attackRange",
-                "mode": "mult",
-                "value": 0.2
-              }
-            ]
-          },
-          {
-            "id": "lv_flurry",
-            "name": "Flurry",
-            "icon": "🌀",
-            "weapon": "melee",
-            "stats": [
-              {
-                "stat": "extraHits",
-                "mode": "add",
-                "value": 0.35
-              }
-            ],
-            "text": "35% chance of an extra strike (more past 100%)"
-          },
-          {
-            "id": "lv_cleave",
-            "name": "Wide Swings",
-            "icon": "🪓",
-            "weapon": "melee",
-            "stats": [
-              {
-                "stat": "attackArc",
-                "mode": "add",
-                "value": 40
-              },
-              {
-                "stat": "attackArea",
-                "mode": "add",
-                "value": 0.15
-              }
-            ]
-          },
-          {
-            "id": "lv_shock",
-            "name": "Shockwave",
-            "icon": "💥",
-            "weapon": "melee",
-            "stats": [
-              {
-                "stat": "splash",
-                "mode": "add",
-                "value": 1.2
-              }
-            ],
-            "text": "Struck monsters burst for half damage around them"
-          },
-          {
-            "id": "lv_fire",
-            "name": "Ember Touch",
-            "icon": "🔥",
-            "stats": [
-              {
-                "stat": "fireFlat",
-                "mode": "add",
-                "value": 5
-              }
-            ]
-          },
-          {
-            "id": "lv_cold",
-            "name": "Frost Touch",
-            "icon": "❄",
-            "stats": [
-              {
-                "stat": "coldFlat",
-                "mode": "add",
-                "value": 5
-              }
-            ]
-          },
-          {
-            "id": "lv_light",
-            "name": "Storm Touch",
-            "icon": "⚡",
-            "stats": [
-              {
-                "stat": "lightningFlat",
-                "mode": "add",
-                "value": 5
-              }
-            ]
-          },
-          {
-            "id": "lv_poison",
-            "name": "Venom Touch",
-            "icon": "☠",
-            "stats": [
-              {
-                "stat": "poisonFlat",
-                "mode": "add",
-                "value": 5
-              }
-            ]
-          },
-          {
-            "id": "lv_arcane",
-            "name": "Arcane Touch",
-            "icon": "✨",
-            "stats": [
-              {
-                "stat": "arcaneFlat",
-                "mode": "add",
-                "value": 5
-              }
-            ]
-          },
-          {
-            "id": "lv_spell",
-            "name": "Spellfire",
-            "icon": "📖",
-            "stats": [
-              {
-                "stat": "spellDamage",
-                "mode": "add",
-                "value": 0.25
-              },
-              {
-                "stat": "spellCooldown",
-                "mode": "add",
-                "value": -0.12
-              }
-            ],
-            "school": "spell"
-          },
-          {
-            "id": "lv_attackpow",
-            "name": "Battle Focus",
-            "icon": "🗡",
-            "school": "attack",
-            "stats": [
-              {
-                "stat": "attackPower",
-                "mode": "add",
-                "value": 0.25
-              },
-              {
-                "stat": "attackCooldown",
-                "mode": "add",
-                "value": -0.12
-              }
-            ]
-          },
-          {
-            "id": "lv_area",
-            "name": "Wide Reach",
-            "icon": "⭕",
-            "stats": [
-              {
-                "stat": "spellArea",
-                "mode": "add",
-                "value": 0.2
-              },
-              {
-                "stat": "attackArea",
-                "mode": "add",
-                "value": 0.2
-              }
-            ]
-          },
-          {
-            "id": "lv_manahit",
-            "name": "Siphon",
-            "icon": "🔷",
-            "stats": [
-              {
-                "stat": "manaOnHit",
-                "mode": "add",
-                "value": 1
-              }
-            ],
-            "school": "attack"
-          },
-          {
-            "id": "lv_pierce_arm",
-            "name": "Armour Breaker",
-            "icon": "🔨",
-            "stats": [
-              {
-                "stat": "armourPierce",
-                "mode": "add",
-                "value": 4
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "monsters",
-        "name": "Curse & Reward",
-        "options": [
-          {
-            "id": "lv_m_hard",
-            "name": "Hardened Horde",
-            "icon": "🪨",
-            "mods": {
-              "hp": 1.2
-            },
-            "reward": {
-              "gold": 1.2
-            }
-          },
-          {
-            "id": "lv_m_elite",
-            "name": "Fewer, Fiercer",
-            "icon": "👹",
-            "mods": {
-              "count": 0.85,
-              "hp": 1.35,
-              "dmg": 1.15
-            },
-            "reward": {
-              "loot": 1.35
-            }
-          },
-          {
-            "id": "lv_m_frenzy",
-            "name": "Frenzy",
-            "icon": "🐺",
-            "mods": {
-              "speed": 1.08
-            },
-            "reward": {
-              "gold": 1.2
-            }
-          },
-          {
-            "id": "lv_m_snipers",
-            "name": "Far Shots",
-            "icon": "🎯",
-            "mods": {
-              "range": 1.15
-            },
-            "reward": {
-              "gold": 1.15,
-              "xp": 1.05
-            }
-          },
-          {
-            "id": "lv_m_barrage",
-            "name": "Barrage",
-            "icon": "🌧",
-            "mods": {
-              "projChance": 0.3
-            },
-            "reward": {
-              "gold": 1.2
-            }
-          },
-          {
-            "id": "lv_m_plated",
-            "name": "Plated",
-            "icon": "🛡",
-            "mods": {
-              "armour": 2
-            },
-            "reward": {
-              "loot": 1.2
-            }
-          },
-          {
-            "id": "lv_m_swarm",
-            "name": "Swarm",
-            "icon": "🐜",
-            "mods": {
-              "count": 1.2
-            },
-            "reward": {
-              "gold": 1.15,
-              "xp": 1.05
-            }
-          },
-          {
-            "id": "lv_m_brutes",
-            "name": "Brutes",
-            "icon": "🦍",
-            "mods": {
-              "dmg": 1.2
-            },
-            "reward": {
-              "loot": 1.3
-            }
-          },
-          {
-            "id": "lv_m_fire",
-            "name": "Burning Blood",
-            "icon": "🔥",
-            "mods": {
-              "elem": {
-                "fire": 0.15
-              }
-            },
-            "reward": {
-              "loot": 1.15,
-              "gold": 1.1
-            }
-          },
-          {
-            "id": "lv_m_cold",
-            "name": "Frozen Fangs",
-            "icon": "❄",
-            "mods": {
-              "elem": {
-                "cold": 0.15
-              }
-            },
-            "reward": {
-              "loot": 1.15,
-              "gold": 1.1
-            }
-          },
-          {
-            "id": "lv_m_storm",
-            "name": "Charged",
-            "icon": "⚡",
-            "mods": {
-              "elem": {
-                "lightning": 0.15
-              }
-            },
-            "reward": {
-              "loot": 1.15,
-              "gold": 1.1
-            }
-          },
-          {
-            "id": "lv_m_venom",
-            "name": "Toxic",
-            "icon": "☠",
-            "mods": {
-              "elem": {
-                "poison": 0.15
-              }
-            },
-            "reward": {
-              "loot": 1.15,
-              "gold": 1.1
-            }
-          }
-        ]
-      }
-    ],
     "stack": "add",
-    "caps": {
-      "hp": [
-        1,
-        6
-      ],
-      "dmg": [
-        1,
-        4
-      ],
-      "speed": [
-        1,
-        1.6
-      ],
-      "count": [
-        0.4,
-        3
-      ],
-      "range": [
-        1,
-        2
-      ],
-      "projChance": [
-        0,
-        3
-      ],
-      "armour": [
-        0,
-        30
-      ],
-      "gold": [
-        1,
-        6
-      ],
-      "loot": [
-        1,
-        6
-      ],
-      "xp": [
-        1,
-        1.5
-      ],
-      "elem": [
-        0,
-        1.5
-      ]
-    }
+    "caps": {"hp": [1, 6], "dmg": [1, 4], "speed": [1, 1.6], "count": [0.4, 3], "range": [1, 2], "projChance": [0, 3], "armour": [0, 30], "gold": [1, 6], "loot": [1, 6], "xp": [1, 1.5], "elem": [0, 1.5]},
+    "rows": [
+      { "id": "hero", "name": "Hero", "icon": "🗡", "options": [
+        {"id": "lv_swift", "name": "Quicksilver", "icon": "⚡", "stats": [{"stat": "attackSpeed", "mode": "mult", "value": 0.15}]},
+        {"id": "lv_vigor", "name": "Giant's Heart", "icon": "❤", "stats": [{"stat": "maxHp", "mode": "mult", "value": 0.2}]},
+        {"id": "lv_might", "name": "Brute Force", "icon": "💪", "stats": [{"stat": "damage", "mode": "mult", "value": 0.15}]},
+        {"id": "lv_fleet", "name": "Wind Step", "icon": "👟", "stats": [{"stat": "moveSpeed", "mode": "mult", "value": 0.1}]},
+        {"id": "lv_keen", "name": "Hawk Eye", "icon": "🎯", "stats": [{"stat": "critChance", "mode": "add", "value": 0.06}]},
+        {"id": "lv_brutal", "name": "Executioner", "icon": "💀", "stats": [{"stat": "critDamage", "mode": "add", "value": 0.4}]},
+        {"id": "lv_regen", "name": "Troll Blood", "icon": "🩸", "stats": [{"stat": "hpRegen", "mode": "add", "value": 3}]},
+        {"id": "lv_well", "name": "Wellspring", "icon": "💧", "stats": [{"stat": "maxMana", "mode": "mult", "value": 0.25}, {"stat": "manaRegen", "mode": "mult", "value": 0.2}]},
+        {"id": "lv_iron", "name": "Iron Skin", "icon": "🛡", "stats": [{"stat": "armour", "mode": "add", "value": 3}]},
+        {"id": "lv_leech", "name": "Vampiric", "icon": "🦇", "stats": [{"stat": "lifeLeech", "mode": "add", "value": 0.02}]},
+        {"id": "lv_glass", "name": "Glass Cannon", "icon": "🔮", "stats": [{"stat": "damage", "mode": "mult", "value": 0.35}], "hero": {"dmgTaken": 1.2}, "text": "+35% damage, but you take 20% more damage"},
+        {"id": "lv_flask", "name": "Alchemist", "icon": "⚗", "stats": [{"stat": "flaskRefill", "mode": "mult", "value": 0.5}, {"stat": "flaskSize", "mode": "mult", "value": 0.2}]},
+        {"id": "lv_magnet", "name": "Magnet", "icon": "🧲", "stats": [{"stat": "pickupRadius", "mode": "mult", "value": 0.6}, {"stat": "xpGain", "mode": "mult", "value": 0.1}]},
+        {"id": "lv_volley", "name": "Volley", "icon": "🏹", "weapon": "ranged", "stats": [{"stat": "extraProj", "mode": "add", "value": 0.35}], "text": "35% chance of an extra projectile (more past 100%)"},
+        {"id": "lv_pierce", "name": "Skewer", "icon": "📌", "weapon": "ranged", "stats": [{"stat": "pierce", "mode": "add", "value": 1}]},
+        {"id": "lv_reach", "name": "Long Shot", "icon": "🔭", "weapon": "ranged", "stats": [{"stat": "attackRange", "mode": "mult", "value": 0.2}]},
+        {"id": "lv_flurry", "name": "Flurry", "icon": "🌀", "weapon": "melee", "stats": [{"stat": "extraHits", "mode": "add", "value": 0.35}], "text": "35% chance of an extra strike (more past 100%)"},
+        {"id": "lv_cleave", "name": "Wide Swings", "icon": "🪓", "weapon": "melee", "stats": [{"stat": "attackArc", "mode": "add", "value": 40}, {"stat": "attackArea", "mode": "add", "value": 0.15}]},
+        {"id": "lv_shock", "name": "Shockwave", "icon": "💥", "weapon": "melee", "stats": [{"stat": "splash", "mode": "add", "value": 1.2}], "text": "Struck monsters burst for half damage around them"},
+        {"id": "lv_fire", "name": "Ember Touch", "icon": "🔥", "stats": [{"stat": "fireFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_cold", "name": "Frost Touch", "icon": "❄", "stats": [{"stat": "coldFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_light", "name": "Storm Touch", "icon": "⚡", "stats": [{"stat": "lightningFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_poison", "name": "Venom Touch", "icon": "☠", "stats": [{"stat": "poisonFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_arcane", "name": "Arcane Touch", "icon": "✨", "stats": [{"stat": "arcaneFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_seismic", "name": "Tremor Touch", "icon": "🪨", "stats": [{"stat": "seismicFlat", "mode": "add", "value": 5}], "w": 0.4},
+        {"id": "lv_spell", "name": "Spellfire", "icon": "📖", "stats": [{"stat": "spellDamage", "mode": "add", "value": 0.25}, {"stat": "spellCooldown", "mode": "add", "value": -0.12}], "school": "spell"},
+        {"id": "lv_attackpow", "name": "Battle Focus", "icon": "🗡", "school": "attack", "stats": [{"stat": "attackPower", "mode": "add", "value": 0.25}, {"stat": "attackCooldown", "mode": "add", "value": -0.12}]},
+        {"id": "lv_area", "name": "Wide Reach", "icon": "⭕", "stats": [{"stat": "spellArea", "mode": "add", "value": 0.2}, {"stat": "attackArea", "mode": "add", "value": 0.2}]},
+        {"id": "lv_manahit", "name": "Siphon", "icon": "🔷", "stats": [{"stat": "manaOnHit", "mode": "add", "value": 1}], "school": "attack"},
+        {"id": "lv_pierce_arm", "name": "Armour Breaker", "icon": "🔨", "stats": [{"stat": "armourPierce", "mode": "add", "value": 0.12}], "text": "Your hits ignore 12% of the monsters' armour"}
+      ] },
+      { "id": "towers", "name": "Towers", "icon": "🏰", "options": [
+        {"id": "lv_t_power", "name": "Heavy Shot", "icon": "💥", "tower": {"mult": {"damage": 0.12}}},
+        {"id": "lv_t_rate", "name": "Rapid Fire", "icon": "⏱", "tower": {"mult": {"rate": 0.1}}},
+        {"id": "lv_t_range", "name": "Watchtowers", "icon": "🔭", "tower": {"mult": {"range": 0.08}}},
+        {"id": "lv_t_hp", "name": "Reinforced Stone", "icon": "🧱", "tower": {"mult": {"hp": 0.25}}},
+        {"id": "lv_t_resist", "name": "Warded Walls", "icon": "🛡", "tower": {"add": {"resistAll": 0.07}}},
+        {"id": "lv_t_crit", "name": "Weak Points", "icon": "🎯", "tower": {"add": {"critChance": 0.06}}},
+        {"id": "lv_t_brutal", "name": "Siege Breakers", "icon": "💀", "tower": {"add": {"critDamage": 0.35}}},
+        {"id": "lv_t_area", "name": "Wide Blasts", "icon": "⭕", "tower": {"mult": {"aoe": 0.15}}, "text": "Splashes, novas, fires and clouds of your towers +15% wider"},
+        {"id": "lv_t_pierce", "name": "Bodkin Points", "icon": "🔨", "tower": {"add": {"armourPierce": 0.1}}},
+        {"id": "lv_t_extra", "name": "Twin Shots", "icon": "🏹", "tower": {"add": {"extraProjChance": 0.12}}},
+        {"id": "lv_t_execute", "name": "Finishing Fire", "icon": "🩸", "tower": {"add": {"execute": 0.2}}, "text": "+20% tower damage to monsters under 35% health"},
+        {"id": "lv_t_giant", "name": "Giant Slayers", "icon": "👹", "tower": {"add": {"eliteDamage": 0.18}}},
+        {"id": "lv_t_mend", "name": "Living Masonry", "icon": "💚", "tower": {"add": {"regenCombat": 0.006}}, "text": "Your towers mend 0.6% of their health a second, even under attack"},
+        {"id": "lv_t_thorns", "name": "Barbed Walls", "icon": "🌵", "tower": {"add": {"reflect": 0.12}}},
+        {"id": "lv_t_swivel", "name": "Oiled Swivels", "icon": "⚙", "tower": {"mult": {"turnSpeed": 0.35, "rate": 0.05}}},
+        {"id": "lv_t_bounty", "name": "Trophy Hunters", "icon": "🪙", "tower": {"add": {"bounty": 0.12}}},
+        {"id": "lv_t_build", "name": "Master Masons", "icon": "👷", "tower": {"mult": {"upgradeCost": -0.1, "repairCost": -0.2}}},
+        {"id": "lv_t_guard", "name": "Keen Lookouts", "icon": "🔰", "tower": {"add": {"critResist": 0.12, "resistAll": 0.04}}},
+        {"id": "lv_t_fire", "name": "Burning Shots", "icon": "🔥", "tower": {"gain": {"fire": 0.12}}, "w": 0.5},
+        {"id": "lv_t_cold", "name": "Frozen Shots", "icon": "❄", "tower": {"gain": {"cold": 0.12}}, "w": 0.5},
+        {"id": "lv_t_storm", "name": "Charged Shots", "icon": "⚡", "tower": {"gain": {"lightning": 0.12}}, "w": 0.5},
+        {"id": "lv_t_quake", "name": "Quaking Shots", "icon": "〰", "tower": {"gain": {"seismic": 0.12}}, "w": 0.5},
+        {"id": "lv_t_over", "name": "Overcharged", "icon": "🔮", "tower": {"mult": {"damage": 0.3, "hp": -0.15}}, "text": "+30% tower damage, but your towers have 15% less health"}
+      ] },
+      { "id": "monsters", "name": "Curse & Reward", "icon": "👹", "options": [
+        {"id": "lv_m_hard", "name": "Hardened Horde", "icon": "🪨", "mods": {"hp": 1.2}, "reward": {"gold": 1.2}},
+        {"id": "lv_m_elite", "name": "Fewer, Fiercer", "icon": "👹", "mods": {"count": 0.85, "hp": 1.35, "dmg": 1.15}, "reward": {"loot": 1.35}},
+        {"id": "lv_m_frenzy", "name": "Frenzy", "icon": "🐺", "mods": {"speed": 1.08}, "reward": {"gold": 1.2}},
+        {"id": "lv_m_snipers", "name": "Far Shots", "icon": "🎯", "mods": {"range": 1.15}, "reward": {"gold": 1.15, "xp": 1.05}},
+        {"id": "lv_m_barrage", "name": "Barrage", "icon": "🌧", "mods": {"projChance": 0.3}, "reward": {"gold": 1.2}},
+        {"id": "lv_m_plated", "name": "Plated", "icon": "🛡", "mods": {"armour": 2}, "reward": {"loot": 1.2}},
+        {"id": "lv_m_swarm", "name": "Swarm", "icon": "🐜", "mods": {"count": 1.2}, "reward": {"gold": 1.15, "xp": 1.05}},
+        {"id": "lv_m_brutes", "name": "Brutes", "icon": "🦍", "mods": {"dmg": 1.2}, "reward": {"loot": 1.3}},
+        {"id": "lv_m_fire", "name": "Burning Blood", "icon": "🔥", "mods": {"elem": {"fire": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
+        {"id": "lv_m_cold", "name": "Frozen Fangs", "icon": "❄", "mods": {"elem": {"cold": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
+        {"id": "lv_m_storm", "name": "Charged", "icon": "⚡", "mods": {"elem": {"lightning": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
+        {"id": "lv_m_venom", "name": "Toxic", "icon": "☠", "mods": {"elem": {"poison": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}}
+      ] }
+    ]
   },
   "refund": {
     "_readme": "v12: refunding a skill or tower-tree node gives its gems back for gold. Each refunded point costs goldPerGem x the gems that point cost x (1 + depthStep x how deep the node sits in its tree: the root is 0). Nodes that needed it (and nothing else holds up) are refunded with it, and priced the same way. keepGold: share of the gold left at the end of a run that the hero keeps.",

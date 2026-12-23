@@ -398,3 +398,17 @@ Hair, cloth, tassels and feathers:
 * Animation tracks for carried things: `strum` and `fret` (metres, right and left hand along the item), `carry` (metres) and `carryRot` (degrees) move the item itself.
 * Stat `lightRadius` (multiplies): how far a hero lights up dark places; towers see monsters inside that circle at full range at night.
 * `armourPierce` on items is a share: 0.05 = 5% of the armour ignored.
+
+## Engineer, hammers and tower cards (v37)
+
+- **Level-up cards** (`game.json` `levelUp.rows`): row 1 `hero` (`stats`), row 2 `towers` (`tower`), row 3 `monsters` (`mods`, `reward`). `w` = how common a card is (1 = normal).
+  `tower.mult`: `damage, rate, range, hp, aoe, turnSpeed, upgradeCost, repairCost` (0.12 = +12%). `tower.add`: any `add` stat of the tower trees (`critChance, critDamage, resistAll, armourPierce, extraProjChance, execute, eliteDamage, regenCombat, reflect, bounty, critResist` ...). `tower.gain`: `{ "fire": 0.12 }` = 12% of each hit again as fire (a fire tower simply hits 12% harder).
+  Cards of a kind add up; the sum multiplies everything else. They count for all towers of the player who took them, also those built later.
+- **Default for the grid**: `roguelike: false` in `DEFAULT_SETTINGS` (`js/profile.js`). A player's own tick is remembered.
+- **Skill type `overdrive`** (`skills/tower_overdrive.json`): `radius, duration, delay`, `overdrive: { damage, rate, turn, armour, resist, guard, chainMax }`. `guard` = seconds of armour and resistance; `chainMax` = the most seconds kills can add. Tree stats `skill_tower_overdrive_`: `power, duration, area, cooldown, mana, volt, gears, plate, ward, guard, crit, mend, chain, jolt`.
+- **Skill type `wave`** (`skills/slam.json`): `range, width, widthEnd, ahead, delay, waveTime, stun, epicentre, faultTime, resoMax`. Tree stats `skill_slam_`: `damage, area, cooldown, mana, crit, critDamage, stun, ailment, echo, fork, epic, reso, fault`.
+- **Skill type `quickfix`** (`skills/quick_fix.json`): `distance, duration, fuse, radius, damage, fixRadius, fix, juryTime`. Tree stats: `fix, distance, damage, area, reach, jury, cooldown, mana`.
+- **`also`** on any damaging skill: a second damage type, e.g. `{ "type": "seismic", "share": 0.6 }`.
+- **Hammers**: item `kind: "hammer"`. The seismic part comes from the stats `gainPhysicalSeismic` (share of physical damage dealt again as seismic) and `seismicDamage`.
+- **A model made of another one**: `{ "id": "merc_bard_town", "base": "merc_bard", "hold": [{ "at": "gripR", "model": "item_mace", "pos": [0,0,0], "rot": [0,0,-70] }], "parts": [] }`. `at` = the name of a part; without it the thing hangs on the model itself.
+- **Animations**: `hammer_blow`, `slam`, `overdrive`.

@@ -1,0 +1,36 @@
+{
+  "id": "act_tower_overdrive_caps",
+  "branch": "tower_overdrive",
+  "name": "Rapid Capacitors",
+  "icon": "🔋",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_cooldown",
+      "mode": "add",
+      "perPoint": -0.1
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "The spell recharges 10% faster per point (shrinks more and more slowly), but it is a hungry upgrade. Each point: the spell costs 15% more mana.",
+  "maxPoints": 20,
+  "requires": [
+    "act_tower_overdrive"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

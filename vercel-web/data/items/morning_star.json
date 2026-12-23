@@ -24,29 +24,24 @@
     {
       "stat": "attackDamage",
       "mode": "mult",
-      "value": 0.0909
-    },
-    {
-      "stat": "attackRange",
-      "mode": "mult",
-      "value": 0.05
-    },
-    {
-      "stat": "attackArc",
-      "mode": "add",
-      "value": 6
+      "value": 0.18
     },
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": -0.08
+      "value": -0.1
     },
     {
       "stat": "armourPierce",
       "mode": "add",
       "value": 0.1
+    },
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.08
     }
   ],
-  "description": "A heavy spiked mace: harder, wider blows that break armour, a little slower than a sword.",
+  "description": "Half sword, half hammer: the reach of a sword, a little slower, but harder. It also works for hammer skills, with a small seismic bonus.",
   "minDropLevel": 6
 }

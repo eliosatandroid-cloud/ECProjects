@@ -1,0 +1,32 @@
+{
+  "id": "act_slam_power",
+  "branch": "slam",
+  "name": "Empower",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_slam_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_slam"
+  ],
+  "tab": "active"
+}

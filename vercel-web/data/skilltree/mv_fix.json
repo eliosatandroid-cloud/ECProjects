@@ -1,0 +1,33 @@
+{
+  "id": "mv_fix",
+  "branch": "quick_fix",
+  "name": "Quick Fix",
+  "icon": "🔧",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_quick_fix_fix",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "skill_quick_fix_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Your dodge button (always known; needs no weapon). +1% of their health repaired on the towers around you per point. Each point: the dodge costs 3% more mana.",
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ],
+  "movement": true
+}

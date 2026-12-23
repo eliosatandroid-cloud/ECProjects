@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v36
+Heroes, Towers, Monsters (HTM) v37
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -149,3 +149,12 @@ New in v36, Arms and Torchlight:
   How two-handed things are held: "carry" in project/data/motion.json.
   The wizard's combining is removed. Items you own stay as they are, except that "Piercing" is corrected (it ignored all armour by mistake).
   Old saves load fine. P pauses now (Esc too). Co-op: BOTH players need v36.
+
+New in v37, Hammer and Gears:
+  The Engineer: project/data/classes/engineer.json; model hero_engineer.json; his skills tower_overdrive.json and quick_fix.json (project/data/skills).
+  The skill Slam: project/data/skills/slam.json, its branch act_slam*.json in project/data/skilltree.
+  Hammers: item_hammer and item_quake_hammer are new, item_morning_star has a new model, item_war_hammer and item_thunder_maul are turned so that they strike with their face.
+  The three mercenaries have new models: merc_bard, merc_archer, merc_cleric and the ..._town versions (project/data/models). If you have edited the old ones, keep a copy.
+  tools/gen_engineer_class.py, gen_engineer.py, gen_hammers.py and gen_mercs.py wrote these files; running them again replaces edits made by hand.
+  Level-up cards: "levelUp" in project/data/game.json (rows: hero, towers, monsters). They are off unless "Roguelike level ups" is ticked before a run.
+  Old saves load fine. Co-op: BOTH players need v37.

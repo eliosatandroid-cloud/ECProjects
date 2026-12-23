@@ -1,0 +1,29 @@
+{
+  "id": "atk_engineer_speed",
+  "branch": "attack",
+  "name": "Steady Rhythm",
+  "icon": "⏱",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+3% basic attack speed per point.",
+  "requires": [
+    "atk_engineer_root"
+  ],
+  "classes": [
+    "engineer"
+  ]
+}

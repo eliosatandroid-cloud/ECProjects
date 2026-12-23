@@ -149,8 +149,17 @@ export class ModelLibrary {
     return g;
   }
 
+  /** v37: a model that is another one holding things: "base": "merc_bard", "hold": [{ "at": "gripL" (a part's name; none: the model itself), "model": "item_lute", "pos", "rot" }], plus "parts" of its own. */
+  compose(m) {
+    const C = this.composed || (this.composed = new WeakMap()); let q = C.get(m); if (q) return q;
+    const b = this.resolve(m.base) || { parts: [] }; q = { ...b, ...m, parts: JSON.parse(JSON.stringify(b.parts || [])).concat(m.parts || []) };
+    const find = (L, n) => { for (const p of L || []) { if (p.name === n) return p; const f = find(p.children, n); if (f) return f; } return null; };
+    (m.hold || []).forEach((h, i) => { const it = this.resolve(h.model), to = h.at && find(q.parts, h.at), part = { name: `held${i}`, pos: h.pos, rot: h.rot, children: (it && it.parts) || [] }; if (to) (to.children || (to.children = [])).push(part); else q.parts.push(part); });
+    C.set(m, q); return q;
+  }
+
   resolve(ref) {
-    if (typeof ref === 'string') return this.models[ref] || null;
+    if (typeof ref === 'string') { const m = this.models[ref] || null; return m && m.base ? this.compose(m) : m; }
     return ref && typeof ref === 'object' ? ref : null;
   }
 
@@ -366,7 +375,7 @@ export class ModelLibrary {
           let ox = nm[0] * nx + nm[3] * ny + nm[6] * nz, oy = nm[1] * nx + nm[4] * ny + nm[7] * nz, oz = nm[2] * nx + nm[5] * ny + nm[8] * nz;
           const l = Math.hypot(ox, oy, oz) || 1;
           nrm.push(ox / l, oy / l, oz / l);
-          col.push(cr, cg, cb, cw);
+          if (g.col) col.push(cr * g.col[v * 4], cg * g.col[v * 4 + 1], cb * g.col[v * 4 + 2], Math.max(cw, g.col[v * 4 + 3])); else col.push(cr, cg, cb, cw); // (joined models keep a colour per corner, v37)
         }
       }
     }

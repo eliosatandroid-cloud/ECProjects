@@ -1,0 +1,35 @@
+{
+  "id": "act_tower_overdrive_jolt",
+  "branch": "tower_overdrive",
+  "name": "Static Discharge",
+  "icon": "⚡",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_jolt",
+      "mode": "add",
+      "perPoint": 14
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "The nova also shocks every monster it passes: 14 lightning damage per point (raised by your spell and lightning bonuses). Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_tower_overdrive_caps"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "act_tower_overdrive_volt",
+  "branch": "tower_overdrive",
+  "name": "High Voltage",
+  "icon": "💥",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_volt",
+      "mode": "add",
+      "perPoint": 0.03
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Overdriven towers deal 3% more damage per point. Each point: the spell costs 3% more mana.",
+  "requires": [
+    "act_tower_overdrive"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

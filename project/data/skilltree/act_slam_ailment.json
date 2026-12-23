@@ -1,0 +1,33 @@
+{
+  "id": "act_slam_ailment",
+  "branch": "slam",
+  "name": "Staggering Blows",
+  "icon": "💫",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_slam_stun",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "The stun of the wave lasts 10% longer, and critical hits stun and quake 10% harder, per point (up to 10 points).",
+  "maxPoints": 10,
+  "requires": [
+    "act_slam_3"
+  ],
+  "tab": "active"
+}

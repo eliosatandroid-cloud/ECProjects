@@ -176,6 +176,16 @@ export class FxLayer {
         }
         break;
       }
+      case 'slamWave': { // v37: Slam: cracks open one after another along the line, splinters of rock stand up at their edges
+        const c = Math.cos(e.face), s = Math.sin(e.face), n = Math.max(3, Math.round(e.len / 1.05));
+        for (let i = 0; i < n; i++) {
+          const f = (i + 0.35) / n, d = f * e.len, wd = e.w0 + (e.w1 - e.w0) * f, late = f * e.dur;
+          this.add({ s: S.cracks, mode: 'flat', x: e.x + c * d, y: 0.075 + i * 0.002, z: e.z + s * d, s0: wd * 0.62 + 0.25, c: hexToRgb(C.cracks.color), a: 0.85, dur: C.cracks.life * 0.8, rot: R() * TAU, slow: 1, delay: late });
+          for (let j = 0; j < 4; j++) { if (this.few) continue; const o = (j % 2 ? 1 : -1) * wd * rnd(0.12, 0.5), k = rnd(0.45, 0.95) * (0.7 + 0.5 * f); this.add({ s: S.shard, mode: 'up', x: e.x + c * (d + rnd(-0.4, 0.4)) - s * o, z: e.z + s * (d + rnd(-0.4, 0.4)) + c * o, y: 0, s0: k * 0.36, h: 1.7, c: j % 3 ? [0.5, 0.45, 0.4] : [0.66, 0.58, 0.48], dur: rnd(0.45, 0.8), delay: late, rot: rnd(-0.5, 0.5), grow: 1 }); }
+        }
+        break;
+      }
+      case 'overdrive': { const c = hexToRgb(e.color); this.sparkRing(e.x, e.z, e.r, c); for (const id of e.ids) { const t = this.s.world.towers.get(id); if (t) for (let i = 0; i < 9; i++) { const q = R() * TAU; this.sparkle(t.x + Math.cos(q) * 0.9, rnd(0.2, 2), t.z + Math.sin(q) * 0.9, c, 0.24, 0.8, 1.7, 0.15 + rnd(0, 0.3)); } } break; }
       case 'slam': this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: e.r, c: hexToRgb(C.cracks.color), a: 0.85, dur: C.cracks.life, rot: R() * TAU, slow: 1 }); break;
       case 'hit': if (e.crit && !e.dot) this.add({ s: S.burst, x: e.x, y: 1.15, z: e.z, s0: C.crit.size * (0.8 + 0.25 * Math.min(3, e.crit)), pop: 1, c: e.crit > 1 ? [1, 0.5, 0.2] : hexToRgb(C.crit.color), dur: C.crit.life, rot: R() * 6 }); break;
       case 'build': case 'upgrade': case 'special': for (let i = 0; i < 12; i++) { const q = R() * TAU; this.sparkle(e.x + Math.cos(q) * 0.9, rnd(0.2, 1.8), e.z + Math.sin(q) * 0.9, [1, 0.9, 0.55], 0.22, 0.7, 1.2, rnd(0, 0.25)); } break;
@@ -206,10 +216,10 @@ export class FxLayer {
       const step = 1 / (C.poison.rate * Math.max(0.5, g.r * 0.6));
       while (g.fxT > step) {
         g.fxT -= step; const q = R() * TAU, u = Math.sqrt(R()) * g.r * 0.92, x = g.x + Math.cos(q) * u, z = g.z + Math.sin(q) * u;
-        if (g.kind === 'poison') this.bubble(x, z, sc.r.comic ? rnd(0.5, 0.9) : 0.12); else if (g.kind === 'frost') { if (R() < 0.35) this.shards(x, z, 0.1, 1, C.frost.height * 0.6, 0.5); else this.sparkle(x, 0.2, z, hexToRgb(C.frost.color2), 0.18, 0.8, 0.5); } else this.embers(x, z, 0.1, 1, C.fire.rise);
+        if (g.kind === 'poison') this.bubble(x, z, sc.r.comic ? rnd(0.5, 0.9) : 0.12); else if (g.kind === 'frost') { if (R() < 0.35) this.shards(x, z, 0.1, 1, C.frost.height * 0.6, 0.5); else this.sparkle(x, 0.2, z, hexToRgb(C.frost.color2), 0.18, 0.8, 0.5); } else if (g.kind === 'quake') { if (R() < 0.25) this.add({ s: S.shard, mode: 'up', x, z, y: 0, s0: rnd(0.08, 0.16), h: 2.4, c: [0.66, 0.52, 0.38], dur: 0.5, rot: rnd(-0.5, 0.5), grow: 1 }); } else this.embers(x, z, 0.1, 1, C.fire.rise);
       }
       const mk = `${g.x.toFixed(1)},${g.z.toFixed(1)},${g.dur}`; // by place, not by object: a co-op guest gets new objects now and then
-      if (!((this.marks.get(mk) || 0) > sc.time)) { this.marks.set(mk, sc.time + g.dur - g.t + 0.1); if (this.marks.size > 200) for (const [q, t] of this.marks) if (t < sc.time) this.marks.delete(q); if (g.kind !== 'poison') this.add({ s: g.kind === 'frost' ? S.frost : S.scorch, mode: 'flat', x: g.x, y: 0.07, z: g.z, s0: g.r, c: g.kind === 'frost' ? hexToRgb(C.frost.color) : [0.07, 0.045, 0.05], a: 0.6, dur: g.dur + 1.5, rot: R() * 6, slow: 1 }); }
+      if (!((this.marks.get(mk) || 0) > sc.time)) { this.marks.set(mk, sc.time + g.dur - g.t + 0.1); if (this.marks.size > 200) for (const [q, t] of this.marks) if (t < sc.time) this.marks.delete(q); if (g.kind !== 'poison') this.add({ s: g.kind === 'frost' ? S.frost : g.kind === 'quake' ? S.cracks : S.scorch, mode: 'flat', x: g.x, y: 0.07, z: g.z, s0: g.r, c: g.kind === 'frost' ? hexToRgb(C.frost.color) : g.kind === 'quake' ? hexToRgb(C.cracks.color) : [0.07, 0.045, 0.05], a: 0.6, dur: g.dur + 1.5, rot: R() * 6, slow: 1 }); }
     }
     // burning and poisoned monsters
     for (const v of sc.enemyViews.values()) { if (v.burning && R() < dt * 5) this.embers(v.x, v.z, 0.3, 1, 1.8); if (v.poisoned && R() < dt * 2.5) this.bubble(v.x + rnd(-0.3, 0.3), v.z + rnd(-0.3, 0.3), 0.8); }

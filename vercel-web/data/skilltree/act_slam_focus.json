@@ -1,0 +1,27 @@
+{
+  "id": "act_slam_focus",
+  "branch": "slam",
+  "name": "Focus",
+  "icon": "🔷",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_slam_mana",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill costs 5% less mana per point (shrinks more and more slowly).",
+  "requires": [
+    "act_slam_haste"
+  ],
+  "tab": "active"
+}

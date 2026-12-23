@@ -1,0 +1,25 @@
+{
+  "id": "hammer_blow",
+  "name": "Hammer Blow",
+  "icon": "🔨",
+  "type": "melee",
+  "damage": 21,
+  "damageType": "physical",
+  "cooldown": 0.8,
+  "range": 1.95,
+  "arc": 110,
+  "knockback": 0.8,
+  "color": "#e8d2a8",
+  "anim": [
+    "swing_dual",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A heavy blow at arm's length: slower and shorter than a sword cut, but harder. Hammers shake the ground for seismic damage as well.",
+  "mana": 1.8,
+  "attack": true,
+  "school": "attack",
+  "like": "slash"
+}

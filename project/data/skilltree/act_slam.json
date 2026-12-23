@@ -1,0 +1,20 @@
+{
+  "id": "act_slam",
+  "branch": "slam",
+  "name": "Slam",
+  "icon": "⛏",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Slam: slam your hammer into the ground (needs a hammer, mace or morning star). A shockwave runs 7 m forward and strikes everything on its way for physical and seismic damage, with a short stun.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "slam"
+}

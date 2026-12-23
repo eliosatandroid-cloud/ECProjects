@@ -1,0 +1,36 @@
+{
+  "id": "act_tower_overdrive_chain",
+  "branch": "tower_overdrive",
+  "name": "Chain Reaction",
+  "icon": "🔗",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_tower_overdrive_chain",
+      "mode": "add",
+      "perPoint": 0.15
+    },
+    {
+      "stat": "skill_tower_overdrive_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "When an overdriven tower kills a monster, its Overdrive goes on 0.15 s longer per point (at most 6 s more per cast; up to 10 points). Each point: the spell costs 3% more mana.",
+  "maxPoints": 10,
+  "requires": [
+    "act_tower_overdrive_jolt"
+  ],
+  "tab": "active",
+  "classes": [
+    "engineer"
+  ]
+}

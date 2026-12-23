@@ -333,3 +333,60 @@ def save(model):
         if isinstance(o, dict): return {k: tidy(v) for k, v in o.items() if not (k == 'children' and not v) and not (k == 'pos' and list(v) == [0, 0, 0])}
         return o
     json.dump(tidy(model), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'models', model['id'] + '.json'), 'w'), indent=1)
+
+# ---- v37: young men (the Engineer, the hired bard and archer)
+M_TORSO = [[.9, .06, .07, 0, 0, .07], [.945, .09, .125, 0, 0, .1], [1.01, .1, .144, 0, 0, .115], [1.08, .093, .127, 0, 0, .1], [1.15, .087, .115, 0, 0, .088], [1.22, .089, .12, 0, 0, .088], [1.3, .095, .132, 0, 0, .092], [1.385, .093, .143, 0, 0, .092], [1.44, .078, .142, -.003, 0, .084], [1.475, .055, .108, -.006, 0, .066], [1.505, .042, .058, -.006, 0, .048]]
+M_ARM = [[.03, .01, .01, 0, -.01], [.0, .034, .033], [-.08, .035, .034], [-.16, .033, .032], [-.26, .031, .031]]
+M_FORE = [[-.26, .031, .031], [-.315, .033, .032], [-.39, .029, .028], [-.49, .0215, .0205]]
+def man_neck(skin): return [loft('neck', skin, [[1.48, .036, .042, -.006], [1.53, .031, .033, -.004], [1.61, .032, .033, .004]], detail=14, glow=.25)]
+def spiky_hair(c, c2, dark, bangs=None, top=True, seed=0, back=1.0):
+    """Short tousled hair in the head group: a cap, a fringe that falls forward from the crown, tufts in front of the ears and rows of spikes round the back. top False: only what shows under a hat."""
+    H = [loft('hairNape', dark, [[-.085, .04, .07, -.03, 0, .085], [-.04, .08, .104, -.012, 0, .132], [.03, .11, .126, -.004, 0, .148], [.12, .126, .133, -.003, 0, .154]], detail=12, facet=True, smooth=1, arc=[84, 276])]
+    cap = [[.085, .122, .132, -.002, 0, .154], [.13, .124, .131, -.003, 0, .152], [.17, .104, .112, -.006, 0, .134], [.198, .072, .078, -.01, 0, .098], [.212, .03, .034, -.012, 0, .04], [.215, .004, .004, -.012, 0, .005]]
+    H.append(loft('hairCap', dark, cap if top else cap[:3], detail=14, facet=True, smooth=1))
+    X = lambda z: .134 * math.sqrt(max(.05, 1 - (z / .142) ** 2))
+    if top: # clumps from the crown over the brow: the middle ones to the eyes, gaps between them
+        for i, (z0, z1, zt, w, y) in enumerate(bangs or ((-.034, -.1, -.142, .066, -.012), (-.024, -.066, -.1, .072, .026), (-.012, -.03, -.044, .07, .008), (.004, .002, .02, .07, -.012), (.014, .038, .03, .07, .032), (.024, .07, .09, .072, .014), (.034, .102, .146, .064, -.014))):
+            H.append(lock(f'bang{i}', c2 if i % 2 else c, [[-.03, .212, z0 * .6, .03, .02], [.05, .213, z0 * 1.6, w * .8, .034], [X(z1) * .8 + .016, .17, z1 * .8, w * 1.12, .04], [X(z1) + .02, .108, z1, w * .95, .036], [X(zt) + .02, .05 + y * .4, z1 * .45 + zt * .55, w * .5, .026], [X(zt) + .012, y, zt, .003, .003]], out=[0, 0, 0], smooth=1, detail=6))
+    else:
+        for i, (z, w, y, dz) in enumerate(bangs or ((-.112, .05, -.045, .008), (-.078, .054, .008, .016), (-.038, .056, -.02, .02), (.002, .058, .012, .01), (.04, .056, -.022, -.008), (.076, .054, .004, -.014), (.11, .05, -.05, -.004))):
+            H.append(lock(f'bang{i}', c2 if i % 2 else c, [[X(z) - .01, .13, z * .97, w * .7, .02], [X(z) + .01, .085, z, w * 1.05, .028], [X(z) + .009, .045, z + dz * .5, w * .8, .024], [X(z + dz), y, z + dz, .003, .003]], out=[0, None, 0], smooth=1, detail=6))
+    for o, s in ((-1, 'L'), (1, 'R')): # in front of the ear, and one that flies out over it
+        for i, (x, y0, y1, ox, w) in enumerate(((.05, .09, -.05, .0, .042), (.006, .1, .0, .062, .062), (-.056, .09, -.006, .068, .064))):
+            H.append(lock(f'tuft{i}{s}', (c2, c)[i % 2], [[x, y0 + .035, o * .118, w * .7, .02], [x - .002, y0 * .62, o * .146, w, .03], [x - .008, (y0 + y1 * 2) / 3 + .008, o * (.15 + ox * .3), w * .72, .024], [x - .022, y1, o * (.138 + ox), .003, .003]], out=[0, None, 0], smooth=1, detail=6))
+    def spike(n, col, a, y0, r0, y1, r1, y2, r2, w, th=.04):
+        a = math.radians(a); q = lambda y, r, k=0: [-.012 + r * math.cos(a + k), y, r * .93 * math.sin(a + k)]
+        return lock(n, col, [[*q(y0, r0), w * .7, th * .7], [*q(y1, r1), w, th], [*q(y1 * .45 + y2 * .55, r1 * .5 + r2 * .5 + .004), w * .72, th * .8], [*q(y2, r2, .06), .003, .003]], out=[.012, 0, 0], smooth=1, detail=6)
+    rows = [(5, 128, .0, .122, -.045, .134, -.092, .138, .058), (6, 112, .075, .132, .015, .152, -.036, .184, .084), (7, 92, .14, .122, .09, .161, .036, .216, .094)] + ([(8, 62, .19, .085, .155, .14, .105, .2, .104), (5, 100, .208, .03, .2, .1, .172, .17, .092)] if top else [])
+    for r, (cnt, a0, y0, r0, y1, r1, y2, r2, w) in enumerate(rows):
+        for i in range(cnt):
+            a = a0 + (360 - 2 * a0) * i / (cnt - 1); j = math.sin(i * 2.3 + r * 1.7 + seed)
+            H.append(spike(f'spike{r}_{i}', (c, c2)[(i + r) % 2], a, y0, r0, y1, r1, y2 + .02 * j, r2 * back + .012 * j, w))
+    if top:
+        for i, (a, h, l) in enumerate(((30, .035, .075), (190, .05, .07), (110, .03, .08), (290, .036, .08))): # a tuft that stands up on the crown
+            a = math.radians(a + seed * 20); d = [math.cos(a), math.sin(a)]; H.append(lock(f'crownTuft{i}', (c2, c)[i % 2], [[-.02 + d[0] * .012, .196, d[1] * .012, .04, .026], [-.02 + d[0] * l * .5, .212 + h * .6, d[1] * l * .5, .042, .024], [-.02 + d[0] * l, .204 + h, d[1] * l, .003, .003]], out=[0, None, 0], smooth=1, detail=6))
+    return H
+def sash_belt(B, n, c, y, tilt, lean, d, h, trim=None, th=.013):
+    """A belt or sash all round the body: tilt = higher on the right, lean = higher in front."""
+    pt = []
+    for i in range(25): a = 2 * math.pi * i / 24; yy = y + tilt * math.sin(a) + lean * math.cos(a); pt.append([*B.on(yy, math.degrees(a), d), h, th])
+    m = lambda k: [[p[0] * 1.03, p[1] + k * h / 2, p[2] * 1.03] for p in pt]
+    return [lock(n, c, pt, side=[0, 1, 0], detail=6, smooth=1)] + ([cord(n + 'Hi', trim, m(1), .003, detail=4, smooth=1), cord(n + 'Lo', trim, m(-1), .003, detail=4, smooth=1)] if trim else [])
+def pouch(n, pos, size, rot, c, c2, metal, **k):
+    """A leather pouch with a flap and a buckle; it faces +X before it is turned."""
+    w, h, d = size
+    return {'name': n, 'pos': R(pos), 'rot': list(rot), 'children': [part(n + 'Bag', 'box', c, (0, 0, 0), size=[d, h, w]), part(n + 'Base', 'box', c2, (.002, -h * .42, 0), size=[d * 1.08, h * .18, w * 1.05]),
+        part(n + 'Flap', 'box', c2, (.003, h * .32, 0), size=[d * 1.14, h * .42, w * 1.07]), part(n + 'FlapTip', 'box', c2, (d * .53, h * .06, 0), size=[d * .12, h * .24, w * .5]), part(n + 'Clasp', 'box', metal, (d * .62, h * .06, 0), size=[.008, h * .22, w * .22]), *k.get('extra', [])]}
+def buckle(n, pos, w, h, metal, rot=(0, 0, 0), t=.0065):
+    """A square buckle, facing +X."""
+    return {'name': n, 'pos': R(pos), 'rot': list(rot), 'children': [group(n + 'Frame', (0, 0, 0), [part(f'{n}Bar{i}', 'box', metal, p, size=s) for i, (p, s) in enumerate((((0, h / 2, 0), [t * 1.6, t * 1.7, w + t]), ((0, -h / 2, 0), [t * 1.6, t * 1.7, w + t]), ((0, 0, w / 2), [t * 1.6, h, t * 1.7]), ((0, 0, -w / 2), [t * 1.6, h, t * 1.7])))]), part(n + 'Pin', 'box', metal, (t * .6, 0, w * .12), size=[t, t * 1.1, w * .7])]}
+def high_collar(n, c, inner, rim, y0, y1, r0, r1, gap=34, cx=-.012, lean=.03, wing=0):
+    """A stand-up collar open in front, with a lining and an edge. r0, r1: (front, side, back) below and above."""
+    A = [[y0, r0[0], r0[1], cx, 0, r0[2]], [(y0 + y1) / 2, (r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2, cx, 0, (r0[2] + r1[2]) / 2 - .003], [y1, r1[0], r1[1], cx, 0, r1[2]]]
+    pt = lambda q, a, d=0: [q[3] + ((q[1] if math.cos(a) > 0 else q[5]) + d) * math.cos(a), q[0], (q[2] + d) * math.sin(a)]; g = [math.radians(gap + (360 - 2 * gap) * i / 16) for i in range(17)]
+    out = [loft(n, c, A, detail=14, smooth=1, facet=True, arc=[gap, 360 - gap]), loft(n + 'In', inner, [[q[0] + .002, q[1] - .006, q[2] - .006, q[3], 0, q[5] - .006] for q in A], detail=14, smooth=1, arc=[gap, 360 - gap]), cord(n + 'Rim', rim, [pt(A[2], a) for a in g], .0055, detail=4, smooth=1)]
+    return out + [cord(n + 'End' + s, rim, [pt(q, math.radians(gap * o)) for q in A], .0055, detail=4) for o, s in ((1, 'R'), (-1, 'L'))]
+def treble(n, c, at, s=1.0, r=.0065):
+    """A treble clef; at(u, v) = the point in space for u to the right and v up."""
+    P = [(.004, -.012), (.013, -.002), (.009, .014), (-.008, .016), (-.022, -.002), (-.016, -.028), (.006, -.036), (.03, -.02), (.032, .006), (.014, .034), (-.012, .062), (-.018, .09), (-.004, .124), (.012, .112), (.01, .08), (.002, .02), (.004, -.05), (.004, -.09), (-.01, -.106), (-.022, -.094), (-.016, -.08)]
+    return [cord(n, c, [at(u * s, v * s) for u, v in P], r, detail=5, smooth=2)]
