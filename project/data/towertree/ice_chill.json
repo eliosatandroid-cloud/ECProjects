@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_chill",
   "name": "Chill",
-  "icon": "🌨",
+  "icon": "art/icons/set/hail.svg",
   "pos": [
     2,
     0

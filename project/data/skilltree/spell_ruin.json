@@ -2,7 +2,7 @@
  "id": "spell_ruin",
  "branch": "spellcasting",
  "name": "Ruinous Spells",
- "icon": "💢",
+ "icon": "art/icons/set/impact.svg",
  "pos": [
   2,
   3

@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_grace",
   "name": "Grace",
-  "icon": "😇",
+  "icon": "art/icons/set/meditate.svg",
   "pos": [
     1,
     2

@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_critdmg",
   "branch": "venom_bolt",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

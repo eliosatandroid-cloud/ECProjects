@@ -1,7 +1,7 @@
 {
  "id": "blast",
  "name": "Blast",
- "icon": "📯",
+ "icon": "art/icons/skills/blast.svg",
  "type": "blast",
  "movement": "bard",
  "damageType": "arcane",

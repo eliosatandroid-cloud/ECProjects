@@ -2,7 +2,7 @@
   "id": "stoneflesh",
   "branch": "potions",
   "name": "Stoneflesh",
-  "icon": "🗿",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     0,
     3

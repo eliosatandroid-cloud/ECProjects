@@ -2,7 +2,7 @@
  "id": "act_beast_calling",
  "branch": "beast_calling",
  "name": "Beast Calling",
- "icon": "🐺",
+ "icon": "art/icons/skills/beast_calling.svg",
  "pos": [
   1,
   0

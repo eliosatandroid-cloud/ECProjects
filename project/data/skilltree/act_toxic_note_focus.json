@@ -2,7 +2,7 @@
   "id": "act_toxic_note_focus",
   "branch": "toxic_note",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

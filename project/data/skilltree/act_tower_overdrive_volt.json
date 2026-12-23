@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_volt",
   "branch": "tower_overdrive",
   "name": "High Voltage",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

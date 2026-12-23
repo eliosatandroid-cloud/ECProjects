@@ -3,7 +3,7 @@
   "id": "rock_evo_meteor",
   "evolution": true,
   "name": "Meteor Strikes",
-  "icon": "🌠",
+  "icon": "art/icons/set/meteor.svg",
   "pos": [
     0,
     1

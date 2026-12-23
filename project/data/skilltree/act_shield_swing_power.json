@@ -2,7 +2,7 @@
   "id": "act_shield_swing_power",
   "branch": "shield_swing",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

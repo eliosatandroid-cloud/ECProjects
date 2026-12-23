@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_speed",
   "branch": "summon_skeleton",
   "name": "Swiftness",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     2,
     2

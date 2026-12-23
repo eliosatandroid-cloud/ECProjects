@@ -2,7 +2,7 @@
   "id": "mv_earth_crush",
   "branch": "earth_wall",
   "name": "Crushing Earth",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     1,
     1

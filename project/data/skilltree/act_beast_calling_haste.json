@@ -2,7 +2,7 @@
  "id": "act_beast_calling_haste",
  "branch": "beast_calling",
  "name": "Haste",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   1,
   1

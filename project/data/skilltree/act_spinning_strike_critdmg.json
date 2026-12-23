@@ -2,7 +2,7 @@
   "id": "act_spinning_strike_critdmg",
   "branch": "spinning_strike",
   "name": "Brutality",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

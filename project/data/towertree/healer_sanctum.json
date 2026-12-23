@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_sanctum",
   "name": "Sanctum",
-  "icon": "⛪",
+  "icon": "art/icons/set/column.svg",
   "pos": [
     1,
     3

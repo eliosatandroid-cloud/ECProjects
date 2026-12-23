@@ -2,7 +2,7 @@
   "id": "act_summon_golem_power",
   "branch": "summon_golem",
   "name": "Dark Strength",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

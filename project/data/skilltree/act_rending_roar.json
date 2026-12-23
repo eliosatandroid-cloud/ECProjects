@@ -2,7 +2,7 @@
  "id": "act_rending_roar",
  "branch": "rending_roar",
  "name": "Rending Roar",
- "icon": "🌪",
+ "icon": "art/icons/skills/rending_roar.svg",
  "pos": [
   1,
   0

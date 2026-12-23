@@ -2,7 +2,7 @@
   "id": "battle_elixir",
   "branch": "potions",
   "name": "Battle Elixir",
-  "icon": "✨",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     2,
     2

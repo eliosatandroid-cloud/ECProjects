@@ -2,7 +2,7 @@
   "id": "mv_escape_heal",
   "branch": "escape",
   "name": "Second Wind",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     2,
     2

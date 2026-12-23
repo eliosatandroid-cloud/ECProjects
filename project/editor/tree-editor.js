@@ -66,7 +66,7 @@ function safeResolved() {
 }
 // v18: an icon may be a picture file (art/icons/x.svg); the editors sit in editor/, so the path is one folder up
 const iconEl = (v) => (/\.(svg|png|jpe?g|webp|gif)$/i.test(v || '') ? el('img', { src: '../' + v, style: 'width:30px;height:30px;object-fit:contain;pointer-events:none', alt: '' }) : (v || '•'));
-function towerName(id) { if (id === 'all') return '✦ All towers'; const t = (safeResolved() || {}).towers; const d = t && t[id]; return d ? `${d.icon || ''} ${d.name}` : id; }
+function towerName(id) { if (id === 'all') return '✦ All towers'; const t = (safeResolved() || {}).towers; const d = t && t[id]; return d ? `${/\.\w+$/.test(d.icon || '') ? '' : d.icon || ''} ${d.name}` : id; }
 
 /** Hero tree branches ("branch" on each node; game.json "heroBranches" gives names and order). */
 function heroBranchList() {

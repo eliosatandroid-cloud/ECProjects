@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_mortar",
   "name": "Mortar Bond",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     0,
     2

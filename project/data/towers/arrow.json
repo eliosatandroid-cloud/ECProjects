@@ -2,7 +2,7 @@
   "id": "arrow",
   "order": 1,
   "name": "Arrow Tower",
-  "icon": "🏹",
+  "icon": "art/icons/set/bow.svg",
   "color": "#d9c08a",
   "model": "tower_arrow",
   "cost": 50,
@@ -59,7 +59,7 @@
     {
       "id": "volley",
       "name": "Volley",
-      "icon": "⇶",
+      "icon": "art/icons/set/arrows.svg",
       "description": "+15% chance per rank to fire an extra arrow at another enemy (over 100%: always one, chance of two).",
       "cost": {
         "base": 2,
@@ -72,7 +72,7 @@
     {
       "id": "splitting",
       "name": "Splitting Arrows",
-      "icon": "⑂",
+      "icon": "art/icons/set/fork.svg",
       "description": "+12% chance per rank that an arrow splits in two when it hits.",
       "cost": {
         "base": 2,
@@ -85,7 +85,7 @@
     {
       "id": "ricochet",
       "name": "Ricochet",
-      "icon": "↯",
+      "icon": "art/icons/set/fork.svg",
       "description": "+15% chance per rank that an arrow bounces on to a nearby enemy (up to 3 times).",
       "cost": {
         "base": 2,

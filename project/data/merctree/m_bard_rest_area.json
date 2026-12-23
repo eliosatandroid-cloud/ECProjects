@@ -3,7 +3,7 @@
   "merc": "bard",
   "branch": "rest",
   "name": "Carrying Voice",
-  "icon": "📢",
+  "icon": "art/icons/set/horn.svg",
   "pos": [
     0,
     1

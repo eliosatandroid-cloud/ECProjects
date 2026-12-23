@@ -1,7 +1,7 @@
 {
  "id": "venom_chord",
  "name": "Venom Chord",
- "icon": "☣",
+ "icon": "art/icons/skills/venom_chord.svg",
  "type": "projectile",
  "damage": 11,
  "damageType": "poison",

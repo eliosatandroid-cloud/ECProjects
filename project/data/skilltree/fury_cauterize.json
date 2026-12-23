@@ -2,7 +2,7 @@
   "id": "fury_cauterize",
   "branch": "fury",
   "name": "Cauterize",
-  "icon": "❤‍🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     2

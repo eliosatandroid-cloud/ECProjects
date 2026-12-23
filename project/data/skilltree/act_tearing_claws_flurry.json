@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_flurry",
  "branch": "tearing_claws",
  "name": "Extra Cut",
- "icon": "🐾",
+ "icon": "art/icons/set/paw.svg",
  "pos": [
   0,
   4

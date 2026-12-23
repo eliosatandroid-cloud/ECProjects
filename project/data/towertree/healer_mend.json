@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_mend",
   "name": "Self-Blessing",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     5

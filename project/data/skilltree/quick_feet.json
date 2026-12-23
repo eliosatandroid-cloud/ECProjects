@@ -2,7 +2,7 @@
   "id": "quick_feet",
   "branch": "speed",
   "name": "Quick Feet",
-  "icon": "🏃",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     1,
     2

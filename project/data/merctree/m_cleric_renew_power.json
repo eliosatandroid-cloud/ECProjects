@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "renew",
   "name": "Mending",
-  "icon": "✚",
+  "icon": "art/icons/set/plus.svg",
   "pos": [
     1,
     0

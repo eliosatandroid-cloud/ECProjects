@@ -2,7 +2,7 @@
   "id": "act_shield_swing",
   "branch": "shield_swing",
   "name": "Shield Swing",
-  "icon": "🛡",
+  "icon": "art/icons/skills/shield_swing.svg",
   "pos": [
     1,
     0

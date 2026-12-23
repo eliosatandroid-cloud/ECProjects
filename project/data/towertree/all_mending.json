@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_mending",
   "name": "Self-Mending",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     1,
     2

@@ -3,7 +3,7 @@
   "id": "arrow_evo_deadeye",
   "evolution": true,
   "name": "Deadeye",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     1

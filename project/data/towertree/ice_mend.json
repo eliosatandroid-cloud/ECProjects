@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_mend",
   "name": "Refreeze",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     5

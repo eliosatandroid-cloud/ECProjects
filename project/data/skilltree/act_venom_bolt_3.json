@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_3",
   "branch": "venom_bolt",
   "name": "Wide Reach",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

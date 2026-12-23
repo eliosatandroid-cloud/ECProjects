@@ -2,7 +2,7 @@
  "id": "quick_recall",
  "branch": "spellcasting",
  "name": "Quick Recall",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   2,
   1

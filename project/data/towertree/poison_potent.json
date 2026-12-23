@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_potent",
   "name": "Potent Venom",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     0,
     0

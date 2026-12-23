@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_lightning",
   "name": "Spark Touch",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     1,
     0

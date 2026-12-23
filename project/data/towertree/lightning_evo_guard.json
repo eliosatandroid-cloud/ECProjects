@@ -3,7 +3,7 @@
   "id": "lightning_evo_guard",
   "evolution": true,
   "name": "Grounded",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

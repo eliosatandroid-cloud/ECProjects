@@ -1,7 +1,7 @@
 {
   "id": "aura_haste",
   "name": "Haste",
-  "icon": "»",
+  "icon": "art/icons/skills/aura_haste.svg",
   "type": "aura",
   "aura": true,
   "color": "#ffd166",

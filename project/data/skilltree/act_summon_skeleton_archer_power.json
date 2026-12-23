@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_archer_power",
   "branch": "summon_skeleton_archer",
   "name": "Dark Strength",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

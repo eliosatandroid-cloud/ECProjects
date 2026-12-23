@@ -2,7 +2,7 @@
   "id": "act_aura_haste_master",
   "branch": "aura_haste",
   "name": "Resonance",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     2

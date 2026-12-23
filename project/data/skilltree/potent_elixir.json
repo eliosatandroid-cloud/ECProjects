@@ -2,7 +2,7 @@
   "id": "potent_elixir",
   "branch": "potions",
   "name": "Potent Elixir",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     2,
     3

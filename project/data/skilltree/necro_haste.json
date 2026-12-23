@@ -2,7 +2,7 @@
   "id": "necro_haste",
   "branch": "necromancy",
   "name": "Restless Dead",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     2,
     2

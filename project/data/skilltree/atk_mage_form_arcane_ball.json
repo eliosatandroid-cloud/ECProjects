@@ -2,7 +2,7 @@
  "id": "atk_mage_form_arcane_ball",
  "branch": "attack",
  "name": "Arcane Ball",
- "icon": "🔮",
+ "icon": "art/icons/skills/arcane_ball.svg",
  "pos": [
   0,
   3

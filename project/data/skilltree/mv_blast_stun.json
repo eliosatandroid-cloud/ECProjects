@@ -2,7 +2,7 @@
   "id": "mv_blast_stun",
   "branch": "blast",
   "name": "Concussion",
-  "icon": "💫",
+  "icon": "art/icons/set/stun.svg",
   "pos": [
     0,
     1

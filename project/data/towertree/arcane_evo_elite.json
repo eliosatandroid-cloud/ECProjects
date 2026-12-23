@@ -3,7 +3,7 @@
   "id": "arcane_evo_elite",
   "evolution": true,
   "name": "Godbane",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     2

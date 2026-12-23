@@ -2,7 +2,7 @@
   "id": "lingering_elixir",
   "branch": "potions",
   "name": "Lingering Elixir",
-  "icon": "⌛",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     2,
     4

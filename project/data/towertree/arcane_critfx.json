@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_critfx",
   "name": "Mana Rupture",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     3,
     2

@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_braced",
   "name": "Iron Bands",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

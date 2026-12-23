@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_critpow",
   "name": "Searing Burns",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     3,
     3

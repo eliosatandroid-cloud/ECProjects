@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_master",
   "branch": "plague_cloud",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

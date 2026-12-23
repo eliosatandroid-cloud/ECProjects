@@ -1,7 +1,7 @@
 {
  "id": "spinning_strike",
  "name": "Spinning Strike",
- "icon": "🌀",
+ "icon": "art/icons/skills/spinning_strike.svg",
  "type": "melee",
  "damage": 34,
  "damageType": "physical",

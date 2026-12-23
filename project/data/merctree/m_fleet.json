@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "general",
   "name": "Fleet Foot",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     2,
     3

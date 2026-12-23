@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_crit",
   "branch": "blade_flurry",
   "name": "Precision",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

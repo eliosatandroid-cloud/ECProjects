@@ -3,7 +3,7 @@
   "id": "arcane_evo_gain_lightning",
   "evolution": true,
   "name": "Storm Glyphs",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     1,
     2

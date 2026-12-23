@@ -3,7 +3,7 @@
   "id": "arrow_evo_gain_fire",
   "evolution": true,
   "name": "Flaming Arrows",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     2

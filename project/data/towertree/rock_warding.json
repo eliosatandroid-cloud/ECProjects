@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_warding",
   "name": "Rune-cut Stone",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

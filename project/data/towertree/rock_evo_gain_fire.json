@@ -3,7 +3,7 @@
   "id": "rock_evo_gain_fire",
   "evolution": true,
   "name": "Magma Stones",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     3,
     2

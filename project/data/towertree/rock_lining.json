@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_lining",
   "name": "Fireclay Lining",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     4,
     2

@@ -1,7 +1,7 @@
 {
  "id": "escape",
  "name": "Escape",
- "icon": "🏃",
+ "icon": "art/icons/skills/escape.svg",
  "type": "escape",
  "movement": "ranger",
  "color": "#9fe8a0",

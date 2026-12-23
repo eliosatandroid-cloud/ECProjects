@@ -2,7 +2,7 @@
   "id": "act_plague_cloud",
   "branch": "plague_cloud",
   "name": "Plague Cloud",
-  "icon": "☁",
+  "icon": "art/icons/skills/plague_cloud.svg",
   "pos": [
     1,
     0

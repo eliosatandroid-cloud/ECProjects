@@ -2,7 +2,7 @@
   "id": "act_frost_nova_focus",
   "branch": "frost_nova",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

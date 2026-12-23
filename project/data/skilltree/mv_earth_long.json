@@ -2,7 +2,7 @@
   "id": "mv_earth_long",
   "branch": "earth_wall",
   "name": "Long Wall",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "pos": [
     0,
     2

@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_thorns",
   "name": "Thorns",
-  "icon": "✴",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     6,
     1

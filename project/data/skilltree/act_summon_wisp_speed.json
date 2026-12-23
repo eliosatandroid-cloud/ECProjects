@@ -2,7 +2,7 @@
   "id": "act_summon_wisp_speed",
   "branch": "summon_wisp",
   "name": "Long Sight",
-  "icon": "🔭",
+  "icon": "art/icons/set/scope.svg",
   "pos": [
     2,
     2

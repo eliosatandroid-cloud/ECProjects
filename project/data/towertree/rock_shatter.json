@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_shatter",
   "name": "Shatter",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     2,
     1

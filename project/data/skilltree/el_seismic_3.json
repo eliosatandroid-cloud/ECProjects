@@ -2,7 +2,7 @@
  "id": "el_seismic_3",
  "branch": "seismic",
  "name": "Tremor Edge",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   2,
   2

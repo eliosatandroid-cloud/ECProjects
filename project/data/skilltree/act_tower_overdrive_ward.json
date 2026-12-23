@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_ward",
   "branch": "tower_overdrive",
   "name": "Grounding",
-  "icon": "🔰",
+  "icon": "art/icons/set/shield_gold.svg",
   "pos": [
     2,
     2

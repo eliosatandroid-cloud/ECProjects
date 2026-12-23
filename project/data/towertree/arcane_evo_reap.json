@@ -3,7 +3,7 @@
   "id": "arcane_evo_reap",
   "evolution": true,
   "name": "Oblivion",
-  "icon": "⚰",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

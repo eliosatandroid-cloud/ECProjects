@@ -2,7 +2,7 @@
   "id": "mv_earth_quake",
   "branch": "earth_wall",
   "name": "Upheaval",
-  "icon": "〰",
+  "icon": "art/icons/set/wave.svg",
   "pos": [
     1,
     2

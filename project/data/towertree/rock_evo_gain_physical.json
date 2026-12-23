@@ -3,7 +3,7 @@
   "id": "rock_evo_gain_physical",
   "evolution": true,
   "name": "Jagged Stones",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     1,
     2

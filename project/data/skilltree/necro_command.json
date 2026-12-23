@@ -2,7 +2,7 @@
   "id": "necro_command",
   "branch": "necromancy",
   "name": "Dark Command",
-  "icon": "📯",
+  "icon": "art/icons/set/horn.svg",
   "pos": [
     2,
     1

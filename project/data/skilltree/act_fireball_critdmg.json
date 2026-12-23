@@ -2,7 +2,7 @@
   "id": "act_fireball_critdmg",
   "branch": "fireball",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

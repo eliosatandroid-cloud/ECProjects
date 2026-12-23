@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot_crit",
   "branch": "hex_of_rot",
   "name": "Focused Casting",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

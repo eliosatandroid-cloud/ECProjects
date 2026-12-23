@@ -2,7 +2,7 @@
   "id": "poison",
   "order": 4,
   "name": "Venom Tower",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "color": "#7dff4d",
   "model": "tower_poison",
   "cost": 70,
@@ -66,7 +66,7 @@
     {
       "id": "toxic_pools",
       "name": "Toxic Pools",
-      "icon": "🫧",
+      "icon": "art/icons/set/bubbles.svg",
       "description": "Pools last +1 s per rank.",
       "cost": {
         "base": 2,
@@ -79,7 +79,7 @@
     {
       "id": "splash_vat",
       "name": "Wide Splash",
-      "icon": "💦",
+      "icon": "art/icons/set/drop.svg",
       "description": "+30% splash and pool size per rank.",
       "cost": {
         "base": 2,
@@ -92,7 +92,7 @@
     {
       "id": "virulence",
       "name": "Virulence",
-      "icon": "☣",
+      "icon": "art/icons/set/toxic.svg",
       "description": "+25% pool damage and +20% crit effect power (stronger weakening) per rank.",
       "cost": {
         "base": 3,

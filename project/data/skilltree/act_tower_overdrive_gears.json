@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_gears",
   "branch": "tower_overdrive",
   "name": "Oiled Gears",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     2

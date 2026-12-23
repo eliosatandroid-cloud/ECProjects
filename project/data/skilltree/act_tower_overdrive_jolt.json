@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_jolt",
   "branch": "tower_overdrive",
   "name": "Static Discharge",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     1,
     2

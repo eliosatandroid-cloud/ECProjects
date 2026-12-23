@@ -2,7 +2,7 @@
  "id": "atk_bard_root",
  "branch": "attack",
  "name": "Echo Note",
- "icon": "♪",
+ "icon": "art/icons/set/note.svg",
  "pos": [
   1,
   0

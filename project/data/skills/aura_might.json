@@ -1,7 +1,7 @@
 {
   "id": "aura_might",
   "name": "Song of Might",
-  "icon": "♪",
+  "icon": "art/icons/skills/aura_might.svg",
   "type": "aura",
   "aura": true,
   "color": "#ffb070",

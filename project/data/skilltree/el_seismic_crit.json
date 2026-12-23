@@ -2,7 +2,7 @@
   "id": "el_seismic_crit",
   "branch": "seismic",
   "name": "Quaking Crits",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     0,
     2

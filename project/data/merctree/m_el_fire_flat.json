@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_fire",
   "name": "Ember Touch",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     0

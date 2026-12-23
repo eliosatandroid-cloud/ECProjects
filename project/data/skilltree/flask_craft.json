@@ -2,7 +2,7 @@
   "id": "flask_craft",
   "branch": "potions",
   "name": "Flask Craft",
-  "icon": "⚗",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     1,
     0

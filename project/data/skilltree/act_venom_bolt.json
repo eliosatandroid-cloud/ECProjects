@@ -2,7 +2,7 @@
   "id": "act_venom_bolt",
   "branch": "venom_bolt",
   "name": "Venom Bolt",
-  "icon": "🐍",
+  "icon": "art/icons/skills/venom_bolt.svg",
   "pos": [
     1,
     0

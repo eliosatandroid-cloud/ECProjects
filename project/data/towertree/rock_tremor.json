@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_tremor",
   "name": "Tremor",
-  "icon": "💫",
+  "icon": "art/icons/set/stun.svg",
   "pos": [
     2,
     2

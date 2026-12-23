@@ -1,7 +1,7 @@
 {
  "id": "fire_arrow",
  "name": "Fire Arrow",
- "icon": "🔥",
+ "icon": "art/icons/skills/fire_arrow.svg",
  "type": "projectile",
  "damage": 12,
  "damageType": "fire",

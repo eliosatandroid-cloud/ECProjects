@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "general",
   "name": "Toughness",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     0,
     1

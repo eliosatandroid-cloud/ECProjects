@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_steady",
   "name": "Cold Anchor",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     4,
     4

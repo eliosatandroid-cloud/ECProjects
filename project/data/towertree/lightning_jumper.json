@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_jumper",
   "name": "Arc Jumper",
-  "icon": "↯",
+  "icon": "art/icons/set/fork.svg",
   "pos": [
     1,
     1

@@ -2,7 +2,7 @@
  "id": "archmage",
  "branch": "spellcasting",
  "name": "Archmage",
- "icon": "🧙",
+ "icon": "art/icons/set/hat.svg",
  "pos": [
   1,
   3

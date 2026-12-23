@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_turn",
   "name": "Swivel Mount",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

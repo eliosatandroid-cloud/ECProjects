@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_guild",
   "name": "Masons' Guild",
-  "icon": "🏛",
+  "icon": "art/icons/set/column.svg",
   "pos": [
     8,
     3

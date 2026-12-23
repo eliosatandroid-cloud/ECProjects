@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_critfx",
   "name": "Rattling Blows",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     3,
     2

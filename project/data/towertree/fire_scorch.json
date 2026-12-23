@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_scorch",
   "name": "Scorch Giants",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     1,
     2

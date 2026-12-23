@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_breaker",
   "name": "Armour Breaker",
-  "icon": "💔",
+  "icon": "art/icons/set/broken.svg",
   "pos": [
     5,
     3

@@ -3,6 +3,7 @@
 // Add ?dev to the address to load the single files listed in data/index.json instead (no rebuild while editing data;
 // index.json itself only changes when you add or remove a file).
 
+import { PICS } from './icon.js';
 export const TABLES = ['classes', 'skills', 'monsters', 'regions', 'towers', 'towertree', 'skilltree', 'materials', 'items', 'models', 'animations', 'modifiers', 'mercenaries', 'merctree'];
 
 /** Copy `extends` parents into children: objects merge, everything else replaces, null deletes. */
@@ -38,6 +39,10 @@ function resolveTable(raw, kind, warnings) {
 
 /** files: { 'classes/warrior.json': object, 'game.json': object, ... } -> resolved data tables. */
 export function buildData(files) {
+  if (files.__pics) { // v40: the pictures: icons are looked up when shown, textures are put in place here
+    Object.assign(PICS, files.__pics); const put = (o) => { for (const k in o) { const v = o[k]; if (k === 'texture' && typeof v === 'string') { if (PICS[v]) o[k] = PICS[v]; } else if (v && typeof v === 'object') put(v); } };
+    for (const k in files) if (k.startsWith('models/') && files[k]) put(files[k]);
+  }
   const warnings = [];
   const data = { game: {}, warnings };
   for (const t of TABLES) data[t] = {};

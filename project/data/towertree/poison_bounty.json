@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_bounty",
   "name": "Rendering",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     4

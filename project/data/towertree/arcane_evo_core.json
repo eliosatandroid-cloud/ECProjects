@@ -3,7 +3,7 @@
   "id": "arcane_evo_core",
   "evolution": true,
   "name": "Astral Core",
-  "icon": "🌌",
+  "icon": "art/icons/set/planet.svg",
   "pos": [
     2,
     0

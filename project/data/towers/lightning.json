@@ -2,7 +2,7 @@
   "id": "lightning",
   "order": 6,
   "name": "Storm Tower",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "color": "#fff36b",
   "model": "tower_lightning",
   "cost": 85,
@@ -56,7 +56,7 @@
     {
       "id": "forked",
       "name": "Forked Bolts",
-      "icon": "🔱",
+      "icon": "art/icons/set/trident.svg",
       "description": "+35% chance per rank of one more jump (over 100%: always, and the rest is a chance of another).",
       "cost": {
         "base": 2,
@@ -69,7 +69,7 @@
     {
       "id": "capacitor",
       "name": "Capacitor",
-      "icon": "🔋",
+      "icon": "art/icons/set/battery.svg",
       "description": "Raises the limit of the Damage bonus by +25% per rank.",
       "cost": {
         "base": 2,
@@ -82,7 +82,7 @@
     {
       "id": "overcharge",
       "name": "Overcharge",
-      "icon": "⚡",
+      "icon": "art/icons/set/bolt.svg",
       "description": "+25% crit effect power (stronger, longer shocks) per rank.",
       "cost": {
         "base": 3,

@@ -2,7 +2,7 @@
  "id": "am_relentless",
  "branch": "attack_mastery",
  "name": "Relentless",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   2,
   1

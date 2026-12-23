@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "haste",
   "name": "Stronger",
-  "icon": "💨",
+  "icon": "art/icons/set/wind.svg",
   "pos": [
     1,
     0

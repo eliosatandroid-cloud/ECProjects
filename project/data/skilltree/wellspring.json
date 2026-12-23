@@ -2,7 +2,7 @@
   "id": "wellspring",
   "branch": "mana",
   "name": "Wellspring",
-  "icon": "⛲",
+  "icon": "art/icons/set/fountain.svg",
   "pos": [
     1,
     3

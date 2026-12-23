@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_3",
   "branch": "blade_flurry",
   "name": "Flurry",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     1

@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_steady",
   "name": "Steady Footing",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     4,
     4

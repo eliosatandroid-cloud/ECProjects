@@ -1,7 +1,7 @@
 {
  "id": "rending_roar",
  "name": "Rending Roar",
- "icon": "🌪",
+ "icon": "art/icons/skills/rending_roar.svg",
  "type": "melee",
  "damage": 26,
  "damageType": "physical",

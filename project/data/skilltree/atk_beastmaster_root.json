@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_root",
  "branch": "attack",
  "name": "Claw Swipe",
- "icon": "🐾",
+ "icon": "art/icons/set/paw.svg",
  "pos": [
   1,
   0

@@ -2,7 +2,7 @@
  "id": "el_physical_rend",
  "branch": "physical",
  "name": "Finish the Prey",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   1,
   3

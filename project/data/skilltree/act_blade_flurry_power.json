@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_power",
   "branch": "blade_flurry",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

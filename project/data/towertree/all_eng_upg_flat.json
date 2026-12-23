@@ -3,7 +3,7 @@
   "tree": "all",
   "branch": "engineering",
   "name": "Guild Rates",
-  "icon": "🤝",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     1,
     3

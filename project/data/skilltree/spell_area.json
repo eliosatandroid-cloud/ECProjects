@@ -2,7 +2,7 @@
  "id": "spell_area",
  "branch": "spellcasting",
  "name": "Wide Spells",
- "icon": "🌌",
+ "icon": "art/icons/set/planet.svg",
  "pos": [
   1,
   2

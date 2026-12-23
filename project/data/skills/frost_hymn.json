@@ -1,7 +1,7 @@
 {
  "id": "frost_hymn",
  "name": "Frost Hymn",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_hymn.svg",
  "type": "projectile",
  "damage": 10,
  "damageType": "cold",

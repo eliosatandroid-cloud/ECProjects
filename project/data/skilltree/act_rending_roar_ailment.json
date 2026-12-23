@@ -2,7 +2,7 @@
  "id": "act_rending_roar_ailment",
  "branch": "rending_roar",
  "name": "Staggering Blows",
- "icon": "⚔",
+ "icon": "art/icons/set/swords.svg",
  "pos": [
   2,
   2

@@ -2,7 +2,7 @@
   "id": "act_slam_critdmg",
   "branch": "slam",
   "name": "Brutality",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

@@ -2,7 +2,7 @@
   "id": "healing_draught",
   "branch": "potions",
   "name": "Healing Draught",
-  "icon": "❤",
+  "icon": "art/icons/set/heart.svg",
   "pos": [
     0,
     1

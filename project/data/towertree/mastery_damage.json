@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "mastery_damage",
   "name": "Gun Mastery",
-  "icon": "🎖",
+  "icon": "art/icons/set/medal.svg",
   "pos": [
     6,
     0

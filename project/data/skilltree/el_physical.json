@@ -2,7 +2,7 @@
  "id": "el_physical",
  "branch": "physical",
  "name": "Weapon Mastery",
- "icon": "⚔",
+ "icon": "art/icons/set/swords.svg",
  "pos": [
   1,
   1

@@ -3,7 +3,7 @@
   "id": "lightning_evo_overload",
   "evolution": true,
   "name": "Overload",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     2,
     2

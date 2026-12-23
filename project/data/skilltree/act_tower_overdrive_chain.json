@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_chain",
   "branch": "tower_overdrive",
   "name": "Chain Reaction",
-  "icon": "🔗",
+  "icon": "art/icons/set/chain.svg",
   "pos": [
     1,
     3

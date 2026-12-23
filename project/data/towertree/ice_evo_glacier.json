@@ -3,7 +3,7 @@
   "id": "ice_evo_glacier",
   "evolution": true,
   "name": "Glacier Heart",
-  "icon": "🧊",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     2,
     0

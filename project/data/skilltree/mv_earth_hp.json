@@ -2,7 +2,7 @@
   "id": "mv_earth_hp",
   "branch": "earth_wall",
   "name": "Sturdy Stone",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     0,
     1

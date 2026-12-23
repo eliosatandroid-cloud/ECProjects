@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_haste",
   "branch": "arrow_rain",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

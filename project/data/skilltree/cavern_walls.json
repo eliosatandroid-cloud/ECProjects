@@ -2,7 +2,7 @@
   "id": "cavern_walls",
   "branch": "survival",
   "name": "Cavern Walls",
-  "icon": "🏰",
+  "icon": "art/icons/set/tower.svg",
   "pos": [
     1,
     2

@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_critpow",
   "name": "High Amps",
-  "icon": "🔋",
+  "icon": "art/icons/set/battery.svg",
   "pos": [
     3,
     3

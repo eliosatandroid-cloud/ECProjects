@@ -3,7 +3,7 @@
   "id": "lightning_evo_gain_fire",
   "evolution": true,
   "name": "Plasma Arcs",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     2

@@ -2,7 +2,7 @@
  "id": "mv_charge_slam",
  "branch": "shield_charge",
  "name": "Heavy Slam",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   1,
   1

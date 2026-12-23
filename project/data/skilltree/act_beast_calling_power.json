@@ -2,7 +2,7 @@
  "id": "act_beast_calling_power",
  "branch": "beast_calling",
  "name": "Wilder Call",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   0,
   1

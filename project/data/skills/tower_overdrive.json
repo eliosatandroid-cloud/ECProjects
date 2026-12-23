@@ -1,7 +1,7 @@
 {
   "id": "tower_overdrive",
   "name": "Tower Overdrive",
-  "icon": "⚙",
+  "icon": "art/icons/skills/tower_overdrive.svg",
   "type": "overdrive",
   "radius": 7,
   "duration": 6,

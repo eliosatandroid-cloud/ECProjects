@@ -3,7 +3,7 @@
   "merc": "bard",
   "branch": "basic",
   "name": "Long Reach",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     1,
     1

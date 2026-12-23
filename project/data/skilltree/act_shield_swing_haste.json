@@ -2,7 +2,7 @@
   "id": "act_shield_swing_haste",
   "branch": "shield_swing",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

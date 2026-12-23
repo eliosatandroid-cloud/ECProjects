@@ -2,7 +2,7 @@
  "id": "am_wind",
  "branch": "attack_mastery",
  "name": "Second Wind",
- "icon": "🌬",
+ "icon": "art/icons/set/wind.svg",
  "pos": [
   2,
   2

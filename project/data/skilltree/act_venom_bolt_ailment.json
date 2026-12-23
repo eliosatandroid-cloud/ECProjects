@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_ailment",
   "branch": "venom_bolt",
   "name": "Withering Venom",
-  "icon": "☠",
+  "icon": "art/icons/set/skull.svg",
   "pos": [
     2,
     2

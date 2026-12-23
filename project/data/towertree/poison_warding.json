@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_warding",
   "name": "Hex Wax",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

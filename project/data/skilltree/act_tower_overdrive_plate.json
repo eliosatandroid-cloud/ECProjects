@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_plate",
   "branch": "tower_overdrive",
   "name": "Hardened Plating",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     2,
     1

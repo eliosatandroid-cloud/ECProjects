@@ -1,7 +1,7 @@
 {
  "id": "cleave",
  "name": "Cleave",
- "icon": "🪓",
+ "icon": "art/icons/skills/cleave.svg",
  "type": "melee",
  "damage": 22,
  "damageType": "physical",

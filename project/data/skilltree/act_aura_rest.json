@@ -2,7 +2,7 @@
   "id": "act_aura_rest",
   "branch": "aura_rest",
   "name": "Song of Rest",
-  "icon": "♬",
+  "icon": "art/icons/skills/aura_rest.svg",
   "pos": [
     1,
     0

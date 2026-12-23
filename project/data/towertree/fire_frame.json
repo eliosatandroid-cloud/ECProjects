@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_frame",
   "name": "Brick Kiln",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "pos": [
     4,
     0

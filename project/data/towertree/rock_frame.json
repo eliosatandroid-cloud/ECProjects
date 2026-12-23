@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_frame",
   "name": "Iron Frame",
-  "icon": "🔩",
+  "icon": "art/icons/set/wrench.svg",
   "pos": [
     4,
     0

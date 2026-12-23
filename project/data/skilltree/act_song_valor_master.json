@@ -2,7 +2,7 @@
   "id": "act_song_valor_master",
   "branch": "song_valor",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

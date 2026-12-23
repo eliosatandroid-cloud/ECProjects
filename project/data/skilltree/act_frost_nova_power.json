@@ -2,7 +2,7 @@
   "id": "act_frost_nova_power",
   "branch": "frost_nova",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

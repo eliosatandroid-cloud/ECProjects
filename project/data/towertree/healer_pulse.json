@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_pulse",
   "name": "Steady Pulse",
-  "icon": "💓",
+  "icon": "art/icons/set/pulse.svg",
   "pos": [
     1,
     1

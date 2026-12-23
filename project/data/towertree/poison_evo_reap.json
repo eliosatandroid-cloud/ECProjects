@@ -3,7 +3,7 @@
   "id": "poison_evo_reap",
   "evolution": true,
   "name": "Rot",
-  "icon": "⚰",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

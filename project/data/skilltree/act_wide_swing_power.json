@@ -2,7 +2,7 @@
   "id": "act_wide_swing_power",
   "branch": "wide_swing",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

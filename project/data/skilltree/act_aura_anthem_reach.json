@@ -2,7 +2,7 @@
   "id": "act_aura_anthem_reach",
   "branch": "aura_anthem",
   "name": "Reach",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

@@ -2,7 +2,7 @@
   "id": "act_summon_golem",
   "branch": "summon_golem",
   "name": "Stone Golem",
-  "icon": "🗿",
+  "icon": "art/icons/skills/summon_golem.svg",
   "pos": [
     1,
     0

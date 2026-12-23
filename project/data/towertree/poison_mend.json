@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_mend",
   "name": "Mossy Mend",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     5

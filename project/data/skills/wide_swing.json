@@ -1,7 +1,7 @@
 {
  "id": "wide_swing",
  "name": "Wide Swing",
- "icon": "🌪",
+ "icon": "art/icons/skills/wide_swing.svg",
  "type": "melee",
  "active": true,
  "weapon": [

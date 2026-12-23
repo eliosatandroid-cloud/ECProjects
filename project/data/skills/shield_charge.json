@@ -1,7 +1,7 @@
 {
  "id": "shield_charge",
  "name": "Shield Charge",
- "icon": "🛡",
+ "icon": "art/icons/skills/shield_charge.svg",
  "type": "charge",
  "movement": "warrior",
  "weapon": [

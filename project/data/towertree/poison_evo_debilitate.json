@@ -3,7 +3,7 @@
   "id": "poison_evo_debilitate",
   "evolution": true,
   "name": "Debilitate",
-  "icon": "🥀",
+  "icon": "art/icons/set/wilt.svg",
   "pos": [
     2,
     2

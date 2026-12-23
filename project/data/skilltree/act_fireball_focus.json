@@ -2,7 +2,7 @@
   "id": "act_fireball_focus",
   "branch": "fireball",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

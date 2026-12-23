@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_archer_hp",
   "branch": "summon_skeleton_archer",
   "name": "Sturdy Bones",
-  "icon": "❤",
+  "icon": "art/icons/set/heart.svg",
   "pos": [
     2,
     1

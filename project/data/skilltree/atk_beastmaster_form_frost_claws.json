@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_form_frost_claws",
  "branch": "attack",
  "name": "Frost Claws",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_claws.svg",
  "pos": [
   2,
   3

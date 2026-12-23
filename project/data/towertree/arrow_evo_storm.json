@@ -3,7 +3,7 @@
   "id": "arrow_evo_storm",
   "evolution": true,
   "name": "Arrow Storm",
-  "icon": "🌧",
+  "icon": "art/icons/set/rain.svg",
   "pos": [
     2,
     2

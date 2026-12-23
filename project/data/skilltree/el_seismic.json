@@ -2,7 +2,7 @@
  "id": "el_seismic",
  "branch": "seismic",
  "name": "Seismic Affinity",
- "icon": "〰",
+ "icon": "art/icons/set/wave.svg",
  "pos": [
   1,
   1

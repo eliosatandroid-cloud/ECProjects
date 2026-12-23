@@ -2,7 +2,7 @@
   "id": "act_spinning_strike_ailment",
   "branch": "spinning_strike",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     2

@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "overclock",
   "name": "Overclock",
-  "icon": "⚙",
+  "icon": "art/icons/set/gear.svg",
   "pos": [
     1,
     1

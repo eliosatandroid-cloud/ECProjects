@@ -2,7 +2,7 @@
   "id": "necro_bone",
   "branch": "necromancy",
   "name": "Bone Armour",
-  "icon": "🦴",
+  "icon": "art/icons/set/bone.svg",
   "pos": [
     0,
     1

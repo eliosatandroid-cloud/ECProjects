@@ -2,7 +2,7 @@
  "id": "power",
  "branch": "power",
  "name": "Power",
- "icon": "💪",
+ "icon": "art/icons/set/fist.svg",
  "pos": [
   1,
   0

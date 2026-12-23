@@ -3,7 +3,7 @@
   "id": "lightning_evo_crit",
   "evolution": true,
   "name": "Superconductor",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     1

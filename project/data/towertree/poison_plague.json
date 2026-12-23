@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_plague",
   "name": "Plague",
-  "icon": "☣",
+  "icon": "art/icons/set/toxic.svg",
   "pos": [
     2,
     4

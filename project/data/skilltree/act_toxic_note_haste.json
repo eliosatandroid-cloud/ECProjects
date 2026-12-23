@@ -2,7 +2,7 @@
   "id": "act_toxic_note_haste",
   "branch": "toxic_note",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

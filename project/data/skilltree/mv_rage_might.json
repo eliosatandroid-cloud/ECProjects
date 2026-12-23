@@ -2,7 +2,7 @@
  "id": "mv_rage_might",
  "branch": "beast_rage",
  "name": "Savagery",
- "icon": "💪",
+ "icon": "art/icons/set/fist.svg",
  "pos": [
   2,
   2

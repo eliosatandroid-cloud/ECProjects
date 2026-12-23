@@ -3,7 +3,7 @@
   "id": "poison_evo_pestilence",
   "evolution": true,
   "name": "Pestilence",
-  "icon": "🦠",
+  "icon": "art/icons/set/toxic.svg",
   "pos": [
     2,
     3

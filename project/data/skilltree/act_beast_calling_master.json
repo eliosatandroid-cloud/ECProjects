@@ -2,7 +2,7 @@
  "id": "act_beast_calling_master",
  "branch": "beast_calling",
  "name": "Mastery",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   3

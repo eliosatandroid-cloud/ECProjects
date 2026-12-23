@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "mastery_hp",
   "name": "Stone Mastery",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "pos": [
     7,
     2

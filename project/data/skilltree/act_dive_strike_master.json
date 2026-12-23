@@ -2,7 +2,7 @@
   "id": "act_dive_strike_master",
   "branch": "dive_strike",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

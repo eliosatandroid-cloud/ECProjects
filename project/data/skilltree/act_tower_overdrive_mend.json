@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_mend",
   "branch": "tower_overdrive",
   "name": "Self-Repair",
-  "icon": "💚",
+  "icon": "art/icons/set/heart_green.svg",
   "pos": [
     2,
     3

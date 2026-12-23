@@ -2,7 +2,7 @@
  "id": "act_poison_claws_flurry",
  "branch": "poison_claws",
  "name": "Extra Rake",
- "icon": "🐾",
+ "icon": "art/icons/set/paw.svg",
  "pos": [
   0,
   4

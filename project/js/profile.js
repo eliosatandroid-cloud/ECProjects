@@ -122,7 +122,15 @@ function ownBeast(p) {
   if (plain('mainHand', 'sword') && plain('offHand', 'shield')) { inv.equip.mainHand = a; inv.equip.offHand = b; } // still in the plain starting gear: claws on; anything better stays in her hands
 }
 
+/** v40: the old Ground Slam (two-handed weapons) is gone, and Slam has its name. Every gem spent on the old one comes back. */
+const OLD_SLAM = { '': ['onyx', 3], _3: ['onyx', 1], _ailment: ['onyx', 1], _crit: ['ruby', 1], _critdmg: ['ruby', 1], _focus: ['amethyst', 1], _haste: ['topaz', 1], _master: ['onyx', 3], _overwhelm: ['onyx', 1, 1.4], _power: ['onyx', 1], _stun: ['topaz', 1] };
+function oldSlam(p) {
+  const back = {}; for (const [k, [g, base, gr = 1.35]] of Object.entries(OLD_SLAM)) { const id = 'act_ground_slam' + k, r = (p.hero || {})[id]; if (r === undefined) continue; for (let i = 0; i < r; i++) back[g] = (back[g] || 0) + Math.max(1, Math.round(base * Math.pow(gr, i))); delete p.hero[id]; }
+  if (!Object.keys(back).length) return; p.gems = { ...(p.gems || {}) }; for (const [g, n] of Object.entries(back)) p.gems[g] = (p.gems[g] || 0) + n; p.refunded = back; p.refundedWhy = 'The old Ground Slam is gone';
+}
+
 function migrate(p) {
+  oldSlam(p);
   splitMastery(p);
   ownBeast(p);
   // v16 campaign: areas open on beaten bosses ("cleared"); a save that already got past wave 10 in the woods counts
@@ -663,6 +671,12 @@ export function activeOrder(data, profile, classId) {
 export function heroActives(data, profile, classId) {
   const learned = new Set(learnedActives(data, profile));
   return activeOrder(data, profile, classId).filter((id) => learned.has(id) && !weaponNeed(data, profile, classId, data.skills[id])).slice(0, 4); // skills that need a weapon you do not hold are skipped
+}
+
+/** v40: put a learned skill on button k (0..3): it changes places with the one that is there. Returns the new order, or null. */
+export function assignSkill(data, profile, classId, id, k) {
+  const L = activeOrder(data, profile, classId), A = heroActives(data, profile, classId), at = A[k], i = L.indexOf(id), j = L.indexOf(at); if (!at || at === id || i < 0 || j < 0) return null;
+  [L[i], L[j]] = [L[j], L[i]]; return L;
 }
 
 /* ---------------------------------------------------------------- build title and strength (title screen) */

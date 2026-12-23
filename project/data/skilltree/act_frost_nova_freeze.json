@@ -2,7 +2,7 @@
   "id": "act_frost_nova_freeze",
   "branch": "frost_nova",
   "name": "Permafrost",
-  "icon": "❅",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
   "id": "act_shield_swing_master",
   "branch": "shield_swing",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

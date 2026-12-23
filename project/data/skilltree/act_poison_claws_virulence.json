@@ -2,7 +2,7 @@
  "id": "act_poison_claws_virulence",
  "branch": "poison_claws",
  "name": "Virulence",
- "icon": "🧪",
+ "icon": "art/icons/set/flask.svg",
  "pos": [
   2,
   4

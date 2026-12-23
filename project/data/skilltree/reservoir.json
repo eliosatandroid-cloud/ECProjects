@@ -2,7 +2,7 @@
   "id": "reservoir",
   "branch": "spellcasting",
   "name": "Deep Reservoir",
-  "icon": "🏺",
+  "icon": "art/icons/set/urn.svg",
   "pos": [
     0,
     2

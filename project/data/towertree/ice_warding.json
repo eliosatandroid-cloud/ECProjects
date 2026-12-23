@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_warding",
   "name": "Hex Frost",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

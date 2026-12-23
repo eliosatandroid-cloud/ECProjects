@@ -3,7 +3,7 @@
   "id": "ice_evo_absolute",
   "evolution": true,
   "name": "Ice Age",
-  "icon": "🏔",
+  "icon": "art/icons/set/mountain.svg",
   "pos": [
     2,
     4

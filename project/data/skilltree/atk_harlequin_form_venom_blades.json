@@ -2,7 +2,7 @@
  "id": "atk_harlequin_form_venom_blades",
  "branch": "attack",
  "name": "Venom Blades",
- "icon": "🧪",
+ "icon": "art/icons/skills/venom_blades.svg",
  "pos": [
   2,
   3

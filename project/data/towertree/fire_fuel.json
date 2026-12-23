@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_fuel",
   "name": "Oil Fuel",
-  "icon": "♨",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     2,
     0

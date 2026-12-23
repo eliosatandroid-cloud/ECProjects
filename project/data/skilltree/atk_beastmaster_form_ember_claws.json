@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_form_ember_claws",
  "branch": "attack",
  "name": "Ember Claws",
- "icon": "🔥",
+ "icon": "art/icons/skills/ember_claws.svg",
  "pos": [
   0,
   3

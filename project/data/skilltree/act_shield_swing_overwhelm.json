@@ -2,7 +2,7 @@
   "id": "act_shield_swing_overwhelm",
   "branch": "shield_swing",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

@@ -3,7 +3,7 @@
   "id": "rock_evo_titan",
   "evolution": true,
   "name": "Titan Arm",
-  "icon": "💪",
+  "icon": "art/icons/set/fist.svg",
   "pos": [
     2,
     0

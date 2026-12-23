@@ -2,7 +2,7 @@
   "id": "act_wide_swing_overwhelm",
   "branch": "wide_swing",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

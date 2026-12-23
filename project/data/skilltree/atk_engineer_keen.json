@@ -2,7 +2,7 @@
   "id": "atk_engineer_keen",
   "branch": "attack",
   "name": "Weak Spots",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     2,
     1

@@ -3,7 +3,7 @@
   "id": "fire_evo_slag",
   "evolution": true,
   "name": "Slag",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     4,
     2

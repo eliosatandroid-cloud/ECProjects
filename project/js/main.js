@@ -46,9 +46,9 @@ class Game {
     this.ui.show('title');
     this.ui.checkInviteLink();
     if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
-      const D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
-      setTimeout(() => this.ui.toast('The skill trees were rebuilt', `Your points were refunded: ${list}. Spend them again in the trees.`, 7), 600);
-      this.profile.refunded = null; saveProfile(this.profile);
+      const why = this.profile.refundedWhy || 'The skill trees were rebuilt', D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
+      setTimeout(() => this.ui.toast(why, `Your points were refunded: ${list}. Spend them again in the trees.`, 7), 600);
+      this.profile.refunded = null; delete this.profile.refundedWhy; saveProfile(this.profile);
     }
     // full screen on the first tap or key press (browsers only allow it after one); Settings → "Full screen" turns it off
     const goFull = () => this.enterFullscreen();
@@ -384,7 +384,7 @@ class Game {
   selFor(i, j) {
     const w = this.world, id = w.towerAt[j * w.N + i];
     const t = id && w.towers.get(id);
-    if (t) return { i, j, tower: true, towerId: t.id, mine: w.canModify(t), range: !t.def.attack ? 0 : t.def.attack.type === 'nova' ? t.S.radius : t.S.range };
+    if (t) return { i, j, tower: true, towerId: t.id, mine: w.canModify(t), range: !t.def.attack ? 0 : t.def.attack.type === 'nova' ? t.S.radius : t.S.range, dead: t.S.minRange || 0 };
     return { i, j, ok: !w.canBuildAt(i, j) };
   }
 

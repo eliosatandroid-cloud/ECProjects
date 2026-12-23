@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "renew",
   "name": "Swift Prayer",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     1

@@ -3,7 +3,7 @@
   "id": "fire_evo_pyre",
   "evolution": true,
   "name": "Pyre",
-  "icon": "⚱",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     3,
     1

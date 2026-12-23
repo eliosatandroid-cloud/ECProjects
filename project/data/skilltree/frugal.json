@@ -2,7 +2,7 @@
  "id": "frugal",
  "branch": "spellcasting",
  "name": "Frugal Casting",
- "icon": "🪙",
+ "icon": "art/icons/set/coin.svg",
  "pos": [
   0,
   1

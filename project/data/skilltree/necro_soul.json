@@ -2,7 +2,7 @@
   "id": "necro_soul",
   "branch": "necromancy",
   "name": "Soul Siphon",
-  "icon": "💚",
+  "icon": "art/icons/set/heart_green.svg",
   "pos": [
     0,
     2

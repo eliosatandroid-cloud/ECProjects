@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_conductor",
   "name": "Conductor",
-  "icon": "🔌",
+  "icon": "art/icons/set/plug.svg",
   "pos": [
     2,
     3

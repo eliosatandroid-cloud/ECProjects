@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_spout",
   "name": "Long Spout",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

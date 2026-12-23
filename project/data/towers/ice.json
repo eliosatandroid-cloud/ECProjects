@@ -2,7 +2,7 @@
   "id": "ice",
   "order": 7,
   "name": "Ice Tower",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "color": "#8fd8ff",
   "model": "tower_ice",
   "cost": 55,
@@ -57,7 +57,7 @@
     {
       "id": "deep_freeze",
       "name": "Deep Freeze",
-      "icon": "🧊",
+      "icon": "art/icons/set/ice.svg",
       "description": "+6% chance per rank to freeze enemies solid for 1.2 s.",
       "cost": {
         "base": 2,
@@ -73,7 +73,7 @@
     {
       "id": "frost_reach",
       "name": "Frost Reach",
-      "icon": "◎",
+      "icon": "art/icons/set/area.svg",
       "description": "+15% ring size per rank (beyond the gold Range limit).",
       "cost": {
         "base": 2,
@@ -86,7 +86,7 @@
     {
       "id": "bitter_cold",
       "name": "Bitter Cold",
-      "icon": "🌨",
+      "icon": "art/icons/set/hail.svg",
       "description": "Slows +7% harder and 0.5 s longer per rank.",
       "cost": {
         "base": 2,

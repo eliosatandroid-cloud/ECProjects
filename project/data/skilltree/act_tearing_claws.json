@@ -2,7 +2,7 @@
  "id": "act_tearing_claws",
  "branch": "tearing_claws",
  "name": "Tearing Claws",
- "icon": "🩸",
+ "icon": "art/icons/skills/tearing_claws.svg",
  "pos": [
   1,
   0

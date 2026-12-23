@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_bounty",
   "name": "Scrap Bounty",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     4

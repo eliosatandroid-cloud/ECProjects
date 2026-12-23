@@ -3,7 +3,7 @@
   "merc": "bard",
   "branch": "basic",
   "name": "Clear Voice",
-  "icon": "♪",
+  "icon": "art/icons/set/note.svg",
   "pos": [
     0,
     0

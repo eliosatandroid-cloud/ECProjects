@@ -3,7 +3,7 @@
   "id": "wall_evo_everstone",
   "evolution": true,
   "name": "Everstone",
-  "icon": "♾",
+  "icon": "art/icons/set/infinity.svg",
   "pos": [
     4,
     2

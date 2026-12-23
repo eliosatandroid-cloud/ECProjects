@@ -3,7 +3,7 @@
   "id": "poison_evo_elite",
   "evolution": true,
   "name": "Titan Bane",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     2

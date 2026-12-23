@@ -2,7 +2,7 @@
   "id": "act_slam_echo",
   "branch": "slam",
   "name": "Aftershock",
-  "icon": "📳",
+  "icon": "art/icons/set/quake.svg",
   "pos": [
     1,
     3

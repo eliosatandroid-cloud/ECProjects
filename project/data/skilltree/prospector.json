@@ -2,7 +2,7 @@
   "id": "prospector",
   "branch": "fortune",
   "name": "Prospector",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     0,
     1

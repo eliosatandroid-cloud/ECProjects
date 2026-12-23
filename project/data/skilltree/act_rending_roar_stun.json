@@ -2,7 +2,7 @@
  "id": "act_rending_roar_stun",
  "branch": "rending_roar",
  "name": "Terrifying Roar",
- "icon": "💫",
+ "icon": "art/icons/set/stun.svg",
  "pos": [
   2,
   3

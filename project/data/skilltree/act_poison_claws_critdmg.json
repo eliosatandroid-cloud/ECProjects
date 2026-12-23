@@ -2,7 +2,7 @@
  "id": "act_poison_claws_critdmg",
  "branch": "poison_claws",
  "name": "Brutality",
- "icon": "💢",
+ "icon": "art/icons/set/impact.svg",
  "pos": [
   0,
   3

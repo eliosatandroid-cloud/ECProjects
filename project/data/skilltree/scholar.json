@@ -2,7 +2,7 @@
   "id": "scholar",
   "branch": "fortune",
   "name": "Scholar",
-  "icon": "📖",
+  "icon": "art/icons/set/book.svg",
   "pos": [
     1,
     3

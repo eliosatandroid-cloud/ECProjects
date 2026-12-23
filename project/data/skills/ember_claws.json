@@ -1,7 +1,7 @@
 {
  "id": "ember_claws",
  "name": "Ember Claws",
- "icon": "🔥",
+ "icon": "art/icons/skills/ember_claws.svg",
  "type": "melee",
  "damage": 9,
  "damageType": "fire",

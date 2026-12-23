@@ -2,7 +2,7 @@
  "id": "el_seismic_flat",
  "branch": "seismic",
  "name": "Tremor Touch",
- "icon": "🪨",
+ "icon": "art/icons/set/rock.svg",
  "pos": [
   1,
   0

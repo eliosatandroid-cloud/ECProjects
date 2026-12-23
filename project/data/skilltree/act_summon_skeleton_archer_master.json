@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_archer_master",
   "branch": "summon_skeleton_archer",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

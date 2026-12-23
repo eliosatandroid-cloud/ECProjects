@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_blast",
   "name": "Combustion",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     1,
     1

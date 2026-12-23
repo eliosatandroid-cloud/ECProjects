@@ -2,7 +2,7 @@
   "id": "act_summon_wolves",
   "branch": "summon_wolves",
   "name": "Spirit Wolves",
-  "icon": "🐺",
+  "icon": "art/icons/skills/summon_wolves.svg",
   "pos": [
     1,
     0

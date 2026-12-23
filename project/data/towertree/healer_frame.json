@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_frame",
   "name": "Marble Base",
-  "icon": "🗿",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     4,
     0

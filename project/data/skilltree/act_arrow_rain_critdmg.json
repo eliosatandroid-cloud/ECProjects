@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_critdmg",
   "branch": "arrow_rain",
   "name": "Brutality",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

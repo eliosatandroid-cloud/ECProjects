@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot_critdmg",
   "branch": "hex_of_rot",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

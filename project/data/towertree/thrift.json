@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "thrift",
   "name": "Thrift",
-  "icon": "🪙",
+  "icon": "art/icons/set/coin.svg",
   "pos": [
     3,
     1

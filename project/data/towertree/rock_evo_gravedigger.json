@@ -3,7 +3,7 @@
   "id": "rock_evo_gravedigger",
   "evolution": true,
   "name": "Gravedigger",
-  "icon": "⚰",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

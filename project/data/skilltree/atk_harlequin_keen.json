@@ -2,7 +2,7 @@
  "id": "atk_harlequin_keen",
  "branch": "attack",
  "name": "Keen Edge",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   2,
   1

@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_cheap",
   "name": "Ice House",
-  "icon": "🏠",
+  "icon": "art/icons/set/house.svg",
   "pos": [
     3,
     0

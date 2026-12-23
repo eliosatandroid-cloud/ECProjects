@@ -3,7 +3,7 @@
   "id": "arrow_evo_gain_poison",
   "evolution": true,
   "name": "Venom Tips",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     3,
     2

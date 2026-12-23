@@ -2,7 +2,7 @@
   "id": "mv_blast_area",
   "branch": "blast",
   "name": "Resonance",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

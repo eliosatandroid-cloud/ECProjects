@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_crit",
   "branch": "arrow_rain",
   "name": "Precision",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

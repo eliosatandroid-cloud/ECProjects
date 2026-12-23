@@ -2,7 +2,7 @@
   "id": "necro_horde",
   "branch": "necromancy",
   "name": "Endless Horde",
-  "icon": "👥",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     1,
     3

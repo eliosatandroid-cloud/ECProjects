@@ -1,0 +1,44 @@
+{
+  "tree": "rock",
+  "id": "rock_evo_higharc",
+  "evolution": true,
+  "name": "High Arc",
+  "icon": "art/icons/set/higharc.svg",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.4
+  },
+  "maxPoints": 10,
+  "effects": [
+    {
+      "stat": "range",
+      "mode": "mult",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "damage",
+      "mode": "mult",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "flight",
+      "mode": "mult",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "deadZone",
+      "mode": "add",
+      "perPoint": 0.45
+    }
+  ],
+  "description": "The stones fly higher and come down harder. +5% range, +10% damage, but +12% time in the air and a dead zone that grows by 0.45 m (Seismic Towers) per point: it cannot aim at monsters that come too close.",
+  "requires": [
+    "rock_evo_titan"
+  ],
+  "branch": "rock_evo_titan"
+}

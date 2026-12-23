@@ -3,7 +3,7 @@
   "id": "fire_evo_phoenix",
   "evolution": true,
   "name": "Phoenix Shell",
-  "icon": "🐦",
+  "icon": "art/icons/set/bird.svg",
   "pos": [
     4,
     1

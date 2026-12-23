@@ -2,7 +2,7 @@
  "id": "mv_rage_wave",
  "branch": "beast_rage",
  "name": "Thunderous Roar",
- "icon": "📢",
+ "icon": "art/icons/set/horn.svg",
  "pos": [
   0,
   2

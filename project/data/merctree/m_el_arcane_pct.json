@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_arcane",
   "name": "Arcane Gift",
-  "icon": "📈",
+  "icon": "art/icons/set/trend.svg",
   "pos": [
     1,
     1

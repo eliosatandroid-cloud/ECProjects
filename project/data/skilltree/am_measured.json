@@ -2,7 +2,7 @@
  "id": "am_measured",
  "branch": "attack_mastery",
  "name": "Measured Blows",
- "icon": "🪙",
+ "icon": "art/icons/set/coin.svg",
  "pos": [
   0,
   1

@@ -1,7 +1,7 @@
 {
  "id": "torch_swing",
  "name": "Torch Swing",
- "icon": "🔥",
+ "icon": "art/icons/skills/torch_swing.svg",
  "type": "melee",
  "damage": 8,
  "damageType": "physical",

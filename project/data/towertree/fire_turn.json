@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_turn",
   "name": "Rotating Brazier",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_crack",
   "name": "Frost Crack",
-  "icon": "💔",
+  "icon": "art/icons/set/broken.svg",
   "pos": [
     1,
     3

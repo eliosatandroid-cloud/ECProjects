@@ -2,7 +2,7 @@
   "id": "act_toxic_note_master",
   "branch": "toxic_note",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

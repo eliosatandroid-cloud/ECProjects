@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "fire_arrow",
   "name": "Empower",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     0

@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_sharp",
   "name": "Sharpshooting",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     4,
     1

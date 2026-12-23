@@ -3,7 +3,7 @@
   "id": "rock_evo_colossus",
   "evolution": true,
   "name": "Colossus",
-  "icon": "🗿",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     2,
     3

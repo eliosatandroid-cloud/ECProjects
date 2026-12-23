@@ -32,7 +32,8 @@ export const foeMethods = {
   /** Is there a reason to use it now? Returns what it is for (kept until it goes off), or null. */
   foeWants(e, S, h, heroD) {
     switch (S.type) {
-      case 'volley': case 'rain': return this.foeAim(e, S.range || 9, S.prefer || 'hero');
+      case 'volley': { const q = this.foeAim(e, S.range || 9, S.prefer || 'hero'); return q && this.shotClear(e.x, e.z, q.x, q.z, q.c ? q.c.half : 0.4) ? q : null; } // v41: not into a rock
+      case 'rain': return this.foeAim(e, S.range || 9, S.prefer || 'hero');
       case 'bomb': return this.foeAim(e, S.range || 8, S.prefer || 'tower');
       case 'root': return h && heroD < (S.range || 7) && !(this.t < (h.rootUntil || 0)) ? { kind: 'hero', pid: h.pid, x: h.x, z: h.z } : null;
       case 'hop': return h && heroD < (S.near || 3) ? { x: h.x, z: h.z } : null;

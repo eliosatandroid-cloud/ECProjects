@@ -2,7 +2,7 @@
  "id": "el_poison_flat",
  "branch": "poison",
  "name": "Venom Touch",
- "icon": "🫧",
+ "icon": "art/icons/set/bubbles.svg",
  "pos": [
   1,
   0

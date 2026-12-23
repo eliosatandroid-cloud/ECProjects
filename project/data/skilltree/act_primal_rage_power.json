@@ -2,7 +2,7 @@
  "id": "act_primal_rage_power",
  "branch": "primal_rage",
  "name": "Thick Hide",
- "icon": "🛡",
+ "icon": "art/icons/set/shield.svg",
  "pos": [
   0,
   1

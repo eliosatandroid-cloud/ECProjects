@@ -1,11 +1,16 @@
 /**
  * v18: skill, tower and item icons can be an emoji / short text (as before) or a picture file.
  * Any "icon" value that ends in .svg / .png / .jpg / .jpeg / .webp / .gif (or is a data: URL) is shown as an image,
- * e.g. "icon": "icons/skills/fireball.svg". SVG is the better choice: tiny files, sharp at any size, transparent.
+ * e.g. "icon": "art/icons/skills/fireball.svg". SVG is the better choice: tiny files, sharp at any size, transparent.
  */
 const IMG = /^(data:image\/)|(\.(svg|png|jpe?g|webp|gif)(\?.*)?$)/i;
 
 export const isImageIcon = (v) => typeof v === 'string' && IMG.test(v.trim());
+
+/** v40: the pictures that came with the data (path -> data: URL). A path that is not in it is loaded as a file. */
+export const PICS = {};
+export const pic = (name) => `art/icons/set/${name}.svg`;
+const isTile = (s) => s.includes('/skills/'); // a full square (skills), not a loose symbol
 
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -13,7 +18,7 @@ const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 /** HTML for an icon: an <img> for picture files, the text itself (escaped) for emoji. */
 export function iconHtml(v, fallback = '•') {
   const s = v == null || v === '' ? fallback : String(v);
-  if (isImageIcon(s)) return `<img class="ic-img" src="${escAttr(s.trim())}" alt="" draggable="false" loading="lazy">`;
+  if (isImageIcon(s)) { const p = s.trim(); return `<img class="ic-img${isTile(p) ? ' tile' : ''}" src="${escAttr(PICS[p] || p)}" alt="" draggable="false" decoding="sync">`; }
   return escText(s);
 }
 
@@ -21,6 +26,7 @@ export function iconHtml(v, fallback = '•') {
 export function setIcon(el, v, fallback = '•') {
   if (!el) return;
   const s = v == null || v === '' ? fallback : String(v);
+  el.classList.toggle('pic', isImageIcon(s) && isTile(s));
   if (isImageIcon(s)) { if (el.dataset.icon !== s) { el.innerHTML = iconHtml(s); el.dataset.icon = s; } }
   else { el.textContent = s; el.dataset.icon = s; }
 }

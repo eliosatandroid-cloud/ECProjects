@@ -2,7 +2,7 @@
  "id": "am_reckless",
  "branch": "attack_mastery",
  "name": "Reckless Force",
- "icon": "🔥",
+ "icon": "art/icons/set/flame.svg",
  "pos": [
   1,
   1

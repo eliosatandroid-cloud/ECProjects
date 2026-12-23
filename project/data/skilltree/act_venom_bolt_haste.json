@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_haste",
   "branch": "venom_bolt",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

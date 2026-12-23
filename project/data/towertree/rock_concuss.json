@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_concuss",
   "name": "Concussion",
-  "icon": "😵",
+  "icon": "art/icons/set/stun.svg",
   "pos": [
     2,
     3

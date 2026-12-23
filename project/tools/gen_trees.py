@@ -59,6 +59,7 @@ STAT = {
     'critEffect': ('crits count +{p} stronger for their effect', 'add'), 'critDuration': ('+{p} crit effect duration', 'add'),
     'critFreeze': ('+{p} chance that a cold crit freezes instead of chilling', 'add'), 'novaChain': ('seismic novas chain +{n} more times', 'add'),
     'chains': ('+{n} bolt jumps (fractions are chances)', 'add'),
+    'flight': ('+{p} time in the air', 'mult'), 'deadZone': ('dead zone round the tower +{n} m', 'add'),
     'turnSpeed': ('+{p} turret turning speed', 'mult'), 'heal': ('+{p} healing', 'mult'), 'guard': ('healed towers take {p} less damage for 3 s', 'add'),
     'auraRate': ('towers in range fire +{p} faster', 'add'), 'auraDamage': ('towers in range deal +{p} damage', 'add'),
     'auraRange': ('towers in range reach +{p} further', 'add'), 'auraCrit': ('towers in range get +{p} crit chance', 'add'), 'markAmp': ('+{p} damage taken by marked monsters', 'add'),
@@ -136,6 +137,7 @@ add(t, 'rock_avalanche', 'Avalanche', '🏔', (2, 4), 'diamond', [('damage', M, 
 # evolution
 add(t, 'rock_evo_titan', 'Titan Arm', '💪', (2, 0), 'ruby', [('damage', M, 0.12)], evo=True)
 add(t, 'rock_evo_aftershock', 'Aftershock', '〰', (1, 1), 'topaz', [('aftershock', A, 0.15)], ['rock_evo_titan'], evo=True, note='The ground heaves again a moment after each impact.')
+add(t, 'rock_evo_higharc', 'High Arc', '🪃', (2, 1), 'onyx', [('range', M, 0.05), ('damage', M, 0.1), ('flight', M, 0.12), ('deadZone', A, 0.45)], ['rock_evo_titan'], evo=True, maxp=10, note='Stones fly higher and come down harder, but it cannot hit what stands right beside it.')
 add(t, 'rock_evo_rockfall', 'Rockfall', '☄', (3, 1), 'emerald', [('shards', A, 0.25)], ['rock_evo_titan'], evo=True, note='Shards fly off at nearby monsters.')
 add(t, 'rock_evo_quake', 'Quake', '🌋', (2, 2), 'sapphire', [('stunChance', A, 0.04)], ['rock_evo_aftershock', 'rock_evo_rockfall'], evo=True, maxp=8)
 add(t, 'rock_evo_colossus', 'Colossus', '🗿', (2, 3), 'diamond', [('range', M, 0.06), ('aoe', M, 0.08)], ['rock_evo_quake'], evo=True)

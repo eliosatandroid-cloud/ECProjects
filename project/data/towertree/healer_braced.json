@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_braced",
   "name": "Bronze Bands",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

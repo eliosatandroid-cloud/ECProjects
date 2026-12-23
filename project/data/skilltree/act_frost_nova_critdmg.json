@@ -2,7 +2,7 @@
   "id": "act_frost_nova_critdmg",
   "branch": "frost_nova",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

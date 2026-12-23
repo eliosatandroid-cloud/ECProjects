@@ -3,7 +3,7 @@
   "id": "poison_evo_guard",
   "evolution": true,
   "name": "Sealed Vats",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

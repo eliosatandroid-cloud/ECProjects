@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_bounty",
   "name": "Cold Storage",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     4

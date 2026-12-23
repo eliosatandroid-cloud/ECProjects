@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_warding",
   "name": "Null Sigils",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

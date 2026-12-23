@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_lining",
   "name": "Fire Brick",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     4,
     2

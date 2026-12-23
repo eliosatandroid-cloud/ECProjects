@@ -1,7 +1,7 @@
 {
  "id": "double_strike",
  "name": "Double Strike",
- "icon": "⚔",
+ "icon": "art/icons/skills/double_strike.svg",
  "type": "melee",
  "damage": 8,
  "damageType": "physical",

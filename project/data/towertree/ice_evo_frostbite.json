@@ -3,7 +3,7 @@
   "id": "ice_evo_frostbite",
   "evolution": true,
   "name": "Killing Cold",
-  "icon": "☠",
+  "icon": "art/icons/set/skull.svg",
   "pos": [
     0,
     3

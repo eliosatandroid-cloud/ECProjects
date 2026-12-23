@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_coating",
   "name": "Elemental Coating",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     0,
     3

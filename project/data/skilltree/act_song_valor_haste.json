@@ -2,7 +2,7 @@
   "id": "act_song_valor_haste",
   "branch": "song_valor",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

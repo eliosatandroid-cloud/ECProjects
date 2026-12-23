@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_cold",
   "name": "Frost Touch",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     1,
     0

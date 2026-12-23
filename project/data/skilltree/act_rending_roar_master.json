@@ -2,7 +2,7 @@
  "id": "act_rending_roar_master",
  "branch": "rending_roar",
  "name": "Mastery",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   3

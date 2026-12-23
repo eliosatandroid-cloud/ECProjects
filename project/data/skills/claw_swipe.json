@@ -1,7 +1,7 @@
 {
  "id": "claw_swipe",
  "name": "Claw Swipe",
- "icon": "🐾",
+ "icon": "art/icons/skills/claw_swipe.svg",
  "type": "melee",
  "damage": 9,
  "damageType": "physical",

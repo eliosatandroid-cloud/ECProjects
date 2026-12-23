@@ -2,6 +2,7 @@
 import { $, el, clone, toast, source, autoLoad, wireFolderButtons, saveFiles, resolved, openFolder, reopenFolder } from './common.js';
 import { Preview } from '../js/preview.js';
 
+const mark = (v) => (/\.(svg|png|jpe?g|webp|gif)$/i.test(v || '') ? '' : v || ''); // (a picture has no place in a line of text)
 const TYPES = ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic'];
 
 /* Fields shown as a form, by table. [path, label, kind, help]. Everything else in a file is still editable as JSON below the form.
@@ -99,7 +100,7 @@ function renderList() {
   const f = st.filter.toLowerCase();
   for (const p of tablePaths(st.tab)) {
     const o = st.work[p];
-    const label = `${o.icon || ''} ${o.name || o.id}`;
+    const label = `${mark(o.icon)} ${o.name || o.id}`;
     if (f && !(label + ' ' + o.id).toLowerCase().includes(f)) continue;
     box.append(el('div', { className: 'it' + (p === st.sel ? ' sel' : ''), onclick: () => { st.sel = p; render(); } }, el('span', {}, label), el('span', { className: 'muted' }, isDirty(p) ? el('span', { className: 'dirty' }, '● ') : '', o.id)));
   }
@@ -137,7 +138,7 @@ function renderForm() {
   if (st.tab === 'rules') return renderRules(box);
   const p = st.sel, o = p && st.work[p];
   if (!o) { box.append(el('p', { className: 'muted', style: 'margin-top:20px' }, st.tab === 'game' ? '' : 'Pick an entry on the left, or make a new one.')); return; }
-  box.append(el('h3', {}, `${o.icon || ''} ${o.name || o.id}`, el('span', { className: 'muted', style: 'font-weight:400' }, p)));
+  box.append(el('h3', {}, `${mark(o.icon)} ${o.name || o.id}`, el('span', { className: 'muted', style: 'font-weight:400' }, p)));
   const schema = SCHEMA[st.tab] || [];
   const f = el('div', { className: 'form' });
   if (st.tab !== 'game') {
@@ -253,7 +254,7 @@ function renderInfo() {
   if (o && st.tab === 'towers') {
     showModel(o.model);
     const a = o.attack || {}, T = (D.game.damageTypes || {})[a.damageType || 'physical'] || {};
-    if (a.damage) box.append(el('div', { className: 'card' }, el('b', {}, 'At level 0'), el('div', {}, `${T.icon || ''} ${a.damageType || 'physical'} · ${a.damage} dmg × ${a.rate}/s = ${(a.damage * a.rate).toFixed(1)} dps before crits`),
+    if (a.damage) box.append(el('div', { className: 'card' }, el('b', {}, 'At level 0'), el('div', {}, `${mark(T.icon)} ${a.damageType || 'physical'} · ${a.damage} dmg × ${a.rate}/s = ${(a.damage * a.rate).toFixed(1)} dps before crits`),
       el('div', { className: 'muted' }, `Crit: ${Math.round((a.critChance || 0) * 100)}% for ×${a.critMultiplier || 1.5} → ${T.crit ? T.crit.text || T.crit.effect : '-'}`),
       el('div', { className: 'muted' }, `Gem for its trees: ${T.gem || '-'}`)));
     const nodes = Object.values(D.towertree).filter((n) => n.tree === o.id);

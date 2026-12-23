@@ -3,7 +3,7 @@
   "id": "fire_evo_heatshield",
   "evolution": true,
   "name": "Heat Shield",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     3

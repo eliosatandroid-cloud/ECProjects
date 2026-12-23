@@ -2,7 +2,7 @@
   "id": "act_toxic_note_critdmg",
   "branch": "toxic_note",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

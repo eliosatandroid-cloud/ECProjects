@@ -2,7 +2,7 @@
   "id": "el_poison_crit",
   "branch": "poison",
   "name": "Enfeebling Crits",
-  "icon": "🥀",
+  "icon": "art/icons/set/wilt.svg",
   "pos": [
     0,
     2

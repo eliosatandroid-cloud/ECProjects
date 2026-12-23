@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_turn",
   "name": "Conductor Arm",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

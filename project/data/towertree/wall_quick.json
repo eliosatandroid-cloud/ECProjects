@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_quick",
   "name": "Quick Mortar",
-  "icon": "🪣",
+  "icon": "art/icons/set/bucket.svg",
   "pos": [
     8,
     1

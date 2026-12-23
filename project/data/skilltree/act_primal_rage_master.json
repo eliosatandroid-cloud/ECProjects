@@ -2,7 +2,7 @@
  "id": "act_primal_rage_master",
  "branch": "primal_rage",
  "name": "Mastery",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   3

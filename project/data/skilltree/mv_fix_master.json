@@ -2,7 +2,7 @@
   "id": "mv_fix_master",
   "branch": "quick_fix",
   "name": "Master Mechanic",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

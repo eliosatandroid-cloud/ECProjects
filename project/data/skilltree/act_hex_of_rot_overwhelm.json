@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot_overwhelm",
   "branch": "hex_of_rot",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

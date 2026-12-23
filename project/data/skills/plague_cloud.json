@@ -1,7 +1,7 @@
 {
  "id": "plague_cloud",
  "name": "Plague Cloud",
- "icon": "☁",
+ "icon": "art/icons/skills/plague_cloud.svg",
  "type": "cloud",
  "active": true,
  "damage": 5,

@@ -2,7 +2,7 @@
  "id": "mv_charge_cd",
  "branch": "shield_charge",
  "name": "Quick Recovery",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   0,
   1

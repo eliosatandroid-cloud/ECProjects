@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_physical",
   "name": "Brute Force",
-  "icon": "📈",
+  "icon": "art/icons/set/trend.svg",
   "pos": [
     1,
     1

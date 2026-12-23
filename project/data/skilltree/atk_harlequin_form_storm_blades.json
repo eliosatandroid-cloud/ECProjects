@@ -2,7 +2,7 @@
  "id": "atk_harlequin_form_storm_blades",
  "branch": "attack",
  "name": "Storm Blades",
- "icon": "⚡",
+ "icon": "art/icons/skills/storm_blades.svg",
  "pos": [
   1,
   3

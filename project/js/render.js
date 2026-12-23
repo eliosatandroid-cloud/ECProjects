@@ -18,6 +18,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (
 /** 1 -> I, 4 -> IV, 14 -> XIV ... */
 function roman(n) { let out = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { out += s; n -= v; } return out; }
 
+import { cutPoly, rockFace, edgeLines, mountainSkin } from './terrain.js';
 const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
@@ -37,6 +38,18 @@ class Mesh {
     if (y < this.ylo) this.ylo = y;
     const p = [[x0, y, z0], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0, y, z1], [x1, y, z1]];
     for (const q of p) { this.pos.push(...q); this.nrm.push(0, 1, 0); this.col.push(c[0], c[1], c[2], 0); }
+  }
+  /** v41: one flat triangle, turned so that it faces `want`. */
+  tri(a, b, c, col, want, soft = 0) { // soft: how much of its light it takes from `want` itself (0..1)
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-7) return;
+    if (nx * want[0] + ny * want[1] + nz * want[2] < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; }
+    nx /= l; ny /= l; nz /= l; if (soft) { const w = Math.hypot(want[0], want[1], want[2]); nx += (want[0] / w - nx) * soft; ny += (want[1] / w - ny) * soft; nz += (want[2] / w - nz) * soft; const q = Math.hypot(nx, ny, nz) || 1; nx /= q; ny /= q; nz /= q; }
+    for (const p of [a, b, c]) { this.pos.push(p[0], p[1], p[2]); this.nrm.push(nx, ny, nz); this.col.push(col[0], col[1], col[2], 0); if (p[1] < this.ylo) this.ylo = p[1]; if (p[1] > this.yhi) this.yhi = p[1]; }
+  }
+  /** v41: a flat piece of ground with a corner cut off: points [x, z, ...], facing up; c: one colour, or one for each point. */
+  poly(P, y, c) {
+    if (y < this.ylo) this.ylo = y; const each = Array.isArray(c[0]);
+    for (let i = 1; i < P.length - 1; i++) { const a = P[0], b = P[i], d = P[i + 1], up = (b[1] - a[1]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[1] - a[1]) > 0; for (const k of up ? [0, i, i + 1] : [0, i + 1, i]) { const p = P[k], q = each ? c[k] : c; this.pos.push(p[0], y, p[1]); this.nrm.push(0, 1, 0); this.col.push(q[0], q[1], q[2], 0); } }
   }
   box(cx, cy, cz, sx, sy, sz, c, glow = 0) {
     if (cy - sy / 2 < this.ylo) this.ylo = cy - sy / 2; if (cy + sy / 2 > this.yhi) this.yhi = cy + sy / 2;
@@ -139,7 +152,7 @@ export class Scene {
     // gate arches
     for (const g of w.gates) { g.gone = false;
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
-      const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.75 : 1; // v16: cave mouths etc.
+      const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.95 : 1; // v16: cave mouths etc.
       inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
     }
     // v37: figures with joints that stand about (the hired heroes in the village) are not baked into the ground's mesh: they breathe, blink and their clothes hang
@@ -148,6 +161,7 @@ export class Scene {
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
     for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
     this.emitters = [];
+    this.swirls = []; for (const q of inst) if (q.gate) { const sp = this.lib.resolve(q.ref) || {}, k = q.matrix[5]; for (const S of sp.swirl || []) this.swirls.push({ gate: q.gate, x: q.x, z: q.z, m: q.matrix, S: { ...S, c: S.colors.map(hexToRgb) }, p: 0 }); for (const e of sp.emitters || []) this.emitters.push({ x: q.x, z: q.z, s: k, e, acc: Math.random(), yaw: -Math.atan2(q.gate.dir[1], q.gate.dir[0]), gate: q.gate }); } // v40: the spirals in the portals
     for (const p of w.props) {
       const spec = this.lib.resolve(p.model);
       for (const e of (spec && (spec.emitters || (spec.emitter ? [spec.emitter] : []))) || []) this.emitters.push({ x: p.x, z: p.z, s: p.scale, e, acc: Math.random(), yaw: -p.rot * deg });
@@ -256,18 +270,6 @@ export class Scene {
     for (const ch of this.chunks || []) if (this.chunkVisible(ch, 10)) { sh.push(ch); if (this.chunkVisible(ch)) vis.push(ch); } // the wide test covers the narrow one
   }
 
-  /** v39: rock columns that climb away from the outline on one side of the map (or all round: "side": "all"), with gaps for the cave mouths. */
-  ringMountain(w, M, at) {
-    const ca = hexToRgb(M.color || '#6d665c'), cb = hexToRgb(M.color2 || '#857c70'), cs = hexToRgb(M.snow || M.color2 || '#857c70'), H = M.height || 10, dep = M.depth || 24, st = 2, m = w.half + 42;
-    for (let x = -m; x < m; x += st) for (let z = -m; z < m; z += st) {
-      const outd = w.outBy(x, z); if (outd < 0.7 || outd > dep || (M.side !== 'all' && w.sideOf(x, z) !== M.side)) continue;
-      if (w.gates.some((g) => { const dx = x - g.x, dz = z - g.z, u = -(dx * g.dir[0] + dz * g.dir[1]), v = Math.abs(dx * g.dir[1] - dz * g.dir[0]); return v < (M.gap || 3.2) && u < (M.gapDepth || 7) && u > -3; })) continue;
-      const n = noise(x * 0.11, z * 0.11), n2 = noise(x * 0.4 + 7, z * 0.4), edge = M.side === 'all' ? 1 : clamp(Math.abs(Math.abs(x) - Math.abs(z)) / 9, 0.25, 1); // (it sinks towards the ends)
-      const hgt = (H * (0.32 + 0.68 * Math.sqrt(clamp(outd / dep, 0, 1))) * (0.72 + 0.5 * n) + n2 * 1.2) * edge, high = clamp((hgt / H - 0.85) * 4, 0, 1);
-      at(x, z).box(x, hgt / 2, z, st * 1.02, hgt, st * 1.02, [0, 1, 2].map((i) => lerp(lerp(ca[i], cb[i], n2), cs[i], high)));
-    }
-  }
-
   buildGround(w) {
     const R = w.region, g = R.ground || {};
     const CH = 16, hh0 = w.half + 44, n = Math.ceil((hh0 * 2) / CH);
@@ -309,61 +311,65 @@ export class Scene {
       return col.map((v) => v * (1 + (jit - 0.5) * 0.12));
     };
     this.groundColor = (x, z) => colorAt(x, z, 0.5); // v21: dust takes the colour of the ground
-    // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below)
-    const cellOf = (x, z) => w.cellAt(w.tileOf(x), w.tileOf(z));
-    const inField = (x, z) => Math.abs(x) < h && Math.abs(z) < h;
-    const D = R.drop, DS = w.dropSide;
-    const isle = R.shape && R.shape.outside === 'void'; // v39: nothing but the abyss round an island
-    const isVoid = (x, z) => {
-      if (isle) return w.outBy(x, z) > 0.25;
-      if (!D || !DS) return false;
-      if (inField(x, z) && cellOf(x, z) !== 7) return cellOf(x, z) === 6;
-      const u = DS.alongZ ? z : x, v = (DS.alongZ ? x : z) * DS.sgn;
-      return v > w.dropEdge(u) || (v > 0 && Math.abs(DS.alongZ ? x : z) >= h && !w.rim);
-    };
-    const isWater = (x, z) => inField(x, z) && cellOf(x, z) === 5;
-    const bank = (x, z) => { // distance from a water point to the nearest dry tile edge (0 at the bank)
-      const T2 = T, i = w.tileOf(x), j = w.tileOf(z), lx = x - (-h + i * T2), lz = z - (-h + j * T2);
-      let d = 9;
-      if (w.cellAt(i - 1, j) !== 5) d = Math.min(d, lx); if (w.cellAt(i + 1, j) !== 5) d = Math.min(d, T2 - lx);
-      if (w.cellAt(i, j - 1) !== 5) d = Math.min(d, lz); if (w.cellAt(i, j + 1) !== 5) d = Math.min(d, T2 - lz);
-      return d;
-    };
-    const wd = (R.water && R.water.depth) || 0; // v39: a river that runs deep below its banks
+    // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below); v41: cut along smooth lines (terrain.js)
+    const D = R.drop, isle = R.shape && R.shape.outside === 'void'; // v39: nothing but the abyss round an island
+    const wd = W.depth || 0; // v39: a river that runs deep below its banks
     const depth = isle ? 9 : D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || (isle && g.edge) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || (isle && g.dirt) || '#655d52');
     const vall = hexToRgb((D && D.valley) || '#4a6a42'), mist = hexToRgb((D && D.mist) || '#c4d2de');
-    for (let x = -h - pad; x < h + pad; x += cell) for (let z = -h - pad; z < h + pad; z += cell) {
-      const mx = x + cell / 2, mz = z + cell / 2;
-      if (isVoid(mx, mz)) {
-        // the valley far below, hazy with mist; the cliff face is a rock column on the edge cells
-        const n = noise(mx * 0.08, mz * 0.08);
-        const col = [0, 1, 2].map((i) => lerp(lerp(vall[i], vall[i] * 0.7, n), mist[i], 0.45));
-        if (!isle) at(mx, mz).quad(x, z, x + cell, z + cell, -depth, col); else { const s = Math.abs(Math.sin(mx * 127.1 + mz * 311.7) * 43758.5) % 1; if (s > 0.985) { const k = 0.05 + (s - 0.985) * 9; at(mx, mz).box(mx, -depth, mz, k, k, k, s > 0.993 ? [1, 0.95, 1] : [0.72, 0.55, 1]); } } // (stars below the island)
-        if (!isVoid(mx + cell, mz) || !isVoid(mx - cell, mz) || !isVoid(mx, mz + cell) || !isVoid(mx, mz - cell)) {
-          const r0 = noise(mx * 0.5, mz * 0.5), top = -0.05 - r0 * 0.35;
-          at(mx, mz).box(mx, (top - depth) / 2, mz, cell, depth + top, cell, [0, 1, 2].map((i) => lerp(rockA[i], rockB[i], r0)));
-        }
-        continue;
+    const NC = Math.round((h + pad) * 2 / cell) + 1, X0 = -h - pad, fV = new Float32Array(NC * NC).fill(-99), fW = new Float32Array(NC * NC), fD = new Float32Array(NC * NC);
+    for (let a = 0; a < NC; a++) for (let b = 0; b < NC; b++) { const x = X0 + a * cell, z = X0 + b * cell, k = b * NC + a; fV[k] = w.overEdge(x, z); fW[k] = w.shoreAt(x, z); if (fW[k] > -0.3) fD[k] = w.deepAt(x, z); }
+    const slopeOf = (f, sg) => (x, z) => { const e = 0.35, dx = (f(x + e, z) - f(x - e, z)) * sg, dz = (f(x, z + e) - f(x, z - e)) * sg, l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+    const offLand = slopeOf((x, z) => w.overEdge(x, z), 1), intoWater = slopeOf((x, z) => w.shoreAt(x, z), 1);
+    const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const LIP = [[0, 0], [0.32, 0.14]], CLIFF = [[0.12, 0.02], [1.5, 0.45], [3.4, 0.7], [5.8, 1.5], [8.6, 2], [11.6, 2.9]].filter((q) => q[0] < depth - 1.4).concat([[depth, 3.6]]), brink = [];
+    const cliffCol = (x, z, k) => { const c = mixc(rockA, rockB, noise(x * 0.5 + k * 5.1, z * 0.5 + k * 2.3)); return c.map((v) => v * (1 - k * 0.075)); };
+    const lipCol = (x, z) => mixc(mixc(rockA, rockB, noise(x * 0.5, z * 0.5)), colorAt(x, z, 0.5), 0.6);
+    const BANK = wd ? [[0, 0], [0.22, 0.12], [wd * 0.55 + 0.1, 0.2], [wd + 0.2, 0.42]] : [[0, 0], [0.17, 0.2]], bankC = wd ? rockA : cd, bankD = wd ? rockB : cd.map((v) => v * 0.8);
+    const bankCol = (x, z, k) => (k ? mixc(bankC, bankD, noise(x * 0.7, z * 0.7 + k * 4)) : mixc(bankC, colorAt(x, z, 0.5), 0.45)).map((v) => v * (k ? 0.92 : 1));
+    const waterCol = (x, z, dp) => { const wn = noise(x * 0.25, z * 0.25) * 0.6 + noise(x * 0.7, z * 0.7) * 0.4; return mixc(wsh, mixc(wc1, wc2, wn), dp); };
+    for (let a = 0; a < NC - 1; a++) for (let b = 0; b < NC - 1; b++) {
+      const x = X0 + a * cell, z = X0 + b * cell, mx = x + cell / 2, mz = z + cell / 2, k = b * NC + a, K = [k, k + 1, k + 1 + NC, k + NC], C = [[x, z], [x + cell, z], [x + cell, z + cell], [x, z + cell]], m = at(mx, mz);
+      const v = K.map((q) => fV[q]), vMax = Math.max(...v), vMin = Math.min(...v);
+      if (vMax > 0) {
+        // the valley far below, hazy with mist (or the stars below the island)
+        if (isle) { const s = Math.abs(Math.sin(mx * 127.1 + mz * 311.7) * 43758.5) % 1; if (vMin > 0 && s > 0.985) { const q = 0.05 + (s - 0.985) * 9; m.box(mx, -depth, mz, q, q, q, s > 0.993 ? [1, 0.95, 1] : [0.72, 0.55, 1]); } }
+        else m.quad(x, z, x + cell, z + cell, -depth, mixc(vall.map((q) => q * (1 - 0.3 * noise(mx * 0.08, mz * 0.08))), mist, 0.45));
+        if (vMin >= 0) continue;
       }
-      if (isWater(mx, mz)) {
-        const b = bank(mx, mz), deep = clamp(b / 1.6, 0, 1), wn = noise(mx * 0.25, mz * 0.25) * 0.6 + noise(mx * 0.7, mz * 0.7) * 0.4;
-        let col = [0, 1, 2].map((i) => lerp(wsh[i], lerp(wc1[i], wc2[i], wn), deep));
-        const foam = clamp(1 - b / 0.45, 0, 1) * 0.7;
-        col = col.map((v, i) => lerp(v, wfo[i], foam));
-        mb.quad(x, z, x + cell, z + cell, -0.14 - wd, col);
-        if (wd && (!isWater(mx + cell, mz) || !isWater(mx - cell, mz) || !isWater(mx, mz + cell) || !isWater(mx, mz - cell)) && inField(mx, mz)) for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = mx + ax * cell, nz = mz + az * cell; if (isWater(nx, nz)) continue; const r0 = noise(mx * 0.7, mz * 0.7), cc = [0, 1, 2].map((i) => lerp(rockA[i], rockB[i], r0) * (R.water.bank ? 1 : 1)); at(mx, mz).box(mx + ax * (cell / 2 - 0.1), -wd / 2 - 0.02, mz + az * (cell / 2 - 0.1), ax ? 0.2 : cell, wd, az ? 0.2 : cell, cc); }
-        continue;
+      const f = K.map((q) => fW[q]), fMax = Math.max(...f), fMin = Math.min(...f);
+      if (fMax > 0 && vMax <= 0) {
+        m.poly(C, -0.14 - wd, C.map((p, i) => waterCol(p[0], p[1], fD[K[i]])));
+        if (fMin >= 0) continue;
       }
       const col = colorAt(mx, mz, hash2(x * 3.1, z * 1.7));
-      mb.quad(x, z, x + cell, z + cell, 0, col);
+      if (sea && z < -h) { m.poly(C, 0, C.map((p) => colorAt(p[0], p[1], 0.5))); continue; }
+      const stony = (f) => mixc(col, rockA, clamp((f + 1.1) * 0.5, 0, 0.5)); // (near the edge)
+      if (vMax > 0) { // the edge of the cliff runs through here
+        const cut = cutPoly(C.map((p, i) => [p[0], p[1], v[i]])); if (cut.a.length > 2) m.poly(cut.a, 0, cut.a.map((p) => stony(p[2])));
+        for (const [p, q] of cut.cut) { rockFace(m, p, q, LIP, offLand, noise, lipCol); brink.push([p, q]); }
+      } else if (fMax > 0) { // the shore
+        const cut = cutPoly(C.map((p, i) => [p[0], p[1], f[i]])); if (cut.a.length > 2) m.poly(cut.a, 0, col);
+        for (const [p, q] of cut.cut) {
+          rockFace(m, p, q, BANK, intoWater, noise, bankCol);
+          const o = BANK[BANK.length - 1][1], sh = [p, q].map(([sx, sz]) => { const [ox, oz] = intoWater(sx, sz), t = o * 0.5, u = o + 0.16 + 0.3 * noise(sx * 0.9 + 3, sz * 0.9); return [[sx + ox * t, sz + oz * t], [sx + ox * u, sz + oz * u]]; }), fc = mixc(wsh, wfo, 0.72);
+          m.poly([sh[0][0], sh[1][0], sh[1][1], sh[0][1]], -0.128 - wd, [fc, fc, mixc(fc, wsh, 0.55), mixc(fc, wsh, 0.55)]);
+        }
+      } else if (vMax > -1.1) m.poly(C, 0, v.map(stony)); else m.quad(x, z, x + cell, z + cell, 0, col);
     }
+    for (const L of edgeLines(brink, 1.9)) for (let k = 1; k < L.length; k++) rockFace(at((L[k][0] + L[k - 1][0]) / 2, (L[k][1] + L[k - 1][1]) / 2), L[k - 1], L[k], CLIFF, offLand, noise, cliffCol);
+    const firm = (x, z) => Math.max(w.overEdge(x, z), w.shoreAt(x, z));
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
     for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
       { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = colorAt(x0 + T / 2, z0 + T / 2, 0.5).map((v) => v * 0.93);
-      mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col);
+      const L = [[x0 + gl, z0 + gl], [x0 + T - gl, z0 + gl], [x0 + T - gl, z0 + T - gl], [x0 + gl, z0 + T - gl]], q = [...L, [x0 + T / 2, z0 + T / 2]].map((p) => firm(p[0], p[1]));
+      if (Math.max(...q) < -0.25) { mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col); continue; }
+      for (const [ax, az] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { // (v41: at a shore or a cliff the checker follows the line)
+        const u0 = x0 + (ax ? T / 2 : gl), u1 = x0 + (ax ? T - gl : T / 2), v0 = z0 + (az ? T / 2 : gl), v1 = z0 + (az ? T - gl : T / 2), cut = cutPoly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map((p) => [p[0], p[1], firm(p[0], p[1]) + 0.06]));
+        if (cut.a.length > 2) at(x0 + 1, z0 + 1).poly(cut.a, 0.012, col);
+      }
     }
     // v23: flagstones on the walkpaths, set a little unevenly
     if (R.paths) {
@@ -401,22 +407,7 @@ export class Scene {
     if (!open.has('e')) wallRun(false, h + th / 2, sea ? -h : -h - th, h + th);
     // v16: mountain sides (the Den's mountain, the cliff wall above the ledge, the cave walls): rock columns that climb
     // away from the field edge, with a gap where a gate is (its cave mouth sits in the gap)
-    for (const M of (w.rim && R.mountains) || []) this.ringMountain(w, M, at); // v39
-    for (const M of (!w.rim && R.mountains) || []) {
-      const ca = hexToRgb(M.color || '#6d665c'), cb = hexToRgb(M.color2 || '#857c70'), cs = hexToRgb(M.snow || M.color2 || '#857c70'), H = M.height || 10, dep = M.depth || 24, st = M.step || 2;
-      const sideGates = w.gates.filter((g) => (M.side === 'n' && g.dir[1] > 0) || (M.side === 's' && g.dir[1] < 0) || (M.side === 'w' && g.dir[0] > 0) || (M.side === 'e' && g.dir[0] < 0));
-      for (let a = -h - pad; a < h + pad; a += st) for (let d = 0; d < dep; d += st) {
-        const along = a + st / 2, outd = d + st / 2;
-        let x, z;
-        if (M.side === 'n') { x = along; z = -h - outd; } else if (M.side === 's') { x = along; z = h + outd; } else if (M.side === 'w') { x = -h - outd; z = along; } else { x = h + outd; z = along; }
-        if (sideGates.some((g) => Math.abs((M.side === 'n' || M.side === 's' ? g.x : g.z) - along) < (M.gap || 3.2) && outd < (M.gapDepth || 7))) continue;
-        const n = noise(x * 0.11, z * 0.11), n2 = noise(x * 0.4 + 7, z * 0.4);
-        const rise = clamp(outd / dep, 0, 1), hgt = H * (0.32 + 0.68 * Math.sqrt(rise)) * (0.72 + 0.5 * n) + n2 * 1.2;
-        const high = clamp((hgt / H - 0.85) * 4, 0, 1);
-        const col = [0, 1, 2].map((i) => lerp(lerp(ca[i], cb[i], n2), cs[i], high));
-        at(x, z).box(x, hgt / 2, z, st * 1.02, hgt, st * 1.02, col);
-      }
-    }
+    if (R.mountains) mountainSkin(w, R.mountains, at, noise, hexToRgb); // v41: one skin of rock instead of columns
     this.wallGeo = walls.build(this.r);
     chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); ch.ylo = Math.min(0, meshes[k].ylo); ch.yhi = Math.max(9, meshes[k].yhi + 1); });
     return chunks;
@@ -430,7 +421,7 @@ export class Scene {
     const spec = this.lib.resolve(modelId) || { parts: [] };
     const turret = (spec.parts || []).find((p) => p.socket === 'turret');
     const rest = { ...spec, parts: (spec.parts || []).filter((p) => p !== turret), emitters: undefined };
-    k = { base: rest.parts.length ? this.lib.bake([{ ref: rest, matrix: mat4.create(), jitter: 0 }]) : null, turretSpec: turret ? { id: modelId + ':turret', parts: [{ ...turret, socket: undefined }] } : null };
+    k = { base: rest.parts.length ? this.lib.bake([{ ref: rest, matrix: mat4.create(), jitter: 0 }]) : null, turretSpec: turret ? { id: modelId + ':turret', merge: !/"(texture|anim|socket|alpha)"/.test(JSON.stringify({ ...turret, socket: undefined })), parts: [{ ...turret, socket: undefined }] } : null };
     this.kits.set(modelId, k);
     return k;
   }
@@ -488,7 +479,7 @@ export class Scene {
         this.emit(x, 0.4 + Math.random() * 3.5, z, (dx / l) * sp * (0.7 + Math.random() * 0.6), (Math.random() - 0.4) * 0.6, (dz / l) * sp * (0.7 + Math.random() * 0.6), 2.4 + Math.random() * 1.5, 0.05 + Math.random() * 0.05, col, 0.05);
       }
     }
-    for (const em of this.emitters) {
+    for (const em of this.emitters) { if (em.gate && em.gate.gone) continue;
       const e = em.e;
       em.acc += dt * (e.rate || 6);
       while (em.acc >= 1) {
@@ -1196,6 +1187,7 @@ export class Scene {
 
     // transparent effects
     r.effectsBegin();
+    { let n = 0; for (const q of this.swirls || []) if (!q.gate.gone && this.inView(q.x, q.z, 160)) { q.p += ((q.gate.active ? 1 : 0) - q.p) * 0.06; q.t = (q.t || 0) + dt * (1 + q.p * 1.4); r.drawSwirl(q.S, q.m, q.t, q.p); n++; } if (n) r.useMain(); }
     // gates that will spawn (or are spawning) glow
     for (const g of w.gates) {
       if (!g.active) continue;
@@ -1363,6 +1355,10 @@ export class Scene {
       r.draw(this.thinRing, m, col, { glow: 1, alpha: 0.6, solidBlend: true });
       mat4.compose(m, x, 0.13, z, 0, 0, 0, s.range, 1, s.range);
       r.draw(this.disc, m, col, { glow: 1, alpha: 0.07 });
+      if (s.dead) { // v41: the dead zone of a tower that throws high
+        mat4.compose(m, x, 0.16, z, 0, 0, 0, s.dead, 1, s.dead); r.draw(this.thinRing, m, [1, 0.35, 0.25], { glow: 1, alpha: 0.85, solidBlend: true });
+        mat4.compose(m, x, 0.15, z, 0, 0, 0, s.dead, 1, s.dead); r.draw(this.disc, m, [1, 0.3, 0.2], { glow: 1, alpha: 0.16 });
+      }
     }
   }
 

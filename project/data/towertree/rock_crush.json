@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_crush",
   "name": "Crushing Blow",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     1

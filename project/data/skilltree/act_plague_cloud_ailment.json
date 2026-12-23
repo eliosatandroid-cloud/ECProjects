@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_ailment",
   "branch": "plague_cloud",
   "name": "Withering Venom",
-  "icon": "☠",
+  "icon": "art/icons/set/skull.svg",
   "pos": [
     2,
     2

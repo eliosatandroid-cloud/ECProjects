@@ -2,7 +2,7 @@
  "id": "atk_ranger_form_frost_arrow",
  "branch": "attack",
  "name": "Frost Arrow",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_arrow.svg",
  "pos": [
   1,
   3

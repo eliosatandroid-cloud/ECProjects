@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_steady",
   "name": "Rooted",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     4,
     4

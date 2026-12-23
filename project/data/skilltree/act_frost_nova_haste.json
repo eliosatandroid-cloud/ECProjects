@@ -2,7 +2,7 @@
   "id": "act_frost_nova_haste",
   "branch": "frost_nova",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

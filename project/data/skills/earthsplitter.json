@@ -1,7 +1,7 @@
 {
  "id": "earthsplitter",
  "name": "Earthsplitter",
- "icon": "🌋",
+ "icon": "art/icons/skills/earthsplitter.svg",
  "type": "melee",
  "damage": 30,
  "damageType": "seismic",

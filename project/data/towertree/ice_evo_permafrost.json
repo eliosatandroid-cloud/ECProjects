@@ -3,7 +3,7 @@
   "id": "ice_evo_permafrost",
   "evolution": true,
   "name": "Permafrost",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     3,
     1

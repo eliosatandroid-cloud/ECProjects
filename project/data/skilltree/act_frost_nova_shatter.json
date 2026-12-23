@@ -2,7 +2,7 @@
   "id": "act_frost_nova_shatter",
   "branch": "frost_nova",
   "name": "Shatter",
-  "icon": "💎",
+  "icon": "art/icons/set/gem.svg",
   "pos": [
     1,
     4

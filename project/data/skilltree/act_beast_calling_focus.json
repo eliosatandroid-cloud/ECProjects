@@ -2,7 +2,7 @@
  "id": "act_beast_calling_focus",
  "branch": "beast_calling",
  "name": "Focus",
- "icon": "🔷",
+ "icon": "art/icons/set/mana.svg",
  "pos": [
   1,
   2

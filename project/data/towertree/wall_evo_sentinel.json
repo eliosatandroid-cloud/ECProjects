@@ -3,7 +3,7 @@
   "id": "wall_evo_sentinel",
   "evolution": true,
   "name": "Sentinel",
-  "icon": "🗿",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     0,
     3

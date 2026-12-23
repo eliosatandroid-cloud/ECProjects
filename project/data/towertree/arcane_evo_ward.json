@@ -3,7 +3,7 @@
   "id": "arcane_evo_ward",
   "evolution": true,
   "name": "Spellward",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

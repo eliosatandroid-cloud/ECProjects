@@ -2,7 +2,7 @@
   "id": "act_toxic_note",
   "branch": "toxic_note",
   "name": "Toxic Note",
-  "icon": "☣",
+  "icon": "art/icons/skills/toxic_note.svg",
   "pos": [
     1,
     0

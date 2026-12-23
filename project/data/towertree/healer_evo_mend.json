@@ -3,7 +3,7 @@
   "id": "healer_evo_mend",
   "evolution": true,
   "name": "Miracle",
-  "icon": "✨",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     0,
     2

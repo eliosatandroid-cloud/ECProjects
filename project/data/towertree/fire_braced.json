@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_braced",
   "name": "Iron Grate",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

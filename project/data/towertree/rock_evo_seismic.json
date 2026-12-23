@@ -3,7 +3,7 @@
   "id": "rock_evo_seismic",
   "evolution": true,
   "name": "Seismic Waves",
-  "icon": "📳",
+  "icon": "art/icons/set/quake.svg",
   "pos": [
     4,
     3

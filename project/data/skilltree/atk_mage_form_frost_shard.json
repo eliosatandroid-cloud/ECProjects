@@ -2,7 +2,7 @@
  "id": "atk_mage_form_frost_shard",
  "branch": "attack",
  "name": "Frost Shard",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_shard.svg",
  "pos": [
   2,
   3

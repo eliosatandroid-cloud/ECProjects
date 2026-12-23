@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_cheap",
   "name": "Cheap Bricks",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "pos": [
     8,
     2

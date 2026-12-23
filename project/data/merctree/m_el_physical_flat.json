@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_physical",
   "name": "Heavy Hands",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     1,
     0

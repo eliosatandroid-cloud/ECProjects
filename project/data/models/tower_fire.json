@@ -1,182 +1,29 @@
 {
-  "lamp": {"color": "#ff8a35", "r": 5, "power": 1.1, "flicker": 1},
   "id": "tower_fire",
+  "note": "Fire Tower: an obsidian brazier. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
+  "lamp": {"color": "#ff8a35", "r": 5, "power": 1.1, "flicker": 1},
+  "emitters": [{"offset": [0, 2.95, 0], "color": "#ffb347", "rate": 10, "rise": 1.6, "life": 0.7, "size": 0.18, "spread": 0.4}],
   "parts": [
-    {
-      "name": "foot",
-      "pos": [
-        0,
-        0.18,
-        0
-      ],
-      "shape": "box",
-      "size": [
-        1.6,
-        0.36,
-        1.6
-      ],
-      "color": "#3f3936"
-    },
-    {
-      "name": "foot2",
-      "pos": [
-        0,
-        0.42,
-        0
-      ],
-      "shape": "box",
-      "size": [
-        1.36,
-        0.16,
-        1.36
-      ],
-      "color": "#524a45"
-    },
-    {
-      "name": "pillar",
-      "pos": [
-        0,
-        1.25,
-        0
-      ],
-      "shape": "cylinder",
-      "radiusTop": 0.32,
-      "radiusBottom": 0.5,
-      "height": 1.6,
-      "detail": 8,
-      "color": "#4b4340"
-    },
-    {
-      "name": "veinA",
-      "pos": [
-        0.38,
-        1.1,
-        0
-      ],
-      "shape": "box",
-      "size": [
-        0.05,
-        1,
-        0.08
-      ],
-      "glow": 0.9,
-      "color": "#ff6a1a"
-    },
-    {
-      "name": "veinB",
-      "pos": [
-        -0.38,
-        1.1,
-        0
-      ],
-      "shape": "box",
-      "size": [
-        0.05,
-        1,
-        0.08
-      ],
-      "glow": 0.9,
-      "color": "#ff6a1a"
-    },
-    {
-      "name": "veinC",
-      "pos": [
-        0,
-        1.1,
-        0.38
-      ],
-      "shape": "box",
-      "size": [
-        0.08,
-        1,
-        0.05
-      ],
-      "glow": 0.9,
-      "color": "#ff6a1a"
-    },
-    {
-      "name": "bowl",
-      "pos": [
-        0,
-        2.2,
-        0
-      ],
-      "shape": "cylinder",
-      "radiusTop": 0.62,
-      "radiusBottom": 0.3,
-      "height": 0.36,
-      "detail": 10,
-      "color": "#2e2826"
-    },
-    {
-      "name": "rim",
-      "pos": [
-        0,
-        2.38,
-        0
-      ],
-      "shape": "torus",
-      "radius": 0.6,
-      "tube": 0.06,
-      "detail": 14,
-      "rot": [
-        90,
-        0,
-        0
-      ],
-      "color": "#7a3b1c"
-    },
-    {
-      "name": "turret",
-      "socket": "turret",
-      "pos": [
-        0,
-        2.55,
-        0
-      ],
-      "children": [
-        {
-          "name": "orb",
-          "pos": [
-            0,
-            0.1,
-            0
-          ],
-          "shape": "ico",
-          "radius": 0.36,
-          "detail": 1,
-          "glow": 1,
-          "color": "#ff8a2a"
-        },
-        {
-          "name": "core",
-          "pos": [
-            0,
-            0.1,
-            0
-          ],
-          "shape": "ico",
-          "radius": 0.2,
-          "detail": 0,
-          "glow": 1,
-          "color": "#fff1b0"
-        }
-      ]
-    }
-  ],
-  "emitters": [
-    {
-      "offset": [
-        0,
-        2.75,
-        0
-      ],
-      "color": "#ffb347",
-      "rate": 10,
-      "rise": 1.6,
-      "life": 0.7,
-      "size": 0.18,
-      "spread": 0.4
-    }
+    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,45,0],"radiusTop":1.146,"radiusBottom":1.273,"height":0.3,"detail":4,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#453e3b"},
+    {"shape":"cylinder","pos":[0,0.4,0],"rot":[0,45,0],"radiusTop":0.919,"radiusBottom":1.061,"height":0.22,"detail":4,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#5a514c"},
+    {"shape":"cylinder","pos":[0.693,0.2,0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#332d2b"},
+    {"shape":"cylinder","pos":[-0.693,0.2,0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#332d2b"},
+    {"shape":"cylinder","pos":[-0.693,0.2,-0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#332d2b"},
+    {"shape":"cylinder","pos":[0.693,0.2,-0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#332d2b"},
+    {"shape":"loft","pos":[0,0.5,0],"rings":[[0,0.56,0.56],[0.3,0.42,0.42],[0.9,0.34,0.34],[1.4,0.36,0.36],[1.62,0.5,0.5]],"detail":7,"smooth":1,"facet":true,"texture":"art/textures/stone.svg","texScale":0.9,"texStrength":0.7,"color":"#4b4340"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.491,0.55,0.268,0.05],[0.329,0.85,0.307,0.045],[0.359,1.25,0.152,0.04],[0.31,1.75,0.236,0.015]],"radius":0.04,"detail":3,"smooth":1,"glow":0.95,"color":"#ff6a1a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.268,0.55,0.491,0.05],[-0.307,0.85,0.329,0.045],[-0.152,1.25,0.359,0.04],[-0.236,1.75,0.31,0.015]],"radius":0.04,"detail":3,"smooth":1,"glow":0.95,"color":"#ff6a1a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.491,0.55,-0.268,0.05],[-0.329,0.85,-0.307,0.045],[-0.359,1.25,-0.152,0.04],[-0.31,1.75,-0.236,0.015]],"radius":0.04,"detail":3,"smooth":1,"glow":0.95,"color":"#ff6a1a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.268,0.55,-0.491,0.05],[0.307,0.85,-0.329,0.045],[0.152,1.25,-0.359,0.04],[0.236,1.75,-0.31,0.015]],"radius":0.04,"detail":3,"smooth":1,"glow":0.95,"color":"#ff6a1a"},
+    {"shape":"loft","pos":[0,2.06,0],"rings":[[0,0.3,0.3],[0.12,0.5,0.5],[0.32,0.66,0.66],[0.38,0.66,0.66]],"detail":10,"smooth":1,"facet":true,"color":"#2e2826"},
+    {"shape":"cylinder","pos":[0,2.4,0],"radiusTop":0.69,"radiusBottom":0.69,"height":0.13,"detail":10,"open":true,"color":"#8a4a22"},
+    {"shape":"cylinder","pos":[0,2.42,0],"radiusTop":0.58,"radiusBottom":0.58,"height":0.06,"detail":10,"glow":0.8,"color":"#ff7a22"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.368,2.14,0.368,0.08],[0.566,2.34,0.566,0.07],[0.594,2.66,0.594,0.045],[0.467,2.92,0.467,0.008]],"radius":0.07,"detail":4,"smooth":1,"color":"#3b322e"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.368,2.14,0.368,0.08],[-0.566,2.34,0.566,0.07],[-0.594,2.66,0.594,0.045],[-0.467,2.92,0.467,0.008]],"radius":0.07,"detail":4,"smooth":1,"color":"#3b322e"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.368,2.14,-0.368,0.08],[-0.566,2.34,-0.566,0.07],[-0.594,2.66,-0.594,0.045],[-0.467,2.92,-0.467,0.008]],"radius":0.07,"detail":4,"smooth":1,"color":"#3b322e"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.368,2.14,-0.368,0.08],[0.566,2.34,-0.566,0.07],[0.594,2.66,-0.594,0.045],[0.467,2.92,-0.467,0.008]],"radius":0.07,"detail":4,"smooth":1,"color":"#3b322e"},
+    {"shape":"ico","pos":[0.3,2.48,0.2],"radius":0.13,"detail":0,"color":"#2a2220"},
+    {"shape":"ico","pos":[-0.25,2.48,-0.28],"radius":0.14,"detail":0,"color":"#3a2a24"},
+    {"name":"turret","pos":[0,2.5,0],"socket":"turret","children":[{"shape":"loft","pos":[0,0,0],"rings":[[-0.12,0.18,0.18,0,0],[0.114,0.36,0.36,0,0],[0.38,0.281,0.281,0.02,0.02],[0.665,0.13,0.13,0.07,-0.03],[0.95,0.012,0.012,0.02,0.05]],"detail":6,"smooth":1,"facet":true,"glow":1,"color":"#ff7a1e"},{"pos":[0.02,0.02,0],"rot":[0,50,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[-0.12,0.12,0.12,0,0],[0.079,0.24,0.24,0,0],[0.264,0.187,0.187,0.02,0.02],[0.462,0.086,0.086,0.07,-0.03],[0.66,0.012,0.012,0.02,0.05]],"detail":6,"smooth":1,"facet":true,"glow":1,"color":"#ffb03a"}]},{"pos":[0.03,0.02,0],"rot":[0,100,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[-0.12,0.075,0.075,0,0],[0.048,0.15,0.15,0,0],[0.16,0.117,0.117,0.02,0.02],[0.28,0.054,0.054,0.07,-0.03],[0.4,0.012,0.012,0.02,0.05]],"detail":6,"smooth":1,"facet":true,"glow":1,"color":"#fff0b0"}]},{"shape":"octa","pos":[0.42,0.28,0.1],"radius":0.07,"glow":1,"color":"#ffb03a"},{"shape":"octa","pos":[-0.3,0.6,-0.2],"radius":0.05,"glow":1,"color":"#ffd070"}]}
   ]
 }

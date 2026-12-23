@@ -1,7 +1,7 @@
 {
  "id": "frost_nova",
  "name": "Frost Nova",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_nova.svg",
  "type": "melee",
  "damage": 22,
  "damageType": "cold",

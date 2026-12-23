@@ -2,7 +2,7 @@
   "id": "mv_blast_cd",
   "branch": "blast",
   "name": "Quick Recovery",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

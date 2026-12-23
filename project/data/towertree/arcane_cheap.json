@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_cheap",
   "name": "Apprentices",
-  "icon": "📜",
+  "icon": "art/icons/set/scroll.svg",
   "pos": [
     3,
     0

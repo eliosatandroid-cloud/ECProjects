@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "hail",
   "name": "Heavier Hail",
-  "icon": "➕",
+  "icon": "art/icons/set/plus.svg",
   "pos": [
     2,
     1

@@ -2,7 +2,7 @@
   "id": "necro_pact",
   "branch": "necromancy",
   "name": "Dark Pact",
-  "icon": "🩸",
+  "icon": "art/icons/set/blood.svg",
   "pos": [
     1,
     0

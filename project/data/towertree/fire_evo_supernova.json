@@ -3,7 +3,7 @@
   "id": "fire_evo_supernova",
   "evolution": true,
   "name": "Supernova",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     2,
     4

@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_hail",
   "name": "Hail of Arrows",
-  "icon": "🌧",
+  "icon": "art/icons/set/rain.svg",
   "pos": [
     2,
     4

@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_execute",
   "name": "Finishing Blow",
-  "icon": "🔨",
+  "icon": "art/icons/set/hammer.svg",
   "pos": [
     0,
     3

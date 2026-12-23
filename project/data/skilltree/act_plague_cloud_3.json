@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_3",
   "branch": "plague_cloud",
   "name": "Wide Reach",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

@@ -2,7 +2,7 @@
   "id": "act_toxic_note_virulence",
   "branch": "toxic_note",
   "name": "Virulence",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     2,
     4

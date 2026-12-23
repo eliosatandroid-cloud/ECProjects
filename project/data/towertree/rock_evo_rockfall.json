@@ -3,7 +3,7 @@
   "id": "rock_evo_rockfall",
   "evolution": true,
   "name": "Rockfall",
-  "icon": "☄",
+  "icon": "art/icons/set/meteor.svg",
   "pos": [
     3,
     1

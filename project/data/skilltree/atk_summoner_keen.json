@@ -2,7 +2,7 @@
  "id": "atk_summoner_keen",
  "branch": "attack",
  "name": "Steady Aim",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   2,
   1

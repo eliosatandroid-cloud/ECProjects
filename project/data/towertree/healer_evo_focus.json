@@ -3,7 +3,7 @@
   "id": "healer_evo_focus",
   "evolution": true,
   "name": "Clarity",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     2,
     2

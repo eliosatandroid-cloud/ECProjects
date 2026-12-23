@@ -2,7 +2,7 @@
   "id": "act_multishot_focus",
   "branch": "multishot",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

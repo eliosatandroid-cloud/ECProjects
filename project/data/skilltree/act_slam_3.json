@@ -2,7 +2,7 @@
   "id": "act_slam_3",
   "branch": "slam",
   "name": "Long Fissure",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

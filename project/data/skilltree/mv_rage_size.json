@@ -2,7 +2,7 @@
  "id": "mv_rage_size",
  "branch": "beast_rage",
  "name": "Towering Beast",
- "icon": "🐘",
+ "icon": "art/icons/set/bull.svg",
  "pos": [
   2,
   1

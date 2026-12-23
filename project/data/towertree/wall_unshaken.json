@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_unshaken",
   "name": "Unshakeable",
-  "icon": "🗿",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     1,
     3

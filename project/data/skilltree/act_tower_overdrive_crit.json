@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_crit",
   "branch": "tower_overdrive",
   "name": "Calibrated Sights",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     3

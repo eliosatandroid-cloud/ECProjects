@@ -2,7 +2,7 @@
   "id": "act_dive_strike_overwhelm",
   "branch": "dive_strike",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

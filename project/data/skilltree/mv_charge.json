@@ -2,7 +2,7 @@
  "id": "mv_charge",
  "branch": "shield_charge",
  "name": "Shield Charge",
- "icon": "🛡",
+ "icon": "art/icons/set/shield.svg",
  "pos": [
   1,
   0

@@ -2,7 +2,7 @@
  "id": "el_lightning_3",
  "branch": "lightning",
  "name": "Static Edge",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   2,
   2

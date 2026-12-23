@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_sharp",
   "name": "Sharpened Tips",
-  "icon": "➳",
+  "icon": "art/icons/set/arrow.svg",
   "pos": [
     0,
     0

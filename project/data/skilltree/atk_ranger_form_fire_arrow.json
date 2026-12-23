@@ -2,7 +2,7 @@
  "id": "atk_ranger_form_fire_arrow",
  "branch": "attack",
  "name": "Fire Arrow",
- "icon": "🔥",
+ "icon": "art/icons/skills/fire_arrow.svg",
  "pos": [
   0,
   3

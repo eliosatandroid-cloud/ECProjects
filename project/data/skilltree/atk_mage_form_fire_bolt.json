@@ -2,7 +2,7 @@
  "id": "atk_mage_form_fire_bolt",
  "branch": "attack",
  "name": "Fire Bolt",
- "icon": "🔥",
+ "icon": "art/icons/skills/fire_bolt.svg",
  "pos": [
   1,
   3

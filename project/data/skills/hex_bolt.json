@@ -1,7 +1,7 @@
 {
  "id": "hex_bolt",
  "name": "Hex Bolt",
- "icon": "☠",
+ "icon": "art/icons/skills/hex_bolt.svg",
  "type": "projectile",
  "damage": 10,
  "damageType": "poison",

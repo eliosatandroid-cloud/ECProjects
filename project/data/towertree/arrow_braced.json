@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_braced",
   "name": "Shield Rail",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

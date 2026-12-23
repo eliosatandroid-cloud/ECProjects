@@ -2,7 +2,7 @@
   "id": "act_fireball_crit",
   "branch": "fireball",
   "name": "Focused Casting",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

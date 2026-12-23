@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_ailment",
  "branch": "tearing_claws",
  "name": "Staggering Blows",
- "icon": "⚔",
+ "icon": "art/icons/set/swords.svg",
  "pos": [
   2,
   2

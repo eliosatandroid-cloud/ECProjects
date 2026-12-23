@@ -2,7 +2,7 @@
  "id": "el_arcane_3",
  "branch": "arcane",
  "name": "Mystic Edge",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   2,
   2

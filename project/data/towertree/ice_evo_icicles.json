@@ -3,7 +3,7 @@
   "id": "ice_evo_icicles",
   "evolution": true,
   "name": "Icicle Rain",
-  "icon": "🔻",
+  "icon": "art/icons/set/icicle.svg",
   "pos": [
     0,
     1

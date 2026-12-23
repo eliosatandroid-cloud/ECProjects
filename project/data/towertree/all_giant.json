@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_giant",
   "name": "Giant Slayer",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     4,
     2

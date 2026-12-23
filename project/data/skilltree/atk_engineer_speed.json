@@ -2,7 +2,7 @@
   "id": "atk_engineer_speed",
   "branch": "attack",
   "name": "Steady Rhythm",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     1

@@ -2,7 +2,7 @@
  "id": "am_precision",
  "branch": "attack_mastery",
  "name": "Deadly Precision",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   0,
   3

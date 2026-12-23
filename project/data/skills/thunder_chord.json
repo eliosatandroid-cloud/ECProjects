@@ -1,7 +1,7 @@
 {
  "id": "thunder_chord",
  "name": "Thunder Chord",
- "icon": "⚡",
+ "icon": "art/icons/skills/thunder_chord.svg",
  "type": "projectile",
  "damage": 12,
  "damageType": "lightning",

@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_warding",
   "name": "Faraday Cage",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

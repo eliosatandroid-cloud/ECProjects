@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive",
   "branch": "tower_overdrive",
   "name": "Tower Overdrive",
-  "icon": "⚙",
+  "icon": "art/icons/skills/tower_overdrive.svg",
   "pos": [
     1,
     0

@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_steady",
   "name": "Earthing Spike",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     4,
     4

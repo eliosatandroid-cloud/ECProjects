@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_twin",
   "name": "Pyromancy",
-  "icon": "☄",
+  "icon": "art/icons/set/meteor.svg",
   "pos": [
     2,
     2

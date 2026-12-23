@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_freeze",
   "name": "Flash Freeze",
-  "icon": "🧊",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     2,
     2

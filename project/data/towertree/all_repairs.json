@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_repairs",
   "name": "Field Repairs",
-  "icon": "🛠",
+  "icon": "art/icons/set/wrench.svg",
   "pos": [
     2,
     1

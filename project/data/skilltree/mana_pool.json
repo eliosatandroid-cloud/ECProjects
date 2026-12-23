@@ -2,7 +2,7 @@
   "id": "mana_pool",
   "branch": "mana",
   "name": "Mana Pool",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     0

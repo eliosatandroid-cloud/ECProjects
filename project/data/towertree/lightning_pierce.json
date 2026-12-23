@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_pierce",
   "name": "Penetrating Arc",
-  "icon": "📌",
+  "icon": "art/icons/set/pin.svg",
   "pos": [
     1,
     3

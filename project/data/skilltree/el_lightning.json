@@ -2,7 +2,7 @@
  "id": "el_lightning",
  "branch": "lightning",
  "name": "Lightning Affinity",
- "icon": "⚡",
+ "icon": "art/icons/set/bolt.svg",
  "pos": [
   1,
   1

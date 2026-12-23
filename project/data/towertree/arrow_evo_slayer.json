@@ -3,7 +3,7 @@
   "id": "arrow_evo_slayer",
   "evolution": true,
   "name": "Giant Slayer",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     3

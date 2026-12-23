@@ -2,7 +2,7 @@
   "id": "fury_kindling",
   "branch": "fury",
   "name": "Kindling",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     1,
     0

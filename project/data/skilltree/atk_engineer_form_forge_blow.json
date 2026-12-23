@@ -2,7 +2,7 @@
   "id": "atk_engineer_form_forge_blow",
   "branch": "attack",
   "name": "Forge Blow",
-  "icon": "🔥",
+  "icon": "art/icons/skills/forge_blow.svg",
   "pos": [
     0,
     3

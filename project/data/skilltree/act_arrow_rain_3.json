@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_3",
   "branch": "arrow_rain",
   "name": "Downpour",
-  "icon": "🌧",
+  "icon": "art/icons/set/rain.svg",
   "pos": [
     2,
     1

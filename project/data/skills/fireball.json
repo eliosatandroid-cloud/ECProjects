@@ -1,7 +1,7 @@
 {
  "id": "fireball",
  "name": "Fireball",
- "icon": "🔥",
+ "icon": "art/icons/skills/fireball.svg",
  "type": "projectile",
  "damage": 40,
  "damageType": "fire",

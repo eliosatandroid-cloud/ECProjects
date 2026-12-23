@@ -2,7 +2,7 @@
   "id": "act_slam_fault",
   "branch": "slam",
   "name": "Fault Line",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     2,
     4
@@ -24,7 +24,7 @@
       "perPoint": 0.02
     }
   ],
-  "description": "The ground stays split for 3 s: monsters on it are slowed by 30% and take 4% of the Slam's damage a second, as seismic damage, per point (up to 15 points). Each point: the skill costs 2% more mana.",
+  "description": "The ground stays split for 3 s: monsters on it are slowed by 30% and take 4% of the Ground Slam's damage a second, as seismic damage, per point (up to 15 points). Each point: the skill costs 2% more mana.",
   "maxPoints": 15,
   "requires": [
     "act_slam_fork"

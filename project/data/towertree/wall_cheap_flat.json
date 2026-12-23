@@ -3,7 +3,7 @@
   "tree": "wall",
   "branch": "wall_runes",
   "name": "Bulk Timber",
-  "icon": "🪵",
+  "icon": "art/icons/set/logs.svg",
   "pos": [
     7,
     3

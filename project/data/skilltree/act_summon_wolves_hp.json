@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_hp",
   "branch": "summon_wolves",
   "name": "Vigor",
-  "icon": "❤",
+  "icon": "art/icons/set/heart.svg",
   "pos": [
     2,
     1

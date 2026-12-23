@@ -2,7 +2,7 @@
   "id": "act_summon_wisp_legion",
   "branch": "summon_wisp",
   "name": "Legion",
-  "icon": "👥",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     1,
     2

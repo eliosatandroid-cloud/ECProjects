@@ -2,7 +2,7 @@
  "id": "atk_warrior_form_thunder_slash",
  "branch": "attack",
  "name": "Thunder Slash",
- "icon": "⚡",
+ "icon": "art/icons/skills/thunder_slash.svg",
  "pos": [
   2,
   3

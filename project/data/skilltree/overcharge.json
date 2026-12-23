@@ -2,7 +2,7 @@
  "id": "overcharge",
  "branch": "spellcasting",
  "name": "Overcharge",
- "icon": "⚡",
+ "icon": "art/icons/set/bolt.svg",
  "pos": [
   1,
   1

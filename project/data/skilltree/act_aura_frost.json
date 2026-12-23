@@ -2,7 +2,7 @@
   "id": "act_aura_frost",
   "branch": "aura_frost",
   "name": "Song of Frost",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_frost.svg",
   "pos": [
     1,
     0

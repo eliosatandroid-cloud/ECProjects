@@ -2,7 +2,7 @@
   "id": "act_frost_nova_3",
   "branch": "frost_nova",
   "name": "Wide Reach",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

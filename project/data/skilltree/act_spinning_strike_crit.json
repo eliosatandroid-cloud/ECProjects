@@ -2,7 +2,7 @@
   "id": "act_spinning_strike_crit",
   "branch": "spinning_strike",
   "name": "Precision",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

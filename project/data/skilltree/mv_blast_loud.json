@@ -2,7 +2,7 @@
   "id": "mv_blast_loud",
   "branch": "blast",
   "name": "Crescendo",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     2,
     2

@@ -3,7 +3,7 @@
   "id": "poison_evo_acid",
   "evolution": true,
   "name": "Acid",
-  "icon": "🫠",
+  "icon": "art/icons/set/melt.svg",
   "pos": [
     1,
     1

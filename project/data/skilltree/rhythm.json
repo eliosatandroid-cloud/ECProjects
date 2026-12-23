@@ -2,7 +2,7 @@
  "id": "rhythm",
  "branch": "speed",
  "name": "Battle Rhythm",
- "icon": "🥁",
+ "icon": "art/icons/set/drum.svg",
  "pos": [
   2,
   1

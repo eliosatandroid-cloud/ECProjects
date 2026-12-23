@@ -1,229 +1,37 @@
 {
-  "lamp": {"color": "#7dffa8", "r": 3.6, "power": 0.55},
   "id": "tower_healer",
-  "note": "Healing Tower: a white stone shrine with a turning green crystal.",
+  "note": "Healing Tower: a marble font. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
+  "lamp": {"color": "#7dffa8", "r": 3.6, "power": 0.55},
+  "emitters": [{"offset": [0, 2.7, 0], "rate": 4, "rise": 0.8, "life": 1.2, "size": 0.12, "spread": 0.6, "color": "#7dffa4"}],
   "parts": [
-    {
-      "name": "foot",
-      "shape": "box",
-      "pos": [
-        0,
-        0.18,
-        0
-      ],
-      "size": [
-        1.6,
-        0.36,
-        1.6
-      ],
-      "color": "#9a9488"
-    },
-    {
-      "name": "foot2",
-      "shape": "box",
-      "pos": [
-        0,
-        0.42,
-        0
-      ],
-      "size": [
-        1.36,
-        0.16,
-        1.36
-      ],
-      "color": "#b8b2a4"
-    },
-    {
-      "name": "plinth",
-      "shape": "cylinder",
-      "radiusTop": 0.46,
-      "radiusBottom": 0.56,
-      "height": 0.6,
-      "detail": 8,
-      "pos": [
-        0,
-        0.8,
-        0
-      ],
-      "color": "#e8e2d2"
-    },
-    {
-      "name": "crossV",
-      "shape": "box",
-      "pos": [
-        0,
-        1.15,
-        0.47
-      ],
-      "size": [
-        0.1,
-        0.36,
-        0.04
-      ],
-      "color": "#5fe08a",
-      "glow": 0.9
-    },
-    {
-      "name": "crossH",
-      "shape": "box",
-      "pos": [
-        0,
-        1.18,
-        0.47
-      ],
-      "size": [
-        0.3,
-        0.1,
-        0.04
-      ],
-      "color": "#5fe08a",
-      "glow": 0.9
-    },
-    {
-      "name": "crossV2",
-      "shape": "box",
-      "pos": [
-        0,
-        1.15,
-        -0.47
-      ],
-      "size": [
-        0.1,
-        0.36,
-        0.04
-      ],
-      "color": "#5fe08a",
-      "glow": 0.9
-    },
-    {
-      "name": "crossH2",
-      "shape": "box",
-      "pos": [
-        0,
-        1.18,
-        -0.47
-      ],
-      "size": [
-        0.3,
-        0.1,
-        0.04
-      ],
-      "color": "#5fe08a",
-      "glow": 0.9
-    },
-    {
-      "name": "column",
-      "shape": "cylinder",
-      "radiusTop": 0.2,
-      "radiusBottom": 0.3,
-      "height": 0.9,
-      "detail": 8,
-      "pos": [
-        0,
-        1.55,
-        0
-      ],
-      "color": "#d6d0c0"
-    },
-    {
-      "name": "bowl",
-      "shape": "cylinder",
-      "radiusTop": 0.45,
-      "radiusBottom": 0.22,
-      "height": 0.22,
-      "detail": 10,
-      "pos": [
-        0,
-        2.1,
-        0
-      ],
-      "color": "#c9b37a"
-    },
-    {
-      "name": "turret",
-      "socket": "turret",
-      "pos": [
-        0,
-        2.6,
-        0
-      ],
-      "children": [
-        {
-          "name": "crystal",
-          "shape": "octa",
-          "radius": 0.3,
-          "pos": [
-            0,
-            0.05,
-            0
-          ],
-          "scale": [
-            1,
-            1.4,
-            1
-          ],
-          "color": "#5fe08a",
-          "glow": 0.85
-        },
-        {
-          "name": "ring",
-          "shape": "torus",
-          "radius": 0.42,
-          "tube": 0.025,
-          "detail": 16,
-          "pos": [
-            0,
-            0,
-            0
-          ],
-          "rot": [
-            90,
-            0,
-            0
-          ],
-          "color": "#c8ffd8",
-          "glow": 1
-        },
-        {
-          "name": "leafA",
-          "shape": "octa",
-          "radius": 0.09,
-          "pos": [
-            0.5,
-            0,
-            0
-          ],
-          "color": "#c8ffd8",
-          "glow": 1
-        },
-        {
-          "name": "leafB",
-          "shape": "octa",
-          "radius": 0.09,
-          "pos": [
-            -0.5,
-            0,
-            0
-          ],
-          "color": "#c8ffd8",
-          "glow": 1
-        }
-      ]
-    }
-  ],
-  "emitters": [
-    {
-      "offset": [
-        0,
-        2.7,
-        0
-      ],
-      "rate": 4,
-      "rise": 0.8,
-      "life": 1.2,
-      "size": 0.12,
-      "spread": 0.6,
-      "color": "#7dffa4"
-    }
+    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,45,0],"radiusTop":1.146,"radiusBottom":1.273,"height":0.3,"detail":4,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#a39d90"},
+    {"shape":"cylinder","pos":[0,0.4,0],"rot":[0,45,0],"radiusTop":0.919,"radiusBottom":1.061,"height":0.22,"detail":4,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#c4beb0"},
+    {"shape":"cylinder","pos":[0.693,0.2,0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#8f897d"},
+    {"shape":"cylinder","pos":[-0.693,0.2,0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#8f897d"},
+    {"shape":"cylinder","pos":[-0.693,0.2,-0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#8f897d"},
+    {"shape":"cylinder","pos":[0.693,0.2,-0.693],"rot":[0,45,0],"radiusTop":0.184,"radiusBottom":0.255,"height":0.42,"detail":4,"color":"#8f897d"},
+    {"shape":"cylinder","pos":[0,0.66,0],"radiusTop":0.56,"radiusBottom":0.66,"height":0.34,"detail":8,"color":"#ece6d6"},
+    {"shape":"cylinder","pos":[0,0.83,0],"radiusTop":0.6,"radiusBottom":0.6,"height":0.07,"detail":8,"open":true,"color":"#d8b45a"},
+    {"shape":"loft","pos":[0,0.84,0],"rings":[[0,0.34,0.34],[0.12,0.25,0.25],[0.9,0.2,0.2],[1.02,0.28,0.28]],"detail":8,"smooth":1,"facet":true,"color":"#e2dccb"},
+    {"shape":"cylinder","pos":[0,1.72,0],"radiusTop":0.25,"radiusBottom":0.25,"height":0.08,"detail":8,"open":true,"color":"#d8b45a"},
+    {"shape":"loft","pos":[0,1.86,0],"rings":[[0,0.24,0.24],[0.1,0.42,0.42],[0.26,0.56,0.56],[0.3,0.56,0.56]],"detail":10,"smooth":1,"facet":true,"color":"#ece6d6"},
+    {"shape":"cylinder","pos":[0,2.12,0],"radiusTop":0.59,"radiusBottom":0.59,"height":0.09,"detail":10,"open":true,"color":"#d8b45a"},
+    {"shape":"cylinder","pos":[0,2.15,0],"radiusTop":0.5,"radiusBottom":0.5,"height":0.05,"detail":10,"glow":0.75,"color":"#6ff0a0"},
+    {"shape":"box","pos":[0.6,0.66,0.0],"rot":[0,-0.0,0],"size":[0.05,0.26,0.09],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[0.6,0.69,0.0],"rot":[0,-0.0,0],"size":[0.05,0.09,0.25],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[0.0,0.66,0.6],"rot":[0,-90.0,0],"size":[0.05,0.26,0.09],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[0.0,0.69,0.6],"rot":[0,-90.0,0],"size":[0.05,0.09,0.25],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[-0.6,0.66,0.0],"rot":[0,-180.0,0],"size":[0.05,0.26,0.09],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[-0.6,0.69,0.0],"rot":[0,-180.0,0],"size":[0.05,0.09,0.25],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[-0.0,0.66,-0.6],"rot":[0,-270.0,0],"size":[0.05,0.26,0.09],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"box","pos":[-0.0,0.69,-0.6],"rot":[0,-270.0,0],"size":[0.05,0.09,0.25],"glow":0.9,"color":"#4fe08a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.5,0.5,0.3,0.035],[0.36,0.9,0.22,0.03],[-0.05,1.2,0.3,0.025],[-0.28,1.5,0,0.02],[0,1.8,-0.26,0.012]],"radius":0.03,"detail":3,"smooth":1,"color":"#5a9a42"},
+    {"shape":"ico","pos":[0.4,0.82,0.3],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#5fae4a"},
+    {"shape":"ico","pos":[0.1,1.12,0.33],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#6fbe56"},
+    {"shape":"ico","pos":[-0.25,1.38,0.17],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#5fae4a"},
+    {"shape":"ico","pos":[-0.2,1.62,-0.16],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#6fbe56"},
+    {"shape":"ico","pos":[0.55,0.56,0.42],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#5fae4a"},
+    {"shape":"ico","pos":[0.62,0.52,0.18],"radius":0.11,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#6fbe56"},
+    {"name":"turret","pos":[0,2.66,0],"socket":"turret","children":[{"shape":"box","pos":[0,0,0],"size":[0.17,0.62,0.17],"glow":0.85,"color":"#6ff0a0"},{"shape":"box","pos":[0,0.06,0],"size":[0.17,0.19,0.52],"glow":0.85,"color":"#6ff0a0"},{"shape":"torus","pos":[0,0.06,0],"rot":[0,90,0],"radius":0.46,"tube":0.025,"detail":14,"glow":0.8,"color":"#f6e6a8"},{"shape":"loft","pos":[0,0.06,0.5],"rot":[270.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"},{"shape":"loft","pos":[0,0.493,0.25],"rot":[210.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"},{"shape":"loft","pos":[0,0.493,-0.25],"rot":[150.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"},{"shape":"loft","pos":[0,0.06,-0.5],"rot":[90.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"},{"shape":"loft","pos":[0,-0.373,-0.25],"rot":[30.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"},{"shape":"loft","pos":[0,-0.373,0.25],"rot":[-30.0,0,0],"rings":[[-0.09,0.01,0.01],[0,0.03,0.06],[0.13,0.01,0.01]],"detail":4,"smooth":1,"facet":true,"glow":0.8,"color":"#c8ffd8"}]}
   ]
 }

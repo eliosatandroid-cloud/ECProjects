@@ -3,7 +3,7 @@
   "id": "lightning_evo_gain_seismic",
   "evolution": true,
   "name": "Thunderclap",
-  "icon": "〰",
+  "icon": "art/icons/set/wave.svg",
   "pos": [
     3,
     2

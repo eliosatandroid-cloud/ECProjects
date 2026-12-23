@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_draw",
   "name": "Quick Draw",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     0

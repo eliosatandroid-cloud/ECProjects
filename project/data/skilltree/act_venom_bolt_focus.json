@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_focus",
   "branch": "venom_bolt",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

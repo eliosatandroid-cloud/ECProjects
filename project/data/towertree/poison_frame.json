@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_frame",
   "name": "Iron Vat",
-  "icon": "🛢",
+  "icon": "art/icons/set/urn.svg",
   "pos": [
     4,
     0

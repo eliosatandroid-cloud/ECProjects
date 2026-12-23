@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_runes",
   "name": "Quickened Runes",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     0

@@ -3,7 +3,7 @@
   "id": "fire_evo_hellfire",
   "evolution": true,
   "name": "Hellfire",
-  "icon": "😈",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     0,
     1

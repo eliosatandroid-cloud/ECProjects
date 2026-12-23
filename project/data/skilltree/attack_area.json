@@ -2,7 +2,7 @@
  "id": "attack_area",
  "branch": "attack_mastery",
  "name": "Wide Strikes",
- "icon": "🌀",
+ "icon": "art/icons/set/swirl.svg",
  "pos": [
   1,
   2

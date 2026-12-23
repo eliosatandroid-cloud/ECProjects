@@ -39,23 +39,23 @@ fs.writeFileSync(path.join(ROOT, 'data/index.json'), JSON.stringify(Object.keys(
 // v18: picture icons and textures ("icon": "art/icons/x.svg", "texture": "art/textures/y.svg") go into the bundle as data: URLs,
 // so the offline file and the packed web build need no extra files (?dev mode still loads them from the folder)
 const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
-let inlined = 0; const missing = new Set();
+// v40: every picture goes in once, under "__pics" (path -> data: URL), however many skills use it; the whole of art/icons/set is there for the interface
+const missing = new Set(), pics = {};
+const picture = (v) => {
+  if (pics[v] !== undefined) return; const f = path.join(ROOT, v); if (!fs.existsSync(f)) { missing.add(v); return; }
+  const ext = v.split('.').pop().toLowerCase(), buf = fs.readFileSync(f);
+  pics[v] = ext === 'svg' ? 'data:image/svg+xml;charset=utf-8,' + svgUrl(buf.toString('utf8')) : `data:${MIME[ext]};base64,${buf.toString('base64')}`;
+};
+const svgUrl = (t) => t.replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim().replace(/"/g, t.includes("'") ? '%22' : "'").replace(/%(?!22)|[#{}<>^`|&]/g, encodeURIComponent).replace(/[^\x20-\x7e]+/g, encodeURIComponent);
 const inline = (o) => {
   if (Array.isArray(o)) return o.forEach(inline);
   if (!o || typeof o !== 'object') return;
-  for (const [k, v] of Object.entries(o)) {
-    if ((k === 'icon' || k === 'texture') && typeof v === 'string' && /\.(svg|png|jpe?g|webp|gif)$/i.test(v) && !v.startsWith('data:')) {
-      const f = path.join(ROOT, v);
-      if (!fs.existsSync(f)) { missing.add(v); continue; }
-      const ext = v.split('.').pop().toLowerCase(), buf = fs.readFileSync(f);
-      o[k] = ext === 'svg' ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buf.toString('utf8').replace(/\s+/g, ' ').trim()) : `data:${MIME[ext]};base64,${buf.toString('base64')}`;
-      inlined++;
-    } else inline(v);
-  }
+  for (const [k, v] of Object.entries(o)) if ((k === 'icon' || k === 'texture') && typeof v === 'string' && /\.(svg|png|jpe?g|webp|gif)$/i.test(v) && !v.startsWith('data:')) picture(v); else inline(v);
 };
-inline(files);
+inline(files); if (fs.existsSync(path.join(ROOT, 'art/icons/set'))) for (const f of fs.readdirSync(path.join(ROOT, 'art/icons/set')).sort()) if (/\.svg$/i.test(f)) picture('art/icons/set/' + f);
+files.__pics = pics;
 if (missing.size) console.warn('Picture files not found (left as paths): ' + [...missing].join(', '));
-if (inlined) console.log(`Pictures put into the bundle: ${inlined}`);
+console.log(`Pictures put into the bundle: ${Object.keys(pics).length}`);
 const bundle = JSON.stringify(files);
 fs.writeFileSync(path.join(ROOT, 'data/bundle.bin'), zlib.gzipSync(bundle, { level: 9 }));
 if (process.env.KEEP_BUNDLE) fs.writeFileSync(path.join(ROOT, 'data/bundle.json'), bundle); else fs.rmSync(path.join(ROOT, 'data/bundle.json'), { force: true }); // (plain: only for tests)

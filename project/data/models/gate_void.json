@@ -1,13 +1,12 @@
 {
   "id": "gate_void",
   "note": "A tear in the world, the only way in.",
+  "swirl": [{"pos": [0, 1.9, 0], "r": [1.68, 1.68], "colors": ["#1c0c40", "#8a4af0", "#f0dcff"], "speed": 1.5}],
   "lamp": {"color": "#a86aff", "r": 8, "power": 1.2, "flicker": 0.25},
   "emitters": [{"offset": [0.2, 1.9, 0], "color": "#c89aff", "rate": 12, "rise": 0.3, "life": 1.2, "size": 0.16, "spread": 2.6}],
   "parts": [
     {"shape":"torus","pos":[0,1.9,0],"rot":[0,90,0],"radius":1.85,"tube":0.22,"detail":18,"color":"#33285a"},
     {"shape":"torus","pos":[0.06,1.9,0],"rot":[0,90,0],"radius":1.62,"tube":0.05,"detail":18,"glow":1,"color":"#c89aff"},
-    {"shape":"ellipsoid","pos":[0,1.9,0],"radii":[0.1,1.6,1.6],"detail":16,"glow":0.8,"color":"#6a3ac8"},
-    {"shape":"ellipsoid","pos":[0.06,1.9,0],"radii":[0.1,0.9,0.9],"detail":14,"glow":0.3,"color":"#1a0c36"},
     {"shape":"octa","pos":[0,2.757,2.026],"radius":0.2,"glow":0.5,"scale":[1,1.6,1],"color":"#6a54a8"},
     {"shape":"octa","pos":[0,3.939,0.827],"radius":0.2,"glow":0.5,"scale":[1,1.6,1],"color":"#6a54a8"},
     {"shape":"octa","pos":[0,3.926,-0.857],"radius":0.2,"glow":0.5,"scale":[1,1.6,1],"color":"#6a54a8"},

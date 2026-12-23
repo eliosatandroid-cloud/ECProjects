@@ -3,7 +3,7 @@
   "id": "arcane_evo_bulk",
   "evolution": true,
   "name": "Living Rune",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     2

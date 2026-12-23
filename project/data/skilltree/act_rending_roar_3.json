@@ -2,7 +2,7 @@
  "id": "act_rending_roar_3",
  "branch": "rending_roar",
  "name": "Wide Reach",
- "icon": "📏",
+ "icon": "art/icons/set/range.svg",
  "pos": [
   2,
   1

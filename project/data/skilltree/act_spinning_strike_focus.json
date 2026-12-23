@@ -2,7 +2,7 @@
   "id": "act_spinning_strike_focus",
   "branch": "spinning_strike",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

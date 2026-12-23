@@ -1,7 +1,7 @@
 {
  "id": "blade_flurry",
  "name": "Blade Flurry",
- "icon": "✶",
+ "icon": "art/icons/skills/blade_flurry.svg",
  "type": "melee",
  "damage": 14,
  "pulses": 4,

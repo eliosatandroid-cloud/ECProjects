@@ -1,7 +1,7 @@
 {
  "id": "poison_claws",
  "name": "Poison Claws",
- "icon": "🧪",
+ "icon": "art/icons/skills/poison_claws.svg",
  "damage": 16,
  "damageType": "poison",
  "pulses": 2,

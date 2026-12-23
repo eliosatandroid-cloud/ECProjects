@@ -198,21 +198,21 @@
   <div class="team hidden" id="hud-team"></div>
   <canvas class="minimap" id="minimap" title="Minimap (tap to make it bigger)"></canvas>
   <div class="potions">
-    <button class="pot hp" id="pot-hp" title="Health potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic">❤</span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
-    <button class="pot mana" id="pot-mana" title="Mana potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic">🔷</span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>
+    <button class="pot hp" id="pot-hp" title="Health potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="heart"></span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
+    <button class="pot mana" id="pot-mana" title="Mana potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="mana"></span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>
   </div>
   <div class="actions">
     <button class="act skill" id="skill-1" data-skill="0"><span class="ic"></span><i class="cd"></i><small class="key">1</small></button>
     <button class="act skill" id="skill-2" data-skill="1"><span class="ic"></span><i class="cd"></i><small class="key">2</small></button>
     <button class="act skill" id="skill-3" data-skill="2"><span class="ic"></span><i class="cd"></i><small class="key">3</small></button>
-    <button class="act stance-act hidden" id="stance-btn" title="Mercenary: follow you, or defend the base"><span class="ic">👣</span><b class="amt">Follow</b><small class="key">G</small></button>
-    <button class="act aura-act off" id="aura-btn" title="Aura on / off (pick one in the Active tab of the hero tree)"><span class="ic">♪</span><b class="amt"></b><small class="key">V</small></button>
+    <button class="act stance-act hidden" id="stance-btn" title="Mercenary: follow you, or defend the base"><span class="ic" data-pic="boot"></span><b class="amt">Follow</b><small class="key">G</small></button>
+    <button class="act aura-act off" id="aura-btn" title="Aura on / off (pick one in the Active tab of the hero tree)"><span class="ic" data-pic="note"></span><b class="amt"></b><small class="key">V</small></button>
     <div class="act skill attack-ind" id="attack-ind" title="Your attack (automatic)"><span class="ic"></span><i class="cd"></i><small class="key" id="attack-cost"></small></div>
-    <button class="act dash" id="dash-btn"><span class="ic">≫</span><i class="cd"></i><small class="key">Space</small></button>
+    <button class="act dash" id="dash-btn"><span class="ic" data-pic="fast"></span><i class="cd"></i><small class="key">Space</small></button>
   </div>
   <div class="side-btns">
-    <button class="side" id="build-btn" title="Build towers (B)"><span class="ic">🔨</span><span>Build</span><small class="key" id="build-key">B</small></button>
-    <button class="side" id="repair-btn" title="Repair all towers (R)"><span class="ic">🛠</span><span id="repair-cost">Repair</span><small class="key" id="repair-key">R</small></button>
+    <button class="side" id="build-btn" title="Build towers (B)"><span class="ic" data-pic="hammer"></span><span>Build</span><small class="key" id="build-key">B</small></button>
+    <button class="side" id="repair-btn" title="Repair all towers (R)"><span class="ic" data-pic="wrench"></span><span id="repair-cost">Repair</span><small class="key" id="repair-key">R</small></button>
   </div>
   <div class="hint" id="build-hint">Press 🔨 Build to place towers</div>
   <!-- the village (v13) -->

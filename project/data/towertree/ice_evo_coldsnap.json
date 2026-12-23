@@ -3,7 +3,7 @@
   "id": "ice_evo_coldsnap",
   "evolution": true,
   "name": "Cold Snap",
-  "icon": "💔",
+  "icon": "art/icons/set/broken.svg",
   "pos": [
     4,
     3

@@ -2,7 +2,7 @@
   "id": "mv_earth_last",
   "branch": "earth_wall",
   "name": "Lasting Stone",
-  "icon": "⌛",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     2,
     1

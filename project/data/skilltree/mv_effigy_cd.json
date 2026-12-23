@@ -2,7 +2,7 @@
   "id": "mv_effigy_cd",
   "branch": "effigy",
   "name": "Quick Recovery",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

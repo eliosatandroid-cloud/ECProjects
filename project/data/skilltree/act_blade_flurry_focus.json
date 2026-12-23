@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_focus",
   "branch": "blade_flurry",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

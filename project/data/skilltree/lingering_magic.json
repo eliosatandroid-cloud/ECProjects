@@ -2,7 +2,7 @@
  "id": "lingering_magic",
  "branch": "spellcasting",
  "name": "Lingering Magic",
- "icon": "⏳",
+ "icon": "art/icons/set/hourglass.svg",
  "pos": [
   1,
   4

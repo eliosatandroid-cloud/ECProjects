@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_braced",
   "name": "Glacier Plate",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

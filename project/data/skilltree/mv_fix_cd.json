@@ -2,7 +2,7 @@
   "id": "mv_fix_cd",
   "branch": "quick_fix",
   "name": "Quick Recovery",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     1

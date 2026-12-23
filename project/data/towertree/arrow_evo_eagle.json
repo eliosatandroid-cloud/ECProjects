@@ -3,7 +3,7 @@
   "id": "arrow_evo_eagle",
   "evolution": true,
   "name": "Eagle Eye",
-  "icon": "🦅",
+  "icon": "art/icons/set/bird.svg",
   "pos": [
     2,
     3

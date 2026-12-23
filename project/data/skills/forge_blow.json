@@ -1,7 +1,7 @@
 {
   "id": "forge_blow",
   "name": "Forge Blow",
-  "icon": "🔥",
+  "icon": "art/icons/skills/forge_blow.svg",
   "type": "melee",
   "damage": 22,
   "damageType": "fire",

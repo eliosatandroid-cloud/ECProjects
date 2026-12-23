@@ -2,7 +2,7 @@
   "id": "mv_fix_reach",
   "branch": "quick_fix",
   "name": "Long Arms",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

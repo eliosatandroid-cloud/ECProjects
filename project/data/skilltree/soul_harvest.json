@@ -2,7 +2,7 @@
   "id": "soul_harvest",
   "branch": "mana",
   "name": "Soul Harvest",
-  "icon": "👻",
+  "icon": "art/icons/set/ghost.svg",
   "pos": [
     2,
     2

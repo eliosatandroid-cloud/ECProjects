@@ -2,7 +2,7 @@
  "id": "atk_harlequin_speed",
  "branch": "attack",
  "name": "Quick Hands",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   0,
   1

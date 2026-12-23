@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_sigil",
   "name": "Sigil of Doom",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     1,
     3

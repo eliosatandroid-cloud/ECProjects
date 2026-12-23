@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_bounty",
   "name": "Ember Trade",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     4

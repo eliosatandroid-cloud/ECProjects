@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_seal",
   "name": "Lightning Rods",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     6,
     0

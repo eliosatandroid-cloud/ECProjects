@@ -2,7 +2,7 @@
  "id": "act_poison_claws_crit",
  "branch": "poison_claws",
  "name": "Precision",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   0,
   2

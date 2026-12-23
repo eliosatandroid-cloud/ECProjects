@@ -2,7 +2,7 @@
   "id": "act_wide_swing_crit",
   "branch": "wide_swing",
   "name": "Precision",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

@@ -2,7 +2,7 @@
   "id": "act_fireball",
   "branch": "fireball",
   "name": "Fireball",
-  "icon": "🔥",
+  "icon": "art/icons/skills/fireball.svg",
   "pos": [
     1,
     0

@@ -2,7 +2,7 @@
  "id": "act_primal_rage",
  "branch": "primal_rage",
  "name": "Primal Rage",
- "icon": "🐻",
+ "icon": "art/icons/skills/primal_rage.svg",
  "pos": [
   1,
   0

@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_arcane",
   "name": "Mystic Touch",
-  "icon": "✨",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     1,
     0

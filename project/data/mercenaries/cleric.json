@@ -3,7 +3,7 @@
   "order": 3,
   "name": "Cleric",
   "title": "Healer",
-  "icon": "✚",
+  "icon": "art/icons/set/plus.svg",
   "model": "merc_cleric",
   "color": "#fff1b0",
   "description": "A priestess who can take a few hits. Always knows Holy Bolt, and two more prayers (a different two for every cleric).",
@@ -48,7 +48,7 @@
   ],
   "basic": {
     "name": "Holy Bolt",
-    "icon": "✦",
+    "icon": "art/icons/set/spark.svg",
     "description": "A bolt of light at the nearest monster."
   },
   "pool": [
@@ -62,7 +62,7 @@
     "hail": {
       "base": "merc_hail",
       "name": "Hailstorm",
-      "icon": "🌨",
+      "icon": "art/icons/set/hail.svg",
       "description": "Hail hammers the ground around the target and slows monsters.",
       "empower": {
         "name": "Blizzard",
@@ -77,7 +77,7 @@
     "haste": {
       "bless": "aura_haste",
       "name": "Blessing of Haste",
-      "icon": "💨",
+      "icon": "art/icons/set/wind.svg",
       "cooldown": 16,
       "duration": 8,
       "description": "For a while, heroes near him attack and move faster.",
@@ -93,7 +93,7 @@
     "renew": {
       "heal": true,
       "name": "Renew",
-      "icon": "✚",
+      "icon": "art/icons/set/plus.svg",
       "cooldown": 6,
       "share": 0.12,
       "flat": 8,
@@ -110,7 +110,7 @@
     "rolling_rock": {
       "base": "merc_rolling_rock",
       "name": "Rolling Rock",
-      "icon": "🪨",
+      "icon": "art/icons/set/rock.svg",
       "description": "A boulder rolls through a line of monsters.",
       "empower": {
         "name": "Landslide",

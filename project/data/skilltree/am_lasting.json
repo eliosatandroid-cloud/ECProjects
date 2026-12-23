@@ -2,7 +2,7 @@
  "id": "am_lasting",
  "branch": "attack_mastery",
  "name": "Lasting Wounds",
- "icon": "⏳",
+ "icon": "art/icons/set/hourglass.svg",
  "pos": [
   1,
   4

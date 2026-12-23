@@ -2,7 +2,7 @@
   "id": "act_slam_epic",
   "branch": "slam",
   "name": "Epicentre",
-  "icon": "🎇",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     4

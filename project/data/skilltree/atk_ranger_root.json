@@ -2,7 +2,7 @@
  "id": "atk_ranger_root",
  "branch": "attack",
  "name": "Arrow Shot",
- "icon": "➳",
+ "icon": "art/icons/set/arrow.svg",
  "pos": [
   1,
   0

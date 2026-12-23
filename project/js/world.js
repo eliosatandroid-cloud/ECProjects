@@ -7,6 +7,7 @@ import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from '.
 import { engineerMethods } from './engineer.js';
 import { sceneryMethods } from './scenery.js';
 import { shapeMethods, outline, OUT } from './shape.js';
+import { terrainMethods } from './terrain.js';
 import { foeMethods } from './foes.js';
 
 const TAU = Math.PI * 2;
@@ -772,6 +773,23 @@ export class World {
     return best;
   }
 
+  /** v41: can a shot fly from one spot to another? Only rocks, trees and houses stop one: it passes over water, over a drop, over your own towers. `near`: how far short of the end it may stop (the body it is meant for). */
+  shotClear(x0, z0, x1, z1, near = 0) {
+    const L = Math.hypot(x1 - x0, z1 - z0), end = L - near; if (end <= 0.3) return true;
+    const ux = (x1 - x0) / L, uz = (z1 - z0) / L, N = this.N; let last = -1;
+    for (let d = 0.3; ; d += 0.3) { if (d > end) d = end; const i = this.tileOf(x0 + ux * d), j = this.tileOf(z0 + uz * d), k = j * N + i; if (k !== last) { last = k; if (this.inGrid(i, j) && this.cells[k] === ROCK) return false; } if (d >= end) return true; }
+  }
+  /** The nearest monster that a shot can reach from here. */
+  enemyInSight(x, z, range, filter) {
+    const see = (e) => this.shotClear(x, z, e.x, e.z, e.r), e = this.nearestEnemy(x, z, range, filter); if (!e || see(e)) return e;
+    return this.nearestEnemy(x, z, range, (q) => q !== e && (!filter || filter(q)) && see(q));
+  }
+  /** Does this minion have a clear shot at its target? (Looked at ten times a second.) */
+  minionSees(m, tg) {
+    if (m.seeFor !== tg.id || this.t >= m.seeT) { m.seeFor = tg.id; m.seeT = this.t + 0.1; m.sees = this.shotClear(m.x, m.z, tg.x, tg.z, tg.r); }
+    return m.sees;
+  }
+
   /** input: { mx, mz (world move vector, length <= 1), dash, skill: [bool, bool], aim: {x,z}|null } */
   updateHero(P, dt, input) {
     const h = P.hero, st = P.stats, data = this.data;
@@ -846,7 +864,7 @@ export class World {
       else if (auto) {
         const rng = (basic.range || 2) * (st.attackRange || 1);
         const reach = basic.type === 'melee' ? rng + 0.3 : rng * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
-        const tgt = this.heroTarget(h.x, h.z, reach);
+        const tgt = this.heroTarget(h.x, h.z, reach, basic.type === 'projectile'); // v41: no shooting at rocks
         if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id });
       }
     }
@@ -999,7 +1017,7 @@ export class World {
   /** A mercenary's special: an arrow volley, or a heal for the most hurt friend near it (the Bard's song is an aura: updateAuras). */
   mercAbility(m, tg) {
     const a = m.ability; if (!a || a.type === 'song') return;
-    if (a.type === 'volley' && tg && Math.hypot(tg.x - m.x, tg.z - m.z) < m.range + 1) {
+    if (a.type === 'volley' && tg && Math.hypot(tg.x - m.x, tg.z - m.z) < m.range + 1 && this.minionSees(m, tg)) {
       const base = Math.atan2(tg.z - m.z, tg.x - m.x), n = a.count || 5;
       for (let k = 0; k < n; k++) { const ang = base + (k - (n - 1) / 2) * ((a.spread || 0.5) / Math.max(1, n - 1)) * 2; this.projs.push({ id: this.nextId++, owner: 'hero', kind: 'straight', x: m.x, z: m.z, y: 1.1, vx: Math.cos(ang) * m.projSpeed, vz: Math.sin(ang) * m.projSpeed, speed: m.projSpeed, left: m.range + 3, r: 0.25, model: m.proj, color: m.color, hit: { mainShare: 1, dmg: m.dmg * 0.8, type: m.type, crit: m.crit, critMul: 1.5, src: 'minion', pid: m.owner, extra: [] }, pid: m.owner }); }
       this.emit({ k: 'minionAtk', id: m.id, face: base, ranged: true }); m.abCd = a.cooldown || 9; return;
@@ -1051,7 +1069,8 @@ export class World {
       const cdOf = (base) => base * factor((st[`mskill_${s.key}_cooldown`] || 0) + (st.cooldown || 0));
       if (s.kind === 'cast') {
         const reach = (s.sk.range || 10) + 1;
-        const t1 = tg && Math.hypot(tg.x - m.x, tg.z - m.z) <= reach ? tg : this.nearestEnemy(m.x, m.z, reach); // its own target, or the nearest in the skill's range
+        const shot = s.sk.type === 'projectile'; // v41: what flies straight needs a clear line; hail and the like come down from above
+        const t1 = tg && Math.hypot(tg.x - m.x, tg.z - m.z) <= reach && (!shot || this.minionSees(m, tg)) ? tg : shot ? this.enemyInSight(m.x, m.z, reach) : this.nearestEnemy(m.x, m.z, reach); // its own target, or the nearest in the skill's range
         if (!t1) { s.cd = 0.25; continue; }
         const px = this.mercProxy(m, P);
         this.heroUse(px, s.sk, { x: t1.x, z: t1.z }, true);
@@ -1132,8 +1151,10 @@ export class World {
       if (!tg || !tg.inside || Math.hypot(tg.x - m.x, tg.z - m.z) > 12 || dh > 16) {
         const ok = (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t);
         const reach = m.ranged ? m.range + 3 : 7;
-        tg = this.nearestEnemy(m.x, m.z, reach, ok) || (!h.dead && this.nearestEnemy(h.x, h.z, m.ranged ? 11 : 8, ok)) || this.nearestPortal(m.x, m.z, 10, true) || null;
+        tg = (m.ranged && this.enemyInSight(m.x, m.z, reach, ok)) || this.nearestEnemy(m.x, m.z, reach, ok) || (!h.dead && this.nearestEnemy(h.x, h.z, m.ranged ? 11 : 8, ok)) || this.nearestPortal(m.x, m.z, 10, true) || null;
         m.tgt = tg ? tg.id : 0; m.lastD = undefined;
+      } else if (m.ranged && !tg.def.portal && this.t >= (m.lookT || 0) && !this.minionSees(m, tg)) { // v41: its target went behind a rock: another one that it can hit?
+        m.lookT = this.t + 0.3; const q = this.enemyInSight(m.x, m.z, m.range + 1, (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t)); if (q) { tg = q; m.tgt = q.id; }
       }
       let dx = 0, dz = 0;
       if (m.merc && !tg && m.abCd <= 0 && m.ability && m.ability.type === 'heal') this.mercAbility(m, null);
@@ -1141,7 +1162,9 @@ export class World {
       if (m.ranged && !m.fly) {
         // v17, as in the original game: stay close to the hero, back away from monsters that come up to it, and step
         // closer only when the target is out of reach; it keeps shooting while it moves
-        const T = this.G.mercAI || {}, KA = T.keepAway || 4.2, FD = T.followDistance || 3.2;
+        const T = this.G.mercAI || {}, KA = T.keepAway || 4.2, FD0 = T.followDistance || 3.2;
+        if (tg && !h.dead && this.t >= (m.outAt || 0)) { m.outAt = this.t + 0.3; if (!this.minionSees(m, tg) || !this.shotClear(h.x, h.z, tg.x, tg.z, tg.r)) m.outT = this.t + 0.7; } // v41: something is in the way: it may go further from the hero to get round it
+        const FD = FD0 + (tg && m.outT > this.t ? 4.5 : 0);
         let vx = 0, vz = 0;
         if (!h.dead && dh > FD) { const k = Math.min(1.5, (dh - FD) / 2), [sx, sz] = this.steer(m, h.x, h.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * k; vz += (sz / sl) * k; } // v19: around walls and the base
         else if (!h.dead && dh < 1.1) { vx -= ((h.x - m.x) / Math.max(dh, 0.1)) * 0.5; vz -= ((h.z - m.z) / Math.max(dh, 0.1)) * 0.5; } // not inside the hero
@@ -1151,8 +1174,8 @@ export class World {
           const td = Math.hypot(tg.x - m.x, tg.z - m.z) || 1e-3, d = td - tg.r - m.r;
           m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
           if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
-          if (d <= m.range) this.minionStrike(m, tg);
-          else if (dh < FD + 6 || h.dead) { const [sx, sz] = this.steer(m, tg.x, tg.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * 0.7; vz += (sz / sl) * 0.7; }
+          if (d <= m.range && this.minionSees(m, tg)) this.minionStrike(m, tg);
+          else if (dh < FD0 + 6 || h.dead) { /* out of reach, or something in the way (v41): walk on until it has a clear shot */ const [sx, sz] = this.steer(m, tg.x, tg.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * 0.7; vz += (sz / sl) * 0.7; }
         }
         const len = Math.hypot(vx, vz);
         if (len > 0.15) { const sp = m.speed * (m.spMul || 1) * Math.min(1, len) * dt; if (!tg) m.face = Math.atan2(vz, vx); this.moveCircle(m, (vx / len) * sp, (vz / len) * sp, false); m.moving = 1; }
@@ -1164,7 +1187,7 @@ export class World {
         const d = Math.hypot(tg.x - m.x, tg.z - m.z) - tg.r - m.r;
         m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
         if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
-        if (d <= m.range) this.minionStrike(m, tg);
+        if (d <= m.range && (!m.ranged || this.minionSees(m, tg))) this.minionStrike(m, tg);
         else [dx, dz] = this.steer(m, tg.x, tg.z);
       }
       const l = Math.hypot(dx, dz);
@@ -1506,7 +1529,7 @@ export class World {
     const h = P.hero, st = P.stats, H = this.G.hero || {}, M = mastery(st, sk); // v24: Attack or Spell Mastery, whichever fits this skill or basic attack
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
-      const t = this.heroTarget(h.x, h.z, (sk.range || 6) + 2);
+      const rg0 = (sk.range || 6) + 2, t = (sk.type === 'projectile' && this.heroTarget(h.x, h.z, rg0, true)) || this.heroTarget(h.x, h.z, rg0);
       if (t) { tx = t.x; tz = t.z; } else { tx = h.x + Math.cos(h.face) * 3; tz = h.z + Math.sin(h.face) * 3; }
     }
     const face = Math.atan2(tz - h.z, tx - h.x);
@@ -1919,7 +1942,12 @@ export class World {
       e.target = tg;
       const reach = (A.range || 1.2) * (A.type === 'projectile' ? ((this.mods && this.mods.range) || 1) : 1);
       const dTarget = this.distTo(e.x, e.z, tg) - e.r * 0.5;
-      if (dTarget <= reach && e.inside && tg.kind !== 'spot') {
+      let hid = false; // v41: an archer or caster with a rock in front of it walks on until it can see its target
+      if (A.type === 'projectile' && dTarget <= reach && e.inside && tg.kind !== 'spot') {
+        if (this.t >= (e.hidT || 0)) { e.hidT = this.t + 0.2; const q = this.targetPos(tg); e.hid = !!q && !this.shotClear(e.x, e.z, q.x, q.z, tg.kind === 'cavern' ? q.half || 1 : 0.4); }
+        hid = e.hid;
+      }
+      if (dTarget <= reach && e.inside && tg.kind !== 'spot' && !hid) {
         // turn and swing (or shoot)
         const tp = this.targetPos(tg);
         if (tp) e.face = Math.atan2(tp.z - e.z, tp.x - e.x);
@@ -1965,11 +1993,11 @@ export class World {
           if (gq && (!gq.flow || gq.gen !== this.heroGen)) { gq.flow = this.field([this.tileOf(gq.z) * N + this.tileOf(gq.x)], this.breakCost(false)); gq.gen = this.heroGen; }
           F = gq && gq.flow ? gq.flow : F;
         }
-        if (tg.kind === 'minion') { const m = this.minions.get(tg.id); dirx = m.x - e.x; dirz = m.z - e.z; }
+        if (tg.kind === 'minion' && !hid) { const m = this.minions.get(tg.id); dirx = m.x - e.x; dirz = m.z - e.z; }
         else if (tg.kind === 'spot' && Math.hypot(tg.x - e.x, tg.z - e.z) < this.tile * 1.5) { dirx = tg.x - e.x; dirz = tg.z - e.z; }
-        else if (tg.kind === 'tower') {
+        else if (tg.kind === 'tower' && !hid) {
           const t = this.towers.get(tg.id); dirx = t.x - e.x; dirz = t.z - e.z;
-        } else if (tg.kind === 'hero' && heroD < this.tile * 1.5) {
+        } else if (tg.kind === 'hero' && heroD < this.tile * 1.5 && !hid) {
           dirx = h.x - e.x; dirz = h.z - e.z;
         } else {
           let best = F[j * N + i], bi = -1, bj = -1;
@@ -2575,6 +2603,8 @@ export class World {
     S.pierce = add.pierceChance || 0;
     S.shred = add.shred || 0;
     S.aftershock = add.aftershock || 0;
+    S.flight = factor(mult.flight);                                          // v41, High Arc: how much longer a stone stays in the air ...
+    S.minRange = A.minRange || add.deadZone ? (A.minRange || 1) + (add.deadZone || 0) : 0; // ... and how close is too close (metres from the middle of the tower)
     S.shards = add.shards || 0;
     S.combust = add.combust || 0;
     S.shatter = add.shatter || 0;
@@ -2775,10 +2805,11 @@ export class World {
       const range = (A.type === 'nova' ? S.radius : S.range) * (1 + (t.aura ? t.aura.range : 0));
       // keep aiming at the current target; with none, look again 5 times a second (not every tick)
       let tgt = t.target && this.enemies.get(t.target);
-      if (tgt && !this.towerSees(t, tgt, range)) tgt = null;
+      const tooClose = S.minRange ? (e) => Math.hypot(e.x - t.x, e.z - t.z) < S.minRange : null; // v41: the dead zone of a tower that throws high
+      if (tgt && (!this.towerSees(t, tgt, range) || (tooClose && tooClose(tgt)))) tgt = null;
       if (!tgt) {
         t.scanT -= dt;
-        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night ? (e) => this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night || tooClose ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
       }
       t.target = tgt ? tgt.id : 0;
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
@@ -2857,7 +2888,7 @@ export class World {
       this.forNear(t.x, t.z, S.range, (e) => {
         if (e === tgt) return;
         const dx = e.x - t.x, dz = e.z - t.z, d2 = dx * dx + dz * dz, lim = S.range + e.r;
-        if (d2 > lim * lim) return;
+        if (d2 > lim * lim || (S.minRange && d2 < S.minRange * S.minRange)) return;
         if (near.length === extra && d2 >= nd[extra - 1]) return;
         let i = near.length < extra ? near.length : extra - 1;
         while (i > 0 && nd[i - 1] > d2) { near[i] = near[i - 1]; nd[i] = nd[i - 1]; i--; }
@@ -2869,9 +2900,9 @@ export class World {
       const P = A.projectile || {};
       if (A.type === 'chain') { this.zap(t, e); return; }
       if (A.type === 'lob') {
-        const dist = Math.hypot(e.x - t.x, e.z - t.z), fl = Math.max(0.35, dist / (P.speed || 10));
+        const dist = Math.hypot(e.x - t.x, e.z - t.z), F = S.flight || 1, fl = Math.max(0.35, dist / (P.speed || 10)) * F; // (High Arc: longer in the air)
         const sp = e.moving || 0, ex = e.x + Math.cos(e.face) * sp * fl * 0.85, ez = e.z + Math.sin(e.face) * sp * fl * 0.85; // lead the target
-        this.projs.push({ owner: 'tower', kind: 'lob', tower: t.id, sx: t.x, sz: t.z, sy: top, ex, ez, x: t.x, z: t.z, y: top, t: 0, dur: fl, arc: P.arc || 3, model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.5, t.evo * 0.03)), color: A.color, hit: this.towerHit(t), splash: Math.max(0.6, S.splash), stun: S.stun, stunDur: S.stunDur, aftershock: S.aftershock, shards: S.shards, id: this.nextId++ });
+        this.projs.push({ owner: 'tower', kind: 'lob', tower: t.id, sx: t.x, sz: t.z, sy: top, ex, ez, x: t.x, z: t.z, y: top, t: 0, dur: fl, arc: (P.arc || 3) * Math.pow(F, 1.5), model: P.model, scale: (P.scale || 1) * (1 + Math.min(0.5, t.evo * 0.03)), color: A.color, hit: this.towerHit(t), splash: Math.max(0.6, S.splash), stun: S.stun, stunDur: S.stunDur, aftershock: S.aftershock, shards: S.shards, id: this.nextId++ });
       } else if (S.pierce && Math.random() < S.pierce) { // Ballista Bolt: a heavy bolt straight through the whole line
         const a = Math.atan2(e.z - t.z, e.x - t.x), spd = (P.speed || 20) * 1.3;
         const hit = this.towerHit(t); hit.dmg *= 1.5; // (v37: shrines, songs and Overdrive count for the bolt too)
@@ -3058,4 +3089,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, foeMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, foeMethods);

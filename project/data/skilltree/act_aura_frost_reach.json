@@ -2,7 +2,7 @@
   "id": "act_aura_frost_reach",
   "branch": "aura_frost",
   "name": "Reach",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

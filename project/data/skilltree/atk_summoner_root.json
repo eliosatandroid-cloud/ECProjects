@@ -2,7 +2,7 @@
  "id": "atk_summoner_root",
  "branch": "attack",
  "name": "Hex Bolt",
- "icon": "☠",
+ "icon": "art/icons/set/skull.svg",
  "pos": [
   1,
   0

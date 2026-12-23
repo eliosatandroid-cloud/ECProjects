@@ -1,7 +1,7 @@
 {
  "id": "earth_wall",
  "name": "Power of Earth",
- "icon": "⛰",
+ "icon": "art/icons/skills/earth_wall.svg",
  "type": "earthwall",
  "movement": "mage",
  "weapon": [

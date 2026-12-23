@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_sling",
   "name": "Torsion Sling",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     1,
     1

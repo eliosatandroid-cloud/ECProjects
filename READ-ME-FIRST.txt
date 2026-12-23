@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v39
+Heroes, Towers, Monsters (HTM) v41
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -173,3 +173,14 @@ New in v39, Beyond the Map:
   Shapes of levels ("shape", "border"), several points to defend ("defendPoints"), the river and the tomb: DATA_GUIDE.md, "v39 additions".
   Twelve new monsters in  project/data/monsters/ ; their "skills" are explained in the same place and can be given to any monster.
   tools/gen_foes.py wrote their models; running it again replaces edits made by hand.
+
+New in v40, Signs and Spirals:
+  Old saves load fine; gems spent on the old Ground Slam come back by themselves. Both co-op players need v40.
+  Icons: project/art/icons/skills (one per skill, by its name) and project/art/icons/set (symbols). ANY SVG works, the editor is not needed:
+  save yours over the file with the same name, then run  node tools/build.js  (and  node tools/pack.js  for the website). More in project/art/README.txt .
+  Towers and portals: project/data/models/tower_*.json, portal.json. tools/gen_towers.py wrote them; running it again replaces edits made by hand.
+
+New in v41, Solid Ground:
+  Old saves load fine. Both co-op players need v41 (the edges and the line of fire are worked out on each side).
+  High Arc (Seismic Tower, evolution): project/data/towertree/rock_evo_higharc.json, four numbers per point: range, damage, time in the air, dead zone.
+  Smooth cliffs, caves and shores: project/js/terrain.js; the colours are in the region files (drop.rock, mountains[].color ...).

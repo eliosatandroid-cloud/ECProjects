@@ -1,7 +1,7 @@
 {
  "id": "beast_calling",
  "name": "Beast Calling",
- "icon": "🐺",
+ "icon": "art/icons/skills/beast_calling.svg",
  "type": "roar",
  "radius": 9,
  "duration": 8,

@@ -2,7 +2,7 @@
  "id": "tempo",
  "branch": "speed",
  "name": "Tempo",
- "icon": "🎵",
+ "icon": "art/icons/set/note.svg",
  "pos": [
   2,
   2

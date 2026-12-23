@@ -2,7 +2,7 @@
   "id": "mv_escape_last",
   "branch": "escape",
   "name": "Lingering",
-  "icon": "⌛",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     1,
     2

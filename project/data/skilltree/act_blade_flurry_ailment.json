@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_ailment",
   "branch": "blade_flurry",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     2

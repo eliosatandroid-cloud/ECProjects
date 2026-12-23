@@ -3,7 +3,7 @@
   "id": "healer_evo_crown",
   "evolution": true,
   "name": "Crown of Wars",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     2,
     3

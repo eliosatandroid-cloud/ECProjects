@@ -3,7 +3,7 @@
   "id": "arcane_evo_starfall",
   "evolution": true,
   "name": "Starfall",
-  "icon": "🌠",
+  "icon": "art/icons/set/meteor.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_fumes",
   "name": "Lingering Fumes",
-  "icon": "⏳",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     3,
     1

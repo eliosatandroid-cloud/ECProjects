@@ -2,7 +2,7 @@
  "id": "atk_warrior_form_earthsplitter",
  "branch": "attack",
  "name": "Earthsplitter",
- "icon": "🌋",
+ "icon": "art/icons/skills/earthsplitter.svg",
  "pos": [
   1,
   3

@@ -3,7 +3,7 @@
   "tree": "wall",
   "branch": "wall_runes",
   "name": "Haggling",
-  "icon": "🤝",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     9,
     4

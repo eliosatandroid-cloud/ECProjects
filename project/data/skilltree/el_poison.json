@@ -2,7 +2,7 @@
  "id": "el_poison",
  "branch": "poison",
  "name": "Poison Affinity",
- "icon": "☠",
+ "icon": "art/icons/set/skull.svg",
  "pos": [
   1,
   1

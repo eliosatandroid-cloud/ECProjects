@@ -3,7 +3,7 @@
   "id": "wall_evo_thornmail",
   "evolution": true,
   "name": "Thornmail",
-  "icon": "🌵",
+  "icon": "art/icons/set/thorn.svg",
   "pos": [
     0,
     2

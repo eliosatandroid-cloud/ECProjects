@@ -1,4 +1,4 @@
-"""v37: writes the Engineer (class, skills, trees), the hammer attack with its forms, the hammers and the skill Slam:   python3 tools/gen_engineer_class.py
+"""v37: writes the Engineer (class, skills, trees), the hammer attack with its forms, the hammers and the skill Ground Slam:   python3 tools/gen_engineer_class.py
 It replaces edits made to these files by hand. The Engineer's model: tools/gen_engineer.py."""
 import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
@@ -27,7 +27,7 @@ item('morning_star', 'Morning Star', '🔨', 'mace', False, 'slash', [('attackDa
 item('war_hammer', 'War Hammer', '🔨', 'hammer', True, 'hammer_blow', [('attackDamage', M, .3), ('attackRange', M, .48), ('attackArc', A, 50), ('attackSpeed', M, -.16), ('manaCost', M, .15), ('gainPhysicalSeismic', A, .3), ('seismicDamage', M, .15)], 'A huge two-handed hammer: much more damage, area and knockback than a sword, and a strong seismic shock, but very slow swings and skills cost more mana.', 5)
 item('thunder_maul', 'Thunder Maul', '⚡', 'hammer', True, 'hammer_blow', [('attackDamage', M, .27), ('attackRange', M, .42), ('attackArc', A, 44), ('attackSpeed', M, -.16), ('manaCost', M, .2), ('convertPhysicalLightning', A, .5), ('gainPhysicalSeismic', A, .15)], 'A storm-bound hammer: 50% of its physical damage becomes lightning, and the ground shakes too. Huge hits, huge area, very slow, and costly in mana.', 15)
 # ------------------------------------------------------------------ skills
-put('skills', {'id': 'slam', 'name': 'Slam', 'icon': '⛏', 'type': 'wave', 'damage': 30, 'damageType': 'physical', 'also': {'type': 'seismic', 'share': .6}, 'cooldown': 7, 'mana': 14, 'range': 7, 'width': 1.6, 'widthEnd': 3.2, 'ahead': .8, 'delay': .24, 'waveTime': .42,
+put('skills', {'id': 'slam', 'name': 'Ground Slam', 'icon': '⛏', 'type': 'wave', 'damage': 30, 'damageType': 'physical', 'also': {'type': 'seismic', 'share': .6}, 'cooldown': 7, 'mana': 14, 'range': 7, 'width': 1.6, 'widthEnd': 3.2, 'ahead': .8, 'delay': .24, 'waveTime': .42,
     'knockback': 1.2, 'stun': .4, 'epicentre': 2.4, 'faultTime': 3, 'resoMax': 8, 'color': '#e0a860', 'weapon': ['hammer'], 'anim': ['slam'], 'sound': 'thud', 'critChance': .05, 'critMultiplier': 1.6,
     'description': 'Slam your hammer into the ground (needs a hammer, mace or morning star): a shockwave runs 7 m forward and strikes everything on its way for physical and seismic damage, with a short stun.', 'tags': ['Attack', 'Melee', 'Hammer', 'Area', 'Stun'], 'active': True, 'school': 'attack'})
 put('skills', {'id': 'tower_overdrive', 'name': 'Tower Overdrive', 'icon': '⚙', 'type': 'overdrive', 'radius': 7, 'duration': 6, 'cooldown': 22, 'mana': 24, 'delay': .38, 'overdrive': {'damage': .2, 'rate': .2, 'turn': .5, 'armour': 20, 'resist': .12, 'guard': 3, 'chainMax': 6},
@@ -50,7 +50,7 @@ def branch(sid, pre, common, mana_text):
         node(pre + ('_' + key if key else ''), sid, name, icon, pos, gem, e, desc + (f' Each point: {mana_text} {mana * 100:g}% more mana.' if mana else ''), [pre + ('_' + r if r else '') for r in req] if req else None, tab='active', **common, **k)
     return n
 n = branch('slam', 'act_slam', {}, 'the skill costs')
-n('', 'Slam', '⛏', (1, 0), 'onyx', [], 'Learn Slam: slam your hammer into the ground (needs a hammer, mace or morning star). A shockwave runs 7 m forward and strikes everything on its way for physical and seismic damage, with a short stun.', base=3, maxp=1, unlockActive='slam')
+n('', 'Ground Slam', '⛏', (1, 0), 'onyx', [], 'Learn Ground Slam: slam your hammer into the ground (needs a hammer, mace or morning star). A shockwave runs 7 m forward and strikes everything on its way for physical and seismic damage, with a short stun.', base=3, maxp=1, unlockActive='slam')
 n('power', 'Empower', '💥', (0, 1), 'diamond', [('damage', .1)], '+10% skill damage per point.', [''], .03)
 n('haste', 'Haste', '⏱', (1, 1), 'topaz', [('cooldown', -.05)], 'The skill recharges 5% faster per point (shrinks more and more slowly).', [''])
 n('3', 'Long Fissure', '📏', (2, 1), 'onyx', [('area', .08)], 'The shockwave runs 8% further and wider per point.', [''], maxp=15)
@@ -61,8 +61,8 @@ n('critdmg', 'Brutality', '💢', (0, 3), 'ruby', [('critDamage', .1)], '+10% cr
 n('echo', 'Aftershock', '📳', (1, 3), 'onyx', [('echo', .08)], '+8% chance per point that a second wave follows the first, 60% as strong (over 100%: always, and the rest is a chance of a third).', ['focus'], .03, maxp=25)
 n('fork', 'Split Earth', '🔱', (2, 3), 'topaz', [('fork', .1)], '+10% chance per point that the ground splits: two more waves run out to the left and right, 60% as strong (up to 10 points).', ['ailment'], .02, maxp=10)
 n('epic', 'Epicentre', '🎇', (0, 4), 'diamond', [('epic', .06)], 'Monsters within 2.4 m of where the hammer lands take up to 6% more damage per point: the closer, the more (up to 20 points).', ['critdmg'], maxp=20)
-n('reso', 'Resonance', '🔔', (1, 4), 'amethyst', [('reso', .05)], 'Every monster a Slam strikes shortens its recharge by 0.05 s per point (the first 8 monsters count; up to 10 points).', ['echo'], maxp=10)
-n('fault', 'Fault Line', '🌋', (2, 4), 'onyx', [('fault', .04)], 'The ground stays split for 3 s: monsters on it are slowed by 30% and take 4% of the Slam\'s damage a second, as seismic damage, per point (up to 15 points).', ['fork'], .02, maxp=15)
+n('reso', 'Resonance', '🔔', (1, 4), 'amethyst', [('reso', .05)], 'Every monster a Ground Slam strikes shortens its recharge by 0.05 s per point (the first 8 monsters count; up to 10 points).', ['echo'], maxp=10)
+n('fault', 'Fault Line', '🌋', (2, 4), 'onyx', [('fault', .04)], 'The ground stays split for 3 s: monsters on it are slowed by 30% and take 4% of the Ground Slam\'s damage a second, as seismic damage, per point (up to 15 points).', ['fork'], .02, maxp=15)
 n('master', 'Mastery', '👑', (1, 5), 'diamond', [('damage', .06), ('cooldown', -.02)], '+6% skill damage and 2% faster recharge per point.', ['epic', 'reso', 'fault'], base=3)
 n = branch('tower_overdrive', 'act_tower_overdrive', ENG, 'the spell costs')
 n('', 'Tower Overdrive', '⚙', (1, 0), 'topaz', [('power', .05), ('duration', .04), ('area', .03), ('cooldown', .02)], 'Stand wide, raise your hammer and send out a nova (7 m): for 6 s every tower it reaches hits 20% harder, fires 20% faster and turns 50% faster, and for the first half of that time has 20 armour and 12% resistance to everything. Every point: all these bonuses 5% stronger, 4% longer and a 3% wider nova, but it recharges 2% slower.', None, .05, base=2, unlockActive='tower_overdrive')

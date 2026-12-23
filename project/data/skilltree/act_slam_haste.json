@@ -2,7 +2,7 @@
   "id": "act_slam_haste",
   "branch": "slam",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

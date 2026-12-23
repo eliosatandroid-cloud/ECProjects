@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_lightning",
   "name": "Charged",
-  "icon": "📈",
+  "icon": "art/icons/set/trend.svg",
   "pos": [
     1,
     1

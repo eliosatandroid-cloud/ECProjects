@@ -1,7 +1,7 @@
 {
   "id": "aura_anthem",
   "name": "Anthem of Heroes",
-  "icon": "🎺",
+  "icon": "art/icons/skills/aura_anthem.svg",
   "type": "aura",
   "aura": true,
   "color": "#ffe9a8",

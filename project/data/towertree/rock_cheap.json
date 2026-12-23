@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_cheap",
   "name": "Quarrymen",
-  "icon": "⛏",
+  "icon": "art/icons/set/pick.svg",
   "pos": [
     3,
     0

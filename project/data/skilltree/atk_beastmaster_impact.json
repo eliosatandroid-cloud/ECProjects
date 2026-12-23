@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_impact",
  "branch": "attack",
  "name": "Shockwave",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   2,
   2

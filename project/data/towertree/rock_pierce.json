@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_pierce",
   "name": "Bone Crusher",
-  "icon": "🦴",
+  "icon": "art/icons/set/bone.svg",
   "pos": [
     1,
     3

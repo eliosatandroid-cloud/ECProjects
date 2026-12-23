@@ -2,7 +2,7 @@
   "id": "fury_bloodlust",
   "branch": "fury",
   "name": "Bloodlust",
-  "icon": "🩸",
+  "icon": "art/icons/set/blood.svg",
   "pos": [
     0,
     1

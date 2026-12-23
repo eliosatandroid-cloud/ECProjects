@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_virulence",
   "branch": "venom_bolt",
   "name": "Virulence",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     2,
     4

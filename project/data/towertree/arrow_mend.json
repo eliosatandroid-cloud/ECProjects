@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_mend",
   "name": "Green Wood",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     5

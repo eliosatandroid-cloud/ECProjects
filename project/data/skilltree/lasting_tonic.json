@@ -2,7 +2,7 @@
   "id": "lasting_tonic",
   "branch": "potions",
   "name": "Lasting Tonic",
-  "icon": "⏳",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     0,
     4

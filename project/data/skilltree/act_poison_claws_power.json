@@ -2,7 +2,7 @@
  "id": "act_poison_claws_power",
  "branch": "poison_claws",
  "name": "Empower",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   0,
   1

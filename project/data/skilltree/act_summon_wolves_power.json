@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_power",
   "branch": "summon_wolves",
   "name": "Dark Strength",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

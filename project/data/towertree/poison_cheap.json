@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_cheap",
   "name": "Cheap Brew",
-  "icon": "🍺",
+  "icon": "art/icons/set/mug.svg",
   "pos": [
     3,
     0

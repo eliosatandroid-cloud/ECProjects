@@ -3,7 +3,7 @@
   "id": "lightning_evo_ball",
   "evolution": true,
   "name": "Ball Lightning",
-  "icon": "🔆",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
   "id": "mv_earth_master",
   "branch": "earth_wall",
   "name": "Mountain Heart",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

@@ -2,7 +2,7 @@
   "id": "el_physical_crit",
   "branch": "physical",
   "name": "Crushing Crits",
-  "icon": "😵",
+  "icon": "art/icons/set/stun.svg",
   "pos": [
     0,
     2

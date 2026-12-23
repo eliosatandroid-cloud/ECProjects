@@ -1,7 +1,7 @@
 {
  "id": "summon_golem",
  "name": "Stone Golem",
- "icon": "🗿",
+ "icon": "art/icons/skills/summon_golem.svg",
  "type": "summon",
  "active": true,
  "damageType": "seismic",

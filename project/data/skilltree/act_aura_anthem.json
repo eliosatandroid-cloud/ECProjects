@@ -2,7 +2,7 @@
   "id": "act_aura_anthem",
   "branch": "aura_anthem",
   "name": "Anthem of Heroes",
-  "icon": "🎺",
+  "icon": "art/icons/skills/aura_anthem.svg",
   "pos": [
     1,
     0

@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_bounce",
   "name": "Trick Shots",
-  "icon": "↯",
+  "icon": "art/icons/set/fork.svg",
   "pos": [
     2,
     2

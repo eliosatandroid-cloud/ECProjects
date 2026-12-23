@@ -2,7 +2,7 @@
   "id": "rock",
   "order": 2,
   "name": "Seismic Tower",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "color": "#b8a58a",
   "model": "tower_rock",
   "cost": 65,
@@ -60,7 +60,7 @@
     {
       "id": "long_reach",
       "name": "Long Reach",
-      "icon": "📏",
+      "icon": "art/icons/set/range.svg",
       "description": "Raises the limit of the Range bonus by +25% per rank.",
       "cost": {
         "base": 2,
@@ -73,7 +73,7 @@
     {
       "id": "boulders",
       "name": "Boulders",
-      "icon": "🪨",
+      "icon": "art/icons/set/rock.svg",
       "description": "Bigger rocks: +30% impact area per rank.",
       "cost": {
         "base": 2,
@@ -86,7 +86,7 @@
     {
       "id": "quake",
       "name": "Aftershocks",
-      "icon": "💫",
+      "icon": "art/icons/set/stun.svg",
       "description": "+25% seismic crit power (longer stuns, harder knockback) and +6% chance to stun on any hit per rank.",
       "cost": {
         "base": 3,

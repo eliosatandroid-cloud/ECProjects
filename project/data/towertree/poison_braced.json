@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_braced",
   "name": "Riveted Hoops",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

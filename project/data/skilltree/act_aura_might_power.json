@@ -2,7 +2,7 @@
   "id": "act_aura_might_power",
   "branch": "aura_might",
   "name": "Potency",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

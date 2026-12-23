@@ -2,7 +2,7 @@
  "id": "el_cold_flat",
  "branch": "cold",
  "name": "Frost Touch",
- "icon": "🧊",
+ "icon": "art/icons/set/ice.svg",
  "pos": [
   1,
   0

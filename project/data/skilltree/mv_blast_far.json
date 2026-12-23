@@ -2,7 +2,7 @@
   "id": "mv_blast_far",
   "branch": "blast",
   "name": "Thunderous",
-  "icon": "🌪",
+  "icon": "art/icons/set/tornado.svg",
   "pos": [
     0,
     3

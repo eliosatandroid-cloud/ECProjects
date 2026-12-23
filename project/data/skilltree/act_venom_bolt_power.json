@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_power",
   "branch": "venom_bolt",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

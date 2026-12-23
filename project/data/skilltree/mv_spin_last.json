@@ -2,7 +2,7 @@
   "id": "mv_spin_last",
   "branch": "spin_dance",
   "name": "Lingering",
-  "icon": "⌛",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     1,
     2

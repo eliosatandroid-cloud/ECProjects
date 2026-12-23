@@ -3,7 +3,7 @@
   "id": "poison_evo_gain_arcane",
   "evolution": true,
   "name": "Hex Venom",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     3,
     2

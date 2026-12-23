@@ -2,7 +2,7 @@
   "id": "arcane",
   "order": 5,
   "name": "Arcane Tower",
-  "icon": "🔮",
+  "icon": "art/icons/set/orb.svg",
   "color": "#b36bff",
   "model": "tower_arcane",
   "cost": 80,
@@ -59,7 +59,7 @@
     {
       "id": "focus_lens",
       "name": "Focus Lens",
-      "icon": "🔭",
+      "icon": "art/icons/set/scope.svg",
       "description": "Raises the limit of the Range bonus by +25% per rank.",
       "cost": {
         "base": 2,
@@ -72,7 +72,7 @@
     {
       "id": "twin_orbs",
       "name": "Twin Orbs",
-      "icon": "⚇",
+      "icon": "art/icons/set/twin.svg",
       "description": "+12% chance per rank of a second orb at another monster.",
       "cost": {
         "base": 2,
@@ -85,7 +85,7 @@
     {
       "id": "mana_burn",
       "name": "Mana Burn",
-      "icon": "✦",
+      "icon": "art/icons/set/spark.svg",
       "description": "+20% arcane crit power (longer disruption) per rank.",
       "cost": {
         "base": 3,

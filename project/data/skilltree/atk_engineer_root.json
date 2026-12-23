@@ -2,7 +2,7 @@
   "id": "atk_engineer_root",
   "branch": "attack",
   "name": "Hammer Blow",
-  "icon": "🔨",
+  "icon": "art/icons/set/hammer.svg",
   "pos": [
     1,
     0

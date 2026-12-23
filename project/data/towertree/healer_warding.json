@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_warding",
   "name": "Sacred Runes",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

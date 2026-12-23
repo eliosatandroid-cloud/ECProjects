@@ -2,7 +2,7 @@
   "id": "act_frost_nova_master",
   "branch": "frost_nova",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

@@ -3,7 +3,7 @@
   "id": "healer_evo_wall",
   "evolution": true,
   "name": "Aegis",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     2

@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "rolling_rock",
   "name": "Wider",
-  "icon": "➕",
+  "icon": "art/icons/set/plus.svg",
   "pos": [
     2,
     1

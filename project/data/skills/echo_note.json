@@ -1,7 +1,7 @@
 {
  "id": "echo_note",
  "name": "Echo Note",
- "icon": "♪",
+ "icon": "art/icons/skills/echo_note.svg",
  "type": "projectile",
  "damage": 11,
  "damageType": "arcane",

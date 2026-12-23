@@ -1,7 +1,7 @@
 {
  "id": "toxic_note",
  "name": "Toxic Note",
- "icon": "☣",
+ "icon": "art/icons/skills/toxic_note.svg",
  "type": "projectile",
  "damage": 14,
  "damageType": "poison",

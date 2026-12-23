@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_wild",
   "name": "Wildfire",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     2,
     3

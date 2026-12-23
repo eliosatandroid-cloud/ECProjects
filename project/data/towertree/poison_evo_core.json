@@ -3,7 +3,7 @@
   "id": "poison_evo_core",
   "evolution": true,
   "name": "Black Venom",
-  "icon": "🖤",
+  "icon": "art/icons/set/venom_drop.svg",
   "pos": [
     2,
     0

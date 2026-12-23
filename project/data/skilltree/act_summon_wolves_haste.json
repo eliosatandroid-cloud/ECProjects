@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_haste",
   "branch": "summon_wolves",
   "name": "Quick Rites",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

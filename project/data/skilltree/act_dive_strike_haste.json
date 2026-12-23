@@ -2,7 +2,7 @@
   "id": "act_dive_strike_haste",
   "branch": "dive_strike",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

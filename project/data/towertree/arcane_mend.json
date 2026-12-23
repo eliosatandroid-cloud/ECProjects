@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_mend",
   "name": "Ley Mend",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     4,
     5

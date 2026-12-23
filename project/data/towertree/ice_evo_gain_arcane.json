@@ -3,7 +3,7 @@
   "id": "ice_evo_gain_arcane",
   "evolution": true,
   "name": "Rime Glyphs",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     3,
     2

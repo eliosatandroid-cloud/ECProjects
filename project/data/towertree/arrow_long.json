@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_long",
   "name": "Longbows",
-  "icon": "🏹",
+  "icon": "art/icons/set/bow.svg",
   "pos": [
     2,
     1

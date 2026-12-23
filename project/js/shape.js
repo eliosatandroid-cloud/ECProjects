@@ -53,6 +53,7 @@ export const shapeMethods = {
     for (const e of this.rim) for (let t = rand() * step * 0.4; t < e.l; t += step * (0.85 + rand() * 0.3)) {
       const o = (B.off === undefined ? 0.55 : B.off) + rand() * 0.5, x = e.x + e.dx * t + e.nx * o, z = e.z + e.dz * t + e.nz * o; if (mount.has(this.sideOf(x, z)) || this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 4.6)) continue;
       if (this.dropSide) { const D = this.dropSide, u = D.alongZ ? z : x, v = (D.alongZ ? x : z) * D.sgn; if (v > this.dropEdge(u) - 0.6) continue; }
+      if (this.wetAt(x, z) > 0.05) continue; // v41: the river runs on beyond the field
       const q = this.propPick(B, rand); this.props.push({ model: q.model, x, z, rot: B.along ? (Math.atan2(e.nz, e.nx) * 180) / Math.PI : rand() * 360, scale: q.k * (0.85 + rand() * 0.35), jitter: (rand() - 0.5) * 0.24, outside: true });
     }
   },
@@ -67,8 +68,9 @@ export const shapeMethods = {
   /** "river": { "width": 7 tiles, "wander": 0.05, "bridge": { "x": 0, "tiles": 3 } }: water right across the map from west to east; the bridge is the only way over it. */
   digRiver(rand) {
     const V = this.region.river; if (!V) return; const N = this.N, T = this.tile, ph = rand() * TAU, B = V.bridge || {}, bw = B.tiles || 3, w = V.width || 7, c0 = Math.round(N / 2 - w / 2), i0 = Math.round(((B.x || 0) + 1) / 2 * N - bw / 2), mid = i0 + bw / 2;
+    this.riverWide = w; this.riverRow = (i) => { const far = Math.max(0, Math.abs(i + 0.5 - mid) - bw / 2 - 2); return c0 + Math.round(Math.sin(i / 5.5 + ph) * (V.wander || 0) * N * Math.min(1, far / 6)); };
     for (let i = 0; i < N; i++) {
-      const far = Math.max(0, Math.abs(i + 0.5 - mid) - bw / 2 - 2), k = Math.round(Math.sin(i / 5.5 + ph) * (V.wander || 0) * N * Math.min(1, far / 6)); // (it runs straight under the bridge)
+      const k = this.riverRow(i) - c0; // (it runs straight under the bridge)
       for (let j = c0 + k; j < c0 + k + w; j++) if (this.inGrid(i, j) && this.cells[j * N + i] === 0) this.cells[j * N + i] = i >= i0 && i < i0 + bw ? 4 : 5;
     }
     this.bridge = { x: -this.half + mid * T, z: -this.half + (c0 + w / 2) * T, len: w * T, wide: bw * T, i0, i1: i0 + bw - 1, j0: c0, j1: c0 + w - 1 };

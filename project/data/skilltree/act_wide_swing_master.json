@@ -2,7 +2,7 @@
   "id": "act_wide_swing_master",
   "branch": "wide_swing",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

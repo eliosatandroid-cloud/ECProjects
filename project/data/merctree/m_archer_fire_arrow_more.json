@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "fire_arrow",
   "name": "Split Shot",
-  "icon": "➕",
+  "icon": "art/icons/set/plus.svg",
   "pos": [
     2,
     1

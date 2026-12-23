@@ -3,7 +3,7 @@
   "id": "ice_evo_deepfreeze",
   "evolution": true,
   "name": "Frozen Solid",
-  "icon": "🧊",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     0,
     2

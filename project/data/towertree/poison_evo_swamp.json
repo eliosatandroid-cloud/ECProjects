@@ -3,7 +3,7 @@
   "id": "poison_evo_swamp",
   "evolution": true,
   "name": "Swamp",
-  "icon": "🐸",
+  "icon": "art/icons/set/frog.svg",
   "pos": [
     3,
     1

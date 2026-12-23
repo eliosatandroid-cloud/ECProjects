@@ -1,7 +1,7 @@
 {
  "id": "thunder_slash",
  "name": "Thunder Slash",
- "icon": "⚡",
+ "icon": "art/icons/skills/thunder_slash.svg",
  "type": "melee",
  "damage": 16,
  "damageType": "lightning",

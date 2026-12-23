@@ -3,7 +3,7 @@
   "id": "healer_evo_core",
   "evolution": true,
   "name": "War Shrine",
-  "icon": "⛩",
+  "icon": "art/icons/set/column.svg",
   "pos": [
     2,
     0

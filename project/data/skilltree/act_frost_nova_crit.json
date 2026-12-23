@@ -2,7 +2,7 @@
   "id": "act_frost_nova_crit",
   "branch": "frost_nova",
   "name": "Focused Casting",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_bloom",
   "name": "Bloom",
-  "icon": "🌸",
+  "icon": "art/icons/set/sprout.svg",
   "pos": [
     0,
     2

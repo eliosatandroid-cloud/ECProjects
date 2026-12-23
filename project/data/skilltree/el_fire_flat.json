@@ -2,7 +2,7 @@
  "id": "el_fire_flat",
  "branch": "fire",
  "name": "Ember Touch",
- "icon": "🕯",
+ "icon": "art/icons/set/candle.svg",
  "pos": [
   1,
   0

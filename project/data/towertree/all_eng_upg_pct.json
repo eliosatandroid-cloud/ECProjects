@@ -3,7 +3,7 @@
   "tree": "all",
   "branch": "engineering",
   "name": "Bulk Orders",
-  "icon": "📦",
+  "icon": "art/icons/set/crate.svg",
   "pos": [
     1,
     2

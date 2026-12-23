@@ -3,7 +3,7 @@
   "id": "poison_evo_crit",
   "evolution": true,
   "name": "Neurotoxin",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     1

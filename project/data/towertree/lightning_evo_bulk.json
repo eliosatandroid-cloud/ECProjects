@@ -3,7 +3,7 @@
   "id": "lightning_evo_bulk",
   "evolution": true,
   "name": "Dynamo",
-  "icon": "🔋",
+  "icon": "art/icons/set/battery.svg",
   "pos": [
     4,
     2

@@ -2,7 +2,7 @@
   "id": "atk_engineer_master",
   "branch": "attack",
   "name": "Master Smith",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     4

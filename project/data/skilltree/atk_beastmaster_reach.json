@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_reach",
  "branch": "attack",
  "name": "Long Limbs",
- "icon": "📏",
+ "icon": "art/icons/set/range.svg",
  "pos": [
   1,
   1

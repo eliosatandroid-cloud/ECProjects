@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_barbs",
   "name": "Barbed Stone",
-  "icon": "🌵",
+  "icon": "art/icons/set/thorn.svg",
   "pos": [
     6,
     3

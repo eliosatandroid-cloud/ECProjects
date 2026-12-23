@@ -1,7 +1,7 @@
 {
  "id": "beast_rage",
  "name": "Beast Rage",
- "icon": "🦁",
+ "icon": "art/icons/skills/beast_rage.svg",
  "type": "beastrage",
  "movement": "beastmaster",
  "damageType": "physical",

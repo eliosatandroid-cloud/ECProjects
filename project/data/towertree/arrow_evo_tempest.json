@@ -3,7 +3,7 @@
   "id": "arrow_evo_tempest",
   "evolution": true,
   "name": "Tempest",
-  "icon": "⛈",
+  "icon": "art/icons/set/storm.svg",
   "pos": [
     2,
     4

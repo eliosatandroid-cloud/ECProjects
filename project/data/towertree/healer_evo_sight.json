@@ -3,7 +3,7 @@
   "id": "healer_evo_sight",
   "evolution": true,
   "name": "Watchfire",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     3,
     1

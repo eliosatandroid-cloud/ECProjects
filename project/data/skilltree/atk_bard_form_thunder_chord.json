@@ -2,7 +2,7 @@
  "id": "atk_bard_form_thunder_chord",
  "branch": "attack",
  "name": "Thunder Chord",
- "icon": "⚡",
+ "icon": "art/icons/skills/thunder_chord.svg",
  "pos": [
   1,
   3

@@ -1,7 +1,7 @@
 {
  "id": "summon_skeleton",
  "name": "Summon Skeleton",
- "icon": "💀",
+ "icon": "art/icons/skills/summon_skeleton.svg",
  "type": "summon",
  "active": true,
  "damageType": "physical",

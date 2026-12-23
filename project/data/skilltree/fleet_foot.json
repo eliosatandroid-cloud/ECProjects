@@ -2,7 +2,7 @@
   "id": "fleet_foot",
   "branch": "speed",
   "name": "Fleet Foot",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     0,
     1

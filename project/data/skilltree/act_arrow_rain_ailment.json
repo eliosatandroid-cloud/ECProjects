@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_ailment",
   "branch": "arrow_rain",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     3,
     2

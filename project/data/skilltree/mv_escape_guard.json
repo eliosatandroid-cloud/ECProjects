@@ -2,7 +2,7 @@
   "id": "mv_escape_guard",
   "branch": "escape",
   "name": "Guarded Retreat",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     2,
     1

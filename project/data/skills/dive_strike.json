@@ -1,7 +1,7 @@
 {
  "id": "dive_strike",
  "name": "Dive Strike",
- "icon": "➹",
+ "icon": "art/icons/skills/dive_strike.svg",
  "type": "dash_strike",
  "damage": 38,
  "distance": 7,

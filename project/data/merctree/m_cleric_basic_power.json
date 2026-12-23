@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "basic",
   "name": "Holy Fervour",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     0,
     0

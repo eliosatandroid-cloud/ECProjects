@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_haste",
   "branch": "blade_flurry",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

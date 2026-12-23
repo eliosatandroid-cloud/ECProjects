@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_lining",
   "name": "Salamander Ink",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     4,
     2

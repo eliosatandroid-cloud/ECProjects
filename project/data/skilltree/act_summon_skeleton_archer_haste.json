@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_archer_haste",
   "branch": "summon_skeleton_archer",
   "name": "Quick Rites",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

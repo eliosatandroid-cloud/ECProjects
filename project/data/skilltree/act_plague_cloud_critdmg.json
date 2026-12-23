@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_critdmg",
   "branch": "plague_cloud",
   "name": "Shattering Power",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

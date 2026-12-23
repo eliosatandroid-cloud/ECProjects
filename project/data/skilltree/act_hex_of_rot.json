@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot",
   "branch": "hex_of_rot",
   "name": "Hex of Rot",
-  "icon": "🪡",
+  "icon": "art/icons/skills/hex_of_rot.svg",
   "pos": [
     1,
     0

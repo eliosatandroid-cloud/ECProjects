@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_crit",
  "branch": "tearing_claws",
  "name": "Precision",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   0,
   2

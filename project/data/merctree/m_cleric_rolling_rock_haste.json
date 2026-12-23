@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "rolling_rock",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     1

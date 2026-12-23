@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_rate",
   "branch": "summon_wolves",
   "name": "Ferocity",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     0,
     2

@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_critfx",
   "name": "Kindling",
-  "icon": "🕯",
+  "icon": "art/icons/set/candle.svg",
   "pos": [
     3,
     2

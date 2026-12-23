@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "frost_arrow",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     0,
     1

@@ -1,7 +1,7 @@
 {
  "id": "venom_blades",
  "name": "Venom Blades",
- "icon": "🧪",
+ "icon": "art/icons/skills/venom_blades.svg",
  "type": "melee",
  "damage": 9,
  "damageType": "poison",

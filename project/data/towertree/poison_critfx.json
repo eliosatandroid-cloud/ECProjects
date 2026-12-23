@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_critfx",
   "name": "Toxic Shock",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     3,
     2

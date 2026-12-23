@@ -2,7 +2,7 @@
   "id": "act_aura_flames",
   "branch": "aura_flames",
   "name": "Song of Flames",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_flames.svg",
   "pos": [
     1,
     0

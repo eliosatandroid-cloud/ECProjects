@@ -2,7 +2,7 @@
  "id": "atk_warrior_reach",
  "branch": "attack",
  "name": "Wide Swing",
- "icon": "📏",
+ "icon": "art/icons/set/range.svg",
  "pos": [
   1,
   1

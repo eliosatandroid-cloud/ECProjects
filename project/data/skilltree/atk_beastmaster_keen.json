@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_keen",
  "branch": "attack",
  "name": "Sharpened Claws",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   2,
   1

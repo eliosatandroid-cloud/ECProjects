@@ -2,7 +2,7 @@
   "id": "fortune",
   "branch": "fortune",
   "name": "Fortune",
-  "icon": "🪙",
+  "icon": "art/icons/set/coin.svg",
   "pos": [
     1,
     0

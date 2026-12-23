@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_absorb",
   "name": "Shock Absorbers",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     0,
     1

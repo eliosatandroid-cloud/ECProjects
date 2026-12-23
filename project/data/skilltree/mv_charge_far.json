@@ -2,7 +2,7 @@
  "id": "mv_charge_far",
  "branch": "shield_charge",
  "name": "Long Charge",
- "icon": "🏃",
+ "icon": "art/icons/set/boot.svg",
  "pos": [
   0,
   2

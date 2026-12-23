@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_master",
   "branch": "blade_flurry",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

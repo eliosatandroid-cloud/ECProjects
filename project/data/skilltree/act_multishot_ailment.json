@@ -2,7 +2,7 @@
   "id": "act_multishot_ailment",
   "branch": "multishot",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     2

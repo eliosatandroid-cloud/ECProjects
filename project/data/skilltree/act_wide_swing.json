@@ -2,7 +2,7 @@
   "id": "act_wide_swing",
   "branch": "wide_swing",
   "name": "Wide Swing",
-  "icon": "🌪",
+  "icon": "art/icons/skills/wide_swing.svg",
   "pos": [
     1,
     0

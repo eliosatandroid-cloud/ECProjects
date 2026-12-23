@@ -2,7 +2,7 @@
  "id": "am_warlord",
  "branch": "attack_mastery",
  "name": "Warlord",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   3

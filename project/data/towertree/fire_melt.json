@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_melt",
   "name": "Melt Armour",
-  "icon": "🫠",
+  "icon": "art/icons/set/melt.svg",
   "pos": [
     1,
     3

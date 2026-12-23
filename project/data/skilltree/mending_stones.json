@@ -2,7 +2,7 @@
   "id": "mending_stones",
   "branch": "survival",
   "name": "Mending Stones",
-  "icon": "💚",
+  "icon": "art/icons/set/heart_green.svg",
   "pos": [
     1,
     3

@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_splash",
   "name": "Splash",
-  "icon": "💦",
+  "icon": "art/icons/set/drop.svg",
   "pos": [
     1,
     1

@@ -2,7 +2,7 @@
   "id": "act_song_valor_power",
   "branch": "song_valor",
   "name": "Rousing Verse",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

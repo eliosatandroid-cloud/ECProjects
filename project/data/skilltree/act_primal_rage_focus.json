@@ -2,7 +2,7 @@
  "id": "act_primal_rage_focus",
  "branch": "primal_rage",
  "name": "Focus",
- "icon": "🔷",
+ "icon": "art/icons/set/mana.svg",
  "pos": [
   1,
   2

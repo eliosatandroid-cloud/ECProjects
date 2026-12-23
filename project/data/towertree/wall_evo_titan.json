@@ -3,7 +3,7 @@
   "id": "wall_evo_titan",
   "evolution": true,
   "name": "Titan Wall",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
  "id": "el_poison_3",
  "branch": "poison",
  "name": "Venom Edge",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   2,
   2

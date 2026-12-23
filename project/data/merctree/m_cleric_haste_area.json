@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "haste",
   "name": "Wide Blessing",
-  "icon": "📢",
+  "icon": "art/icons/set/horn.svg",
   "pos": [
     0,
     1

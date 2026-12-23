@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_reach",
   "name": "Cold Front",
-  "icon": "◎",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     1,
     1

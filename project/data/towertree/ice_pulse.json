@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_pulse",
   "name": "Pulse",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     3,
     1

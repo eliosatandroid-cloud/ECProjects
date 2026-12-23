@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_heavy",
   "name": "Heavy Stones",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     0,
     0

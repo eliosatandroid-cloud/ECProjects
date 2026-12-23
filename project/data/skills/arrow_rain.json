@@ -1,7 +1,7 @@
 {
  "id": "arrow_rain",
  "name": "Arrow Rain",
- "icon": "☔",
+ "icon": "art/icons/skills/arrow_rain.svg",
  "type": "rain",
  "damage": 16,
  "count": 14,

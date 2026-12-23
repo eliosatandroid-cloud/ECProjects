@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_critfx",
   "name": "Cold Snap",
-  "icon": "🥶",
+  "icon": "art/icons/set/frozen.svg",
   "pos": [
     3,
     2

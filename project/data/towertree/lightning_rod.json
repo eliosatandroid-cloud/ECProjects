@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_rod",
   "name": "Tall Rod",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

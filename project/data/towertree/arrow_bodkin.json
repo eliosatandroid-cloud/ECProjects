@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_bodkin",
   "name": "Bodkin Points",
-  "icon": "📌",
+  "icon": "art/icons/set/pin.svg",
   "pos": [
     1,
     3

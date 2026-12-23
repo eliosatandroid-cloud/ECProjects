@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_warding",
   "name": "Charm Strings",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

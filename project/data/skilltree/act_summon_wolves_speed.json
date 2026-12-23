@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_speed",
   "branch": "summon_wolves",
   "name": "Swiftness",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     2,
     2

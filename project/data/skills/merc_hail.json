@@ -1,7 +1,7 @@
 {
  "id": "merc_hail",
  "name": "Hailstorm",
- "icon": "🌨",
+ "icon": "art/icons/skills/merc_hail.svg",
  "type": "rain",
  "damage": 11,
  "count": 12,

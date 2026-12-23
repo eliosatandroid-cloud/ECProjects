@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_granite",
   "name": "Granite",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     0,
     0

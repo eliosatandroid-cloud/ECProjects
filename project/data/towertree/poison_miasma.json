@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_miasma",
   "name": "Miasma",
-  "icon": "🌫",
+  "icon": "art/icons/set/cloud.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
  "id": "act_rending_roar_deep",
  "branch": "rending_roar",
  "name": "Deep Wounds",
- "icon": "🩸",
+ "icon": "art/icons/set/blood.svg",
  "pos": [
   0,
   4

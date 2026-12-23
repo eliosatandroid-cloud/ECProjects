@@ -2,7 +2,7 @@
   "id": "mana_draught",
   "branch": "potions",
   "name": "Mana Draught",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     2,
     1

@@ -3,7 +3,7 @@
   "id": "rock_evo_cataclysm",
   "evolution": true,
   "name": "Cataclysm",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     2,
     4

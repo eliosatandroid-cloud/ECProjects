@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_execute",
   "name": "Finish Them",
-  "icon": "☠",
+  "icon": "art/icons/set/skull.svg",
   "pos": [
     0,
     3

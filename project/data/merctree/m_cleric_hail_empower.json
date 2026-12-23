@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "hail",
   "name": "Blizzard",
-  "icon": "🌟",
+  "icon": "art/icons/set/star.svg",
   "pos": [
     1,
     2

@@ -2,7 +2,7 @@
   "id": "healer",
   "order": 8,
   "name": "Healing Tower",
-  "icon": "✚",
+  "icon": "art/icons/set/plus.svg",
   "color": "#5fe08a",
   "model": "tower_healer",
   "cost": 90,
@@ -52,7 +52,7 @@
     {
       "id": "overgrowth",
       "name": "Overgrowth",
-      "icon": "🌿",
+      "icon": "art/icons/set/leaf.svg",
       "description": "Raises the limit of the Healing bonus by +25% per rank.",
       "cost": {
         "base": 2,
@@ -65,7 +65,7 @@
     {
       "id": "field_medic",
       "name": "Field Medic",
-      "icon": "⛑",
+      "icon": "art/icons/set/medic.svg",
       "description": "Heroes in range are healed 50% more per rank.",
       "cost": {
         "base": 2,
@@ -78,7 +78,7 @@
     {
       "id": "bulwark",
       "name": "Bulwark",
-      "icon": "🛡",
+      "icon": "art/icons/set/shield.svg",
       "description": "Towers it heals take 4% less damage for 3 s per rank.",
       "cost": {
         "base": 3,

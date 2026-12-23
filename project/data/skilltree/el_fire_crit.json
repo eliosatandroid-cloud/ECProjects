@@ -2,7 +2,7 @@
   "id": "el_fire_crit",
   "branch": "fire",
   "name": "Searing Crits",
-  "icon": "♨",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     0,
     2

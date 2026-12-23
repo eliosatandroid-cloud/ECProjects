@@ -2,7 +2,7 @@
   "id": "iron_tonic",
   "branch": "potions",
   "name": "Iron Tonic",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     0,
     2

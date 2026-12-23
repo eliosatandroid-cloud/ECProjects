@@ -2,7 +2,7 @@
   "id": "act_multishot_crit",
   "branch": "multishot",
   "name": "Precision",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

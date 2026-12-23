@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_bulk",
   "name": "Bulwark",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "pos": [
     2,
     1

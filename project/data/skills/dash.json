@@ -1,7 +1,7 @@
 {
   "id": "dash",
   "name": "Sidestep",
-  "icon": "≫",
+  "icon": "art/icons/skills/dash.svg",
   "type": "dash",
   "distance": 4,
   "duration": 0.18,

@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_execute",
   "name": "Mercy Shot",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     3

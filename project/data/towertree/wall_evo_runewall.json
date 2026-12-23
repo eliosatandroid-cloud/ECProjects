@@ -3,7 +3,7 @@
   "id": "wall_evo_runewall",
   "evolution": true,
   "name": "Rune Wall",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     1

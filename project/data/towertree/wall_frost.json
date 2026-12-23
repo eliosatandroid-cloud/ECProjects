@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_frost",
   "name": "Frostproof",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     4,
     0

@@ -2,7 +2,7 @@
   "id": "act_slam_fork",
   "branch": "slam",
   "name": "Split Earth",
-  "icon": "🔱",
+  "icon": "art/icons/set/trident.svg",
   "pos": [
     2,
     3

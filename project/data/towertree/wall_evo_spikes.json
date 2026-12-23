@@ -3,7 +3,7 @@
   "id": "wall_evo_spikes",
   "evolution": true,
   "name": "Earthspikes",
-  "icon": "⛰",
+  "icon": "art/icons/set/mountain.svg",
   "pos": [
     1,
     1

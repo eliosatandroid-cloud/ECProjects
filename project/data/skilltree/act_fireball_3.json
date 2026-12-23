@@ -2,7 +2,7 @@
   "id": "act_fireball_3",
   "branch": "fireball",
   "name": "Wide Reach",
-  "icon": "📏",
+  "icon": "art/icons/set/range.svg",
   "pos": [
     2,
     1

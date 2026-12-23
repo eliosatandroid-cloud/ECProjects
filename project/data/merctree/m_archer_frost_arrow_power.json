@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "frost_arrow",
   "name": "Empower",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     1,
     0

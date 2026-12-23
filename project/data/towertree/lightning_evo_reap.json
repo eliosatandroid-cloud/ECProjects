@@ -3,7 +3,7 @@
   "id": "lightning_evo_reap",
   "evolution": true,
   "name": "Electrocute",
-  "icon": "⚰",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

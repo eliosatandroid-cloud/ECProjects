@@ -3,7 +3,7 @@
   "id": "ice_evo_echo",
   "evolution": true,
   "name": "Echoing Frost",
-  "icon": "🔔",
+  "icon": "art/icons/set/bell.svg",
   "pos": [
     2,
     2

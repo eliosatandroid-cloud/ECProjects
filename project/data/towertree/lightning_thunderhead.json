@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_thunderhead",
   "name": "Thunderhead",
-  "icon": "⛈",
+  "icon": "art/icons/set/storm.svg",
   "pos": [
     2,
     4

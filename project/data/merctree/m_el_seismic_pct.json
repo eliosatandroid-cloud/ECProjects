@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_seismic",
   "name": "Earthbound",
-  "icon": "📈",
+  "icon": "art/icons/set/trend.svg",
   "pos": [
     1,
     1

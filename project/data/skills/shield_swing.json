@@ -1,7 +1,7 @@
 {
  "id": "shield_swing",
  "name": "Shield Swing",
- "icon": "🛡",
+ "icon": "art/icons/skills/shield_swing.svg",
  "type": "melee",
  "active": true,
  "weapon": [

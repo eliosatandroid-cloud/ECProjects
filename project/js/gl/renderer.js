@@ -102,6 +102,39 @@ void main() {
   gl_FragColor = vec4(v_col.rgb, a * v_col.a);
 }`;
 
+// v40: the spiral in a portal, drawn on one square: arms that wind into a bright heart and fray out, half see-through, at the rim.
+const VS_SWIRL = `
+attribute vec2 a_q;
+uniform mat4 u_viewProj;
+uniform mat4 u_model;
+uniform vec4 u_at; // y, z, half height, half width
+varying vec2 v_q;
+void main() { v_q = a_q; gl_Position = u_viewProj * u_model * vec4(0.0, u_at.x + a_q.y * u_at.z, u_at.y + a_q.x * u_at.w, 1.0); }`;
+const FS_SWIRL = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_q;
+uniform float u_t;
+uniform float u_power;
+uniform vec3 u_c0;
+uniform vec3 u_c1;
+uniform vec3 u_c2;
+void main() {
+  float r = length(v_q); if (r > 1.0) discard;
+  float a = atan(v_q.y, v_q.x), l = log(r + 0.07);
+  float f = 0.5 + 0.5 * sin(3.0 * a - 7.0 * l - u_t * 2.4), g = 0.5 + 0.5 * sin(5.0 * a - 5.0 * l - u_t * 1.3 + 1.7), h = 0.5 + 0.5 * sin(2.0 * a - 11.0 * l - u_t * 3.1);
+  float arm = smoothstep(0.3, 0.85, f * 0.72 + g * 0.28); arm = mix(arm, floor(arm * 3.0 + 0.5) / 3.0, 0.6);
+  float thin = smoothstep(0.86, 0.97, h) * smoothstep(0.1, 0.4, r);
+  float heart = 1.0 - smoothstep(0.05, 0.42 + 0.05 * sin(u_t * 3.0), r);
+  vec3 c = mix(u_c0, u_c1, arm); c = mix(c, u_c2, clamp(heart * 0.95 + thin * 0.55 + arm * arm * (1.0 - r) * 0.45, 0.0, 1.0));
+  float rim = 1.0 - smoothstep(0.52, 0.98, r + 0.2 * (1.0 - arm) - 0.06);
+  float al = rim * mix(0.62 + 0.3 * (1.0 - r), 0.96, max(arm, heart));
+  gl_FragColor = vec4(c * (1.0 + 0.25 * u_power), al);
+}`;
+
 // Instanced versions (v14): one draw call for every copy of the same mesh. Per instance: the model matrix's
 // three axis columns and its position (an affine matrix: the 4th row is always 0 0 0 1, so its slots carry the
 // flash colour and the glow), plus the colour tint. 8 vertex attributes in all, the WebGL 1 minimum.
@@ -636,6 +669,15 @@ export class Renderer {
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
+  }
+
+  /** v40: the spiral of a portal; S = { pos, r: [half height, half width], c: three colours, speed }. Between effectsBegin and effectsEnd. */
+  drawSwirl(S, model, t, power) {
+    const gl = this.gl; if (!this.swirl) { this.swirl = program(gl, VS_SWIRL, FS_SWIRL, ['a_q']); this.swirlBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.swirlBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW); }
+    const u = this.swirl.u; gl.useProgram(this.swirl.p); gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj); gl.uniformMatrix4fv(u.u_model, false, model); gl.uniform4f(u.u_at, S.pos[1], S.pos[2] || 0, S.r[0], S.r[1]);
+    gl.uniform1f(u.u_t, (t * (S.speed || 1)) % 628.3185); gl.uniform1f(u.u_power, power || 0); gl.uniform3fv(u.u_c0, S.c[0]); gl.uniform3fv(u.u_c1, S.c[1]); gl.uniform3fv(u.u_c2, S.c[2]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.swirlBuf); gl.enableVertexAttribArray(0); for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); this.lastGeo = null; this.stats.draws++;
   }
 
   /** data = Float32Array of [x,y,z, r,g,b,a, size] per point (additive). */

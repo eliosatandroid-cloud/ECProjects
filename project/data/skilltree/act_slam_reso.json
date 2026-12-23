@@ -2,7 +2,7 @@
   "id": "act_slam_reso",
   "branch": "slam",
   "name": "Resonance",
-  "icon": "🔔",
+  "icon": "art/icons/set/bell.svg",
   "pos": [
     1,
     4
@@ -19,7 +19,7 @@
       "perPoint": 0.05
     }
   ],
-  "description": "Every monster a Slam strikes shortens its recharge by 0.05 s per point (the first 8 monsters count; up to 10 points).",
+  "description": "Every monster a Ground Slam strikes shortens its recharge by 0.05 s per point (the first 8 monsters count; up to 10 points).",
   "maxPoints": 10,
   "requires": [
     "act_slam_echo"

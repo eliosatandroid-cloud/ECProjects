@@ -2,7 +2,7 @@
   "id": "act_wide_swing_critdmg",
   "branch": "wide_swing",
   "name": "Brutality",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_lining",
   "name": "Holy Water",
-  "icon": "💧",
+  "icon": "art/icons/set/drop.svg",
   "pos": [
     4,
     2

@@ -2,7 +2,7 @@
   "id": "act_song_valor_focus",
   "branch": "song_valor",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

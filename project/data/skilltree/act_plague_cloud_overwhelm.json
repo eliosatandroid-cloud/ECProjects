@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_overwhelm",
   "branch": "plague_cloud",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

@@ -2,7 +2,7 @@
  "id": "am_training",
  "branch": "attack_mastery",
  "name": "Martial Training",
- "icon": "🗡",
+ "icon": "art/icons/set/dagger.svg",
  "pos": [
   1,
   0

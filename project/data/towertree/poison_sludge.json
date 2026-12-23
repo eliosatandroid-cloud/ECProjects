@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_sludge",
   "name": "Toxic Sludge",
-  "icon": "🫧",
+  "icon": "art/icons/set/bubbles.svg",
   "pos": [
     2,
     0

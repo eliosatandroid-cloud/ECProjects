@@ -2,7 +2,7 @@
  "id": "act_poison_claws",
  "branch": "poison_claws",
  "name": "Poison Claws",
- "icon": "🧪",
+ "icon": "art/icons/skills/poison_claws.svg",
  "pos": [
   1,
   0

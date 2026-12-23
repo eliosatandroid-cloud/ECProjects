@@ -2,7 +2,7 @@
   "id": "act_shield_swing_ailment",
   "branch": "shield_swing",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     2

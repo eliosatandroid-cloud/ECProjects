@@ -3,7 +3,7 @@
   "id": "arcane_evo_storm",
   "evolution": true,
   "name": "Orb Storm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     3,
     1

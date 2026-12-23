@@ -2,7 +2,7 @@
   "id": "regeneration",
   "branch": "survival",
   "name": "Regeneration",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     0,
     1

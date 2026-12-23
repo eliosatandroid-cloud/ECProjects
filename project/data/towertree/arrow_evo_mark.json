@@ -3,7 +3,7 @@
   "id": "arrow_evo_mark",
   "evolution": true,
   "name": "Hunter's Mark",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     1,
     1

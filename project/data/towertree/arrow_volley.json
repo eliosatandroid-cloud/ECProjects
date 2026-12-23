@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_volley",
   "name": "Volley Drill",
-  "icon": "⇶",
+  "icon": "art/icons/set/arrows.svg",
   "pos": [
     1,
     1

@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "mastery_range",
   "name": "Sight Mastery",
-  "icon": "🔭",
+  "icon": "art/icons/set/scope.svg",
   "pos": [
     7,
     1

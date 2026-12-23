@@ -3,7 +3,7 @@
   "id": "wall_evo_sanctuary",
   "evolution": true,
   "name": "Sanctuary",
-  "icon": "⛪",
+  "icon": "art/icons/set/column.svg",
   "pos": [
     4,
     3

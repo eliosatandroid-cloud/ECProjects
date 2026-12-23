@@ -1,7 +1,7 @@
 {
  "id": "magic_bolt",
  "name": "Magic Bolt",
- "icon": "✦",
+ "icon": "art/icons/skills/magic_bolt.svg",
  "type": "projectile",
  "damage": 12,
  "damageType": "arcane",

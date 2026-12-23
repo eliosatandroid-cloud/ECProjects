@@ -2,7 +2,7 @@
   "id": "act_song_valor_3",
   "branch": "song_valor",
   "name": "Long Song",
-  "icon": "🎶",
+  "icon": "art/icons/set/notes.svg",
   "pos": [
     2,
     1

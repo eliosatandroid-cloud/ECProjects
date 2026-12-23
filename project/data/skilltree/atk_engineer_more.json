@@ -2,7 +2,7 @@
   "id": "atk_engineer_more",
   "branch": "attack",
   "name": "Hammer and Anvil",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     0,
     2

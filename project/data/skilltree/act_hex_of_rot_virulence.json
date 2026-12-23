@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot_virulence",
   "branch": "hex_of_rot",
   "name": "Virulence",
-  "icon": "🧪",
+  "icon": "art/icons/set/flask.svg",
   "pos": [
     2,
     4

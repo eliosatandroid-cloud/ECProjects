@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "basic",
   "name": "Practised Aim",
-  "icon": "➶",
+  "icon": "art/icons/set/arrow.svg",
   "pos": [
     0,
     0

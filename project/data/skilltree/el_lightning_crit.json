@@ -2,7 +2,7 @@
   "id": "el_lightning_crit",
   "branch": "lightning",
   "name": "Shocking Crits",
-  "icon": "🔋",
+  "icon": "art/icons/set/battery.svg",
   "pos": [
     0,
     2

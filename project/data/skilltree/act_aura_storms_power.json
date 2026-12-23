@@ -2,7 +2,7 @@
   "id": "act_aura_storms_power",
   "branch": "aura_storms",
   "name": "Potency",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

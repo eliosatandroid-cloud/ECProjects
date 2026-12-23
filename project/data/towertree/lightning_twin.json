@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_twin",
   "name": "Twin Bolts",
-  "icon": "⚇",
+  "icon": "art/icons/set/twin.svg",
   "pos": [
     3,
     1

@@ -1,7 +1,7 @@
 {
   "id": "tremor_blow",
   "name": "Tremor Blow",
-  "icon": "🌋",
+  "icon": "art/icons/skills/tremor_blow.svg",
   "type": "melee",
   "damage": 25,
   "damageType": "seismic",

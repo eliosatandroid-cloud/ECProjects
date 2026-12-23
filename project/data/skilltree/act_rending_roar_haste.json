@@ -2,7 +2,7 @@
  "id": "act_rending_roar_haste",
  "branch": "rending_roar",
  "name": "Haste",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   1,
   1

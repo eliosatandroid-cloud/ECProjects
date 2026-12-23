@@ -2,7 +2,7 @@
  "id": "atk_warrior_root",
  "branch": "attack",
  "name": "Slash",
- "icon": "⚔",
+ "icon": "art/icons/set/swords.svg",
  "pos": [
   1,
   0

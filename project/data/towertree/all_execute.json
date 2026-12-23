@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_execute",
   "name": "Executioner",
-  "icon": "🪓",
+  "icon": "art/icons/set/axe.svg",
   "pos": [
     4,
     3

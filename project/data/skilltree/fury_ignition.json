@@ -2,7 +2,7 @@
   "id": "fury_ignition",
   "branch": "fury",
   "name": "Ignition",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     1,
     1

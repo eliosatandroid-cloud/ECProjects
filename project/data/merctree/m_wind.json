@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "general",
   "name": "Second Wind",
-  "icon": "🌬",
+  "icon": "art/icons/set/wind.svg",
   "pos": [
     1,
     3

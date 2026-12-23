@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_braced",
   "name": "Guy Wires",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

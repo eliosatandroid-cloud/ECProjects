@@ -2,7 +2,7 @@
   "id": "act_plague_cloud_crit",
   "branch": "plague_cloud",
   "name": "Focused Casting",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     2

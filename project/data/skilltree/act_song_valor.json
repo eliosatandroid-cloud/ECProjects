@@ -2,7 +2,7 @@
   "id": "act_song_valor",
   "branch": "song_valor",
   "name": "Song of Valor",
-  "icon": "🎶",
+  "icon": "art/icons/skills/song_valor.svg",
   "pos": [
     1,
     0

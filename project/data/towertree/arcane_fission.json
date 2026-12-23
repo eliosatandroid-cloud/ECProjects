@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_fission",
   "name": "Orb Fission",
-  "icon": "⑂",
+  "icon": "art/icons/set/fork.svg",
   "pos": [
     3,
     1

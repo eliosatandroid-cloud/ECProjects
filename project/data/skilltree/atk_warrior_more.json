@@ -2,7 +2,7 @@
  "id": "atk_warrior_more",
  "branch": "attack",
  "name": "Follow-through",
- "icon": "⚔",
+ "icon": "art/icons/set/swords.svg",
  "pos": [
   0,
   2

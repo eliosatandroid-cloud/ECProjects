@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_critdmg",
   "branch": "blade_flurry",
   "name": "Brutality",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     3

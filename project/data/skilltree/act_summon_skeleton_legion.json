@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_legion",
   "branch": "summon_skeleton",
   "name": "Legion",
-  "icon": "👥",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     1,
     2

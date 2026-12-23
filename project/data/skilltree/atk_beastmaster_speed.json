@@ -2,7 +2,7 @@
  "id": "atk_beastmaster_speed",
  "branch": "attack",
  "name": "Frenzy",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   0,
   1

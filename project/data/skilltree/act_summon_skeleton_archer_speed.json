@@ -2,7 +2,7 @@
   "id": "act_summon_skeleton_archer_speed",
   "branch": "summon_skeleton_archer",
   "name": "Long Sight",
-  "icon": "🔭",
+  "icon": "art/icons/set/scope.svg",
   "pos": [
     2,
     2

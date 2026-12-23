@@ -3,7 +3,7 @@
   "id": "ice_evo_hoarfrost",
   "evolution": true,
   "name": "Hoarfrost",
-  "icon": "🌫",
+  "icon": "art/icons/set/cloud.svg",
   "pos": [
     4,
     2

@@ -3,7 +3,7 @@
   "id": "fire_evo_sun",
   "evolution": true,
   "name": "Second Sun",
-  "icon": "☀",
+  "icon": "art/icons/set/sun.svg",
   "pos": [
     2,
     3

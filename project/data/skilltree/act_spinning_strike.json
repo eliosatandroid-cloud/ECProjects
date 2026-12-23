@@ -2,7 +2,7 @@
   "id": "act_spinning_strike",
   "branch": "spinning_strike",
   "name": "Spinning Strike",
-  "icon": "🌀",
+  "icon": "art/icons/skills/spinning_strike.svg",
   "pos": [
     1,
     0

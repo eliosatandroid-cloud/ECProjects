@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_giant",
   "name": "Giant Killer",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     1,
     2

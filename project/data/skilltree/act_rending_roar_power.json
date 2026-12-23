@@ -2,7 +2,7 @@
  "id": "act_rending_roar_power",
  "branch": "rending_roar",
  "name": "Empower",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   0,
   1

@@ -2,7 +2,7 @@
   "id": "act_aura_might_reach",
   "branch": "aura_might",
   "name": "Reach",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

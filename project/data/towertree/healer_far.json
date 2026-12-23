@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_far",
   "name": "Far Light",
-  "icon": "🔭",
+  "icon": "art/icons/set/scope.svg",
   "pos": [
     2,
     1

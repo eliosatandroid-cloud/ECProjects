@@ -3,7 +3,7 @@
   "id": "fire_evo_meltdown",
   "evolution": true,
   "name": "Meltdown",
-  "icon": "🫠",
+  "icon": "art/icons/set/melt.svg",
   "pos": [
     1,
     1

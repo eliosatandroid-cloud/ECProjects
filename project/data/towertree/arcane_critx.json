@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_critx",
   "name": "Long Silence",
-  "icon": "⏳",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     3,
     4

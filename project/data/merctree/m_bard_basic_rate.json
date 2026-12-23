@@ -3,7 +3,7 @@
   "merc": "bard",
   "branch": "basic",
   "name": "Rhythm",
-  "icon": "⏩",
+  "icon": "art/icons/set/fast.svg",
   "pos": [
     0,
     1

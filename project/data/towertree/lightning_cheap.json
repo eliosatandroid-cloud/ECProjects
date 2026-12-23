@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_cheap",
   "name": "Copper Scrap",
-  "icon": "🪙",
+  "icon": "art/icons/set/coin.svg",
   "pos": [
     3,
     0

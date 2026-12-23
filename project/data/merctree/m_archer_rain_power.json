@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "rain",
   "name": "Empower",
-  "icon": "☔",
+  "icon": "art/icons/set/rain.svg",
   "pos": [
     1,
     0

@@ -3,7 +3,7 @@
   "id": "rock_evo_monolith",
   "evolution": true,
   "name": "Monolith",
-  "icon": "🗽",
+  "icon": "art/icons/set/golem.svg",
   "pos": [
     4,
     2

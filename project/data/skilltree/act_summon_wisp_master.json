@@ -2,7 +2,7 @@
   "id": "act_summon_wisp_master",
   "branch": "summon_wisp",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

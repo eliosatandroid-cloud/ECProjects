@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_critpow",
   "name": "Earthshaker",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     3,
     3

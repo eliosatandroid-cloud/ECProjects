@@ -2,7 +2,7 @@
   "id": "act_aura_might_master",
   "branch": "aura_might",
   "name": "Resonance",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     2

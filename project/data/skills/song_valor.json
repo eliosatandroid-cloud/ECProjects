@@ -1,7 +1,7 @@
 {
  "id": "song_valor",
  "name": "Song of Valor",
- "icon": "🎶",
+ "icon": "art/icons/skills/song_valor.svg",
  "type": "buff",
  "duration": 8,
  "cooldown": 18,

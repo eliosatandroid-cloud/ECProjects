@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_footing",
   "name": "Foundations",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     0,
     2

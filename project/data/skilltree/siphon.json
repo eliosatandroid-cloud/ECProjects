@@ -2,7 +2,7 @@
  "id": "siphon",
  "branch": "mana",
  "name": "Siphon",
- "icon": "🩸",
+ "icon": "art/icons/set/blood.svg",
  "pos": [
   2,
   1

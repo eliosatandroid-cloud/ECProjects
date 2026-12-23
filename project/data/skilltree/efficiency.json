@@ -2,7 +2,7 @@
  "id": "efficiency",
  "branch": "mana",
  "name": "Efficiency",
- "icon": "⚗",
+ "icon": "art/icons/set/flask.svg",
  "pos": [
   0,
   2

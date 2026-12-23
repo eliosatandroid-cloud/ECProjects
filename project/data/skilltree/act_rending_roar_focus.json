@@ -2,7 +2,7 @@
  "id": "act_rending_roar_focus",
  "branch": "rending_roar",
  "name": "Focus",
- "icon": "🔷",
+ "icon": "art/icons/set/mana.svg",
  "pos": [
   1,
   2

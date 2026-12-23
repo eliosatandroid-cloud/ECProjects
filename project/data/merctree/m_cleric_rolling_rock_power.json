@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "rolling_rock",
   "name": "Empower",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     1,
     0

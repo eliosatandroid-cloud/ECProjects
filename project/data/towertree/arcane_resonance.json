@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_resonance",
   "name": "Resonance",
-  "icon": "〰",
+  "icon": "art/icons/set/wave.svg",
   "pos": [
     2,
     3

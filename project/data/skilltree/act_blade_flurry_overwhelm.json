@@ -2,7 +2,7 @@
   "id": "act_blade_flurry_overwhelm",
   "branch": "blade_flurry",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

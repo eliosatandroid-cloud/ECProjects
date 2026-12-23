@@ -1,7 +1,7 @@
 {
   "id": "slam",
-  "name": "Slam",
-  "icon": "⛏",
+  "name": "Ground Slam",
+  "icon": "art/icons/skills/slam.svg",
   "type": "wave",
   "damage": 30,
   "damageType": "physical",

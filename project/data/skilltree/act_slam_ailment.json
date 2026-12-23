@@ -2,7 +2,7 @@
   "id": "act_slam_ailment",
   "branch": "slam",
   "name": "Staggering Blows",
-  "icon": "💫",
+  "icon": "art/icons/set/stun.svg",
   "pos": [
     2,
     2

@@ -3,7 +3,7 @@
   "tree": "wall",
   "branch": "wall_runes",
   "name": "Bulk Orders",
-  "icon": "📦",
+  "icon": "art/icons/set/crate.svg",
   "pos": [
     9,
     3

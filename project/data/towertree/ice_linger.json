@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_linger",
   "name": "Lingering Cold",
-  "icon": "⏳",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     2,
     1

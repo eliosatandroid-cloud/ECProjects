@@ -1,7 +1,7 @@
 {
   "id": "aura_flames",
   "name": "Song of Flames",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_flames.svg",
   "type": "aura",
   "aura": true,
   "color": "#ff7a3a",

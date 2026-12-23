@@ -2,7 +2,7 @@
  "id": "atk_ranger_form_venom_arrow",
  "branch": "attack",
  "name": "Venom Arrow",
- "icon": "🧪",
+ "icon": "art/icons/skills/venom_arrow.svg",
  "pos": [
   2,
   3

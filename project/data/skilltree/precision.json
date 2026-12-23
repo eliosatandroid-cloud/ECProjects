@@ -2,7 +2,7 @@
  "id": "precision",
  "branch": "power",
  "name": "Precision",
- "icon": "🎯",
+ "icon": "art/icons/set/target.svg",
  "pos": [
   0,
   1

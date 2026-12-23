@@ -2,7 +2,7 @@
   "id": "fury_berserk",
   "branch": "fury",
   "name": "Berserker",
-  "icon": "😤",
+  "icon": "art/icons/set/rage.svg",
   "pos": [
     2,
     1

@@ -1,7 +1,7 @@
 {
  "id": "summon_skeleton_archer",
  "name": "Skeleton Archers",
- "icon": "🏹",
+ "icon": "art/icons/skills/summon_skeleton_archer.svg",
  "type": "summon",
  "active": true,
  "damageType": "physical",

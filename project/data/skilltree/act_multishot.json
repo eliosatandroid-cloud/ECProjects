@@ -2,7 +2,7 @@
   "id": "act_multishot",
   "branch": "multishot",
   "name": "Multishot",
-  "icon": "⇶",
+  "icon": "art/icons/skills/multishot.svg",
   "pos": [
     1,
     0

@@ -432,8 +432,6 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .bag-cell.eq::after { content: 'E'; position: absolute; top: 2px; right: 5px; font-size: 10px; font-weight: 700; color: var(--gold); }
 .bag-cell.empty { cursor: default; opacity: 0.4; }
 .inv-info { width: min(280px, 34vw); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
-.branch-col .branch .drag { font-size: 14px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
-.branch-col .branch.dragging { opacity: 0.5; }
 .branch-col .branch .slotno { font-size: 10px; color: #8fc0ff; font-weight: 700; }
 .branch-col .branch .need { font-size: 10px; color: #ffb07a; text-align: center; }
 .branch-col .order-btns { display: flex; gap: 2px; }
@@ -555,8 +553,6 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .refund-btns .btn[disabled] { opacity: 0.45; }
 .wallet .gem.gold { color: #ffd56a; }
 
-.branch .drag { touch-action: none; }
-.branch.dragging { opacity: 0.6; transform: scale(0.97); }
 
 /* v13: rolled items, mercenary drawer */
 .mods { margin: 6px 0; font-size: 13px; line-height: 1.45; } .mods.base { color: #d8dde8; } .mods div::before { content: '◆ '; opacity: 0.6; font-size: 10px; }
@@ -738,3 +734,20 @@ body.village .vprompt.hidden { display: none; }
 .portals-box p { margin: 0 0 6px; } .portals-box ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.35; font-size: 14px; }
 .mission-card .mc-night { color: #c3d0ff; }
 .wiz-note { margin: auto; text-align: center; max-width: 440px; padding: 24px; } .wiz-note .big { font-size: 46px; }
+
+/* v40: drawn icons. Skills are full squares ("tile"), everything else a loose symbol. */
+.ic-img.tile { border-radius: 22%; }
+.node > .ic-img { width: 40px; height: 40px; } .node > .ic-img.tile { width: 100%; height: 100%; border-radius: 11px; }
+.node:not(.has):not(.max):not(.can) > .ic-img { filter: saturate(0.7) brightness(0.8); }
+.bi-ic .ic-img.tile { width: 100%; height: 100%; border-radius: 6px; }
+.node-info h3 .ic-img { width: 34px; height: 34px; flex: none; } .form-card b .ic-img { width: 24px; height: 24px; vertical-align: -6px; }
+.act .ic.pic { position: absolute; inset: 0; z-index: 0; } .act .ic.pic .ic-img.tile { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.act .ic.pic ~ .key, .act .ic.pic ~ .amt { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }   .act.skill .ic.pic ~ .key, .act.dash .ic.pic ~ .key { margin-top: auto; margin-bottom: 2px; font-weight: 800; }
+.act .ic .ic-img { width: 30px; height: 30px; } .side .ic .ic-img { width: 28px; height: 28px; } .pot .ic .ic-img { width: 26px; height: 26px; }
+.tower-opt .ti .ic-img { width: 30px; height: 30px; } .lv-card .t .ic-img { width: 26px; height: 26px; }
+.assign { margin-top: 8px; } .assign-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 5px 0; }
+.assign-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; min-height: 58px; border-radius: 10px; border: 2px solid #55607c; background: #262b38; color: #e9e4d8; cursor: pointer; font: inherit; touch-action: manipulation; }
+.assign-btn:hover:not(:disabled) { border-color: var(--gold); } .assign-btn:active:not(:disabled) { transform: scale(0.96); }
+.assign-btn .a-ic { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #14171f; font-size: 18px; } .assign-btn .a-ic .ic-img { width: 100%; height: 100%; border-radius: 50%; }
+.assign-btn small { font-size: 10.5px; white-space: nowrap; } .assign-btn.on { border-color: var(--gold); background: #3a3220; color: #ffe7a6; opacity: 1; } .assign-btn:disabled:not(.on) { opacity: 0.4; cursor: default; }
+.tab .ic-img { width: 20px; height: 20px; vertical-align: -5px; }

@@ -2,7 +2,7 @@
   "id": "act_aura_might",
   "branch": "aura_might",
   "name": "Song of Might",
-  "icon": "♪",
+  "icon": "art/icons/skills/aura_might.svg",
   "pos": [
     1,
     0

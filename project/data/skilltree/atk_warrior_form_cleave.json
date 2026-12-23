@@ -2,7 +2,7 @@
  "id": "atk_warrior_form_cleave",
  "branch": "attack",
  "name": "Cleave",
- "icon": "🪓",
+ "icon": "art/icons/skills/cleave.svg",
  "pos": [
   0,
   3

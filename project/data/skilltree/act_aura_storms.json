@@ -2,7 +2,7 @@
   "id": "act_aura_storms",
   "branch": "aura_storms",
   "name": "Song of Storms",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_storms.svg",
   "pos": [
     1,
     0

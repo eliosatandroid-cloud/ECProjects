@@ -3,7 +3,7 @@
   "id": "fire_evo_inferno",
   "evolution": true,
   "name": "Inferno",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     2,
     0

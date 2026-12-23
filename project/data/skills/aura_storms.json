@@ -1,7 +1,7 @@
 {
   "id": "aura_storms",
   "name": "Song of Storms",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_storms.svg",
   "type": "aura",
   "aura": true,
   "color": "#c9a7ff",

@@ -3,7 +3,7 @@
   "id": "arrow_evo_ballista",
   "evolution": true,
   "name": "Ballista Bolt",
-  "icon": "➹",
+  "icon": "art/icons/set/arrow.svg",
   "pos": [
     3,
     1

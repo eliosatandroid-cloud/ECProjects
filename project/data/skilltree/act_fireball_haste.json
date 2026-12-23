@@ -2,7 +2,7 @@
   "id": "act_fireball_haste",
   "branch": "fireball",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

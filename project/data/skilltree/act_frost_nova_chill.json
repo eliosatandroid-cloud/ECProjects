@@ -2,7 +2,7 @@
   "id": "act_frost_nova_chill",
   "branch": "frost_nova",
   "name": "Deep Chill",
-  "icon": "🧊",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     2,
     2

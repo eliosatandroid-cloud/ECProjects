@@ -3,7 +3,7 @@
   "id": "arrow_evo_hunter",
   "evolution": true,
   "name": "Bounty Hunter",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     2

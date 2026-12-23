@@ -3,7 +3,7 @@
   "id": "arcane_evo_gain_cold",
   "evolution": true,
   "name": "Frost Glyphs",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     3,
     2

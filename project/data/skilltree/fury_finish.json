@@ -2,7 +2,7 @@
   "id": "fury_finish",
   "branch": "fury",
   "name": "Finishing Blow",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     2

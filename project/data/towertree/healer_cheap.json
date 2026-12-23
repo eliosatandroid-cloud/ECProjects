@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_cheap",
   "name": "Volunteers",
-  "icon": "🙋",
+  "icon": "art/icons/set/people.svg",
   "pos": [
     3,
     0

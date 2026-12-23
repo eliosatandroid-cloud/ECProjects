@@ -1,7 +1,7 @@
 {
   "id": "aura_frost",
   "name": "Song of Frost",
-  "icon": "♫",
+  "icon": "art/icons/skills/aura_frost.svg",
   "type": "aura",
   "aura": true,
   "color": "#9fe8ff",

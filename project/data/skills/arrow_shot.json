@@ -1,7 +1,7 @@
 {
  "id": "arrow_shot",
  "name": "Arrow Shot",
- "icon": "➳",
+ "icon": "art/icons/skills/arrow_shot.svg",
  "type": "projectile",
  "damage": 12,
  "damageType": "physical",

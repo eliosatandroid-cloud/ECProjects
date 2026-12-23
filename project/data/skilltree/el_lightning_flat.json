@@ -2,7 +2,7 @@
  "id": "el_lightning_flat",
  "branch": "lightning",
  "name": "Static Touch",
- "icon": "🔌",
+ "icon": "art/icons/set/plug.svg",
  "pos": [
   1,
   0

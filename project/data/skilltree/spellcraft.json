@@ -2,7 +2,7 @@
  "id": "spellcraft",
  "branch": "spellcasting",
  "name": "Spellcraft",
- "icon": "📖",
+ "icon": "art/icons/set/book.svg",
  "pos": [
   1,
   0

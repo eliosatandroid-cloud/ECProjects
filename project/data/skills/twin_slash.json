@@ -1,7 +1,7 @@
 {
  "id": "twin_slash",
  "name": "Twin Slash",
- "icon": "⚔",
+ "icon": "art/icons/skills/twin_slash.svg",
  "type": "melee",
  "damage": 9,
  "damageType": "physical",

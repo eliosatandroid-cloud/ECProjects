@@ -2,7 +2,7 @@
   "id": "act_wide_swing_focus",
   "branch": "wide_swing",
   "name": "Focus",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     2

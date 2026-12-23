@@ -1,7 +1,7 @@
 {
   "id": "quick_fix",
   "name": "Quick Fix",
-  "icon": "🔧",
+  "icon": "art/icons/skills/quick_fix.svg",
   "type": "quickfix",
   "movement": "engineer",
   "damageType": "fire",

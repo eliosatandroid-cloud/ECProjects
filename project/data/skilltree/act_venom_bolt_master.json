@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_master",
   "branch": "venom_bolt",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

@@ -3,7 +3,7 @@
   "id": "poison_evo_bulk",
   "evolution": true,
   "name": "Fungal Growth",
-  "icon": "🍄",
+  "icon": "art/icons/set/shroom.svg",
   "pos": [
     4,
     2

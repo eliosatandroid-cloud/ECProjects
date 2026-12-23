@@ -3,7 +3,7 @@
   "id": "healer_evo_fury",
   "evolution": true,
   "name": "Battle Hymn",
-  "icon": "🥁",
+  "icon": "art/icons/set/drum.svg",
   "pos": [
     1,
     1

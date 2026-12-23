@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_execute",
   "name": "Fry",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "pos": [
     0,
     3

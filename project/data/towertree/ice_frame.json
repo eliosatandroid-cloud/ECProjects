@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_frame",
   "name": "Packed Ice",
-  "icon": "🧊",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     4,
     0

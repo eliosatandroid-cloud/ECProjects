@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_quick",
   "name": "Quick Discharge",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     2,
     0

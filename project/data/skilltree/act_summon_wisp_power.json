@@ -2,7 +2,7 @@
   "id": "act_summon_wisp_power",
   "branch": "summon_wisp",
   "name": "Dark Strength",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

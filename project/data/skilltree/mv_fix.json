@@ -2,7 +2,7 @@
   "id": "mv_fix",
   "branch": "quick_fix",
   "name": "Quick Fix",
-  "icon": "🔧",
+  "icon": "art/icons/set/wrench.svg",
   "pos": [
     1,
     0

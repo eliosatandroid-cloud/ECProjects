@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_spire",
   "name": "Archmage Spire",
-  "icon": "🗼",
+  "icon": "art/icons/set/tower.svg",
   "pos": [
     2,
     4

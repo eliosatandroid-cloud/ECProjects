@@ -2,7 +2,7 @@
   "tree": "fire",
   "id": "fire_eye",
   "name": "Flashpoint",
-  "icon": "👁",
+  "icon": "art/icons/set/eye.svg",
   "pos": [
     0,
     2

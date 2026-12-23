@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_turn",
   "name": "Floating Focus",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

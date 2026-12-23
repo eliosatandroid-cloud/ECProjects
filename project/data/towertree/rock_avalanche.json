@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_avalanche",
   "name": "Avalanche",
-  "icon": "🏔",
+  "icon": "art/icons/set/mountain.svg",
   "pos": [
     2,
     4

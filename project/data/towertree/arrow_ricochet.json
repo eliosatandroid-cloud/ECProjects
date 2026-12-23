@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_ricochet",
   "name": "Ricochet Master",
-  "icon": "🔁",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     2,
     3

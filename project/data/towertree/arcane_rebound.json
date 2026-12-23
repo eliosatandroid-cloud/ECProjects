@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_rebound",
   "name": "Arc Rebound",
-  "icon": "↯",
+  "icon": "art/icons/set/fork.svg",
   "pos": [
     2,
     2

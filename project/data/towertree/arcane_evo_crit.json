@@ -3,7 +3,7 @@
   "id": "arcane_evo_crit",
   "evolution": true,
   "name": "Mind Spike",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     1

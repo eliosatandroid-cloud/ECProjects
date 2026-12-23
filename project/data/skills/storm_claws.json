@@ -1,7 +1,7 @@
 {
  "id": "storm_claws",
  "name": "Storm Claws",
- "icon": "⚡",
+ "icon": "art/icons/skills/storm_claws.svg",
  "type": "melee",
  "damage": 9,
  "damageType": "lightning",

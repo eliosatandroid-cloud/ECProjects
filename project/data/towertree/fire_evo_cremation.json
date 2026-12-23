@@ -3,7 +3,7 @@
   "id": "fire_evo_cremation",
   "evolution": true,
   "name": "Cremation",
-  "icon": "⚰",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

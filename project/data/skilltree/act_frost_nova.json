@@ -2,7 +2,7 @@
   "id": "act_frost_nova",
   "branch": "frost_nova",
   "name": "Frost Nova",
-  "icon": "❄",
+  "icon": "art/icons/skills/frost_nova.svg",
   "pos": [
     1,
     0

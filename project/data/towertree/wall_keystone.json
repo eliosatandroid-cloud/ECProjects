@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_keystone",
   "name": "Keystone",
-  "icon": "🔑",
+  "icon": "art/icons/set/key.svg",
   "pos": [
     4,
     4

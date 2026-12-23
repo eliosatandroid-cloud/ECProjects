@@ -3,7 +3,7 @@
   "id": "wall_evo_living",
   "evolution": true,
   "name": "Living Stone",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     2,
     0

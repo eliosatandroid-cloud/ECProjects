@@ -2,7 +2,7 @@
  "id": "act_primal_rage_haste",
  "branch": "primal_rage",
  "name": "Haste",
- "icon": "⏱",
+ "icon": "art/icons/set/clock.svg",
  "pos": [
   1,
   1

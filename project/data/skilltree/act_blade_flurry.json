@@ -2,7 +2,7 @@
   "id": "act_blade_flurry",
   "branch": "blade_flurry",
   "name": "Blade Flurry",
-  "icon": "✶",
+  "icon": "art/icons/skills/blade_flurry.svg",
   "pos": [
     1,
     0

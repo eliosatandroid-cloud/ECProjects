@@ -3,7 +3,7 @@
   "id": "lightning_evo_chain",
   "evolution": true,
   "name": "Chain Storm",
-  "icon": "⛓",
+  "icon": "art/icons/set/chain.svg",
   "pos": [
     3,
     1

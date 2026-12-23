@@ -214,16 +214,19 @@ async function inlineArt(files) {
   const load = async (v) => {
     const way = v.split('/'), name = way.pop(), type = T[name.split('.').pop().toLowerCase()]; let d = source.root; for (const q of way) d = d && (await sub(d, q));
     const h = d && (await sub(d, name, 'file')); if (!h || !type) return v; const f = await h.getFile();
-    if (type === T.svg) return `data:${type};charset=utf-8,` + encodeURIComponent((await f.text()).replace(/\s+/g, ' ').trim());
+    if (type === T.svg) return `data:${type};charset=utf-8,` + encodeURIComponent((await f.text()).replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim());
     const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return `data:${type};base64,${btoa(s)}`;
   };
   const walk = async (o) => {
     if (!o || typeof o !== 'object') return;
     for (const [k, v] of Object.entries(o)) {
-      if ((k === 'icon' || k === 'texture') && typeof v === 'string' && !v.startsWith('data:') && T[v.split('.').pop().toLowerCase()]) { if (!known.has(v)) known.set(v, await load(v)); o[k] = known.get(v); } else await walk(v);
+      if ((k === 'icon' || k === 'texture') && typeof v === 'string' && !v.startsWith('data:') && T[v.split('.').pop().toLowerCase()]) { if (!known.has(v)) known.set(v, await load(v)); } else await walk(v); // v40: each picture once, in "__pics"
     }
   };
   await walk(files);
+  let set = source.root; for (const q of ['art', 'icons', 'set']) set = set && (await sub(set, q)); // the interface's own
+  if (set) for await (const [n, h] of set.entries()) if (h.kind === 'file' && /\.svg$/i.test(n)) { const v = 'art/icons/set/' + n; if (!known.has(v)) known.set(v, await load(v)); }
+  files.__pics = Object.fromEntries([...known].filter(([k, v]) => v !== k));
 }
 
 /**

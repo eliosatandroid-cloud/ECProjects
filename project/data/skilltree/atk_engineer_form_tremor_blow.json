@@ -2,7 +2,7 @@
   "id": "atk_engineer_form_tremor_blow",
   "branch": "attack",
   "name": "Tremor Blow",
-  "icon": "🌋",
+  "icon": "art/icons/skills/tremor_blow.svg",
   "pos": [
     1,
     3

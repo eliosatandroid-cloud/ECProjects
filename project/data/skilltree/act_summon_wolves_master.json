@@ -2,7 +2,7 @@
   "id": "act_summon_wolves_master",
   "branch": "summon_wolves",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

@@ -3,7 +3,7 @@
   "id": "lightning_evo_elite",
   "evolution": true,
   "name": "Smite",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     2

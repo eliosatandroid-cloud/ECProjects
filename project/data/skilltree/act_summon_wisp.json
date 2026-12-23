@@ -2,7 +2,7 @@
   "id": "act_summon_wisp",
   "branch": "summon_wisp",
   "name": "Will-o'-Wisp",
-  "icon": "🔮",
+  "icon": "art/icons/skills/summon_wisp.svg",
   "pos": [
     1,
     0

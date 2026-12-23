@@ -1,7 +1,7 @@
 {
  "id": "summon_wolves",
  "name": "Spirit Wolves",
- "icon": "🐺",
+ "icon": "art/icons/skills/summon_wolves.svg",
  "type": "summon",
  "active": true,
  "damageType": "physical",

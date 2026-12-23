@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_guard",
   "name": "Bulwark Prayer",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     0,
     1

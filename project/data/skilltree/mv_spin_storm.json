@@ -2,7 +2,7 @@
   "id": "mv_spin_storm",
   "branch": "spin_dance",
   "name": "Blade Storm",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     2,
     2

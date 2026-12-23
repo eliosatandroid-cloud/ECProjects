@@ -3,7 +3,7 @@
   "id": "fire_evo_giants",
   "evolution": true,
   "name": "Giant Pyre",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     0,
     2

@@ -2,7 +2,7 @@
  "id": "atk_harlequin_form_double_strike",
  "branch": "attack",
  "name": "Double Strike",
- "icon": "⚔",
+ "icon": "art/icons/skills/double_strike.svg",
  "pos": [
   0,
   3

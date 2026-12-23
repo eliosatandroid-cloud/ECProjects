@@ -2,7 +2,7 @@
   "id": "quick_brew",
   "branch": "potions",
   "name": "Quick Brew",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

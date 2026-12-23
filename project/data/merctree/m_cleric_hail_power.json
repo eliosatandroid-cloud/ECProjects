@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "hail",
   "name": "Empower",
-  "icon": "🌨",
+  "icon": "art/icons/set/hail.svg",
   "pos": [
     1,
     0

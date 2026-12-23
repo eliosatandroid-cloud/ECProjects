@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_braced",
   "name": "Braced Arm",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

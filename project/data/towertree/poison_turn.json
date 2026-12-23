@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_turn",
   "name": "Swing Nozzle",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

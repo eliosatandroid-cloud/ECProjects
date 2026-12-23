@@ -1,7 +1,7 @@
 {
  "id": "venom_bolt",
  "name": "Venom Bolt",
- "icon": "🐍",
+ "icon": "art/icons/skills/venom_bolt.svg",
  "type": "projectile",
  "active": true,
  "damage": 34,

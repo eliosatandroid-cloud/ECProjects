@@ -3,7 +3,7 @@
   "id": "lightning_evo_core",
   "evolution": true,
   "name": "Tempest Core",
-  "icon": "🌩",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     0

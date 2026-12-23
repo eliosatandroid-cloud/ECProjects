@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "haste",
   "name": "Swift Prayer",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     2,
     1

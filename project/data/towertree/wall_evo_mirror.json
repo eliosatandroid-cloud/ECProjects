@@ -3,7 +3,7 @@
   "id": "wall_evo_mirror",
   "evolution": true,
   "name": "Mirror Stone",
-  "icon": "🪞",
+  "icon": "art/icons/set/mirror.svg",
   "pos": [
     3,
     1

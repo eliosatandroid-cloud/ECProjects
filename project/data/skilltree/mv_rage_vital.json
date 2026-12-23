@@ -2,7 +2,7 @@
  "id": "mv_rage_vital",
  "branch": "beast_rage",
  "name": "Wild Heart",
- "icon": "❤",
+ "icon": "art/icons/set/heart.svg",
  "pos": [
   1,
   2

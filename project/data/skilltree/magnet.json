@@ -2,7 +2,7 @@
   "id": "magnet",
   "branch": "fortune",
   "name": "Magnet",
-  "icon": "🧲",
+  "icon": "art/icons/set/magnet.svg",
   "pos": [
     2,
     2

@@ -1,7 +1,7 @@
 {
  "id": "fire_bolt",
  "name": "Fire Bolt",
- "icon": "🔥",
+ "icon": "art/icons/skills/fire_bolt.svg",
  "type": "projectile",
  "damage": 13,
  "damageType": "fire",

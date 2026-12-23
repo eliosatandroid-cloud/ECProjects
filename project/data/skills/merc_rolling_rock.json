@@ -1,7 +1,7 @@
 {
  "id": "merc_rolling_rock",
  "name": "Rolling Rock",
- "icon": "🪨",
+ "icon": "art/icons/skills/merc_rolling_rock.svg",
  "type": "projectile",
  "damage": 34,
  "damageType": "seismic",

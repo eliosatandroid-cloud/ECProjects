@@ -2,7 +2,7 @@
  "id": "el_fire",
  "branch": "fire",
  "name": "Fire Affinity",
- "icon": "🔥",
+ "icon": "art/icons/set/flame.svg",
  "pos": [
   1,
   1

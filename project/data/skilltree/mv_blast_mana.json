@@ -2,7 +2,7 @@
   "id": "mv_blast_mana",
   "branch": "blast",
   "name": "Inspiring Chord",
-  "icon": "🔷",
+  "icon": "art/icons/set/mana.svg",
   "pos": [
     1,
     4

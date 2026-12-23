@@ -1,6 +1,6 @@
 // v39: the drawing under the world map (mission board): land, woods, hills, river, the dark valley and the rift. Units: 100 across, 62.5 down, as "map" in the region files (y x 0.625).
 // The roads and mission nodes are drawn over it by ui.js.
-export const VIEW = { x: -7, y: -2.2, w: 107 };
+export const VIEW = { x: -7, y: -2.2, w: 107, h: 66.9 };
 let art = null;
 const f = (v) => +v.toFixed(2);
 function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -36,24 +36,24 @@ export function mapArt() {
       <radialGradient id="wm-glow"><stop offset="0" stop-color="#8affc8" stop-opacity=".75"/><stop offset="1" stop-color="#8affc8" stop-opacity="0"/></radialGradient>
       <linearGradient id="wm-val" x1="0" x2="1"><stop offset="0" stop-color="#3c3a48"/><stop offset=".7" stop-color="#2c2840"/><stop offset="1" stop-color="#241a48"/></linearGradient>
     </defs>
-    <rect x="-20" y="-20" width="140" height="110" class="paper"/>
-    <path class="sea" d="M130 -20 L130 90 L64 90 L66 66 Q70 62 74 58 Q78 55 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 L104 -20 Z"/>
-    <path class="land-meadow" d="M-20 -4 Q4 -6 16 1 Q22 6 19 12 Q10 13 -2 11 L-20 12 Z"/>
+    <rect x="-90" y="-60" width="300" height="190" class="paper"/>
+    <path class="sea" d="M210 -60 L210 130 L64 130 L66 66 Q70 62 74 58 Q78 55 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 L110 -60 Z"/>
+    <path class="land-meadow" d="M-90 -4 Q4 -6 16 1 Q22 6 19 12 Q10 13 -2 11 L-90 12 Z"/>
     <path class="land-hill" d="M17 -3 Q28 -7 38 -1 Q41 5 36 9.4 Q28 11.6 20.4 9.8 Q15.4 5 17 -3 Z"/>
-    <path class="land-forest" d="M-20 12 Q4 9.6 12 12.6 Q15 17 22 18 Q31 19 35 24 Q37.6 31 33 36 Q32 44 24 46.6 Q12 49.4 2 46.4 L-20 47 Z"/>
+    <path class="land-forest" d="M-90 12 Q4 9.6 12 12.6 Q15 17 22 18 Q31 19 35 24 Q37.6 31 33 36 Q32 44 24 46.6 Q12 49.4 2 46.4 L-90 47 Z"/>
     <path class="land-deep" d="M15 22 Q20 17.6 28 20 Q32.6 25 30 31 Q25 36.4 18 34 Q12 28 15 22 Z"/>
     <path class="land-shrine" d="M-7 13 Q4 9.8 11 13 Q13 17 9 20.4 Q0 22.6 -7 20 Z"/>
     <path class="land-plain" d="M27 33.4 Q36 29.6 42.6 33.4 Q45 40 40 44 Q31 46.4 26 42 Q24.6 37 27 33.4 Z"/>
-    <path class="land-rock" d="M-20 48 Q6 45 16 46.6 Q26 45 38 48 Q45 53 43 66 L43 90 L-20 90 Z"/>
+    <path class="land-rock" d="M-90 48 Q6 45 16 46.6 Q26 45 38 48 Q45 53 43 66 L43 130 L-90 130 Z"/>
     <g class="art-hill">${rz(5, 18.4, -1, 18, 9.4, 1, mesa, 4.1)}${pal}${tent(22.9, 6, 0.8)}${tent(29.3, 5.6, 0.8)}</g>
     <g class="art-mt">${[[29.4, 12.6, 0.95], [33.4, 13.6, 0.8], [20.6, 13.4, 0.8], [25.6, 12, 1.25], [31.4, 15, 1.05], [36, 15.6, 0.7]].map(([x, y, k]) => peak(x, y, k, true)).join('')}</g>
-    <path class="riv-b" d="M-20 36.4 Q-8 36 0 33.6 Q6 34.6 10 31.4 Q14 28.4 19 29.6 Q24 31.4 28 27.4 Q31 24.6 36 23.4 Q40 22.4 44 24"/><path class="riv" d="M-20 36.4 Q-8 36 0 33.6 Q6 34.6 10 31.4 Q14 28.4 19 29.6 Q24 31.4 28 27.4 Q31 24.6 36 23.4 Q40 22.4 44 24"/>
+    <path class="riv-b" d="M-90 37 Q-8 37 0 33.6 Q6 34.6 10 31.4 Q14 28.4 19 29.6 Q24 31.4 28 27.4 Q31 24.6 36 23.4 Q40 22.4 44 24"/><path class="riv" d="M-90 37 Q-8 37 0 33.6 Q6 34.6 10 31.4 Q14 28.4 19 29.6 Q24 31.4 28 27.4 Q31 24.6 36 23.4 Q40 22.4 44 24"/>
     <g class="art-tr">${trees}</g>
     <circle cx="5.6" cy="14.6" r="4.6" fill="url(#wm-glow)"/><g class="art-sh"><path d="M8 15.8 h2.6 v-.4 h-2.6 Z M8.3 15.4 v-1.2 h.35 v1.2 Z M9.95 15.4 v-1.2 h.35 v1.2 Z"/><path class="rf" d="M7.8 14.2 L9.3 13 L10.8 14.2 Z"/></g>
     <g class="art-cv"><path class="mt" d="M7.9 41 Q8.2 37.6 10.6 37.4 Q13.2 37.6 13.4 41 Z"/><path class="ho" d="M9.4 41 Q9.5 38.9 10.7 38.8 Q11.9 39 11.9 41 Z"/></g>
     <g class="art-cl">${[[13.6, 45.4], [15.4, 45.9], [17.2, 46.1], [19, 46.2], [20.8, 46.1], [22.6, 45.8], [24.4, 45.4]].map(([x, y], i) => `<path d="M${x - 0.9} ${y} h1.8 l-.2 ${1.5 + (i % 3) * 0.3} h-1.3 Z"/>`).join('')}<path class="tp" d="M12.7 45.4 L14.5 45.4 L16.3 45.9 L21.7 45.9 L23.5 45.6 L25.3 45.4"/></g>
     <g class="art-rk">${rz(13, 27, 32.6, 15, 10.4, 0.95, rock, 2.8)}</g>
-    <path class="val" d="M-9 52 L-3 49.6 L1 51 L5 49 L10 50.4 L15 49.2 L19 51 L23 50.6 L26 53.6 L25.4 57 L21 57.6 L17 56 L12 57.4 L7 56 L2 57.6 L-3 56.4 L-9 57.6 Z"/><path class="val-l" d="M-9 52 L-3 49.6 L1 51 L5 49 L10 50.4 L15 49.2 L19 51 L23 50.6 L26 53.6"/>
+    <path class="val" d="M-90 53 L-9 52 L-3 49.6 L1 51 L5 49 L10 50.4 L15 49.2 L19 51 L23 50.6 L26 53.6 L25.4 57 L21 57.6 L17 56 L12 57.4 L7 56 L2 57.6 L-3 56.4 L-90 57.6 Z"/><path class="val-l" d="M-90 53 L-9 52 L-3 49.6 L1 51 L5 49 L10 50.4 L15 49.2 L19 51 L23 50.6 L26 53.6"/>
     <g class="val-s">${[[-3, 53], [1.6, 54.4], [4.6, 52.2], [14.8, 52.4], [18, 54.4], [21.4, 53]].map(([x, y]) => `<path d="M${x} ${y + 1.2} v-1.7 l-.7 -.7 M${x} ${y} l.8 -.9"/>`).join('')}${[[2.6, 51.6], [16.4, 51.2], [20, 52.2]].map(([x, y]) => `<path class="bt" d="M${x - 0.7} ${y} q.35 -.5 .7 0 q.35 -.5 .7 0"/>`).join('')}</g>
     <ellipse cx="31.8" cy="57.2" rx="7" ry="4.5" fill="url(#wm-void)"/><g class="vd"><path d="${swirl(5.6, 1.5, 0.4)}"/><path d="${swirl(5.6, 1.5, 3.54)}"/></g><g class="vs">${[[26.8, 54.6, 0.5], [36.6, 54.4, 0.6], [37.4, 59.6, 0.45], [27, 60.4, 0.55], [31, 52.6, 0.4], [34.6, 61, 0.4]].map(([x, y, k]) => `<path d="M${x} ${f(y - k * 1.4)} l${k} ${f(k * 1.4)} l${-k} ${f(k * 1.4)} l${-k} ${f(-k * 1.4)} Z"/>`).join('')}</g>
     <g class="art-br"><path d="M31.4 22.3 l4.4 4.4 l-1.2 1.2 l-4.4 -4.4 Z" class="dk"/><path class="tw" d="M29.5 22.6 v-2.3 h.4 v.4 h.4 v-.4 h.5 v.4 h.4 v-.4 h.4 v2.3 Z M35.2 29.3 v-2.3 h.4 v.4 h.4 v-.4 h.5 v.4 h.4 v-.4 h.4 v2.3 Z"/></g>

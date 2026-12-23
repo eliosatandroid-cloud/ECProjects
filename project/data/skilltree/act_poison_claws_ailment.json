@@ -2,7 +2,7 @@
  "id": "act_poison_claws_ailment",
  "branch": "poison_claws",
  "name": "Wasting Venom",
- "icon": "☠",
+ "icon": "art/icons/set/skull.svg",
  "pos": [
   2,
   2

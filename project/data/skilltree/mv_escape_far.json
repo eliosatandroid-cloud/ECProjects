@@ -2,7 +2,7 @@
   "id": "mv_escape_far",
   "branch": "escape",
   "name": "Long Legs",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     0,
     1

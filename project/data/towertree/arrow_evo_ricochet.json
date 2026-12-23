@@ -3,7 +3,7 @@
   "id": "arrow_evo_ricochet",
   "evolution": true,
   "name": "Wild Ricochets",
-  "icon": "🔁",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     4,
     3

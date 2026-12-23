@@ -2,7 +2,7 @@
  "id": "atk_bard_form_frost_hymn",
  "branch": "attack",
  "name": "Frost Hymn",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_hymn.svg",
  "pos": [
   0,
   3

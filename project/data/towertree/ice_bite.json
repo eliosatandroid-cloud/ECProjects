@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_bite",
   "name": "Frostbite",
-  "icon": "❄",
+  "icon": "art/icons/set/flake.svg",
   "pos": [
     0,
     0

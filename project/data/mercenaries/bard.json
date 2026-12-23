@@ -3,7 +3,7 @@
   "order": 2,
   "name": "Bard",
   "title": "Songsmith",
-  "icon": "♪",
+  "icon": "art/icons/set/note.svg",
   "model": "merc_bard",
   "color": "#ffe08a",
   "description": "A cheerful wanderer in a dark coat who plays the lute. Always knows Echo Note, and two songs that help every hero near him (a different two for every bard).",
@@ -46,7 +46,7 @@
   ],
   "basic": {
     "name": "Echo Note",
-    "icon": "♪",
+    "icon": "art/icons/set/note.svg",
     "description": "A bobbing ball of music that bursts on a monster."
   },
   "pool": [
@@ -61,7 +61,7 @@
     "might": {
       "song": "aura_might",
       "name": "Song of Might",
-      "icon": "⚔",
+      "icon": "art/icons/set/swords.svg",
       "description": "Heroes near him hit harder.",
       "empower": {
         "name": "Anthem of Might",
@@ -74,7 +74,7 @@
     "flames": {
       "song": "aura_flames",
       "name": "Song of Flames",
-      "icon": "🔥",
+      "icon": "art/icons/set/flame.svg",
       "description": "Heroes near him deal extra fire damage.",
       "empower": {
         "name": "Anthem of Flames",
@@ -87,7 +87,7 @@
     "frost": {
       "song": "aura_frost",
       "name": "Song of Frost",
-      "icon": "❄",
+      "icon": "art/icons/set/flake.svg",
       "description": "Heroes near him deal extra cold damage.",
       "empower": {
         "name": "Anthem of Frost",
@@ -100,7 +100,7 @@
     "storms": {
       "song": "aura_storms",
       "name": "Song of Storms",
-      "icon": "⚡",
+      "icon": "art/icons/set/bolt.svg",
       "description": "Heroes near him deal extra lightning damage.",
       "empower": {
         "name": "Anthem of Storms",
@@ -113,7 +113,7 @@
     "rest": {
       "song": "aura_rest",
       "name": "Song of Rest",
-      "icon": "💤",
+      "icon": "art/icons/set/sleep.svg",
       "description": "Heroes near him heal and gain mana faster.",
       "empower": {
         "name": "Anthem of Rest",

@@ -2,7 +2,7 @@
   "id": "act_fireball_master",
   "branch": "fireball",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

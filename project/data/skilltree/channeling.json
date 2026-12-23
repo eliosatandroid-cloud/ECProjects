@@ -2,7 +2,7 @@
   "id": "channeling",
   "branch": "spellcasting",
   "name": "Channeling",
-  "icon": "🌊",
+  "icon": "art/icons/set/water.svg",
   "pos": [
     2,
     2

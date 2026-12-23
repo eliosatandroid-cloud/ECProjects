@@ -2,7 +2,7 @@
  "id": "atk_mage_master",
  "branch": "attack",
  "name": "Weapon Master",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   4

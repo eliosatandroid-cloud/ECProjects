@@ -2,7 +2,7 @@
   "id": "act_arrow_rain_power",
   "branch": "arrow_rain",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

@@ -2,7 +2,7 @@
   "id": "act_summon_golem_haste",
   "branch": "summon_golem",
   "name": "Quick Rites",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

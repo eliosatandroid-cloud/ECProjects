@@ -3,7 +3,7 @@
   "merc": "archer",
   "branch": "rain",
   "name": "More Arrows",
-  "icon": "➕",
+  "icon": "art/icons/set/plus.svg",
   "pos": [
     2,
     1

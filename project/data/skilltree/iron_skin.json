@@ -2,7 +2,7 @@
   "id": "iron_skin",
   "branch": "survival",
   "name": "Iron Skin",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     2,
     1

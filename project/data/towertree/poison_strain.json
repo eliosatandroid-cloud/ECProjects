@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_strain",
   "name": "Virulent Strain",
-  "icon": "💢",
+  "icon": "art/icons/set/impact.svg",
   "pos": [
     0,
     1

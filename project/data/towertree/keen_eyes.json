@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "keen_eyes",
   "name": "Keen Eyes",
-  "icon": "👁",
+  "icon": "art/icons/set/eye.svg",
   "pos": [
     5,
     1

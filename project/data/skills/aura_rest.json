@@ -1,7 +1,7 @@
 {
   "id": "aura_rest",
   "name": "Song of Rest",
-  "icon": "♬",
+  "icon": "art/icons/skills/aura_rest.svg",
   "type": "aura",
   "aura": true,
   "color": "#7dffb0",

@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "general",
   "name": "Keen Eye",
-  "icon": "🎯",
+  "icon": "art/icons/set/target.svg",
   "pos": [
     0,
     3

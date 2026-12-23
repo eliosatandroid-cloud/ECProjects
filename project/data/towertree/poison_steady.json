@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_steady",
   "name": "Heavy Base",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     4,
     4

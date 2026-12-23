@@ -2,7 +2,7 @@
   "id": "mv_blast",
   "branch": "blast",
   "name": "Blast",
-  "icon": "📯",
+  "icon": "art/icons/skills/blast.svg",
   "pos": [
     1,
     0

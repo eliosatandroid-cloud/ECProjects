@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_turn",
   "name": "Greased Pivot",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     1,
     4

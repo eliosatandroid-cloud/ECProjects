@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_focus",
  "branch": "tearing_claws",
  "name": "Focus",
- "icon": "🔷",
+ "icon": "art/icons/set/mana.svg",
  "pos": [
   1,
   2

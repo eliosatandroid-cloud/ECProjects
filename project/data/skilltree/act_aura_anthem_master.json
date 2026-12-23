@@ -2,7 +2,7 @@
   "id": "act_aura_anthem_master",
   "branch": "aura_anthem",
   "name": "Resonance",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     2

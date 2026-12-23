@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_power",
  "branch": "tearing_claws",
  "name": "Empower",
- "icon": "💥",
+ "icon": "art/icons/set/burst.svg",
  "pos": [
   0,
   1

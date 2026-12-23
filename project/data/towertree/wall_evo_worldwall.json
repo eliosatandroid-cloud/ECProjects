@@ -3,7 +3,7 @@
   "id": "wall_evo_worldwall",
   "evolution": true,
   "name": "World Wall",
-  "icon": "🌍",
+  "icon": "art/icons/set/planet.svg",
   "pos": [
     2,
     4

@@ -3,7 +3,7 @@
   "merc": "cleric",
   "branch": "rolling_rock",
   "name": "Landslide",
-  "icon": "🌟",
+  "icon": "art/icons/set/star.svg",
   "pos": [
     1,
     2

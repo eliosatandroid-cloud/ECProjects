@@ -3,7 +3,7 @@
   "id": "arrow_evo_windwall",
   "evolution": true,
   "name": "Wind Wall",
-  "icon": "🌪",
+  "icon": "art/icons/set/tornado.svg",
   "pos": [
     4,
     1

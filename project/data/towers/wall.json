@@ -2,7 +2,7 @@
   "id": "wall",
   "order": 9,
   "name": "Stone Wall",
-  "icon": "🧱",
+  "icon": "art/icons/set/bricks.svg",
   "color": "#a89f90",
   "model": "tower_wall",
   "cost": 20,
@@ -24,7 +24,7 @@
     {
       "id": "spikes",
       "name": "Spiked Stones",
-      "icon": "✴",
+      "icon": "art/icons/set/spark.svg",
       "description": "+5% of melee damage taken is reflected at the attacker per rank.",
       "cost": {
         "base": 2,
@@ -37,7 +37,7 @@
     {
       "id": "mortar",
       "name": "Hard Mortar",
-      "icon": "🛡",
+      "icon": "art/icons/set/shield.svg",
       "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
       "cost": {
         "base": 2,

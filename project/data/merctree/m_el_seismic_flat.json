@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "el_seismic",
   "name": "Stone Touch",
-  "icon": "🪨",
+  "icon": "art/icons/set/rock.svg",
   "pos": [
     1,
     0

@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_deep",
   "name": "Deep Freeze",
-  "icon": "🥶",
+  "icon": "art/icons/set/frozen.svg",
   "pos": [
     2,
     3

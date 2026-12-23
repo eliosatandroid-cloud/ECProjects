@@ -1,7 +1,7 @@
 {
  "id": "frost_shard",
  "name": "Frost Shard",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_shard.svg",
  "type": "projectile",
  "damage": 11,
  "damageType": "cold",

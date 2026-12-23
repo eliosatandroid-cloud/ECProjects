@@ -2,7 +2,7 @@
   "id": "act_summon_golem_master",
   "branch": "summon_golem",
   "name": "Mastery",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     3

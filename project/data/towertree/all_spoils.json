@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "all_spoils",
   "name": "Spoils of War",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     2,
     3

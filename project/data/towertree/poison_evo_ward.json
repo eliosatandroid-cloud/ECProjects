@@ -3,7 +3,7 @@
   "id": "poison_evo_ward",
   "evolution": true,
   "name": "Antidote Lining",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     4,
     3

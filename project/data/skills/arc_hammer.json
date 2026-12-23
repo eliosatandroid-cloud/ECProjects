@@ -1,7 +1,7 @@
 {
   "id": "arc_hammer",
   "name": "Arc Hammer",
-  "icon": "⚡",
+  "icon": "art/icons/skills/arc_hammer.svg",
   "type": "melee",
   "damage": 20,
   "damageType": "lightning",

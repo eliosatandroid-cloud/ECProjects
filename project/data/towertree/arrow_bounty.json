@@ -2,7 +2,7 @@
   "tree": "arrow",
   "id": "arrow_bounty",
   "name": "Bounty Board",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     0,
     4

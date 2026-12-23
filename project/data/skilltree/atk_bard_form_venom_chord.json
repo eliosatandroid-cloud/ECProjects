@@ -2,7 +2,7 @@
  "id": "atk_bard_form_venom_chord",
  "branch": "attack",
  "name": "Venom Chord",
- "icon": "☣",
+ "icon": "art/icons/skills/venom_chord.svg",
  "pos": [
   2,
   3

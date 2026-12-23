@@ -3,7 +3,7 @@
   "id": "rock_evo_bedrock",
   "evolution": true,
   "name": "Bedrock",
-  "icon": "⛰",
+  "icon": "art/icons/set/mountain.svg",
   "pos": [
     4,
     1

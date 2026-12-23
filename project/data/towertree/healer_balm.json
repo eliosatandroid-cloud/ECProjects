@@ -2,7 +2,7 @@
   "tree": "healer",
   "id": "healer_balm",
   "name": "Healing Balm",
-  "icon": "🌿",
+  "icon": "art/icons/set/leaf.svg",
   "pos": [
     0,
     0

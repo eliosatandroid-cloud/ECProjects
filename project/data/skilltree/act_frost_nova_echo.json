@@ -2,7 +2,7 @@
   "id": "act_frost_nova_echo",
   "branch": "frost_nova",
   "name": "Echoing Nova",
-  "icon": "〰",
+  "icon": "art/icons/set/wave.svg",
   "pos": [
     3,
     2

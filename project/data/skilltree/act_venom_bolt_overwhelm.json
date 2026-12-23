@@ -2,7 +2,7 @@
   "id": "act_venom_bolt_overwhelm",
   "branch": "venom_bolt",
   "name": "Overwhelm",
-  "icon": "🌀",
+  "icon": "art/icons/set/swirl.svg",
   "pos": [
     2,
     3

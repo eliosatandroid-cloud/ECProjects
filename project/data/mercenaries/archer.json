@@ -3,7 +3,7 @@
   "order": 1,
   "name": "Archer",
   "title": "Marksman",
-  "icon": "🏹",
+  "icon": "art/icons/set/bow.svg",
   "model": "merc_archer",
   "color": "#9fe8a0",
   "description": "A steady hunter with a longbow. Always knows Quick Shot, and two more tricks from his quiver (a different two for every archer).",
@@ -48,7 +48,7 @@
   ],
   "basic": {
     "name": "Quick Shot",
-    "icon": "➶",
+    "icon": "art/icons/set/arrow.svg",
     "description": "Steady arrows at the nearest monster."
   },
   "pool": [
@@ -63,7 +63,7 @@
     "rain": {
       "base": "arrow_rain",
       "name": "Arrow Rain",
-      "icon": "☔",
+      "icon": "art/icons/set/rain.svg",
       "cooldown": 10,
       "damage": 12,
       "count": 12,
@@ -80,7 +80,7 @@
     "fire_arrow": {
       "base": "fire_arrow",
       "name": "Fire Arrow",
-      "icon": "🔥",
+      "icon": "art/icons/set/flame.svg",
       "cooldown": 4.5,
       "damage": 24,
       "explode": {
@@ -100,7 +100,7 @@
     "frost_arrow": {
       "base": "frost_arrow",
       "name": "Frost Arrow",
-      "icon": "❄",
+      "icon": "art/icons/set/flake.svg",
       "cooldown": 4.5,
       "damage": 20,
       "description": "An icy arrow that chills and slows.",
@@ -116,7 +116,7 @@
     "fan": {
       "base": "multishot",
       "name": "Fan of Arrows",
-      "icon": "⇶",
+      "icon": "art/icons/set/arrows.svg",
       "cooldown": 6,
       "damage": 10,
       "amount": 5,
@@ -137,7 +137,7 @@
     "venom_arrow": {
       "base": "venom_arrow",
       "name": "Venom Arrow",
-      "icon": "🧪",
+      "icon": "art/icons/set/flask.svg",
       "cooldown": 4.5,
       "damage": 18,
       "description": "Poison that eats through armour over time.",

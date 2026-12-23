@@ -2,7 +2,7 @@
   "id": "act_aura_haste_reach",
   "branch": "aura_haste",
   "name": "Reach",
-  "icon": "⭕",
+  "icon": "art/icons/set/area.svg",
   "pos": [
     2,
     1

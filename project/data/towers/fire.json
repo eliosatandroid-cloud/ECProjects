@@ -2,7 +2,7 @@
   "id": "fire",
   "order": 3,
   "name": "Fire Tower",
-  "icon": "🔥",
+  "icon": "art/icons/set/flame.svg",
   "color": "#ff7a2a",
   "model": "tower_fire",
   "cost": 75,
@@ -71,7 +71,7 @@
     {
       "id": "twin_flames",
       "name": "Twin Flames",
-      "icon": "🔥",
+      "icon": "art/icons/set/flame.svg",
       "description": "+12% chance per rank to throw an extra fireball at another enemy.",
       "cost": {
         "base": 2,
@@ -84,7 +84,7 @@
     {
       "id": "blast",
       "name": "Blast Radius",
-      "icon": "💥",
+      "icon": "art/icons/set/burst.svg",
       "description": "+20% explosion and fire area per rank.",
       "cost": {
         "base": 2,
@@ -97,7 +97,7 @@
     {
       "id": "wildfire",
       "name": "Wildfire",
-      "icon": "♨",
+      "icon": "art/icons/set/flame.svg",
       "description": "The ground burns +1 s longer and +25% hotter per rank.",
       "cost": {
         "base": 2,

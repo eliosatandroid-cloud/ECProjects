@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_corrode",
   "name": "Corrosion",
-  "icon": "🫠",
+  "icon": "art/icons/set/melt.svg",
   "pos": [
     1,
     3

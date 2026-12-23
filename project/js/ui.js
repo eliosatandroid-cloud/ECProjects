@@ -1,12 +1,13 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
-import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { nightOpen } from './night.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
 import { capBonus } from './world.js';
-import { TYPES, typeName, typeIcon, mastery, schoolOf } from './dmg.js';
-import { iconHtml, setIcon } from './icon.js';
+import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
+import { iconHtml, setIcon, pic } from './icon.js';
+const typeIcon = (D, t) => { const i = typeIconRaw(D, t); return i ? iconHtml(i) : ''; };
 import { cleanCode, qrSvg, scanQR } from './net.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +32,6 @@ function statName(k) {
   return { minionDamage: 'Minion damage', minionLife: 'Minion health', minionRate: 'Minion attack speed', minionSpeed: 'Minion speed', lifeLeech: 'Life leech', lifeOnKill: 'Life per kill', armourPierce: 'Armour ignored', extraProj: 'Extra shots', extraHits: 'Extra hits', pierce: 'Pierce', attackArc: 'Wider swings (°)', splash: 'Shockwave' }[k] || k;
 }
 
-const RES_ICON = { physical: '🛡', fire: '🔥', cold: '❄', poison: '☠', arcane: '✦', lightning: '⚡', seismic: '〰' };
 
 /** "sets on fire, up to 4.0 s (from 10% of the target's health)" plus the tree's bonuses. */
 function critEffectText(D, type, ce) {
@@ -50,6 +50,7 @@ export class UI {
     this.game = game;
     this.data = game.data; this.profile = game.profile;
     this.screen = 'boot';
+    for (const e of document.querySelectorAll('[data-pic]')) setIcon(e, pic(e.dataset.pic)); // v40: drawn icons on the battle buttons
     this.regionSel = null; this.diff = 1;
     this.heroTab = 'class'; this.towerTab = 'all'; this.towerEvo = false;
     this.coopRegion = null; this.coopDiff = 1;
@@ -128,7 +129,7 @@ export class UI {
     this.screen = id;
     this.updateMercButtons();
     if (id === 'title') this.renderTitle();
-    if (id === 'regions') this.renderRegions();
+    if (id === 'regions') { this.mapView = null; this.renderRegions(); }
     if (id === 'hero') this.renderHero();
     if (id === 'towers') this.renderTowers();
     if (id === 'settings') this.renderSettings();
@@ -244,8 +245,9 @@ export class UI {
       nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" x="${(r.map.label || [0, -2.3])[0]}" y="${(r.map.label || [0, -2.3])[1]}">${esc(r.name)}</text></g>`;
     }
     const [hx, hy] = home && home.map ? pos(home) : [6, 4];
-    const V = this.mapView || (this.mapView = { ...VIEW });
-    const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${V.w * 0.625}" preserveAspectRatio="xMidYMid meet" class="wmap">
+    if (!this.mapView) { const [fx, fy] = pos(D.regions[this.mapFocus]), W = $('world-map').clientWidth || 900; this.mapView = { x: 0, y: 0, w: Math.max(44, Math.min(66, W / 11)) }; const V = this.mapView; this.clampMap(fx - V.w / 2, fy - V.w * this.mapRatio() / 2, V.w); } // v40: opens close to the mission you are at
+    const V = this.mapView, vh = V.w * this.mapRatio();
+    const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${vh}" preserveAspectRatio="xMidYMid meet" class="wmap">
       ${mapArt()}
       <g class="roads">${roads}</g>
       <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">Haven</text></g>
@@ -279,19 +281,20 @@ export class UI {
 
   /** v17: zoom (wheel, pinch, buttons) and drag on the world map; the view is a viewBox kept between redraws. */
   setMapView(z, fx = 0.5, fy = 0.5) {
-    const V = this.mapView, w = Math.max(18, Math.min(VIEW.w, V.w / z)), h = w * 0.625;
-    const cx = V.x + V.w * fx, cy = V.y + V.w * 0.625 * fy;
-    this.clampMap(cx - w * fx, cy - h * fy, w); V.w = w;
-    const svg = $('world-map').querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${h}`);
+    const V = this.mapView, q = this.mapRatio(), w = Math.max(18, Math.min(Math.max(VIEW.w, VIEW.h / q), V.w / z));
+    this.clampMap(V.x + V.w * fx - w * fx, V.y + V.w * q * fy - w * q * fy, w); V.w = w;
+    const svg = $('world-map').querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * q}`);
   }
-  clampMap(x, y, w) { const V = this.mapView; V.x = Math.max(VIEW.x, Math.min(VIEW.x + VIEW.w - w, x)); V.y = Math.max(VIEW.y, Math.min(VIEW.y + (VIEW.w - w) * 0.625, y)); }
+  /** Height of the map's frame for a width of 1 (v40: the map fills all of it). */
+  mapRatio() { const e = $('world-map'); return e && e.clientWidth > 40 ? Math.max(0.25, Math.min(1.6, e.clientHeight / e.clientWidth)) : 0.625; }
+  clampMap(x, y, w) { const V = this.mapView, h = w * this.mapRatio(), c = (v, a, b) => (b < a ? (a + b) / 2 : Math.max(a, Math.min(b, v))); V.x = c(x, VIEW.x, VIEW.x + VIEW.w - w); V.y = c(y, VIEW.y, VIEW.y + VIEW.h - h); }
   wireMapZoom() {
     const host = $('world-map');
-    host.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = +b.dataset.wz; if (!k) { this.mapView = { ...VIEW }; this.setMapView(1); } else this.setMapView(k > 0 ? 1.4 : 1 / 1.4); }));
+    host.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = +b.dataset.wz; if (!k) this.setMapView(0.01); else this.setMapView(k > 0 ? 1.4 : 1 / 1.4); }));
     if (host.dataset.zoomWired) return;
     host.dataset.zoomWired = '1';
     // where a screen point falls inside the drawn map (0..1 across and down), letterboxing allowed for
-    const frac = (cx, cy) => { const svg = host.querySelector('svg.wmap'), r = svg.getBoundingClientRect(), s = Math.min(r.width / 100, r.height / 62.5), w = 100 * s, h = 62.5 * s, ox = r.left + (r.width - w) / 2, oy = r.top + (r.height - h) / 2; return [Math.max(0, Math.min(1, (cx - ox) / w)), Math.max(0, Math.min(1, (cy - oy) / h)), w]; };
+    const frac = (cx, cy) => { const r = host.querySelector('svg.wmap').getBoundingClientRect(); return [Math.max(0, Math.min(1, (cx - r.left) / r.width)), Math.max(0, Math.min(1, (cy - r.top) / r.height)), r.width]; };
     host.addEventListener('wheel', (e) => { e.preventDefault(); const [fx, fy] = frac(e.clientX, e.clientY); this.setMapView(e.deltaY < 0 ? 1.15 : 1 / 1.15, fx, fy); }, { passive: false });
     const pts = new Map(); let pinch = 0, last = null, moved = 0;
     host.addEventListener('pointerdown', (e) => { if (e.target.closest('.wm-zoom')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; moved = 0; this.mapDragged = false; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
@@ -308,7 +311,7 @@ export class UI {
       this.mapDragged = true;
       const [, , wpx] = frac(e.clientX, e.clientY), V = this.mapView, k = V.w / wpx;
       this.clampMap(V.x - dx * k, V.y - dy * k, V.w);
-      const svg = host.querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * 0.625}`);
+      const svg = host.querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * this.mapRatio()}`);
     });
     const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { last = null; setTimeout(() => { this.mapDragged = false; }, 0); } };
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
@@ -774,11 +777,11 @@ export class UI {
         const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
         const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
-        const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : '<div class="slotno muted">Aura</div>'}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><span class="drag" title="Hold and drag to reorder">☰</span><button data-mv="1" title="Move down">▼</button></div>` : '';
+        const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : '<div class="slotno muted">Aura</div>'}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><button data-mv="1" title="Move down">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><button data-mv="1" title="Move down">▼</button></div>` : '';
         return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon || b.icon)}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
-        if (e.target.closest('.order-btns') || performance.now() - (this.dragJustEnded || 0) < 300) return;
+        if (e.target.closest('.order-btns')) return;
         const b = branches.find((x) => x.id === el.dataset.branch);
         this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero');
       }));
@@ -863,7 +866,7 @@ export class UI {
             `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
             (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">Granted by your ${esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || 'item')}: no need to learn it (learn it to upgrade it)</div>` : '') +
             (n.gateTri ? `<div class="muted">Summoning points spent: ${summonPoints(D, P, n.id)} · next point needs ${n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2}</div>` : '') +
-            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : (P.hero['act_' + sk.id] ? `<div class="muted">${why ? 'Skipped for the buttons until you hold the weapon.' : 'Move it up the list to put it on a button.'}</div>` : '')) + '</div>';
+            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : '') + this.assignHtml(sk, why) + '</div>';
         }
       }
       if (formId && D.skills[formId]) {
@@ -893,6 +896,10 @@ export class UI {
     info.innerHTML = ih;
     const at = info.querySelector('#aura-toggle');
     if (at && n) at.addEventListener('click', () => { const id = n.branch; P.aura = P.aura === id ? null : id; P.auraOn = !!P.aura; saveProfile(P); this.toast(P.aura ? `${D.skills[id].name} is your aura` : 'No aura', P.aura ? 'It starts on in battle; the aura button turns it off and on' : '', 1.8); this.renderTree(treeKey); });
+    info.querySelectorAll('[data-assign]').forEach((b) => b.addEventListener('click', () => {
+      const id = n.branch, k = +b.dataset.assign, L = assignSkill(D, P, P.classId, id, k); if (!L) return;
+      this.saveSkillOrder(L); this.toast(`${D.skills[id].name}: ${k < 3 ? `button ${k + 1}` : `key ${k + 1}`}`, '', 1.4); this.game.sfx('click');
+    }));
     const ua = info.querySelector('#use-attack');
     if (ua) ua.addEventListener('click', () => {
       const id = n.unlockAttack || weaponAttack(D, P.classId, P);
@@ -922,7 +929,15 @@ export class UI {
     }
   }
 
-  /** Active skills: the player's own order (▲ ▼ or hold-and-drag ☰), saved per class. The top learned ones go on the buttons. */
+  /** v40: "put this skill on button 1 / 2 / 3 / key 4": each button shows what it holds now; the two skills change places. */
+  assignHtml(sk, why) {
+    const D = this.data, P = this.P; if (!learnedActives(D, P).includes(sk.id)) return '<div class="muted">Learn it to put it on a button.</div>';
+    if (why) return '<div class="muted">You can put it on a button once you hold the weapon.</div>';
+    const A = heroActives(D, P, P.classId), keys = P.settings.keys || {}, kn = (k) => String(keys['skill' + (k + 1)] || k + 1).toUpperCase();
+    return `<div class="assign"><b>Put it on</b><div class="assign-row">${[0, 1, 2, 3].map((k) => { const at = D.skills[A[k]], me = A[k] === sk.id; return `<button class="assign-btn${me ? ' on' : ''}" data-assign="${k}"${me || k >= A.length ? ' disabled' : ''} title="${at ? esc(at.name) : 'Learn more skills first'}"><span class="a-ic">${at ? iconHtml(at.icon, '★') : ''}</span><small>${me ? '✔ ' : ''}${k < 3 ? `Button ${k + 1}` : `Key ${kn(3)}`}</small></button>`; }).join('')}</div>${A.length > 1 ? '<div class="muted">The skill that is there now takes its place.</div>' : ''}</div>`;
+  }
+
+  /** Active skills: the player's own order (the buttons in a skill's description, or ▲ ▼), saved per class. The top learned ones go on the buttons. */
   saveSkillOrder(list) { const P = this.P; P.skillOrder = { ...(P.skillOrder || {}), [P.classId]: list }; saveProfile(P); this.renderTree('hero'); }
   wireSkillOrder(col, list) {
     col.querySelectorAll('[data-mv]').forEach((b) => b.addEventListener('click', (e) => {
@@ -931,43 +946,7 @@ export class UI {
       if (i < 0 || j < 0 || j >= list.length) return;
       const L = list.slice(); [L[i], L[j]] = [L[j], L[i]]; this.saveSkillOrder(L);
     }));
-    // drag to reorder (v12): grab the ☰ handle, or hold any row for a moment (phones), then slide it up or down
-    if (!col.dataset.noScrollHook) { col.dataset.noScrollHook = '1'; col.addEventListener('touchmove', (e) => { if (this.dragOrder) e.preventDefault(); }, { passive: false }); }
-    const rows = () => [...col.querySelectorAll('[data-branch]')].filter((x) => list.includes(x.dataset.branch));
-    const start = (item, pid, src) => {
-      const id = item.dataset.branch; let target = list.indexOf(id);
-      this.dragOrder = true; item.classList.add('dragging'); navigator.vibrate && navigator.vibrate(15);
-      try { src.setPointerCapture(pid); } catch (err) { /* ignore */ }
-      const move = (ev) => {
-        const items = rows(); target = items.length;
-        for (let k = 0; k < items.length; k++) { const r = items[k].getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { target = k; break; } }
-        items.forEach((x, k) => { x.style.borderTop = k === target && x !== item ? '2px solid var(--gold)' : ''; x.style.borderBottom = target === items.length && k === items.length - 1 && x !== item ? '2px solid var(--gold)' : ''; });
-        const r0 = col.getBoundingClientRect();
-        if (ev.clientY < r0.top + 30) col.scrollTop -= 8; else if (ev.clientY > r0.bottom - 30) col.scrollTop += 8;
-      };
-      const up = (ev) => {
-        src.removeEventListener('pointermove', move); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', up);
-        this.dragOrder = false; this.dragJustEnded = performance.now();
-        if (ev.type === 'pointercancel') { this.renderTree('hero'); return; }
-        const from = list.indexOf(id), L = list.filter((x) => x !== id);
-        L.splice(target > from ? target - 1 : target, 0, id);
-        this.saveSkillOrder(L);
-      };
-      src.addEventListener('pointermove', move); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', up);
-    };
-    col.querySelectorAll('.drag').forEach((h) => h.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); start(h.closest('[data-branch]'), e.pointerId, h); }));
-    for (const item of rows()) {
-      item.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.order-btns, .drag') || e.button > 0) return;
-        const x0 = e.clientX, y0 = e.clientY;
-        const cancel = () => { clearTimeout(tm); item.removeEventListener('pointermove', mv); item.removeEventListener('pointerup', cancel); item.removeEventListener('pointercancel', cancel); };
-        const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) cancel(); };
-        const tm = setTimeout(() => { cancel(); start(item, e.pointerId, item); }, 420);
-        item.addEventListener('pointermove', mv); item.addEventListener('pointerup', cancel); item.addEventListener('pointercancel', cancel);
-      });
-    }
   }
-
 
   treeZoom() { return Math.min(1.6, Math.max(0.4, +(this.P.settings.treeZoom || 1))); }
   zoomHtml() { return `<div class="tree-zoom-pin"><div class="tree-zoom"><button class="btn tiny" data-zoom="-1" title="Zoom out">−</button><span>${Math.round(this.treeZoom() * 100)}%</span><button class="btn tiny" data-zoom="1" title="Zoom in">+</button></div></div>`; }
@@ -1177,7 +1156,7 @@ export class UI {
     const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
     const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
     const M = P.merc, md = M && D.mercenaries[M.type];
-    const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${esc(md.basic ? md.basic.icon + ' ' + md.basic.name : '')}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
+    const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${md.basic ? `${iconHtml(md.basic.icon, '')} ${esc(md.basic.name)}` : ''}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
     const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${iconHtml(t.icon, '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
     $('tavern-body').innerHTML = `<div class="trade-col"><h3>Your mercenary</h3>${mine}<h3>For hire</h3><div class="merc-cards">${cards}</div></div>`;
     $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
@@ -1215,9 +1194,9 @@ export class UI {
     const view = $('merc-tree-view'), col = $('merc-branches'), info = $('merc-node-info');
     if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = '<div class="muted">No mercenary yet. Hire one at the 🍺 Tavern in Haven.</div>'; return; }
     const nodes = mercNodes(D, P), skills = mercSkillList(D, P);
-    const branches = [{ id: 'general', name: 'General', icon: '⭐', sub: 'Health, armour, speed' }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: 'Basic attack' },
+    const branches = [{ id: 'general', name: 'General', icon: pic('star'), sub: 'Health, armour, speed' }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: 'Basic attack' },
       ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? 'Song' : k.kind === 'bless' ? 'Blessing' : k.kind === 'heal' ? 'Heal' : 'Skill', emp: k.empowered })),
-      ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIcon(D, el) || '✦', sub: 'Damage type' }))];
+      ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIconRaw(D, el) || '✦', sub: 'Damage type' }))];
     if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
     const pts = (b) => mercBranchPoints(D, M, b);
     col.innerHTML = `<div class="merc-head"><b>${iconHtml(def.icon, '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${iconHtml(b.icon)}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
@@ -1251,7 +1230,7 @@ export class UI {
         (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
         (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
     } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
-    else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${esc(typeIcon(D, el) || '')} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
+    else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${typeIcon(D, el)} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
     else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
     const n = this.selMercNode && D.merctree[this.selMercNode];
     if (n) {
@@ -1283,7 +1262,7 @@ export class UI {
     for (let i = 0; i < 3; i++) {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
-      setIcon(b.querySelector('.ic'), s ? s.icon || '★' : '🔒');
+      setIcon(b.querySelector('.ic'), s ? s.icon || '★' : pic('lock'));
       b.title = s ? `${s.name}: ${s.description}` : 'Learn active skills in Hero → Active skills';
     }
     const atk = D.skills[w.P.attack];
@@ -1430,7 +1409,7 @@ export class UI {
       { // v18: the mercenary's stance (follow you / defend the base)
         const b = $('stance-btn'), has = !!(w.P.profile && w.P.profile.merc) && !w.village, st = w.P.mercStance === 'defend' ? 'defend' : 'follow';
         b.classList.toggle('hidden', !has);
-        if (has && this.lastStance !== st) { this.lastStance = st; b.classList.toggle('on', st === 'defend'); b.querySelector('.ic').textContent = st === 'defend' ? '🛡' : '👣'; b.querySelector('.amt').textContent = st === 'defend' ? 'Defend' : 'Follow'; b.title = st === 'defend' ? 'Mercenary is defending the base (click: follow me)' : 'Mercenary is following you (click: defend the base)'; }
+        if (has && this.lastStance !== st) { this.lastStance = st; b.classList.toggle('on', st === 'defend'); setIcon(b.querySelector('.ic'), pic(st === 'defend' ? 'shield' : 'boot')); b.querySelector('.amt').textContent = st === 'defend' ? 'Defend' : 'Follow'; b.title = st === 'defend' ? 'Mercenary is defending the base (click: follow me)' : 'Mercenary is following you (click: defend the base)'; }
       }
       $('hud-mp-txt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana || 0)}`;
       $('hud-mp').parentNode.classList.toggle('low', weak);
@@ -1526,6 +1505,8 @@ export class UI {
         rows.push(['Damage', `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], ['Rate', `${S.rate.toFixed(2)}/s`]);
         if ((S.extra || []).length) rows.push(['Also deals', S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
         if (A.type === 'nova') rows.push(['Ring', `${S.radius.toFixed(1)} m`]); else rows.push(['Range', `${S.range.toFixed(1)} m`]);
+        if (S.minRange) rows.push(['Dead zone', `closer than ${S.minRange.toFixed(1)} m`]); // v41
+        if (S.flight > 1.01) rows.push(['Time in the air', `+${Math.round((S.flight - 1) * 100)}%`]);
         if (w.night) rows.push(['🌙 In the dark', `${((A.type === 'nova' ? S.radius : S.range) * w.nightRange).toFixed(1)} m`]); // v35
       }
       if (S.splash) rows.push(['Impact area', `${S.splash.toFixed(1)} m`]);
@@ -1542,7 +1523,7 @@ export class UI {
       if (S.armourPierce) rows.push(['Ignores armour', `${Math.round(S.armourPierce * 100)}%`]);
       if (S.reflect) rows.push(['Reflect', `${Math.round(S.reflect * 100)}%`]);
       const res = Object.entries(S.resist || {}).filter(([, v]) => v > 0);
-      if (res.length) rows.push(['Resist', res.map(([k, v]) => `${RES_ICON[k] || k.slice(0, 4)} ${Math.round(v * 100)}%`).join(' ')]);
+      if (res.length) rows.push(['Resist', res.map(([k, v]) => `${typeIcon(D, k) || k.slice(0, 4)} ${Math.round(v * 100)}%`).join(' ')]);
       if (S.critResist) rows.push(['Crit resist', `${Math.round(S.critResist * 100)}%`]);
       if (S.regen || S.regenCombat) rows.push(['Regen', `${((S.regen || 0) * 100).toFixed(1)}%/s${S.regenCombat ? ` · ${(S.regenCombat * 100).toFixed(1)}%/s in fights` : ''}`]);
       html += `<div class="tstats">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}<span>Health</span><span id="p-hptxt"></span></div>`;

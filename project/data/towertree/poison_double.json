@@ -2,7 +2,7 @@
   "tree": "poison",
   "id": "poison_double",
   "name": "Double Spit",
-  "icon": "⇶",
+  "icon": "art/icons/set/arrows.svg",
   "pos": [
     2,
     2

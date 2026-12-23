@@ -3,7 +3,7 @@
   "merc": "all",
   "branch": "general",
   "name": "Quick Hands",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     1

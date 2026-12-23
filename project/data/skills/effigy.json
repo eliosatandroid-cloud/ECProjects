@@ -1,7 +1,7 @@
 {
  "id": "effigy",
  "name": "Effigy",
- "icon": "🎎",
+ "icon": "art/icons/skills/effigy.svg",
  "type": "decoy",
  "movement": "summoner",
  "color": "#cfd2e0",

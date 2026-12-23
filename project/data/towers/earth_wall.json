@@ -3,7 +3,7 @@
   "hidden": true,
   "order": 99,
   "name": "Earth Wall",
-  "icon": "⛰",
+  "icon": "art/icons/set/mountain.svg",
   "color": "#8a6a44",
   "model": "earth_wall",
   "cost": 0,

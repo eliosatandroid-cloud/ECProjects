@@ -3,7 +3,7 @@
   "id": "wall_evo_bulwark",
   "evolution": true,
   "name": "Unbreakable",
-  "icon": "⚓",
+  "icon": "art/icons/set/anchor.svg",
   "pos": [
     0,
     1

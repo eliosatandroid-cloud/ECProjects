@@ -2,7 +2,7 @@
   "id": "act_dive_strike_ailment",
   "branch": "dive_strike",
   "name": "Staggering Blows",
-  "icon": "⚔",
+  "icon": "art/icons/set/swords.svg",
   "pos": [
     2,
     2

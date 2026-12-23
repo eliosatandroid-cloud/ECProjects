@@ -1,7 +1,7 @@
 {
  "id": "spin_dance",
  "name": "Spinning Dance",
- "icon": "🌀",
+ "icon": "art/icons/skills/spin_dance.svg",
  "type": "spindance",
  "movement": "harlequin",
  "weaponNot": [

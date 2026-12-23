@@ -3,7 +3,7 @@
   "id": "ice_evo_rime",
   "evolution": true,
   "name": "Rime Armour",
-  "icon": "🛡",
+  "icon": "art/icons/set/shield.svg",
   "pos": [
     4,
     1

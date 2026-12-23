@@ -2,7 +2,7 @@
   "id": "act_hex_of_rot_power",
   "branch": "hex_of_rot",
   "name": "Empower",
-  "icon": "💥",
+  "icon": "art/icons/set/burst.svg",
   "pos": [
     0,
     1

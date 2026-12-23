@@ -1,7 +1,7 @@
 {
  "id": "summon_wisp",
  "name": "Will-o'-Wisp",
- "icon": "🔮",
+ "icon": "art/icons/skills/summon_wisp.svg",
  "type": "summon",
  "active": true,
  "damageType": "arcane",

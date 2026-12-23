@@ -2,7 +2,7 @@
  "id": "act_tearing_claws_master",
  "branch": "tearing_claws",
  "name": "Mastery",
- "icon": "👑",
+ "icon": "art/icons/set/crown.svg",
  "pos": [
   1,
   3

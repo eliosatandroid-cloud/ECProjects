@@ -2,7 +2,7 @@
   "id": "act_multishot_3",
   "branch": "multishot",
   "name": "Spread Fire",
-  "icon": "⇶",
+  "icon": "art/icons/set/arrows.svg",
   "pos": [
     2,
     1

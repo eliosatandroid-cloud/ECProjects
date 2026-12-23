@@ -2,7 +2,7 @@
   "tree": "arcane",
   "id": "arcane_execute",
   "name": "Unmaking",
-  "icon": "⚱",
+  "icon": "art/icons/set/tomb.svg",
   "pos": [
     0,
     3

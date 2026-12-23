@@ -2,7 +2,7 @@
   "id": "act_summon_golem_speed",
   "branch": "summon_golem",
   "name": "Swiftness",
-  "icon": "👟",
+  "icon": "art/icons/set/boot.svg",
   "pos": [
     2,
     2

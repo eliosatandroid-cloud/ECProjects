@@ -1,7 +1,7 @@
 {
  "id": "frost_arrow",
  "name": "Frost Arrow",
- "icon": "❄",
+ "icon": "art/icons/skills/frost_arrow.svg",
  "type": "projectile",
  "damage": 11,
  "damageType": "cold",

@@ -151,6 +151,8 @@ a `gain…` node → the gem of the type it adds.
 learned (and only counts) once the tower has `towers.evolutionGate` points in its primary tree; each point also makes the tower look stronger.
 Extra stats for them (all `add`): `markChance`, `markAmp`, `markDuration` (Hunter's Mark: marked monsters take +amp damage from everything),
 `pierceChance` (a bolt through the whole line, 150% damage), `shred` (armour melted per hit), `aftershock` (second impact, share of damage),
+`flight` (mult; lobbing towers: stones stay in the air longer and fly higher), `deadZone` (metres round the tower it cannot aim into, on top of
+the 1 m it stands on; a tower file can also set `attack.minRange`),
 `shards` (shards per impact; over 1 = more), `combust` (monsters dying while burning explode for this share of their max health),
 `shatter` (bonus damage to frozen monsters), `chillField` (seconds of slowing field per pulse), `echo` (chance of a second pulse),
 `spikes` (wall: damage per second as a share of its max health to monsters against it), `regenCombat` (wall: share of max health
@@ -458,3 +460,18 @@ The drawing under the world map is `js/worldmap.js`.
 `equip`: what a monster built on a hero model holds, e.g. `{ "mainHand": { "item": "war_bow", "model": "item_queen_bow" } }`.
 
 **The stranger of the night**: `night.guestWeight` in `game.json` (1 = like an average monster of the level), `"guest": false` = none; `"nightGuest": false` in a region, `"noNight": true` in a monster file keep it out.
+
+## v40 additions
+
+* **Icons** are SVG files now: `art/icons/skills/<skill>.svg` (a full square) and `art/icons/set/<name>.svg` (loose symbols). Use them in any `"icon"` field by their path; emoji still work.
+  Your own: any SVG, PNG, JPG or WebP; see `art/README.txt`. The build puts each picture into the bundle once (`"__pics"`), however many nodes use it.
+  `python3 tools/gen_icons.py` draws the shipped ones again (files you replaced are left alone); with `--data` it also turns emoji in the data into pictures.
+* **Spirals** (models of gates: `portal`, `gate_temple`, `gate_void`): `"swirl": [{ "pos": [x, y, z], "r": [half height, half width], "colors": [rim, middle, heart], "speed": 1 }]`. Drawn by a small shader (`FS_SWIRL` in `js/gl/renderer.js`), so the Model editor shows the ring without it. A gate model's `emitters` work now too.
+* **Towers** and the portal: `python3 tools/gen_towers.py` wrote `tower_*.json`, `portal.json` and `portal_broken.json`; running it again replaces edits made by hand.
+
+## v41 additions
+
+* **Smooth terrain** (`js/terrain.js`): the tiles are still squares for walking and building; only the drawing is cut along smooth lines. Nothing to set: it works from a region's `shape`, `drop`, `pools`, `river` and `mountains`.
+  `drop.rock` / `drop.rock2` colour the cliff, `mountains[].color` / `color2` / `snow` the mountains and cave walls (`height`, `depth`, `gap` as before; `step` is no longer used).
+* **High Arc** (`data/towertree/rock_evo_higharc.json`): four effects per point, each can be changed: `range`, `damage`, `flight` (time in the air) and `deadZone` (metres).
+* **Line of fire**: tiles blocked by scenery stop shots; water, a drop, towers and the camp do not. Hail, bombs and thrown stones come from above and need no clear line.

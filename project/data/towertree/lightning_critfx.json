@@ -2,7 +2,7 @@
   "tree": "lightning",
   "id": "lightning_critfx",
   "name": "Static Charge",
-  "icon": "⚡",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     3,
     2

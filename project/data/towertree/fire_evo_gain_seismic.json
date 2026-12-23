@@ -3,7 +3,7 @@
   "id": "fire_evo_gain_seismic",
   "evolution": true,
   "name": "Eruption",
-  "icon": "🌋",
+  "icon": "art/icons/set/volcano.svg",
   "pos": [
     3,
     2

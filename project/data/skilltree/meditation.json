@@ -2,7 +2,7 @@
   "id": "meditation",
   "branch": "mana",
   "name": "Meditation",
-  "icon": "🧘",
+  "icon": "art/icons/set/meditate.svg",
   "pos": [
     0,
     1

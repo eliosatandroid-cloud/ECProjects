@@ -2,7 +2,7 @@
  "id": "atk_summoner_impact",
  "branch": "attack",
  "name": "Piercing",
- "icon": "📌",
+ "icon": "art/icons/set/pin.svg",
  "pos": [
   2,
   2

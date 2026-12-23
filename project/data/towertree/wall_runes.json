@@ -2,7 +2,7 @@
   "tree": "wall",
   "id": "wall_runes",
   "name": "Warding Runes",
-  "icon": "✦",
+  "icon": "art/icons/set/spark.svg",
   "pos": [
     8,
     0

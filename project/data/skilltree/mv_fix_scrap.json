@@ -2,7 +2,7 @@
   "id": "mv_fix_scrap",
   "branch": "quick_fix",
   "name": "Scrap Charge",
-  "icon": "💣",
+  "icon": "art/icons/set/bomb.svg",
   "pos": [
     1,
     1

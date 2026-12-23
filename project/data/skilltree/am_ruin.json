@@ -2,7 +2,7 @@
  "id": "am_ruin",
  "branch": "attack_mastery",
  "name": "Ruinous Blows",
- "icon": "💢",
+ "icon": "art/icons/set/impact.svg",
  "pos": [
   2,
   3

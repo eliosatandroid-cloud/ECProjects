@@ -1,7 +1,7 @@
 {
  "id": "venom_arrow",
  "name": "Venom Arrow",
- "icon": "🧪",
+ "icon": "art/icons/skills/venom_arrow.svg",
  "type": "projectile",
  "damage": 12,
  "damageType": "poison",

@@ -2,7 +2,7 @@
  "id": "atk_summoner_thrift",
  "branch": "attack",
  "name": "Economy of Motion",
- "icon": "🔷",
+ "icon": "art/icons/set/mana.svg",
  "pos": [
   1,
   2

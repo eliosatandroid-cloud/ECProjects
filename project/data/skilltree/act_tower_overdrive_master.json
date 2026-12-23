@@ -2,7 +2,7 @@
   "id": "act_tower_overdrive_master",
   "branch": "tower_overdrive",
   "name": "Grand Design",
-  "icon": "👑",
+  "icon": "art/icons/set/crown.svg",
   "pos": [
     1,
     4

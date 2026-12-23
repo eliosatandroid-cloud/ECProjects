@@ -2,7 +2,7 @@
   "tree": "all",
   "id": "mastery_turn",
   "name": "Turret Mastery",
-  "icon": "🔄",
+  "icon": "art/icons/set/cycle.svg",
   "pos": [
     6,
     2

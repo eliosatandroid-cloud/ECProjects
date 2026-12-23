@@ -3,7 +3,7 @@
   "tree": "rock",
   "branch": "rock_cheap",
   "name": "Bulk Orders",
-  "icon": "📦",
+  "icon": "art/icons/set/crate.svg",
   "pos": [
     4,
     1

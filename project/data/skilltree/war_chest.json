@@ -2,7 +2,7 @@
   "id": "war_chest",
   "branch": "fortune",
   "name": "War Chest",
-  "icon": "💰",
+  "icon": "art/icons/set/gold.svg",
   "pos": [
     2,
     1

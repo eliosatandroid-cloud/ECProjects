@@ -2,7 +2,7 @@
   "id": "act_dive_strike",
   "branch": "dive_strike",
   "name": "Dive Strike",
-  "icon": "➹",
+  "icon": "art/icons/skills/dive_strike.svg",
   "pos": [
     1,
     0

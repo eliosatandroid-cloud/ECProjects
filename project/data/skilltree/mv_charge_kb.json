@@ -2,7 +2,7 @@
  "id": "mv_charge_kb",
  "branch": "shield_charge",
  "name": "Bulldoze",
- "icon": "🐂",
+ "icon": "art/icons/set/bull.svg",
  "pos": [
   2,
   2

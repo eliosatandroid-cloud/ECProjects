@@ -2,7 +2,7 @@
   "id": "act_spinning_strike_haste",
   "branch": "spinning_strike",
   "name": "Haste",
-  "icon": "⏱",
+  "icon": "art/icons/set/clock.svg",
   "pos": [
     1,
     1

@@ -3,7 +3,7 @@
   "id": "wall_evo_fortress",
   "evolution": true,
   "name": "Fortress",
-  "icon": "🏰",
+  "icon": "art/icons/set/tower.svg",
   "pos": [
     2,
     2

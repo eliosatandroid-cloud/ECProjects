@@ -2,7 +2,7 @@
   "id": "mv_effigy_last",
   "branch": "effigy",
   "name": "Lasting Straw",
-  "icon": "⌛",
+  "icon": "art/icons/set/hourglass.svg",
   "pos": [
     0,
     1

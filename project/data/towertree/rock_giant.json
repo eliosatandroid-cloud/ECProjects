@@ -2,7 +2,7 @@
   "tree": "rock",
   "id": "rock_giant",
   "name": "Giantbreaker",
-  "icon": "🗡",
+  "icon": "art/icons/set/dagger.svg",
   "pos": [
     1,
     2

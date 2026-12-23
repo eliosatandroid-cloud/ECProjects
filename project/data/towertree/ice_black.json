@@ -2,7 +2,7 @@
   "tree": "ice",
   "id": "ice_black",
   "name": "Black Ice",
-  "icon": "⚫",
+  "icon": "art/icons/set/ice.svg",
   "pos": [
     0,
     1

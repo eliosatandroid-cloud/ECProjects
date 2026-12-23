@@ -3,7 +3,7 @@
   "id": "lightning_evo_sky",
   "evolution": true,
   "name": "Skyfather",
-  "icon": "🌩",
+  "icon": "art/icons/set/bolt.svg",
   "pos": [
     2,
     4
