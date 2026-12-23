@@ -107,7 +107,7 @@ export class FxLayer {
     else if (st === 'spark') this.sparkRing(e.x, e.z, r, c);
     else if (st === 'fire') { this.sparkRing(e.x, e.z, r, c); this.embers(e.x, e.z, r * 0.8, this.cfg.fire.embers * 2, this.cfg.fire.rise); }
     else if (st === 'poison') { this.add({ s: S.wave, mode: 'flat', x: e.x, y: 0.12, z: e.z, s0: 0.4, s1: r * 1.05, c, dur: 0.6, hold: 1 }); for (let i = 0; i < 22; i++) { const q = R() * TAU, u = Math.sqrt(R()) * r; if (!this.few) this.bubble(e.x + Math.cos(q) * u, e.z + Math.sin(q) * u, 0.3); } }
-    else if (st === 'claw') { const n = 3, a = ((e.arc || 120) * Math.PI) / 180, dir = sk && sk.fxSweep ? sk.fxSweep : R() < 0.5 ? 1 : -1; if (e.ring) for (let i = 0; i < n; i++) this.slash(e.x, e.z, R() * TAU, r * (1 - i * 0.2), Math.PI * 1.6, c, 0.7 + i * 0.25, dir); else for (let i = 0; i < n; i++) this.slash(e.x, e.z, e.face, (r + 0.25) * (1 - i * 0.19), a * (1 - i * 0.08), c, 1.12 - i * 0.2, dir, (sk && sk.fxDelay) || 0, 0.5); } // v29: three blades, three cuts
+    else if (st === 'claw') { const n = 3, a = ((e.arc || 120) * Math.PI) / 180, hv = this.s.heroViews && this.s.heroViews.get(e.pid || (this.s.world && this.s.world.me)), sw = hv && hv.act && hv.act.anim.sweep, dir = sw === 2 ? 1 : sw || (sk && sk.fxSweep) || (R() < 0.5 ? 1 : -1); if (sw && !e.ring) this.rake(e, r, a, c, sw, (sk && sk.fxDelay) || 0); else if (e.ring) for (let i = 0; i < n; i++) this.slash(e.x, e.z, R() * TAU, r * (1 - i * 0.2), Math.PI * 1.6, c, 0.7 + i * 0.25, dir); else for (let i = 0; i < n; i++) this.slash(e.x, e.z, e.face, (r + 0.25) * (1 - i * 0.19), a * (1 - i * 0.08), c, 1.12 - i * 0.2, dir, (sk && sk.fxDelay) || 0, 0.5); } // v29: three blades, three cuts
     else if (st === 'cracks') this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: r, c: hexToRgb(this.cfg.cracks.color), a: 0.85, dur: this.cfg.cracks.life, rot: R() * TAU, slow: 1 });
     else if (e.ring) { this.slash(e.x, e.z, R() * TAU, r, Math.PI * 1.7, c); this.slash(e.x, e.z, R() * TAU, r * 0.8, Math.PI * 1.3, c, 0.6); }
     else this.slash(e.x, e.z, e.face, r + 0.25, ((e.arc || 120) * Math.PI) / 180, c, 0.95, sk && sk.fxSweep, sk && sk.fxDelay);
@@ -129,6 +129,12 @@ export class FxLayer {
 
   /** A curved cut that fills the swing's real reach; the blade of it grows thicker with the reach too (v25). sweep: 1 from the hero's left to right, -1 the other way. */
   slash(x, z, face, range, arc, c, y = 0.95, sweep = 0, delay = 0, thin = 1) { const f = this.cfg.slash; this.add({ s: S.slash, mode: 'arc', x, y, z, face, range, arc, flip: sweep || (R() < 0.5 ? 1 : -1), tilt: sweep ? 0.12 : rnd(-0.35, 0.35), th: thin * Math.min(range * 0.55, f.thickness * Math.max(1, range / 2.6)), c, a: f.alpha, add: 0.35, dur: f.life, delay }); }
+
+  /** v35: a claw's rake, the way that claw goes: three marks close together, slanting down across the front. sweep: 1 or -1 (right or left claw), 2: both at once, crossed. */
+  rake(e, r, a, c, sweep, delay) {
+    const pale = c.map((v) => v * 0.45 + 0.55), f = this.cfg.slash;
+    for (const d of sweep === 2 ? [1, -1] : [sweep]) for (let i = 0; i < 3; i++) this.add({ s: S.slash, mode: 'arc', x: e.x, y: 1.32 - i * 0.24, z: e.z, face: e.face - d * 0.12, range: (r + 0.42) * (1 - i * 0.13), arc: a * (sweep === 2 ? 0.8 : 1.05), flip: d, tilt: d * 0.5, th: 0.17 + r * 0.05, c: i === 1 ? pale : c, a: 1, add: 0.45, dur: f.life * 1.15, delay: delay + i * 0.018 });
+  }
 
   /** Listen to one thing the game reports. */
   event(e) {

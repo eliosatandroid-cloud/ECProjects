@@ -1,5 +1,6 @@
 {
   "id": "portal",
+  "lamp": { "color": "#8f6bff", "r": 5, "power": 0.85, "flicker": 0.3 },
   "parts": [
     { "name": "pillarL", "pos": [0, 1.4, -1.7], "shape": "box", "size": [0.6, 2.8, 0.6], "color": "#6e7078" },
     { "name": "pillarR", "pos": [0, 1.4,  1.7], "shape": "box", "size": [0.6, 2.8, 0.6], "color": "#6e7078" },

@@ -119,7 +119,7 @@ export class HostSession {
   lobbyState() {
     const G = this.game, P = G.profile;
     return {
-      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue !== false, max: this.maxPlayers,
+      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue !== false, night: G.ui.coopNightOn(), max: this.maxPlayers,
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }
@@ -128,17 +128,17 @@ export class HostSession {
   allReady() { return [...this.links.values()].every((L) => L.ready); }
 
   /** Start the game for everyone. */
-  start(regionId, difficulty, extraEnch, rogue = true) {
+  start(regionId, difficulty, extraEnch, rogue = true, night = false) {
     const G = this.game, P = G.profile;
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
     const seed = (Math.random() * 1e9) | 0;
     this.inGame = true;
     this.moved = { e: new Changes(), m: new Changes(), p: new Changes(8), t: new Changes(20) };
     for (const L of this.links.values()) Object.assign(L, { sec: {}, sent: { enemies: new Set(), projs: new Set(), towers: new Map() }, ev: [], cd: {}, inQ: 0, ack: 0, ackAt: 0 });
-    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, ro: rogue ? 1 : 0, players, you: L.pid }); }
+    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, ro: rogue ? 1 : 0, nt: night ? 1 : 0, players, you: L.pid }); }
     // the host plays with its full profile (its gems stay its own)
     players[0].profile = P;
-    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, rogue, me: 'p1', coop: true });
+    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, rogue, night, me: 'p1', coop: true });
     this.snapT = 0;
   }
 
@@ -193,7 +193,7 @@ export class HostSession {
     const S = L.sent, ws = w.waveState, r = { t: 'r' }; let any = false;
     const put = (k, v, sig = v) => { const q = JSON.stringify(sig); if (L.sec[k] !== q) { L.sec[k] = q; r[k] = v; any = true; } };
     const add = (k, v) => { if (v.length) { r[k] = v; any = true; } };
-    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.active ? 1 : 0)).join('')); put('cm', Math.round(w.cavern.maxHp));
+    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', Math.round(w.cavern.maxHp));
     { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? ws.cur.pattern : '', nx: ws.next ? { w: ws.next.wave, p: ws.next.pattern, b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
     put('bf', w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null);
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? h.aura : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
@@ -296,7 +296,7 @@ export class ClientSession {
     this.link = null;
     if (this.inGame && G.world && !G.world.over) {
       this.inGame = false;
-      G.world.over = { reason: 'host', why, wave: G.world.wave, kills: G.world.kills, gems: { ...G.world.run.gems }, time: G.world.t, region: G.world.region.id, difficulty: G.world.difficulty, coop: true };
+      G.world.over = { reason: 'host', why, wave: G.world.wave, kills: G.world.kills, gems: { ...G.world.run.gems }, time: G.world.t, region: G.world.region.id, difficulty: G.world.difficulty, night: G.world.night, coop: true };
     } else if (!this.inGame) { G.ui.toast('Disconnected', why, 4); G.leaveCoop(true); }
   }
 
@@ -308,7 +308,7 @@ export class ClientSession {
     const G = this.game;
     this.inGame = true; this.ready = false;
     const players = m.players.map((p) => (p.pid === m.you ? { ...p, profile: G.profile } : p));
-    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, rogue: m.ro !== 0, me: m.you, coop: true, remote: true });
+    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, rogue: m.ro !== 0, night: !!m.nt, me: m.you, coop: true, remote: true });
     this.tick = 1 / ((G.data.game.coop && G.data.game.coop.snapshotRate) || 20);
     this.shots = new Map(); this.trail = []; this.inQ = 0; this.stay = 0;
     this.clock = { list: [], base: 0, want: this.tick * 2, delay: this.tick * 2, at: 0, last: 0 };
@@ -341,7 +341,7 @@ export class ClientSession {
     if (r.wv !== undefined) { w.wave = r.wv; for (const P of w.players.values()) P.run.wave = r.wv; }
     if (r.kl !== undefined) w.kills = r.kl;
     if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: r.ws.cur } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: r.ws.nx.p, boss: r.ws.nx.b } : null; }
-    if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; });
+    if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; g.dead = r.ga[i] === '2'; });
     if (r.cm) w.cavern.maxHp = r.cm;
     if (r.bf !== undefined) w.buff = r.bf ? { name: r.bf.n, color: r.bf.c, until: r.bf.u } : null;
     if (r.hs) {

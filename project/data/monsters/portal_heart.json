@@ -1,0 +1,19 @@
+{
+ "id": "portal_heart",
+ "name": "Portal",
+ "note": "v35: the heart of a portal. Not a real monster: it never moves or attacks, and appears at every gate once the wave 10 boss is beaten.",
+ "portal": true,
+ "model": "portal_heart",
+ "scale": 1,
+ "radius": 1.15,
+ "hp": 330,
+ "speed": 0,
+ "armour": 10,
+ "knockbackResist": 1,
+ "fly": {
+  "height": 0.35,
+  "bob": 0.12
+ },
+ "xp": 0,
+ "cost": 0
+}

@@ -1,0 +1,26 @@
+{
+ "id": "fireflies",
+ "note": "A few fireflies over the grass (v35): only sparks and a soft light.",
+ "lamp": {
+  "color": "#c6ff72",
+  "r": 2.8,
+  "power": 0.38,
+  "flicker": 0.8
+ },
+ "parts": [],
+ "emitters": [
+  {
+   "offset": [
+    0,
+    0.55,
+    0
+   ],
+   "color": "#dcff7a",
+   "rate": 2.4,
+   "rise": 0.22,
+   "life": 2.4,
+   "size": 0.11,
+   "spread": 3
+  }
+ ]
+}

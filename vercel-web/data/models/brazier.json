@@ -1,0 +1,193 @@
+{
+ "id": "brazier",
+ "note": "An iron fire basket on three legs, for the nights (v35).",
+ "lamp": {
+  "color": "#ff9e48",
+  "r": 6.2,
+  "power": 1.05,
+  "flicker": 0.7
+ },
+ "parts": [
+  {
+   "name": "leg0",
+   "shape": "tube",
+   "points": [
+    [
+     0.28660094673768177,
+     0,
+     0.08865606199840186
+    ],
+    [
+     0.11464037869507271,
+     0.62,
+     0.035462424799360744
+    ],
+    [
+     0.22928075739014542,
+     0.98,
+     0.07092484959872149
+    ]
+   ],
+   "radius": 0.028,
+   "color": "#2f2b2c",
+   "detail": 5
+  },
+  {
+   "name": "leg1",
+   "shape": "tube",
+   "points": [
+    [
+     -0.220078875258945,
+     0,
+     0.20387566962430242
+    ],
+    [
+     -0.08803155010357801,
+     0.62,
+     0.08155026784972097
+    ],
+    [
+     -0.17606310020715601,
+     0.98,
+     0.16310053569944194
+    ]
+   ],
+   "radius": 0.028,
+   "color": "#2f2b2c",
+   "detail": 5
+  },
+  {
+   "name": "leg2",
+   "shape": "tube",
+   "points": [
+    [
+     -0.06652207147873687,
+     0,
+     -0.2925317316227042
+    ],
+    [
+     -0.02660882859149475,
+     0.62,
+     -0.11701269264908166
+    ],
+    [
+     -0.0532176571829895,
+     0.98,
+     -0.23402538529816333
+    ]
+   ],
+   "radius": 0.028,
+   "color": "#2f2b2c",
+   "detail": 5
+  },
+  {
+   "name": "bowl",
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.34,
+   "radiusBottom": 0.17,
+   "height": 0.26,
+   "detail": 8,
+   "color": "#3a3536"
+  },
+  {
+   "name": "rim",
+   "pos": [
+    0,
+    1.13,
+    0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "shape": "torus",
+   "radius": 0.34,
+   "tube": 0.03,
+   "detail": 10,
+   "color": "#4d4647"
+  },
+  {
+   "name": "coals",
+   "pos": [
+    0,
+    1.12,
+    0
+   ],
+   "shape": "cylinder",
+   "radiusTop": 0.29,
+   "radiusBottom": 0.29,
+   "height": 0.05,
+   "detail": 8,
+   "color": "#ff6a22",
+   "glow": 1
+  },
+  {
+   "name": "flame",
+   "pos": [
+    0,
+    1.36,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.2,
+   "height": 0.5,
+   "detail": 7,
+   "color": "#ff9a34",
+   "glow": 1
+  },
+  {
+   "name": "flame2",
+   "pos": [
+    0.09,
+    1.28,
+    0.08
+   ],
+   "rot": [
+    0,
+    0,
+    -10
+   ],
+   "shape": "cone",
+   "radius": 0.11,
+   "height": 0.32,
+   "detail": 6,
+   "color": "#ffc25a",
+   "glow": 1
+  },
+  {
+   "name": "core",
+   "pos": [
+    0,
+    1.29,
+    0
+   ],
+   "shape": "cone",
+   "radius": 0.11,
+   "height": 0.34,
+   "detail": 6,
+   "color": "#fff0b4",
+   "glow": 1
+  }
+ ],
+ "emitters": [
+  {
+   "offset": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#ffa63d",
+   "rate": 6,
+   "rise": 1.3,
+   "life": 0.7,
+   "size": 0.13,
+   "spread": 0.25
+  }
+ ]
+}

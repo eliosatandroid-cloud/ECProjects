@@ -29,7 +29,7 @@ export class Lights {
       this.stamp(L.flicker ? this.fire : this.calm, { x: x + (o[0] * c + (o[1] || 0) * q) * s, z: z + (-o[0] * q + (o[1] || 0) * c) * s, r: (L.r || 4) * Math.sqrt(s), c: this.colour(L) }, true); this.lit++;
     };
     for (const p of w.props) add(p.model, p.x, p.z, p.scale || 1, (-(p.rot || 0) * Math.PI) / 180);
-    for (const g of w.gates) add((w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', g.x, g.z);
+    for (const g of w.gates) if (!g.dead) add((w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', g.x, g.z);
     const c = w.cavern; if (c) add((w.region.defend && w.region.defend.model) || (w.G.cavern && w.G.cavern.model) || 'cavern', c.x, c.z);
     this.next = 0;
   }

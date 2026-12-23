@@ -719,3 +719,12 @@ body.village .vprompt.hidden { display: none; }
 .sk-tag.t-fire { background: #46261b; border-color: #e0703a; color: #ffd1b8; }
 .sk-tag.t-poison { background: #23361d; border-color: #77b84a; color: #dcf5c8; }
 .sk-tag.t-area, .sk-tag.t-nova { background: #3a3520; border-color: #c9a640; color: #fff0c0; }
+
+/* v35: night and portals */
+.rogue-tog.off { opacity: 0.55; cursor: default; }
+.night-tog input { accent-color: #8fa6ff; }
+.hud-portals { font-size: 12px; font-weight: 700; color: #d9c6ff; text-shadow: 0 1px 3px #000; }
+.portals-box { max-width: 460px; border-color: rgba(167, 123, 255, 0.6); }
+.portals-box h2 { color: #e2d2ff; }
+.portals-box p { margin: 0 0 6px; } .portals-box ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.35; font-size: 14px; }
+.mission-card .mc-night { color: #c3d0ff; }

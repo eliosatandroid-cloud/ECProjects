@@ -173,12 +173,19 @@ vec3 bend(vec3 p, vec3 q) { // q: the point (p itself, or the normal that belong
 }
 `;
 
+/** v34: a face painted on a head ("wrap": "face"): the picture has two halves, eyes open and eyes closed (f = 1 or 2). p: the point on the head, in metres. */
+const FACE = `vec3 faceOn(vec3 base, vec3 p, float f) {
+  float a = atan(-p.z, p.x + 0.06) / 2.5, v = (p.y + 0.135) / 0.24, e = min(0.5 - abs(a), min(v, 1.0 - v)); if (e <= 0.004) return base;
+  return mix(base, texture2D(u_tex, vec2((a + 0.5 + (f > 1.5 ? 1.0 : 0.0)) * 0.5, v)).rgb, smoothstep(0.004, 0.03, e));
+}
+`;
+
 /** Shared by all shaders of lit meshes (v33). */
 const LAMPS = `uniform sampler2D u_lamp; uniform vec4 u_lampP; // v33: lamps: offset, dots per metre, strength (0 = none)
 vec3 lamps(vec2 p, vec3 n, float y) { return u_lampP.w <= 0.0 ? vec3(0.0) : texture2D(u_lamp, (p + n.xz * 0.9) * u_lampP.z + u_lampP.xy).rgb * u_lampP.w * (0.75 + 0.35 * n.y) * (1.0 - 0.35 * smoothstep(0.5, 3.5, y)); } // (a side that faces the lamp looks up a brighter spot)
 `;
 
-return { program, BEND, LAMPS };
+return { program, BEND, FACE, LAMPS };
 })();
 __M["js/gl/comic.js"] = (function () {
 /**
@@ -186,7 +193,7 @@ __M["js/gl/comic.js"] = (function () {
  * These are methods added to the Renderer. Nothing here is compiled or run until setLook('comic' | 'light') is called;
  * with 'classic' the renderer uses its own original shaders.
  */
-const { program, BEND, LAMPS } = __M["js/gl/program.js"];
+const { program, BEND, LAMPS, FACE } = __M["js/gl/program.js"];
 
 const VS_MAIN = `
 attribute vec3 a_pos;
@@ -250,8 +257,8 @@ vec3 paintIt(vec3 b, float ny, float w){
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -272,7 +279,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
@@ -350,8 +357,8 @@ vec3 paintIt(vec3 b, float ny, float w){
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -373,7 +380,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
@@ -599,7 +606,7 @@ __M["js/gl/renderer.js"] = (function () {
 // planar (stencil-masked) shadows, additive point-sprite particles.
 // It is deliberately tiny and dependency free; swap it for three.js later if you wish.
 const { mat4 } = __M["js/gl/math.js"];
-const { program, BEND, LAMPS } = __M["js/gl/program.js"];
+const { program, BEND, LAMPS, FACE } = __M["js/gl/program.js"];
 const { comicMethods } = __M["js/gl/comic.js"];
 
 const VS_MAIN = `
@@ -637,8 +644,8 @@ uniform sampler2D u_noise;
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -658,7 +665,7 @@ ${LAMPS}void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
@@ -746,8 +753,8 @@ uniform sampler2D u_noise;
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -768,7 +775,7 @@ ${LAMPS}void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
@@ -1017,7 +1024,7 @@ class Renderer {
 
   /** A texture by its source (a data: URL, or a path such as art/textures/bricks.svg). SVG, PNG, JPG, WebP all work:
    *  the picture is drawn onto a 256 x 256 canvas (power of two, so it can repeat) and uploaded once, then shared. */
-  texture(src) {
+  texture(src, face) {
     this.textures = this.textures || new Map();
     let t = this.textures.get(src);
     if (t) return t;
@@ -1028,8 +1035,8 @@ class Renderer {
     const img = new Image();
     img.onload = () => {
       try {
-        const N = 256, c = document.createElement('canvas'); c.width = N; c.height = N;
-        const x = c.getContext('2d'); x.drawImage(img, 0, 0, N, N);
+        const N = face ? 512 : 256, W = face ? 1024 : N, c = document.createElement('canvas'); c.width = W; c.height = N;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, N);
         gl.bindTexture(gl.TEXTURE_2D, t.tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -1037,8 +1044,8 @@ class Renderer {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, face ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, face ? gl.CLAMP_TO_EDGE : gl.REPEAT);
         const an = gl.getExtension('EXT_texture_filter_anisotropic');
         if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
         t.ready = true;
@@ -1051,11 +1058,11 @@ class Renderer {
   }
 
   /** Set the texture uniforms for one geometry (geo.tex = { src, scale, strength } or null). */
-  bindTex(u, geo) {
-    const gl = this.gl, T = geo.tex, t = T && this.texture(T.src);
+  bindTex(u, geo, frame) {
+    const gl = this.gl, T = geo.tex, t = T && this.texture(T.src, T.face);
     if (t && t.ready) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex);
-      gl.uniform1i(u.u_tex, 0); gl.uniform3f(u.u_texP, 1, T.strength, 0); gl.uniform1f(u.u_texScale, T.scale);
+      gl.uniform1i(u.u_tex, 0); gl.uniform3f(u.u_texP, 1, T.strength, T.face ? frame || 1 : 0); gl.uniform1f(u.u_texScale, T.scale);
     } else gl.uniform3f(u.u_texP, 0, 0, 0);
   }
 
@@ -1147,7 +1154,7 @@ class Renderer {
     if (geo.subs) for (const s of geo.subs) this.draw(s, model, color, opts);
     if (!geo.count) return;
     this.bindMain(geo);
-    this.bindTex(u, geo);
+    this.bindTex(u, geo, opts && opts.frame);
     gl.uniformMatrix4fv(u.u_model, false, model || this.identity);
     gl.uniform3fv(u.u_color, color || [1, 1, 1]);
     this.setBend(u, opts && opts.bend, this.main);
@@ -1554,6 +1561,29 @@ function patch(pts, on, lift, steps, K = 3) {
   let a = null; for (let k = 1; k <= K; k++) { const b = ring(k), c = at(z0, y0); for (let j = 0; j < n; j++) { const q = (j + 1) % n; if (!a) tri(c, b[j], b[q]); else { tri(a[j], b[j], b[q]); tri(a[j], b[q], a[q]); } } a = b; }
   return t.finish();
 }
+/**
+ * v34: the head all heroes share (tools/paint_faces.py has a copy of these numbers: it paints the faces for this shape). Its own space:
+ * +X forward, eyes near height 0. Rows: height, front, back, middle, half width; those below the eyes are stretched to the chin.
+ */
+const HEAD = [[-0.0985, 0.0745, 0.05, 0.06, 0.004], [-0.0948, 0.081, 0.03, 0.053, 0.0165], [-0.088, 0.086, 0.004, 0.042, 0.0335], [-0.0785, 0.09, -0.026, 0.031, 0.051], [-0.0685, 0.0925, -0.05, 0.022, 0.065], [-0.056, 0.095, -0.074, 0.014, 0.0765], [-0.041, 0.0975, -0.093, 0.008, 0.0855], [-0.023, 0.0995, -0.107, 0.004, 0.0925], [-0.005, 0.1015, -0.119, 0.001, 0.0968], [0.015, 0.104, -0.126, 0, 0.0995], [0.04, 0.1085, -0.13, 0, 0.1005], [0.07, 0.1105, -0.13, -0.002, 0.1], [0.1, 0.104, -0.125, -0.005, 0.095], [0.128, 0.086, -0.107, -0.009, 0.08], [0.15, 0.054, -0.073, -0.012, 0.052], [0.164, 0.006, -0.03, -0.014, 0.006]];
+/** o: chin, eyes, nose, mouth = heights in metres; size, wide, jaw, sharp (the nose) = factors. */
+function head(o, seg = 40, steps = 3) {
+  const { chin = -0.1, eyes = 0.004, nose = -0.034, mouth = -0.066, size = 1, wide = 1, jaw = 1, sharp = 1 } = o, k = (0.01 - chin) / 0.1085, R = curve(HEAD, steps), g = (v, w) => Math.exp(-(v * v) / (w * w));
+  const P = R.map(([y0, xf, xb, xm, w0]) => {
+    const y = y0 < 0.01 ? 0.01 + (y0 - 0.01) * k : y0, w = w0 * wide * (y0 < 0 ? 1 + (jaw - 1) * Math.min(1, -y0 / 0.05) : 1), row = [];
+    for (let j = 0; j < seg; j++) { // more points in front than behind
+      const u = (j / seg) * 2 - 1, a = Math.PI * (u * 0.62 + 0.38 * u * u * u), c = Math.cos(a), s = Math.sin(a), n = c > 0 ? 2 / 2.25 : 1, z = w * Math.sign(s) * Math.pow(Math.abs(s), n);
+      let x = c > 0 ? xm + (xf - xm) * Math.pow(c, n) : xm + (xm - xb) * c;
+      if (c > 0) {
+        const d = y - nose; x += 0.0125 * sharp * g(d, d > 0 ? 0.017 : 0.0065) * g(z, 0.0085) - 0.0035 * g(d - 0.043, 0.016) * g(z, 0.03);
+        x += (0.0032 * g(y - mouth - 0.0045, 0.0055) + 0.0028 * g(y - mouth + 0.007, 0.005)) * g(z, 0.012) - 0.0028 * g(Math.abs(z) - 0.055, 0.024) * g(y - eyes, 0.022);
+      }
+      row.push([x * size, y * size, z * size]);
+    }
+    return row;
+  });
+  return grid(P, true, false, false, [0, P.length - 1]);
+}
 /** The same shape with one flat shade per triangle ("facet": true): the cut-paper look of low-poly art. */
 function facet(g) {
   for (let i = 0; i < g.count; i += 3) {
@@ -1585,6 +1615,8 @@ function shapeOf(p) {
     case 'tube': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[0, -0.5, 0], [0, 0.5, 0]], r = num(p.radius, 0.04), s = num(p.smooth, 3), n = num(p.detail, 6); return { key: `tube:${JSON.stringify(q)}:${r}:${s}:${n}`, make: () => tube(q, r, s, n) }; }
     case 'lock': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[0, 0.2, 0, 0.1, 0.04], [0, -0.2, 0, 0, 0]], o = Array.isArray(p.out) ? p.out : null, sd = Array.isArray(p.side) ? p.side : [0, 0, 1], s = num(p.smooth, 3), n = num(p.detail, 6); return { key: `lock:${JSON.stringify(q)}:${JSON.stringify(o)}:${sd}:${s}:${n}`, make: () => lock(q, o, sd, s, n) }; }
     case 'patch': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]], o = Array.isArray(p.on) && p.on.length === 6 ? p.on : [0, 0, 0, 0.12, 0.19, 0.115], l = num(p.lift, 0.003), s = num(p.smooth, 3), d = Math.max(1, num(p.detail, 3)); return { key: `patch:${JSON.stringify(q)}:${o}:${l}:${s}:${d}`, make: () => patch(q, o, l, s, d) }; }
+    case 'sheet': { const q = Array.isArray(p.rows) && p.rows.length > 1 && p.rows.every((o) => Array.isArray(o) && o.length === p.rows[0].length && o.length > 1) ? p.rows : [[[0, 0.1, -0.1], [0, 0.1, 0.1]], [[0, -0.1, -0.1], [0, -0.1, 0.1]]]; return { key: `sheet:${JSON.stringify(q)}`, make: () => grid(q, false, true, false) }; } // v34.1: cloth cut to any shape: rows of points, seen from both sides
+    case 'head': { const o = {}; for (const k of ['chin', 'eyes', 'nose', 'mouth', 'size', 'wide', 'jaw', 'sharp']) if (typeof p[k] === 'number') o[k] = p[k]; const d = num(p.detail, 40), s = num(p.smooth, 3); return { key: `head:${JSON.stringify(o)}:${d}:${s}`, make: () => head(o, d, s) }; } // v34
     default: return null;
   }
 }
@@ -1595,7 +1627,7 @@ function fromPart(p) {
   return s && p.facet ? { key: s.key + ':facet', make: () => facet(s.make()) } : s;
 }
 
-return { box, cylinder, sphere, ico, octa, torus, arrow, sector, loft, ellipsoid, ribbon, tube, lock, patch, fromPart };
+return { box, cylinder, sphere, ico, octa, torus, arrow, sector, loft, ellipsoid, ribbon, tube, lock, patch, head, fromPart };
 })();
 __M["js/gl/gltf.js"] = (function () {
 // Minimal glTF 2.0 / GLB loader.
@@ -1826,7 +1858,7 @@ const find = (list, anim) => list.find((n) => n.anim === anim);
 function meshesOf(node, M, out, part) {
   part = node.part || part;
   const W = mul(M, matOf(node));
-  if (node.mesh) out.meshes.push([node, W, !!(part && (part.check || part.arc))]); // (true: a thin shell, open at the cut)
+  if (node.mesh) out.meshes.push([node, W, !!(part && (part.check || part.arc || part.shape === 'sheet'))]); // (true: a thin shell, open at the cut)
   if (node.anim || node.socket) out.moving = true;
   for (const c of node.children) meshesOf(c, W, out, part);
   return out;
@@ -1927,7 +1959,7 @@ function rigModel(lib, Node, model) {
   for (const k of LIMBS) { L[k] = find(model.root.children, k); if (!L[k]) return; L[k].rigged = true; }
   const R = model.rig = { L, base: {}, main: null, off: null };
   // legs: with a hip high enough for knees, or only feet under a robe
-  const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
+  R.gait = own.gait || ''; const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
   for (const s of ['L', 'R']) {
     const leg = L['leg' + s], box = !!leg.part && leg.part.shape === 'box', down = [0, -1, 0]; let foot = null;
     if (!R.robe) {
@@ -2001,11 +2033,11 @@ function reachFor(R, s, T, w) {
   E.rot[2] = e;
 }
 
-/** A leg from the hip to a foot "x" metres ahead and "h" metres below the hip. */
+/** A leg from the hip to a foot "x" metres ahead and "h" metres below the hip. R.narrow: how far the legs come in from a wide stance (0..1). */
 function legTo(R, s, x, h, side, pitch) {
   const L = R.L, a = R.knee, b = R.ankle - a, r = clamp(Math.hypot(x, h), Math.abs(a - b) + 0.05, (a + b) * 0.9995);
   const e = Math.acos(clamp((r * r - a * a - b * b) / (2 * a * b), -1, 1)), t = Math.atan2(x, h) + Math.atan2(b * Math.sin(e), a + b * Math.cos(e)), B = R.base['leg' + s].rot;
-  setRot(L['leg' + s], B[0] + side, B[1], B[2] + t); L['knee' + s].rot[2] = -e;
+  setRot(L['leg' + s], B[0] * (1 - (R.narrow || 0)) + side, B[1], B[2] + t); L['knee' + s].rot[2] = -e;
   if (L['ankle' + s]) L['ankle' + s].rot[2] = pitch * deg - t + e;
 }
 
@@ -2014,6 +2046,7 @@ function stanceOf(R, M) {
   const key = (it) => (it ? it.kind + (it.twoHanded ? '2' : '') : 'none'), pick = (T, it) => T[key(it)] || (it && T[it.kind]) || T.default || ARM0;
   R.sMain = pick(M.main, R.main);
   R.sOff = R.off ? pick(M.off, R.off) : R.sMain.free || M.off.none || ARM0;
+  const g = (M.gaits && M.gaits[R.gait]) || {}; R.gaitStand = { ...M.stand, ...g.stand }; R.gaitWalk = { ...M.walk, ...g.walk }; // v35: a way of walking of its own ("rig": { "gait": "prowl" } in the model)
   R.motion = M;
 }
 
@@ -2023,20 +2056,21 @@ function stanceOf(R, M) {
  */
 function poseRig(model, st, motion) {
   const R = model.rig, L = R.L, B = R.base, M = motion || REST; if (R.motion !== M || !R.sMain) stanceOf(R, M);
-  const S = M.stand, W = M.walk, Q = M.breathe, mv = clamp(st.move || 0, 0, 1), t = st.time || 0;
+  const S = R.gaitStand, W = R.gaitWalk, Q = M.breathe, mv = clamp(st.move || 0, 0, 1), t = st.time || 0;
   const act = st.act || null, tr = act ? act.anim.tracks : null; let env = 0;
-  if (act) { env = clamp(Math.min(act.t / 0.12, (1 - act.t) / 0.2), 0, 1); env = smooth(env); }
+  if (act) { env = clamp(Math.min(act.chain ? 1 : act.t / 0.12, (1 - act.t) / 0.2), 0, 1); env = smooth(env); } // (chain: goes straight on from the blow before)
   const kind = act ? wholeBody(act.anim, st.fresh) : 0, whole = kind === 2, at = (k) => (tr && tr[k] ? sample(tr[k], act.t) : null), root = at('root');
   const br = Math.sin((t / (Q.time || 3.4)) * TAU) * (1 - (st.lie || 0)) * (1 - 0.75 * mv), front = R.sMain.front === 'R' ? -1 : 1, ds = clamp(st.dash || 0, 0, 1); // front: 1 = left foot ahead
   const fwd = st.fwd === undefined ? 1 : st.fwd, side = st.side || 0, u = (st.walk || 0) / TAU, duty = W.ground || 0.46, c = Math.cos(TAU * (u - 0.02)) * mv * (fwd < -0.3 ? -1 : 1);
 
+  R.narrow = lerp(S.narrow || 0, W.narrow || 0, mv);
   /* legs */
   const bob = -Math.cos(TAU * 2 * (u - 0.03)) * (W.bob === undefined ? 0.035 : W.bob) * mv;
   let sink = lerp(lerp(S.sink || 0.03, W.sink || 0.045, mv), 0.15, ds) - (br * (Q.rise || 0.015) * 0.35), D0 = R.robe ? 1 : R.ankle;
   const F = R._f || (R._f = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] });
   for (const s of ['L', 'R']) {
     const f = F[s], sg = s === 'L' ? front : -front, g = step(u + (s === 'L' ? 0 : 0.5), duty), len = (W.stride || 0.5) * (R.robe ? 0.42 : 1), o = act && !whole ? at('leg' + s) : null, lg = o ? env * (1 - 0.85 * mv) : 0;
-    let x = lerp(sg > 0 ? (S.ahead || 0.17) : -(S.behind || 0.16), g[0] * len * fwd, mv), h = g[1] * (W.lift || 0.2) * mv, sd = (g[0] * len * side * 0.8 * mv) + (1 - mv) * (s === 'L' ? -1 : 1) * (S.wide || 0), p = lerp(sg > 0 ? 0 : -(S.heel || 0), g[2] * (fwd < 0 ? -0.4 : 1), mv);
+    let x = lerp(sg > 0 ? (S.ahead || 0.17) : -(S.behind || 0.16), g[0] * len * fwd, mv), h = g[1] * (W.lift || 0.2) * mv, sd = (g[0] * len * side * (W.sideways === undefined ? 0.8 : W.sideways) * mv) + (1 - mv) * (s === 'L' ? -1 : 1) * (S.wide || 0), p = lerp(sg > 0 ? 0 : -(S.heel || 0), g[2] * (fwd < 0 ? -0.4 : 1), mv);
     if (ds > 0) { x = lerp(x, sg > 0 ? 0.42 : -0.5, ds); h = lerp(h, sg > 0 ? 0 : 0.1, ds); p = lerp(p, sg > 0 ? 0 : -45, ds); } // rushing: one long stride
     let sx = Math.atan2(sd, D0) * -1;
     if (o) { x = lerp(x, D0 * Math.sin(clamp(o[2], -60, 60) * deg), lg); sx = lerp(sx, o[0] * deg, lg); p *= 1 - lg; const r = D0 * (Math.abs(o[0]) > 10 ? 0.998 : 0.985); sink = Math.max(sink, lg * (D0 - Math.sqrt(Math.max(0.1, r * r - x * x)) * Math.cos(sx))); }
@@ -2343,7 +2377,7 @@ function fadeOf(p, g) {
 function texOf(p) {
   if (!p || typeof p.texture !== 'string' || !p.texture) return null;
   const n = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
-  return { src: p.texture, scale: Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
+  return { src: p.texture, face: p.wrap === 'face', scale: p.wrap === 'face' ? 1 / n(p.size, 1) : Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
 }
 
 class ModelLibrary {
@@ -2374,7 +2408,7 @@ class ModelLibrary {
   geo(part) {
     const spec = fromPart(part);
     if (!spec) return null;
-    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
+    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.face ? 'face' : ''}${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
     let g = this.geos.get(key);
     if (!g) {
       const made = spec.make(); if (part.fade) made.col = fadeOf(part, made);
@@ -2454,8 +2488,9 @@ class ModelLibrary {
     let made = all.get(key); const first = !made; if (first) { made = []; all.set(key, made); }
     let k = 0; const moves = (n) => !!n.anim || !!n.socket, I = mat4.create();
     const joint = (J) => {
-      const mk = () => ({ pos: [], nrm: [], col: [] }), solid = mk(), sheers = new Map(), inner = []; // sheers: see-through parts ("alpha" below 1), one mesh per opacity
+      const mk = () => ({ pos: [], nrm: [], col: [] }), solid = mk(), sheers = new Map(), inner = [], faces = []; // sheers: see-through parts ("alpha" below 1), one mesh per opacity
       const walk = (n, M) => {
+        if (n.mesh && n.mesh.geo.tex) { const h = new Node('face'); h.pos = [M[12], M[13], M[14]]; h.mesh = n.mesh; faces.push(h); n.mesh = null; } // (v34: a painted head keeps its own mesh and picture; its holders must not be turned)
         if (n.mesh && first) {
           const al = n.mesh.alpha === undefined ? 1 : n.mesh.alpha; if (al < 1 && !sheers.has(al)) sheers.set(al, mk());
           const out = al < 1 ? sheers.get(al) : solid, g = n.mesh.geo, w = M, C = n.mesh.color, a = w[0], b = w[1], c = w[2], d = w[4], e = w[5], f = w[6], q = w[8], h = w[9], i = w[10];
@@ -2479,6 +2514,7 @@ class ModelLibrary {
       const geoOf = (out) => { const p = new Float32Array(out.pos), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < p.length; i++) { const c = i % 3; if (p[i] < lo[c]) lo[c] = p[i]; if (p[i] > hi[c]) hi[c] = p[i]; } return this.r.createGeometry({ pos: p, nrm: new Float32Array(out.nrm), col: new Float32Array(out.col), count: p.length / 3, min: lo, max: hi }); };
       if (first) made.push([...(solid.pos.length ? [[1, geoOf(solid)]] : []), ...[...sheers].map(([al, o]) => [al, geoOf(o)])]);
       for (const [al, g] of made[k++]) { const mn = new Node('mesh'); mn.mesh = { geo: g, color: [1, 1, 1], glow: 0, alpha: al, sheer: al < 1 }; J.children.unshift(mn); }
+      for (const h of faces) { h.pos = h.pos.slice(); J.children.unshift(h); model.faces = [...(model.faces || []), h.mesh]; }
       for (const [ch] of inner) joint(ch);
     };
     joint(model.root);
@@ -2612,6 +2648,13 @@ class ModelLibrary {
 
 /* ------------------------------------------------------------ animation */
 
+/** v34: heroes with painted faces blink now and then (twice in a row sometimes), and keep their eyes shut while they lie on the ground. */
+function blink(model, time, asleep) {
+  if (!model.faces) return;
+  const p = 3.9, n = Math.floor(time / p), t = time - n * p, at = 0.6 + ((n * 7919) % 97) / 97 * 2.2, shut = asleep || (t > at && t < at + 0.12) || (n % 4 === 1 && t > at + 0.26 && t < at + 0.36);
+  for (const m of model.faces) m.frame = shut ? 2 : 1;
+}
+
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 /**
@@ -2681,7 +2724,7 @@ function animate(model, st) {
   }
 }
 
-return { Node, updateWorld, flatten, updateFlat, ModelLibrary, animate };
+return { Node, updateWorld, flatten, updateFlat, ModelLibrary, blink, animate };
 })();
 __M["editor/gizmo.js"] = (function () {
 // Model editor: shows in the 3D view what the field under the pointer changes (arrows, rings, points, or the whole part).
@@ -2992,8 +3035,8 @@ async function findData(root) {
 
 /** Pictures of the opened folder (textures on models), so they also show when the editor page was opened by double-click. */
 async function readArt(root) {
-  const out = {}, T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, art = root && (await sub(root, 'art')), dir = art && (await sub(art, 'textures'));
-  if (dir) for await (const [name, h] of dir.entries()) { const t = T[name.split('.').pop().toLowerCase()]; if (h.kind === 'file' && t) out[`art/textures/${name}`] = URL.createObjectURL(new Blob([await h.getFile()], { type: t })); }
+  const out = {}, T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, art = root && (await sub(root, 'art')), dirs = art ? ['textures', 'faces'] : [];
+  for (const d of dirs) { const dir = await sub(art, d); if (dir) for await (const [name, h] of dir.entries()) { const t = T[name.split('.').pop().toLowerCase()]; if (h.kind === 'file' && t) out[`art/${d}/${name}`] = URL.createObjectURL(new Blob([await h.getFile()], { type: t })); } }
   window.__art = out;
 }
 
@@ -3108,6 +3151,25 @@ async function saveFiles(writes, removes = []) {
   } catch (e) { toast('Could not save: ' + e.message, true, 8); return null; }
 }
 
+/** v34: pictures (icons, textures, faces) go into the bundle itself, as tools/build.js does it, so they also show offline. */
+async function inlineArt(files) {
+  if (!source.root) return;
+  const T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }, known = new Map();
+  const load = async (v) => {
+    const way = v.split('/'), name = way.pop(), type = T[name.split('.').pop().toLowerCase()]; let d = source.root; for (const q of way) d = d && (await sub(d, q));
+    const h = d && (await sub(d, name, 'file')); if (!h || !type) return v; const f = await h.getFile();
+    if (type === T.svg) return `data:${type};charset=utf-8,` + encodeURIComponent((await f.text()).replace(/\s+/g, ' ').trim());
+    const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return `data:${type};base64,${btoa(s)}`;
+  };
+  const walk = async (o) => {
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if ((k === 'icon' || k === 'texture') && typeof v === 'string' && !v.startsWith('data:') && T[v.split('.').pop().toLowerCase()]) { if (!known.has(v)) known.set(v, await load(v)); o[k] = known.get(v); } else await walk(v);
+    }
+  };
+  await walk(files);
+}
+
 /**
  * The same as step 1-2 of tools/build.js: data/index.json (list of files) and data/bundle.json (all of them in one).
  * sw.js gets a new VERSION too, so installed copies of the game pick the change up.
@@ -3118,7 +3180,8 @@ async function rebuildBundle() {
   source.files = files;
   const keys = Object.keys(files).filter((k) => files[k] !== null).sort();
   const ordered = {}; for (const k of keys) ordered[k] = files[k];
-  const bundle = JSON.stringify(ordered);
+  const own = JSON.parse(JSON.stringify(ordered)); await inlineArt(own); // (a copy: the editors keep the paths)
+  const bundle = JSON.stringify(own);
   const put = async (dir, name, text) => { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(text); await w.close(); };
   await put(source.data, 'index.json', JSON.stringify(keys));
   await put(source.data, 'bundle.json', bundle);
@@ -3177,7 +3240,7 @@ const { source, autoLoad, rebuildBundle, gameFolder, folderError, readArt } = __
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch'];
+const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch', 'head', 'sheet'];
 const ANIMS = ['', 'legL', 'legR', 'armL', 'armR', 'weapon', 'mainHand', 'offHand', 'head', 'sway'];
 const SHAPE_FIELDS = {
   box: [['size', 3, [1, 1, 1], 0.01]],
@@ -3194,6 +3257,8 @@ const SHAPE_FIELDS = {
   tube: [['radius', 1, 0.04, 0.002], ['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   lock: [['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   patch: [['lift', 1, 0.003, 0.0005], ['smooth', 1, 3, 1], ['detail', 1, 3, 1]],
+  sheet: [], // (its rows of points: see the JSON tab)
+  head: [['size', 1, 1, 0.02], ['chin', 1, -0.1, 0.002], ['mouth', 1, -0.066, 0.002], ['nose', 1, -0.034, 0.002], ['eyes', 1, 0.004, 0.002], ['wide', 1, 1, 0.02], ['jaw', 1, 1, 0.02], ['sharp', 1, 1, 0.1], ['detail', 1, 40, 1], ['smooth', 1, 3, 1]], // v34: heights in metres; the rest are factors
 };
 /** Rows of numbers: key, column names, columns that may be left out (what they are then), a starter. */
 const LISTS = {
@@ -3203,7 +3268,7 @@ const LISTS = {
   patch: { key: 'points', title: 'Points', cols: ['side', 'height', 'width'], def: () => [0, 0, 0], start: [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], note: 'A flat detail on the face (eyes, mouth). Without widths the points are an outline; with widths they are a line. Give every row a width, or none.' },
   tube: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'radius'], need: 3, def: (r, p) => [0, 0, 0, typeof p.radius === 'number' ? p.radius : 0.04], start: [[0, -0.2, 0], [0.05, 0, 0], [0, 0.2, 0]], note: 'The cord runs through these points.' },
 };
-const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift'];
+const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift', 'chin', 'mouth', 'nose', 'eyes', 'wide', 'jaw', 'sharp', 'wrap', 'rows'];
 
 /* ------------------------------------------------------------------ state */
 
@@ -3586,7 +3651,8 @@ function renderPart(pane) {
     const tx = el('input', { type: 'text', value: p.texture || '', placeholder: '(none) e.g. art/textures/bricks.svg' }); tx.setAttribute('list', 'tex-list');
     tx.onchange = () => { const v = tx.value.trim(); if (v) p.texture = v; else { delete p.texture; delete p.texScale; delete p.texStrength; } commit(); };
     gl2.append(...field('Texture', el('div', { style: 'display:flex;gap:6px;min-width:0' }, tx, dl)));
-    if (p.texture) {
+    if (p.texture && p.shape === 'head') { const w = el('input', { type: 'checkbox', checked: p.wrap === 'face' }); w.onchange = () => { if (w.checked) p.wrap = 'face'; else delete p.wrap; commit(); }; gl2.append(...field('It is a face', w)); } // v34: a painted face (art/faces), laid on once from the front
+    if (p.texture && p.wrap !== 'face') {
       const ts = el('input', { type: 'number', min: 0.05, step: 0.05, value: p.texScale === undefined ? 1 : p.texScale, style: 'width:70px' });
       ts.onchange = () => { if (+ts.value > 0 && +ts.value !== 1) p.texScale = +ts.value; else delete p.texScale; commit(); };
       gl2.append(...field('Repeats / m', ts));
@@ -3596,7 +3662,7 @@ function renderPart(pane) {
       gl2.append(el('span'), el('button', { className: 'small', textContent: 'Use on every part of this model', onclick: () => { const t = { texture: p.texture, texScale: p.texScale, texStrength: p.texStrength }; const all = (ps) => { for (const q of ps || []) { if (q.shape) { q.texture = t.texture; if (t.texScale !== undefined) q.texScale = t.texScale; else delete q.texScale; if (t.texStrength !== undefined) q.texStrength = t.texStrength; else delete q.texStrength; } all(q.children); } }; all(spec.parts); commit(); } }));
     }
     pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Look'), gl2,
-      el('div', { className: 'note' }, 'Texture: a picture file (SVG best, also PNG / JPG) from the game\'s art/textures folder, or draw one in the Icons & textures editor. It is tinted by the colour above, so light grey textures work best.')));
+      el('div', { className: 'note' }, 'Texture: a picture file (SVG best, also PNG / JPG) from the game\'s art/textures folder, or draw one in the Icons & textures editor. It is tinted by the colour above, so light grey textures work best. The faces of the heroes are in art/faces: the left half is the face with open eyes, the right half with closed eyes. Edit them in any drawing program.')));
   }
 
   const ga = el('div', { className: 'grid2' });

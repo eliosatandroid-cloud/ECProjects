@@ -1,6 +1,8 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
 import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, shieldOnBack, SHIELD_BACK, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
+import { nightRegion, nightMethods } from './night.js';
+import { portalMethods } from './portals.js';
 import { TYPES, hitExtras, typeDamageStat, mastery, schoolOf } from './dmg.js';
 
 const TAU = Math.PI * 2;
@@ -36,6 +38,8 @@ export class World {
     this.G = data.game;
     this.DT = this.G.damageTypes || {};
     this.region = data.regions[opts.regionId];
+    this.night = !!(opts.night && this.region && this.region.night && this.G.night); // v35: the same place after dark
+    if (this.night) { this.region = nightRegion(data, this.region); this.nightRange = this.G.night.towerRange === undefined ? 0.8 : this.G.night.towerRange; }
     this.village = !!(this.region && this.region.village); // v13: the home village (no cavern, no waves; buildings and stations)
     this.difficulty = Math.max(1, opts.difficulty || 1);
     this.coop = !!opts.coop || players.length > 1;
@@ -213,6 +217,7 @@ export class World {
       const c = this.cavern;
       for (let j = c.cj; j < c.cj + c.n; j++) for (const i of [c.ci - 1, c.ci + c.n]) if (this.inGrid(i, j) && this.cells[j * N + i] === FREE) this.cells[j * N + i] = ROCK;
     }
+    if (this.night) { this.lightPaths(rand); this.mapLamps(); }
     this.flowDirty = true;
     if (!R.village) this.computeFlow();
   }
@@ -574,8 +579,8 @@ export class World {
     let set = pat.mode === 'cycle' ? pat.sets[(w - 1) % pat.sets.length] : pat.sets[Math.floor(Math.random() * pat.sets.length)];
     set = set.slice();
     if (pat.pick) { for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; } set = set.slice(0, pat.pick); }
-    const gates = this.gates.filter((g) => set.includes(g.id));
-    if (!gates.length) gates.push(...this.gates);
+    const gates = this.gates.filter((g) => set.includes(g.id) && !g.dead);
+    if (!gates.length) gates.push(...this.liveGates()); // (v35: a destroyed portal lets nothing through)
     // the monsters: spend a budget that grows every wave
     const B = W.budget || { base: 10, perWave: 3, growth: 1.05 };
     let budget = (B.base + B.perWave * (w - 1)) * Math.pow(B.growth || 1, w - 1);
@@ -605,7 +610,7 @@ export class World {
     let ench = 0;
     if (En) {
       const p = (En.perDifficulty === undefined ? 0.01 : En.perDifficulty) * this.difficulty + (En.perWave === undefined ? 0.01 : En.perWave) * w;
-      const n = this.rollCount(p);
+      const n = this.rollCount(p * (this.night ? this.G.night.enchanted || 2 : 1)); // v35: twice as many at night
       const cands = q.filter((e) => !e.boss);
       for (let k = 0; k < n && cands.length; k++) { const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0]; c.ench = this.pickElement(); ench++; }
     }
@@ -691,7 +696,7 @@ export class World {
     }
     ws.elapsed += dt;
     const maxAlive = W.maxAlive || 70;
-    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive) this.spawnEnemy(ws.queue.shift());
+    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0)) this.spawnEnemy(ws.queue.shift());
     if (!ws.queue.length) {
       // a wave without an enchanted monster: every player gets one random gem, once all its monsters are defeated
       if (ws.cur && !ws.cur.ench) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
@@ -718,9 +723,9 @@ export class World {
     const W = this.G.waves || {}, Dif = this.G.difficulty || {}, w = this.wave, d = this.difficulty - 1;
     const el = q.elite ? (W.elite || {}) : null;
     const En = q.ench ? (this.G.enchanted || {}) : null, eh = En ? En.hp || 2.4 : 1, ed = En ? En.damage || 1.3 : 1, eg = En ? En.gold || 3 : 1, ex = En ? En.xp || 3 : 1, es = En ? En.scale || 1.15 : 1;
-    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh * ((this.mods && this.mods.hp) || 1) * (q.hpMult || 1);
+    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh * ((this.mods && this.mods.hp) || 1) * (q.hpMult || 1) * (this.night ? this.G.night.monsterHp || 1 : 1);
     const MD = this.mods || newRunMods();
-    const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1) * ed * (this.dmgMult || 1) * MD.dmg * (q.dmgMult || 1);
+    const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1) * ed * (this.dmgMult || 1) * MD.dmg * (q.dmgMult || 1) * (this.night ? this.G.night.monsterDamage || 1 : 1);
     const spM = Math.min((W.speed && W.speed.max) || 1.3, 1 + ((W.speed && W.speed.perWave) || 0) * (w - 1));
     const goldM = (1 + ((W.gold && W.gold.perWave) || 0) * (w - 1)) * (1 + (Dif.rewards || 0) * d) * (el ? el.gold || 4 : 1) * eg;
     const g = q.gate, spread = this.tile * 0.7;
@@ -740,7 +745,7 @@ export class World {
     // the strong skill: a boss slam, or the elemental burst of an enchanted monster
     e.slam = def.slam ? { ...def.slam, type: def.slam.type || 'physical' } : En ? { ...(En.burst || {}), type: q.ench, color: (this.G.damageColors || {})[q.ench] || '#ffffff' } : null;
     if (e.slam) e.slamCd = (e.slam.cooldown || 6) * 0.6;
-    this.rollResists(e);
+    if (def.portal) this.placePortal(e); else this.rollResists(e);
     this.enemies.set(e.id, e);
     if (e.r > (this.maxR || 0)) this.maxR = e.r; // the biggest monster so far: area look-ups pad by it (v14)
     this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite, ench: e.ench, type: e.type });
@@ -755,7 +760,7 @@ export class World {
     this.t += dt;
     this.pathT = (this.pathT || 0) - dt; // paths are worked out again about once a second, not every tick
     if (this.pathT <= 0 && !this.village) { this.pathT = (this.G.pathing && this.G.pathing.interval) || 1; if (this.flowDirty || this.wallsChanged) { this.wallsChanged = false; this.computeFlow(); } }
-    if (!this.village) this.updateWaves(dt);
+    if (!this.village && !this.clearing) this.updateWaves(dt);
     this.updateGrid();
     this.updateAuras();
     for (const P of this.players.values()) this.updateHero(P, dt, inputs[P.pid] || P.input);
@@ -769,6 +774,7 @@ export class World {
     this.updateCaches();
     this.updateCavern(dt);
     if (this.buff && this.t >= this.buff.until) { this.buff = null; this.emit({ k: 'buffEnd' }); }
+    if (this.clearing) { if (this.t >= this.clearing && !this.over) this.finishClear(); return; } // v35: the last portal fell: nothing can go wrong now
     if (!this.over) {
       const hs = this.heroes();
       if (!this.coop && hs.some((h) => h.dead)) this.endRun('hero');
@@ -780,7 +786,7 @@ export class World {
   endRun(reason) {
     const per = {};
     for (const P of this.players.values()) per[P.pid] = { name: P.name, gems: { ...P.run.gems }, items: [...(P.run.items || [])], kills: P.run.kills, level: P.hero.level };
-    this.over = { reason, wave: this.wave, bossWave: this.bossWave || 0, kills: this.kills, gems: { ...this.run.gems }, per, time: this.t, region: this.region.id, difficulty: this.difficulty, coop: this.coop };
+    this.over = { reason, wave: this.wave, bossWave: this.bossWave || 0, kills: this.kills, gems: { ...this.run.gems }, per, time: this.t, region: this.region.id, difficulty: this.difficulty, night: this.night, coop: this.coop };
     this.emit({ k: 'over', reason });
   }
 
@@ -829,7 +835,7 @@ export class World {
   nearestEnemy(x, z, range, filter) {
     let best = null, bd = range;
     this.forNear(x, z, range, (e) => {
-      if (filter && !filter(e)) return;
+      if (e.def.portal || (filter && !filter(e))) return; // (portals: nearestPortal)
       const d = Math.hypot(e.x - x, e.z - z) - e.r;
       if (d < bd) { bd = d; best = e; }
     });
@@ -910,7 +916,7 @@ export class World {
       else if (auto) {
         const rng = (basic.range || 2) * (st.attackRange || 1);
         const reach = basic.type === 'melee' ? rng + 0.3 : rng * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
-        const tgt = this.nearestEnemy(h.x, h.z, reach);
+        const tgt = this.heroTarget(h.x, h.z, reach);
         if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id });
       }
     }
@@ -958,7 +964,7 @@ export class World {
   /** A gem thief (v10): it picks the nearest gate and runs for it, a little faster than usual. */
   startFlee(e) {
     let best = null, bd = 1e9;
-    for (const g of this.gates) { const d = Math.hypot(g.x - e.x, g.z - e.z); if (d < bd) { bd = d; best = g; } }
+    for (const g of this.liveGates()) { const d = Math.hypot(g.x - e.x, g.z - e.z); if (d < bd) { bd = d; best = g; } }
     if (!best) return;
     e.flee = best; e.speed *= 1.25; e.chasing = false;
   }
@@ -1194,7 +1200,7 @@ export class World {
       if (!tg || !tg.inside || Math.hypot(tg.x - m.x, tg.z - m.z) > 12 || dh > 16) {
         const ok = (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t);
         const reach = m.ranged ? m.range + 3 : 7;
-        tg = this.nearestEnemy(m.x, m.z, reach, ok) || (!h.dead && this.nearestEnemy(h.x, h.z, m.ranged ? 11 : 8, ok)) || null;
+        tg = this.nearestEnemy(m.x, m.z, reach, ok) || (!h.dead && this.nearestEnemy(h.x, h.z, m.ranged ? 11 : 8, ok)) || this.nearestPortal(m.x, m.z, 10, true) || null;
         m.tgt = tg ? tg.id : 0; m.lastD = undefined;
       }
       let dx = 0, dz = 0;
@@ -1461,7 +1467,7 @@ export class World {
         dashTo(dist, sk.duration);
         h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area') + M.area), hitSet: new Set() };
         buffFor({ as: sk.attackSpeed, crit: sk.crit });
-        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: Math.max(1.4, h.dashStrike.w), arc: 360, color: sk.color, ring: true });
+        this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range: Math.max(1.4, h.dashStrike.w), arc: 360, color: sk.color, ring: true });
         this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: h.dashStrike.w, color: sk.color });
         this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: h.mbuff.until - this.t, own: true });
         break;
@@ -1471,7 +1477,7 @@ export class World {
         const hit = mkHit(sk.damage, 0), hitKb = mkHit(sk.damage, sk.kb * (1 + mod('kb')));
         h.invuln = Math.max(h.invuln, 0.25);
         this.emit({ k: 'boom', x: h.x, z: h.z, r, color: sk.color });
-        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: r, arc: 360, color: sk.color, ring: true });
+        this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range: r, arc: 360, color: sk.color, ring: true });
         for (const e of this.enemiesNear(h.x, h.z, r)) if (Math.hypot(e.x - h.x, e.z - h.z) < r + e.r) { this.damageEnemy(e, Math.random() < kbC ? hitKb : hit, h.x, h.z); if (this.enemies.has(e.id)) this.stunEnemy(e, stun); }
         const hl = mod('heal'), mn = mod('manaHeal');
         if (hl > 0 || mn > 0) for (const Q of this.players.values()) { const o = Q.hero; if (o.dead || Math.hypot(o.x - h.x, o.z - h.z) > r + o.r) continue; if (hl > 0) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hl); if (mn > 0) o.mana = Math.min(this.manaCap(Q), o.mana + o.maxMana * mn); this.emit({ k: 'heal', pid: Q.pid, x: o.x, z: o.z, v: Math.round(o.maxHp * hl) }); }
@@ -1567,7 +1573,7 @@ export class World {
     const h = P.hero, st = P.stats, H = this.G.hero || {}, M = mastery(st, sk); // v24: Attack or Spell Mastery, whichever fits this skill or basic attack
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
-      const t = this.nearestEnemy(h.x, h.z, (sk.range || 6) + 2);
+      const t = this.heroTarget(h.x, h.z, (sk.range || 6) + 2);
       if (t) { tx = t.x; tz = t.z; } else { tx = h.x + Math.cos(h.face) * 3; tz = h.z + Math.sin(h.face) * 3; }
     }
     const face = Math.atan2(tz - h.z, tx - h.x);
@@ -1633,7 +1639,7 @@ export class World {
         const arc = Math.min(360, (sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : (st.splash || 0) * aArea;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
-            this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty });
+            this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty });
             const struck = [];
             for (const e of [...this.enemies.values()]) {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
@@ -1905,6 +1911,7 @@ export class World {
       e.flash = Math.max(0, e.flash - dt);
       this.updateStatus(e, dt);
       if (!this.enemies.has(e.id)) continue; // died of poison or burning
+      if (def.portal) { e.x = e.gate.x; e.z = e.gate.z; e.kx = e.kz = 0; e.moving = 0; continue; } // v35: a portal's heart stays where it is
       // knockback
       if (e.kx || e.kz) { this.moveCircle(e, e.kx * dt, e.kz * dt, true); e.kx *= Math.max(0, 1 - dt * 8); e.kz *= Math.max(0, 1 - dt * 8); if (Math.abs(e.kx) + Math.abs(e.kz) < 0.05) e.kx = e.kz = 0; }
       if (this.t < e.frozenUntil || this.t < e.stunUntil) { e.windup = 0; e.slamT = 0; e.moving = 0; continue; }
@@ -2068,6 +2075,7 @@ export class World {
     }
     // keep monsters from piling into one spot (only neighbours in the same or the next cells are compared)
     const sep = (e, f) => {
+      if (e.def.portal || f.def.portal) return;
       const dx = f.x - e.x, dz = f.z - e.z, m = (e.r + f.r) * 0.85;
       if (Math.abs(dx) > m || Math.abs(dz) > m) return;
       const d = Math.hypot(dx, dz);
@@ -2083,7 +2091,7 @@ export class World {
         for (const off of [4096, 1, 4097, 4095]) { const o = this.grid.get(key + off); if (o) for (const e of c) for (const f of o) sep(e, f); } // right, down, and both diagonals: each pair once
       }
     }
-    for (const e of list) if (e.inside) this.collide(e, true);
+    for (const e of list) if (e.inside && !e.def.portal) this.collide(e, true);
   }
 
   monsterAttack(e) {
@@ -2188,7 +2196,7 @@ export class World {
    * Each damage type in the hit (the main one plus gained ones) is worked out on its own: resistances, armour, crit effect.
    */
   damageEnemy(e, hit, fx, fz, opts = {}) {
-    if (!this.enemies.has(e.id)) return 0;
+    if (!this.enemies.has(e.id) || (e.def.portal && hit.src === 'tower')) return 0; // v35: only heroes and those who fight beside them can break a portal
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     const cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1); // difficulty: resists being crit (v17); wounded monsters are crit more often (v29)
@@ -2383,12 +2391,13 @@ export class World {
 
   killEnemy(e) {
     this.enemies.delete(e.id);
+    if (e.def.portal) { this.portalDown(e); return; }
     if (e.boss) { // v16: the wave's boss beaten (all of them, if there were two): campaign areas open on this
       let left = false;
       for (const o of this.enemies.values()) if (o.boss && o.wave === e.wave) { left = true; break; }
       const ws = this.waveState;
       if (!left && ws && ws.queue && ws.cur && ws.cur.wave === e.wave && ws.queue.some((q) => q.boss)) left = true;
-      if (!left && e.wave > (this.bossWave || 0)) { this.bossWave = e.wave; this.emit({ k: 'bossBeaten', wave: e.wave }); }
+      if (!left && e.wave > (this.bossWave || 0)) { this.bossWave = e.wave; this.emit({ k: 'bossBeaten', wave: e.wave }); this.openPortals(e.wave); }
     }
     this.kills++;
     for (const P of this.players.values()) { P.run.kills++; if (e.boss) P.run.bossesKilled++; }
@@ -2503,7 +2512,7 @@ export class World {
     if (c === VOID) return 'A sheer drop';
     if (c === CAVERN) return `The ${(this.region.defend && this.region.defend.short) || 'cavern'} is here`;
     if (c === TOWER) return 'A tower is here';
-    if (c === KEEP) return 'Keep the gate clear';
+    if (c === KEEP) return this.lampCells && this.lampCells.has(j * this.N + i) ? 'A light stands here' : 'Keep the gate clear';
     const x = this.tx(i), z = this.tx(j), hh = this.tile / 2;
     for (const e of this.enemies.values()) if (Math.abs(e.x - x) < hh + e.r && Math.abs(e.z - z) < hh + e.r) return 'An enemy is in the way';
     return '';
@@ -2822,10 +2831,10 @@ export class World {
       const range = (A.type === 'nova' ? S.radius : S.range) * (1 + (t.aura ? t.aura.range : 0));
       // keep aiming at the current target; with none, look again 5 times a second (not every tick)
       let tgt = t.target && this.enemies.get(t.target);
-      if (tgt && Math.hypot(tgt.x - t.x, tgt.z - t.z) - tgt.r > range) tgt = null;
+      if (tgt && !this.towerSees(t, tgt, range)) tgt = null;
       if (!tgt) {
         t.scanT -= dt;
-        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range); }
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night ? (e) => this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
       }
       t.target = tgt ? tgt.id : 0;
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
@@ -3010,7 +3019,7 @@ export class World {
         }
       } else {
         this.forNear(p.x, p.z, p.r + 1.5, (e) => {
-          if (done || (p.hitSet && p.hitSet.has(e.id))) return;
+          if (done || (p.hitSet && p.hitSet.has(e.id)) || (e.def.portal && p.owner === 'tower')) return;
           if (Math.hypot(e.x - p.x, e.z - p.z) > e.r + p.r) return;
           if (p.hitSet) p.hitSet.add(e.id);
           this.friendlyProjHit(p, e);
@@ -3103,3 +3112,5 @@ export class World {
     this.pending = keep;
   }
 }
+
+Object.assign(World.prototype, nightMethods, portalMethods);

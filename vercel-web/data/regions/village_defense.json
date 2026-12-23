@@ -323,5 +323,66 @@
         "s"
       ]
     }
-  ]
+  ],
+  "night": {
+    "props": [
+      {
+        "model": "fireflies",
+        "zone": "inside",
+        "count": 12,
+        "blocks": false
+      }
+    ],
+    "placed": [
+      {
+        "model": "torch",
+        "rel": true,
+        "x": -0.8,
+        "z": 0.66,
+        "blocks": false
+      },
+      {
+        "model": "torch",
+        "rel": true,
+        "x": -0.5,
+        "z": 0.66,
+        "blocks": false
+      },
+      {
+        "model": "torch",
+        "rel": true,
+        "x": -0.2,
+        "z": 0.66,
+        "blocks": false
+      },
+      {
+        "model": "torch",
+        "rel": true,
+        "x": 0.2,
+        "z": 0.66,
+        "blocks": false
+      },
+      {
+        "model": "torch",
+        "rel": true,
+        "x": 0.5,
+        "z": 0.66,
+        "blocks": false
+      },
+      {
+        "model": "torch",
+        "rel": true,
+        "x": 0.8,
+        "z": 0.66,
+        "blocks": false
+      }
+    ],
+    "path": {
+      "model": "brazier",
+      "from": 7,
+      "every": 9,
+      "side": 2.6,
+      "keep": 7
+    }
+  }
 }

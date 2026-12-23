@@ -3,7 +3,7 @@
  * These are methods added to the Renderer. Nothing here is compiled or run until setLook('comic' | 'light') is called;
  * with 'classic' the renderer uses its own original shaders.
  */
-import { program, BEND, LAMPS } from './program.js';
+import { program, BEND, LAMPS, FACE } from './program.js';
 
 const VS_MAIN = `
 attribute vec3 a_pos;
@@ -67,8 +67,8 @@ vec3 paintIt(vec3 b, float ny, float w){
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -89,7 +89,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
@@ -167,8 +167,8 @@ vec3 paintIt(vec3 b, float ny, float w){
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -190,7 +190,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);

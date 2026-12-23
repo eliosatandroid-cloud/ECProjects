@@ -191,5 +191,55 @@
       "z": -0.78,
       "blocks": false
     }
+  ],
+  "night": {
+    "props": [
+      {
+        "model": "fireflies",
+        "zone": "inside",
+        "count": 12,
+        "blocks": false
+      },
+      {
+        "model": "glow_mushroom",
+        "zone": "inside",
+        "count": 12,
+        "blocks": false,
+        "scale": [
+          0.5,
+          0.9
+        ],
+        "jitter": 0.1
+      }
+    ],
+    "placed": [
+      {
+        "model": "lantern_post",
+        "rel": true,
+        "x": 0.1,
+        "z": 0.42,
+        "rot": 0,
+        "blocks": false
+      },
+      {
+        "model": "lantern_post",
+        "rel": true,
+        "x": -0.1,
+        "z": 0.42,
+        "rot": 180,
+        "blocks": false
+      }
+    ],
+    "path": {
+      "model": "brazier",
+      "from": 7,
+      "every": 7,
+      "side": 2.6,
+      "keep": 7
+    }
+  },
+  "gateName": [
+    "cave mouth",
+    "cave mouths"
   ]
 }

@@ -108,7 +108,7 @@ function fadeOf(p, g) {
 function texOf(p) {
   if (!p || typeof p.texture !== 'string' || !p.texture) return null;
   const n = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
-  return { src: p.texture, scale: Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
+  return { src: p.texture, face: p.wrap === 'face', scale: p.wrap === 'face' ? 1 / n(p.size, 1) : Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
 }
 
 export class ModelLibrary {
@@ -139,7 +139,7 @@ export class ModelLibrary {
   geo(part) {
     const spec = fromPart(part);
     if (!spec) return null;
-    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
+    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.face ? 'face' : ''}${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
     let g = this.geos.get(key);
     if (!g) {
       const made = spec.make(); if (part.fade) made.col = fadeOf(part, made);
@@ -219,8 +219,9 @@ export class ModelLibrary {
     let made = all.get(key); const first = !made; if (first) { made = []; all.set(key, made); }
     let k = 0; const moves = (n) => !!n.anim || !!n.socket, I = mat4.create();
     const joint = (J) => {
-      const mk = () => ({ pos: [], nrm: [], col: [] }), solid = mk(), sheers = new Map(), inner = []; // sheers: see-through parts ("alpha" below 1), one mesh per opacity
+      const mk = () => ({ pos: [], nrm: [], col: [] }), solid = mk(), sheers = new Map(), inner = [], faces = []; // sheers: see-through parts ("alpha" below 1), one mesh per opacity
       const walk = (n, M) => {
+        if (n.mesh && n.mesh.geo.tex) { const h = new Node('face'); h.pos = [M[12], M[13], M[14]]; h.mesh = n.mesh; faces.push(h); n.mesh = null; } // (v34: a painted head keeps its own mesh and picture; its holders must not be turned)
         if (n.mesh && first) {
           const al = n.mesh.alpha === undefined ? 1 : n.mesh.alpha; if (al < 1 && !sheers.has(al)) sheers.set(al, mk());
           const out = al < 1 ? sheers.get(al) : solid, g = n.mesh.geo, w = M, C = n.mesh.color, a = w[0], b = w[1], c = w[2], d = w[4], e = w[5], f = w[6], q = w[8], h = w[9], i = w[10];
@@ -244,6 +245,7 @@ export class ModelLibrary {
       const geoOf = (out) => { const p = new Float32Array(out.pos), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < p.length; i++) { const c = i % 3; if (p[i] < lo[c]) lo[c] = p[i]; if (p[i] > hi[c]) hi[c] = p[i]; } return this.r.createGeometry({ pos: p, nrm: new Float32Array(out.nrm), col: new Float32Array(out.col), count: p.length / 3, min: lo, max: hi }); };
       if (first) made.push([...(solid.pos.length ? [[1, geoOf(solid)]] : []), ...[...sheers].map(([al, o]) => [al, geoOf(o)])]);
       for (const [al, g] of made[k++]) { const mn = new Node('mesh'); mn.mesh = { geo: g, color: [1, 1, 1], glow: 0, alpha: al, sheer: al < 1 }; J.children.unshift(mn); }
+      for (const h of faces) { h.pos = h.pos.slice(); J.children.unshift(h); model.faces = [...(model.faces || []), h.mesh]; }
       for (const [ch] of inner) joint(ch);
     };
     joint(model.root);
@@ -376,6 +378,13 @@ export class ModelLibrary {
 }
 
 /* ------------------------------------------------------------ animation */
+
+/** v34: heroes with painted faces blink now and then (twice in a row sometimes), and keep their eyes shut while they lie on the ground. */
+export function blink(model, time, asleep) {
+  if (!model.faces) return;
+  const p = 3.9, n = Math.floor(time / p), t = time - n * p, at = 0.6 + ((n * 7919) % 97) / 97 * 2.2, shut = asleep || (t > at && t < at + 0.12) || (n % 4 === 1 && t > at + 0.26 && t < at + 0.36);
+  for (const m of model.faces) m.frame = shut ? 2 : 1;
+}
 
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 

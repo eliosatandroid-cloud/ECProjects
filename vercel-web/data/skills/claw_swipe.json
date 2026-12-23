@@ -21,5 +21,6 @@
  "mana": 0.8,
  "attack": true,
  "school": "attack",
- "fx": "claw"
+ "fx": "claw",
+ "fxDelay": 0.06
 }

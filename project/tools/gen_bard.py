@@ -58,12 +58,9 @@ def curl(n, a, y, s): # a golden scroll on the cape
 P += [k for i, a in enumerate((205, 232, 259, 286, 311)) for k in curl(f'scroll{i}', a, 1.075 + .01 * (i % 2), 1)]
 P += [part('broochRing', 'torus', GOLD, (.128, 1.392, -.075), rot=[0, 118, 0], radius=.032, tube=.0085, detail=8), egg('broochGem', JADE, (.13, 1.392, -.076), (.014, .024, .021), 10, facet=True, glow=.2), star('broochStar', (.125, 1.392, -.074), 1.9, (0, 28, 0), GOLD2, GOLD), ribbon_tail('broochTailA', (.128, 1.362, -.08), [[0, 0, 0], [.014, -.08, -.006], [.014, -.17, -.012]], CREAM, .026, None, .2), ribbon_tail('broochTailB', (.122, 1.362, -.095), [[0, 0, 0], [.012, -.06, -.01], [.01, -.12, -.018]], GOLD, .022, None, .2), cord('broochChain', GOLD, [[.126, 1.4, -.05], [.12, 1.385, .0], [.118, 1.4, .06], [.1, 1.42, .11]], .0055, detail=5)]
 # ------------------------------------------------------------------ head: short tousled hair and the great hat
-hd = reface(anime_face(iris=('#3a221c', '#6e4434', '#a87456'), brow='#4b342b', skin=SK), .97, .004, .004, None, .35)
-hd = [q for q in hd if not q['name'].startswith(('flick', 'lashLow'))]
-for q in hd: # straighter, firmer brows
-    if q['name'].startswith('brow'): q['points'] = [[a[0], a[1] - .017 + abs(a[0]) * .23, a[2] * 1.3] for a in q['points']]
+hd = painted_head('bard')
 hd += [loft('hairBack', HAIR, [[-.085, .04, .06, -.02, 0, .08], [-.04, .08, .108, -.012, 0, .132], [.03, .11, .128, -.004, 0, .152], [.12, .128, .134, -.003, 0, .155], [.17, .1, .11, -.006, 0, .13]], detail=12, facet=True, smooth=1, arc=[70, 290]), loft('crown', HAIR, [[.09, .128, .135, -.002, 0, .155], [.14, .124, .13, -.003, 0, .15], [.18, .09, .1, -.006, 0, .12]], detail=12, facet=True, smooth=1)]
-for i, (z, w, y, dz, c) in enumerate(((-.108, .05, -.03, .0, HAIR), (-.078, .052, .002, .012, HAIR2), (-.044, .05, .018, .016, HAIR), (-.012, .052, -.004, .014, HAIR2), (.026, .05, .02, -.016, HAIR), (.06, .052, .006, -.012, HAIR2), (.1, .054, -.024, .004, HAIR))):
+for i, (z, w, y, dz, c) in enumerate(((-.106, .05, -.045, .008, HAIR), (-.074, .05, .012, .02, HAIR2), (-.034, .05, .026, .022, HAIR), (.0, .058, -.024, .012, HAIR2), (.034, .05, .012, -.004, HAIR), (.068, .054, .0, -.012, HAIR2), (.104, .054, -.045, -.008, HAIR))):
     x = lambda q: .132 * math.sqrt(max(.05, 1 - (q / .138) ** 2)); hd.append(lock(f'bang{i}', c, [[x(z) - .012, .13, z * .97, w * .6, .02], [x(z) + .006, .085, z, w, .026], [x(z) + .004, .05, z + dz * .5, w * .8, .022], [x(z + dz) - .004, y, z + dz, .003, .003]], out=[0, None, 0], smooth=1, detail=6))
 for o, s in ((-1, 'L'), (1, 'R')):
     for i, (x, y0, y1, ox, w, c) in enumerate(((.055, .09, -.035, .012, .046, HAIR2), (.024, .08, -.012, .03, .044, HAIR), (-.045, .06, -.05, .042, .05, HAIR2), (-.085, .03, -.095, .034, .048, HAIR), (-.12, .02, -.1, .012, .046, HAIR2))):

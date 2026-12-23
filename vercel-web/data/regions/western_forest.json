@@ -296,5 +296,43 @@
     "color2": "#2e6a8c",
     "shallow": "#4f8f86",
     "foam": "#cfe6e0"
+  },
+  "night": {
+    "props": [
+      {
+        "model": "fireflies",
+        "zone": "inside",
+        "count": 18,
+        "blocks": false
+      },
+      {
+        "model": "glow_mushroom",
+        "zone": "inside",
+        "count": 10,
+        "blocks": false,
+        "scale": [
+          0.5,
+          0.9
+        ],
+        "jitter": 0.1
+      }
+    ],
+    "placed": [
+      {
+        "model": "lantern_post",
+        "rel": true,
+        "x": -0.1,
+        "z": -0.1,
+        "rot": 180,
+        "blocks": false
+      }
+    ],
+    "path": {
+      "model": "brazier",
+      "from": 7,
+      "every": 9,
+      "side": 2.6,
+      "keep": 7
+    }
   }
 }

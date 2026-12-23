@@ -1,6 +1,6 @@
 // Draws the world with the small WebGL renderer: ground, props, cavern, towers, hero, monsters, effects, and a 2D overlay.
 import { Renderer, InstanceBatch } from './gl/renderer.js';
-import { ModelLibrary, updateWorld, flatten, updateFlat, animate } from './gl/model.js';
+import { ModelLibrary, updateWorld, flatten, updateFlat, animate, blink } from './gl/model.js';
 import { hang } from './gl/hang.js';
 import { Lights } from './lights.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
@@ -134,12 +134,12 @@ export class Scene {
     this.chunks = this.buildGround(w);
     const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter }));
     // gate arches
-    for (const g of w.gates) {
+    for (const g of w.gates) { g.gone = false;
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
       const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.75 : 1; // v16: cave mouths etc.
-      inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0 });
+      inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
     }
-    const byChunk = new Map();
+    const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
     for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list);
     this.emitters = [];
@@ -158,6 +158,19 @@ export class Scene {
     this.heroViews = new Map();
     this.heroView = this.heroViewFor(w.P);
     this.cam.x = w.hero.x; this.cam.z = w.hero.z;
+  }
+
+  /** v35: a portal has been destroyed: its arch is replaced by the ruin (a cave mouth is filled with rubble), in that chunk only. */
+  dropGate(g) {
+    g.gone = true;
+    for (const [k, list] of this.propsIn || []) {
+      const i = list.findIndex((q) => q.gate === g); if (i < 0) continue;
+      const q = list[i], cave = q.ref !== 'portal', ref = cave ? 'cave_rubble' : 'portal_broken';
+      if (cave) list.push({ ...q, ref, gate: null }); else list[i] = { ...q, ref, gate: null };
+      if (this.chunks[k].props) this.r.freeGeometry(this.chunks[k].props);
+      this.chunks[k].props = this.lib.bake(list);
+    }
+    if (this.lights.on) this.lights.setWorld(this.world);
   }
 
   heroViewFor(P) {
@@ -589,9 +602,10 @@ export class Scene {
           const P = w.players.get(e.pid || w.me), sk = data.skills[e.skill], hv = P && this.heroViewFor(P);
           if (!hv) break;
           if (sk) {
-            const a = resolveAnim(data, sk, hv.eqInfo || {});
+            let a = resolveAnim(data, sk, hv.eqInfo || {}); const was = hv.act;
+            if (a && a.combo) { const L = a.combo.map((id) => data.animations[id]).filter(Boolean); hv.combo = was && L.includes(was.anim) ? (hv.combo + 1) % L.length : 0; a = L[hv.combo] || a; } // v35: blows that follow each other: right, left, both
             const roaring = hv.act && hv.act.anim.full && hv.act.t < 0.8; // (a roar is seen to its end: quick attacks still hit, but do not cut the pose short)
-            if (a && (!roaring || a.full)) hv.act = { anim: a, t: 0, dur: a.full ? a.duration : Math.max(0.2, Math.min(a.duration, 0.6)) }; // "full": played at its own length (roars)
+            if (a && (!roaring || a.full)) hv.act = { anim: a, t: 0, dur: a.full ? a.duration : Math.max(0.2, Math.min(a.duration, 0.6)), chain: !!(a.sweep && was && was.anim.sweep && was.t < 0.9) }; // "full": played at its own length (roars)
             Sfx.play(e.sound, { x: e.x, z: e.z, vol: other ? 0.45 : 0.7 });
             if (sk.type === 'projectile') this.burst(e.x + Math.cos(e.face) * 0.8, 1.1, e.z + Math.sin(e.face) * 0.8, hexToRgb(sk.color), 5, 2.2, 0.25, 0.12);
           }
@@ -658,6 +672,12 @@ export class Scene {
         case 'respawn': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 2.4, color: [0.6, 1, 0.7], t: 0, dur: 0.6, a: 0.9, solid: true }); this.burst(e.x, 0.6, e.z, [0.6, 1, 0.7], 24, 3, 0.8, 0.18, 2); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.6 }); break;
         case 'bolt': Sfx.play('bow', { x: e.x, z: e.z, vol: 0.7 }); this.burst(e.x, 2.4, e.z, [1, 0.92, 0.6], 8, 2.5, 0.3, 0.14); break;
         case 'marked': this.rings.push({ x: e.x, z: e.z, r0: 1.2, r1: 0.4, color: [1, 0.25, 0.2], t: 0, dur: 0.35, a: 0.9 }); break;
+        case 'portalsOpen': for (const g of w.gates) { this.rings.push({ x: g.x, z: g.z, r0: 0.5, r1: 7, color: [0.7, 0.45, 1], t: 0, dur: 0.9, a: 0.9, solid: true }); this.burst(g.x, 1.4, g.z, [0.75, 0.5, 1], 26, 4, 1, 0.2, 1); } Sfx.play('warning'); break; // v35
+        case 'portalDown':
+          this.burst(e.x, 1.5, e.z, [0.75, 0.5, 1], 60, 8, 1.1, 0.26); this.burst(e.x, 1, e.z, [0.8, 0.78, 0.74], 26, 5, 0.9, 0.24);
+          for (const [a, b] of [[8, 0.6], [5, 0.9]]) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: a, color: [0.72, 0.45, 1], t: 0, dur: b, a: 0.95, solid: true });
+          this.lights.flash(e.x, e.z, 9, [0.6, 0.35, 1], 0.9, 1.3); this.shake = 0.8; Sfx.play('explosion', { x: e.x, z: e.z, vol: 1 }); break;
+        case 'cleared': for (const P of w.players.values()) { const h = P.hero; this.rings.push({ x: h.x, z: h.z, r0: 0.3, r1: 9, color: [1, 0.85, 0.4], t: 0, dur: 1.4, a: 0.9, solid: true }); this.burst(h.x, 1, h.z, [1, 0.85, 0.4], 50, 5, 1.4, 0.2, -2); } Sfx.play('levelup'); break;
         case 'spikes': this.burst(e.x, 0.3, e.z, [0.75, 0.68, 0.55], 6, 2.2, 0.3, 0.14); if (Math.random() < 0.3) Sfx.play('thud', { x: e.x, z: e.z, vol: 0.3 }); break;
         default: break;
       }
@@ -724,6 +744,7 @@ export class Scene {
 
   syncViews(dt) {
     const w = this.world;
+    for (const g of w.gates) if (g.dead && !g.gone) this.dropGate(g);
     // monsters
     for (const e of w.enemies.values()) {
       let v = this.enemyViews.get(e.id);
@@ -734,6 +755,7 @@ export class Scene {
       const ox = v.x, oz = v.z;
       v.x = e.x; v.z = e.z; v.e = e;
       v.face += angDiff(e.face, v.face) * Math.min(1, dt * 16);
+      if (e.def.portal) { v.face = this.time * 1.1; if (Math.random() < dt * 9) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 1.6, 0.3 + Math.random() * 2, v.z + Math.sin(a) * 1.6, -Math.cos(a) * 1.5, 0.5, -Math.sin(a) * 1.5, 0.9, 0.15, [0.75, 0.5, 1], 0); } } // v35
       const sp = Math.hypot(v.x - ox, v.z - oz) / Math.max(dt, 1e-4);
       v.move += (clamp(sp / 3, 0, 1) - v.move) * Math.min(1, dt * 10);
       v.walk += sp * dt * 2.6;
@@ -853,8 +875,9 @@ export class Scene {
       else {
         if (opts) { o.flash = opts.flash; o.glow = Math.max(m.glow, opts.glow || 0); o.alpha = opts.alpha === undefined ? 1 : opts.alpha; o.solidBlend = !!opts.solid; }
         else { o.flash = null; o.glow = m.glow; o.alpha = 1; o.solidBlend = false; }
-        o.bend = m.bend || null;
-        if (this.batching && o.alpha === 1 && !o.solidBlend && !m.bend) this.batch.add(m.geo, n.world, m.color, o.flash, o.glow);
+        o.bend = m.bend || null; o.frame = m.frame || 0;
+        if (m.frame && this.lights.on) o.glow *= 0.55; // (a face does not shine in the dark)
+        if (this.batching && o.alpha === 1 && !o.solidBlend && !m.bend && !(m.frame > 1)) this.batch.add(m.geo, n.world, m.color, o.flash, o.glow);
         else this.r.draw(m.geo, n.world, m.color, o);
       }
     }
@@ -873,7 +896,7 @@ export class Scene {
     const st = this._pose || (this._pose = { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act: null, hold: null });
     st.walk = v.walk; st.move = v.move; st.atk = v.atk === undefined ? -1 : v.atk; st.windup = v.windup || 0; st.act = v.act;
     st.time = this.time + (v.id || 0) * 0.7; st.lie = v.lie || 0; st.fwd = v.fwd === undefined ? 1 : v.fwd; st.side = v.side || 0; st.dash = v.dash || 0;
-    animate(v.model, st);
+    animate(v.model, st); if (v.model.faces) blink(v.model, st.time, (v.lie || 0) > 0.5);
     const root = v.model.root, br = v.model.bodyRot;
     root.rot[2] = 0.3 * (v.windup || 0) + (br ? br[2] : 0);
     root.rot[0] = (v.lie || 0) * Math.PI / 2 + (br ? br[0] : 0);
@@ -1226,6 +1249,10 @@ export class Scene {
     const col = s.tower ? [1, 0.9, 0.4] : s.ok ? [0.5, 1, 0.6] : [1, 0.4, 0.3];
     mat4.compose(m, x, 0.06, z, 0, 0, 0, T * 0.96, 0.02, T * 0.96);
     r.draw(this.cube, m, col, { glow: 1, alpha: (this.select ? 0.28 : 0.16) * pulse });
+    if (s.range && w.night) { // v35: the inner ring: how far it sees in the dark; the outer one: monsters in the light
+      mat4.compose(m, x, 0.14, z, 0, 0, 0, s.range * w.nightRange, 1, s.range * w.nightRange);
+      r.draw(this.thinRing, m, [0.62, 0.72, 1], { glow: 1, alpha: 0.75, solidBlend: true });
+    }
     if (s.range) {
       mat4.compose(m, x, 0.14, z, 0, 0, 0, s.range, 1, s.range);
       r.draw(this.thinRing, m, col, { glow: 1, alpha: 0.6, solidBlend: true });
@@ -1269,12 +1296,13 @@ export class Scene {
     // monsters
     for (const v of this.enemyViews.values()) {
       const e = v.e;
-      if (e.hp >= e.maxHp && !e.elite && !e.ench) continue;
-      if (this.gfx.healthBars === false && !e.elite && !e.ench) continue;
+      if (e.hp >= e.maxHp && !e.elite && !e.ench && !e.def.portal) continue;
+      if (this.gfx.healthBars === false && !e.elite && !e.ench && !e.def.portal) continue;
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
       const [sx, sy] = r.project(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
       if (e.boss) continue;
+      if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
       const bw = 26 + v.scale * 10;
       this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');
     }

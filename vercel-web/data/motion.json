@@ -3,6 +3,10 @@
  "stand": { "ahead": 0.19, "behind": 0.17, "wide": 0.015, "sink": 0.045, "heel": 14, "lean": 7, "turn": 12 },
  "breathe": { "time": 3.2, "rise": 0.026, "chest": 1, "arms": 1.6 },
  "walk": { "stride": 0.46, "ground": 0.46, "lift": 0.2, "bob": 0.04, "sink": 0.055, "lean": 11, "twist": 8, "arms": 30, "elbow": 45 },
+ "gaits": {
+  "_readme": "v35: ways of walking for single models (model file: \"rig\": { \"gait\": \"prowl\" }). Each may change any number of \"stand\" and \"walk\". narrow: 0..1, how far the legs come in from the wide stance of the model; sideways: how far the feet step to the side when walking sideways.",
+  "prowl": { "stand": { "ahead": 0.31, "behind": 0.31, "wide": 0, "sink": 0.11, "heel": 24, "lean": 15, "turn": 18, "narrow": 0.95 }, "walk": { "stride": 0.56, "lift": 0.15, "bob": 0.025, "sink": 0.13, "lean": 21, "twist": 11, "narrow": 1, "sideways": 0.4 } }
+ },
  "hang": { "spring": 8.5, "tip": 0.62, "damp": 0.34, "gravity": 0.75, "left": 0.85, "air": 0.105, "flutter": 1, "breeze": 1, "max": 74, "ahead": 34, "inward": 7, "turn": 0.45 },
  "main": {
   "default": { "arm": [8, 0, -6], "elbow": 48, "swing": 0.45 },

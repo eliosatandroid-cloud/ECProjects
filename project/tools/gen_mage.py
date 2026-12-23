@@ -50,7 +50,7 @@ for o, s in ((-1, 'L'), (1, 'R')):
     P += [star('capeStar' + s, (.15, 1.25, o * .108), 1.6, (0, -30 * o, 0), GOLD, GOLD2, STONE), group('braid' + s, (.15, 1.23, o * .108), [cord('braidCord' + s, GREY2, [[0, 0, 0], [.008, -.06, 0], [.012, -.11, 0]], .008, detail=5), gem('braidGem' + s, STONE, (.014, -.15, 0), .02, 1.9, .7, glow=.35), gem('braidCap' + s, GOLD, (.014, -.118, 0), .012, 1)], anim='sway', sway=.3)]
 P += [cord('chestRope', GREY2, [[.122, 1.24, .1], [.13, 1.19, .05], [.132, 1.175, 0], [.13, 1.19, -.05], [.122, 1.24, -.1]], .006, detail=5)]
 # ------------------------------------------------------------------ head: an old wizard with a long beard and a bent, starry hat
-hd = [q for q in reface(anime_face(iris=('#4a4656', '#7d7a92', '#b0adc2'), brow='#cfcad2', skin=SK), .92, .0, .0, None, .0) if not q['name'].startswith(('flick', 'lashLow'))]
+hd = painted_head('mage')
 for q in hd:
     if q['name'].startswith('brow'): q['points'] = [[a[0] * 1.04, a[1] - .003 + abs(a[0]) * .05, a[2] * 2.3] for a in q['points']]; q['lift'] = .012
 hd += [loft('hairBack', HAIR3, [[-.12, .04, .09, -.03, 0, .12], [-.05, .08, .118, -.012, 0, .145], [.03, .11, .132, -.004, 0, .158], [.12, .128, .136, -.003, 0, .158]], detail=12, facet=True, smooth=1, arc=[70, 290]), loft('crown', HAIR, [[.08, .126, .135, -.002, 0, .155], [.14, .12, .13, -.003, 0, .15]], detail=12, facet=True, smooth=1)]

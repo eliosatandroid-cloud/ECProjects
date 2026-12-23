@@ -235,5 +235,33 @@
       ],
       "jitter": 0.1
     }
-  ]
+  ],
+  "night": {
+    "props": [],
+    "placed": [
+      {
+        "model": "lantern_post",
+        "rel": true,
+        "x": 0.1,
+        "z": -0.34,
+        "rot": 0,
+        "blocks": false
+      },
+      {
+        "model": "lantern_post",
+        "rel": true,
+        "x": -0.1,
+        "z": -0.34,
+        "rot": 180,
+        "blocks": false
+      }
+    ],
+    "path": {
+      "model": "brazier",
+      "from": 7,
+      "every": 9,
+      "side": 2.6,
+      "keep": 7
+    }
+  }
 }

@@ -139,6 +139,24 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v35: Nightfall
+
+* Night (`js/night.js`): a region with a `"night"` block can also be played after dark once its wave 10 boss has been beaten. Rules and look: `data/game.json` `"night"`. Nights keep their own records (`woods~night:1` in the save).
+* Portals (`js/portals.js`): once the wave 10 boss is beaten, a "heart" (`data/monsters/portal_heart.json`) appears in every gate. Heroes, minions and mercenaries can break it, towers cannot. Numbers: `data/game.json` `"portals"`.
+* Ways of walking (`data/motion.json` `"gaits"`): the Beastmaster prowls.
+* Attacks that follow each other: an animation with `"combo"` plays its list in turn (`claw_dual`: right, left, both).
+
+## New in v34.1: Star of the Circus
+
+* The Harlequin is rebuilt from her new concept sheet (`tools/gen_harlequin.py`), on the body and head the heroines share. She always stands en pointe; her shoes have no heel, only the rounded heel of the foot with its red patch.
+* New shape `"sheet"` for thin cloth: skirts, ribbons, bow tails, patches (see DATA_GUIDE.md). In `tools/anime_kit.py`: `sheet()`, `wrap()` (cloth lying on the body), `bell()` and `ringlet()` (corkscrew curls).
+
+## New in v34: Face to Face
+
+* One head for all heroes: the shape `"head"` (`js/gl/geometry.js`) with a brow, nose, lips and chin.
+* Painted faces: `art/faces/*.svg`, one picture per hero with two halves (eyes open, eyes closed). `tools/paint_faces.py` draws them; you can also edit them in any drawing program.
+* `painted_head()` and `closer()` in `tools/anime_kit.py` put them on the generated heroes. The Model editor packs pictures into `data/bundle.json` when it saves.
+
 ## New in v33: Light and Wind
 
 * Light sources (`js/lights.js`): a region with `"dark"` in its file is lit by lamps. The light is one small picture seen from above, updated about 20 times a second; the shaders look it up once per dot, so the number of lamps hardly matters. Regions without `"dark"` are drawn as before. Setting: Display > Light sources.

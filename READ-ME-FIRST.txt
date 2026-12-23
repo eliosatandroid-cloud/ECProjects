@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v33
+Heroes, Towers, Monsters (HTM) v35
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -122,3 +122,22 @@ New in v33, Light and Wind:
   Hair, cloth, tassels and feathers swing with weight. Numbers: "hang" in project/data/motion.json (Model editor > Motion).
   The seven hero models are replaced (more parts swing). If you have edited one yourself, keep a copy of your file.
   Old saves load fine. Co-op: BOTH players need v33.
+
+New in v34, Face to Face:
+  New faces for all seven heroes, painted on one shared head shape: project/art/faces/*.svg (left half eyes open, right half eyes closed).
+  Edit them in any drawing program, then run  node tools/build.js , or open and save any model in the Model editor, which packs them too.
+  The seven hero models are replaced. If you have edited one yourself, keep a copy of your file.
+  Old saves load fine. Co-op: BOTH players need v34.
+
+New in v34.1, Star of the Circus:
+  A new Harlequin after her new concept sheet: project/data/models/hero_harlequin.json and project/art/faces/harlequin.svg are replaced.
+  If you have edited one of them yourself, keep a copy. tools/gen_harlequin.py wrote the model; running it again replaces edits made by hand.
+  Nothing else in the game changed. Old saves load fine. Co-op: BOTH players need v34.1.
+
+New in v35, Nightfall:
+  Night: tick "Night" on the map screen (or in the co-op lobby) once the wave 10 boss of that map has been beaten.
+  On: Defend the Village, Into the Dark Woods, Monster's Den, Western Forest, Cliff Edge. Rules: "night" in project/data/game.json.
+  Portals can be destroyed after the wave 10 boss. Rules: "portals" in project/data/game.json; their health: project/data/monsters/portal_heart.json.
+  Beastmaster: a prowling walk ("gaits" in project/data/motion.json) and three new claw blows (project/data/animations/claw_right, claw_left, claw_cross).
+  hero_beastmaster2.json has one new line ("gait": "prowl"). If you have edited that model yourself, keep your file and add the line inside "rig".
+  Old saves load fine. Co-op: BOTH players need v35.

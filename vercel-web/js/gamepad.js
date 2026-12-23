@@ -48,7 +48,7 @@ export class Gamepads {
     const l = Math.hypot(lx, ly);
     if (l < dz) { lx = 0; ly = 0; } else { const k = Math.min(1, (l - dz) / (1 - dz)) / l; lx *= k; ly *= k; }
     const g = this.game, ui = g.ui;
-    const inMenu = g.state !== 'play' || ui.lvOpen;
+    const inMenu = g.state !== 'play' || ui.lvOpen || ui.popOpen;
     if (inMenu) { inp.padMove = null; this.menu(dt, hit, now, lx, ly); return; }
     this.clearFocus();
     inp.padMove = lx || ly ? { x: lx, y: ly } : null;
@@ -141,6 +141,7 @@ export class Gamepads {
     }
     if (hit(BTN.B)) {
       const g = this.game;
+      if (g.ui.popOpen) { g.ui.closePortals(); return; }
       if (g.ui.lvOpen) { g.ui.closeLevelUp(false); return; }
       if (g.state === 'paused') { g.resume(); return; }
       const back = document.querySelector('.screen.show .btn.back, .screen.show [data-go="title"]');

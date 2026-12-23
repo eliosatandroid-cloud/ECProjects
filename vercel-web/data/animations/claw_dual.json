@@ -1,8 +1,13 @@
 {
  "id": "claw_dual",
  "name": "Two-clawed rake",
- "description": "Both claws one after the other: right, then left, the body turning with each.",
+ "description": "The claws take turns: right, left, then both together (\"combo\": the animations that follow each other while the attack goes on). Its own movement is only used where combos are not.",
  "duration": 0.4,
+ "combo": [
+  "claw_right",
+  "claw_left",
+  "claw_cross"
+ ],
  "tracks": {
   "armR": [
    {

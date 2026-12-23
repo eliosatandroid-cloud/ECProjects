@@ -356,6 +356,27 @@
       "poison": 0.5
     }
   },
+  "night": {
+    "_readme": "v35: night. Regions with their own \"night\" block can be played after dark once the boss of wave \"from\" has been beaten there. towerRange: how far towers see monsters in the dark (0.8 = 20% shorter); monsters in lamp light, beside a hero or a tower, burning, enchanted ones and bosses are seen at full range. enchanted: times the usual chance; monsterHp / monsterDamage: times the usual. look: sky, light and lamps of a night (same fields as in a region file).",
+    "from": 10,
+    "towerRange": 0.8,
+    "enchanted": 2,
+    "monsterHp": 1.1,
+    "monsterDamage": 1,
+    "look": {
+      "sky": "#22304e",
+      "light": { "sky": "#90a8ea", "bounce": "#2f3a58", "sun": "#b9caff", "sunDir": [0.45, 0.8, 0.5], "ambient": 0.6, "sunStrength": 0.5 },
+      "dark": { "light": 0.5, "lamps": 1.6, "monsters": 0.13, "hero": { "color": "#cfc6b8", "r": 4.6, "power": 0.5 }, "tower": { "color": "#ffc27a", "r": 3.2, "power": 0.5 }, "shot": { "r": 3, "power": 0.9 } },
+      "ambience": { "birds": false, "clouds": 0.35 }
+    }
+  },
+  "portals": {
+    "_readme": "v35: once the boss of wave \"fromWave\" is beaten, the portals can be destroyed (health and size: monsters/portal_heart.json). gems: random gems for every player per portal; outro: seconds between the last portal and the victory screen.",
+    "fromWave": 10,
+    "monster": "portal_heart",
+    "gems": 1,
+    "outro": 3
+  },
   "enchanted": {
     "_readme": "Enchanted monsters carry one damage type: they hit with it, resist it, cast an elemental burst now and then, and drop that type's gem. Chance per wave = (difficulty + wave) %. Over 100%: one for sure and the rest is the chance of another (wave 70 on difficulty 40 = 110% = 1 + 10%). A wave without one gives every player 1 random gem (weights: the region's \"gems\").",
     "perDifficulty": 0.01,
@@ -380,7 +401,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.33.0",
+  "version": "0.35.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -474,6 +495,35 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.35.0",
+      "title": "Nightfall",
+      "notes": [
+        "Night: once you have beaten the wave 10 boss of an open-air map, you can play it after dark. Towers see 20% less far in the dark, monsters are 10% tougher and twice as many are enchanted.",
+        "Braziers, lanterns and fireflies light the nights. What walks in the light, your towers see at full range.",
+        "After the wave 10 boss the portals can be destroyed: every one gives a random gem, and the last one clears the level. Or leave one standing and fight on.",
+        "The Beastmaster prowls: one foot in front of the other, low and ready to pounce.",
+        "New claw attacks: right, left, then both at once, each with its own claw marks."
+      ]
+    },
+    {
+      "version": "0.34.1",
+      "title": "Star of the Circus",
+      "notes": [
+        "A new Harlequin, rebuilt after her new portrait: twin tails with corkscrew curls, a frilled skirt, a great bow with bells, and one white and one black stocking.",
+        "She dances on the tips of her pointe shoes, always.",
+        "Her bells, ribbons, bow tails and curls swing when she moves."
+      ]
+    },
+    {
+     "version": "0.34.0",
+     "title": "Face to Face",
+     "notes": [
+      "New faces for all seven heroes, painted after their portraits: sharper eyes, calm brows, small mouths and a real profile with a nose, lips and a pointed chin.",
+      "Heroes blink, and close their eyes when they are knocked out.",
+      "Fringes frame the faces more closely."
+     ]
+    },
     {
      "version": "0.33.0",
      "title": "Light and Wind",

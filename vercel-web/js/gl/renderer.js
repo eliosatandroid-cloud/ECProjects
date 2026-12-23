@@ -2,7 +2,7 @@
 // planar (stencil-masked) shadows, additive point-sprite particles.
 // It is deliberately tiny and dependency free; swap it for three.js later if you wish.
 import { mat4 } from './math.js';
-import { program, BEND, LAMPS } from './program.js';
+import { program, BEND, LAMPS, FACE } from './program.js';
 import { comicMethods } from './comic.js';
 
 const VS_MAIN = `
@@ -40,8 +40,8 @@ uniform sampler2D u_noise;
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -61,7 +61,7 @@ ${LAMPS}void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
@@ -149,8 +149,8 @@ uniform sampler2D u_noise;
 uniform vec4 u_cloud; // v23: cloud shadows: offset x, y, strength (0 = none), scale
 vec3 clouds(vec2 p) { return u_cloud.z < 0.01 ? vec3(1.0) : mix(vec3(1.0), vec3(0.66, 0.71, 0.90), u_cloud.z * smoothstep(0.56, 0.625, texture2D(u_noise, p * u_cloud.w + u_cloud.xy).r)); }
 uniform sampler2D u_tex;
-uniform vec3 u_texP; // on (0/1), strength, unused
-// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
+uniform vec3 u_texP; // on (0/1), strength, 1 / 2 = a face, eyes open / closed
+${FACE}// v18: a texture wrapped on by "triplanar" mapping (three flat projections blended by the face direction), so the
 // low-poly models need no UV coordinates. The texture multiplies the part's colour (draw textures in light greys).
 vec3 texCol() {
   vec3 w = abs(v_tn); w = w * w; w = w * w; w /= (w.x + w.y + w.z + 0.0001);
@@ -171,7 +171,7 @@ ${LAMPS}void main() {
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
-  if (u_texP.x > 0.5) base *= texCol();
+  if (u_texP.z > 0.5) base = faceOn(base, v_tp, u_texP.z); else if (u_texP.x > 0.5) base *= texCol();
   vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
@@ -420,7 +420,7 @@ export class Renderer {
 
   /** A texture by its source (a data: URL, or a path such as art/textures/bricks.svg). SVG, PNG, JPG, WebP all work:
    *  the picture is drawn onto a 256 x 256 canvas (power of two, so it can repeat) and uploaded once, then shared. */
-  texture(src) {
+  texture(src, face) {
     this.textures = this.textures || new Map();
     let t = this.textures.get(src);
     if (t) return t;
@@ -431,8 +431,8 @@ export class Renderer {
     const img = new Image();
     img.onload = () => {
       try {
-        const N = 256, c = document.createElement('canvas'); c.width = N; c.height = N;
-        const x = c.getContext('2d'); x.drawImage(img, 0, 0, N, N);
+        const N = face ? 512 : 256, W = face ? 1024 : N, c = document.createElement('canvas'); c.width = W; c.height = N;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, N);
         gl.bindTexture(gl.TEXTURE_2D, t.tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -440,8 +440,8 @@ export class Renderer {
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, face ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, face ? gl.CLAMP_TO_EDGE : gl.REPEAT);
         const an = gl.getExtension('EXT_texture_filter_anisotropic');
         if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
         t.ready = true;
@@ -454,11 +454,11 @@ export class Renderer {
   }
 
   /** Set the texture uniforms for one geometry (geo.tex = { src, scale, strength } or null). */
-  bindTex(u, geo) {
-    const gl = this.gl, T = geo.tex, t = T && this.texture(T.src);
+  bindTex(u, geo, frame) {
+    const gl = this.gl, T = geo.tex, t = T && this.texture(T.src, T.face);
     if (t && t.ready) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex);
-      gl.uniform1i(u.u_tex, 0); gl.uniform3f(u.u_texP, 1, T.strength, 0); gl.uniform1f(u.u_texScale, T.scale);
+      gl.uniform1i(u.u_tex, 0); gl.uniform3f(u.u_texP, 1, T.strength, T.face ? frame || 1 : 0); gl.uniform1f(u.u_texScale, T.scale);
     } else gl.uniform3f(u.u_texP, 0, 0, 0);
   }
 
@@ -550,7 +550,7 @@ export class Renderer {
     if (geo.subs) for (const s of geo.subs) this.draw(s, model, color, opts);
     if (!geo.count) return;
     this.bindMain(geo);
-    this.bindTex(u, geo);
+    this.bindTex(u, geo, opts && opts.frame);
     gl.uniformMatrix4fv(u.u_model, false, model || this.identity);
     gl.uniform3fv(u.u_color, color || [1, 1, 1]);
     this.setBend(u, opts && opts.bend, this.main);

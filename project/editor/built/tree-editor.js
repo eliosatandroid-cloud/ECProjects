@@ -203,8 +203,8 @@ async function findData(root) {
 
 /** Pictures of the opened folder (textures on models), so they also show when the editor page was opened by double-click. */
 async function readArt(root) {
-  const out = {}, T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, art = root && (await sub(root, 'art')), dir = art && (await sub(art, 'textures'));
-  if (dir) for await (const [name, h] of dir.entries()) { const t = T[name.split('.').pop().toLowerCase()]; if (h.kind === 'file' && t) out[`art/textures/${name}`] = URL.createObjectURL(new Blob([await h.getFile()], { type: t })); }
+  const out = {}, T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, art = root && (await sub(root, 'art')), dirs = art ? ['textures', 'faces'] : [];
+  for (const d of dirs) { const dir = await sub(art, d); if (dir) for await (const [name, h] of dir.entries()) { const t = T[name.split('.').pop().toLowerCase()]; if (h.kind === 'file' && t) out[`art/${d}/${name}`] = URL.createObjectURL(new Blob([await h.getFile()], { type: t })); } }
   window.__art = out;
 }
 
@@ -319,6 +319,25 @@ async function saveFiles(writes, removes = []) {
   } catch (e) { toast('Could not save: ' + e.message, true, 8); return null; }
 }
 
+/** v34: pictures (icons, textures, faces) go into the bundle itself, as tools/build.js does it, so they also show offline. */
+async function inlineArt(files) {
+  if (!source.root) return;
+  const T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }, known = new Map();
+  const load = async (v) => {
+    const way = v.split('/'), name = way.pop(), type = T[name.split('.').pop().toLowerCase()]; let d = source.root; for (const q of way) d = d && (await sub(d, q));
+    const h = d && (await sub(d, name, 'file')); if (!h || !type) return v; const f = await h.getFile();
+    if (type === T.svg) return `data:${type};charset=utf-8,` + encodeURIComponent((await f.text()).replace(/\s+/g, ' ').trim());
+    const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return `data:${type};base64,${btoa(s)}`;
+  };
+  const walk = async (o) => {
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if ((k === 'icon' || k === 'texture') && typeof v === 'string' && !v.startsWith('data:') && T[v.split('.').pop().toLowerCase()]) { if (!known.has(v)) known.set(v, await load(v)); o[k] = known.get(v); } else await walk(v);
+    }
+  };
+  await walk(files);
+}
+
 /**
  * The same as step 1-2 of tools/build.js: data/index.json (list of files) and data/bundle.json (all of them in one).
  * sw.js gets a new VERSION too, so installed copies of the game pick the change up.
@@ -329,7 +348,8 @@ async function rebuildBundle() {
   source.files = files;
   const keys = Object.keys(files).filter((k) => files[k] !== null).sort();
   const ordered = {}; for (const k of keys) ordered[k] = files[k];
-  const bundle = JSON.stringify(ordered);
+  const own = JSON.parse(JSON.stringify(ordered)); await inlineArt(own); // (a copy: the editors keep the paths)
+  const bundle = JSON.stringify(own);
   const put = async (dir, name, text) => { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(text); await w.close(); };
   await put(source.data, 'index.json', JSON.stringify(keys));
   await put(source.data, 'bundle.json', bundle);
@@ -1235,7 +1255,7 @@ function maxDifficulty(data, profile, region) {
   if (profile.settings.unlockAll) return levels > 0 ? levels : 999;
   const need = (data.game.difficulty && data.game.difficulty.unlockWave) || 10;
   let d = 1;
-  while ((levels <= 0 || d < levels) && (profile.best[`${region.id}:${d}`] || 0) >= need) d++;
+  while ((levels <= 0 || d < levels) && Math.max(profile.best[`${region.id}:${d}`] || 0, profile.best[`${region.id}~night:${d}`] || 0) >= need) d++; // v35: a night there counts too
   return d;
 }
 

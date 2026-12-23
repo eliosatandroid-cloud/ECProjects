@@ -94,7 +94,7 @@ for o, s in ((-1, 'L'), (1, 'R')):
           panel('cloakC' + s, (-.02, 1.1, o * .165), [[0, 0, 0, .05], [-.03, -.16, o * .05, .09], [-.05, -.34, o * .09, .11], [-.06, -.48, o * .1, .004]], (.9, 0, -.4 * o), .7, False)]
 # ------------------------------------------------------------------ head and hair: silver, parted in the middle, a feather clasp on her left
 OUT = (0, 0, 0)
-hd = reface(anime_face(iris=('#33292f', '#6a5a62', '#a89aa2'), brow='#a59aa8', skin=SK), 1.03, .006, .003, None, .7)
+hd = painted_head('ranger')
 hd += [loft('crown', HAIR, [[.1, .13, .137, -.002, 0, .16], [.14, .126, .131, -.003, 0, .157], [.17, .109, .114, -.006, 0, .14], [.195, .08, .084, -.01, 0, .108], [.212, .046, .05, -.014, 0, .066], [.217, .005, .005, -.016, 0, .006]], detail=14, facet=True, smooth=1), loft('crownBack', HAIR, [[-.02, .11, .128, 0, 0, .163], [.05, .122, .137, -.002, 0, .171], [.115, .13, .138, -.002, 0, .168], [.165, .11, .118, -.006, 0, .15]], detail=9, facet=True, smooth=1, arc=[92, 268]), loft('fringeShade', HAIR, [[.092, .1075, .11], [.106, .126, .132]], detail=10, smooth=1, arc=[-80, 80]),
        loft('nape', HAIR3, [[-.115, .04, .092, -.02, 0, .12], [-.05, .08, .116, -.01, 0, .147], [.02, .11, .13, -.002, 0, .158], [.118, .127, .135, -.002, 0, .16]], detail=14, facet=True, smooth=1, arc=[72, 288])]
 for o, s in ((-1, 'L'), (1, 'R')):
@@ -112,6 +112,7 @@ for i, (a, ln, w, c) in enumerate(((22, .19, .05, '#1f6a55'), (-8, .165, .046, '
     F += [lock(f'feather{i}', c, [[*kid(.08, .0), .014, .01], [*kid(.4, .012), w, .012], [*kid(.75, .02), w * .8, .01], [*kid(1, .022), .003, .003]], side=[v, -u, 0], detail=4, smooth=1), cord(f'quill{i}', GOLD, [[*kid(.05, .008)], [*kid(.45, .02)], [*kid(.85, .026)]], .0022, detail=3, smooth=1)]
 hd.append({'name': 'featherClasp', 'pos': R([.05, .085, -.142]), 'rot': [0, -48, 0], 'children': [{'name': 'featherFan', 'rot': [0, 180, 0], 'children': [dict(q, points=[[-p[0], *p[1:]] for p in q['points']], **({'side': [-q['side'][0], *q['side'][1:]]} if 'side' in q else {})) for q in F]},
     star('claspStar', (0, 0, -.02), 1.9, (0, 90, 0)), bow('claspBow', (-.012, -.022, -.012), .62, GREEN, GREEN2, (0, 90, 0), 0), gem('claspDropA', GOLD, (.022, -.06, -.014), .009, 2), gem('claspDropB', JADE, (.022, -.086, -.014), .007, 2)]})
+closer(hd)
 P.append(group('head', (0, 1.7, 0), hd, rot=[0, 0, 12], anim='head'))
 P += [group('hairRibbon' + q, (-.0, 1.755, -.168), [lock('hairRibbonCloth' + q, c, [[0, 0, 0, .02, .008], [-.03 - k, -.09, -.02, .026, .007], [-.05 - k * 1.4, -.2, -.022, .028, .006], [-.085 - k * 2, -.3, -.035, .02, .005]], side=[1, .2, 0], detail=4, smooth=1), gem('hairRibbonTip' + q, GOLD, (-.087 - k * 2, -.31, -.036), .011, 1.7)], anim='sway', sway=.5) for q, k, c in (('A', .0, GREEN), ('B', .035, GREEN2))]
 def bend(t, keys):

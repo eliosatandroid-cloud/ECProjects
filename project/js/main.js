@@ -1,6 +1,7 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
 import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
+import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
 import { Input } from './input.js';
@@ -41,7 +42,7 @@ class Game {
     this.world = null;
     this.applySettings();
     const firstRegion = Object.values(this.data.regions).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
-    this.previewRegion((this.profile.last.region && this.data.regions[this.profile.last.region]) ? this.profile.last.region : firstRegion.id);
+    this.previewRegion((this.profile.last.region && this.data.regions[this.profile.last.region]) ? this.profile.last.region : firstRegion.id, !!this.profile.last.night && nightOpen(this.data, this.profile, this.data.regions[this.profile.last.region]));
     this.ui.show('title');
     this.ui.checkInviteLink();
     if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
@@ -93,9 +94,9 @@ class Game {
   }
 
   /** The menus show the chosen region slowly turning in the background. */
-  previewRegion(id) {
+  previewRegion(id, night = false) {
     if (this.state !== 'menu') return;
-    this.world = new World(this.data, this.profile, { regionId: id, difficulty: 1, classId: this.profile.classId, remote: true });
+    this.world = new World(this.data, this.profile, { regionId: id, difficulty: 1, classId: this.profile.classId, remote: true, night });
     this.scene.setWorld(this.world);
     this.scene.menu = true;
     this.scene.zoom = 13;
@@ -149,7 +150,7 @@ class Game {
     this.state = 'play'; this.input.enabled = true; this.last = performance.now();
   }
 
-  startRun(regionId, difficulty, extraEnch, rogue = true) {
+  startRun(regionId, difficulty, extraEnch, rogue = true, night = false) {
     const r = this.data.regions[regionId];
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
@@ -157,17 +158,17 @@ class Game {
     difficulty = Math.max(1, Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
-    this.lastRun = { region: regionId, difficulty, extraEnch, rogue };
+    this.lastRun = { region: regionId, difficulty, extraEnch, rogue, night };
     this.mode = 'solo';
-    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {}, rogue });
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {}, rogue, night });
   }
 
   /** Start a run: solo, or co-op (host or joined device). */
   beginRun(o) {
     const r = this.data.regions[o.regionId];
-    this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch, rogue: o.rogue !== false };
-    this.ui.closeLevelUp(true); this.ui.lvKey = ''; this.ui.lvLater = false; $('lv-pill').classList.add('hidden');
-    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {}, rogue: o.rogue !== false });
+    this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch, rogue: o.rogue !== false, night: !!o.night };
+    this.ui.closePortals(); this.ui.closeLevelUp(true); this.ui.lvKey = ''; this.ui.lvLater = false; $('lv-pill').classList.add('hidden');
+    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {}, rogue: o.rogue !== false, night: !!o.night });
     this.scene.setWorld(this.world);
     this.scene.menu = false;
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
@@ -183,7 +184,7 @@ class Game {
     Music.play(r.music || null);
     document.body.classList.toggle('village', !!r.village); this.ui.updateMercButtons();
     if (r.village) this.ui.toast(r.name, 'Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern', 4);
-    else this.ui.toast(r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
+    else this.ui.toast(this.world.night ? `${r.name}: night` : r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
     this.goFullscreen();
   }
 
@@ -249,7 +250,7 @@ class Game {
     this.state = 'paused';
     this.input.reset();
     const w = this.world;
-    $('pause-info').textContent = `${w.region.name} · difficulty ${w.difficulty} · wave ${w.run.wave}` + (this.mode !== 'solo' ? ' · co-op: the game goes on!' : '');
+    $('pause-info').textContent = `${w.region.name}${w.night ? ' at night' : ''} · difficulty ${w.difficulty} · wave ${w.run.wave}` + (this.mode !== 'solo' ? ' · co-op: the game goes on!' : '');
     $('quit-btn').textContent = w.village ? 'Leave the village (title screen)' : this.mode === 'host' ? 'End the game for everyone (keep gems)' : this.mode === 'client' ? 'Leave the game (keep gems)' : 'End run (keep gems)';
     $('pause').classList.remove('hidden');
   }
@@ -268,7 +269,7 @@ class Game {
     if (this.world.village) { this.toMenu(false, true); return; } // leaving the village: back to the title
     if (this.mode === 'client') {
       const w = this.world;
-      w.over = { reason: 'quit', wave: w.wave, kills: w.kills, gems: { ...w.run.gems }, time: w.t, region: w.region.id, difficulty: w.difficulty, coop: true };
+      w.over = { reason: 'quit', wave: w.wave, kills: w.kills, gems: { ...w.run.gems }, time: w.t, region: w.region.id, difficulty: w.difficulty, night: w.night, coop: true };
       if (this.session) this.session.leave();
     } else {
       this.world.endRun('quit');
@@ -282,6 +283,7 @@ class Game {
     this.state = 'over';
     this.input.enabled = false; this.input.reset();
     this.ui.closePanel();
+    const wasNight = nightOpen(this.data, P, this.data.regions[o.region]);
     const before = Object.values(this.data.regions).map((r) => `${r.id}:${regionUnlocked(this.data, P, r)}:${maxDifficulty(this.data, P, r)}`).join();
     const mine = (o.per && o.per[w.me] && o.per[w.me].gems) || o.gems || {};
     o.gems = mine;
@@ -291,16 +293,18 @@ class Game {
     const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
     o.items = found; o.itemsLost = []; o.itemsGot = [];
     if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1))); o.itemsLost = r.lost; o.itemsGot = r.got; } // v13: rolled items (rarity, modifiers)
-    const key = `${o.region}:${o.difficulty}`;
+    const key = `${o.region}${o.night ? '~night' : ''}:${o.difficulty}`; // v35: nights have their own records
+    if (o.reason === 'cleared') (P.conquered || (P.conquered = {}))[key] = (P.conquered[key] || 0) + 1; // every portal destroyed
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
     if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0)) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas
     P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
     saveProfile(P);
     let unlocked = '';
+    { const R = this.data.regions[o.region]; if (R && !wasNight && nightOpen(this.data, P, R)) unlocked = `${R.name} can now be played at night!`; }
     for (const r of Object.values(this.data.regions)) {
       const now = `${r.id}:${regionUnlocked(this.data, P, r)}:${maxDifficulty(this.data, P, r)}`;
-      if (!before.includes(now)) unlocked = regionUnlocked(this.data, P, r) && !before.includes(`${r.id}:true`) ? `New region unlocked: ${r.name}!` : `Difficulty ${maxDifficulty(this.data, P, r)} unlocked in ${r.name}!`;
+      if (!before.includes(now)) unlocked = regionUnlocked(this.data, P, r) && !before.includes(`${r.id}:true`) ? `New region unlocked: ${r.name}!` : `Difficulty ${maxDifficulty(this.data, P, r)} unlocked in ${r.name}!${wasNight || !unlocked ? '' : ' It can now be played at night, too.'}`;
     }
     setTimeout(() => this.ui.showOver(o, record && o.wave > 0, unlocked), o.reason === 'quit' ? 0 : 900);
   }
@@ -313,7 +317,7 @@ class Game {
     this.state = 'menu';
     if (keepSession && this.session && (this.mode === 'host' || (this.session.link && this.session.link.open))) { this.ui.show('lobby'); }
     else { this.leaveCoop(false); this.ui.show('title'); }
-    this.previewRegion((this.mode === 'host' && this.ui.coopRegion) || this.profile.last.region || Object.keys(this.data.regions)[0]);
+    this.previewRegion((this.mode === 'host' && this.ui.coopRegion) || this.profile.last.region || Object.keys(this.data.regions)[0], this.mode === 'host' ? this.ui.coopNightOn() : this.ui.nightOn());
   }
 
   rotate(d) { this.scene.rotate(d); }
@@ -334,6 +338,7 @@ class Game {
 
   key(k, e) {
     if (this.state === 'play' && this.world && this.world.village && (k === 'f' || k === 'enter')) { this.interact(); return true; }
+    if (this.state === 'play' && this.ui.popOpen && (k === 'escape' || k === 'enter' || k === ' ')) { this.ui.closePortals(); return true; }
     if (this.state === 'play' && this.ui.lvOpen) {
       if (k === '1' || k === '2' || k === '3') { this.pickLevel(+k - 1); return true; }
       if (k === 'escape') { this.ui.closeLevelUp(false); return true; }
@@ -478,6 +483,7 @@ class Game {
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
       if (this.mode === 'solo' && this.ui.lvOpen && this.profile.settings.levelUpPause !== false) gdt = 0; // solo: the world waits while you choose (Settings: can be turned off)
+      if (this.mode === 'solo' && this.ui.popOpen) gdt = 0; // v35: and while you read the word about the portals
       if (gdt > 0) for (let s = 0; s < steps; s++) { w.update(gdt / steps, s === 0 ? inp : { ...inp, dash: false, skill: [false, false, false, false], potion: [false, false], aura: false }); }
       ev = w.events; w.events = [];
       if (this.mode === 'host' && this.session) this.session.afterUpdate(dt, ev);
@@ -486,6 +492,9 @@ class Game {
       if (e.k === 'hurt' && (e.pid || w.me) === w.me && this.pads && this.pads.connected) this.pads.rumble(0.45, 120);
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
+      if (e.k === 'portalsOpen') setTimeout(() => { if (this.world === w && !w.over && !w.clearing) this.ui.showPortals(e.n, w); }, 900);
+      if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast(`${nm} destroyed: +1 ${m.name || e.mat}`, e.left ? `${e.left} left. Leave one standing if you want to fight on.` : 'That was the last one!', 3); }
+      if (e.k === 'cleared') this.ui.toast('The level is cleared!', 'The monsters are gone. Well fought!', 3);
       if (e.k === 'bossBeaten' && this.world) { // v16: name the areas this opens (they open for good when the run ends)
         const R = this.world.region, opens = Object.values(this.data.regions).filter((r) => r.unlock && r.unlock.region === R.id && (r.unlock.wave || 10) <= e.wave && !r.soon && !regionUnlocked(this.data, this.profile, r));
         this.ui.toast(`Wave ${e.wave} boss beaten!`, opens.length ? `New area${opens.length > 1 ? 's' : ''} on the map: ${opens.map((r) => r.name).join(' and ')}. Keep going, or head home.` : 'Well fought!', 5);

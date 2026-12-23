@@ -1,0 +1,191 @@
+{
+ "id": "portal_heart",
+ "note": "The bare heart of a portal (v35).",
+ "parts": [
+  {
+   "name": "core",
+   "pos": [
+    0,
+    1.15,
+    0
+   ],
+   "shape": "octa",
+   "radius": 0.42,
+   "color": "#b48bff",
+   "scale": [
+    0.8,
+    1.5,
+    0.8
+   ],
+   "glow": 1
+  },
+  {
+   "name": "coreIn",
+   "pos": [
+    0,
+    1.15,
+    0
+   ],
+   "shape": "octa",
+   "radius": 0.3,
+   "color": "#f0e4ff",
+   "scale": [
+    0.85,
+    1.7,
+    0.85
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard0",
+   "pos": [
+    0.92,
+    1.05,
+    0.0
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#cbb0ff",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard1",
+   "pos": [
+    0.46000000000000013,
+    1.33,
+    0.7967433714816835
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#8a5cf0",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard2",
+   "pos": [
+    -0.4599999999999998,
+    1.05,
+    0.7967433714816836
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#cbb0ff",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard3",
+   "pos": [
+    -0.92,
+    1.33,
+    1.126675055215565e-16
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#8a5cf0",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard4",
+   "pos": [
+    -0.4600000000000004,
+    1.05,
+    -0.7967433714816834
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#cbb0ff",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    -14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "shard5",
+   "pos": [
+    0.46000000000000013,
+    1.33,
+    -0.7967433714816835
+   ],
+   "shape": "octa",
+   "radius": 0.15,
+   "color": "#8a5cf0",
+   "scale": [
+    0.7,
+    1.7,
+    0.7
+   ],
+   "rot": [
+    0,
+    0,
+    14
+   ],
+   "glow": 1
+  },
+  {
+   "name": "halo",
+   "pos": [
+    0,
+    1.15,
+    0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "shape": "torus",
+   "radius": 1.0,
+   "tube": 0.035,
+   "detail": 24,
+   "glow": 1,
+   "color": "#9a6bff"
+  }
+ ]
+}

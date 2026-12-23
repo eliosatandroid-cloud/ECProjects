@@ -103,7 +103,7 @@ def scaled(o, k):
     """The same parts, k times as big (positions, points and sizes; not colours, turns or directions)."""
     if isinstance(o, list): return [scaled(x, k) for x in o]
     big = lambda v: v * k if isinstance(v, (int, float)) else [big(x) for x in v] if isinstance(v, (list, tuple)) else v
-    return {a: scaled(b, k) if a == 'children' else big(b) if a in ('pos', 'rings', 'points', 'radii', 'radius', 'size', 'height', 'tube', 'on', 'lift', 'radiusTop', 'radiusBottom', 'out') else b for a, b in o.items()}
+    return {a: scaled(b, k) if a == 'children' else big(b) if a in ('pos', 'rings', 'points', 'radii', 'radius', 'size', 'height', 'tube', 'on', 'lift', 'radiusTop', 'radiusBottom', 'out', 'rows') else b for a, b in o.items()}
 def gem(n, c, pos, r, tall=1.35, flat=.6, **k): return part(n, 'octa', c, pos, radius=r, scale=[flat, tall, 1], **k)
 def bow(n, pos, s, c, c2, rot=(0, 0, 0), tails=1, jewel=None, droop=0, **k):
     """A ribbon bow, facing +X: two loops, a knot, two tails."""
@@ -194,11 +194,11 @@ def long_hair(cols, dark, top=1.71, ends=(1.04, 1.02, .98, 1.02, .955, .975, 1.0
 def parted_hair(c, c2, dark, updo=False):
     """Crown, nape and a fringe parted in the middle (inside the head group). updo: the hair is drawn up from the neck."""
     H = [loft('crown', c, [[.1, .13, .137, -.002, 0, .16], [.14, .126, .131, -.003, 0, .157], [.17, .109, .114, -.006, 0, .14], [.195, .08, .084, -.01, 0, .108], [.212, .046, .05, -.014, 0, .066], [.217, .005, .005, -.016, 0, .006]], detail=14, facet=True, smooth=1), loft('fringeShade', c, [[.092, .1075, .11], [.106, .126, .132]], detail=10, smooth=1, arc=[-80, 80], glow=.45),
-         loft('nape', dark, ([[-.105, .03, .05, -.025, 0, .05], [-.06, .07, .092, -.012, 0, .108]] if updo else [[-.115, .04, .092, -.02, 0, .12], [-.05, .08, .116, -.01, 0, .147]]) + [[.02, .11, .13, -.002, 0, .158], [.118, .127, .135, -.002, 0, .16]], detail=14, facet=True, smooth=1, arc=[72, 288]), *([] if updo else [loft('crownBack', c, [[-.02, .11, .128, 0, 0, .163], [.05, .122, .137, -.002, 0, .171], [.115, .13, .138, -.002, 0, .168], [.165, .11, .118, -.006, 0, .15]], detail=9, facet=True, smooth=1, arc=[92, 268])])]
+         loft('nape', dark, ([[-.105, .03, .05, -.025, 0, .05], [-.06, .07, .092, -.012, 0, .108]] if updo else [[-.115, .04, .092, -.02, 0, .12], [-.05, .08, .116, -.01, 0, .147]]) + [[.02, .11, .13, -.002, 0, .158], [.118, .127, .135, -.002, 0, .16]], detail=14, facet=True, smooth=1, arc=[80, 280] if updo else [72, 288]), *([] if updo else [loft('crownBack', c, [[-.02, .11, .128, 0, 0, .163], [.05, .122, .137, -.002, 0, .171], [.115, .13, .138, -.002, 0, .168], [.165, .11, .118, -.006, 0, .15]], detail=9, facet=True, smooth=1, arc=[92, 268])])]
     for o, s in ((-1, 'L'), (1, 'R')):
         L = lambda n, col, pts: lock(n + s, col, [[q[0], q[1], o * q[2], *q[3:]] for q in pts], out=(0, 0, 0))
         H += [L('bangA', c2, [[.05, .215, .006, .05, .03], [.1, .193, .028, .07, .04], [.134, .148, .056, .078, .042], [.13, .085, .092, .07, .038], [.1, .034, .124, .054, .032], [.08, -.006, .142, .034, .022], [.068, -.03, .162, .004, .004]]),
-              L('bangIn', c, [[.11, .178, .012, .046, .028], [.137, .137, .034, .062, .03], [.136, .088, .058, .058, .028], [.118, .036, .082, .038, .022], [.102, .0, .098, .003, .003]]), L('tip', c2, [[.122, .172, .008, .034, .022], [.145, .136, .018, .05, .024], [.146, .098, .03, .04, .02], [.134, .05, .05, .003, .003]]),
+              L('bangIn', c, [[.112, .176, .01, .036, .026], [.137, .137, .032, .046, .028], [.136, .092, .054, .044, .026], [.12, .05, .078, .032, .02], [.104, .02, .088, .003, .003]]), L('tip', c2, [[.124, .17, .006, .026, .02], [.144, .138, .014, .034, .022], [.145, .11, .024, .024, .016], [.138, .08, .03, .003, .003]]),
               L('bangB', c, [[.015, .218, .008, .06, .03], [.052, .2, .07, .08, .04], [.066, .15, .114, .08, .04], [.068, .085, .14, .066, .034], [.064, .02, .148, .05, .028], [.062, -.04, .138, .038, .02], [.072, -.085, .132, .024, .014], [.066, -.125, .14, .003, .003]])]
     return H
 def pump(n, o, skin, shoe, inner, heel, sole='#1c1518'):
@@ -258,6 +258,8 @@ def fuller(P, body, cup, skin, amount=1.0, dy=0.0, under=()):
             if p.get('shape') == 'loft' and M is EYE and not turned and abs(w[2]) < .01 and all(len(q) < 5 or abs(q[4]) < .01 for q in p['rings']):
                 p['rings'] = [[q[0], q[1] + F(q[0] + w[1]), q[2], q[3] if len(q) > 3 else 0, q[4] if len(q) > 4 else 0, (q[5] if len(q) > 5 else q[1]) + K(q[0] + w[1])] for q in p['rings']]; walk(p.get('children', []), M2, w, turned); continue
             if p.get('shape') == 'patch': continue
+            if p.get('rows') and not turned: # (sheets)
+                p['rows'] = [[[q[i] + M2[0][i] * d[0] + M2[1][i] * d[1] for i in range(3)] for q in row for d in [push(world(q))]] for row in p['rows']]
             if p.get('points') and not turned:
                 out = []
                 for q in p['points']: d = push(world(q[:3]), not n.startswith(under or '-')); out.append([*[q[i] + M2[0][i] * d[0] + M2[1][i] * d[1] for i in range(3)], *q[3:]])
@@ -268,6 +270,46 @@ def fuller(P, body, cup, skin, amount=1.0, dy=0.0, under=()):
             walk(p.get('children', []), M2, w, turned)
     EYE = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; walk(P, EYE, [0, 0, 0], False)
     return P + [egg('chestTop' + s, skin, (ct[0], ct[1], o * ct[2]), rt, 14, glow=.25, rot=[0, 0, tilt]) for s, o in (('L', -1), ('R', 1))]
+
+# ---- v34.1: cloth panels, bells and curls (the Harlequin)
+def sheet(n, c, rows, **k): return part(n, 'sheet', c, rows=[[list(q) for q in r] for r in rows], **k)
+def wrap(B, n, c, rows, d=.006, cols=5, **k):
+    """A panel that lies on the body. rows: (height, from angle, to angle), top to bottom (0 = front, 90 = the right side)."""
+    return sheet(n, c, [[B.on(y, a0 + (a1 - a0) * i / (cols - 1), d) for i in range(cols)] for y, a0, a1 in rows], **k)
+def bell(n, pos, r=.02, c='#c79a57', dark='#7d5a2e', **k):
+    """A round jingle bell with a loop, a seam and a slit. pos = where it hangs."""
+    return group(n, pos, [part(n + 'Loop', 'torus', dark, (0, -.12 * r, 0), radius=.26 * r, tube=.09 * r, detail=8, rot=[0, 90, 0]), egg(n + 'Ball', c, (0, -1.3 * r, 0), (r, r * 1.02, r), 9, facet=True, glow=.12), ring(n + 'Seam', '#e0bb7c', -1.38 * r, r * 1.03, r * 1.03, r * .1, seg=12),
+                          egg(n + 'Slit', '#3a2a1a', (r * .72, -1.82 * r, 0), (r * .34, r * .3, r * .12), 6), egg(n + 'Hole', '#3a2a1a', (r * .84, -1.62 * r, 0), (r * .18, r * .18, r * .18), 6)], **k)
+def ringlet(n, c, a, b, r, turns, w, th=.02, start=0, **k):
+    """A corkscrew curl from a to b, wider in the middle."""
+    N = int(turns * 7) + 1; P = []
+    for i in range(N):
+        t = i / (N - 1); f = start + turns * 2 * math.pi * t; q = r * min(1, .25 + t * 2.4) * (1 - .45 * max(0, t - .6) / .4); P.append([a[0] + (b[0] - a[0]) * t + q * math.cos(f), a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + q * math.sin(f), w * (1 - .6 * max(0, t - .55) / .45) if i < N - 1 else .004, th if i < N - 1 else .003])
+    return lock(n, c, P, side=[0, 1, 0], detail=4, smooth=1, **k)
+
+# ---- v34: the head all heroes share, with a painted face (tools/paint_faces.py, art/faces/*.svg)
+def painted_head(name, ears=True, wide=1.0, jaw=1.0, sharp=1.0, glow=.74, ear=(0, 0, 0)):
+    """The head (shape "head"), its ears and the mouth that opens in screams. The heights of eyes, nose, mouth and chin come from the painted face."""
+    from paint_faces import FACES, surface
+    f = FACES[name]; skin = f['skin']; chin = f.get('chin', -98.5) / 1000; mouth = f.get('mouth', -65) / 1000; my = mouth - .003
+    P = [part('headShape', 'head', skin, size=1.0, chin=chin, eyes=round(.006 + f.get('dy', 0) / 1000, 4), nose=f.get('nose', -34) / 1000, mouth=mouth, wide=wide, jaw=jaw, sharp=sharp, detail=34, smooth=2, glow=glow, texture=f'art/faces/{name}.svg', wrap='face')]
+    s = [q for q in anime_face(skin=skin) if q['name'] == 'scream'][0]; s = json.loads(json.dumps(s)); s['pos'] = R([surface(0, my, chin) + .0025, my, 0]); P.append(s)
+    if ears:
+        for o, k in ((-1, 'L'), (1, 'R')): P += [egg('ear' + k, skin, (-.02 + ear[0], f.get('dy', 0) / 1000 * .6 - .027 + ear[1], o * (.1005 * wide + ear[2])), (.019, .0275, .0125), 10, glow=.6, rot=[o * -8, 0, -14]), egg('earIn' + k, mix(skin, '#b9604c', .35), (-.0165 + ear[0], f.get('dy', 0) / 1000 * .6 - .026 + ear[1], o * (.1095 * wide + ear[2])), (.0105, .018, .005), 8, glow=.6, rot=[o * -8, 0, -14])]
+    return P
+
+def closer(H, k=1.0):
+    """v34: the fringe frames the face as in the pictures: its lower ends come nearer to the eyes."""
+    D = {'bangA': .017, 'bangIn': .01, 'tip': .004, 'bangB': .009, 'bangD': .008, 'bangC': .004}
+    for q in H:
+        n = q['name']; d = D.get(n[:-1])
+        if d is None or not q.get('points'): continue
+        P = []
+        for p in q['points']:
+            t = max(0, min(1, (.12 - p[1]) / .08)); s = 1 if p[2] > 0 else -1; near = .013 * t if n[:-1] in ('bangA', 'bangIn', 'tip') else 0  # (and closer to the forehead: the game looks down on them)
+            P.append([p[0] - near, p[1], p[2] - s * d * k * t, *p[3:]])
+        q['points'] = R(P)
+    return H
 
 # ---- v33: things that swing (js/gl/hang.js)
 def hang(P, names, sway, name=None, at=None, **k):

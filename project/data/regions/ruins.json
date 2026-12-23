@@ -256,5 +256,16 @@
     "x": 84,
     "y": 46
   },
-  "campaign": 0
+  "campaign": 0,
+  "night": {
+    "props": [],
+    "placed": [],
+    "path": {
+      "model": "brazier",
+      "from": 7,
+      "every": 11,
+      "side": 2.6,
+      "keep": 7
+    }
+  }
 }

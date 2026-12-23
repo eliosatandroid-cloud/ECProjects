@@ -14,7 +14,7 @@ import { source, autoLoad, rebuildBundle, gameFolder, folderError, readArt } fro
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch'];
+const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch', 'head', 'sheet'];
 const ANIMS = ['', 'legL', 'legR', 'armL', 'armR', 'weapon', 'mainHand', 'offHand', 'head', 'sway'];
 const SHAPE_FIELDS = {
   box: [['size', 3, [1, 1, 1], 0.01]],
@@ -31,6 +31,8 @@ const SHAPE_FIELDS = {
   tube: [['radius', 1, 0.04, 0.002], ['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   lock: [['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   patch: [['lift', 1, 0.003, 0.0005], ['smooth', 1, 3, 1], ['detail', 1, 3, 1]],
+  sheet: [], // (its rows of points: see the JSON tab)
+  head: [['size', 1, 1, 0.02], ['chin', 1, -0.1, 0.002], ['mouth', 1, -0.066, 0.002], ['nose', 1, -0.034, 0.002], ['eyes', 1, 0.004, 0.002], ['wide', 1, 1, 0.02], ['jaw', 1, 1, 0.02], ['sharp', 1, 1, 0.1], ['detail', 1, 40, 1], ['smooth', 1, 3, 1]], // v34: heights in metres; the rest are factors
 };
 /** Rows of numbers: key, column names, columns that may be left out (what they are then), a starter. */
 const LISTS = {
@@ -40,7 +42,7 @@ const LISTS = {
   patch: { key: 'points', title: 'Points', cols: ['side', 'height', 'width'], def: () => [0, 0, 0], start: [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], note: 'A flat detail on the face (eyes, mouth). Without widths the points are an outline; with widths they are a line. Give every row a width, or none.' },
   tube: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'radius'], need: 3, def: (r, p) => [0, 0, 0, typeof p.radius === 'number' ? p.radius : 0.04], start: [[0, -0.2, 0], [0.05, 0, 0], [0, 0.2, 0]], note: 'The cord runs through these points.' },
 };
-const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift'];
+const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift', 'chin', 'mouth', 'nose', 'eyes', 'wide', 'jaw', 'sharp', 'wrap', 'rows'];
 
 /* ------------------------------------------------------------------ state */
 
@@ -423,7 +425,8 @@ function renderPart(pane) {
     const tx = el('input', { type: 'text', value: p.texture || '', placeholder: '(none) e.g. art/textures/bricks.svg' }); tx.setAttribute('list', 'tex-list');
     tx.onchange = () => { const v = tx.value.trim(); if (v) p.texture = v; else { delete p.texture; delete p.texScale; delete p.texStrength; } commit(); };
     gl2.append(...field('Texture', el('div', { style: 'display:flex;gap:6px;min-width:0' }, tx, dl)));
-    if (p.texture) {
+    if (p.texture && p.shape === 'head') { const w = el('input', { type: 'checkbox', checked: p.wrap === 'face' }); w.onchange = () => { if (w.checked) p.wrap = 'face'; else delete p.wrap; commit(); }; gl2.append(...field('It is a face', w)); } // v34: a painted face (art/faces), laid on once from the front
+    if (p.texture && p.wrap !== 'face') {
       const ts = el('input', { type: 'number', min: 0.05, step: 0.05, value: p.texScale === undefined ? 1 : p.texScale, style: 'width:70px' });
       ts.onchange = () => { if (+ts.value > 0 && +ts.value !== 1) p.texScale = +ts.value; else delete p.texScale; commit(); };
       gl2.append(...field('Repeats / m', ts));
@@ -433,7 +436,7 @@ function renderPart(pane) {
       gl2.append(el('span'), el('button', { className: 'small', textContent: 'Use on every part of this model', onclick: () => { const t = { texture: p.texture, texScale: p.texScale, texStrength: p.texStrength }; const all = (ps) => { for (const q of ps || []) { if (q.shape) { q.texture = t.texture; if (t.texScale !== undefined) q.texScale = t.texScale; else delete q.texScale; if (t.texStrength !== undefined) q.texStrength = t.texStrength; else delete q.texStrength; } all(q.children); } }; all(spec.parts); commit(); } }));
     }
     pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Look'), gl2,
-      el('div', { className: 'note' }, 'Texture: a picture file (SVG best, also PNG / JPG) from the game\'s art/textures folder, or draw one in the Icons & textures editor. It is tinted by the colour above, so light grey textures work best.')));
+      el('div', { className: 'note' }, 'Texture: a picture file (SVG best, also PNG / JPG) from the game\'s art/textures folder, or draw one in the Icons & textures editor. It is tinted by the colour above, so light grey textures work best. The faces of the heroes are in art/faces: the left half is the face with open eyes, the right half with closed eyes. Edit them in any drawing program.')));
   }
 
   const ga = el('div', { className: 'grid2' });

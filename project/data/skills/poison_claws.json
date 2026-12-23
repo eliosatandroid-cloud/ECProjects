@@ -33,5 +33,6 @@
   "claw"
  ],
  "school": "attack",
- "fx": "claw"
+ "fx": "claw",
+ "fxDelay": 0.06
 }

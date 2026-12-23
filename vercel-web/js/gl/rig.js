@@ -22,7 +22,7 @@ const find = (list, anim) => list.find((n) => n.anim === anim);
 function meshesOf(node, M, out, part) {
   part = node.part || part;
   const W = mul(M, matOf(node));
-  if (node.mesh) out.meshes.push([node, W, !!(part && (part.check || part.arc))]); // (true: a thin shell, open at the cut)
+  if (node.mesh) out.meshes.push([node, W, !!(part && (part.check || part.arc || part.shape === 'sheet'))]); // (true: a thin shell, open at the cut)
   if (node.anim || node.socket) out.moving = true;
   for (const c of node.children) meshesOf(c, W, out, part);
   return out;
@@ -123,7 +123,7 @@ export function rigModel(lib, Node, model) {
   for (const k of LIMBS) { L[k] = find(model.root.children, k); if (!L[k]) return; L[k].rigged = true; }
   const R = model.rig = { L, base: {}, main: null, off: null };
   // legs: with a hip high enough for knees, or only feet under a robe
-  const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
+  R.gait = own.gait || ''; const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
   for (const s of ['L', 'R']) {
     const leg = L['leg' + s], box = !!leg.part && leg.part.shape === 'box', down = [0, -1, 0]; let foot = null;
     if (!R.robe) {
@@ -197,11 +197,11 @@ function reachFor(R, s, T, w) {
   E.rot[2] = e;
 }
 
-/** A leg from the hip to a foot "x" metres ahead and "h" metres below the hip. */
+/** A leg from the hip to a foot "x" metres ahead and "h" metres below the hip. R.narrow: how far the legs come in from a wide stance (0..1). */
 function legTo(R, s, x, h, side, pitch) {
   const L = R.L, a = R.knee, b = R.ankle - a, r = clamp(Math.hypot(x, h), Math.abs(a - b) + 0.05, (a + b) * 0.9995);
   const e = Math.acos(clamp((r * r - a * a - b * b) / (2 * a * b), -1, 1)), t = Math.atan2(x, h) + Math.atan2(b * Math.sin(e), a + b * Math.cos(e)), B = R.base['leg' + s].rot;
-  setRot(L['leg' + s], B[0] + side, B[1], B[2] + t); L['knee' + s].rot[2] = -e;
+  setRot(L['leg' + s], B[0] * (1 - (R.narrow || 0)) + side, B[1], B[2] + t); L['knee' + s].rot[2] = -e;
   if (L['ankle' + s]) L['ankle' + s].rot[2] = pitch * deg - t + e;
 }
 
@@ -210,6 +210,7 @@ function stanceOf(R, M) {
   const key = (it) => (it ? it.kind + (it.twoHanded ? '2' : '') : 'none'), pick = (T, it) => T[key(it)] || (it && T[it.kind]) || T.default || ARM0;
   R.sMain = pick(M.main, R.main);
   R.sOff = R.off ? pick(M.off, R.off) : R.sMain.free || M.off.none || ARM0;
+  const g = (M.gaits && M.gaits[R.gait]) || {}; R.gaitStand = { ...M.stand, ...g.stand }; R.gaitWalk = { ...M.walk, ...g.walk }; // v35: a way of walking of its own ("rig": { "gait": "prowl" } in the model)
   R.motion = M;
 }
 
@@ -219,20 +220,21 @@ function stanceOf(R, M) {
  */
 export function poseRig(model, st, motion) {
   const R = model.rig, L = R.L, B = R.base, M = motion || REST; if (R.motion !== M || !R.sMain) stanceOf(R, M);
-  const S = M.stand, W = M.walk, Q = M.breathe, mv = clamp(st.move || 0, 0, 1), t = st.time || 0;
+  const S = R.gaitStand, W = R.gaitWalk, Q = M.breathe, mv = clamp(st.move || 0, 0, 1), t = st.time || 0;
   const act = st.act || null, tr = act ? act.anim.tracks : null; let env = 0;
-  if (act) { env = clamp(Math.min(act.t / 0.12, (1 - act.t) / 0.2), 0, 1); env = smooth(env); }
+  if (act) { env = clamp(Math.min(act.chain ? 1 : act.t / 0.12, (1 - act.t) / 0.2), 0, 1); env = smooth(env); } // (chain: goes straight on from the blow before)
   const kind = act ? wholeBody(act.anim, st.fresh) : 0, whole = kind === 2, at = (k) => (tr && tr[k] ? sample(tr[k], act.t) : null), root = at('root');
   const br = Math.sin((t / (Q.time || 3.4)) * TAU) * (1 - (st.lie || 0)) * (1 - 0.75 * mv), front = R.sMain.front === 'R' ? -1 : 1, ds = clamp(st.dash || 0, 0, 1); // front: 1 = left foot ahead
   const fwd = st.fwd === undefined ? 1 : st.fwd, side = st.side || 0, u = (st.walk || 0) / TAU, duty = W.ground || 0.46, c = Math.cos(TAU * (u - 0.02)) * mv * (fwd < -0.3 ? -1 : 1);
 
+  R.narrow = lerp(S.narrow || 0, W.narrow || 0, mv);
   /* legs */
   const bob = -Math.cos(TAU * 2 * (u - 0.03)) * (W.bob === undefined ? 0.035 : W.bob) * mv;
   let sink = lerp(lerp(S.sink || 0.03, W.sink || 0.045, mv), 0.15, ds) - (br * (Q.rise || 0.015) * 0.35), D0 = R.robe ? 1 : R.ankle;
   const F = R._f || (R._f = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] });
   for (const s of ['L', 'R']) {
     const f = F[s], sg = s === 'L' ? front : -front, g = step(u + (s === 'L' ? 0 : 0.5), duty), len = (W.stride || 0.5) * (R.robe ? 0.42 : 1), o = act && !whole ? at('leg' + s) : null, lg = o ? env * (1 - 0.85 * mv) : 0;
-    let x = lerp(sg > 0 ? (S.ahead || 0.17) : -(S.behind || 0.16), g[0] * len * fwd, mv), h = g[1] * (W.lift || 0.2) * mv, sd = (g[0] * len * side * 0.8 * mv) + (1 - mv) * (s === 'L' ? -1 : 1) * (S.wide || 0), p = lerp(sg > 0 ? 0 : -(S.heel || 0), g[2] * (fwd < 0 ? -0.4 : 1), mv);
+    let x = lerp(sg > 0 ? (S.ahead || 0.17) : -(S.behind || 0.16), g[0] * len * fwd, mv), h = g[1] * (W.lift || 0.2) * mv, sd = (g[0] * len * side * (W.sideways === undefined ? 0.8 : W.sideways) * mv) + (1 - mv) * (s === 'L' ? -1 : 1) * (S.wide || 0), p = lerp(sg > 0 ? 0 : -(S.heel || 0), g[2] * (fwd < 0 ? -0.4 : 1), mv);
     if (ds > 0) { x = lerp(x, sg > 0 ? 0.42 : -0.5, ds); h = lerp(h, sg > 0 ? 0 : 0.1, ds); p = lerp(p, sg > 0 ? 0 : -45, ds); } // rushing: one long stride
     let sx = Math.atan2(sd, D0) * -1;
     if (o) { x = lerp(x, D0 * Math.sin(clamp(o[2], -60, 60) * deg), lg); sx = lerp(sx, o[0] * deg, lg); p *= 1 - lg; const r = D0 * (Math.abs(o[0]) > 10 ? 0.998 : 0.985); sink = Math.max(sink, lg * (D0 - Math.sqrt(Math.max(0.1, r * r - x * x)) * Math.cos(sx))); }

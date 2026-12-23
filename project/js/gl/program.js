@@ -32,6 +32,13 @@ vec3 bend(vec3 p, vec3 q) { // q: the point (p itself, or the normal that belong
 }
 `;
 
+/** v34: a face painted on a head ("wrap": "face"): the picture has two halves, eyes open and eyes closed (f = 1 or 2). p: the point on the head, in metres. */
+export const FACE = `vec3 faceOn(vec3 base, vec3 p, float f) {
+  float a = atan(-p.z, p.x + 0.06) / 2.5, v = (p.y + 0.135) / 0.24, e = min(0.5 - abs(a), min(v, 1.0 - v)); if (e <= 0.004) return base;
+  return mix(base, texture2D(u_tex, vec2((a + 0.5 + (f > 1.5 ? 1.0 : 0.0)) * 0.5, v)).rgb, smoothstep(0.004, 0.03, e));
+}
+`;
+
 /** Shared by all shaders of lit meshes (v33). */
 export const LAMPS = `uniform sampler2D u_lamp; uniform vec4 u_lampP; // v33: lamps: offset, dots per metre, strength (0 = none)
 vec3 lamps(vec2 p, vec3 n, float y) { return u_lampP.w <= 0.0 ? vec3(0.0) : texture2D(u_lamp, (p + n.xz * 0.9) * u_lampP.z + u_lampP.xy).rgb * u_lampP.w * (0.75 + 0.35 * n.y) * (1.0 - 0.35 * smoothstep(0.5, 3.5, y)); } // (a side that faces the lamp looks up a brighter spot)

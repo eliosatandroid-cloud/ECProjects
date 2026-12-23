@@ -1,5 +1,6 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { nightOpen } from './night.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon, mastery, schoolOf } from './dmg.js';
@@ -66,13 +67,15 @@ export class UI {
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
     $('diff-max').addEventListener('click', () => stepDiff('top'));
-    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike !== false));
+    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike !== false, this.nightOn()));
+    $('night-tog').addEventListener('change', (e) => { this.P.last = { ...(this.P.last || {}), night: e.target.checked }; saveProfile(this.P); this.renderRegions(); this.game.previewRegion(this.regionSel, this.nightOn()); });
+    $('portals-ok').addEventListener('click', () => this.closePortals());
     $('rogue-tog').addEventListener('change', (e) => { this.P.settings.roguelike = e.target.checked; saveProfile(this.P); this.renderRegionFoot(); });
     $('hero-tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; this.heroTab = t.dataset.tab; this.renderHero(); });
     $('resume-btn').addEventListener('click', () => this.game.resume());
     $('pause-settings').addEventListener('click', () => { this.settingsReturn = 'pause'; $('pause').classList.add('hidden'); this.show('settings'); });
     $('quit-btn').addEventListener('click', () => this.game.quitRun());
-    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false); });
+    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false, !!this.game.lastRun.night); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
     $('pause-btn').addEventListener('click', () => this.game.pause());
     $('village-btn').addEventListener('click', () => this.game.enterVillage());
@@ -216,6 +219,7 @@ export class UI {
     this.mapFocus = this.mapFocus && D.regions[this.mapFocus] ? this.mapFocus : this.regionSel;
     const cleared = (r) => Math.max(0, ...Object.entries(P.cleared || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
     const best = (r) => Math.max(0, ...Object.entries(P.best || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
+    const won = (k0) => Object.keys(P.conquered || {}).some((k) => k.startsWith(k0)), nightBest = (r) => Math.max(0, ...Object.entries(P.best || {}).filter(([k]) => k.startsWith(r.id + '~night:')).map(([, v]) => v)); // v35
     const Y = 0.625, pos = (r) => [r.map.x, r.map.y * Y];
     const withMap = regions.filter((r) => r.map);
     // roads: from the area that opens a mission (or the one it is drawn from)
@@ -269,7 +273,7 @@ export class UI {
       if (this.mapDragged) return; // the end of a drag, not a click
       const r = D.regions[g.dataset.id];
       this.mapFocus = r.id;
-      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(D, P, r)); this.rememberPick(); this.game.previewRegion(r.id); }
+      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(D, P, r)); this.rememberPick(); this.game.previewRegion(r.id, this.nightOn()); }
       this.renderRegions();
     });
     // the mission card
@@ -279,8 +283,8 @@ export class UI {
     const boss = (f.bosses || []).map((b) => (D.monsters[b] || {}).name || b).join(' or ');
     const card = $('mission-card');
     card.innerHTML = `${f.campaign ? `<div class="mc-num">Mission ${f.campaign}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
-      <p>${esc(f.description || '')}</p>
-      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}</div>
+      ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>At night</b>: ${esc(this.nightNote())}. Lamps and fires show the towers what is coming.</p>` : ''}<p>${esc(f.description || '')}</p>
+      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}${won(f.id + ':') ? '<span class="ok">✓ Portals destroyed</span>' : ''}${nightBest(f) ? `<span>🌙 Best wave ${nightBest(f)}</span>` : ''}${won(f.id + '~night:') ? '<span class="ok">✓ Night cleared</span>' : ''}</div>
       ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : '<div class="mc-ready">Ready: set the difficulty below and press Start.</div>'}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
@@ -324,6 +328,11 @@ export class UI {
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
   }
 
+  /** v35: is the picked mission set to night (and open at night)? */
+  nightOn(id = this.regionSel || (this.P.last || {}).region) { return !!((this.P.last || {}).night && nightOpen(this.data, this.P, this.data.regions[id])); }
+  coopNightOn() { return !!(this.coopNight && nightOpen(this.data, this.P, this.data.regions[this.coopRegion])); }
+  nightNote(short) { const N = this.data.game.night || {}; return short ? 'For every player' : `Towers see ${Math.round((1 - (N.towerRange === undefined ? 0.8 : N.towerRange)) * 100)}% less far in the dark · monsters ${Math.round(((N.monsterHp || 1) - 1) * 100)}% tougher · ${N.enchanted || 2}× the enchanted ones`; }
+
   /** The save keeps the map and difficulty picked last (also before a run is started). */
   rememberPick() { this.P.last = { ...(this.P.last || {}), region: this.regionSel, difficulty: this.diff }; saveProfile(this.P); }
 
@@ -333,7 +342,8 @@ export class UI {
     $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= 1; $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
     $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff > 1 ? ` · Each monster: ${this.diff}% resistance spread at random over 8 kinds` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
-    { const on = this.P.settings.roguelike !== false; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Pick a column of run-only cards at each level' : 'Levels only raise your basic stats'; }
+    { const on = this.P.settings.roguelike !== false; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Run-only cards at each level' : 'Levels only raise basic stats'; }
+    { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? 'No night here' : !open ? `Beat the wave ${(this.data.game.night || {}).from || 10} boss first` : on ? 'Darker and harder' : 'Play it after dark'; }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
     hp.innerHTML = `<span class="muted">Hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
@@ -1465,9 +1475,9 @@ export class UI {
     $('hud-cavern').style.width = `${(w.cavern.hp / w.cavern.maxHp) * 100}%`;
     { const lab = (w.region.defend && w.region.defend.name) || 'Cavern', el = document.querySelector('.cav-label'); if (el && el.textContent !== lab) el.textContent = lab; }
     if (this.game.minimap) this.game.minimap.update(w, dt);
-    const ws = w.waveState;
+    const ws = w.waveState; let foes = 0; for (const e of w.enemies.values()) if (!e.def.portal) foes++; // (portals are not counted)
     if (ws.phase === 'break') {
-      $('hud-wave').textContent = !w.run.wave ? 'Get ready' : w.enemies.size ? `Wave ${w.run.wave} · ${w.enemies.size} left` : `Wave ${w.run.wave} cleared`;
+      $('hud-wave').textContent = !w.run.wave ? 'Get ready' : foes ? `Wave ${w.run.wave} · ${foes} left` : `Wave ${w.run.wave} cleared`;
       $('hud-pattern').textContent = ws.next ? `Next: ${ws.next.pattern}${ws.next.boss ? ' · BOSS' : ''}` : '';
       $('hud-timer').textContent = `${Math.ceil(ws.timer)}s`;
       $('next-wave').classList.remove('hidden');
@@ -1476,9 +1486,10 @@ export class UI {
     } else {
       $('hud-wave').textContent = `Wave ${w.run.wave}`;
       $('hud-pattern').textContent = ws.cur ? ws.cur.pattern : '';
-      $('hud-timer').textContent = `${w.enemies.size + ws.queue.length} left to come`;
+      $('hud-timer').textContent = `${foes + ws.queue.length} left to come`;
       $('next-wave').classList.add('hidden');
     }
+    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal) n++; const s = n ? `◈ ${n}${d ? ` / ${n + d}` : ''} ${n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1)} standing` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
     const bf = $('hud-buff');
     { const mine = this.game.scene && this.game.scene.myBuffs, L = w.buff ? [`${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`] : []; if (mine) for (const [k, b] of mine) if (b.until > w.t && b.until < w.t + 600 && !w.hero.dead) L.push(`${k} ${Math.ceil(b.until - w.t)}s`); else mine.delete(k); // v29: your own roars, dodge effects and potions too
       bf.classList.toggle('hidden', !L.length); const s = L.join(' · '); if (this.lastBuffs !== s) { this.lastBuffs = s; bf.textContent = s; } }
@@ -1540,6 +1551,7 @@ export class UI {
         rows.push(['Damage', `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], ['Rate', `${S.rate.toFixed(2)}/s`]);
         if ((S.extra || []).length) rows.push(['Also deals', S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
         if (A.type === 'nova') rows.push(['Ring', `${S.radius.toFixed(1)} m`]); else rows.push(['Range', `${S.range.toFixed(1)} m`]);
+        if (w.night) rows.push(['🌙 In the dark', `${((A.type === 'nova' ? S.radius : S.range) * w.nightRange).toFixed(1)} m`]); // v35
       }
       if (S.splash) rows.push(['Impact area', `${S.splash.toFixed(1)} m`]);
       if (S.explode) rows.push(['Explosion', `${S.explode.toFixed(1)} m`]);
@@ -1608,14 +1620,29 @@ export class UI {
     this.renderPanel();
   }
 
+  /* ------------------------------------------------------------ portals (v35) */
+
+  /** What the monsters come out of here: 0 = "Portal", 1 = "portals". */
+  gateName(w, many) { const n = w.region.gateName || ['portal', 'portals'], s = n[many ? 1 : 0]; return many ? s : s[0].toUpperCase() + s.slice(1); }
+
+  /** The wave 10 boss is beaten: tell the player that the portals can be destroyed. Alone, the game waits for them to read it. */
+  showPortals(n, w) {
+    const one = n === 1, nm = one ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1);
+    $('portals-title').textContent = one ? `The ${nm} is weakened!` : `The ${nm} are weakened!`;
+    $('portals-text').innerHTML = `<p>With their champion gone, the ${nm} the monsters come from can be <b>destroyed</b>.</p><ul><li>Walk up to ${one ? 'it' : 'one'} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.</li><li>${one ? 'It gives' : 'Each one gives'} every player <b>1 random gem</b>.</li><li>Destroy ${one ? 'it' : `all <b>${n}</b>`} and the level is <b>cleared</b>.</li><li>Not done yet? Leave ${one ? 'it' : 'one'} standing and fight wave after wave, for as long as you can.</li></ul>`;
+    $('portals').classList.remove('hidden'); this.popOpen = true;
+    clearTimeout(this.popT); if (this.game.mode !== 'solo') this.popT = setTimeout(() => this.closePortals(), 14000);
+  }
+  closePortals() { clearTimeout(this.popT); this.popOpen = false; $('portals').classList.add('hidden'); }
+
   /* ------------------------------------------------------------ end of run */
 
   showOver(over, record, unlocked) {
     const D = this.data;
-    $('over-title').textContent = { hero: 'Your hero has fallen', heroes: 'Every hero has fallen', quit: 'Run ended', host: 'The game ended' }[over.reason] || 'The cavern has fallen';
+    $('over-title').textContent = { hero: 'Your hero has fallen', heroes: 'Every hero has fallen', cleared: 'Level cleared!', quit: 'Run ended', host: 'The game ended' }[over.reason] || 'The cavern has fallen';
     $('again-btn').textContent = this.game.mode === 'host' ? 'Back to the lobby' : this.game.mode === 'client' ? (this.game.session && this.game.session.link ? 'Back to the lobby' : 'Co-op menu') : 'Play again';
     const m = Math.floor(over.time / 60), s = Math.floor(over.time % 60);
-    $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
+    $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)}${over.night ? ' at night' : ''} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>Team</span><span>${Object.values(over.per).map((q) => `${esc(q.name)} (level ${q.level})`).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
     $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">🪙 +${fmt(over.goldKept)} gold kept</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
@@ -1731,18 +1758,19 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label>`;
+      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue !== false ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue !== false ? 'For every player' : 'Off: levels only raise basic stats'}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>🌙 Night</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `Beat the wave ${(D.game.night || {}).from || 10} boss here first`}</small></label>`;
+      $('lobby-night').addEventListener('change', (e) => { this.coopNight = e.target.checked; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); this.renderLobby(); });
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
-      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion); S.broadcastLobby(); });
+      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); });
       $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
       $('lobby-dm10').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 10); S.broadcastLobby(); });
       $('lobby-dp10').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 10); S.broadcastLobby(); });
     } else {
       const r = lob && D.regions[lob.region];
-      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b> · difficulty ${lob.difficulty} · roguelike level ups ${lob.rogue === false ? 'off' : 'on'}</div>` : '';
-      if (r && this.shownRegion !== r.id && G.state === 'menu') { this.shownRegion = r.id; G.previewRegion(r.id); }
+      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b>${lob.night ? ' at night 🌙' : ''} · difficulty ${lob.difficulty} · roguelike level ups ${lob.rogue === false ? 'off' : 'on'}</div>` : '';
+      { const k = r && r.id + (lob.night ? '~' : ''); if (r && this.shownRegion !== k && G.state === 'menu') { this.shownRegion = k; G.previewRegion(r.id, !!lob.night); } }
     }
     // my hero
     const cp = $('lobby-class');
@@ -1757,6 +1785,6 @@ export class UI {
   startCoop() {
     const S = this.game.session;
     if (!S || S.role !== 'host' || !S.allReady()) return;
-    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue !== false);
+    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue !== false, this.coopNightOn());
   }
 }

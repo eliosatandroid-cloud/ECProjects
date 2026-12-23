@@ -1,6 +1,6 @@
 // A small turning 3D preview of a hero class or a tower. One WebGL canvas is moved to wherever a preview is shown.
 import { Renderer } from './gl/renderer.js';
-import { ModelLibrary, updateWorld, animate } from './gl/model.js';
+import { ModelLibrary, updateWorld, animate, blink } from './gl/model.js';
 import { hang } from './gl/hang.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
 import { mat4 } from './gl/math.js';
@@ -67,12 +67,12 @@ export class Preview {
     } else if (m.rig) { animate(m, { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act: null, hold: null, time: this.t }); m.root.pos[1] = m.bodyLift || 0; // mercenaries stand and breathe too
     } else if (m.sockets && m.sockets.turret) m.sockets.turret.rot[1] = -this.t * 0.8;
     mat4.compose(this.m, 0, 0, 0, 0, -(this.t * 0.6) + Math.PI / 4, 0, 1, 1, 1);
-    updateWorld(m.root, this.m); if (m.hangs) hang(m, this.t, updateWorld, this.lib.motion && this.lib.motion.hang);
+    blink(m, this.t); updateWorld(m.root, this.m); if (m.hangs) hang(m, this.t, updateWorld, this.lib.motion && this.lib.motion.hang);
     const r = this.r;
     r.begin();
     r.shadowBegin();
     const sheer = [];
-    const walk = (n, sh) => { if (n.mesh) { if (n.mesh.sheer && !sh) sheer.push(n); else if (sh) r.drawShadow(n.mesh.geo, n.world, n.mesh.bend); else r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: 1, bend: n.mesh.bend }); } for (const c of n.children) walk(c, sh); };
+    const walk = (n, sh) => { if (n.mesh) { if (n.mesh.sheer && !sh) sheer.push(n); else if (sh) r.drawShadow(n.mesh.geo, n.world, n.mesh.bend); else r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: 1, bend: n.mesh.bend, frame: n.mesh.frame }); } for (const c of n.children) walk(c, sh); };
     walk(m.root, true);
     r.shadowEnd();
     walk(m.root, false);

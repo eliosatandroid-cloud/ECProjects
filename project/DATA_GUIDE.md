@@ -375,3 +375,19 @@ Hair, cloth, tassels and feathers:
 
 * `"anim": "sway"`: the part hangs from its `pos`; its geometry should start there. `"sway"` 0..1: how far it goes. `"hangMax": 30`: the furthest it may turn, in degrees. `"hangUp": true`: stands up by itself (a plume), gravity does not pull it down.
 * `data/motion.json`, `"hang"`, for all of them: `spring` (how fast it swings), `damp` (how soon it rests, 0..1), `tip` (speed of the tips against the root), `gravity`, `left` (left behind when the body moves), `air` (blown back when running), `turn` (left behind in a turn), `flutter`, `breeze` (movement while standing), `max`, `ahead`, `inward` (limits in degrees). The Model editor shows them under Motion, with the pose "Walk" or "Stand".
+
+## v34 additions
+
+* `"shape": "head"`: the head of the heroes. `chin`, `mouth`, `nose`, `eyes`: their heights in metres (0 = near the eyes; chin about -0.1). `size`, `wide`, `jaw`, `sharp` (the nose): factors, 1 = normal.
+* `"shape": "sheet"`: thin cloth, seen from both sides. `rows`: at least two rows of points `[x, y, z]` in metres, every row with the same number of points; neighbouring points are joined to a surface. The Model editor shows it and moves, turns and colours it; its points are edited in the file.
+* `"texture": "art/faces/warrior.svg", "wrap": "face"` on a head: a painted face, laid on once from the front. The picture is 1024 x 512: left half eyes open, right half eyes closed. Its background must have the skin colour of the head. PNG works too.
+
+## Night and portals (v35)
+
+* `game.json` `"night"`: `from` (boss wave that opens the night), `towerRange` (0.8 = 20% shorter in the dark), `enchanted` (times the usual chance), `monsterHp`, `monsterDamage`, `look` (`sky`, `light`, `dark`, as in a region file).
+* A region's `"night"`: `props` and `placed` (added to the region's own), `path` (lights along the ways in: `model`, `from`, `every`, `side`, `keep`, in metres), `look` (changes the night's look here). No `"night"` block: no night on that map.
+* Any model may have a `"lamp"`: `color`, `r` (reach in metres), `power`, `flicker`, `offset`. Monsters within 85% of `r` are seen by towers at full range at night.
+* `game.json` `"portals"`: `fromWave`, `monster`, `gems` (per portal, for every player), `outro` (seconds). Health of a portal: `hp` in `monsters/portal_heart.json`; it grows with wave and difficulty like a monster's.
+* A region's `"gateName"`: `["cave mouth", "cave mouths"]`: what its gates are called in messages.
+* `motion.json` `"gaits"`: a named way of standing and walking; a model picks one with `"rig": { "gait": "prowl" }`. `narrow` (0..1): how far the legs come in; `sideways`: how far the feet step out when walking sideways.
+* An animation's `"combo"`: list of animations that take turns while the attack goes on. `"sweep"`: 1 right claw, -1 left claw, 2 both (which way the claw marks go).

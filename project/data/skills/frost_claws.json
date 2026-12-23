@@ -22,5 +22,6 @@
  "attack": true,
  "form": "claw_swipe",
  "school": "attack",
- "fx": "claw"
+ "fx": "claw",
+ "fxDelay": 0.06
 }

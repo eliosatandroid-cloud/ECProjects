@@ -283,6 +283,29 @@ export function patch(pts, on, lift, steps, K = 3) {
   let a = null; for (let k = 1; k <= K; k++) { const b = ring(k), c = at(z0, y0); for (let j = 0; j < n; j++) { const q = (j + 1) % n; if (!a) tri(c, b[j], b[q]); else { tri(a[j], b[j], b[q]); tri(a[j], b[q], a[q]); } } a = b; }
   return t.finish();
 }
+/**
+ * v34: the head all heroes share (tools/paint_faces.py has a copy of these numbers: it paints the faces for this shape). Its own space:
+ * +X forward, eyes near height 0. Rows: height, front, back, middle, half width; those below the eyes are stretched to the chin.
+ */
+const HEAD = [[-0.0985, 0.0745, 0.05, 0.06, 0.004], [-0.0948, 0.081, 0.03, 0.053, 0.0165], [-0.088, 0.086, 0.004, 0.042, 0.0335], [-0.0785, 0.09, -0.026, 0.031, 0.051], [-0.0685, 0.0925, -0.05, 0.022, 0.065], [-0.056, 0.095, -0.074, 0.014, 0.0765], [-0.041, 0.0975, -0.093, 0.008, 0.0855], [-0.023, 0.0995, -0.107, 0.004, 0.0925], [-0.005, 0.1015, -0.119, 0.001, 0.0968], [0.015, 0.104, -0.126, 0, 0.0995], [0.04, 0.1085, -0.13, 0, 0.1005], [0.07, 0.1105, -0.13, -0.002, 0.1], [0.1, 0.104, -0.125, -0.005, 0.095], [0.128, 0.086, -0.107, -0.009, 0.08], [0.15, 0.054, -0.073, -0.012, 0.052], [0.164, 0.006, -0.03, -0.014, 0.006]];
+/** o: chin, eyes, nose, mouth = heights in metres; size, wide, jaw, sharp (the nose) = factors. */
+export function head(o, seg = 40, steps = 3) {
+  const { chin = -0.1, eyes = 0.004, nose = -0.034, mouth = -0.066, size = 1, wide = 1, jaw = 1, sharp = 1 } = o, k = (0.01 - chin) / 0.1085, R = curve(HEAD, steps), g = (v, w) => Math.exp(-(v * v) / (w * w));
+  const P = R.map(([y0, xf, xb, xm, w0]) => {
+    const y = y0 < 0.01 ? 0.01 + (y0 - 0.01) * k : y0, w = w0 * wide * (y0 < 0 ? 1 + (jaw - 1) * Math.min(1, -y0 / 0.05) : 1), row = [];
+    for (let j = 0; j < seg; j++) { // more points in front than behind
+      const u = (j / seg) * 2 - 1, a = Math.PI * (u * 0.62 + 0.38 * u * u * u), c = Math.cos(a), s = Math.sin(a), n = c > 0 ? 2 / 2.25 : 1, z = w * Math.sign(s) * Math.pow(Math.abs(s), n);
+      let x = c > 0 ? xm + (xf - xm) * Math.pow(c, n) : xm + (xm - xb) * c;
+      if (c > 0) {
+        const d = y - nose; x += 0.0125 * sharp * g(d, d > 0 ? 0.017 : 0.0065) * g(z, 0.0085) - 0.0035 * g(d - 0.043, 0.016) * g(z, 0.03);
+        x += (0.0032 * g(y - mouth - 0.0045, 0.0055) + 0.0028 * g(y - mouth + 0.007, 0.005)) * g(z, 0.012) - 0.0028 * g(Math.abs(z) - 0.055, 0.024) * g(y - eyes, 0.022);
+      }
+      row.push([x * size, y * size, z * size]);
+    }
+    return row;
+  });
+  return grid(P, true, false, false, [0, P.length - 1]);
+}
 /** The same shape with one flat shade per triangle ("facet": true): the cut-paper look of low-poly art. */
 function facet(g) {
   for (let i = 0; i < g.count; i += 3) {
@@ -314,6 +337,8 @@ function shapeOf(p) {
     case 'tube': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[0, -0.5, 0], [0, 0.5, 0]], r = num(p.radius, 0.04), s = num(p.smooth, 3), n = num(p.detail, 6); return { key: `tube:${JSON.stringify(q)}:${r}:${s}:${n}`, make: () => tube(q, r, s, n) }; }
     case 'lock': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[0, 0.2, 0, 0.1, 0.04], [0, -0.2, 0, 0, 0]], o = Array.isArray(p.out) ? p.out : null, sd = Array.isArray(p.side) ? p.side : [0, 0, 1], s = num(p.smooth, 3), n = num(p.detail, 6); return { key: `lock:${JSON.stringify(q)}:${JSON.stringify(o)}:${sd}:${s}:${n}`, make: () => lock(q, o, sd, s, n) }; }
     case 'patch': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]], o = Array.isArray(p.on) && p.on.length === 6 ? p.on : [0, 0, 0, 0.12, 0.19, 0.115], l = num(p.lift, 0.003), s = num(p.smooth, 3), d = Math.max(1, num(p.detail, 3)); return { key: `patch:${JSON.stringify(q)}:${o}:${l}:${s}:${d}`, make: () => patch(q, o, l, s, d) }; }
+    case 'sheet': { const q = Array.isArray(p.rows) && p.rows.length > 1 && p.rows.every((o) => Array.isArray(o) && o.length === p.rows[0].length && o.length > 1) ? p.rows : [[[0, 0.1, -0.1], [0, 0.1, 0.1]], [[0, -0.1, -0.1], [0, -0.1, 0.1]]]; return { key: `sheet:${JSON.stringify(q)}`, make: () => grid(q, false, true, false) }; } // v34.1: cloth cut to any shape: rows of points, seen from both sides
+    case 'head': { const o = {}; for (const k of ['chin', 'eyes', 'nose', 'mouth', 'size', 'wide', 'jaw', 'sharp']) if (typeof p[k] === 'number') o[k] = p[k]; const d = num(p.detail, 40), s = num(p.smooth, 3); return { key: `head:${JSON.stringify(o)}:${d}:${s}`, make: () => head(o, d, s) }; } // v34
     default: return null;
   }
 }

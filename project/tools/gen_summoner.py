@@ -47,12 +47,13 @@ for i, (x, z, pts, sd, sw, e, ln) in enumerate((
     (-.13, -.05, [[0, 0, 0, .12], [-.06, -.2, -.01, .19], [-.115, -.4, -.025, .22], [-.14, -.52, -.035, .2]], (.1, 0, 1), .45, 4, .3), (-.085, -.115, [[0, 0, 0, .1], [-.055, -.22, -.04, .18], [-.115, -.46, -.08, .2], [-.145, -.62, -.105, .16]], (.55, 0, .84), .5, 3, .36), (-.02, -.165, [[0, 0, 0, .1], [-.02, -.2, -.045, .17], [-.05, -.38, -.085, .17], [-.065, -.52, -.11, .13]], (.88, 0, .48), .45, 3, .4))):
     P.append(ragged(f'dress{i}', (x, 1.085, z), pts, sd, sw, i + 2, e, fade=(.4, 1.05), length=ln))
 # ------------------------------------------------------------------ head: horns, pointed ears, long burning hair
-hd = [q for q in reface(anime_face(iris=('#4a1420', '#8c2535', '#d05a5c'), brow='#7c2a33', skin=SK), 1.04, .006, .003, None, .7) if not q['name'].startswith('ear')] + parted_hair(HAIR, HAIR2, HAIR3)
+hd = painted_head('summoner', ears=False) + parted_hair(HAIR, HAIR2, HAIR3)
 for o, s in ((-1, 'L'), (1, 'R')):
     L = lambda n, c, pts, **k: lock(n + s, c, [[q[0], q[1], o * q[2], *q[3:]] for q in pts], out=(0, 0, 0), **k)
     hd += [lock('ear' + s, SK, [[.008, -.045, o * .1, .03, .02], [-.006, -.02, o * .12, .05, .022], [-.03, .012, o * .146, .036, .016], [-.06, .05, o * .172, .003, .003]], side=[.7, .6, 0], smooth=2, detail=8, glow=.25), lock('earIn' + s, SKIN2, [[.008, -.035, o * .113, .014, .01], [-.004, -.012, o * .13, .026, .01], [-.026, .014, o * .152, .003, .003]], side=[.7, .6, 0], smooth=1, detail=6, glow=.2),
            L('strandA', HAIR2, [[.03, .08, .14, .05, .028], [.016, .0, .15, .05, .028], [.02, -.08, .146, .04, .024], [.05, -.16, .13, .032, .02], [.06, -.25, .128, .003, .003]], fade=TIP, fadeAt=[.5, 1], fadeGlow=.15), L('strandB', HAIR, [[-.01, .1, .14, .05, .03], [-.03, .02, .162, .05, .026], [-.03, -.05, .186, .003, .003]]), group('earring' + s, (.01, -.075, o * .122), [jewel('earringGem' + s, (0, -.02, 0), 1.0, (0, -60 * o, 0)), gem('earringTip' + s, RUBY, (0, -.065, 0), .011, 2.2, .7, glow=.3)], anim='sway', sway=.2),
            part('horn' + s, 'tube', HORN, points=[[-.01, .12, o * .1, .043], [-.012, .13, o * .155, .041], [-.012, .154, o * .198, .035], [-.01, .194, o * .213, .026], [-.004, .23, o * .198, .016], [.006, .256, o * .168, .003]], radius=.04, detail=8, smooth=2, facet=True), *[cord(f'hornRing{i}{s}', HORN2, [[p[0] + r * math.cos(b), p[1] + r * math.sin(b) * ny, o * (p[2] + r * math.sin(b) * nz)] for b in [2 * math.pi * j / 10 for j in range(11)]], .005, detail=4, smooth=1) for i, (p, r, ny, nz) in enumerate((((-.011, .126, .13), .042, .98, -.2), ((-.012, .141, .178), .039, .86, -.5), ((-.011, .172, .208), .0315, .5, -.86)))]]
+closer(hd)
 P.append(group('head', (0, 1.695, 0), hd, rot=[0, 0, 11], anim='head'))
 FD = dict(fade=TIP, fadeAt=[.55, 1], fadeGlow=.2)
 P += long_hair((HAIR, HAIR2), HAIR3, 1.71, (1.0, .97, .95, 1.0, .93, .95, .99, .94, .97, 1.0), .3, 1, .08, 1.03, FD)

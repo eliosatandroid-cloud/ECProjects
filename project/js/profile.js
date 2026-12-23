@@ -789,6 +789,6 @@ export function maxDifficulty(data, profile, region) {
   if (profile.settings.unlockAll) return levels > 0 ? levels : 999;
   const need = (data.game.difficulty && data.game.difficulty.unlockWave) || 10;
   let d = 1;
-  while ((levels <= 0 || d < levels) && (profile.best[`${region.id}:${d}`] || 0) >= need) d++;
+  while ((levels <= 0 || d < levels) && Math.max(profile.best[`${region.id}:${d}`] || 0, profile.best[`${region.id}~night:${d}`] || 0) >= need) d++; // v35: a night there counts too
   return d;
 }

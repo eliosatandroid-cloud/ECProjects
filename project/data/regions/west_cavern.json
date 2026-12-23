@@ -281,5 +281,6 @@
       "blocks": false
     }
   ],
-  "ambience": false
+  "ambience": false,
+  "gateName": ["tunnel", "tunnels"]
 }
