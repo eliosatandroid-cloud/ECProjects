@@ -401,7 +401,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.35.0",
+  "version": "0.36.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -495,6 +495,21 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.36.0",
+      "title": "Arms and Torchlight",
+      "notes": [
+        "New models: tower shield, spiked round shield, kite shield, lute and all four long staffs.",
+        "The torch: a new off-hand item that drops at random. It lights a wider circle, so towers see further around you at night, and adds a little fire and physical damage to every hit.",
+        "A shield on your back is drawn for shield skills and goes back when the blow is done.",
+        "Greatswords and great hammers are held in both hands in front of the body.",
+        "The bard really plays: strumming hand on the strings, fretting hand on the neck.",
+        "P pauses the game (Esc still works too). The key can be changed in the settings.",
+        "The wizard no longer combines items: he is working on gems for weapons and armour.",
+        "Fixed: the Piercing modifier made every hit ignore all armour. It now ignores 4% to 10%, more on stronger rolls. Items you own are corrected.",
+        "Item cards show armour ignored, pierce, damage conversion and crit power as percentages."
+      ]
+    },
     {
       "version": "0.35.0",
       "title": "Nightfall",
@@ -1657,13 +1672,6 @@
       "perLevel": 0.08,
       "sellShare": 0.3,
       "refreshCost": 25
-    },
-    "combine": {
-      "_readme": "The wizard: two items of the same kind (same slot; weapons of the same kind) become one with the best modifiers of both. Cost: minGold + goldPerPoint x the value points of both, more for higher item levels.",
-      "minGold": 40,
-      "goldPerPoint": 18,
-      "goldPerItemLevel": 3,
-      "transferChance": 0.5
     }
   },
   "tavern": {

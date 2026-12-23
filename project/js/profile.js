@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = {
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'p' },
 };
 export const KEY_ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['dash', 'Dodge (class skill)'], ['skill1', 'Active skill 1'], ['skill2', 'Active skill 2'], ['skill3', 'Active skill 3'], ['skill4', 'Active skill 4'], ['potionHp', 'Health potion'], ['potionMana', 'Mana potion'], ['aura', 'Aura on / off'], ['stance', 'Mercenary: follow / defend'], ['rotLeft', 'Rotate view left'], ['rotRight', 'Rotate view right'], ['build', 'Build mode'], ['repair', 'Repair all'], ['nextWave', 'Call next wave'], ['pause', 'Pause']];
 
@@ -84,6 +84,7 @@ export function loadProfile() {
   const shared = ls.get(SETTINGS_KEY) || (p && p.settings) || {};
   if (!(shared.lookV >= 23) && shared.look === 'classic') delete shared.look; // v23: Comic is the default now; saves from before get it once (Classic can be picked again)
   const settings = { ...DEFAULT_SETTINGS, ...shared, keys: { ...DEFAULT_SETTINGS.keys, ...((shared && shared.keys) || {}) } };
+  if (settings.keys.pause === 'escape' && !Object.values(settings.keys).includes('p')) settings.keys.pause = 'p'; // v36: P pauses (Esc always does as well)
   if (!p || typeof p !== 'object') return { ...base, saveId: S.current, settings };
   return migrate({ ...base, ...p, saveId: S.current, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings, totals: { ...base.totals, ...(p.totals || {}) } });
 }
@@ -246,7 +247,7 @@ export function doRefund(data, profile, treeKey, plan) {
 
 /* ---------------------------------------------------------------- stats */
 
-export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
+export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, lightRadius: 1, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
   basicCrit: 0, attackPower: 0, attackCrit: 0, attackCritDamage: 0, attackArea: 0, attackCooldown: 0, attackCost: 0, attackAilment: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
   clawSkill: 0, woundDuration: 0, woundPower: 0, woundDamage: 0, // claws and Wounded (v29)
@@ -326,6 +327,7 @@ export function ensureInventory(data, profile) {
     const inv = profile.inventory; // v7 -> v8: rings and charms got numbered slots
     for (const k of Object.keys(inv.equip)) if (!EQUIP_SLOTS.some((s) => s[0] === k)) delete inv.equip[k];
     inv.bag = inv.bag.filter((x) => data.items[x.base]);
+    for (const it of [...inv.bag, ...((profile.shop && profile.shop.items) || [])]) for (const m of it.mods || []) if (m.id === 'piercing') for (const e of m.fx || []) if (e.value > 1) e.value = Math.round(e.value * 17) / 1000; // v36: it was rolled as 2 to 6, where the game counts a share (0.05 = 5% of the armour ignored)
     for (const [k, uid] of Object.entries(inv.equip)) if (!inv.bag.some((x) => x.uid === uid)) delete inv.equip[k];
     return inv;
   }
@@ -339,7 +341,7 @@ export function ensureInventory(data, profile) {
   return inv;
 }
 
-/* ---------------------------------------------------------------- items (v13): rolled instances, the merchant, the wizard */
+/* ---------------------------------------------------------------- items (v13): rolled instances, the merchant */
 // An item in the bag: { uid, base, rarity, ilvl, mods: [{ id, r, fx: [{ stat, mode, value }] }], name }.
 // Items from before v13 are just { uid, base }: common, no modifiers. Rolled values live in the item.
 const MELEE = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'axe'];
@@ -388,7 +390,7 @@ export function rollItem(data, level, opts = {}) {
 function bestRarity(data, mods) { const keys = rarityKeys(data); let best = 0; for (const m of mods) best = Math.max(best, keys.indexOf(m.r)); return keys[best] || keys[0]; }
 /** Every stat an item gives: the base item's own plus its modifiers. */
 export function itemEffects(data, it) { const b = it && data.items[it.base]; if (!b) return []; return [...(b.stats || []), ...((it.mods || []).flatMap((m) => m.fx || []))]; }
-/** How valuable an item is (shop prices, the wizard's fee): its modifiers' rarities. */
+/** How valuable an item is (shop prices): its modifiers' rarities. */
 export function itemPoints(data, it) { let p = 1; for (const m of it.mods || []) p += rarityOf(data, m.r).value || 1; return p; }
 export function buyPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.round(((S.base ?? 40) + (S.perPoint ?? 30) * itemPoints(data, it)) * (1 + (S.perLevel ?? 0.08) * ((it.ilvl || 1) - 1))); }
 export function sellPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.max(1, Math.round(buyPrice(data, it) * (S.sellShare ?? 0.3))); }
@@ -397,36 +399,6 @@ export function bagAdd(data, profile, it) {
   const inv = ensureInventory(data, profile);
   if (inv.bag.length >= BAG_SIZE) return false;
   it.uid = 'i' + inv.next++; inv.bag.push(it); return true;
-}
-/** The kind of thing an item is, for the wizard: same slot, and for weapons the same kind. */
-const combineKind = (b) => (b.attack ? 'w:' + b.kind : 's:' + b.slot);
-export function combineProblem(data, a, b) {
-  const ba = a && data.items[a.base], bb = b && data.items[b.base];
-  if (!ba || !bb) return 'Pick two items from your bag.';
-  if (a.uid === b.uid) return 'Pick two different items.';
-  if (combineKind(ba) !== combineKind(bb)) return `Only items of the same kind can be combined (${ba.name} and ${bb.name} are not).`;
-  if (!(a.mods || []).length && !(b.mods || []).length) return 'At least one of them needs a modifier.';
-  return '';
-}
-export function combineCost(data, a, b) {
-  const C = (data.game.items || {}).combine || {};
-  return Math.round((C.minGold ?? 40) + (itemPoints(data, a) + itemPoints(data, b)) * ((C.goldPerPoint ?? 18) + (C.goldPerItemLevel ?? 3) * Math.max(a.ilvl || 1, b.ilvl || 1)));
-}
-/** The wizard's work: item a keeps its base; the best modifier of each joins, the rest may follow (best first), up to the larger count. */
-export function combineItems(data, a, b) {
-  const base = data.items[a.base], tags = itemTags(base), keys = rarityKeys(data), C = (data.game.items || {}).combine || {};
-  const fits = (m) => { const d = data.modifiers[m.id]; return !!d && (d.tags.includes('any') || d.tags.some((t) => tags.has(t))); };
-  const quality = (m) => { const d = data.modifiers[m.id]; if (!d) return 0; let q = 0; d.effects.forEach((e, i) => { const v = Math.abs(((m.fx || [])[i] || {}).value || 0), hi = Math.max(Math.abs(e.min), Math.abs(e.max)) || 1; q += v / hi; }); return q / Math.max(1, d.effects.length); };
-  const score = (m) => keys.indexOf(m.r) * 1000 + quality(m);
-  const best = (l) => (l || []).filter(fits).sort((x, y) => score(y) - score(x));
-  const cap = Math.max((a.mods || []).length, (b.mods || []).length, 1);
-  const ma = best(a.mods), mb = best(b.mods), out = [];
-  const add = (m) => { if (!m || out.length >= cap || out.some((o) => o.id === m.id)) return; out.push(JSON.parse(JSON.stringify(m))); };
-  add(ma[0]); add(mb.find((m) => !out.some((o) => o.id === m.id)));
-  for (const m of [...ma, ...mb].filter((m) => !out.some((o) => o.id === m.id)).sort((x, y) => score(y) - score(x))) { if (out.length >= cap) break; if (Math.random() < (C.transferChance ?? 0.5)) add(m); }
-  const it = { uid: '', base: a.base, rarity: bestRarity(data, out), ilvl: Math.max(a.ilvl || 1, b.ilvl || 1), mods: out };
-  it.name = itemName(data, it);
-  return it;
 }
 /** The merchant's stock: rolled for the hero's level of play, refreshed after every battle. */
 export function merchantStock(data, profile, force) {

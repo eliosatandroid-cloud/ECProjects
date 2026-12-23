@@ -2404,18 +2404,18 @@ function step(u, duty) {
   return [-1 + 2 * smooth(k), 0.22 * (1 - k) + Math.sin(Math.PI * Math.pow(k, 0.8)), lerp(-38, 14, smooth(Math.min(1, k * 1.15)))];
 }
 
-const _m = [mat4.create(), mat4.create(), mat4.create()];
+const _m = [mat4.create(), mat4.create(), mat4.create()]; const _c = [mat4.create(), mat4.create(), mat4.create(), mat4.create()];
 function setRot(n, x, y, z) { n.rot[0] = x; n.rot[1] = y; n.rot[2] = z; }
 const local = (o, n) => mat4.compose(o, n.pos[0], n.pos[1], n.pos[2], n.rot[0], n.rot[1], n.rot[2], 1, 1, 1);
 
 /** Bring a hand to a point (in the space of the shoulders): bends the elbow and turns the arm. The elbow points down and outwards. */
-function reachFor(R, s, T, w) {
+function reachFor(R, s, T, w, way) {
   const L = R.L, A = L['arm' + s], E = L['elbow' + s], u = R['u' + s], a = R.elbow, b = R.reach - a, side = s === 'L' ? -1 : 1;
   const at = (n) => { const m = mat4.multiply(_m[2], local(_m[0], A), local(_m[1], E)); return mat4.transform(m, u[0] * n, u[1] * n, u[2] * n); };
   if (w < 1) { const now = at(b); T = [lerp(now[0], T[0], w), lerp(now[1], T[1], w), lerp(now[2], T[2], w)]; }
   const v = [T[0] - A.pos[0], T[1] - A.pos[1], T[2] - A.pos[2]], r = clamp(Math.hypot(v[0], v[1], v[2]), 0.12, R.reach * 0.995), V = unit(v);
   const e = Math.acos(clamp((r * r - a * a - b * b) / (2 * a * b), -1, 1)), ce = Math.cos(e), se = Math.sin(e);
-  const h = unit([u[0] * a + (u[0] * ce - u[1] * se) * b, u[1] * a + (u[0] * se + u[1] * ce) * b, u[2] * R.reach]), pole = [-0.55, -1, side * 0.75];
+  const h = unit([u[0] * a + (u[0] * ce - u[1] * se) * b, u[1] * a + (u[0] * se + u[1] * ce) * b, u[2] * R.reach]), pole = way ? [way[0], way[1], side * way[2]] : [-0.55, -1, side * 0.75]; // (way: where the elbow points)
   const kq = dot(u, h), q = unit([u[0] - h[0] * kq, u[1] - h[1] * kq, u[2] - h[2] * kq]), kp = dot(pole, V), p = unit([pole[0] - V[0] * kp, pole[1] - V[1] * kp, pole[2] - V[2] * kp]), c = cross(h, q), d = cross(V, p);
   const M = (i, j) => V[i] * h[j] + p[i] * q[j] + d[i] * c[j]; // the rotation that takes the bent arm to where it has to be
   setRot(A, Math.atan2(-M(1, 2), M(2, 2)), Math.asin(clamp(M(0, 2), -1, 1)), Math.atan2(-M(0, 1), M(0, 0)));
@@ -2506,13 +2506,26 @@ function poseRig(model, st, motion) {
       for (let i = 0; i < 3; i++) { let v = pi ? pi[i] * deg : g[i]; if (io) v = lerp(v, io[i] * deg, env); it.rot[i] = v; }
     }
   }
-  // the second hand: on a long handle ("grip2"), or where an animation puts it (track "grip": a point on the held item; a bow's string)
-  const on = at('grip'), g2 = on || R.sMain.grip2;
-  if (g2 && !R.off) {
-    const w = on && !R.sMain.grip2 ? env : 1, it = R.sockR.children.find((n) => n.isHeld);
-    if (it && w > 0.01) {
-      const m = mat4.create(); mat4.multiply(m, local(_m[0], L.armR), local(_m[1], L.elbowR)); const m2 = mat4.multiply(mat4.create(), m, local(_m[0], R.sockR)); mat4.multiply(m, m2, local(_m[1], it));
-      reachFor(R, 'L', mat4.transform(m, g2[0], g2[1], g2[2]).slice(0, 3), w);
+  // v36: things carried in front of the body with both hands (a greatsword on guard, a lute): the item has its place, the hands go to it
+  const itR = R.sockR.children.find((n) => n.isHeld), C0 = R.sMain.carry, C = C0 && !R.off && itR ? (itR.carry ? { ...C0, ...itR.carry } : C0) : null, on = at('grip'), g2 = on || (C && C.left) || R.sMain.grip2;
+  if (C) {
+    const k = R.reach / 0.54, w = tr && tr.armR ? 1 - env : 1, p = at('carry'), q = at('carryRot'), l = C.tilt || [0, 0, 0], h = at('strum'), sway = Math.sin(t * 2.1), I = _c[0];
+    const px = (C.at[0] + (p ? p[0] * env : 0)) * k, py = B.armR.pos[1] + (C.at[1] + (p ? p[1] * env : 0)) * k + br * 0.006 + (C.bob || 0.012) * mv * Math.sin((st.walk || 0) * 2), pz = (C.at[2] + (p ? p[2] * env : 0)) * k;
+    mat4.multiply(_c[1], mat4.compose(_c[2], px, py, pz, (l[0] + (q ? q[0] * env : 0)) * deg, 0, 0, 1, 1, 1), mat4.compose(_c[3], 0, 0, 0, 0, 0, -(l[1] + (q ? q[1] * env : 0)) * deg, 1, 1, 1));
+    mat4.multiply(I, _c[1], mat4.compose(_c[2], 0, 0, 0, 0, (l[2] || 0) * deg, 0, 1, 1, 1));
+    const G = C.right || [0, 0, 0], idle = C.idle ? sway * C.idle * (1 - (h ? env : 0)) : 0;
+    reachFor(R, 'R', mat4.transform(I, G[0] + (h ? h[0] * env : 0), G[1] + (h ? h[1] * env : 0), G[2] + (h ? h[2] * env : 0) + idle).slice(0, 3), w, C.elbow);
+    const H = mat4.multiply(_c[1], mat4.multiply(_c[2], local(_m[0], L.armR), local(_m[1], L.elbowR)), local(_m[0], R.sockR)), J = mat4.multiply(_c[2], mat4.invert(_c[3], H), I), now = mat4.compose(_c[1], 0, 0, 0, itR.rot[0], itR.rot[1], itR.rot[2], 1, 1, 1);
+    for (let i = 0; i < 3; i++) itR.pos[i] = lerp(itR.gripPos[i], J[12 + i], w);
+    const ax = unit([0, 1, 2].map((i) => lerp(now[i], J[i], w))), ay0 = [0, 1, 2].map((i) => lerp(now[4 + i], J[4 + i], w)), d = dot(ax, ay0), ay = unit([ay0[0] - ax[0] * d, ay0[1] - ax[1] * d, ay0[2] - ax[2] * d]), az = cross(ax, ay);
+    setRot(itR, Math.atan2(-az[1], az[2]), Math.asin(clamp(az[0], -1, 1)), Math.atan2(-ay[0], ax[0]));
+  } else if (itR) for (let i = 0; i < 3; i++) itR.pos[i] = itR.gripPos[i];
+  // the second hand: on a long handle ("grip2"), on the neck of an instrument, or where an animation puts it (track "grip": a point on the held item; a bow's string)
+  if (g2 && !R.off && itR) {
+    const w = (on && !R.sMain.grip2) || (C && !R.sMain.grip2) ? (C ? (tr && tr.armR ? 1 - env : 1) : env) : 1, f = C ? at('fret') : null;
+    if (w > 0.01) {
+      const m = mat4.create(); mat4.multiply(m, local(_m[0], L.armR), local(_m[1], L.elbowR)); const m2 = mat4.multiply(mat4.create(), m, local(_m[0], R.sockR)); mat4.multiply(m, m2, local(_m[1], itR));
+      reachFor(R, 'L', mat4.transform(m, g2[0] + (f ? f[0] * env : 0), g2[1] + (f ? f[1] * env : 0), g2[2] + (f ? f[2] * env : 0)).slice(0, 3), w);
     }
   }
 }
@@ -2935,7 +2948,7 @@ class ModelLibrary {
     const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : base.grip;
     im.root.pos = g.pos.slice();
     im.root.rot = g.rot.map((d) => d * deg);
-    im.root.gripRot = im.root.rot.slice();
+    im.root.gripRot = im.root.rot.slice(); im.root.gripPos = im.root.pos.slice(); im.root.carry = base.carry || null; im.root.sparks = (im.spec && im.spec.emitters) || null; // (carry: this item's own numbers for "carry" in motion.json)
     sock.children.push(im.root);
   }
 

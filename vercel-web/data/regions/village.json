@@ -4,7 +4,7 @@
   "village": true,
   "name": "Haven",
   "music": "woods_loop.mid",
-  "description": "Your home village. Walk to the mission board to pick a battle, the merchant to buy and sell, the wizard to combine items, and the tavern to hire a mercenary.",
+  "description": "Your home village. Walk to the mission board to pick a battle, the merchant to buy and sell, the wizard for news of his gem studies, and the tavern to hire a mercenary.",
   "size": {
     "base": 44,
     "perDifficulty": 0,

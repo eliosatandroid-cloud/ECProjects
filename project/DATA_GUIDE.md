@@ -223,7 +223,7 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 
 - Regions: `"village": true` makes a peaceful hub (no cavern, gates or waves). `placed` props can carry `"station": "board" | "shop" | "wizard" | "tavern" | "stash"` with `label` and `icon`; walking near shows the prompt.
 - `data/modifiers/<id>.json`: `text` ("+{0} flask size"), `prefix` or `suffix` (the name part, e.g. "of Alchemy"), `tags` (any, weapon, melee, ranged, spell, offhand, armour, shield, ring, charm, quiver, head, body, hands, feet), `weight`, `minLevel`, `effects` (`stat, mode, min, max`: rolled between min and max, scaled up by item level).
-- Items: armour has `kind` = `head | body | hands | feet` and `armourPiece: true`. Prices come from `game.json items` (rarities with `weight, power, value`; `maxMods`; `levelScaling`) and `items.merchant`, `items.combine`.
+- Items: armour has `kind` = `head | body | hands | feet` and `armourPiece: true`. Prices come from `game.json items` (rarities with `weight, power, value`; `maxMods`; `levelScaling`) and `items.merchant`.
 - `data/mercenaries/<id>.json`: `name, title, icon, color, description, model, weapons (tags it may hold), startItems, stats, perLevel, attack {ranged, damage, damageType, range, rate, proj, projSpeed}, ability ({type: volley | song | heal, ...}), names`. `game.json tavern {hireBase, hirePerLevel, reviveTime}`.
 
 ## v14 additions
@@ -391,3 +391,10 @@ Hair, cloth, tassels and feathers:
 * A region's `"gateName"`: `["cave mouth", "cave mouths"]`: what its gates are called in messages.
 * `motion.json` `"gaits"`: a named way of standing and walking; a model picks one with `"rig": { "gait": "prowl" }`. `narrow` (0..1): how far the legs come in; `sideways`: how far the feet step out when walking sideways.
 * An animation's `"combo"`: list of animations that take turns while the attack goes on. `"sweep"`: 1 right claw, -1 left claw, 2 both (which way the claw marks go).
+
+## Carrying and torches (v36)
+
+* `motion.json` `"carry"`: `at` = where the item's origin is, from the middle of the shoulders (forwards, up, to the right, in metres); `tilt` = degrees to the right, forwards, and turned about its length; `right` / `left` = the points on the item (its own space) where the hands go; `idle` = small movement of the right hand; `elbow` = which way the right elbow points.
+* Animation tracks for carried things: `strum` and `fret` (metres, right and left hand along the item), `carry` (metres) and `carryRot` (degrees) move the item itself.
+* Stat `lightRadius` (multiplies): how far a hero lights up dark places; towers see monsters inside that circle at full range at night.
+* `armourPierce` on items is a share: 0.05 = 5% of the armour ignored.

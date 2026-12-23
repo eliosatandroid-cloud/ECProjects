@@ -57,7 +57,8 @@ export const nightMethods = {
     const i = this.tileOf(e.x), j = this.tileOf(e.z);
     if (this.inGrid(i, j) && this.litTiles[j * this.N + i]) return (e.lit = true);
     const r = ((this.region.dark && this.region.dark.hero && this.region.dark.hero.r) || 4.5) * LIT;
-    for (const P of this.players.values()) if (P.hero && !P.hero.dead && Math.hypot(P.hero.x - e.x, P.hero.z - e.z) < r) return (e.lit = true);
+    for (const P of this.players.values()) if (P.hero && !P.hero.dead && Math.hypot(P.hero.x - e.x, P.hero.z - e.z) < r * ((P.stats && P.stats.lightRadius) || 1)) return (e.lit = true);
+    for (const m of this.minions.values()) if (m.light && !m.down && Math.hypot(m.x - e.x, m.z - e.z) < m.light * LIT) return (e.lit = true); // a mercenary with a torch
     return (e.lit = this.towerWithin(e.x, e.z, 2.6));
   },
 

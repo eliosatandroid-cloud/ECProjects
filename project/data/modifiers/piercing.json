@@ -1,19 +1,19 @@
 {
-  "id": "piercing",
-  "text": "+{0} armour ignored",
-  "tags": [
-    "weapon",
-    "quiver"
-  ],
-  "weight": 8,
-  "minLevel": 1,
-  "effects": [
-    {
-      "stat": "armourPierce",
-      "mode": "add",
-      "min": 2,
-      "max": 6
-    }
-  ],
-  "prefix": "Piercing"
+ "id": "piercing",
+ "text": "+{0} armour ignored",
+ "tags": [
+  "weapon",
+  "quiver"
+ ],
+ "weight": 8,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "armourPierce",
+   "mode": "add",
+   "min": 0.04,
+   "max": 0.1
+  }
+ ],
+ "prefix": "Piercing"
 }

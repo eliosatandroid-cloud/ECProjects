@@ -1,5 +1,5 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
-import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, combineProblem, combineCost, combineItems, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { nightOpen } from './night.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
 import { capBonus } from './world.js';
@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
-const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', clawSkill: 'Damage of claw skills', woundDuration: 'Wounded duration', woundPower: 'Crit chance against wounded', woundDamage: 'Damage to wounded', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+const STAT_NAMES = { lightRadius: 'Light radius', maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', clawSkill: 'Damage of claw skills', woundDuration: 'Wounded duration', woundPower: 'Crit chance against wounded', woundDamage: 'Damage to wounded', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
 
 const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
@@ -25,7 +25,7 @@ function statName(k) {
   if ((m = /^convert([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} → ${m[2].toLowerCase()}`;
   if ((m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} adds ${m[2].toLowerCase()}`;
   if ((m = /^skill_([a-z_]+)_([a-z]+)$/.exec(k))) return `${m[1].replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}: ${{ damage: 'power', cooldown: 'recharge', duration: 'duration', area: 'area', mana: 'mana cost', count: 'count' }[m[2]] || m[2]}`;
-  return { lifeLeech: 'Life leech', lifeOnKill: 'Life per kill', armourPierce: 'Armour ignored', extraProj: 'Extra shots', extraHits: 'Extra hits', pierce: 'Pierce', attackArc: 'Wider swings (°)', splash: 'Shockwave' }[k] || k;
+  return { minionDamage: 'Minion damage', minionLife: 'Minion health', minionRate: 'Minion attack speed', minionSpeed: 'Minion speed', lifeLeech: 'Life leech', lifeOnKill: 'Life per kill', armourPierce: 'Armour ignored', extraProj: 'Extra shots', extraHits: 'Extra hits', pierce: 'Pierce', attackArc: 'Wider swings (°)', splash: 'Shockwave' }[k] || k;
 }
 
 const RES_ICON = { physical: '🛡', fire: '🔥', cold: '❄', poison: '☠', arcane: '✦', lightning: '⚡', seismic: '〰' };
@@ -477,10 +477,10 @@ export class UI {
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
     const D = this.data, PCT = new Set(['critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
-    const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
+    const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$|^(convert|gain)[A-Z]|CritPower$|^(armourPierce|pierce)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
-    return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat)}`;
+    return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat).replace(/ ×$/, '')}`;
   }
   /** v19: a skill's tags (Spell, Attack, Area, Cold...) and, for damaging skills, its crit and ailments with the points spent. */
   /** v24: which mastery helps this skill or basic attack, and with how much so far. */
@@ -506,7 +506,7 @@ export class UI {
     return (tags ? `<div class="sk-tags">${tags}</div>` : '') + this.schoolHtml(sk) + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
   }
 
-  /** An item's card (inventory, shop, wizard): name in its rarity's colour, level, base stats and modifiers. */
+  /** An item's card (inventory, shop): name in its rarity's colour, level, base stats and modifiers. */
   itemCardHtml(it, extra = '') {
     const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity);
     const pic = this.itemPic(b);
@@ -517,7 +517,7 @@ export class UI {
       ((it.mods || []).length ? `<div class="mods">${it.mods.map((m) => `<div style="color:${rarityOf(D, m.r).color}">${(m.fx || []).map((x) => esc(this.fxText(x, m.id))).join(', ')}</div>`).join('')}</div>` : '') +
       (atk ? `<div class="desc">Attack: <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
       (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') +
-      (b.kind === 'shield' ? '<div class="muted">Can also be slung on your <b>Back</b>: half its stats and modifiers, and shield skills still work, with 50% longer cooldowns and half damage.</div>' : '') + extra;
+      (b.kind === 'shield' ? '<div class="muted">Can also be slung on your <b>Back</b>: half its stats and modifiers, and shield skills still work (you draw it for the blow), with 50% longer cooldowns and half damage.</div>' : '') + extra;
   }
   itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`; }
 
@@ -549,7 +549,7 @@ export class UI {
       const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid), mw = it && mercWears(P, it.uid);
       bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${mw ? ' meq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(it.name || b.name)}" style="border-color:${rc(it)}">${this.itemPic(b)}<small style="color:${rc(it)}">${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
     }
-    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items have a rarity and random modifiers; the wizard in the village can combine two of a kind. Your mercenary\'s gear is in the pull-out tab on the right.</div>';
+    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items have a rarity and random modifiers. Your mercenary\'s gear is in the pull-out tab on the right.</div>';
     const pick = sel && (sel.uid ? itemOf(sel.uid) : sel.merc ? itemOf(((M || {}).equip || {})[sel.slot]) : itemOf(eq[sel.slot]));
     const pb = pick && D.items[pick.base];
     if (pb) {
@@ -1177,34 +1177,10 @@ export class UI {
     });
   }
 
+  /** v36: he no longer combines items. The gem work comes with the new item system. */
   renderWizard() {
-    const D = this.data, P = this.P, inv = ensureInventory(D, P);
     this.refreshWallets();
-    const W = this.wiz || (this.wiz = { a: null, b: null });
-    const A = inv.bag.find((x) => x.uid === W.a), B = inv.bag.find((x) => x.uid === W.b);
-    if (!A) W.a = null; if (!B) W.b = null;
-    const slot = (it, k) => { if (!it) return `<div class="wiz-slot" data-wk="${k}">${k === 'a' ? 'First item<br><small>(keeps its kind)</small>' : 'Second item'}</div>`; const b = D.items[it.base]; return `<div class="wiz-slot on" data-wk="${k}" style="border-color:${rarityOf(D, it.rarity).color}">${this.itemPic(b)}<small>${esc(it.name || b.name)}</small></div>`; };
-    const prob = A && B ? combineProblem(D, A, B) : '', cost = A && B && !prob ? combineCost(D, A, B) : 0;
-    let info = '<div class="muted">"Give me two things of the same kind and I shall make one better thing." Tap two items from your bag (two swords, two rings, two helmets…). The new item keeps the first one\'s kind; the best modifier of each item goes into it for sure, and the others may follow. Both items are used up. Items you are wearing must be taken off first.</div>';
-    if (A && B) info += prob ? `<div class="warn">${esc(prob)}</div>` : `<div class="desc">Fee: <b>🪙${cost}</b> (you have 🪙${Math.floor(P.gold || 0)})</div><button class="btn primary" id="wiz-go"${(P.gold || 0) < cost ? ' disabled' : ''}>🔮 Combine</button>`;
-    if (this.wizLast) info += `<h3 style="margin-top:10px">Last result</h3>${this.itemCardHtml(this.wizLast)}`;
-    $('wizard-body').innerHTML = `<div class="trade-col"><div class="wiz-slots">${slot(A, 'a')}<span style="font-size:26px">＋</span>${slot(B, 'b')}</div><h3>Your bag</h3><div class="trade-grid" id="wiz-grid">${this.tradeGrid(inv.bag, null, null, (it) => !!this.wornBy(it.uid) || it.uid === W.a || it.uid === W.b)}</div></div><div class="trade-info">${info}</div>`;
-    $('wizard-body').querySelectorAll('[data-wk]').forEach((el) => el.addEventListener('click', () => { W[el.dataset.wk] = null; this.renderWizard(); }));
-    $('wiz-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => {
-      const uid = el.dataset.tuid;
-      if (this.wornBy(uid)) { this.toast('Take it off first', '', 1.4); return; }
-      if (uid === W.a || uid === W.b) return;
-      if (!W.a) W.a = uid; else W.b = uid;
-      this.renderWizard();
-    }));
-    const go = $('wiz-go'); if (go) go.addEventListener('click', () => {
-      if ((P.gold || 0) < cost) return;
-      const out = combineItems(D, A, B);
-      inv.bag = inv.bag.filter((x) => x.uid !== A.uid && x.uid !== B.uid);
-      bagAdd(D, P, out); P.gold -= cost; saveProfile(P);
-      this.wizLast = out; this.wiz = { a: null, b: null };
-      this.game.sfx('levelup'); this.toast(`The wizard made ${out.name}!`, `−🪙${cost}`, 2.2); this.renderWizard();
-    });
+    $('wizard-body').innerHTML = '<div class="wiz-note"><div class="big">🔮</div><p>"No more melting two swords into one, my friend. I am onto something better."</p><p class="muted">The wizard is studying how gems can be set into weapons and armour. Come back later.</p></div>';
   }
 
   renderTavern() {

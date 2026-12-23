@@ -185,6 +185,25 @@ export class Scene {
     return v;
   }
 
+  /** v36: a shield slung on the back is drawn for a shield skill and goes back a moment later; whatever the left hand held waits meanwhile. */
+  drawShield(P, v, sk, hold) {
+    if (!P.shieldBack || !sk || !(sk.weapon || []).includes('shield')) return;
+    const eq = P.equip || {}, D = this.data;
+    if (!v.drawn) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'offHand', D.items[eq.quiver]); v.eqInfo = equipInfo(D, { ...eq, offHand: eq.quiver }); }
+    v.drawn = Math.max(v.drawn || 0, hold);
+  }
+  sheatheShield(P, v) {
+    const eq = P.equip || {}, D = this.data; v.drawn = 0;
+    this.lib.attachItem(v.model, 'offHand', D.items[eq.offHand] || null); this.lib.attachItem(v.model, 'quiver', D.items[eq.quiver] || null); v.eqInfo = equipInfo(D, eq);
+  }
+
+  /** Sparks from burning things in the hands (a torch). */
+  heldSparks(model, dt) {
+    for (const k of ['offHand', 'mainHand']) for (const n of (model.sockets && model.sockets[k] && model.sockets[k].children) || []) for (const e of n.sparks || []) if (Math.random() < dt * (e.rate || 6)) {
+      const p = mat4.transform(n.world, ...e.offset), q = e.spread || 0.1; this.emit(p[0] + (Math.random() - 0.5) * q, p[1], p[2] + (Math.random() - 0.5) * q, 0, e.rise || 1, 0, e.life || 0.5, e.size || 0.1, hexToRgb(e.color || '#ffa63d'), 0);
+    }
+  }
+
   heroOf(pid) { const P = this.world.players.get(pid); return P ? P.hero : null; }
 
   /** Chunk grid over the whole drawn area (the field plus the border outside the walls). */
@@ -602,8 +621,10 @@ export class Scene {
           const P = w.players.get(e.pid || w.me), sk = data.skills[e.skill], hv = P && this.heroViewFor(P);
           if (!hv) break;
           if (sk) {
+            this.drawShield(P, hv, sk, 1.1);
             let a = resolveAnim(data, sk, hv.eqInfo || {}); const was = hv.act;
             if (a && a.combo) { const L = a.combo.map((id) => data.animations[id]).filter(Boolean); hv.combo = was && L.includes(was.anim) ? (hv.combo + 1) % L.length : 0; a = L[hv.combo] || a; } // v35: blows that follow each other: right, left, both
+            if (!a && sk.type === 'charge' && hv.eqInfo && hv.eqInfo.shield) { a = data.animations.shield_bash; if (a) hv.act = { anim: a, t: 0.28, dur: 0.75 }; a = null; } // v36: a charge goes behind the shield
             const roaring = hv.act && hv.act.anim.full && hv.act.t < 0.8; // (a roar is seen to its end: quick attacks still hit, but do not cut the pose short)
             if (a && (!roaring || a.full)) hv.act = { anim: a, t: 0, dur: a.full ? a.duration : Math.max(0.2, Math.min(a.duration, 0.6)), chain: !!(a.sweep && was && was.anim.sweep && was.t < 0.9) }; // "full": played at its own length (roars)
             Sfx.play(e.sound, { x: e.x, z: e.z, vol: other ? 0.45 : 0.7 });
@@ -826,7 +847,7 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       const sp = Math.hypot(h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z)) / Math.max(dt, 1e-4);
-      this.heading(hv, h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z), h.face, dt); hv.dash = (hv.dash || 0) + ((h.dashT > 0 || h.pdash > 0 ? 1 : 0) - (hv.dash || 0)) * Math.min(1, dt * 16);
+      this.heading(hv, h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z), h.face, dt); hv.dash = (hv.dash || 0) + ((h.dashT > 0 || h.pdash > 0 ? 1 : 0) - (hv.dash || 0)) * Math.min(1, dt * 16); if (hv.drawn) { hv.drawn -= dt; if (hv.drawn <= 0) this.sheatheShield(P, hv); }
       hv.x = h.x; hv.z = h.z;
       hv.face += angDiff(h.face, hv.face) * Math.min(1, dt * 18);
       hv.move += (clamp(sp / 4, 0, 1) * (h.dashT > 0 || h.pdash > 0 ? 0 : 1) - hv.move) * Math.min(1, dt * 10);
@@ -939,7 +960,7 @@ export class Scene {
     return add;
   }
 
-  render() {
+  render(dt = 0) {
     const r = this.r, w = this.world;
     if (r.comic) this.findCuts();
     r.begin();
@@ -979,7 +1000,7 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       if (P.pid !== w.me && !this.inView(h.x, h.z, 120)) continue;
-      this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1);
+      this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
     const h = w.hero;

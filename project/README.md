@@ -139,6 +139,14 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v36: Arms and Torchlight
+
+* New item models from the concept sheets: `tools/gen_items.py` writes the three shields, the lute, the four long staffs and the torch.
+* `"carry"` (`data/motion.json`, `js/gl/rig.js`): two-handed things have their place in front of the body and both hands go to them (greatswords, hammers, instruments). An item can have its own `"carry"`.
+* The torch (`data/items/torch.json`): stat `lightRadius`, modifier `radiant`, attack `torch_swing`. A `"lamp"` in a held item's model lights the ground; its `"emitters"` give sparks.
+* Shields on the back are drawn for shield skills (`drawShield` in `js/render.js`; looks only, the rules are as before).
+* The wizard's combining is gone (code, texts and `items.combine` in `game.json`), to make room for the gem system.
+
 ## New in v35: Nightfall
 
 * Night (`js/night.js`): a region with a `"night"` block can also be played after dark once its wave 10 boss has been beaten. Rules and look: `data/game.json` `"night"`. Nights keep their own records (`woods~night:1` in the save).

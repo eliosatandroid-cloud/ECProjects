@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v35
+Heroes, Towers, Monsters (HTM) v36
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -141,3 +141,11 @@ New in v35, Nightfall:
   Beastmaster: a prowling walk ("gaits" in project/data/motion.json) and three new claw blows (project/data/animations/claw_right, claw_left, claw_cross).
   hero_beastmaster2.json has one new line ("gait": "prowl"). If you have edited that model yourself, keep your file and add the line inside "rig".
   Old saves load fine. Co-op: BOTH players need v35.
+
+New in v36, Arms and Torchlight:
+  New models: item_shield, item_buckler, item_tower_shield, item_lute, item_staff, item_crystal_staff, item_fire_staff, item_frost_staff, item_torch (project/data/models).
+  If you have edited one of these yourself, keep a copy. tools/gen_items.py wrote them; running it again replaces edits made by hand.
+  The torch: project/data/items/torch.json and project/data/modifiers/radiant.json.
+  How two-handed things are held: "carry" in project/data/motion.json.
+  The wizard's combining is removed. Items you own stay as they are, except that "Piercing" is corrected (it ignored all armour by mistake).
+  Old saves load fine. P pauses now (Esc too). Co-op: BOTH players need v36.

@@ -1,0 +1,23 @@
+{
+ "id": "torch_swing",
+ "name": "Torch Swing",
+ "icon": "🔥",
+ "type": "melee",
+ "damage": 8,
+ "damageType": "physical",
+ "cooldown": 0.55,
+ "range": 1.8,
+ "arc": 110,
+ "knockback": 0.2,
+ "color": "#ffb060",
+ "anim": [
+  "torch_swing"
+ ],
+ "sound": "swing",
+ "critChance": 0.05,
+ "critMultiplier": 1.5,
+ "description": "Swinging a burning torch: used when nothing is in your main hand.",
+ "mana": 0.6,
+ "attack": true,
+ "school": "attack"
+}

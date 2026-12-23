@@ -583,9 +583,6 @@ body.village .vprompt.hidden { display: none; }
 .trade-item.sel { outline: 2px solid #fff; } .trade-item.eq { opacity: 0.45; }
 .trade-info { width: min(320px, 36vw); background: rgba(16, 19, 28, 0.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow: auto; }
 .trade-info .inv-pic { height: 90px; display: flex; justify-content: center; } .trade-info .inv-pic img { height: 100%; }
-.wiz-slots { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 6px 0; }
-.wiz-slot { width: 90px; height: 90px; border: 2px dashed var(--line); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; text-align: center; }
-.wiz-slot.on { border-style: solid; border-color: #c77dff; } .wiz-slot img { width: 60%; }
 .merc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .merc-card { background: rgba(16, 19, 28, 0.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .merc-card.mine { border-color: var(--gold); } .merc-card .preview-box { height: 140px; }
@@ -728,3 +725,4 @@ body.village .vprompt.hidden { display: none; }
 .portals-box h2 { color: #e2d2ff; }
 .portals-box p { margin: 0 0 6px; } .portals-box ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.35; font-size: 14px; }
 .mission-card .mc-night { color: #c3d0ff; }
+.wiz-note { margin: auto; text-align: center; max-width: 440px; padding: 24px; } .wiz-note .big { font-size: 46px; }

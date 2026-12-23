@@ -1036,7 +1036,7 @@ export class World {
     const lvd = 1 + 0.04 * (h.level - 1);
     const off = (() => { const inv = P.profile.inventory; const it = inv && inv.bag.find((x) => x.uid === ((M.equip || {}).offHand)); return it ? it.base : null; })();
     const m = {
-      id: this.nextId++, owner: P.pid, kind: `merc:${M.type}:${st.weapon || ''}:${off || ''}`, merc: true, mercType: M.type, name: M.name, born: this.t,
+      id: this.nextId++, owner: P.pid, kind: `merc:${M.type}:${st.weapon || ''}:${off || ''}`, merc: true, mercType: M.type, name: M.name, born: this.t, light: off && this.data.models[(this.data.items[off] || {}).model] && this.data.models[this.data.items[off].model].lamp ? 5.5 : 0,
       x: h.x - Math.cos(h.face) * 1.6, z: h.z - Math.sin(h.face) * 1.6, face: h.face, r: 0.42, inside: true,
       hp: st.maxHp || 90, maxHp: st.maxHp || 90, armour: st.armour || 0,
       dmg: (A.damage || 10) * (st.damage || 1) * (st.basicDamage || 1) * lvd * (1 + ((st[(A.damageType || 'physical') + 'Damage'] || 1) - 1)) * (this.dmgBoostMerc || 1),

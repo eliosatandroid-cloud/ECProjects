@@ -20,7 +20,7 @@ export class Lights {
 
   /** Collect the lamps that never move and work out what they light. Called for every new map, and when the setting changes. */
   setWorld(w) {
-    const D = w && w.region && w.region.dark; this.flashes.length = 0; this.on = !!(D && this.want && !w.village); this.D = D || null; this.w = w;
+    const D = w && w.region && w.region.dark; this.flashes.length = 0; this.heroC = null; this.on = !!(D && this.want && !w.village); this.D = D || null; this.w = w;
     const r = this.s.r; if (!this.on) { r.setLamps(null); this.calm = this.fire = null; return; }
     this.half = w.half + EDGE; this.span = this.half * 2; this.calm = new Float32Array(N * N * 3); this.fire = new Float32Array(N * N * 3); this.lit = 0;
     const add = (ref, x, z, s = 1, yaw = 0) => {
@@ -79,7 +79,7 @@ export class Lights {
     for (let i = 0; i < M.length; i++) M[i] = A[i] + F[i] * wob;
     let left = 60; const put = (x, z, r, c, p = 1) => { if (left-- > 0) this.stamp(M, { x, z, r, c: p === 1 ? c : [c[0] * p, c[1] * p, c[2] * p] }); };
     const near = (x, z) => Math.abs(x - s.cam.x) < 30 && Math.abs(z - s.cam.z) < 30, col = (h, d) => { const m = this.cols || (this.cols = new Map()), k = h || d; let c = m.get(k); if (!c) m.set(k, (c = this.colour({ color: k }))); return c; };
-    const H = D.hero || {}; for (const Q of w.players.values()) { const h = Q.hero; if (!h.dead) put(h.x, h.z, H.r || 4, this.heroC || (this.heroC = this.colour(H, '#cfc3b0'))); }
+    const H = D.hero || {}; if (!this.heroC) this.heroC = this.colour(H, '#cfc3b0'); for (const Q of w.players.values()) { const h = Q.hero; if (h.dead) continue; const off = s.data.items[(Q.equip || {}).offHand], sp = off && s.lib.resolve(off.model), T = sp && sp.lamp; put(h.x, h.z, (H.r || 4) * ((Q.stats && Q.stats.lightRadius) || 1), T ? this.lampC(T) : this.heroC, T ? 0.85 * wob * wob : 1); } // v36: a torch lights more, and warmer
     for (const v of s.towerViews.values()) {
       if (!near(v.t.x, v.t.z)) continue;
       const spec = s.lib.resolve(v.t.def.model), L = (spec && spec.lamp) || D.tower; if (!L) continue;
@@ -91,7 +91,7 @@ export class Lights {
     }
     for (const g of w.grounds) if (near(g.x, g.z)) put(g.x, g.z, g.r * 1.7 + 1, col(g.kind === 'poison' ? '#6fe05a' : g.kind === 'frost' ? '#9fd4ff' : '#ff7a26'), (g.kind === 'poison' ? 0.55 : g.kind === 'frost' ? 0.6 : 1.05 * wob * wob) * Math.min(1, g.t * 4) * (1 - (g.t / g.dur) ** 2));
     for (const v of s.enemyViews.values()) if (left > 8 && (v.burning || v.e.boss || v.e.ench) && near(v.x, v.z)) { if (v.burning) put(v.x, v.z, 2.6, col('#ff7a26'), 0.8 * wob); else if (v.e.boss) put(v.x, v.z, 4.5, col('#ff5a48'), 0.7); else put(v.x, v.z, 2.4, col((s.data.game.damageColors || {})[v.e.ench], '#ffffff'), 0.6); }
-    for (const v of s.minionViews.values()) if (left > 6 && near(v.x, v.z)) { if (v.merc) put(v.x, v.z, 2.6, this.heroC, 0.7); else put(v.x, v.z, 2, [v.col[0], v.col[1], v.col[2]], 0.45); }
+    for (const v of s.minionViews.values()) if (left > 6 && near(v.x, v.z)) { if (v.merc) { const o = s.data.items[String(v.kind).split(':')[3]], sp = o && s.lib.resolve(o.model), T = sp && sp.lamp; if (T) put(v.x, v.z, 5.5, this.lampC(T), 0.75 * wob); else put(v.x, v.z, 2.6, this.heroC, 0.7); } else put(v.x, v.z, 2, [v.col[0], v.col[1], v.col[2]], 0.45); }
     for (const q of w.caches || []) if (near(q.x, q.z)) put(q.x, q.z, 3, col('#ffcf5a'), 0.9);
     for (const f of this.flashes) { const k = 1 - f.t / f.dur; put(f.x, f.z, f.r * (0.8 + 0.2 * k), f.c, k * k); }
     const q = 105; for (let i = 0; i < P.length; i++) { const v = M[i] * q; P[i] = v > 255 ? 255 : v; }

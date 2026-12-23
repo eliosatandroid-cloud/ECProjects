@@ -1,0 +1,18 @@
+{
+ "id": "radiant",
+ "text": "+{0} light radius",
+ "tags": [
+  "torch"
+ ],
+ "weight": 40,
+ "minLevel": 1,
+ "effects": [
+  {
+   "stat": "lightRadius",
+   "mode": "mult",
+   "min": 0.12,
+   "max": 0.35
+  }
+ ],
+ "prefix": "Radiant"
+}

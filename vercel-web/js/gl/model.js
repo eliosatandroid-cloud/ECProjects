@@ -277,7 +277,7 @@ export class ModelLibrary {
     const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : base.grip;
     im.root.pos = g.pos.slice();
     im.root.rot = g.rot.map((d) => d * deg);
-    im.root.gripRot = im.root.rot.slice();
+    im.root.gripRot = im.root.rot.slice(); im.root.gripPos = im.root.pos.slice(); im.root.carry = base.carry || null; im.root.sparks = (im.spec && im.spec.emitters) || null; // (carry: this item's own numbers for "carry" in motion.json)
     sock.children.push(im.root);
   }
 

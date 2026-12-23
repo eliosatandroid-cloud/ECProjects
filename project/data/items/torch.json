@@ -1,0 +1,42 @@
+{
+ "id": "torch",
+ "name": "Torch",
+ "icon": "🔥",
+ "kind": "torch",
+ "slot": "offHand",
+ "twoHanded": false,
+ "model": "item_torch",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   -52,
+   0,
+   -10
+  ]
+ },
+ "attack": "torch_swing",
+ "stats": [
+  {
+   "stat": "lightRadius",
+   "mode": "mult",
+   "value": 0.6
+  },
+  {
+   "stat": "fireFlat",
+   "mode": "add",
+   "value": 2
+  },
+  {
+   "stat": "physicalFlat",
+   "mode": "add",
+   "value": 1
+  }
+ ],
+ "description": "Held in the off hand: it lights up a wider circle around you, so your towers see monsters near you from further away at night. Every hit does a little extra fire and physical damage.",
+ "minDropLevel": 2,
+ "dropWeight": 12
+}
