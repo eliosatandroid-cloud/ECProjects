@@ -1,0 +1,15 @@
+{
+  "id": "crystal_violet",
+  "note": "Lights up its surroundings.",
+  "lamp": {"color": "#9a6af0", "r": 4.6, "power": 0.75},
+  "parts": [
+    {"pos":[0,0,0],"rot":[4,0,-4],"children":[{"shape":"cylinder","pos":[0,0.6,0],"radiusTop":0.24,"radiusBottom":0.18,"height":1.2,"detail":6,"glow":0.35,"color":"#8a5ad8"},{"shape":"cone","pos":[0,1.368,0],"radius":0.24,"height":0.336,"detail":6,"glow":0.45,"color":"#b48af0"}]},
+    {"pos":[0.32,0,0.15],"rot":[8,30,-24],"children":[{"shape":"cylinder","pos":[0,0.4,0],"radiusTop":0.18,"radiusBottom":0.135,"height":0.8,"detail":6,"glow":0.35,"color":"#b48af0"},{"shape":"cone","pos":[0,0.926,0],"radius":0.18,"height":0.252,"detail":6,"glow":0.45,"color":"#8a5ad8"}]},
+    {"pos":[-0.3,0,0.2],"rot":[12,60,20],"children":[{"shape":"cylinder","pos":[0,0.46,0],"radiusTop":0.19,"radiusBottom":0.143,"height":0.92,"detail":6,"glow":0.35,"color":"#8a5ad8"},{"shape":"cone","pos":[0,1.053,0],"radius":0.19,"height":0.266,"detail":6,"glow":0.45,"color":"#b48af0"}]},
+    {"pos":[0.05,0,-0.34],"rot":[-24,90,-4],"children":[{"shape":"cylinder","pos":[0,0.34,0],"radiusTop":0.16,"radiusBottom":0.12,"height":0.68,"detail":6,"glow":0.35,"color":"#b48af0"},{"shape":"cone","pos":[0,0.792,0],"radius":0.16,"height":0.224,"detail":6,"glow":0.45,"color":"#8a5ad8"}]},
+    {"pos":[-0.4,0,-0.25],"rot":[-18,120,26],"children":[{"shape":"cylinder","pos":[0,0.24,0],"radiusTop":0.13,"radiusBottom":0.098,"height":0.48,"detail":6,"glow":0.35,"color":"#8a5ad8"},{"shape":"cone","pos":[0,0.571,0],"radius":0.13,"height":0.182,"detail":6,"glow":0.45,"color":"#b48af0"}]},
+    {"pos":[0.48,0,-0.22],"rot":[-14,150,-34],"children":[{"shape":"cylinder","pos":[0,0.2,0],"radiusTop":0.11,"radiusBottom":0.083,"height":0.4,"detail":6,"glow":0.35,"color":"#b48af0"},{"shape":"cone","pos":[0,0.477,0],"radius":0.11,"height":0.154,"detail":6,"glow":0.45,"color":"#8a5ad8"}]},
+    {"shape":"ico","pos":[0.1,0.08,0.45],"rot":[20,20,20],"radius":0.3,"detail":0,"scale":[1.2,0.6,1],"facet":true,"color":"#4c4741"},
+    {"shape":"ico","pos":[-0.55,0.08,-0.05],"rot":[30,70,20],"radius":0.26,"detail":0,"scale":[1.2,0.6,1],"facet":true,"color":"#5a544d"}
+  ]
+}

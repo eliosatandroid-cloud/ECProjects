@@ -54,7 +54,7 @@ export function box(sx, sy, sz) {
   return t.finish();
 }
 
-export function cylinder(rt, rb, h, seg) {
+export function cylinder(rt, rb, h, seg, open) { // open: without its ends (v38: grass)
   seg = Math.max(3, Math.round(seg));
   const t = new Tris();
   const y0 = -h / 2, y1 = h / 2;
@@ -67,6 +67,7 @@ export function cylinder(rt, rb, h, seg) {
     if (rt > 1e-6 && rb > 1e-6) t.add(...tA, ...bB, ...tB, origin);
     else if (rt <= 1e-6) t.add(...tA, ...bA, ...bB, origin);
     else t.add(...tA, ...bB, ...tB, origin);
+    if (open) continue;
     if (rt > 1e-6) t.add(0, y1, 0, ...tA, ...tB, origin);
     if (rb > 1e-6) t.add(0, y0, 0, ...bA, ...bB, origin);
   }
@@ -324,9 +325,9 @@ function shapeOf(p) {
     case 'sphere': { const r = num(p.radius, 0.5), d = num(p.detail, 8); return { key: `sph:${r}:${d}`, make: () => sphere(r, d) }; }
     case 'cylinder': {
       const rt = num(p.radiusTop, num(p.radius, 0.5)), rb = num(p.radiusBottom, num(p.radius, 0.5)), h = num(p.height, 1), d = num(p.detail, 8);
-      return { key: `cyl:${rt}:${rb}:${h}:${d}`, make: () => cylinder(rt, rb, h, d) };
+      return { key: `cyl:${rt}:${rb}:${h}:${d}${p.open ? 'o' : ''}`, make: () => cylinder(rt, rb, h, d, p.open) };
     }
-    case 'cone': { const r = num(p.radius, 0.5), h = num(p.height, 1), d = num(p.detail, 8); return { key: `cyl:0:${r}:${h}:${d}`, make: () => cylinder(0, r, h, d) }; }
+    case 'cone': { const r = num(p.radius, 0.5), h = num(p.height, 1), d = num(p.detail, 8); return { key: `cyl:0:${r}:${h}:${d}${p.open ? 'o' : ''}`, make: () => cylinder(0, r, h, d, p.open) }; }
     case 'ico': { const r = num(p.radius, 0.5), d = num(p.detail, 0); return { key: `ico:${r}:${d}`, make: () => ico(r, d) }; }
     case 'octa': { const r = num(p.radius, 0.5); return { key: `oct:${r}`, make: () => octa(r) }; }
     case 'torus': { const r = num(p.radius, 0.5), tu = num(p.tube, 0.1), d = num(p.detail, 16); return { key: `tor:${r}:${tu}:${d}`, make: () => torus(r, tu, d) }; }

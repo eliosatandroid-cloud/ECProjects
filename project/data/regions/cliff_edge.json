@@ -7,7 +7,7 @@
   "description": "A long, winding shelf of rock high on a cliff, with a sheer drop to the south and a wall of stone to the north. The wind never stops. Bandits come along the ledge from both ends.",
   "map": {
     "x": 19,
-    "y": 70
+    "y": 70, "label": [2, -2.4]
   },
   "unlock": {
     "region": "western_forest",
@@ -29,6 +29,8 @@
     "name": "Campsite",
     "short": "campsite"
   },
+  "shape": {"points": 18, "jag": 0.09, "stretch": [1, 0.86]},
+  "border": {"set": "edge_rocks", "step": 2.1},
   "ground": {
     "color": "#8f8572",
     "color2": "#a39a84",
@@ -197,44 +199,19 @@
     "amethyst": 1,
     "emerald": 1
   },
+  "critters": {"bird": 4, "butterfly": 1},
   "props": [
-    {
-      "model": "boulder",
-      "zone": "inside",
-      "density": 0.03,
-      "blocks": true,
-      "scale": [
-        0.5,
-        0.85
-      ],
-      "jitter": 0.15,
-      "cluster": [
-        1,
-        3
-      ]
-    },
-    {
-      "model": "pebbles",
-      "zone": "inside",
-      "density": 0.04,
-      "blocks": false,
-      "scale": [
-        0.7,
-        1.2
-      ],
-      "jitter": 0.1
-    },
-    {
-      "model": "rock_spire",
-      "zone": "inside",
-      "density": 0.008,
-      "blocks": true,
-      "scale": [
-        0.6,
-        0.9
-      ],
-      "jitter": 0.1
-    }
+    {"scene": ["last_stand", "wagon", "old_battle", "lost_camp"], "count": [1, 2]},
+    {"set": "outcrops", "footprint": [2, 2], "count": [1, 3], "jitter": 0.08},
+    {"set": "stone_things", "footprint": [2, 1], "count": [1, 2], "jitter": 0.08},
+    {"set": "rocks_high", "zone": "inside", "density": 0.022, "blocks": true, "scale": [0.75, 1.05], "jitter": 0.15, "cluster": [1, 3]},
+    {"set": "spires", "zone": "inside", "density": 0.006, "blocks": true, "scale": [0.6, 0.9], "jitter": 0.15},
+    {"set": "cliff_trees", "zone": "inside", "density": 0.012, "blocks": true, "scale": [0.8, 1.15], "jitter": 0.15, "cluster": [1, 2]},
+    {"set": "pebbles", "zone": "inside", "density": 0.04, "blocks": false, "scale": [0.7, 1.2], "jitter": 0.12},
+    {"set": "grass_gray", "zone": "inside", "density": 0.1, "blocks": false, "scale": [0.9, 1.3], "jitter": 0.12, "patch": [3, 6], "spread": 1.8},
+    {"set": "bushes_dry", "zone": "inside", "density": 0.014, "blocks": false, "scale": [0.8, 1.1], "jitter": 0.12},
+    {"set": "relics", "zone": "inside", "density": 0.01, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
+    {"model": "flowers_white", "zone": "inside", "density": 0.012, "blocks": false, "scale": [0.8, 1.1], "patch": [2, 4], "spread": 1}
   ],
   "night": {
     "props": [],

@@ -1,0 +1,18 @@
+{
+  "id": "grass_clump",
+  "parts": [
+    {"shape":"cone","pos":[0.148,0.092,0.083],"rot":[12.287,13.298,-10.386],"radius":0.075,"height":0.244,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"},
+    {"shape":"cone","pos":[0.024,0.115,0.152],"rot":[21.869,12.401,-3.428],"radius":0.075,"height":0.289,"detail":3,"soft":true,"open":true,"color":"#6fae48"},
+    {"shape":"cone","pos":[-0.074,0.126,0.075],"rot":[16.791,2.014,12.995],"radius":0.075,"height":0.312,"detail":3,"soft":true,"open":true,"color":"#4c8636"},
+    {"shape":"cone","pos":[-0.158,0.136,-0.084],"rot":[-7.331,106.521,16.607],"radius":0.075,"height":0.332,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"},
+    {"shape":"cone","pos":[-0.042,0.129,-0.078],"rot":[-15.398,113.14,7.929],"radius":0.075,"height":0.318,"detail":3,"soft":true,"open":true,"color":"#6fae48"},
+    {"shape":"cone","pos":[0.111,0.137,-0.073],"rot":[-5.927,118.891,-12.14],"radius":0.075,"height":0.335,"detail":3,"soft":true,"open":true,"color":"#4c8636"},
+    {"pos":[0.553,0.07,0.216],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[2.673,7.013,-21.922],"radius":0.05,"height":0.2,"detail":3,"soft":true,"open":true,"color":"#6fae48"}]},
+    {"pos":[0.417,0.098,0.28],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[14.679,5.764,0.498],"radius":0.05,"height":0.256,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"}]},
+    {"pos":[0.307,0.098,0.137],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[-10.878,110.514,17.157],"radius":0.05,"height":0.256,"detail":3,"soft":true,"open":true,"color":"#6fae48"}]},
+    {"pos":[0.431,0.1,0.05],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[-24.755,109.257,-1.54],"radius":0.05,"height":0.26,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"}]},
+    {"pos":[-0.168,0.055,0.39],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[1.334,4.453,-13.008],"radius":0.05,"height":0.17,"detail":3,"soft":true,"open":true,"color":"#4c8636"}]},
+    {"pos":[-0.365,0.075,0.503],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[10.813,5.213,16.768],"radius":0.05,"height":0.21,"detail":3,"soft":true,"open":true,"color":"#4c8636"}]},
+    {"pos":[-0.275,0.044,0.284],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[-13.825,110.97,3.061],"radius":0.05,"height":0.147,"detail":3,"soft":true,"open":true,"color":"#4c8636"}]}
+  ]
+}

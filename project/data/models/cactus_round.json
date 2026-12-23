@@ -1,0 +1,9 @@
+{
+  "id": "cactus_round",
+  "parts": [
+    {"shape":"sphere","pos":[0,0.38,0],"radius":0.45,"scale":[1,0.9,1],"detail":9,"facet":true,"color":"#4f8a4a"},
+    {"shape":"sphere","pos":[0.5,0.22,0.25],"radius":0.26,"scale":[1,0.9,1],"detail":8,"facet":true,"color":"#5f9d56"},
+    {"shape":"octa","pos":[0,0.82,0],"radius":0.13,"scale":[1,0.7,1],"color":"#e8588a"},
+    {"shape":"octa","pos":[0.52,0.48,0.25],"radius":0.08,"color":"#f0a04a"}
+  ]
+}

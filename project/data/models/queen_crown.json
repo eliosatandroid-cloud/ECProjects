@@ -1,0 +1,19 @@
+{
+  "id": "queen_crown",
+  "note": "Worn by the Bandit Queen.",
+  "parts": [
+    {"shape":"torus","pos":[0,0,0],"rot":[90,0,0],"radius":0.112,"tube":0.011,"detail":12,"color":"#d8a83a"},
+    {"shape":"cone","pos":[0.112,0.065,0.0],"radius":0.02,"height":0.13,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[0.086,0.035,0.072],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[0.019,0.035,0.11],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[-0.056,0.065,0.097],"radius":0.02,"height":0.13,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[-0.105,0.035,0.038],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[-0.105,0.035,-0.038],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[-0.056,0.065,-0.097],"radius":0.02,"height":0.13,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[0.019,0.035,-0.11],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"cone","pos":[0.086,0.035,-0.072],"radius":0.02,"height":0.07,"detail":4,"color":"#e8c05a"},
+    {"shape":"octa","pos":[0.122,0.03,0],"radius":0.022,"glow":0.5,"color":"#ff3a4a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.02,0.01,0.1,0.026],[-0.05,0.07,0.19,0.022],[-0.01,0.17,0.24,0.014],[0.05,0.24,0.23,0.003]],"radius":0.02,"detail":6,"smooth":2,"color":"#2a2024"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.02,0.01,-0.1,0.026],[-0.05,0.07,-0.19,0.022],[-0.01,0.17,-0.24,0.014],[0.05,0.24,-0.23,0.003]],"radius":0.02,"detail":6,"smooth":2,"color":"#2a2024"}
+  ]
+}

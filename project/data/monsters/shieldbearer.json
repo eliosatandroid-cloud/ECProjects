@@ -1,0 +1,48 @@
+{
+  "id": "shieldbearer",
+  "name": "Shieldbearer",
+  "model": "monster_shieldbearer",
+  "scale": 1.12,
+  "radius": 0.52,
+  "hp": 95,
+  "traits": [
+    "armoured"
+  ],
+  "speed": 1.9,
+  "armour": 20,
+  "knockbackResist": 0.5,
+  "focus": "cavern",
+  "aggro": 4,
+  "description": "Covers everyone around him with his shield.",
+  "attack": {
+    "type": "melee",
+    "damage": 13,
+    "range": 1.9,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "sound": "swing",
+    "color": "#e8ecf2"
+  },
+  "skills": [
+    {
+      "type": "ward",
+      "name": "Shield Wall",
+      "text": "All monsters within 4.5 m take 40% less damage for 4 s (only when he has company).",
+      "cooldown": 9,
+      "first": 2,
+      "windup": 0.5,
+      "radius": 4.5,
+      "less": 0.4,
+      "time": 4,
+      "least": 2,
+      "color": "#8fc0ff"
+    }
+  ],
+  "gold": [
+    5,
+    8
+  ],
+  "xp": 16,
+  "cost": 3.4,
+  "minWave": 3
+}

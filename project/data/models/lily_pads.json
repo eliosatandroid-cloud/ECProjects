@@ -1,0 +1,12 @@
+{
+  "id": "lily_pads",
+  "note": "Floats on water.",
+  "parts": [
+    {"shape":"cylinder","pos":[0,-0.115,0],"radiusTop":0.3,"radiusBottom":0.3,"height":0.025,"detail":8,"color":"#4c9a4a"},
+    {"shape":"cylinder","pos":[0.52,-0.115,0.2],"radiusTop":0.22,"radiusBottom":0.22,"height":0.025,"detail":8,"color":"#5aab54"},
+    {"shape":"cylinder","pos":[-0.35,-0.115,0.42],"radiusTop":0.2,"radiusBottom":0.2,"height":0.025,"detail":8,"color":"#3f8a42"},
+    {"shape":"cylinder","pos":[0.18,-0.115,-0.5],"radiusTop":0.17,"radiusBottom":0.17,"height":0.025,"detail":8,"color":"#5aab54"},
+    {"shape":"octa","pos":[0.04,-0.03,0.02],"radius":0.13,"scale":[1,0.7,1],"color":"#f6c3d8"},
+    {"shape":"octa","pos":[0.04,0.02,0.02],"radius":0.05,"color":"#fff1c4"}
+  ]
+}

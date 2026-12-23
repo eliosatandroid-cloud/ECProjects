@@ -94,7 +94,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
   float g = max(u_glow, v_col.a);
-  gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && n.y > 0.98 && v_lp.y < 0.06 && u_alpha > 0.99) ? 0.0 : u_alpha);
+  gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && ((n.y > 0.98 && v_lp.y < 0.06) || v_col.a < -0.1) && u_alpha > 0.99) ? 0.0 : u_alpha);
 }`;
 const VS_MAIN_I = `
 attribute vec3 a_pos;

@@ -11,9 +11,11 @@
   },
   "clearRadius": 3.5,
   "start": [
-    -0.7,
-    0.7
+    -0.5,
+    0.5
   ],
+  "shape": {"points": 15, "jag": 0.1},
+  "border": {"set": "edge_rocks", "step": 2.3},
   "ground": {
     "color": "#c9a566",
     "color2": "#dcbd7e",
@@ -150,68 +152,17 @@
     "diamond": 1.5,
     "onyx": 2.5
   },
+  "critters": {"bird": 2, "butterfly": 1},
   "props": [
-    {
-      "model": "cactus",
-      "zone": "inside",
-      "density": 0.035,
-      "blocks": true,
-      "scale": [
-        0.8,
-        1.2
-      ],
-      "jitter": 0.15,
-      "cluster": [
-        1,
-        3
-      ]
-    },
-    {
-      "model": "sandstone",
-      "zone": "inside",
-      "density": 0.04,
-      "blocks": true,
-      "scale": [
-        0.7,
-        1.1
-      ],
-      "jitter": 0.1,
-      "cluster": [
-        2,
-        5
-      ]
-    },
-    {
-      "model": "bones",
-      "zone": "inside",
-      "density": 0.01,
-      "blocks": false,
-      "scale": [
-        0.8,
-        1.2
-      ],
-      "jitter": 0.1
-    },
-    {
-      "model": "sandstone",
-      "zone": "outside",
-      "count": 70,
-      "scale": [
-        0.8,
-        1.6
-      ],
-      "jitter": 0.12
-    },
-    {
-      "model": "cactus",
-      "zone": "outside",
-      "count": 50,
-      "scale": [
-        0.8,
-        1.3
-      ],
-      "jitter": 0.15
-    }
+    {"scene": ["giant_bones", "wagon", "last_stand"], "count": [2, 3]},
+    {"set": "outcrops_tan", "footprint": [2, 2], "count": [2, 4], "jitter": 0.08},
+    {"set": "cacti", "zone": "inside", "density": 0.03, "blocks": true, "scale": [0.8, 1.2], "jitter": 0.15, "cluster": [1, 3]},
+    {"set": "rocks_tan", "zone": "inside", "density": 0.032, "blocks": true, "scale": [0.8, 1.15], "jitter": 0.15, "cluster": [2, 5]},
+    {"set": "dry_bits", "zone": "inside", "density": 0.05, "blocks": false, "scale": [0.8, 1.15], "jitter": 0.12, "patch": [1, 3], "spread": 1.6},
+    {"set": "relics", "zone": "inside", "density": 0.01, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
+    {"model": "bones", "zone": "inside", "density": 0.008, "blocks": false, "scale": [0.8, 1.2], "jitter": 0.1},
+    {"set": "rocks_tan", "zone": "outside", "count": 70, "scale": [0.9, 1.7], "jitter": 0.18},
+    {"set": "cacti", "zone": "outside", "count": 50, "scale": [0.8, 1.3], "jitter": 0.18}
   ],
   "soon": true,
   "map": {

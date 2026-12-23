@@ -1,0 +1,19 @@
+{
+  "id": "scarecrow",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.75,0],"radiusTop":0.05,"radiusBottom":0.06,"height":1.5,"detail":5,"color":"#7a5430"},
+    {"shape":"cylinder","pos":[0,1.2,0],"rot":[90,0,3],"radiusTop":0.035,"radiusBottom":0.035,"height":1.5,"detail":5,"color":"#7a5430"},
+    {"shape":"loft","pos":[0,0.72,0],"rings":[[0,0.2,0.27],[0.35,0.17,0.24],[0.58,0.13,0.22]],"detail":8,"smooth":1,"facet":true,"color":"#5a6f9a"},
+    {"shape":"cylinder","pos":[0,1.2,0.5],"rot":[90,0,0],"radiusTop":0.09,"radiusBottom":0.12,"height":0.5,"detail":6,"color":"#5a6f9a"},
+    {"shape":"cylinder","pos":[0,1.2,-0.5],"rot":[90,0,0],"radiusTop":0.12,"radiusBottom":0.09,"height":0.5,"detail":6,"color":"#5a6f9a"},
+    {"shape":"sphere","pos":[0.02,1.6,0],"radius":0.19,"detail":7,"color":"#d8bd84"},
+    {"shape":"cylinder","pos":[0,1.74,0],"rot":[0,0,-6],"radiusTop":0.34,"radiusBottom":0.36,"height":0.04,"detail":9,"color":"#8a6a34"},
+    {"shape":"cone","pos":[0.0,1.9,0],"rot":[0,0,-6],"radius":0.2,"height":0.34,"detail":8,"color":"#9a783c"},
+    {"shape":"box","pos":[0.18,1.63,0.07],"size":[0.03,0.05,0.05],"color":"#2a2018"},
+    {"shape":"box","pos":[0.18,1.63,-0.07],"size":[0.03,0.05,0.05],"color":"#2a2018"},
+    {"shape":"cone","pos":[0.0,1.2,0.8],"rot":[90,0,0],"radius":0.07,"height":0.22,"detail":5,"color":"#d8b252"},
+    {"shape":"cone","pos":[0.0,1.2,-0.8],"rot":[-90,0,0],"radius":0.07,"height":0.22,"detail":5,"color":"#d8b252"},
+    {"shape":"cone","pos":[0.0,0.66,0.1],"rot":[180,0,0],"radius":0.1,"height":0.24,"detail":5,"color":"#d8b252"},
+    {"shape":"cone","pos":[0.0,0.66,-0.1],"rot":[180,0,0],"radius":0.1,"height":0.24,"detail":5,"color":"#d8b252"}
+  ]
+}

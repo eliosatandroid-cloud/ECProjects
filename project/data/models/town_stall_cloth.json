@@ -1,0 +1,32 @@
+{
+  "id": "town_stall_cloth",
+  "parts": [
+    {"shape":"box","pos":[0,0.5,0],"size":[0.9,0.1,2.0],"color":"#92683e"},
+    {"shape":"box","pos":[0,0.25,0],"size":[0.8,0.5,1.9],"color":"#7a5430"},
+    {"shape":"cylinder","pos":[-0.55,1.1,-1.0],"radiusTop":0.04,"radiusBottom":0.05,"height":2.2,"detail":5,"color":"#5c3e24"},
+    {"shape":"cylinder","pos":[-0.55,1.1,1.0],"radiusTop":0.04,"radiusBottom":0.05,"height":2.2,"detail":5,"color":"#5c3e24"},
+    {"shape":"cylinder","pos":[0.55,1.1,-1.0],"radiusTop":0.04,"radiusBottom":0.05,"height":2.2,"detail":5,"color":"#5c3e24"},
+    {"shape":"cylinder","pos":[0.55,1.1,1.0],"radiusTop":0.04,"radiusBottom":0.05,"height":2.2,"detail":5,"color":"#5c3e24"},
+    {"shape":"box","pos":[0.02,2.2,-0.86],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.02,2.2,-0.57],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.02,2.2,-0.28],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.02,2.2,0.01],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.02,2.2,0.3],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.02,2.2,0.59],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.02,2.2,0.88],"rot":[0,0,-14],"size":[1.5,0.06,0.29],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.76,1.96,-0.86],"size":[0.05,0.2,0.26],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.76,1.96,-0.57],"size":[0.05,0.2,0.26],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.76,1.96,-0.28],"size":[0.05,0.2,0.26],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.76,1.96,0.01],"size":[0.05,0.2,0.26],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.76,1.96,0.3],"size":[0.05,0.2,0.26],"color":"#f0e8d6"},
+    {"shape":"box","pos":[0.76,1.96,0.59],"size":[0.05,0.2,0.26],"color":"#3f6fae"},
+    {"shape":"box","pos":[0.76,1.96,0.88],"size":[0.05,0.2,0.26],"color":"#f0e8d6"},
+    {"shape":"cylinder","pos":[-0.05,0.64,-0.75],"rot":[0,0,90],"radiusTop":0.1,"radiusBottom":0.1,"height":0.7,"detail":7,"color":"#b03a4a"},
+    {"shape":"cylinder","pos":[-0.05,0.64,-0.5],"rot":[0,0,90],"radiusTop":0.1,"radiusBottom":0.1,"height":0.7,"detail":7,"color":"#d8a83a"},
+    {"shape":"cylinder","pos":[-0.05,0.64,-0.25],"rot":[0,0,90],"radiusTop":0.1,"radiusBottom":0.1,"height":0.7,"detail":7,"color":"#3f7f8a"},
+    {"shape":"box","pos":[0.02,0.6,0.35],"size":[0.6,0.1,0.5],"color":"#8a5aa8"},
+    {"shape":"box","pos":[0.02,0.7,0.35],"size":[0.56,0.09,0.46],"color":"#e0d6c0"},
+    {"shape":"cylinder","pos":[0.0,0.72,0.8],"radiusTop":0.1,"radiusBottom":0.13,"height":0.34,"detail":7,"color":"#b8794a"},
+    {"shape":"box","pos":[-0.55,1.5,0.1],"size":[0.04,0.9,1.5],"color":"#a8404e"}
+  ]
+}

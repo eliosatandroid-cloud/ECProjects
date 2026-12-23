@@ -1,0 +1,11 @@
+{
+  "id": "tree_pine_tall",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.7,0],"radiusTop":0.136,"radiusBottom":0.213,"height":1.5,"detail":6,"color":"#5a3b22"},
+    {"shape":"cone","pos":[0.0,1.879,0.004],"rot":[-0.65,36.235,0.629],"radius":0.974,"height":1.358,"detail":7,"color":"#285f36"},
+    {"shape":"cone","pos":[0.0,2.596,-0.039],"rot":[1.687,15.561,-1.328],"radius":0.808,"height":1.324,"detail":7,"color":"#2c683a"},
+    {"shape":"cone","pos":[0.0,3.313,-0.002],"rot":[1.682,28.581,0.695],"radius":0.724,"height":1.29,"detail":7,"color":"#31703f"},
+    {"shape":"cone","pos":[0.0,4.03,0.011],"rot":[1.84,31.391,1.206],"radius":0.516,"height":1.256,"detail":7,"color":"#367944"},
+    {"shape":"cone","pos":[0.0,4.747,-0.035],"rot":[1.291,35.466,-0.994],"radius":0.387,"height":1.222,"detail":7,"color":"#3a8248"}
+  ]
+}

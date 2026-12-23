@@ -1,0 +1,10 @@
+{
+  "id": "tree_pine_bent",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.45,0],"radiusTop":0.128,"radiusBottom":0.2,"height":1.0,"detail":6,"color":"#5a3b22"},
+    {"shape":"cone","pos":[0.1,1.199,0.037],"rot":[-1.868,42.289,-10.074],"radius":0.924,"height":0.998,"detail":7,"color":"#48663a"},
+    {"shape":"cone","pos":[0.204,1.722,0.04],"rot":[-1.453,38.512,-8.204],"radius":0.735,"height":0.964,"detail":7,"color":"#506f3f"},
+    {"shape":"cone","pos":[0.309,2.244,-0.0],"rot":[-1.539,49.831,-10.052],"radius":0.555,"height":0.931,"detail":7,"color":"#577843"},
+    {"shape":"cone","pos":[0.413,2.767,-0.038],"rot":[-1.166,24.46,-5.99],"radius":0.351,"height":0.898,"detail":7,"color":"#5f8148"}
+  ]
+}

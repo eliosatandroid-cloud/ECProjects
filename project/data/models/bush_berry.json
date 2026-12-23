@@ -1,0 +1,13 @@
+{
+  "id": "bush_berry",
+  "parts": [
+    {"shape":"ico","pos":[0,0.34,0],"rot":[0,0,0],"radius":0.48,"detail":1,"scale":[1.1,0.85,1.1],"facet":true,"color":"#3a7238"},
+    {"shape":"ico","pos":[0.36,0.24,-0.2],"rot":[40,63,0],"radius":0.32,"detail":0,"scale":[1.1,0.85,1.1],"facet":true,"color":"#468240"},
+    {"shape":"octa","pos":[0.3,0.62,0.22],"radius":0.06,"color":"#d23a3a"},
+    {"shape":"octa","pos":[-0.28,0.58,0.26],"radius":0.06,"color":"#d23a3a"},
+    {"shape":"octa","pos":[0.02,0.74,-0.1],"radius":0.06,"color":"#d23a3a"},
+    {"shape":"octa","pos":[0.5,0.4,0.1],"radius":0.06,"color":"#d23a3a"},
+    {"shape":"octa","pos":[-0.42,0.36,-0.12],"radius":0.06,"color":"#d23a3a"},
+    {"shape":"octa","pos":[0.12,0.46,0.46],"radius":0.06,"color":"#d23a3a"}
+  ]
+}

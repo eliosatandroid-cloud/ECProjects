@@ -1,0 +1,9 @@
+{
+  "id": "monster_wolf",
+  "note": "A dire wolf.",
+  "base": "minion_wolf",
+  "recolor": {"#7fa6c6": "#4a4650", "#8fb6d6": "#5c5762", "#a8c8e2": "#77707c", "#e8f6ff": "#ffb23a", "#9cbcd8": "#6a6470"},
+  "parts": [
+
+  ]
+}

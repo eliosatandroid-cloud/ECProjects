@@ -1,0 +1,14 @@
+{
+  "id": "spike_barrier",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.45,0],"rot":[90,0,0],"radiusTop":0.08,"radiusBottom":0.08,"height":1.7,"detail":6,"color":"#7a5430"},
+    {"shape":"cylinder","pos":[0,0.5,-0.6],"rot":[0,0,48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#92683e"},
+    {"shape":"cylinder","pos":[0,0.5,-0.5],"rot":[0,0,-48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#6e5a44"},
+    {"shape":"cylinder","pos":[0,0.5,-0.2],"rot":[0,0,48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#92683e"},
+    {"shape":"cylinder","pos":[0,0.5,-0.1],"rot":[0,0,-48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#6e5a44"},
+    {"shape":"cylinder","pos":[0,0.5,0.2],"rot":[0,0,48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#92683e"},
+    {"shape":"cylinder","pos":[0,0.5,0.3],"rot":[0,0,-48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#6e5a44"},
+    {"shape":"cylinder","pos":[0,0.5,0.6],"rot":[0,0,48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#92683e"},
+    {"shape":"cylinder","pos":[0,0.5,0.7],"rot":[0,0,-48],"radiusTop":0.04,"radiusBottom":0.06,"height":1.35,"detail":5,"color":"#6e5a44"}
+  ]
+}

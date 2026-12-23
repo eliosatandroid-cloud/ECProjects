@@ -123,11 +123,12 @@ export class ModelLibrary {
 
   /** motion = data/motion.json: how heroes stand, breathe and walk (v30). */
   setData(models, assetBase, motion) {
-    this.models = models || {}; if (motion) this.motion = motion;
+    this.models = models || {}; this.protos = null; if (motion) this.motion = motion;
     this.assetBase = assetBase || '';
   }
 
   clearCache() {
+    this.protos = null;
     for (const g of this.geos.values()) this.r.freeGeometry(g);
     this.geos.clear();
     for (const g of this.gltfs.values()) if (g.geo) this.r.freeGeometry(g.geo);
@@ -139,10 +140,11 @@ export class ModelLibrary {
   geo(part) {
     const spec = fromPart(part);
     if (!spec) return null;
-    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.face ? 'face' : ''}${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
+    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.face ? 'face' : ''}${tex.scale}|${tex.strength}` : spec.key) + (part.soft ? '|soft' : '') + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
     let g = this.geos.get(key);
     if (!g) {
       const made = spec.make(); if (part.fade) made.col = fadeOf(part, made);
+      if (part.soft) for (let i = 0; i < made.nrm.length; i += 3) { made.nrm[i] = made.nrm[i + 2] = 0; made.nrm[i + 1] = 1; } // v38: grass is lit like the ground it grows from, and gets no ink lines
       g = this.r.createGeometry({ ...made, tex });
       this.geos.set(key, g);
     }
@@ -200,7 +202,7 @@ export class ModelLibrary {
         let hex = partSpec.color;
         if (recolor && hex && recolor[hex.toLowerCase()]) hex = recolor[hex.toLowerCase()];
         const c = hexToRgb(hex, [0.8, 0.8, 0.8]).map((v) => clamp(v * tint, 0, 1.5));
-        m.mesh = { geo: g, color: partSpec.fade ? [tint, tint, tint] : c, glow: clamp(partSpec.glow || 0, 0, 1), alpha: partSpec.alpha === undefined ? 1 : partSpec.alpha };
+        m.mesh = { geo: g, color: partSpec.fade ? [tint, tint, tint] : c, glow: clamp(partSpec.glow || 0, 0, 1), alpha: partSpec.alpha === undefined ? 1 : partSpec.alpha }; if (partSpec.soft) m.mesh.soft = true; if (partSpec.shape) m.mesh.shape = partSpec;
         n.children.push(m);
       }
       if (Array.isArray(partSpec.children)) for (const ch of partSpec.children) add(ch, n);
@@ -343,46 +345,86 @@ export class ModelLibrary {
     model.height = top > 0.1 ? top : model.height;
   }
 
-  /** Bake many instances of models into ONE static geometry (used for terrain props). */
-  bake(instances) {
-    // instances: [{ref, matrix, jitter}]
-    const plain = { pos: [], nrm: [], col: [] }, byTex = new Map(); // v18: textured parts stay separate meshes (one per texture)
-    const nm = new Float32Array(9);
-    const world0 = mat4.create();
-    for (const inst of instances) {
-      const model = this.build(inst.ref, { tint: 1 });
-      const jit = 1 + (inst.jitter || 0);
-      updateWorld(model.root, inst.matrix || world0);
-      for (const n of meshNodes(model.root)) {
-        const g = n.mesh.geo;
-        const w = n.world;
-        // normal matrix = inverse transpose of the upper 3x3 (handles non-uniform scale)
-        const a = w[0], b = w[1], c = w[2], d = w[4], e = w[5], f = w[6], gg = w[8], h = w[9], i = w[10];
-        const A = e * i - f * h, B = f * gg - d * i, C = d * h - e * gg;
-        let det = a * A + b * B + c * C;
-        det = det ? 1 / det : 0;
-        nm[0] = A * det; nm[1] = B * det; nm[2] = C * det;
-        nm[3] = (c * h - b * i) * det; nm[4] = (a * i - c * gg) * det; nm[5] = (b * gg - a * h) * det;
-        nm[6] = (b * f - c * e) * det; nm[7] = (c * d - a * f) * det; nm[8] = (a * e - b * d) * det;
-        const cr = n.mesh.color[0] * jit, cg = n.mesh.color[1] * jit, cb = n.mesh.color[2] * jit, cw = n.mesh.glow;
-        let out = plain;
-        if (g.tex) { const k = `${g.tex.src}|${g.tex.scale}|${g.tex.strength}`; if (!byTex.has(k)) byTex.set(k, { pos: [], nrm: [], col: [], tex: g.tex }); out = byTex.get(k); }
-        const { pos, nrm, col } = out;
-        for (let v = 0; v < g.count; v++) {
-          const x = g.pos[v * 3], y = g.pos[v * 3 + 1], z = g.pos[v * 3 + 2];
-          pos.push(w[0] * x + w[4] * y + w[8] * z + w[12], w[1] * x + w[5] * y + w[9] * z + w[13], w[2] * x + w[6] * y + w[10] * z + w[14]);
-          const nx = g.nrm[v * 3], ny = g.nrm[v * 3 + 1], nz = g.nrm[v * 3 + 2];
-          let ox = nm[0] * nx + nm[3] * ny + nm[6] * nz, oy = nm[1] * nx + nm[4] * ny + nm[7] * nz, oz = nm[2] * nx + nm[5] * ny + nm[8] * nz;
-          const l = Math.hypot(ox, oy, oz) || 1;
-          nrm.push(ox / l, oy / l, oz / l);
-          if (g.col) col.push(cr * g.col[v * 4], cg * g.col[v * 4 + 1], cb * g.col[v * 4 + 2], Math.max(cw, g.col[v * 4 + 3])); else col.push(cr, cg, cb, cw); // (joined models keep a colour per corner, v37)
+  /**
+   * v38: a model as plain lists of triangles, made once and kept, without the faces nobody can ever see: the camera always looks down at the same
+   * angle, so faces that point (almost) straight down never show, whichever way the view is turned; nor do faces buried inside another part.
+   */
+  proto(ref) {
+    const cache = this.protos || (this.protos = new Map()), have = cache.get(ref); if (have) return have;
+    const model = this.build(ref, { tint: 1 }), groups = new Map(), nodes = []; updateWorld(model.root, mat4.create()); for (const n of meshNodes(model.root)) nodes.push(n);
+    const solids = []; for (const n of nodes) { const f = n.mesh.shape && convex(n.mesh.shape); if (f && n.mesh.alpha === 1) solids.push({ n, f, inv: mat4.invert(mat4.create(), n.world) }); }
+    const nm = new Float32Array(9), T = new Float32Array(9);
+    for (const n of nodes) {
+      const g = n.mesh.geo, w = n.world, a = w[0], b = w[1], c = w[2], d = w[4], e = w[5], f = w[6], q = w[8], h = w[9], i = w[10], key = g.tex ? `${g.tex.src}|${g.tex.scale}|${g.tex.strength}` : '';
+      let G = groups.get(key); if (!G) groups.set(key, (G = { tex: g.tex || null, pos: [], nrm: [], col: [], kind: [] }));
+      // normal matrix = inverse transpose of the upper 3x3 (handles non-uniform scale)
+      const A = e * i - f * h, B = f * q - d * i, C = d * h - e * q; let det = a * A + b * B + c * C; det = det ? 1 / det : 0;
+      nm[0] = A * det; nm[1] = B * det; nm[2] = C * det; nm[3] = (c * h - b * i) * det; nm[4] = (a * i - c * q) * det; nm[5] = (b * q - a * h) * det; nm[6] = (b * f - c * e) * det; nm[7] = (c * d - a * f) * det; nm[8] = (a * e - b * d) * det;
+      const K = n.mesh.color, soft = n.mesh.soft, cw = soft ? -0.5 : n.mesh.glow, kind = soft ? 2 : n.mesh.shape && !OPEN.test(n.mesh.shape.shape) && !n.mesh.shape.arc && !n.mesh.shape.open ? 0 : 1; // 0: closed (only its lit side throws a shadow), 1: cloth and the like, 2: grass (no shadow at all)
+      for (let v = 0; v + 2 < g.count; v += 3) {
+        for (let k = 0; k < 3; k++) { const o = (v + k) * 3, x = g.pos[o], y = g.pos[o + 1], z = g.pos[o + 2]; T[k * 3] = a * x + d * y + q * z + w[12]; T[k * 3 + 1] = b * x + e * y + h * z + w[13]; T[k * 3 + 2] = c * x + f * y + i * z + w[14]; }
+        const ux = T[3] - T[0], uy = T[4] - T[1], uz = T[5] - T[2], vx = T[6] - T[0], vy = T[7] - T[1], vz = T[8] - T[2], fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx, l = Math.hypot(fx, fy, fz);
+        if (l < 1e-12 || fy / l < -0.82) continue; // (the view is 35.26 degrees above the ground: cos = 0.8165)
+        if (solids.some((S) => { if (S.n === n) return false; const m = S.inv; for (let k = 0; k < 9; k += 3) { const x = T[k], y = T[k + 1], z = T[k + 2]; if (!S.f(m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14])) return false; } return true; })) continue;
+        for (let k = 0; k < 9; k++) G.pos.push(T[k]);
+        for (let k = 0; k < 3; k++) {
+          const o = (v + k) * 3, nx = g.nrm[o], ny = g.nrm[o + 1], nz = g.nrm[o + 2]; let ox = nm[0] * nx + nm[3] * ny + nm[6] * nz, oy = nm[1] * nx + nm[4] * ny + nm[7] * nz, oz = nm[2] * nx + nm[5] * ny + nm[8] * nz; const r = Math.hypot(ox, oy, oz) || 1; ox /= r; oy /= r; oz /= r;
+          if (soft) { ox = oz = 0; oy = 1; } G.nrm.push(ox, oy, oz);
+          if (g.col) { const t = (v + k) * 4; G.col.push(K[0] * g.col[t], K[1] * g.col[t + 1], K[2] * g.col[t + 2], Math.max(cw, g.col[t + 3])); } else G.col.push(K[0], K[1], K[2], cw); // (joined models keep a colour per corner, v37)
+        }
+        G.kind.push(kind);
+      }
+    }
+    const out = [...groups.values()].map((G) => ({ tex: G.tex, pos: new Float32Array(G.pos), nrm: new Float32Array(G.nrm), col: new Float32Array(G.col), kind: new Uint8Array(G.kind) }));
+    if (!model.loading) cache.set(ref, out); return out;
+  }
+
+  /** Bake many instances of models into ONE static geometry (used for terrain props). Its first "shade" corners are all that the shadow pass needs.
+   *  sun: the light's direction, for things that never turn and are thrown away with the map: then the side away from the sun is left out of the shadows too. */
+  bake(instances, sun) { // instances: [{ref, matrix, jitter}]
+    const size = new Map(), L = sun; let any = false;
+    for (const q of instances) for (const g of this.proto(q.ref)) { const k = g.tex ? `${g.tex.src}|${g.tex.scale}|${g.tex.strength}` : ''; let o = size.get(k); if (!o) size.set(k, (o = { n: 0, tex: g.tex })); o.n += g.kind.length * 3; }
+    for (const o of size.values()) { if (o.n) any = true; o.pos = new Float32Array(o.n * 3); o.nrm = new Float32Array(o.n * 3); o.col = new Float32Array(o.n * 4); o.a = 0; o.b = o.n; } // (what throws shadows is filled in from the front, the rest from the back)
+    if (!any) return null;
+    const I = mat4.create();
+    for (const q of instances) {
+      const w = q.matrix || I, jit = 1 + (q.jitter || 0), s = Math.hypot(w[0], w[1], w[2]) || 1, sy = Math.hypot(w[4], w[5], w[6]) || 1, sz = Math.hypot(w[8], w[9], w[10]) || 1, even = Math.abs(s - sy) < 1e-4 && Math.abs(s - sz) < 1e-4;
+      for (const g of this.proto(q.ref)) {
+        const o = size.get(g.tex ? `${g.tex.src}|${g.tex.scale}|${g.tex.strength}` : ''), P = g.pos, N = g.nrm, C = g.col;
+        for (let t = 0; t < g.kind.length; t++) {
+          let front = g.kind[t] !== 2; const p0 = t * 9;
+          if (front && g.kind[t] === 0 && L) { // the side of a closed body that faces the sun throws the whole shadow
+            const ux = P[p0 + 3] - P[p0], uy = P[p0 + 4] - P[p0 + 1], uz = P[p0 + 5] - P[p0 + 2], vx = P[p0 + 6] - P[p0], vy = P[p0 + 7] - P[p0 + 1], vz = P[p0 + 8] - P[p0 + 2], fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx;
+            if (even && (w[0] * fx + w[4] * fy + w[8] * fz) * L[0] + (w[1] * fx + w[5] * fy + w[9] * fz) * L[1] + (w[2] * fx + w[6] * fy + w[10] * fz) * L[2] <= 0) front = false;
+          }
+          let v; if (front) { v = o.a; o.a += 3; } else v = o.b -= 3;
+          for (let k = 0; k < 3; k++, v++) {
+            const i = p0 + k * 3, x = P[i], y = P[i + 1], z = P[i + 2], d = v * 3, e = v * 4, c = (t * 3 + k) * 4;
+            o.pos[d] = w[0] * x + w[4] * y + w[8] * z + w[12]; o.pos[d + 1] = w[1] * x + w[5] * y + w[9] * z + w[13]; o.pos[d + 2] = w[2] * x + w[6] * y + w[10] * z + w[14];
+            const nx = N[i] / (s * s), ny = N[i + 1] / (sy * sy), nz = N[i + 2] / (sz * sz), ox = w[0] * nx + w[4] * ny + w[8] * nz, oy = w[1] * nx + w[5] * ny + w[9] * nz, oz = w[2] * nx + w[6] * ny + w[10] * nz, l = Math.hypot(ox, oy, oz) || 1;
+            o.nrm[d] = ox / l; o.nrm[d + 1] = oy / l; o.nrm[d + 2] = oz / l;
+            o.col[e] = C[c] * jit; o.col[e + 1] = C[c + 1] * jit; o.col[e + 2] = C[c + 2] * jit; o.col[e + 3] = C[c + 3];
+          }
         }
       }
     }
-    const mk = (o, extra) => { const P = new Float32Array(o.pos); return this.r.createGeometry({ pos: P, nrm: new Float32Array(o.nrm), col: new Float32Array(o.col), count: P.length / 3, min: [0, 0, 0], max: [0, 0, 0], ...extra }); };
-    if (!plain.pos.length && !byTex.size) return null;
-    const subs = [...byTex.values()].map((o) => mk(o, { tex: o.tex }));
-    return mk(plain, subs.length ? { subs } : {});
+    const mk = (o, extra) => { const g = this.r.createGeometry({ pos: o.pos, nrm: o.nrm, col: o.col, count: o.n, shade: o.a, min: [0, 0, 0], max: [0, 0, 0], ...extra }); g.pos = g.nrm = g.col = null; return g; }, // (the graphics card has its own copy: this one is let go)
+      subs = [...size.values()].filter((o) => o.tex && o.n).map((o) => mk(o, { tex: o.tex }));
+    return mk(size.get('') || { pos: new Float32Array(0), nrm: new Float32Array(0), col: new Float32Array(0), n: 0, a: 0 }, subs.length ? { subs } : {});
+  }
+}
+
+const OPEN = /^(sheet|ribbon|patch|head)$/;
+/** Is a point (in the part's own space) well inside this part? Only for simple bulging shapes. */
+function convex(p) {
+  const n = (v, d) => (typeof v === 'number' ? v : d);
+  switch (p.shape) {
+    case 'ico': { const r = n(p.radius, 0.5) * (n(p.detail, 0) > 0 ? 0.9 : 0.78); return r < 0.08 ? null : (x, y, z) => x * x + y * y + z * z < r * r; }
+    case 'sphere': { const r = n(p.radius, 0.5) * Math.cos(Math.PI / Math.max(5, n(p.detail, 8))) * 0.96; return r < 0.08 ? null : (x, y, z) => x * x + y * y + z * z < r * r; }
+    case 'ellipsoid': { const [a, b, c] = p.radii || [0.5, 0.5, 0.5], k = Math.cos(Math.PI / Math.max(4, n(p.detail, 14) * 0.6)) * 0.97; return Math.min(a, b, c) < 0.08 ? null : (x, y, z) => (x * x) / (a * a) + (y * y) / (b * b) + (z * z) / (c * c) < k * k; }
+    case 'box': { const [a, b, c] = (p.size || [1, 1, 1]).map((v) => v / 2 - 0.004); return Math.min(a, b, c) < 0.05 ? null : (x, y, z) => Math.abs(x) < a && Math.abs(y) < b && Math.abs(z) < c; }
+    case 'cylinder': case 'cone': { const t = p.shape === 'cone' ? 0 : n(p.radiusTop, n(p.radius, 0.5)), b = p.shape === 'cone' ? n(p.radius, 0.5) : n(p.radiusBottom, n(p.radius, 0.5)), h = n(p.height, 1) / 2 - 0.004, k = Math.cos(Math.PI / Math.max(3, n(p.detail, 8))) * 0.98; return p.open || Math.max(t, b) < 0.1 ? null : (x, y, z) => { if (Math.abs(y) > h) return false; const r = (b + (t - b) * (y / h + 1) / 2) * k; return x * x + z * z < r * r; }; }
+    default: return null;
   }
 }
 
@@ -421,6 +463,8 @@ export function animate(model, st) {
       case 'legR': n.rot[2] = b[2] - sw * 0.85 * st.move; break;
       case 'armL': n.rot[2] = b[2] - sw * 0.6 * st.move; break;
       case 'armR': n.rot[2] = b[2] + sw * 0.6 * st.move; break;
+      case 'wingL': case 'wingR': n.rot[0] = b[0] + (n.anim === 'wingR' ? -1 : 1) * (0.15 + 0.75 * Math.sin((st.time || 0) * 13)); break; // v39: a bat's wings
+      case 'mill': n.rot[0] = b[0] + (st.time || 0) * 0.55; break; // v38: the sails of the mill
       case 'mouth': { const o = act && act.anim.tracks.mouth ? sample(act.anim.tracks.mouth, act.t) : null, v = o ? Math.max(0.001, o[1]) : 0.001; n.scl[0] = n.scl[1] = n.scl[2] = v; break; } // v29: an open mouth, shown only while a track "mouth" ([0, how wide 0..1, 0]) opens it
       case 'sway': { const k = n.sway === undefined ? 1 : n.sway; n.rot[2] = b[2] - st.move * 0.38 * k + Math.sin(st.walk * 2 + b[1] * 3 + n.pos[2] * 9) * 0.1 * st.move * k; n.rot[0] = b[0] + Math.sin(st.walk + n.pos[2] * 7) * 0.09 * st.move * k; break; }
       case 'weapon': {

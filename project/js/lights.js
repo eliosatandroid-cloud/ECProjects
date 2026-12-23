@@ -30,7 +30,7 @@ export class Lights {
     };
     for (const p of w.props) add(p.model, p.x, p.z, p.scale || 1, (-(p.rot || 0) * Math.PI) / 180);
     for (const g of w.gates) if (!g.dead) add((w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', g.x, g.z);
-    const c = w.cavern; if (c) add((w.region.defend && w.region.defend.model) || (w.G.cavern && w.G.cavern.model) || 'cavern', c.x, c.z);
+    for (const c of w.village ? [] : w.caverns) add(c.model, c.x, c.z); if (w.tomb) add(w.tomb.open ? 'tomb_open' : 'tomb_closed', w.tomb.x, w.tomb.z);
     this.next = 0;
   }
 

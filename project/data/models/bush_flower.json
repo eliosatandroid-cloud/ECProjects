@@ -1,0 +1,13 @@
+{
+  "id": "bush_flower",
+  "parts": [
+    {"shape":"ico","pos":[0,0.34,0],"rot":[0,0,0],"radius":0.48,"detail":1,"scale":[1.1,0.85,1.1],"facet":true,"color":"#4c8a44"},
+    {"shape":"ico","pos":[-0.38,0.22,0.18],"rot":[40,63,0],"radius":0.3,"detail":0,"scale":[1.1,0.85,1.1],"facet":true,"color":"#5a9a4e"},
+    {"shape":"octa","pos":[0.28,0.62,0.24],"radius":0.075,"color":"#f0a6c4"},
+    {"shape":"octa","pos":[-0.25,0.62,0.22],"radius":0.075,"color":"#fbe3ee"},
+    {"shape":"octa","pos":[0.02,0.76,-0.12],"radius":0.075,"color":"#f0a6c4"},
+    {"shape":"octa","pos":[0.42,0.4,-0.1],"radius":0.075,"color":"#fbe3ee"},
+    {"shape":"octa","pos":[-0.55,0.36,0.26],"radius":0.075,"color":"#f0a6c4"},
+    {"shape":"octa","pos":[0.1,0.5,0.46],"radius":0.075,"color":"#f7c8da"}
+  ]
+}

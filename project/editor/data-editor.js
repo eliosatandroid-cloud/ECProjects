@@ -330,7 +330,7 @@ async function save() {
   for (const p of Object.keys(writes)) st.orig[p] = JSON.stringify(st.work[p]);
   for (const p of removes) delete st.orig[p];
   st.removed.clear();
-  if (ok) toast(`Saved ${Object.keys(writes).length} file(s). data/bundle.json was rebuilt: reload the game to see it.`);
+  if (ok) toast(`Saved ${Object.keys(writes).length} file(s). data/bundle.bin was rebuilt: reload the game to see it.`);
   render();
 }
 

@@ -184,6 +184,8 @@ body.touch .key { display: none; }
 .cav { background: rgba(20, 24, 33, 0.78); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px; min-width: 120px; }
 .cav-label { font-size: 11px; color: var(--muted); font-weight: 700; }
 .cav-bar { height: 9px; background: rgba(0, 0, 0, 0.5); border-radius: 5px; overflow: hidden; margin-top: 3px; }
+.cav-bar i.low { background: linear-gradient(90deg, #ff4a3d, #ff8a5a) !important; }
+.cav.two { padding: 3px 10px 5px; } .cav.two .cav-label { font-size: 10px; line-height: 1.15; } .cav.two .cav-bar { height: 7px; margin: 1px 0 2px; }
 .cav-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a3d, #ffcf5a); width: 100%; }
 .pause { width: 40px; height: 40px; font-size: 13px; flex: 0 0 auto; }
 .toast { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); font-family: var(--display); font-size: 26px; color: #f4ead2; text-shadow: 0 3px 10px #000, 0 0 2px #000; text-align: center; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
@@ -598,9 +600,16 @@ body.village .vprompt.hidden { display: none; }
 .wmap .paper { fill: #e6d8b8; }
 .wmap .sea { fill: #8fb6c4; } .wmap .sea-edge { stroke: #5d8796; stroke-width: .35; }
 .wmap .land-forest { fill: #a9bf86; opacity: .75; } .wmap .land-rock { fill: #c9b892; opacity: .8; } .wmap .land-sand { fill: #e8cf94; opacity: .8; }
-.wmap .mtn path { fill: #8d7e66; stroke: #5c5040; stroke-width: .15; } .wmap .mtn path.snow { fill: #f4f1e8; stroke: none; } .wmap .mtn.dim path { fill: #a89a80; }
-.wmap .river { fill: none; stroke: #6fa3b8; stroke-width: .6; stroke-linecap: round; }
-.wmap .trees path { fill: #4f7a3e; opacity: .85; }
+.wmap .land-meadow { fill: #bfcf92; opacity: .8; } .wmap .land-hill { fill: #d9b27c; opacity: .85; } .wmap .land-deep { fill: #6f9560; opacity: .55; } .wmap .land-shrine { fill: #86c29c; opacity: .75; } .wmap .land-plain { fill: #d6cb95; opacity: .9; }
+.wmap .tra { fill: #5c8a48; } .wmap .trb { fill: #6f9c52; } .wmap .trd { fill: #35603a; } .wmap .trs { fill: #3f8a66; } .wmap .trk { fill: #5c4630; } .wmap .art-tr path, .wmap .art-tr circle { stroke: rgba(30,40,20,.45); stroke-width: .1; }
+.wmap .mt { fill: #a3937a; stroke: #5c5040; stroke-width: .15; } .wmap .ms { fill: #7d6f5a; } .wmap .sn { fill: #f6f3ea; } .wmap .dim .mt { fill: #b3a68c; } .wmap .dim .ms { fill: #a0937a; }
+.wmap .me { fill: #c98f56; stroke: #7a5230; stroke-width: .15; } .wmap .md { fill: #a87042; } .wmap .pl { fill: #6e4a2c; stroke: #3c2816; stroke-width: .06; } .wmap .tn { fill: #b0402f; stroke: #5a1c14; stroke-width: .12; } .wmap .tk { fill: #3a1812; }
+.wmap .rk { fill: #a8a08c; stroke: #6a6250; stroke-width: .13; } .wmap .ho { fill: #1c1820; } .wmap .art-cl path { fill: #a08d6e; stroke: #6a5a40; stroke-width: .1; } .wmap .art-cl .tp { fill: none; stroke: #5c4a30; stroke-width: .3; }
+.wmap .riv-b { fill: none; stroke: #4f8299; stroke-width: 1.5; stroke-linecap: round; } .wmap .riv { fill: none; stroke: #7db4c8; stroke-width: 1.1; stroke-linecap: round; }
+.wmap .art-sh path { fill: #d8dccf; stroke: #4a5a4e; stroke-width: .1; } .wmap .art-sh .rf { fill: #3f8a66; }
+.wmap .val { fill: url(#wm-val); } .wmap .val-l { fill: none; stroke: #7d7488; stroke-width: .4; } .wmap .val-s path { fill: none; stroke: #8a8298; stroke-width: .22; } .wmap .val-s .bt { stroke: #c8b8e8; stroke-width: .25; }
+.wmap .vd path { fill: none; stroke: #d0b4ff; stroke-width: .35; opacity: .8; } .wmap .vs path { fill: #a87af4; stroke: #3a2378; stroke-width: .12; }
+.wmap .art-br .dk { fill: #c9c2b0; stroke: #5e584c; stroke-width: .18; } .wmap .art-br .tw { fill: #a8a294; stroke: #4a453c; stroke-width: .14; }
 .wmap .fogbox { fill: url(#wm-fog); stroke: #8a7a5a; stroke-width: .3; stroke-dasharray: 1 .8; }
 .wmap .unc-title { font-size: 2.4px; fill: #5a4a2e; text-anchor: middle; font-weight: 700; } .wmap .unc-sub { font-size: 1.5px; fill: #6d5d3e; text-anchor: middle; }
 .wmap .road { stroke: #9a8866; stroke-width: .45; stroke-dasharray: .9 .7; fill: none; } .wmap .road.open { stroke: #6b4a2b; stroke-width: .55; stroke-dasharray: none; } .wmap .road.soon { stroke: #a89a7c; opacity: .7; }

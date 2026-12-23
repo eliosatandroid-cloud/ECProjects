@@ -1,0 +1,7 @@
+{
+  "id": "cart_wheel",
+  "parts": [
+    {"pos":[0,0.07,0],"rot":[84,20,0],"children":[{"shape":"torus","pos":[0,0,0],"radius":0.48,"tube":0.053,"detail":12,"color":"#92683e"},{"shape":"cylinder","pos":[0,0,0],"rot":[90,0,0],"radiusTop":0.082,"radiusBottom":0.082,"height":0.144,"detail":6,"color":"#5c3e24"},{"shape":"box","pos":[0.24,0.0,0],"rot":[0,0,0],"size":[0.456,0.048,0.043],"color":"#92683e"},{"shape":"box","pos":[0.12,0.208,0],"rot":[0,0,60],"size":[0.456,0.048,0.043],"color":"#92683e"},{"shape":"box","pos":[-0.12,0.208,0],"rot":[0,0,120],"size":[0.456,0.048,0.043],"color":"#92683e"},{"shape":"box","pos":[-0.24,0.0,0],"rot":[0,0,180],"size":[0.456,0.048,0.043],"color":"#92683e"},{"shape":"box","pos":[-0.12,-0.208,0],"rot":[0,0,240],"size":[0.456,0.048,0.043],"color":"#92683e"}]},
+    {"pos":[0.42,0.05,0.4],"rot":[0,35,0],"children":[{"shape":"box","pos":[0,0,0],"size":[0.6,0.05,0.09],"color":"#6e5a44"}]}
+  ]
+}

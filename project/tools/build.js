@@ -3,7 +3,7 @@
 /**
  * Build step. Run it after changing anything in data/ or js/:   node tools/build.js
  *  1. data/index.json   list of every data file (the game's ?dev mode loads them one by one)
- *  2. data/bundle.json  every data file in one (what the game normally loads: one request)
+ *  2. data/bundle.bin   every data file in one, zipped (what the game normally loads: one request)
  *  3. sw.js             the service worker's list of files to keep offline, with a new version so phones update
  *     editor/built/*.js   the editors as plain scripts (used when an editor page is opened by double-click)
  *  4. dist/HTM-offline.html   the whole game in ONE file (open it in any browser, no server, no internet)
@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { bundleModules } = require('./bundle');
 
 const ROOT = path.join(__dirname, '..');
@@ -56,7 +57,8 @@ inline(files);
 if (missing.size) console.warn('Picture files not found (left as paths): ' + [...missing].join(', '));
 if (inlined) console.log(`Pictures put into the bundle: ${inlined}`);
 const bundle = JSON.stringify(files);
-fs.writeFileSync(path.join(ROOT, 'data/bundle.json'), bundle);
+fs.writeFileSync(path.join(ROOT, 'data/bundle.bin'), zlib.gzipSync(bundle, { level: 9 }));
+if (process.env.KEEP_BUNDLE) fs.writeFileSync(path.join(ROOT, 'data/bundle.json'), bundle); else fs.rmSync(path.join(ROOT, 'data/bundle.json'), { force: true }); // (plain: only for tests)
 
 /* ---------- editors as plain scripts, so they also work when a page is opened by double-click (file://) ---------- */
 {
@@ -67,7 +69,7 @@ fs.writeFileSync(path.join(ROOT, 'data/bundle.json'), bundle);
 }
 
 /* ---------- 3: service worker ---------- */
-const appFiles = ['./', 'index.html', 'style.css', 'manifest.webmanifest', ...walk('icons'), ...walk('js').filter((p) => p.endsWith('.js')), ...walk('vendor').filter((p) => p.endsWith('.js')), 'data/bundle.json', ...walk('data/music')].map((p) => (p.startsWith('./') ? p : rel(path.join(ROOT, p))));
+const appFiles = ['./', 'index.html', 'style.css', 'manifest.webmanifest', ...walk('icons'), ...walk('js').filter((p) => p.endsWith('.js')), ...walk('vendor').filter((p) => p.endsWith('.js')), 'data/bundle.bin', ...walk('data/music')].map((p) => (p.startsWith('./') ? p : rel(path.join(ROOT, p))));
 const hash = crypto.createHash('sha1');
 for (const f of appFiles) if (f !== './') hash.update(fs.readFileSync(path.join(ROOT, f)));
 const version = hash.digest('hex').slice(0, 10);
@@ -108,8 +110,23 @@ html = html.replace('<script type="module" src="js/main.js"></script>', () => `$
 if (/src="js\/main\.js"|href="style\.css"/.test(html)) throw new Error('offline build: html patch failed');
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
 const out = path.join(ROOT, 'dist/HTM-offline.html');
-fs.writeFileSync(out, html);
+// v38: the page is zipped into a small one that unpacks itself (a quarter of the size; it needs no internet either)
+const zipped = zlib.gzipSync(Buffer.from(html), { level: 9 }).toString('base64');
+const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons/logo-128.png')).toString('base64');
+fs.writeFileSync(out, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#14171f"><title>Heroes, Towers, Monsters</title><link rel="icon" href="${logo}">
+<style>html,body{margin:0;height:100%;background:#14171f;color:#ffcf5a;font-family:Georgia,serif}#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;letter-spacing:4px;font-size:22px;text-align:center}#l small{font-family:system-ui;letter-spacing:0;color:#9aa0ad;font-size:13px}</style></head>
+<body><div id="l"><img src="${logo}" alt="" width="96" height="96">HEROES · TOWERS · MONSTERS<small id="m">Unpacking…</small></div><script id="z" type="text/plain">${zipped}</script><script>
+(async () => {
+  try {
+    if (!('DecompressionStream' in window)) throw new Error('please update your browser (needs Chrome 80+, Safari 16.4+ or Firefox 113+)');
+    const s = atob(document.getElementById('z').textContent), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    const html = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.getElementById('m').textContent = 'Could not start: ' + e.message; }
+})();
+</script></body></html>
+`);
 
-console.log(`data: ${dataFiles.length} files -> data/bundle.json (${(bundle.length / 1024).toFixed(0)} KB)`);
+console.log(`data: ${dataFiles.length} files -> data/bundle.bin (${(fs.statSync(path.join(ROOT, 'data/bundle.bin')).size / 1024).toFixed(0)} KB)`);
 console.log(`sw.js: ${appFiles.length} files, version ${version}`);
-console.log(`offline: ${rel(out)} (${(html.length / 1024).toFixed(0)} KB)`);
+console.log(`offline: ${rel(out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${(html.length / 1024).toFixed(0)} KB unpacked)`);

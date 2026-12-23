@@ -1,0 +1,8 @@
+{
+  "id": "sword_ground",
+  "note": "Somebody lost it, or left it.",
+  "parts": [
+    {"shape":"ico","pos":[0,0.02,0],"radius":0.24,"detail":0,"scale":[1,0.35,1],"color":"#6e5638"},
+    {"pos":[0,0.55,0],"rot":[6,25,10],"children":[{"shape":"box","pos":[0,-0.08,0],"size":[0.1,0.9,0.03],"color":"#b9c0c8"},{"shape":"box","pos":[0,0.4,0],"size":[0.4,0.07,0.08],"color":"#b08a3c"},{"shape":"cylinder","pos":[0,0.54,0],"radiusTop":0.035,"radiusBottom":0.035,"height":0.22,"detail":5,"color":"#5a3222"},{"shape":"octa","pos":[0,0.68,0],"radius":0.06,"color":"#b08a3c"}]}
+  ]
+}

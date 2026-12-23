@@ -28,7 +28,7 @@ export class Minimap {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = j * N + i, cell = w.cells[k], o = k * 4;
       const col = cell === ROCK ? rock : cell === 5 ? [58, 128, 180] : cell === 6 ? [18, 20, 26] : ground.map((v) => v * ((i + j) & 1 ? 0.92 : 1)); // v16: water, the drop
-      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = cell === 7 ? 0 : 255; // (v39: outside the outline)
     }
     g.putImageData(img, 0, 0);
     this.base = c;
@@ -71,7 +71,7 @@ export class Minimap {
     // gates (red when the next wave comes out of them)
     for (const g of w.gates) if (!g.dead) dot(g.x, g.z, g.active ? 3.2 : 2.2, g.active ? (w.waveState.phase === 'break' ? '#ff9a3d' : '#ff4a3d') : '#8a7fb0');
     // cavern
-    sq(w.cavern.x, w.cavern.z, w.cavern.half, '#ffcf5a');
+    for (const c of w.caverns) sq(c.x, c.z, c.half, c.hp < c.maxHp * 0.35 && Math.sin(performance.now() / 160) > 0 ? '#ff5a4a' : '#ffcf5a'); if (w.tomb) sq(w.tomb.x, w.tomb.z, 2, w.tomb.open ? '#7dffd0' : '#6d8a80');
     // towers
     for (const t of w.towers.values()) sq(t.x, t.z, T * 0.42, t.owner === w.me || !w.coop ? '#e8c46a' : '#6fb7ff');
     // caches

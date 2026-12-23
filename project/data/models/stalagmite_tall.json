@@ -1,0 +1,9 @@
+{
+  "id": "stalagmite_tall",
+  "parts": [
+    {"shape":"cone","pos":[0,1.4,0],"radius":0.5,"height":2.9,"detail":7,"color":"#5e574e"},
+    {"shape":"cylinder","pos":[0,0.5,0],"radiusTop":0.42,"radiusBottom":0.62,"height":0.5,"detail":7,"color":"#544e46"},
+    {"shape":"cone","pos":[0.45,0.4,0.3],"radius":0.22,"height":0.85,"detail":5,"color":"#6d655b"},
+    {"shape":"torus","pos":[0,1.1,0],"rot":[90,0,0],"radius":0.27,"tube":0.08,"detail":7,"color":"#6d655b"}
+  ]
+}

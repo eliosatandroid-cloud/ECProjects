@@ -1,0 +1,11 @@
+{
+  "id": "grass_tuft",
+  "parts": [
+    {"shape":"cone","pos":[0.17,0.176,0.012],"rot":[1.337,8.129,-15.067],"radius":0.075,"height":0.413,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"},
+    {"shape":"cone","pos":[0.043,0.179,0.138],"rot":[10.099,12.748,-3.497],"radius":0.075,"height":0.418,"detail":3,"soft":true,"open":true,"color":"#6fae48"},
+    {"shape":"cone","pos":[-0.099,0.176,0.08],"rot":[11.129,1.325,8.118],"radius":0.075,"height":0.412,"detail":3,"soft":true,"open":true,"color":"#4c8636"},
+    {"shape":"cone","pos":[-0.128,0.195,-0.037],"rot":[-3.746,113.248,26.224],"radius":0.075,"height":0.449,"detail":3,"soft":true,"open":true,"color":"#5c9a3e"},
+    {"shape":"cone","pos":[-0.072,0.194,-0.124],"rot":[-12.502,108.06,8.617],"radius":0.075,"height":0.448,"detail":3,"soft":true,"open":true,"color":"#6fae48"},
+    {"shape":"cone","pos":[0.06,0.122,-0.068],"rot":[-14.779,117.778,-12.574],"radius":0.075,"height":0.304,"detail":3,"soft":true,"open":true,"color":"#4c8636"}
+  ]
+}

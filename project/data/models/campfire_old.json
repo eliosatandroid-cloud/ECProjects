@@ -1,0 +1,16 @@
+{
+  "id": "campfire_old",
+  "parts": [
+    {"shape":"ico","pos":[0.38,0.07,0.0],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#7a7f86"},
+    {"shape":"ico","pos":[0.269,0.07,0.269],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#6b7077"},
+    {"shape":"ico","pos":[0.0,0.07,0.38],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#8b9097"},
+    {"shape":"ico","pos":[-0.269,0.07,0.269],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#7a7f86"},
+    {"shape":"ico","pos":[-0.38,0.07,0.0],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#6b7077"},
+    {"shape":"ico","pos":[-0.269,0.07,-0.269],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#8b9097"},
+    {"shape":"ico","pos":[-0.0,0.07,-0.38],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#7a7f86"},
+    {"shape":"ico","pos":[0.269,0.07,-0.269],"radius":0.12,"detail":0,"scale":[1,0.75,1],"color":"#6b7077"},
+    {"shape":"cylinder","pos":[0,0.02,0],"radiusTop":0.3,"radiusBottom":0.32,"height":0.04,"detail":8,"color":"#2a2522"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.24,0.08,0.05,0.045],[0.24,0.1,-0.05,0.04]],"radius":0.04,"detail":5,"smooth":1,"color":"#2f2822"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.05,0.08,-0.24,0.045],[-0.05,0.13,0.22,0.035]],"radius":0.04,"detail":5,"smooth":1,"color":"#3a2f26"}
+  ]
+}

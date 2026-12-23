@@ -1,0 +1,10 @@
+{
+  "id": "skull",
+  "parts": [
+    {"shape":"sphere","pos":[0,0.13,0],"radius":0.14,"scale":[1.05,0.95,0.9],"detail":7,"color":"#e0d8c2"},
+    {"shape":"box","pos":[0.1,0.05,0],"size":[0.1,0.08,0.14],"color":"#d4cbb2"},
+    {"shape":"box","pos":[0.125,0.14,0.055],"size":[0.04,0.05,0.05],"color":"#2a2420"},
+    {"shape":"box","pos":[0.125,0.14,-0.055],"size":[0.04,0.05,0.05],"color":"#2a2420"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.3,0.04,0.2,0.03],[0.05,0.04,0.32,0.02]],"radius":0.03,"detail":4,"smooth":1,"color":"#d4cbb2"}
+  ]
+}

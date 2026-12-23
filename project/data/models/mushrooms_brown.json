@@ -1,0 +1,13 @@
+{
+  "id": "mushrooms_brown",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.085,0],"radiusTop":0.045,"radiusBottom":0.057,"height":0.17,"detail":5,"color":"#e8dcc4"},
+    {"shape":"cone","pos":[0,0.212,0],"radius":0.15,"height":0.112,"detail":7,"color":"#9a6a3c"},
+    {"shape":"cylinder","pos":[-0.2,0.06,0.1],"radiusTop":0.033,"radiusBottom":0.042,"height":0.12,"detail":5,"color":"#e8dcc4"},
+    {"shape":"cone","pos":[-0.2,0.151,0.1],"radius":0.11,"height":0.083,"detail":7,"color":"#b07e4a"},
+    {"shape":"cylinder","pos":[0.17,0.05,0.17],"radiusTop":0.03,"radiusBottom":0.038,"height":0.1,"detail":5,"color":"#e8dcc4"},
+    {"shape":"cone","pos":[0.17,0.128,0.17],"radius":0.1,"height":0.075,"detail":7,"color":"#8a5c34"},
+    {"shape":"cylinder","pos":[0.08,0.04,-0.2],"radiusTop":0.021,"radiusBottom":0.027,"height":0.08,"detail":5,"color":"#e8dcc4"},
+    {"shape":"cone","pos":[0.08,0.1,-0.2],"radius":0.07,"height":0.053,"detail":7,"color":"#b07e4a"}
+  ]
+}

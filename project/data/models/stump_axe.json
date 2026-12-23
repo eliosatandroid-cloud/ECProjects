@@ -1,0 +1,14 @@
+{
+  "id": "stump_axe",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.26,0],"radiusTop":0.4,"radiusBottom":0.5,"height":0.52,"detail":9,"color":"#6b4a2c"},
+    {"shape":"cylinder","pos":[0,0.53,0],"radiusTop":0.37,"radiusBottom":0.37,"height":0.03,"detail":9,"color":"#c9a878"},
+    {"shape":"cylinder","pos":[0,0.55,0],"radiusTop":0.22,"radiusBottom":0.22,"height":0.02,"detail":8,"color":"#b08e5e"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.35,0.12,0.1,0.12],[0.7,0.02,0.25,0.04]],"radius":0.1,"detail":5,"smooth":1,"color":"#6b4a2c"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.3,0.12,0.25,0.12],[-0.55,0.02,0.6,0.04]],"radius":0.1,"detail":5,"smooth":1,"color":"#6b4a2c"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.1,0.12,-0.4,0.1],[0.05,0.02,-0.75,0.04]],"radius":0.1,"detail":5,"smooth":1,"color":"#6b4a2c"},
+    {"pos":[0.02,0.82,0],"rot":[8,30,26],"children":[{"shape":"cylinder","pos":[0,0.1,0],"radiusTop":0.028,"radiusBottom":0.032,"height":0.8,"detail":5,"color":"#7a5430"},{"shape":"box","pos":[-0.08,-0.26,0],"size":[0.2,0.17,0.05],"color":"#b9c0c8"},{"shape":"box","pos":[-0.19,-0.26,0],"size":[0.05,0.26,0.035],"color":"#d5dade"}]},
+    {"shape":"cylinder","pos":[0.85,0.12,0.3],"rot":[90,40,0],"radiusTop":0.12,"radiusBottom":0.12,"height":0.6,"detail":6,"color":"#5a3b22"},
+    {"shape":"cylinder","pos":[0.7,0.12,0.62],"rot":[90,75,0],"radiusTop":0.11,"radiusBottom":0.11,"height":0.55,"detail":6,"color":"#6b4a2c"}
+  ]
+}

@@ -624,7 +624,7 @@ function renderMotion(pane) {
   b.onclick = async () => {
     const text = fmt(M) + '\n';
     if (!st.dataDir) { download('motion.json', text); toast('Downloaded motion.json - put it in data/'); return; }
-    try { const w = await (await st.dataDir.getFileHandle('motion.json', { create: true })).createWritable(); await w.write(text); await w.close(); st.motionDirty = false; $('status').textContent = ''; await refreshBundle(); toast('Saved motion.json · data/bundle.json rebuilt'); } catch (e) { toast('Could not write motion.json: ' + e.message, true); }
+    try { const w = await (await st.dataDir.getFileHandle('motion.json', { create: true })).createWritable(); await w.write(text); await w.close(); st.motionDirty = false; $('status').textContent = ''; await refreshBundle(); toast('Saved motion.json · data/bundle.bin rebuilt'); } catch (e) { toast('Could not write motion.json: ' + e.message, true); }
   };
   pane.append(el('div', { className: 'row' }, b));
 }
@@ -771,7 +771,7 @@ async function save() {
       const fh = await st.dir.getFileHandle(name, { create: true });
       const w = await fh.createWritable(); await w.write(text); await w.close();
       st.files[spec.id] = name; toast(`Saving ${name}…`);
-      st.dirty.delete(spec.id); refreshAll(); await refreshBundle(); toast(`Saved ${name}${st.dataDir ? ' · data/bundle.json rebuilt' : ''}`);
+      st.dirty.delete(spec.id); refreshAll(); await refreshBundle(); toast(`Saved ${name}${st.dataDir ? ' · data/bundle.bin rebuilt' : ''}`);
     } catch (e) { toast('Could not write the file: ' + e.message, true); }
   } else {
     download(fileOf(spec.id), text);
@@ -780,10 +780,10 @@ async function save() {
   }
 }
 
-/** After a save into the game folder: rewrite data/index.json, data/bundle.json and sw.js's version (same as the other editors). */
+/** After a save into the game folder: rewrite data/index.json, data/bundle.bin and sw.js's version (same as the other editors). */
 async function refreshBundle() {
   if (!st.dataDir) return;
-  try { source.data = st.dataDir; source.root = st.rootDir; source.writable = true; await rebuildBundle(); } catch (e) { toast('Saved, but data/bundle.json could not be rebuilt: ' + e.message + ' (run node tools/build.js)', true); }
+  try { source.data = st.dataDir; source.root = st.rootDir; source.writable = true; await rebuildBundle(); } catch (e) { toast('Saved, but data/bundle.bin could not be rebuilt: ' + e.message + ' (run node tools/build.js)', true); }
 }
 
 /* The game folder can be picked as the game root, as its data folder, or as data/models itself. */

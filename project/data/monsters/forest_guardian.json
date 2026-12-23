@@ -1,0 +1,85 @@
+{
+  "id": "forest_guardian",
+  "name": "Forest Guardian",
+  "tier": "boss",
+  "model": "monster_forest_guardian",
+  "scale": 1.8,
+  "radius": 1.3,
+  "hp": 1550,
+  "traits": [
+    "rocky",
+    "tough"
+  ],
+  "speed": 1.5,
+  "armour": 20,
+  "knockbackResist": 1,
+  "focus": "cavern",
+  "aggro": 5,
+  "description": "A golem the forest has grown over. It wakes whatever sleeps in the ground.",
+  "attack": {
+    "type": "melee",
+    "damage": 30,
+    "range": 2.8,
+    "cooldown": 2.8,
+    "windup": 0.9,
+    "sound": "swing_heavy",
+    "color": "#9fe0a0",
+    "arc": 160,
+    "anim": [
+      "golem_slam"
+    ]
+  },
+  "slam": {
+    "radius": 4,
+    "damage": 1.5,
+    "cooldown": 9,
+    "windup": 1.1,
+    "color": "#8affc8",
+    "type": "seismic"
+  },
+  "skills": [
+    {
+      "type": "mend",
+      "name": "Breath of the Forest",
+      "text": "Heals all monsters within 7 m by 20% of their health.",
+      "cooldown": 11,
+      "first": 5,
+      "windup": 1,
+      "radius": 7,
+      "heal": 0.2,
+      "least": 2,
+      "color": "#8affc8"
+    },
+    {
+      "type": "call",
+      "name": "Seedlings",
+      "text": "Raises 2 Brambles from the ground (at most 4 of its own at once).",
+      "cooldown": 15,
+      "first": 7,
+      "windup": 1,
+      "who": "bramble",
+      "count": 2,
+      "max": 4,
+      "color": "#7dff9a"
+    },
+    {
+      "type": "root",
+      "name": "Deep Roots",
+      "text": "Holds a hero within 8 m for 1.8 s and hurts them for 0.5 times its damage.",
+      "cooldown": 10,
+      "first": 4,
+      "windup": 0.8,
+      "range": 8,
+      "time": 1.8,
+      "damage": 0.5,
+      "color": "#8fd05a",
+      "damageType": "poison"
+    }
+  ],
+  "gold": [
+    70,
+    90
+  ],
+  "xp": 220,
+  "cost": 0
+}

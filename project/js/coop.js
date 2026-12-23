@@ -161,7 +161,7 @@ export class HostSession {
       // the sure lane: when it is choked (a bad connection), wait: what changed meanwhile goes out together later
       if (L.link.backlog < 60000 || w.over) { const r = this.facts(w, P, L); if (r) L.link.send(r); } else if (L.ev.length > 300) L.ev = L.ev.filter((e) => !COSMETIC.has(e.k));
       const h = P.hero;
-      if (L.link.sendFast(packMain(w.t, w.cavern.hp, heroes, { mana: h.mana, fh: h.flask.hp, fm: h.flask.mana, pot: h.potCd || 0, shield: h.shield || 0, reserve: h.reserve || 0, ack: L.ack, age: L.ackAt ? performance.now() - L.ackAt : 0 }))) for (const b of packs) if (!L.link.sendFast(b)) break;
+      if (L.link.sendFast(packMain(w.t, w.caverns.map((c) => c.hp), heroes, { mana: h.mana, fh: h.flask.hp, fm: h.flask.mana, pot: h.potCd || 0, shield: h.shield || 0, reserve: h.reserve || 0, ack: L.ack, age: L.ackAt ? performance.now() - L.ackAt : 0 }))) for (const b of packs) if (!L.link.sendFast(b)) break;
     }
     if (w.over) { for (const L of this.links.values()) L.link.send({ t: 'over', over: w.over }); this.inGame = false; }
   }
@@ -193,7 +193,7 @@ export class HostSession {
     const S = L.sent, ws = w.waveState, r = { t: 'r' }; let any = false;
     const put = (k, v, sig = v) => { const q = JSON.stringify(sig); if (L.sec[k] !== q) { L.sec[k] = q; r[k] = v; any = true; } };
     const add = (k, v) => { if (v.length) { r[k] = v; any = true; } };
-    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', Math.round(w.cavern.maxHp));
+    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0);
     { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? ws.cur.pattern : '', nx: ws.next ? { w: ws.next.wave, p: ws.next.pattern, b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
     put('bf', w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null);
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? h.aura : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
@@ -343,7 +343,7 @@ export class ClientSession {
     if (r.kl !== undefined) w.kills = r.kl;
     if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: r.ws.cur } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: r.ws.nx.p, boss: r.ws.nx.b } : null; }
     if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; g.dead = r.ga[i] === '2'; });
-    if (r.cm) w.cavern.maxHp = r.cm;
+    if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb;
     if (r.bf !== undefined) w.buff = r.bf ? { name: r.bf.n, color: r.bf.c, until: r.bf.u } : null;
     if (r.hs) {
       const seen = new Set();
@@ -395,7 +395,7 @@ export class ClientSession {
     C.base = Math.min(C.base, now - o.t);
     if (o.kind === KIND.main) {
       if (o.t < C.last) return; C.last = o.t; // overtaken by a newer one
-      w.cavern.hp = o.cavern;
+      o.caverns.forEach((v, i) => { if (w.caverns[i]) w.caverns[i].hp = v; });
       const M = w.hero; M.mana = o.me.mana; M.flask = { hp: o.me.fh, mana: o.me.fm }; M.potCd = o.me.pot; M.shield = o.me.shield; M.reserve = o.me.reserve;
       for (const q of o.heroes) {
         const pid = 'p' + q.n, P = w.players.get(pid); if (!P) continue;

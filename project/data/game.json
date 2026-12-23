@@ -3,6 +3,11 @@
   "title": "Heroes, Towers, Monsters",
   "tileSize": 2,
   "startGold": 150,
+  "critters": {
+    "_readme": "v38: small animals (looks only). max: the most at once near the camera; every: seconds between two arrivals of a kind. Which kinds and how many: \"critters\" in a region's file; at night \"night.look.critters\".",
+    "max": 14,
+    "every": { "butterfly": [2, 7], "dragonfly": [2, 6], "bird": [6, 16], "rabbit": [10, 24], "firefly": [0.6, 2], "bat": [7, 18] }
+  },
   "ambience": {
     "_readme": "Shadows from the sky (looks only): clouds = strength 0..1, cloudSize = metres of one blotch, cloudSpeed = metres a second; birds: a flock of birds every birdEvery [from, to] seconds. A region's own \"ambience\" changes these; \"ambience\": false = no open sky.",
     "clouds": 0.6,
@@ -357,8 +362,9 @@
     }
   },
   "night": {
-    "_readme": "v35: night. Regions with their own \"night\" block can be played after dark once the boss of wave \"from\" has been beaten there. towerRange: how far towers see monsters in the dark (0.8 = 20% shorter); monsters in lamp light, beside a hero or a tower, burning, enchanted ones and bosses are seen at full range. enchanted: times the usual chance; monsterHp / monsterDamage: times the usual. look: sky, light and lamps of a night (same fields as in a region file).",
+    "_readme": "v35: night. Regions with their own \"night\" block can be played after dark once the boss of wave \"from\" has been beaten there. towerRange: how far towers see monsters in the dark (0.8 = 20% shorter); monsters in lamp light, beside a hero or a tower, burning, enchanted ones and bosses are seen at full range. enchanted: times the usual chance; monsterHp / monsterDamage: times the usual. guestWeight: v39, how often the stranger of the night comes (1 = like an average monster of the level; \"guest\": false = none; \"noNight\": true in a monster file keeps it out). look: sky, light and lamps of a night (same fields as in a region file).",
     "from": 10,
+    "guestWeight": 1.2,
     "towerRange": 0.8,
     "enchanted": 2,
     "monsterHp": 1.1,
@@ -367,7 +373,8 @@
       "sky": "#22304e",
       "light": { "sky": "#90a8ea", "bounce": "#2f3a58", "sun": "#b9caff", "sunDir": [0.45, 0.8, 0.5], "ambient": 0.6, "sunStrength": 0.5 },
       "dark": { "light": 0.5, "lamps": 1.6, "monsters": 0.13, "hero": { "color": "#cfc6b8", "r": 4.6, "power": 0.5 }, "tower": { "color": "#ffc27a", "r": 3.2, "power": 0.5 }, "shot": { "r": 3, "power": 0.9 } },
-      "ambience": { "birds": false, "clouds": 0.35 }
+      "ambience": { "birds": false, "clouds": 0.35 },
+      "critters": { "firefly": 9, "bat": 2 }
     }
   },
   "portals": {
@@ -401,7 +408,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.37.0",
+  "version": "0.39.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -495,6 +502,32 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.39.0",
+      "title": "Beyond the Map",
+      "notes": [
+        "Five new missions, and a redrawn world map: the Bandit's Lair, the Forest Shrine, the Bottom of the Valley, the Void Lair and the Twin Towers Bridge.",
+        "Levels are no longer squares: jagged rounds, lobed clearings, a long valley, an island in the void. The outline is different in every battle; heroes and monsters slide along it.",
+        "Twin Towers Bridge: two towers to defend, one at each end of the only bridge. If either falls, the battle is lost.",
+        "Forest Shrine: beat the boss of wave 10, destroy the temple portals and the tomb opens. Three items and two gems lie inside, for every player.",
+        "Twelve new monsters, five of them bosses, and all but the wolf use skills: they throw bombs at towers, heal and shield each other, jam towers, root you, step through walls or call for help. A stun, a freeze or an arcane crit breaks a skill off while it is being prepared.",
+        "At night one more kind of monster from somewhere else joins in: a different one every time.",
+        "The Bandit Queen carries a bow as tall as herself. Do not stand in the red circle."
+      ]
+    },
+    {
+      "version": "0.38.0",
+      "title": "A Living World",
+      "notes": [
+        "Haven has grown: twice the ground, with a market street, a wizard's corner, a smithy and training yard, a farm with a turning mill, a duck pond and an avenue to the gate. The mission board stands on open paving with nothing in the way, and lamp posts and torches no longer block a whole tile.",
+        "Cats and dogs live in the village (hens and ducks too). They wander, sit, nap and look at you; dogs like to come along for a while. Nobody bumps into them.",
+        "More than a hundred new things to see out there: oaks, birches, autumn and dead trees, whole stands of trees, mossy and split rocks, broken carts and wagons, old siege engines, swords, spears and arrows in the ground, flowers, ferns, mushrooms, crystals and tall grass.",
+        "Little scenes tell what happened: a last stand, a graveyard, a lost camp, a stone circle, an old mine, a monster camp. Every battle has a few, at different spots.",
+        "Butterflies, birds, rabbits and dragonflies turn up by day, fireflies and bats at night and in caves. Switch them off in Settings > Display > Small animals.",
+        "Building a tower clears the grass and bits on its tile. Scenery is prepared more cleverly: faces nobody can see are left out, and it needs half the memory.",
+        "The whole download is under half its former size."
+      ]
+    },
     {
       "version": "0.37.0",
       "title": "Hammer and Gears",

@@ -1,0 +1,8 @@
+{
+  "id": "bush_wide",
+  "parts": [
+    {"shape":"ico","pos":[-0.35,0.3,0],"rot":[0,0,0],"radius":0.42,"detail":1,"scale":[1.1,0.85,1.1],"facet":true,"color":"#3b7a38"},
+    {"shape":"ico","pos":[0.3,0.34,0.08],"rot":[40,63,0],"radius":0.46,"detail":1,"scale":[1.1,0.85,1.1],"facet":true,"color":"#478a40"},
+    {"shape":"ico","pos":[0.02,0.22,0.42],"rot":[10,36,0],"radius":0.3,"detail":0,"scale":[1.1,0.85,1.1],"facet":true,"color":"#549a4a"}
+  ]
+}

@@ -10,6 +10,7 @@ import * as Sfx from './sfx.js';
 import { FxLayer } from './fx.js';
 import { smokeMethods } from './smoke.js';
 import { skyMethods } from './sky.js';
+import { critterMethods } from './critters.js';
 
 const TAU = Math.PI * 2;
 const MAX_PARTICLES = 2200;
@@ -42,11 +43,13 @@ class Mesh {
     const g = G.box(sx, sy, sz);
     for (let i = 0; i < g.count; i++) { this.pos.push(g.pos[i * 3] + cx, g.pos[i * 3 + 1] + cy, g.pos[i * 3 + 2] + cz); this.nrm.push(g.nrm[i * 3], g.nrm[i * 3 + 1], g.nrm[i * 3 + 2]); this.col.push(c[0], c[1], c[2], glow); }
   }
-  build(r) { const pos = new Float32Array(this.pos); return pos.length ? r.createGeometry({ pos, nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), count: pos.length / 3, min: [0, 0, 0], max: [0, 0, 0] }) : null; }
+  build(r) { const pos = new Float32Array(this.pos); return pos.length ? slim(r.createGeometry({ pos, nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), count: pos.length / 3, min: [0, 0, 0], max: [0, 0, 0] })) : null; }
 }
 
 
 /** Drop the items failing `keep`, in place (no new array each frame, v14). */
+/** A mesh that is only ever drawn does not need its copy in the program's own memory (v38). */
+const slim = (g) => { g.pos = g.nrm = g.col = null; return g; };
 function keepIf(arr, keep) { let n = 0; for (let i = 0; i < arr.length; i++) if (keep(arr[i])) arr[n++] = arr[i]; arr.length = n; }
 
 export class Scene {
@@ -132,7 +135,7 @@ export class Scene {
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
     this.chunks = this.buildGround(w);
-    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter }));
+    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
     // gate arches
     for (const g of w.gates) { g.gone = false;
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
@@ -140,26 +143,32 @@ export class Scene {
       inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
     }
     // v37: figures with joints that stand about (the hired heroes in the village) are not baked into the ground's mesh: they breathe, blink and their clothes hang
-    this.folk = []; for (let i = inst.length - 1; i >= 0; i--) { const q = inst[i], sp = !q.gate && this.lib.resolve(q.ref); if (!sp || !sp.rig) continue; const p = w.props[i]; inst.splice(i, 1); this.folk.push({ model: this.lib.build(q.ref), x: q.x, z: q.z, face: p.rot * deg, scale: p.scale, walk: 0, move: 0, id: 11 + i * 3 }); }
+    this.folk = []; for (let i = inst.length - 1; i >= 0; i--) { const q = inst[i], sp = !q.gate && this.lib.resolve(q.ref); if (!sp || !(sp.rig || sp.live)) continue; const p = w.props[i]; inst.splice(i, 1); this.folk.push({ model: this.lib.build(q.ref), x: q.x, z: q.z, face: p.rot * deg, scale: p.scale, walk: 0, move: 0, id: 11 + i * 3 }); }
     const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
-    for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list);
+    for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
     this.emitters = [];
     for (const p of w.props) {
       const spec = this.lib.resolve(p.model);
       for (const e of (spec && (spec.emitters || (spec.emitter ? [spec.emitter] : []))) || []) this.emitters.push({ x: p.x, z: p.z, s: p.scale, e, acc: Math.random(), yaw: -p.rot * deg });
     }
     // cavern
-    const c = w.cavern;
-    if (this.cavernView && this.cavernView.geo) this.r.freeGeometry(this.cavernView.geo);
-    const defModel = (w.region.defend && w.region.defend.model) || (w.G.cavern && w.G.cavern.model) || 'cavern'; // v16: the village gate, a campsite...
-    this.cavernView = w.village ? { geo: null, flash: 0 } : { geo: this.lib.bake([{ ref: defModel, matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]), flash: 0 }; // one static mesh
-    const spec = this.lib.resolve(defModel);
-    if (!w.village) for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
+    for (const q of this.cavViews || []) if (q.geo) this.r.freeGeometry(q.geo); // v16: the village gate, a campsite...; v39: there may be several
+    this.cavViews = (w.village ? [] : w.caverns).map((c) => {
+      const spec = this.lib.resolve(c.model); for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
+      return { flash: 0, geo: this.lib.bake([{ ref: c.model, matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]) }; // one static mesh each
+    });
+    this.tombOpen = null; if (w.tomb) this.showTomb();
     // heroes (one per player)
     this.heroViews = new Map();
     this.heroView = this.heroViewFor(w.P);
-    this.cam.x = w.hero.x; this.cam.z = w.hero.z;
+    this.cam.x = w.hero.x; this.cam.z = w.hero.z; this.setCritters(w); // v38
+  }
+
+  /** v39: the tomb of the Forest Shrine, sealed or open. */
+  showTomb() {
+    const q = this.world.tomb; this.tombOpen = q.open; const n = this.cavViews.findIndex((v) => v.tomb); if (n >= 0) { this.r.freeGeometry(this.cavViews[n].geo); this.cavViews.splice(n, 1); }
+    this.cavViews.push({ tomb: true, flash: 0, geo: this.lib.bake([{ ref: q.open ? 'tomb_open' : 'tomb_closed', matrix: mat4.compose(mat4.create(), q.x, 0, q.z, 0, -q.face, 0, 1, 1, 1), jitter: 0 }]) }); if (this.lights.on) this.lights.setWorld(this.world);
   }
 
   /** v35: a portal has been destroyed: its arch is replaced by the ruin (a cave mouth is filled with rubble), in that chunk only. */
@@ -170,9 +179,19 @@ export class Scene {
       const q = list[i], cave = q.ref !== 'portal', ref = cave ? 'cave_rubble' : 'portal_broken';
       if (cave) list.push({ ...q, ref, gate: null }); else list[i] = { ...q, ref, gate: null };
       if (this.chunks[k].props) this.r.freeGeometry(this.chunks[k].props);
-      this.chunks[k].props = this.lib.bake(list);
+      this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
     }
     if (this.lights.on) this.lights.setWorld(this.world);
+  }
+
+  /** v38: a new tower flattens the grass and the bits and pieces on its tile (only the picture changes: those never were in the way). */
+  clearSpot(x, z) {
+    const h = this.world.tile / 2 + 0.15, seen = new Set(); for (const a of [x - h, x + h]) for (const b of [z - h, z + h]) seen.add(this.chunkIndex(a, b));
+    for (const k of seen) {
+      const list = this.propsIn && this.propsIn.get(k), ch = this.chunks[k]; if (!list || !ch) continue;
+      const n = list.length; keepIf(list, (q) => !(q.deco && Math.abs(q.x - x) < h && Math.abs(q.z - z) < h)); if (list.length === n) continue;
+      if (ch.props) this.r.freeGeometry(ch.props); ch.props = this.lib.bake(list, this.r.light.dir);
+    }
   }
 
   heroViewFor(P) {
@@ -237,6 +256,18 @@ export class Scene {
     for (const ch of this.chunks || []) if (this.chunkVisible(ch, 10)) { sh.push(ch); if (this.chunkVisible(ch)) vis.push(ch); } // the wide test covers the narrow one
   }
 
+  /** v39: rock columns that climb away from the outline on one side of the map (or all round: "side": "all"), with gaps for the cave mouths. */
+  ringMountain(w, M, at) {
+    const ca = hexToRgb(M.color || '#6d665c'), cb = hexToRgb(M.color2 || '#857c70'), cs = hexToRgb(M.snow || M.color2 || '#857c70'), H = M.height || 10, dep = M.depth || 24, st = 2, m = w.half + 42;
+    for (let x = -m; x < m; x += st) for (let z = -m; z < m; z += st) {
+      const outd = w.outBy(x, z); if (outd < 0.7 || outd > dep || (M.side !== 'all' && w.sideOf(x, z) !== M.side)) continue;
+      if (w.gates.some((g) => { const dx = x - g.x, dz = z - g.z, u = -(dx * g.dir[0] + dz * g.dir[1]), v = Math.abs(dx * g.dir[1] - dz * g.dir[0]); return v < (M.gap || 3.2) && u < (M.gapDepth || 7) && u > -3; })) continue;
+      const n = noise(x * 0.11, z * 0.11), n2 = noise(x * 0.4 + 7, z * 0.4), edge = M.side === 'all' ? 1 : clamp(Math.abs(Math.abs(x) - Math.abs(z)) / 9, 0.25, 1); // (it sinks towards the ends)
+      const hgt = (H * (0.32 + 0.68 * Math.sqrt(clamp(outd / dep, 0, 1))) * (0.72 + 0.5 * n) + n2 * 1.2) * edge, high = clamp((hgt / H - 0.85) * 4, 0, 1);
+      at(x, z).box(x, hgt / 2, z, st * 1.02, hgt, st * 1.02, [0, 1, 2].map((i) => lerp(lerp(ca[i], cb[i], n2), cs[i], high)));
+    }
+  }
+
   buildGround(w) {
     const R = w.region, g = R.ground || {};
     const CH = 16, hh0 = w.half + 44, n = Math.ceil((hh0 * 2) / CH);
@@ -250,7 +281,6 @@ export class Scene {
     const W = R.water || {}, sea = R.sea === 'north';
     const wc1 = hexToRgb(W.color || '#2f7fb5'), wc2 = hexToRgb(W.color2 || '#3c95c9'), wsh = hexToRgb(W.shallow || '#5fb9c9'), wfo = hexToRgb(W.foam || '#eef8ff');
     const T = w.tile, h = w.half, pad = 44, cell = 1;
-    const c = w.cavern;
     const cp = hexToRgb(g.path || '#a08a66');
     const pave = (x, z) => clamp((0.35 - w.pathDist(x, z) - (noise(x * 0.5 + 9, z * 0.5) - 0.5) * 0.5) / 0.6, 0, 1) * 0.85;
     const colorAt = (x, z, jit) => {
@@ -258,17 +288,17 @@ export class Scene {
       let col = [0, 1, 2].map((i) => lerp(c1[i], c2[i], n));
       if (R.paths) { const p = pave(x, z); if (p > 0) col = col.map((v, i) => lerp(v, cp[i] * (0.86 + 0.28 * noise(x * 0.7, z * 0.7)), p)); } // v23: walkpaths
       // trampled earth around the cavern and along the gate paths
-      const dc = Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half));
+      let dc = 99; for (const c of w.caverns) dc = Math.min(dc, Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half)));
       let dirt = w.village ? 0 : clamp(1 - dc / 2.6, 0, 1) * 0.8;
       for (const gt of w.gates) {
-        const ax = gt.x, az = gt.z, bx = c.x, bz = c.z, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+        const c = gt.home || (gt.home = w.nearCavern(gt.x, gt.z)), ax = gt.x, az = gt.z, bx = c.x, bz = c.z, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
         const u = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * u - x, az + dz * u - z);
         const wob = (noise(x * 0.3 + 5, z * 0.3) - 0.5) * 1.2;
         dirt = Math.max(dirt, clamp(1 - (d + wob) / 1.4, 0, 1) * 0.45 * (1 - u * 0.6));
       }
       col = col.map((v, i) => lerp(v, cd[i] * (0.85 + 0.3 * noise(x * 0.8, z * 0.8)), dirt));
       // outside the walls: darker
-      const out = Math.max(Math.abs(x) - h, Math.abs(z) - h);
+      const out = w.outBy(x, z);
       if (out > 0) col = col.map((v, i) => lerp(v, ce[i], clamp(0.35 + out / 10, 0, 0.75)));
       if (sea && z < -h - 0.6) {
         const deep = clamp((-h - 0.6 - z) / 8, 0, 1), wn = noise(x * 0.18, z * 0.3) * 0.6 + noise(x * 0.6, z * 0.6) * 0.4;
@@ -283,11 +313,13 @@ export class Scene {
     const cellOf = (x, z) => w.cellAt(w.tileOf(x), w.tileOf(z));
     const inField = (x, z) => Math.abs(x) < h && Math.abs(z) < h;
     const D = R.drop, DS = w.dropSide;
+    const isle = R.shape && R.shape.outside === 'void'; // v39: nothing but the abyss round an island
     const isVoid = (x, z) => {
+      if (isle) return w.outBy(x, z) > 0.25;
       if (!D || !DS) return false;
-      if (inField(x, z)) return cellOf(x, z) === 6;
+      if (inField(x, z) && cellOf(x, z) !== 7) return cellOf(x, z) === 6;
       const u = DS.alongZ ? z : x, v = (DS.alongZ ? x : z) * DS.sgn;
-      return v > w.dropEdge(u) || (v > 0 && Math.abs(DS.alongZ ? x : z) >= h);
+      return v > w.dropEdge(u) || (v > 0 && Math.abs(DS.alongZ ? x : z) >= h && !w.rim);
     };
     const isWater = (x, z) => inField(x, z) && cellOf(x, z) === 5;
     const bank = (x, z) => { // distance from a water point to the nearest dry tile edge (0 at the bank)
@@ -297,7 +329,8 @@ export class Scene {
       if (w.cellAt(i, j - 1) !== 5) d = Math.min(d, lz); if (w.cellAt(i, j + 1) !== 5) d = Math.min(d, T2 - lz);
       return d;
     };
-    const depth = D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || '#655d52');
+    const wd = (R.water && R.water.depth) || 0; // v39: a river that runs deep below its banks
+    const depth = isle ? 9 : D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || (isle && g.edge) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || (isle && g.dirt) || '#655d52');
     const vall = hexToRgb((D && D.valley) || '#4a6a42'), mist = hexToRgb((D && D.mist) || '#c4d2de');
     for (let x = -h - pad; x < h + pad; x += cell) for (let z = -h - pad; z < h + pad; z += cell) {
       const mx = x + cell / 2, mz = z + cell / 2;
@@ -305,7 +338,7 @@ export class Scene {
         // the valley far below, hazy with mist; the cliff face is a rock column on the edge cells
         const n = noise(mx * 0.08, mz * 0.08);
         const col = [0, 1, 2].map((i) => lerp(lerp(vall[i], vall[i] * 0.7, n), mist[i], 0.45));
-        at(mx, mz).quad(x, z, x + cell, z + cell, -depth, col);
+        if (!isle) at(mx, mz).quad(x, z, x + cell, z + cell, -depth, col); else { const s = Math.abs(Math.sin(mx * 127.1 + mz * 311.7) * 43758.5) % 1; if (s > 0.985) { const k = 0.05 + (s - 0.985) * 9; at(mx, mz).box(mx, -depth, mz, k, k, k, s > 0.993 ? [1, 0.95, 1] : [0.72, 0.55, 1]); } } // (stars below the island)
         if (!isVoid(mx + cell, mz) || !isVoid(mx - cell, mz) || !isVoid(mx, mz + cell) || !isVoid(mx, mz - cell)) {
           const r0 = noise(mx * 0.5, mz * 0.5), top = -0.05 - r0 * 0.35;
           at(mx, mz).box(mx, (top - depth) / 2, mz, cell, depth + top, cell, [0, 1, 2].map((i) => lerp(rockA[i], rockB[i], r0)));
@@ -317,7 +350,8 @@ export class Scene {
         let col = [0, 1, 2].map((i) => lerp(wsh[i], lerp(wc1[i], wc2[i], wn), deep));
         const foam = clamp(1 - b / 0.45, 0, 1) * 0.7;
         col = col.map((v, i) => lerp(v, wfo[i], foam));
-        mb.quad(x, z, x + cell, z + cell, -0.14, col);
+        mb.quad(x, z, x + cell, z + cell, -0.14 - wd, col);
+        if (wd && (!isWater(mx + cell, mz) || !isWater(mx - cell, mz) || !isWater(mx, mz + cell) || !isWater(mx, mz - cell)) && inField(mx, mz)) for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = mx + ax * cell, nz = mz + az * cell; if (isWater(nx, nz)) continue; const r0 = noise(mx * 0.7, mz * 0.7), cc = [0, 1, 2].map((i) => lerp(rockA[i], rockB[i], r0) * (R.water.bank ? 1 : 1)); at(mx, mz).box(mx + ax * (cell / 2 - 0.1), -wd / 2 - 0.02, mz + az * (cell / 2 - 0.1), ax ? 0.2 : cell, wd, az ? 0.2 : cell, cc); }
         continue;
       }
       const col = colorAt(mx, mz, hash2(x * 3.1, z * 1.7));
@@ -327,7 +361,7 @@ export class Scene {
     const gl = 0.035;
     for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
-      { const c = w.cellAt(i, j); if (c === 5 || c === 6) continue; }
+      { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = colorAt(x0 + T / 2, z0 + T / 2, 0.5).map((v) => v * 0.93);
       mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col);
     }
@@ -360,13 +394,15 @@ export class Scene {
     };
     const open = new Set([...(R.mountains || []).map((m) => m.side), ...(D ? [D.side] : [])]);
     if (R.wall === false) for (const q of ['n', 'e', 's', 'w']) open.add(q); // v23: a region with fences of its own
+    if (w.rim) for (const q of ['n', 'e', 's', 'w']) open.add(q); // v39: rocks, bushes and fences along the outline instead (shape.js)
     if (!sea && !open.has('n')) wallRun(true, -h - th / 2, -h - th, h + th);
     if (!open.has('s')) wallRun(true, h + th / 2, -h - th, h + th);
     if (!open.has('w')) wallRun(false, -h - th / 2, sea ? -h : -h - th, h + th);
     if (!open.has('e')) wallRun(false, h + th / 2, sea ? -h : -h - th, h + th);
     // v16: mountain sides (the Den's mountain, the cliff wall above the ledge, the cave walls): rock columns that climb
     // away from the field edge, with a gap where a gate is (its cave mouth sits in the gap)
-    for (const M of R.mountains || []) {
+    for (const M of (w.rim && R.mountains) || []) this.ringMountain(w, M, at); // v39
+    for (const M of (!w.rim && R.mountains) || []) {
       const ca = hexToRgb(M.color || '#6d665c'), cb = hexToRgb(M.color2 || '#857c70'), cs = hexToRgb(M.snow || M.color2 || '#857c70'), H = M.height || 10, dep = M.depth || 24, st = M.step || 2;
       const sideGates = w.gates.filter((g) => (M.side === 'n' && g.dir[1] > 0) || (M.side === 's' && g.dir[1] < 0) || (M.side === 'w' && g.dir[0] > 0) || (M.side === 'e' && g.dir[0] < 0));
       for (let a = -h - pad; a < h + pad; a += st) for (let d = 0; d < dep; d += st) {
@@ -518,7 +554,7 @@ export class Scene {
           break;
         }
         case 'cavernHit': {
-          this.cavernView.flash = 0.12;
+          if (this.cavViews[e.n || 0]) this.cavViews[e.n || 0].flash = 0.12;
           if (Math.random() < 0.35) Sfx.play('thud', { x: e.x, z: e.z, vol: 0.5 });
           if (this.gfx.damageNumbers) this.floaters.push({ x: e.x + (Math.random() - 0.5) * 2, y: 2.8, z: e.z + (Math.random() - 0.5) * 2, text: String(e.d), color: '#ff8a7a', age: 0, life: 0.8, size: 14, dx: 0 });
           break;
@@ -713,6 +749,19 @@ export class Scene {
           this.burst(e.x, 1.5, e.z, [0.75, 0.5, 1], 60, 8, 1.1, 0.26); this.burst(e.x, 1, e.z, [0.8, 0.78, 0.74], 26, 5, 0.9, 0.24);
           for (const [a, b] of [[8, 0.6], [5, 0.9]]) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: a, color: [0.72, 0.45, 1], t: 0, dur: b, a: 0.95, solid: true });
           this.lights.flash(e.x, e.z, 9, [0.6, 0.35, 1], 0.9, 1.3); this.shake = 0.8; Sfx.play('explosion', { x: e.x, z: e.z, vol: 1 }); break;
+        // v39: monsters' skills
+        case 'foeSkill': {
+          const v = this.enemyViews.get(e.id), col = hexToRgb(e.color); if (v && e.anim) { const a = resolveAnim(data, { anim: [].concat(e.anim) }, {}); if (a) v.act = { anim: a, t: 0, dur: Math.max(a.duration, e.dur + 0.25) }; }
+          if (e.name) this.floaters.push({ x: e.x, y: ((v && v.model.height) || 1.8) * ((v && v.scale) || 1) + 0.7, z: e.z, text: e.name, color: e.color, age: 0, life: 1.3, size: e.boss ? 16 : 12, dx: 0 });
+          this.rings.push({ x: e.x, z: e.z, r0: 1.3, r1: 0.3, color: col, t: 0, dur: Math.max(0.2, e.dur), a: 0.8 }); this.burst(e.x, 1.2, e.z, col, 8, 1.6, 0.5, 0.13, 1); if (e.boss) Sfx.play('warning', { x: e.x, z: e.z, vol: 0.5 }); break;
+        }
+        case 'foeRain': { const n = Math.round(6 + e.r * 5), col = hexToRgb(e.color); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, q = e.r * Math.sqrt(Math.random()); this.falls.push({ x: e.x + Math.cos(a) * q, z: e.z + Math.sin(a) * q, t: -Math.random() * e.dur, dur: 0.3, model: e.model, color: col }); } Sfx.play('bow', { x: e.x, z: e.z, vol: 0.8 }); break; }
+        case 'foeBlink': { const col = hexToRgb(e.color); this.burst(e.x, 1, e.z, col, 22, 3.5, 0.6, 0.2); this.burst(e.x2, 1, e.z2, col, 22, 3.5, 0.6, 0.2, 1); this.rings.push({ x: e.x2, z: e.z2, r0: 1.8, r1: 0.3, color: col, t: 0, dur: 0.4, a: 0.9, solid: true }); this.lines.push({ x: e.x, z: e.z, face: Math.atan2(e.z2 - e.z, e.x2 - e.x), len: Math.hypot(e.x2 - e.x, e.z2 - e.z), w: 0.5, color: col, t: 0, dur: 0.3 }); Sfx.play('summon', { x: e.x2, z: e.z2, vol: 0.4 }); break; }
+        case 'foeMend': this.burst(e.x, 1.1, e.z, [0.5, 1, 0.5], 9, 1.6, 0.8, 0.15, 2); break;
+        case 'foeWard': { const v = this.enemyViews.get(e.id); if (v) { v.wardT = this.time + e.time; v.wardC = hexToRgb(e.color); } break; }
+        case 'foeJam': { const col = hexToRgb(e.color); for (const id of e.ids) { const t = w.towers.get(id), v = this.towerViews.get(id); if (v) { v.jamT = this.time + e.time; v.jamC = col; } if (t) this.burst(t.x, 2.2, t.z, col, 10, 2, 0.6, 0.14); } Sfx.play('fizzle', { x: e.x || 0, z: e.z || 0, vol: 0.4 }); break; }
+        case 'foeRoot': { const P = w.players.get(e.pid), col = hexToRgb(e.color); if (P && w.remote) P.hero.rootUntil = w.t + e.time; this.rings.push({ x: e.x, z: e.z, r0: 1.4, r1: 0.6, color: col, t: 0, dur: e.time, a: 0.85, follow: e.pid }); this.burst(e.x, 0.3, e.z, col, 20, 2.4, 0.8, 0.18, 3); if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.3, z: e.z, text: 'Rooted!', color: e.color, age: 0, life: 1, size: 15, dx: 0 }); break; }
+        case 'tombOpen': case 'tombLoot': this.burst(e.x, 1.2, e.z, [0.5, 1, 0.8], 60, 5, 1.4, 0.22, -1); for (const [a, b] of [[7, 0.7], [4, 1.1]]) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: a, color: [0.5, 1, 0.8], t: 0, dur: b, a: 0.95, solid: true }); this.lights.flash(e.x, e.z, 9, [0.5, 1, 0.8], 1, 1.2); this.shake = 0.5; Sfx.play(e.k === 'tombOpen' ? 'explosion' : 'levelup', { x: e.x, z: e.z }); break;
         case 'cleared': for (const P of w.players.values()) { const h = P.hero; this.rings.push({ x: h.x, z: h.z, r0: 0.3, r1: 9, color: [1, 0.85, 0.4], t: 0, dur: 1.4, a: 0.9, solid: true }); this.burst(h.x, 1, h.z, [1, 0.85, 0.4], 50, 5, 1.4, 0.2, -2); } Sfx.play('levelup'); break;
         case 'spikes': this.burst(e.x, 0.3, e.z, [0.75, 0.68, 0.55], 6, 2.2, 0.3, 0.14); if (Math.random() < 0.3) Sfx.play('thud', { x: e.x, z: e.z, vol: 0.3 }); break;
         default: break;
@@ -728,7 +777,7 @@ export class Scene {
     dt = Math.min(dt, 0.1);
     this.time += dt;
     this.updateParticles(dt);
-    this.updateSky(dt);
+    this.updateSky(dt); this.updateCritters(dt);
     for (const s of this.sectors) s.t += dt;
     keepIf(this.sectors, (s) => s.t < s.dur);
     for (const q of this.chevrons) { q.t += dt; const h = this.heroOf(q.pid); if (h) { q.x = h.x; q.z = h.z; } }
@@ -755,7 +804,7 @@ export class Scene {
     keepIf(this.floaters, (f) => f.age < f.life);
     if (this.floaters.length > 70) this.floaters.splice(0, this.floaters.length - 70); // a big fight: keep the newest numbers only
     this.shake = Math.max(0, this.shake - dt); this.hurt = Math.max(0, this.hurt - dt);
-    if (this.cavernView) this.cavernView.flash = Math.max(0, this.cavernView.flash - dt);
+    for (const q of this.cavViews || []) q.flash = Math.max(0, q.flash - dt); if (w.tomb && w.tomb.open !== this.tombOpen) this.showTomb();
 
     // views follow the simulation
     this.syncViews(dt);
@@ -790,11 +839,12 @@ export class Scene {
     for (const e of w.enemies.values()) {
       let v = this.enemyViews.get(e.id);
       if (!v) {
-        v = { id: e.id, model: this.lib.build(e.def.model), x: e.x, z: e.z, face: e.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, dying: -1, scale: e.scale, fly: e.def.fly || null, e };
+        const built = this.lib.build(e.def.model); for (const [slot, q] of Object.entries(e.def.equip || {})) { const it = this.data.items[q.item || q]; if (it) this.lib.attachItem(built, slot, q.model ? { ...it, model: q.model } : it); } // v39: some hold real weapons
+        v = { id: e.id, model: built, x: e.x, z: e.z, face: e.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, dying: -1, scale: e.scale, fly: e.def.fly || null, e };
         this.enemyViews.set(e.id, v);
       }
       const ox = v.x, oz = v.z;
-      v.x = e.x; v.z = e.z; v.e = e;
+      v.x = e.x; v.z = e.z; v.e = e; if (v.model.rig) this.heading(v, v.x - ox, v.z - oz, e.face, dt);
       v.face += angDiff(e.face, v.face) * Math.min(1, dt * 16);
       if (e.def.portal) { v.face = this.time * 1.1; if (Math.random() < dt * 9) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 1.6, 0.3 + Math.random() * 2, v.z + Math.sin(a) * 1.6, -Math.cos(a) * 1.5, 0.5, -Math.sin(a) * 1.5, 0.9, 0.15, [0.75, 0.5, 1], 0); } } // v35
       const sp = Math.hypot(v.x - ox, v.z - oz) / Math.max(dt, 1e-4);
@@ -815,6 +865,7 @@ export class Scene {
       v.windup = e.windupMax > 0 ? clamp(1 - e.windup / e.windupMax, 0, 1) * (e.windup > 0 ? 1 : 0) : 0;
       if (v.frozen && Math.random() < dt * 6) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random(), v.z + (Math.random() - 0.5) * 0.6, 0, -0.2, 0, 0.5, 0.12, [0.8, 0.95, 1], 0);
       else if (v.slowed && Math.random() < dt * 4) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.6, 0, -0.2, 0, 0.5, 0.1, [0.7, 0.92, 1], 0);
+      if (v.wardT > this.time && Math.random() < dt * 9) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 0.6 * v.scale, 0.3 + Math.random() * 1.3 * v.scale, v.z + Math.sin(a) * 0.6 * v.scale, 0, 0.3, 0, 0.45, 0.13, v.wardC, 0); } // v39: under a shieldbearer's cover
       if (v.stunned && Math.random() < dt * 8) { const a = this.time * 6; this.emit(v.x + Math.cos(a) * 0.4, (v.model.height || 1.6) * v.scale + 0.2, v.z + Math.sin(a) * 0.4, 0, 0, 0, 0.3, 0.1, [1, 0.95, 0.5], 0); }
     }
     for (const id of this.enemyViews.keys()) if (!w.enemies.has(id)) this.enemyViews.delete(id);
@@ -850,8 +901,8 @@ export class Scene {
     // towers
     for (const t of w.towers.values()) {
       let v = this.towerViews.get(t.id);
-      if (!v) { const k = this.towerKit(t.def.model); v = { id: t.id, kit: k, turret: k.turretSpec ? this.lib.build(k.turretSpec) : null, flash: 0, recoil: 0, aim: t.aim, built: 0 }; this.towerViews.set(t.id, v); }
-      v.t = t; v.flash = Math.max(0, v.flash - dt);
+      if (!v) { const k = this.towerKit(t.def.model); v = { id: t.id, kit: k, turret: k.turretSpec ? this.lib.build(k.turretSpec) : null, flash: 0, recoil: 0, aim: t.aim, built: 0 }; this.towerViews.set(t.id, v); this.clearSpot(t.x, t.z); }
+      v.t = t; v.flash = Math.max(0, v.flash - dt); if (v.jamT > this.time && Math.random() < dt * 12) { const a = Math.random() * TAU; this.emit(t.x + Math.cos(a) * 0.8, 0.8 + Math.random() * 1.8, t.z + Math.sin(a) * 0.8, 0, -0.4, 0, 0.5, 0.15, v.jamC, 0); } // v39: jammed
       if (t.evo > 0 && Math.random() < dt * Math.min(6, 0.8 + t.evo * 0.35)) { // evolved towers sparkle in their colour
         const c = v.evoCol || (v.evoCol = hexToRgb(t.def.color || '#ffd36b')), a = Math.random() * TAU;
         this.emit(t.x + Math.cos(a) * 0.7, 0.4 + Math.random() * 2.2, t.z + Math.sin(a) * 0.7, 0, 0.9, 0, 0.8, 0.1 + Math.min(0.08, t.evo * 0.004), c, 0);
@@ -955,6 +1006,7 @@ export class Scene {
    * and so is everyone when frames are slow (limbs never wait longer than 0.1 s).
    */
   poseMonster(v, lift) {
+    if (v.model.rig) { this.poseActor(v, v.x, v.z, v.face, v.scale, lift); return; } // v39: figures with knees and elbows (the Bandit Queen) are posed like heroes
     if (!v.flat || v.loading) { v.loading = v.model.loading; v.flat = flatten(v.model.root); } // again while a glTF model is still loading
     const F = v.flat, L = F.meshes, P = v.pose || (v.pose = { f: -9, t: 0, x: 0, y: 0, z: 0, scale: 0 }), f = this.frameNo;
     if (F.ready && this.crowded && ((f + v.id) & 1) && P.f === f - 1 && P.scale === v.scale && this.time - P.t < 0.1 && !v.e.boss && !v.act && !(v.windup > 0)) {
@@ -997,7 +1049,6 @@ export class Scene {
 
     // pose everything visible
     const actors = this._actors || (this._actors = []); actors.length = 0;
-    const cv = this.cavernView;
     // towers: the still parts are ONE baked mesh per tower type (one draw call), only the turret is a node tree
     const statics = this._statics || (this._statics = []); statics.length = 0;
     for (const v of this.towerViews.values()) {
@@ -1025,6 +1076,7 @@ export class Scene {
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
     for (const v of this.folk || []) if (this.inView(v.x, v.z, 120)) { this.poseActor(v, v.x, v.z, v.face, v.scale); actors.push({ root: v.model.root, flash: null }); }
+    for (const p of this.pets || []) if (this.inView(p.x, p.z, 60)) { this.posePet(p, m); actors.push({ root: p.model.root, flash: null }); } // v38: cats, dogs, hens, ducks
     const h = w.hero;
     this.frameNo = (this.frameNo || 0) + 1; this.crowded = this.seen > CROWD; this.seen = 0;
     for (const v of this.enemyViews.values()) {
@@ -1033,7 +1085,7 @@ export class Scene {
       const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : 0;
       this.poseMonster(v, lift);
       const ghost = v.ghost === undefined ? (v.ghost = (v.e.def.traits || []).includes('ethereal')) : v.ghost; // ethereal monsters are drawn see-through, after the solid world
-      actors.push({ root: v.model.root, meshes: v.flat.meshes, flash: this.tint(v), glow: 0, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
+      actors.push({ root: v.model.root, meshes: v.flat ? v.flat.meshes : null, flash: this.tint(v), glow: 0, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
     }
     for (const v of this.minionViews.values()) { // minions: tinted in their spell's colour; the effigy is see-through
       if (!this.inView(v.x, v.z, 120)) continue;
@@ -1057,12 +1109,12 @@ export class Scene {
       this.shadowBatching = !!r.inst;
       if (this.shadowBatching) (this.shadowBatch || (this.shadowBatch = new InstanceBatch())).reset();
       for (const ch of this.shadowChunks) if (ch.props) this.shadowDraw(ch.props, null); // props just off screen still throw shadows onto it
-      if (cv.geo) this.shadowDraw(cv.geo, null);
+      for (const q of this.cavViews) if (q.geo) this.shadowDraw(q.geo, null);
       for (const q of statics) this.shadowDraw(q.geo, q.m);
       // monsters cast a soft round blob, not a shadow per body part (all the blobs: one instanced draw)
       for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
       for (const q of this.puffs) if (q.t > 0 && q.eat < 0.7) { const k = q.r * (1 - q.eat * 0.6); mat4.compose(m, q.x, q.y, q.z, 0, 0, 0, k, k, k); this.shadowDraw(this.ball, m); }
-      this.drawBirds(m); // v23
+      this.drawBirds(m); this.drawCritters(m, true); // v23, v38
       if (this.shadowBatching) r.flushShadow(this.shadowBatch);
       this.shadowBatching = false;
       r.shadowEnd();
@@ -1071,12 +1123,13 @@ export class Scene {
     // the solid pass: every opaque mesh copy is queued and drawn per geometry (instanced) just before the effects
     this.batching = !!r.inst;
     if (this.batching) (this.batch || (this.batch = new InstanceBatch())).reset();
-    if (cv.geo) this.solidDraw(cv.geo, null, [1, 1, 1], cv.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
+    for (const q of this.cavViews) if (q.geo) this.solidDraw(q.geo, null, [1, 1, 1], q.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
     for (const q of statics) this.solidDraw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
     if (this.batching && r.comic) { r.cut(true); r.flushMain(this.batch); r.cut(false); this.batch.reset(); } // Comic: towers and the campsite open up too
     for (const a of actors) if (a.ghost) continue; else if (a.meshes) this.drawMonster(a.meshes, a.flash); else this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
     const ga = this.ghostActors && this.ghostActors !== actors ? this.ghostActors : (this.ghostActors = []); ga.length = 0; for (const a of actors) if (a.ghost) ga.push(a);
 
+    this.drawCritters(m, false);
     // projectiles
     for (const p of w.projs) {
       if (p.model) {
@@ -1095,7 +1148,7 @@ export class Scene {
     }
     // arrow rain
     for (const f of this.falls) {
-      if (f.t > f.dur) continue;
+      if (f.t > f.dur || f.t < 0) continue;
       const im = this.model(f.model || 'proj_arrow'), k = f.t / f.dur;
       mat4.compose(m, f.x, 6 * (1 - k) + 0.3, f.z, 0, 0, -Math.PI / 2, 1, 1, 1);
       updateWorld(im.root, m);
@@ -1386,8 +1439,7 @@ export class Scene {
     this.drawChevrons(ctx);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
-      const c = w.cavern, [sx, sy] = r.project(c.x, 3.6, c.z);
-      this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347');
+      for (const c of w.caverns) { const [sx, sy] = r.project(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
     }
     // heroes: health, and the names of the other players
     for (const P of w.players.values()) {
@@ -1454,4 +1506,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods);

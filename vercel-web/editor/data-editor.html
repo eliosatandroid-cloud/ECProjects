@@ -47,7 +47,7 @@
     <div id="welcome" class="welcome" hidden>
       <h2>Data Editor</h2>
       <p>Edits towers, monsters, hero skills, classes, regions, gems, items and the game rules (damage types, monster traits, crit effects, enchanted monsters).</p>
-      <p><b>Open the game folder</b> (Chrome or Edge) to save straight into the game: <code>data/index.json</code>, <code>data/bundle.json</code> and the version in <code>sw.js</code> are rewritten too, so a reload of the game shows the change. The single offline HTML is only rebuilt by <code>node tools/build.js</code>.</p>
+      <p><b>Open the game folder</b> (Chrome or Edge) to save straight into the game: <code>data/index.json</code>, <code>data/bundle.bin</code> and the version in <code>sw.js</code> are rewritten too, so a reload of the game shows the change. The single offline HTML is only rebuilt by <code>node tools/build.js</code>.</p>
       <p><button class="primary" id="w-open">Open game folder…</button> <button id="w-reopen">Reopen last</button></p>
     </div>
   </div>
@@ -57,7 +57,7 @@
 // Opened from a server: the live modules. Opened by double-click (file://), where browsers block modules: the same code as one plain script (made by tools/build.js).
 (function () {
   var s = document.createElement('script');
-  if (location.protocol === 'file:') s.src = 'built/data-editor.js'; else { s.type = 'module'; s.src = 'data-editor.js'; }
+  if (true) s.src = 'built/data-editor.js'; else { s.type = 'module'; s.src = 'data-editor.js'; }
   s.onerror = function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#7c1724;color:#fff;padding:12px 16px;font:15px system-ui'; d.textContent = 'The editor could not start: ' + s.src + ' is missing. Unzip the whole game folder first (do not open it inside the zip), then try again.'; document.body.appendChild(d); };
   document.body.appendChild(s);
 })();

@@ -1,4 +1,6 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
+import { mapArt, VIEW } from './worldmap.js';
+import { outline } from './shape.js';
 import { rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { nightOpen } from './night.js';
 import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
@@ -233,36 +235,18 @@ export class UI {
       roads += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="road${open ? ' open' : ''}${r.soon ? ' soon' : ''}"/>`;
     }
     // the way on into the uncharted east
-    const last = withMap.filter((r) => r.campaign).sort((a, b) => b.campaign - a.campaign)[0];
-    if (last) { const [x, y] = pos(last); roads += `<path d="M${x} ${y} Q ${x + 8} ${y - 6} 46 ${30}" class="road soon"/>`; }
+    const last = withMap.find((r) => r.onward);
+    if (last) { const [x, y] = pos(last); roads += `<path d="M${x} ${y} Q ${x + 8} ${y - 6} 47 ${30}" class="road soon"/>`; }
     let nodes = '';
     for (const r of withMap) {
       const [x, y] = pos(r), open = regionUnlocked(D, P, r), cl = cleared(r) >= 10, sel = r.id === this.mapFocus;
       const cls = r.soon ? 'soon' : open ? (cl ? 'done' : 'open') : 'locked';
-      nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" y="-2.3">${esc(r.name)}</text></g>`;
+      nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" x="${(r.map.label || [0, -2.3])[0]}" y="${(r.map.label || [0, -2.3])[1]}">${esc(r.name)}</text></g>`;
     }
     const [hx, hy] = home && home.map ? pos(home) : [6, 4];
-    const V = this.mapView || (this.mapView = { x: 0, y: 0, w: 100 });
+    const V = this.mapView || (this.mapView = { ...VIEW });
     const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${V.w * 0.625}" preserveAspectRatio="xMidYMid meet" class="wmap">
-      <defs>
-        <pattern id="wm-hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="rgba(60,50,30,.18)" stroke-width=".35"/></pattern>
-        <radialGradient id="wm-fog" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#d9cdb0" stop-opacity=".2"/><stop offset="1" stop-color="#bfb193" stop-opacity=".85"/></radialGradient>
-      </defs>
-      <rect x="0" y="0" width="100" height="62.5" class="paper"/>
-      <path class="sea" d="M100 0 L100 62.5 L70 62.5 Q74 56 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 Z"/>
-      <path class="land-forest" d="M2 22 Q6 16 14 18 Q24 15 31 21 Q36 28 33 36 Q30 46 22 48 Q12 51 5 47 Q0 40 2 30 Z"/>
-      <path class="land-forest" d="M15 6 Q22 4 25 9 Q24 14 18 14 Q13 12 15 6 Z"/>
-      <path class="land-rock" d="M2 56 Q8 50 16 52 Q26 49 38 52 Q44 56 42 61 L2 61 Z"/>
-      <g class="mtn">${[[21, 13], [25, 11.5], [28.5, 13.2], [32, 11.8], [18, 12.4]].map(([x, y]) => `<path d="M${x - 2.4} ${y + 1.8} L${x} ${y - 2.4} L${x + 2.4} ${y + 1.8} Z"/><path class="snow" d="M${x - 0.8} ${y - 1} L${x} ${y - 2.4} L${x + 0.8} ${y - 1} Z"/>`).join('')}</g>
-      <g class="mtn">${[[12, 40], [15, 42], [26, 41], [29.5, 39]].map(([x, y]) => `<path d="M${x - 1.8} ${y + 1.3} L${x} ${y - 1.8} L${x + 1.8} ${y + 1.3} Z"/>`).join('')}</g>
-      <path class="river" d="M0 33 Q6 34 9 31 Q13 27 19 29 Q24 31 28 27 Q31 24 36 25"/>
-      <g class="trees">${Array.from({ length: 46 }, (_, k) => { const a = k * 2.399, rr = 3 + (k % 9) * 1.45, x = 17 + Math.cos(a) * rr * 1.2, y = 32 + Math.sin(a) * rr * 0.72; return `<path d="M${x.toFixed(2)} ${(y - 1).toFixed(2)} l.7 1.5 h-1.4 Z"/>`; }).join('')}</g>
-      <g class="uncharted"><rect x="44" y="10" width="54" height="47" rx="2" class="fogbox"/><rect x="44" y="10" width="54" height="47" rx="2" fill="url(#wm-hatch)"/>
-        <path class="land-sand" d="M54 38 Q60 34 68 38 Q72 44 66 48 Q58 50 54 45 Z"/><g class="mtn dim">${[[62, 22], [65.5, 20.5], [69, 22.4], [72, 21]].map(([x, y]) => `<path d="M${x - 2} ${y + 1.6} L${x} ${y - 2} L${x + 2} ${y + 1.6} Z"/>`).join('')}</g>
-        <text x="71" y="14" class="unc-title">Uncharted lands</text><text x="71" y="16.6" class="unc-sub">More of the campaign is on its way</text>
-        ${[['Frostpeak Pass', 52, 18], ['Sunken Marsh', 56, 53], ['The Black Citadel', 90, 22]].map(([n, x, y]) => `<g transform="translate(${x} ${y})" class="node fake"><circle r="1.2" class="ring"/><text class="lbl" y="-1.9">${n}</text></g>`).join('')}
-      </g>
-      <path class="sea-edge" d="M100 0 L100 62.5 L70 62.5 Q74 56 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0 Z" fill="none"/>
+      ${mapArt()}
       <g class="roads">${roads}</g>
       <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">Haven</text></g>
       <g class="nodes">${nodes}</g>
@@ -285,7 +269,7 @@ export class UI {
     const card = $('mission-card');
     card.innerHTML = `${f.campaign ? `<div class="mc-num">Mission ${f.campaign}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
       ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>At night</b>: ${esc(this.nightNote())}. Lamps and fires show the towers what is coming.</p>` : ''}<p>${esc(f.description || '')}</p>
-      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}${won(f.id + ':') ? '<span class="ok">✓ Portals destroyed</span>' : ''}${nightBest(f) ? `<span>🌙 Best wave ${nightBest(f)}</span>` : ''}${won(f.id + '~night:') ? '<span class="ok">✓ Night cleared</span>' : ''}</div>
+      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${f.defendPoints ? `<span class="warn">Defend ${f.defendPoints.length} points: lose one and it is over</span>` : ''}${f.tomb ? '<span>Tomb with treasure</span>' : ''}${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}${won(f.id + ':') ? '<span class="ok">✓ Portals destroyed</span>' : ''}${nightBest(f) ? `<span>🌙 Best wave ${nightBest(f)}</span>` : ''}${won(f.id + '~night:') ? '<span class="ok">✓ Night cleared</span>' : ''}</div>
       ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : '<div class="mc-ready">Ready: set the difficulty below and press Start.</div>'}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
@@ -295,14 +279,15 @@ export class UI {
 
   /** v17: zoom (wheel, pinch, buttons) and drag on the world map; the view is a viewBox kept between redraws. */
   setMapView(z, fx = 0.5, fy = 0.5) {
-    const V = this.mapView, w = Math.max(18, Math.min(100, V.w / z)), h = w * 0.625;
+    const V = this.mapView, w = Math.max(18, Math.min(VIEW.w, V.w / z)), h = w * 0.625;
     const cx = V.x + V.w * fx, cy = V.y + V.w * 0.625 * fy;
-    V.x = Math.max(0, Math.min(100 - w, cx - w * fx)); V.y = Math.max(0, Math.min(62.5 - h, cy - h * fy)); V.w = w;
+    this.clampMap(cx - w * fx, cy - h * fy, w); V.w = w;
     const svg = $('world-map').querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${h}`);
   }
+  clampMap(x, y, w) { const V = this.mapView; V.x = Math.max(VIEW.x, Math.min(VIEW.x + VIEW.w - w, x)); V.y = Math.max(VIEW.y, Math.min(VIEW.y + (VIEW.w - w) * 0.625, y)); }
   wireMapZoom() {
     const host = $('world-map');
-    host.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = +b.dataset.wz; if (!k) { this.mapView = { x: 0, y: 0, w: 100 }; this.setMapView(1); } else this.setMapView(k > 0 ? 1.4 : 1 / 1.4); }));
+    host.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const k = +b.dataset.wz; if (!k) { this.mapView = { ...VIEW }; this.setMapView(1); } else this.setMapView(k > 0 ? 1.4 : 1 / 1.4); }));
     if (host.dataset.zoomWired) return;
     host.dataset.zoomWired = '1';
     // where a screen point falls inside the drawn map (0..1 across and down), letterboxing allowed for
@@ -322,7 +307,7 @@ export class UI {
       if (moved < 6) return;
       this.mapDragged = true;
       const [, , wpx] = frac(e.clientX, e.clientY), V = this.mapView, k = V.w / wpx;
-      V.x = Math.max(0, Math.min(100 - V.w, V.x - dx * k)); V.y = Math.max(0, Math.min(62.5 - V.w * 0.625, V.y - dy * k));
+      this.clampMap(V.x - dx * k, V.y - dy * k, V.w);
       const svg = host.querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * 0.625}`);
     });
     const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { last = null; setTimeout(() => { this.mapDragged = false; }, 0); } };
@@ -332,7 +317,7 @@ export class UI {
   /** v35: is the picked mission set to night (and open at night)? */
   nightOn(id = this.regionSel || (this.P.last || {}).region) { return !!((this.P.last || {}).night && nightOpen(this.data, this.P, this.data.regions[id])); }
   coopNightOn() { return !!(this.coopNight && nightOpen(this.data, this.P, this.data.regions[this.coopRegion])); }
-  nightNote(short) { const N = this.data.game.night || {}; return short ? 'For every player' : `Towers see ${Math.round((1 - (N.towerRange === undefined ? 0.8 : N.towerRange)) * 100)}% less far in the dark · monsters ${Math.round(((N.monsterHp || 1) - 1) * 100)}% tougher · ${N.enchanted || 2}× the enchanted ones`; }
+  nightNote(short) { const N = this.data.game.night || {}; return short ? 'For every player' : `Towers see ${Math.round((1 - (N.towerRange === undefined ? 0.8 : N.towerRange)) * 100)}% less far in the dark · one more kind of monster joins in · monsters ${Math.round(((N.monsterHp || 1) - 1) * 100)}% tougher · ${N.enchanted || 2}× the enchanted ones`; }
 
   /** The save keeps the map and difficulty picked last (also before a run is started). */
   rememberPick() { this.P.last = { ...(this.P.last || {}), region: this.regionSel, difficulty: this.diff }; saveProfile(this.P); }
@@ -376,33 +361,33 @@ export class UI {
   }
 
   drawMini(cv, r) {
-    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, g = r.ground || {};
-    ctx.fillStyle = r.sky || '#334'; ctx.fillRect(0, 0, W, H);
-    const s = H * 0.78, ox = (W - s) / 2, oy = (H - s) / 2;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, g = r.ground || {}, isle = r.shape && r.shape.outside === 'void';
+    ctx.fillStyle = r.shape && !isle ? g.edge || '#334' : r.sky || '#334'; ctx.fillRect(0, 0, W, H);
+    const s = H * 0.84, ox = (W - s) / 2, oy = (H - s) / 2, h = s / 2, mx = ox + h, my = oy + h;
+    if (isle) { ctx.fillStyle = '#c8b0ff'; for (let i = 0; i < 60; i++) ctx.fillRect((i * 97.3) % W, (i * 53.7) % H, 1.6, 1.6); }
     if (r.sea === 'north') { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.fillRect(0, 0, W, oy + 4); }
-    ctx.fillStyle = g.color || '#556'; ctx.fillRect(ox, oy, s, s);
-    ctx.strokeStyle = g.edge || '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, s, s);
-    // v16 features: mountain sides, the cliff drop, pools, a palisade
-    const band = (side, col, d) => { ctx.fillStyle = col; if (side === 'n') ctx.fillRect(ox, oy, s, d); else if (side === 's') ctx.fillRect(ox, oy + s - d, s, d); else if (side === 'w') ctx.fillRect(ox, oy, d, s); else ctx.fillRect(ox + s - d, oy, d, s); };
-    for (const m of r.mountains || []) band(m.side, m.color2 || '#857c70', s * 0.07);
-    if (r.drop) { band(r.drop.side, (r.drop.valley || '#4a6a42'), s * (0.5 - (r.drop.at || 0) / 2)); }
-    if (r.pools) { ctx.fillStyle = (r.water && r.water.color2) || '#2e6a8c'; for (const [px, py, pr] of [[0.25, 0.3, 0.08], [0.7, 0.25, 0.06], [0.72, 0.68, 0.09], [0.3, 0.75, 0.06]]) { ctx.beginPath(); ctx.ellipse(ox + px * s, oy + py * s, pr * s, pr * s * 0.7, 0, 0, Math.PI * 2); ctx.fill(); } }
-    if ((r.rows || []).length) { const zz = oy + (((r.start || [0, 0])[1] + 1) / 2) * s; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
-    // a few props
-    let seed = r.id.length * 97;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    const dens = (r.props || []).filter((p) => p.zone === 'inside' && p.blocks).reduce((a, p) => a + (p.density || 0), 0);
+    // v39: the outline as the levels have it (an example: every battle makes its own)
+    let seed = r.id.length * 97 + r.id.charCodeAt(0); const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const O = r.shape ? outline(r.shape, rand).P : [[-1, -1], [1, -1], [1, 1], [-1, 1]], edge = () => { ctx.beginPath(); O.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](mx + x * h, my + y * h)); ctx.closePath(); };
+    const hit = (p) => { if (!r.shape || Math.hypot(p[0], p[1]) < 0.8) return [mx + p[0] * h, my + p[1] * h]; const a = Math.atan2(p[1], p[0]); let b = 1; for (let i = 0; i < O.length; i++) { const A = O[i], B = O[(i + 1) % O.length], dx = B[0] - A[0], dy = B[1] - A[1], den = Math.cos(a) * dy - Math.sin(a) * dx; if (Math.abs(den) < 1e-6) continue; const t = (A[0] * dy - A[1] * dx) / den, u = (A[0] * Math.sin(a) - A[1] * Math.cos(a)) / den; if (t > 0 && u >= 0 && u <= 1) b = t; } return [mx + Math.cos(a) * b * h, my + Math.sin(a) * b * h]; };
+    for (const m of r.mountains || []) { const a = { n: [ox - 40, 0, s + 80, my - h * 0.5], s: [ox - 40, my + h * 0.5, s + 80, H], w: [0, 0, mx - h * 0.5, H], e: [mx + h * 0.5, 0, W, H] }[m.side]; if (a) { ctx.fillStyle = m.color2 || '#857c70'; ctx.fillRect(...a); } }
+    ctx.save(); edge(); ctx.fillStyle = g.color || '#556'; ctx.fill(); ctx.clip();
+    if (r.drop) { const d = s * (0.5 - (r.drop.at || 0) / 2), a = { n: [ox, oy, s, d], s: [ox, oy + s - d, s, d], w: [ox, oy, d, s], e: [ox + s - d, oy, d, s] }[r.drop.side]; ctx.fillStyle = r.drop.valley || '#4a6a42'; ctx.fillRect(...a); }
+    const wc = (r.water && r.water.color2) || '#2e6a8c';
+    if (r.pools) { ctx.fillStyle = wc; for (const [px, py, pr] of [[0.3, 0.32, 0.08], [0.7, 0.3, 0.06], [0.7, 0.68, 0.09], [0.32, 0.72, 0.06]]) { ctx.beginPath(); ctx.ellipse(ox + px * s, oy + py * s, pr * s, pr * s * 0.7, 0, 0, Math.PI * 2); ctx.fill(); } }
+    if (r.river) { ctx.fillStyle = wc; ctx.fillRect(ox, my - s * 0.075, s, s * 0.15); ctx.fillStyle = '#c4beb0'; ctx.fillRect(mx - s * 0.035, my - s * 0.09, s * 0.07, s * 0.18); }
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; const dens = (r.props || []).filter((p) => p.zone === 'inside' && p.blocks).reduce((a, p) => a + (p.density || 0), 0);
     for (let i = 0; i < dens * 900; i++) { ctx.beginPath(); ctx.arc(ox + rand() * s, oy + rand() * s, 3, 0, Math.PI * 2); ctx.fill(); }
-    const P = (n) => [ox + ((n[0] + 1) / 2) * s, oy + ((n[1] + 1) / 2) * s];
-    const [cx, cy] = P(r.start || [0, 0]);
-    // paths from gates
+    ctx.restore(); edge(); ctx.strokeStyle = isle ? '#8a6ae0' : 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.stroke();
+    if ((r.rows || []).length) { const zz = my + (r.start || [0, 0])[1] * h; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
+    // where they come from, what you defend
+    const pts = (r.defendPoints ? r.defendPoints.map((q) => q.at) : [r.start || [0, 0]]).map((p) => [mx + p[0] * h, my + p[1] * h]), G = Object.values(r.gates || {}).map(hit);
     ctx.strokeStyle = 'rgba(255,120,80,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-    for (const gp of Object.values(r.gates || {})) { const [gx, gy] = P(gp); ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(cx, cy); ctx.stroke(); }
+    for (const [gx, gy] of G) { const [cx, cy] = pts.slice().sort((a, b) => Math.hypot(a[0] - gx, a[1] - gy) - Math.hypot(b[0] - gx, b[1] - gy))[0]; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(cx, cy); ctx.stroke(); }
     ctx.setLineDash([]);
-    for (const gp of Object.values(r.gates || {})) { const [gx, gy] = P(gp); ctx.fillStyle = '#ff5a3a'; ctx.beginPath(); ctx.arc(gx, gy, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#2a0a05'; ctx.lineWidth = 2; ctx.stroke(); }
-    ctx.fillStyle = '#ffcf5a'; ctx.strokeStyle = '#3a2a05'; ctx.lineWidth = 2;
-    ctx.fillRect(cx - 8, cy - 8, 16, 16); ctx.strokeRect(cx - 8, cy - 8, 16, 16);
+    for (const [gx, gy] of G) { ctx.fillStyle = '#ff5a3a'; ctx.beginPath(); ctx.arc(gx, gy, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#2a0a05'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (r.tomb) { const [x, y] = [mx + r.tomb.at[0] * h, my + r.tomb.at[1] * h]; ctx.fillStyle = '#8affc8'; ctx.strokeStyle = '#0a3a28'; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 8, y); ctx.lineTo(x, y + 9); ctx.lineTo(x - 8, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#ffcf5a'; ctx.strokeStyle = '#3a2a05'; ctx.lineWidth = 2; for (const [cx, cy] of pts) { ctx.fillRect(cx - 7, cy - 7, 14, 14); ctx.strokeRect(cx - 7, cy - 7, 14, 14); }
   }
 
   /* ------------------------------------------------------------ hero */
@@ -1070,6 +1055,7 @@ export class UI {
         ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
         ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
         ['skyShadows', 'Cloud and bird shadows', 'check', '', 'Cloud shadows drift slowly over the land, and now and then a few birds fly over. (Birds need Shadows on.)'],
+        ['critters', 'Small animals', 'check', '', 'Butterflies, birds, rabbits, fireflies and bats turn up now and then; cats and dogs live in the village. Only for looks.'],
         ['lamps', 'Light sources', 'check', '', 'Dark caves lit by camp fires, lanterns, towers and spells. Off: the caves are bright everywhere, as before.'],
         ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
         ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
@@ -1459,8 +1445,10 @@ export class UI {
     $('hud-xp').style.width = `${Math.min(100, (h.xp / w.xpNeeded()) * 100)}%`;
     $('hud-level').textContent = h.level;
     if (this.hudT <= 0) { const rc = w.repairAllCost(); $('repair-cost').textContent = rc ? `🪙 ${fmt(rc)}` : 'Repair'; $('repair-btn').classList.toggle('need', rc > 0); }
-    $('hud-cavern').style.width = `${(w.cavern.hp / w.cavern.maxHp) * 100}%`;
-    { const lab = (w.region.defend && w.region.defend.name) || 'Cavern', el = document.querySelector('.cav-label'); if (el && el.textContent !== lab) el.textContent = lab; }
+    { // v39: one bar for every defended point
+      const box = document.querySelector('.cav'), key = w.caverns.map((c) => c.name).join('|'); if (this.cavKey !== key) { this.cavKey = key; box.innerHTML = w.caverns.map((c) => `<div class="cav-label">${esc(c.name)}</div><div class="cav-bar"><i></i></div>`).join(''); box.classList.toggle('two', w.caverns.length > 1); this.cavBars = [...box.querySelectorAll('i')]; }
+      w.caverns.forEach((c, i) => { this.cavBars[i].style.width = `${(c.hp / c.maxHp) * 100}%`; this.cavBars[i].classList.toggle('low', c.hp < c.maxHp * 0.35); });
+    }
     if (this.game.minimap) this.game.minimap.update(w, dt);
     const ws = w.waveState; let foes = 0; for (const e of w.enemies.values()) if (!e.def.portal) foes++; // (portals are not counted)
     if (ws.phase === 'break') {
@@ -1616,7 +1604,7 @@ export class UI {
   showPortals(n, w) {
     const one = n === 1, nm = one ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1);
     $('portals-title').textContent = one ? `The ${nm} is weakened!` : `The ${nm} are weakened!`;
-    $('portals-text').innerHTML = `<p>With their champion gone, the ${nm} the monsters come from can be <b>destroyed</b>.</p><ul><li>Walk up to ${one ? 'it' : 'one'} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.</li><li>${one ? 'It gives' : 'Each one gives'} every player <b>1 random gem</b>.</li><li>Destroy ${one ? 'it' : `all <b>${n}</b>`} and the level is <b>cleared</b>.</li><li>Not done yet? Leave ${one ? 'it' : 'one'} standing and fight wave after wave, for as long as you can.</li></ul>`;
+    $('portals-text').innerHTML = `<p>With their champion gone, the ${nm} the monsters come from can be <b>destroyed</b>.</p><ul><li>Walk up to ${one ? 'it' : 'one'} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.</li><li>${one ? 'It gives' : 'Each one gives'} every player <b>1 random gem</b>.</li><li>Destroy ${one ? 'it' : `all <b>${n}</b>`} and ${w.tomb ? 'the <b>tomb opens</b>: walk up to it and take what lies inside. Then the level is <b>cleared</b>' : 'the level is <b>cleared</b>'}.</li><li>Not done yet? Leave ${one ? 'it' : 'one'} standing and fight wave after wave, for as long as you can.</li></ul>`;
     $('portals').classList.remove('hidden'); this.popOpen = true;
     clearTimeout(this.popT); if (this.game.mode !== 'solo') this.popT = setTimeout(() => this.closePortals(), 14000);
   }
@@ -1626,7 +1614,7 @@ export class UI {
 
   showOver(over, record, unlocked) {
     const D = this.data;
-    $('over-title').textContent = { hero: 'Your hero has fallen', heroes: 'Every hero has fallen', cleared: 'Level cleared!', quit: 'Run ended', host: 'The game ended' }[over.reason] || 'The cavern has fallen';
+    $('over-title').textContent = { hero: 'Your hero has fallen', heroes: 'Every hero has fallen', cleared: 'Level cleared!', quit: 'Run ended', host: 'The game ended' }[over.reason] || `${over.what || 'The cavern'} has fallen`;
     $('again-btn').textContent = this.game.mode === 'host' ? 'Back to the lobby' : this.game.mode === 'client' ? (this.game.session && this.game.session.link ? 'Back to the lobby' : 'Co-op menu') : 'Play again';
     const m = Math.floor(over.time / 60), s = Math.floor(over.time % 60);
     $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)}${over.night ? ' at night' : ''} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +

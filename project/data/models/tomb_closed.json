@@ -1,0 +1,18 @@
+{
+  "id": "tomb_closed",
+  "note": "Sealed as long as a temple portal stands.",
+  "parts": [
+    {"shape":"box","pos":[0,0.12,0],"size":[3.7,0.24,3.7],"color":"#858e80"},
+    {"shape":"box","pos":[-0.2,1.1,0],"size":[2.6,1.8,2.8],"color":"#9aa394"},
+    {"shape":"box","pos":[-0.2,2.1,0],"size":[3.0,0.24,3.2],"color":"#858e80"},
+    {"shape":"cone","pos":[-0.2,2.7,0],"rot":[0,45,0],"radius":2.1,"height":1.0,"detail":4,"color":"#b0b8a8"},
+    {"shape":"box","pos":[1.14,1.0,1.0],"size":[0.3,1.7,0.4],"color":"#b0b8a8"},
+    {"shape":"box","pos":[1.14,1.0,-1.0],"size":[0.3,1.7,0.4],"color":"#b0b8a8"},
+    {"shape":"box","pos":[1.14,1.98,0],"size":[0.36,0.3,2.5],"color":"#b0b8a8"},
+    {"shape":"ico","pos":[-1.3,2.3,1.0],"radius":0.5,"detail":0,"scale":[1.3,0.4,1],"facet":true,"color":"#5d8a3e"},
+    {"shape":"ico","pos":[1.2,0.35,1.6],"radius":0.36,"detail":0,"scale":[1.2,0.5,1],"facet":true,"color":"#5d8a3e"},
+    {"shape":"box","pos":[1.18,0.95,0],"size":[0.16,1.6,1.62],"color":"#858e80"},
+    {"shape":"torus","pos":[1.27,1.05,0],"rot":[0,90,0],"radius":0.42,"tube":0.05,"detail":12,"color":"#6d7668"},
+    {"shape":"octa","pos":[1.28,1.05,0],"radius":0.14,"glow":0.3,"color":"#4a7a68"}
+  ]
+}

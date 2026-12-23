@@ -1,0 +1,18 @@
+{
+  "id": "critter_rabbit",
+  "note": "A wild rabbit; the game gives it its colour.",
+  "parts": [
+    {"shape":"ellipsoid","pos":[-0.03,0.15,0],"radii":[0.17,0.13,0.11],"detail":7,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[0.15,0.25,0],"radii":[0.085,0.08,0.07],"detail":7,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[0.1,0.4,0.035],"rot":[6,0,14],"radii":[0.028,0.11,0.02],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[0.1,0.4,-0.035],"rot":[-6,0,14],"radii":[0.028,0.11,0.02],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"octa","pos":[-0.2,0.17,0],"radius":0.055,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[0.06,0.04,0.06],"radii":[0.08,0.035,0.03],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[0.06,0.04,-0.06],"radii":[0.08,0.035,0.03],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[-0.08,0.05,0.09],"radii":[0.1,0.045,0.035],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"ellipsoid","pos":[-0.08,0.05,-0.09],"radii":[0.1,0.045,0.035],"detail":5,"facet":true,"color":"#ffffff"},
+    {"shape":"octa","pos":[0.2,0.275,0.05],"radius":0.016,"color":"#1c1a1e"},
+    {"shape":"octa","pos":[0.2,0.275,-0.05],"radius":0.016,"color":"#1c1a1e"},
+    {"shape":"octa","pos":[0.235,0.245,0],"radius":0.014,"color":"#d88a8a"}
+  ]
+}

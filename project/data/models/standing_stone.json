@@ -1,0 +1,11 @@
+{
+  "id": "standing_stone",
+  "note": "An old stone with a rune that still glows a little.",
+  "lamp": {"color": "#8fe8d0", "r": 2.4, "power": 0.35},
+  "parts": [
+    {"shape":"loft","pos":[0,0,0],"rot":[3,20,4],"rings":[[-0.1,0.5,0.3],[0.6,0.46,0.28],[1.5,0.38,0.24],[2.1,0.22,0.16]],"detail":6,"smooth":1,"facet":true,"color":"#80857f"},
+    {"shape":"box","pos":[0.0,1.35,0.27],"rot":[3,20,4],"size":[0.07,0.5,0.05],"glow":0.55,"color":"#9fe0d0"},
+    {"shape":"box","pos":[0.0,1.5,0.27],"rot":[3,20,40],"size":[0.3,0.07,0.05],"glow":0.55,"color":"#9fe0d0"},
+    {"shape":"ico","pos":[0.55,0.12,0.3],"rot":[30,30,5],"radius":0.25,"detail":0,"scale":[1,0.6,1],"facet":true,"color":"#5d8a3e"}
+  ]
+}

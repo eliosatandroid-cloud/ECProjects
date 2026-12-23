@@ -139,6 +139,14 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v38: A Living World
+
+* Scenery: `tools/gen_props.py` writes the models (trees, groves, rocks, wrecks, plants, village things, animals). `data/props.json` holds *sets* (variants for one rule) and *scenes* (things that belong together). The rules for placing them are in `js/scenery.js`; which level uses what: `"props"` in `data/regions/*.json`.
+* The village (`data/regions/village.json`) is 64 m wide. `"pets"`: its cats, dogs, hens and ducks. Thin things have `"blocks": false`, because anything that blocks takes a whole 2 m tile.
+* Small animals: `js/critters.js`, `"critters"` in a region and in `game.json`. Looks only: not part of the rules, not sent to co-op partners.
+* Drawing: `proto()` and `bake()` in `js/gl/model.js` leave out faces that never show at the game's fixed camera angle or are buried in another part, and sort what throws a shadow to the front. Grass (`"soft": true`) is lit like the ground, has no ink lines and no shadow.
+* Size: `data/bundle.bin` (zipped) takes the place of `data/bundle.json`; the offline file unpacks itself; the website's editors read one file (`data/files.bin`); `tools/compact_models.js` writes big models with one part per line.
+
 ## New in v37: Hammer and Gears
 
 * The Engineer: `data/classes/engineer.json`, his attacks, skills, trees and all hammers are written by `tools/gen_engineer_class.py`, his model by `tools/gen_engineer.py`. Rules: `js/engineer.js` (Tower Overdrive, Quick Fix, Slam, tower cards).
@@ -172,7 +180,7 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
 
 * One head for all heroes: the shape `"head"` (`js/gl/geometry.js`) with a brow, nose, lips and chin.
 * Painted faces: `art/faces/*.svg`, one picture per hero with two halves (eyes open, eyes closed). `tools/paint_faces.py` draws them; you can also edit them in any drawing program.
-* `painted_head()` and `closer()` in `tools/anime_kit.py` put them on the generated heroes. The Model editor packs pictures into `data/bundle.json` when it saves.
+* `painted_head()` and `closer()` in `tools/anime_kit.py` put them on the generated heroes. The Model editor packs pictures into `data/bundle.bin` when it saves.
 
 ## New in v33: Light and Wind
 
@@ -335,7 +343,7 @@ Everything here is optional (Settings, Display). With *Graphics: Classic* and *E
   colour (draw textures in light greys). **SVG textures work**: they are drawn to a 256 × 256 canvas once and then used like any image.
 * **Icons & textures editor** (`editor/svg-editor.html`): see Editors below. Starter textures are in `art/textures/`
   (bricks, planks, stone, scales) and a sample icon in `art/icons/`.
-* `node tools/build.js` packs every picture used in the data into `data/bundle.json`, so the offline file and the Vercel build need
+* `node tools/build.js` packs every picture used in the data into `data/bundle.bin`, so the offline file and the Vercel build need
   no extra files. Pictures that are not used anywhere are not packed.
 
 ## New in v17: The Village Update, part 2
@@ -414,14 +422,14 @@ Open `http://localhost:8080/editor/` (after `start.sh` / `start.bat`) or `/edito
   otherwise it downloads the file. Files made here re-open with all their layers; other SVGs open as one picture layer.
 
 No data is packed into the editors: they read the live `data/` folder. In **Chrome or Edge** press *Open game folder…*: saving writes
-into `data/` and also rewrites `data/index.json`, `data/bundle.json` and `sw.js`'s version, so a reload of the game shows the change.
+into `data/` and also rewrites `data/index.json`, `data/bundle.bin` and `sw.js`'s version, so a reload of the game shows the change.
 Opened from a server without a folder, they are read-only and Save downloads the files. The editors need to be opened through a server
 (not by double-clicking the file). `node tools/build.js` is still needed for the single offline HTML file.
 
 ## Everything is JSON
 
 All content lives in `data/` (one file per thing). See **DATA_GUIDE.md**. After editing, run `node tools/build.js`
-(or `start.bat`) to refresh `data/bundle.json`, the offline file and the service worker version. While editing, open
+(or `start.bat`) to refresh `data/bundle.bin`, the offline file and the service worker version. While editing, open
 `http://localhost:8080/?dev` to load the single JSON files directly (just reload the page, no build needed).
 
 ## Files

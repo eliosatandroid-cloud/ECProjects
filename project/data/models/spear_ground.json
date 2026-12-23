@@ -1,0 +1,7 @@
+{
+  "id": "spear_ground",
+  "parts": [
+    {"shape":"ico","pos":[0,0.02,0],"radius":0.16,"detail":0,"scale":[1,0.35,1],"color":"#6e5638"},
+    {"pos":[0,0.8,0],"rot":[14,40,-16],"children":[{"shape":"cylinder","pos":[0,0,0],"radiusTop":0.026,"radiusBottom":0.03,"height":1.7,"detail":5,"color":"#7a5430"},{"shape":"cone","pos":[0,0.95,0],"radius":0.07,"height":0.3,"detail":4,"color":"#b9c0c8"},{"shape":"cylinder","pos":[0,0.76,0],"radiusTop":0.045,"radiusBottom":0.045,"height":0.08,"detail":5,"color":"#a83a30"}]}
+  ]
+}

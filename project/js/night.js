@@ -22,8 +22,9 @@ export const nightMethods = {
   /** Lights along the way from every gate to the defended spot, turn and turn about on both sides. Nothing can be built on them. */
   lightPaths(rand) {
     const L = this.region.night && this.region.night.path; if (!L) return;
-    const c = this.cavern; this.lampCells = new Set();
+    this.lampCells = new Set();
     for (const g of this.gates) {
+      const c = this.nearCavern(g.x, g.z);
       const dx = c.x - g.x, dz = c.z - g.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; let side = rand() < 0.5 ? 1 : -1;
       for (let d = L.from || 6; d < l - (L.keep || 7); d += L.every || 9, side = -side) {
         for (const off of [L.side || 2.6, 3.8, -2.6, 5, -3.8]) { // the first free spot beside the way
@@ -46,7 +47,7 @@ export const nightMethods = {
     };
     for (const p of this.props) add(p.model, p.x, p.z, p.scale || 1, (-(p.rot || 0) * Math.PI) / 180);
     for (const g of this.gates) if (!g.dead) add((R.gateModels && R.gateModels[g.id]) || R.gateModel || 'portal', g.x, g.z);
-    add((R.defend && R.defend.model) || (this.G.cavern && this.G.cavern.model) || 'cavern', this.cavern.x, this.cavern.z);
+    for (const c of this.caverns) add(c.model, c.x, c.z);
   },
 
   /** Can the towers see this monster well? In lamp light, beside a hero or a tower, burning, enchanted, or a boss (they glow). Looked up 4 times a second. */

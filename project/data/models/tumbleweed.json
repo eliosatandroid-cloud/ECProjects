@@ -1,0 +1,11 @@
+{
+  "id": "tumbleweed",
+  "parts": [
+    {"shape":"torus","pos":[0,0.3,0],"rot":[0,0,0],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"},
+    {"shape":"torus","pos":[0,0.3,0],"rot":[0,60,20],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"},
+    {"shape":"torus","pos":[0,0.3,0],"rot":[0,120,40],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"},
+    {"shape":"torus","pos":[0,0.3,0],"rot":[90,0,0],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"},
+    {"shape":"torus","pos":[0,0.3,0],"rot":[60,40,0],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"},
+    {"shape":"torus","pos":[0,0.3,0],"rot":[40,100,60],"radius":0.26,"tube":0.02,"detail":8,"color":"#a5854e"}
+  ]
+}

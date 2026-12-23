@@ -78,7 +78,7 @@ class Game {
     const S = this.profile.settings;
     Sfx.setVolume(S.sound); Sfx.setEnabled(S.sound > 0);
     Music.setVolume(S.music); Music.setEnabled(S.music > 0);
-    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false, lamps: S.lamps !== false });
+    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, critters: S.critters !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false, lamps: S.lamps !== false });
     const got = this.scene.setLook(S.look || 'comic', S.effects === 'full', S.lines, S.brightness); // v21
     if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast('Comic graphics are not available', 'This device lacks a feature they need, so Classic is used.', 4); }
     this.input.keymap = S.keys;
@@ -494,6 +494,8 @@ class Game {
       if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
       if (e.k === 'portalsOpen') setTimeout(() => { if (this.world === w && !w.over && !w.clearing) this.ui.showPortals(e.n, w); }, 900);
       if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast(`${nm} destroyed: +1 ${m.name || e.mat}`, e.left ? `${e.left} left. Leave one standing if you want to fight on.` : 'That was the last one!', 3); }
+      if (e.k === 'nightGuest') { const m = this.data.monsters[e.type]; if (m) setTimeout(() => this.ui.toast(`🌙 Something is out tonight: ${m.name}`, m.description || '', 4), 2600); } // v39
+      if (e.k === 'tombOpen') { Sfx.play('wave'); this.ui.toast('The seal is broken: the tomb is open!', 'Walk up to it and take what lies inside (green mark on the minimap)', 5); }
       if (e.k === 'cleared') this.ui.toast('The level is cleared!', 'The monsters are gone. Well fought!', 3);
       if (e.k === 'bossBeaten' && this.world) { // v16: name the areas this opens (they open for good when the run ends)
         const R = this.world.region, opens = Object.values(this.data.regions).filter((r) => r.unlock && r.unlock.region === R.id && (r.unlock.wave || 10) <= e.wave && !r.soon && !regionUnlocked(this.data, this.profile, r));

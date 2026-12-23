@@ -1,0 +1,9 @@
+{
+  "id": "pet_hen_brown",
+  "note": "A hen (looks only).",
+  "merge": true,
+  "live": true,
+  "parts": [
+    {"name":"hips","anim":"hips","pos":[0,0.17,0],"children":[{"shape":"ellipsoid","pos":[0,0.1,0],"radii":[0.19,0.15,0.13],"detail":8,"facet":true,"color":"#b8703a"},{"shape":"ellipsoid","pos":[-0.02,0.13,0.1],"radii":[0.12,0.08,0.035],"detail":6,"facet":true,"color":"#94552a"},{"shape":"ellipsoid","pos":[-0.02,0.13,-0.1],"radii":[0.12,0.08,0.035],"detail":6,"facet":true,"color":"#94552a"},{"shape":"cone","pos":[-0.2,0.22,0],"rot":[0,0,55],"radius":0.09,"height":0.2,"detail":5,"color":"#94552a"},{"name":"head","anim":"head","pos":[0.14,0.18,0],"children":[{"shape":"cylinder","pos":[0.02,0.06,0],"rot":[0,0,-12],"radiusTop":0.045,"radiusBottom":0.07,"height":0.16,"detail":6,"color":"#b8703a"},{"shape":"ellipsoid","pos":[0.05,0.17,0],"radii":[0.07,0.065,0.055],"detail":6,"facet":true,"color":"#b8703a"},{"shape":"cone","pos":[0.13,0.16,0],"rot":[0,0,-90],"radius":0.025,"height":0.07,"detail":4,"color":"#e8a63a"},{"shape":"box","pos":[0.05,0.24,0],"size":[0.08,0.05,0.02],"color":"#d43a30"},{"shape":"box","pos":[0.09,0.11,0],"size":[0.03,0.05,0.025],"color":"#d43a30"},{"shape":"octa","pos":[0.085,0.185,0.045],"radius":0.014,"color":"#1c1a1e"},{"shape":"octa","pos":[0.085,0.185,-0.045],"radius":0.014,"color":"#1c1a1e"}]},{"name":"legFL","anim":"legFL","pos":[0,0.0,-0.05],"children":[{"shape":"cylinder","pos":[0,-0.09,0],"radiusTop":0.014,"radiusBottom":0.014,"height":0.18,"detail":4,"color":"#e8a63a"}]},{"name":"legFR","anim":"legFR","pos":[0,0.0,0.05],"children":[{"shape":"cylinder","pos":[0,-0.09,0],"radiusTop":0.014,"radiusBottom":0.014,"height":0.18,"detail":4,"color":"#e8a63a"}]}]}
+  ]
+}

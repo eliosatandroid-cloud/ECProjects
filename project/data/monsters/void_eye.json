@@ -1,0 +1,54 @@
+{
+  "id": "void_eye",
+  "name": "Void Eye",
+  "model": "monster_void_eye",
+  "scale": 1,
+  "radius": 0.45,
+  "hp": 36,
+  "traits": [
+    "ethereal"
+  ],
+  "speed": 2,
+  "fly": {
+    "height": 0.4,
+    "bob": 0.2
+  },
+  "focus": "mixed",
+  "aggro": 7,
+  "description": "Ethereal. Its gaze shuts a tower down.",
+  "attack": {
+    "type": "projectile",
+    "damage": 10,
+    "range": 7,
+    "cooldown": 2.4,
+    "windup": 0.5,
+    "model": "proj_arcane_orb",
+    "color": "#b48aff",
+    "speed": 9,
+    "sound": "cast",
+    "damageType": "arcane"
+  },
+  "skills": [
+    {
+      "type": "jam",
+      "name": "Baleful Gaze",
+      "text": "Stares at one tower within 8 m: it shoots 80% slower for 3.5 s and takes 1.2 times the eye's damage.",
+      "cooldown": 8,
+      "first": 2.5,
+      "windup": 0.8,
+      "one": true,
+      "range": 8,
+      "slow": 0.8,
+      "time": 3.5,
+      "damage": 1.2,
+      "color": "#c06aff"
+    }
+  ],
+  "gold": [
+    4,
+    6
+  ],
+  "xp": 11,
+  "cost": 2.3,
+  "minWave": 2
+}

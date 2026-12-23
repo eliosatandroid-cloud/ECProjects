@@ -1,0 +1,10 @@
+{
+  "id": "void_shards",
+  "note": "Shards that hang in the air (looks only).",
+  "parts": [
+    {"shape":"octa","pos":[0,0.7,0],"rot":[10,20,0],"radius":0.16,"scale":[0.7,1.5,0.7],"glow":0.45,"color":"#8a5ae0"},
+    {"shape":"octa","pos":[0.35,0.45,0.2],"rot":[40,80,0],"radius":0.1,"scale":[0.7,1.5,0.7],"glow":0.45,"color":"#c89aff"},
+    {"shape":"octa","pos":[-0.3,0.95,0.1],"rot":[70,140,0],"radius":0.11,"scale":[0.7,1.5,0.7],"glow":0.45,"color":"#6a3ac8"},
+    {"shape":"octa","pos":[0.1,1.2,-0.25],"rot":[20,40,0],"radius":0.08,"scale":[0.7,1.5,0.7],"glow":0.45,"color":"#c89aff"}
+  ]
+}

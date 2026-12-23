@@ -1,0 +1,6 @@
+{
+  "id": "arrow_ground",
+  "parts": [
+    {"pos":[0,0.3,0],"rot":[18,0,-22],"children":[{"shape":"cylinder","pos":[0,0,0],"radiusTop":0.014,"radiusBottom":0.014,"height":0.66,"detail":4,"color":"#c9b48a"},{"shape":"box","pos":[0,0.27,0],"size":[0.09,0.13,0.008],"color":"#e8e2d2"},{"shape":"box","pos":[0,0.27,0],"size":[0.008,0.13,0.09],"color":"#e8e2d2"}]}
+  ]
+}

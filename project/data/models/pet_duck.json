@@ -1,0 +1,9 @@
+{
+  "id": "pet_duck",
+  "note": "A duck for the pond (looks only).",
+  "merge": true,
+  "live": true,
+  "parts": [
+    {"name":"hips","anim":"hips","pos":[0,0.04,0],"children":[{"shape":"ellipsoid","pos":[0,0.06,0],"radii":[0.2,0.1,0.13],"detail":8,"facet":true,"color":"#e9e4d8"},{"shape":"ellipsoid","pos":[-0.03,0.1,0.09],"radii":[0.13,0.07,0.03],"detail":6,"facet":true,"color":"#cfc8b8"},{"shape":"ellipsoid","pos":[-0.03,0.1,-0.09],"radii":[0.13,0.07,0.03],"detail":6,"facet":true,"color":"#cfc8b8"},{"shape":"cone","pos":[-0.2,0.12,0],"rot":[0,0,60],"radius":0.06,"height":0.12,"detail":4,"color":"#e9e4d8"},{"name":"head","anim":"head","pos":[0.14,0.1,0],"children":[{"shape":"cylinder","pos":[0.02,0.07,0],"rot":[0,0,-10],"radiusTop":0.035,"radiusBottom":0.05,"height":0.16,"detail":6,"color":"#2f7a52"},{"shape":"ellipsoid","pos":[0.04,0.17,0],"radii":[0.065,0.06,0.055],"detail":6,"facet":true,"color":"#2f7a52"},{"shape":"box","pos":[0.125,0.155,0],"size":[0.09,0.025,0.06],"color":"#f0b23a"},{"shape":"octa","pos":[0.075,0.19,0.042],"radius":0.013,"color":"#121214"},{"shape":"octa","pos":[0.075,0.19,-0.042],"radius":0.013,"color":"#121214"}]}]}
+  ]
+}

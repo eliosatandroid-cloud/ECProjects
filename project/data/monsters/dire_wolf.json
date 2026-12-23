@@ -1,0 +1,27 @@
+{
+  "id": "dire_wolf",
+  "name": "Dire Wolf",
+  "model": "monster_wolf",
+  "scale": 1.15,
+  "radius": 0.45,
+  "hp": 30,
+  "speed": 4.1,
+  "focus": "hero",
+  "aggro": 10,
+  "description": "Fast, and it hunts heroes.",
+  "attack": {
+    "type": "melee",
+    "damage": 8,
+    "range": 1.2,
+    "cooldown": 0.8,
+    "windup": 0.2,
+    "sound": "stab",
+    "color": "#ffe0b0"
+  },
+  "gold": [
+    2,
+    4
+  ],
+  "xp": 7,
+  "cost": 1.4
+}

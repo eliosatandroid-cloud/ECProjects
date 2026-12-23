@@ -333,7 +333,7 @@ export class Renderer {
     for (const g of batch.order) {
       gl.bindBuffer(gl.ARRAY_BUFFER, g.geo.vPos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       this.instAttribs(g, 6);
-      ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, g.geo.count, g.n);
+      if (g.geo.shade) ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, g.geo.shade, g.n);
       this.stats.draws++;
     }
     this.instOff(6);
@@ -407,7 +407,7 @@ export class Renderer {
   createGeometry(g) {
     const gl = this.gl;
     const mk = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
-    return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null, tex: g.tex || null, subs: g.subs || null };
+    return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, shade: g.shade === undefined ? g.count : g.shade, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null, tex: g.tex || null, subs: g.subs || null };
   }
 
   freeGeometry(geo) {
@@ -608,7 +608,7 @@ export class Renderer {
       this.shadowGeo = geo;
     }
     gl.uniformMatrix4fv(this.shadow.u.u_model, false, model || this.identity); this.setBend(this.shadow.u, bend, this.shadow);
-    gl.drawArrays(gl.TRIANGLES, 0, geo.count);
+    if (geo.shade) gl.drawArrays(gl.TRIANGLES, 0, geo.shade); // (v38: baked scenery: only what throws a shadow)
     this.stats.draws++;
   }
 

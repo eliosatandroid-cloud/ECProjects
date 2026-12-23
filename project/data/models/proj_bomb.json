@@ -1,0 +1,9 @@
+{
+  "id": "proj_bomb",
+  "parts": [
+    {"shape":"sphere","pos":[0,0,0],"radius":0.2,"detail":9,"facet":true,"color":"#2b2d35"},
+    {"shape":"cylinder","pos":[0,0.19,0],"radiusTop":0.056,"radiusBottom":0.06,"height":0.06,"detail":6,"color":"#6a5a44"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0,0.22,0],[0.07,0.3,0],[0.04,0.36,0]],"radius":0.018,"detail":4,"smooth":1,"color":"#c9b48a"},
+    {"shape":"octa","pos":[0.04,0.37,0],"radius":0.048,"glow":1,"color":"#ffb347"}
+  ]
+}

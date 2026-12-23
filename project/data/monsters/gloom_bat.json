@@ -1,0 +1,45 @@
+{
+  "id": "gloom_bat",
+  "name": "Gloom Bat",
+  "model": "monster_gloom_bat",
+  "scale": 1.05,
+  "radius": 0.4,
+  "hp": 24,
+  "speed": 3.7,
+  "fly": {
+    "height": 0.7,
+    "bob": 0.25
+  },
+  "focus": "mixed",
+  "aggro": 6,
+  "description": "Comes in swarms. Its screech jams towers.",
+  "attack": {
+    "type": "melee",
+    "damage": 7,
+    "range": 1.2,
+    "cooldown": 0.9,
+    "windup": 0.2,
+    "sound": "stab",
+    "color": "#d0b8ff"
+  },
+  "skills": [
+    {
+      "type": "jam",
+      "name": "Screech",
+      "text": "Towers within 4.5 m shoot 35% slower for 3 s.",
+      "cooldown": 8,
+      "first": 1.5,
+      "windup": 0.5,
+      "radius": 4.5,
+      "slow": 0.35,
+      "time": 3,
+      "color": "#c0a0ff"
+    }
+  ],
+  "gold": [
+    2,
+    3
+  ],
+  "xp": 6,
+  "cost": 1.3
+}

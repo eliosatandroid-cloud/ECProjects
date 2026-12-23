@@ -1,0 +1,13 @@
+{
+  "id": "tree_blossom",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.95,0],"radiusTop":0.144,"radiusBottom":0.26,"height":1.9,"detail":7,"color":"#6b4a2c"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0,1.33,0,0.12],[0.3,1.672,0.125,0.1],[0.6,1.9,0.25,0.06]],"radius":0.2,"detail":5,"smooth":1,"color":"#6b4a2c"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0,1.178,0,0.12],[-0.275,1.641,-0.1,0.1],[-0.55,1.95,-0.2,0.06]],"radius":0.2,"detail":5,"smooth":1,"color":"#6b4a2c"},
+    {"shape":"ico","pos":[0,2.55,0],"rot":[0,0,0],"radius":1.0,"detail":1,"scale":[1,0.86,1],"facet":true,"color":"#e6a3bd"},
+    {"shape":"ico","pos":[0.72,2.1,0.3],"rot":[37,71,0],"radius":0.66,"detail":1,"scale":[1,0.86,1],"facet":true,"color":"#f2bdd0"},
+    {"shape":"ico","pos":[-0.66,2.2,-0.28],"rot":[14,52,0],"radius":0.7,"detail":1,"scale":[1,0.86,1],"facet":true,"color":"#d68aa8"},
+    {"shape":"ico","pos":[0.1,2.15,-0.72],"rot":[51,33,0],"radius":0.66,"detail":0,"scale":[1,0.86,1],"facet":true,"color":"#f2bdd0"},
+    {"shape":"ico","pos":[-0.2,2.05,0.72],"rot":[28,14,0],"radius":0.638,"detail":0,"scale":[1,0.86,1],"facet":true,"color":"#d68aa8"}
+  ]
+}

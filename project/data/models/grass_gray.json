@@ -1,0 +1,11 @@
+{
+  "id": "grass_gray",
+  "parts": [
+    {"shape":"cone","pos":[0.099,0.165,0.019],"rot":[4.008,5.011,-13.559],"radius":0.075,"height":0.39,"detail":3,"soft":true,"open":true,"color":"#7f8a5c"},
+    {"shape":"cone","pos":[0.029,0.151,0.096],"rot":[21.119,7.064,-4.311],"radius":0.075,"height":0.361,"detail":3,"soft":true,"open":true,"color":"#949e6c"},
+    {"shape":"cone","pos":[-0.062,0.142,0.079],"rot":[12.696,3.623,16.876],"radius":0.075,"height":0.345,"detail":3,"soft":true,"open":true,"color":"#6c764c"},
+    {"shape":"cone","pos":[-0.17,0.195,-0.018],"rot":[-2.397,112.582,25.69],"radius":0.075,"height":0.45,"detail":3,"soft":true,"open":true,"color":"#7f8a5c"},
+    {"shape":"cone","pos":[-0.004,0.186,-0.095],"rot":[-15.452,113.72,0.672],"radius":0.075,"height":0.432,"detail":3,"soft":true,"open":true,"color":"#949e6c"},
+    {"shape":"cone","pos":[0.067,0.182,-0.115],"rot":[-21.678,115.539,-8.987],"radius":0.075,"height":0.423,"detail":3,"soft":true,"open":true,"color":"#6c764c"}
+  ]
+}

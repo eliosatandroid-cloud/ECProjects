@@ -6,15 +6,15 @@
   "music": "woods_loop.mid",
   "description": "Your home village. Walk to the mission board to pick a battle, the merchant to buy and sell, the wizard for news of his gem studies, and the tavern to hire a mercenary.",
   "size": {
-    "base": 44,
+    "base": 64,
     "perDifficulty": 0,
-    "max": 44,
+    "max": 64,
     "perPlayer": 0
   },
   "clearRadius": 0,
   "start": [
     0,
-    0.35
+    0.17
   ],
   "ground": {
     "color": "#446f37",
@@ -41,488 +41,157 @@
   "gates": {},
   "monsters": [],
   "props": [
-    {
-      "model": "tree_pine",
-      "zone": "outside",
-      "count": 60,
-      "scale": [
-        0.9,
-        1.4
-      ],
-      "jitter": 0.15
-    },
-    {
-      "model": "bush",
-      "zone": "outside",
-      "count": 30,
-      "scale": [
-        0.8,
-        1.2
-      ],
-      "jitter": 0.15
-    }
+    {"set": "grass", "zone": "inside", "density": 0.3, "blocks": false, "scale": [0.8, 1.25], "jitter": 0.12, "near": -1, "patch": [3, 7], "spread": 2},
+    {"set": "meadow_flowers", "zone": "inside", "density": 0.14, "blocks": false, "scale": [0.85, 1.15], "jitter": 0.12, "near": -1, "patch": [3, 6], "spread": 1.4},
+    {"set": "bushes", "zone": "inside", "density": 0.045, "blocks": false, "scale": [0.6, 0.9], "jitter": 0.12, "near": -1},
+    {"model": "pebbles_wide", "zone": "inside", "density": 0.015, "blocks": false, "scale": [0.7, 1], "jitter": 0.12, "near": -1},
+    {"model": "leaves_fallen", "zone": "inside", "density": 0.01, "blocks": false, "scale": [0.9, 1.1], "jitter": 0.12, "near": -1},
+    {"set": "light_trees", "zone": "outside", "count": 70, "scale": [0.95, 1.5], "jitter": 0.15},
+    {"set": "border_forest", "zone": "outside", "count": 45, "scale": [1, 1.5], "jitter": 0.15},
+    {"set": "bushes", "zone": "outside", "count": 35, "scale": [0.8, 1.2], "jitter": 0.15},
+    {"set": "grass", "zone": "outside", "count": 60, "scale": [1, 1.4]},
+    {"set": "meadow_flowers", "zone": "outside", "count": 25, "scale": [0.9, 1.2]}
   ],
   "placed": [
-    {
-      "model": "fountain",
-      "x": 0,
-      "z": -1,
-      "radius": 2.3
-    },
-    {
-      "model": "mission_board",
-      "x": 0,
-      "z": -14,
-      "rot": 90,
-      "radius": 1.2,
-      "station": "board",
-      "stationName": "Mission Board",
-      "icon": "📜",
-      "stationRadius": 3.6
-    },
-    {
-      "model": "torch",
-      "x": -3,
-      "z": -13,
-      "radius": 0.3
-    },
-    {
-      "model": "torch",
-      "x": 3,
-      "z": -13,
-      "radius": 0.3
-    },
-    {
-      "model": "torch",
-      "x": -2.6,
-      "z": 20.4,
-      "radius": 0.3
-    },
-    {
-      "model": "torch",
-      "x": 2.6,
-      "z": 20.4,
-      "radius": 0.3
-    },
-    {
-      "model": "tavern",
-      "x": -12.5,
-      "z": -9.5,
-      "rot": 31,
-      "radius": 3.4,
-      "station": "tavern",
-      "stationName": "Tavern",
-      "icon": "🍺",
-      "stationRadius": 5.4,
-      "stationFront": 4.2,
-      "stationFrontRadius": 3.4
-    },
-    {
-      "model": "torch",
-      "x": -10.34,
-      "z": -5.44,
-      "radius": 0.3
-    },
-    {
-      "model": "merc_cleric_town",
-      "x": -7.96,
-      "z": -11.34,
-      "rot": 30,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "merc_archer_town",
-      "x": -8.64,
-      "z": -12.52,
-      "rot": 50,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "merc_bard_town",
-      "x": -12.16,
-      "z": -4.61,
-      "rot": 10,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "shop_stall",
-      "x": -8,
-      "z": 5,
-      "rot": 25,
-      "radius": 1.4,
-      "station": "shop",
-      "stationName": "Merchant",
-      "icon": "💰",
-      "stationRadius": 3.6
-    },
-    {
-      "model": "npc_old_man",
-      "x": -5.6,
-      "z": 8.2,
-      "rot": 40,
-      "radius": 0.35
-    },
-    {
-      "model": "stash_chest",
-      "x": -12.5,
-      "z": -0.8,
-      "rot": 10,
-      "radius": 1.0,
-      "station": "stash",
-      "stationName": "Your gear",
-      "icon": "🎒",
-      "stationRadius": 3.2
-    },
-    {
-      "model": "wizard_hut",
-      "x": 14,
-      "z": -10,
-      "rot": 144,
-      "radius": 2.3
-    },
-    {
-      "model": "npc_wizard",
-      "x": 10.8,
-      "z": -7.2,
-      "rot": 146,
-      "radius": 0.45,
-      "station": "wizard",
-      "stationName": "Wizard",
-      "icon": "🔮",
-      "stationRadius": 3.4
-    },
-    {
-      "model": "house",
-      "x": -16,
-      "z": 9,
-      "rot": -25,
-      "scale": 0.95,
-      "radius": 2.2
-    },
-    {
-      "model": "house",
-      "x": 15.5,
-      "z": 10,
-      "rot": -147,
-      "scale": 1.0,
-      "radius": 2.2
-    },
-    {
-      "model": "house",
-      "x": -17,
-      "z": -1.5,
-      "rot": 0,
-      "scale": 0.9,
-      "radius": 2.1
-    },
-    {
-      "model": "fence_pillar",
-      "x": -22.3,
-      "z": -22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 22.3,
-      "z": -22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": -22.3,
-      "z": 22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 22.3,
-      "z": 22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": -12,
-      "z": 22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 12,
-      "z": 22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": -8,
-      "z": -22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 8,
-      "z": -22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": -22.3,
-      "z": -6,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": -22.3,
-      "z": 6,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 22.3,
-      "z": -6,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "fence_pillar",
-      "x": 22.3,
-      "z": 6,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "town_gate",
-      "x": 0,
-      "z": 22.3,
-      "rot": 0,
-      "blocks": false
-    },
-    {
-      "model": "house_brick",
-      "x": 18.2,
-      "z": 1,
-      "rot": 180,
-      "radius": 2.4
-    },
-    {
-      "model": "house_brick_bakery",
-      "x": 8.4,
-      "z": -17.8,
-      "rot": 90,
-      "radius": 2.5
-    },
-    {
-      "model": "house_brick_cottage",
-      "x": -7.6,
-      "z": 17.6,
-      "rot": -90,
-      "radius": 2.2
-    },
-    {
-      "model": "house_brick",
-      "x": 8.2,
-      "z": 17.6,
-      "rot": -90,
-      "radius": 2.4
-    },
-    {
-      "model": "house_brick_cottage",
-      "x": -18,
-      "z": 17.2,
-      "rot": -45,
-      "radius": 2.2
-    },
-    {
-      "model": "house_brick",
-      "x": -18.6,
-      "z": -18,
-      "rot": 45,
-      "radius": 2.4
-    },
-    {
-      "model": "house_brick_cottage",
-      "x": 18,
-      "z": 17.6,
-      "rot": -135,
-      "radius": 2.2
-    },
-    {
-      "model": "house_brick_cottage",
-      "x": 19,
-      "z": -17.8,
-      "rot": 150,
-      "radius": 2.2
-    },
-    {
-      "model": "town_well",
-      "x": 6.6,
-      "z": 7.2,
-      "rot": 20,
-      "radius": 0.9
-    },
-    {
-      "model": "town_bench",
-      "x": 4.9,
-      "z": -4.6,
-      "rot": 146,
-      "radius": 0.5
-    },
-    {
-      "model": "town_bench",
-      "x": -5.2,
-      "z": 2.6,
-      "rot": -35,
-      "radius": 0.5
-    },
-    {
-      "model": "town_flowers",
-      "x": -3.2,
-      "z": 17.6,
-      "rot": 0,
-      "radius": 0.6
-    },
-    {
-      "model": "town_flowers",
-      "x": 3.2,
-      "z": 17.6,
-      "rot": 0,
-      "radius": 0.6
-    },
-    {
-      "model": "town_flowers",
-      "x": 3.2,
-      "z": -9,
-      "rot": 0,
-      "radius": 0.6
-    },
-    {
-      "model": "town_flowers",
-      "x": -3.2,
-      "z": -9,
-      "rot": 0,
-      "radius": 0.6
-    },
-    {
-      "model": "town_flowers",
-      "x": 12.6,
-      "z": 15.4,
-      "rot": 90,
-      "radius": 0.6
-    },
-    {
-      "model": "town_barrels",
-      "x": 12.2,
-      "z": -17.2,
-      "rot": 60,
-      "radius": 0.7
-    },
-    {
-      "model": "town_barrels",
-      "x": -15.6,
-      "z": -5.6,
-      "rot": 10,
-      "radius": 0.7
-    },
-    {
-      "model": "town_cart",
-      "x": -13.4,
-      "z": 13.2,
-      "rot": 30,
-      "radius": 1.1
-    },
-    {
-      "model": "town_laundry",
-      "x": 14.4,
-      "z": 5.6,
-      "rot": 70,
-      "radius": 0.4
-    },
-    {
-      "model": "town_laundry",
-      "x": -13.8,
-      "z": 19.2,
-      "rot": 80,
-      "radius": 0.4
-    },
-    {
-      "model": "lantern_post",
-      "x": -2.4,
-      "z": 8.4,
-      "rot": 0,
-      "radius": 0.3
-    },
-    {
-      "model": "lantern_post",
-      "x": 2.4,
-      "z": -11,
-      "rot": 180,
-      "radius": 0.3
-    },
-    {
-      "model": "lantern_post",
-      "x": -7,
-      "z": -2.4,
-      "rot": 90,
-      "radius": 0.3
-    },
-    {
-      "model": "lantern_post",
-      "x": 8.6,
-      "z": 5.2,
-      "rot": -90,
-      "radius": 0.3
-    },
-    {
-      "model": "lantern_post",
-      "x": -10,
-      "z": 16.0,
-      "rot": 0,
-      "radius": 0.3
-    },
-    {
-      "model": "npc_villager_a",
-      "x": 5.2,
-      "z": 6.0,
-      "rot": 60,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "npc_villager_b",
-      "x": 6.9,
-      "z": -14.9,
-      "rot": 95,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "npc_villager_a",
-      "x": -3.6,
-      "z": -6.4,
-      "rot": 20,
-      "radius": 0.35,
-      "blocks": false
-    },
-    {
-      "model": "npc_villager_b",
-      "x": -10.6,
-      "z": 14.4,
-      "rot": -20,
-      "radius": 0.35,
-      "blocks": false
-    }
+    {"model": "fountain", "x": 0, "z": 0, "rot": 0, "radius": 2.3},
+    {"model": "town_tree", "x": -7, "z": -7, "rot": 0, "radius": 1.0},
+    {"model": "town_tree", "x": 7, "z": -7, "rot": 70, "radius": 1.0},
+    {"model": "town_tree", "x": -7, "z": 7, "rot": 140, "radius": 1.0},
+    {"model": "town_tree", "x": 7, "z": 7, "rot": 210, "radius": 1.0},
+    {"model": "town_bench", "x": -7.2, "z": -3.6, "rot": 0, "radius": 0.5},
+    {"model": "town_bench", "x": 7.2, "z": 3.6, "rot": 180, "radius": 0.5},
+    {"model": "town_bench", "x": 3.6, "z": -7.4, "rot": 90, "radius": 0.5},
+    {"model": "town_bench", "x": -3.8, "z": 7.6, "rot": -90, "radius": 0.5},
+    {"model": "lantern_post", "x": -4.6, "z": -6.4, "rot": 45, "blocks": false},
+    {"model": "lantern_post", "x": 6.2, "z": 4.4, "rot": -135, "blocks": false},
+    {"model": "lantern_post", "x": -6.2, "z": 4.6, "rot": 135, "blocks": false},
+    {"model": "lantern_post", "x": 4.8, "z": 6.4, "rot": -45, "blocks": false},
+    {"model": "mission_board", "x": 0, "z": -15.5, "rot": 90, "radius": 1.0, "station": "board", "stationName": "Mission Board", "icon": "📜", "stationRadius": 4},
+    {"model": "torch", "x": -3.1, "z": -16.6, "rot": 0, "blocks": false},
+    {"model": "torch", "x": 3.1, "z": -16.6, "rot": 0, "blocks": false},
+    {"model": "tree_blossom", "x": -6.6, "z": -20.4, "rot": 20, "radius": 0.8, "scale": 1.15},
+    {"model": "tree_blossom", "x": 6.4, "z": -20.2, "rot": 110, "radius": 0.8, "scale": 1.05},
+    {"model": "town_bell", "x": 0, "z": -22.6, "rot": 90, "radius": 1.0},
+    {"model": "town_flowers", "x": -3, "z": -20.3, "rot": 0, "blocks": false},
+    {"model": "town_flowers", "x": 3, "z": -20.3, "rot": 0, "blocks": false},
+    {"model": "tavern", "x": -17.5, "z": -11.5, "rot": 31, "radius": 3.4, "station": "tavern", "stationName": "Tavern", "icon": "🍺", "stationRadius": 5.4, "stationFront": 4.2, "stationFrontRadius": 3.4},
+    {"model": "torch", "x": -15.3, "z": -7.4, "rot": 0, "blocks": false},
+    {"model": "town_barrels", "x": -21.6, "z": -6.6, "rot": 10, "radius": 0.7},
+    {"model": "town_crates", "x": -13.6, "z": -16.6, "rot": 60, "radius": 0.7},
+    {"model": "merc_cleric_town", "x": -12.9, "z": -13.3, "rot": 30, "radius": 0.35, "blocks": false},
+    {"model": "merc_archer_town", "x": -13.6, "z": -14.6, "rot": 50, "radius": 0.35, "blocks": false},
+    {"model": "merc_bard_town", "x": -17.1, "z": -6.6, "rot": 10, "radius": 0.35, "blocks": false},
+    {"model": "stash_chest", "x": -16, "z": 1.4, "rot": 10, "radius": 1.0, "station": "stash", "stationName": "Your gear", "icon": "🎒", "stationRadius": 3.2},
+    {"model": "house", "x": -22.6, "z": 2, "rot": 0, "radius": 2.3, "scale": 1.05},
+    {"model": "town_garden", "x": -23.2, "z": 7, "rot": 90, "radius": 1.2},
+    {"model": "town_woodpile", "x": -22.4, "z": -2.4, "rot": 90, "radius": 0.6},
+    {"model": "town_doghouse", "x": -18.6, "z": 5.2, "rot": -30, "radius": 0.45},
+    {"model": "shop_stall", "x": -12.5, "z": 9.6, "rot": -20, "radius": 1.4, "station": "shop", "stationName": "Merchant", "icon": "💰", "stationRadius": 3.6},
+    {"model": "npc_old_man", "x": -9.7, "z": 12.4, "rot": 40, "radius": 0.35},
+    {"model": "town_stall_fruit", "x": -17.6, "z": 12.4, "rot": -28, "radius": 1.0},
+    {"model": "town_stall_cloth", "x": -9, "z": 17.4, "rot": 0, "radius": 1.0},
+    {"model": "town_crates", "x": -15.4, "z": 8.2, "rot": 20, "radius": 0.6},
+    {"model": "town_barrels", "x": -20, "z": 14.4, "rot": -20, "radius": 0.6},
+    {"model": "town_cart", "x": -15.2, "z": 18.4, "rot": 30, "radius": 1.1},
+    {"model": "town_pond", "x": -23.5, "z": 21.5, "rot": 20, "radius": 2.0},
+    {"model": "tree_birch", "x": -28.6, "z": 18.6, "rot": 0, "radius": 0.6, "scale": 1.1},
+    {"model": "tree_birch", "x": -27.6, "z": 25.6, "rot": 80, "radius": 0.6, "scale": 1.2},
+    {"model": "tree_oak", "x": -19, "z": 26.6, "rot": 40, "radius": 0.8, "scale": 1.1},
+    {"model": "town_bench", "x": -19.6, "z": 20.4, "rot": 170, "radius": 0.5},
+    {"model": "tree_blossom", "x": -24.6, "z": 27.4, "rot": 10, "radius": 0.7},
+    {"model": "house_brick_cottage", "x": -26.6, "z": 12.6, "rot": -10, "radius": 2.2},
+    {"model": "town_gate", "x": 0, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "torch", "x": -3, "z": 30.099999999999998, "rot": 0, "blocks": false},
+    {"model": "torch", "x": 3, "z": 30.099999999999998, "rot": 0, "blocks": false},
+    {"model": "town_arch", "x": 0, "z": 12.2, "rot": 0, "blocks": false},
+    {"model": "town_signpost", "x": 3.4, "z": 26.4, "rot": 30, "blocks": false},
+    {"model": "house_brick_cottage", "x": -10, "z": 24.6, "rot": 0, "radius": 2.2},
+    {"model": "house_brick", "x": 9.6, "z": 18.6, "rot": 180, "radius": 2.4},
+    {"model": "house_brick_cottage", "x": 9.8, "z": 26.6, "rot": 180, "radius": 2.2},
+    {"model": "town_garden", "x": 15.2, "z": 26, "rot": 90, "radius": 1.2},
+    {"model": "town_flowers", "x": -3.4, "z": 20, "rot": 90, "blocks": false},
+    {"model": "town_flowers", "x": 3.4, "z": 20, "rot": 90, "blocks": false},
+    {"model": "town_flowers", "x": -3.4, "z": 28, "rot": 90, "blocks": false},
+    {"model": "lantern_post", "x": -3, "z": 16.6, "rot": 0, "blocks": false},
+    {"model": "lantern_post", "x": 3, "z": 22.8, "rot": 180, "blocks": false},
+    {"model": "lantern_post", "x": -3, "z": 24, "rot": 0, "blocks": false},
+    {"model": "tree_oak_round", "x": -5.4, "z": 28.8, "rot": 0, "radius": 0.7},
+    {"model": "tree_maple", "x": 5.6, "z": 13.6, "rot": 50, "radius": 0.7},
+    {"model": "town_laundry", "x": -15.4, "z": 25.6, "rot": 80, "blocks": false},
+    {"model": "wizard_hut", "x": 19.5, "z": -12.5, "rot": 144, "radius": 2.3},
+    {"model": "npc_wizard", "x": 15.4, "z": -9.2, "rot": 146, "radius": 0.45, "station": "wizard", "stationName": "Wizard", "icon": "🔮", "stationRadius": 3.4},
+    {"model": "crystal_violet", "x": 22.8, "z": -9.6, "rot": 20, "radius": 0.5, "scale": 0.8},
+    {"model": "crystal_violet", "x": 16.4, "z": -15.6, "rot": 80, "radius": 0.5, "scale": 0.65},
+    {"model": "standing_stone", "x": 24.4, "z": -13.4, "rot": 140, "radius": 0.5},
+    {"model": "mushroom_giant", "x": 22.4, "z": -16.6, "rot": 0, "radius": 0.6, "scale": 0.8},
+    {"model": "mushrooms_red", "x": 17.6, "z": -8.6, "rot": 0, "blocks": false},
+    {"model": "mushrooms_brown", "x": 21, "z": -8.8, "rot": 0, "blocks": false},
+    {"model": "town_smithy", "x": 20.5, "z": 3.0, "rot": 90, "radius": 2.3},
+    {"model": "town_woodpile", "x": 25, "z": 2.4, "rot": 0, "radius": 0.6},
+    {"model": "training_dummy", "x": 14.6, "z": 9.6, "rot": 140, "radius": 0.4},
+    {"model": "training_dummy", "x": 17.2, "z": 10.8, "rot": 160, "radius": 0.4},
+    {"model": "town_crates", "x": 22.6, "z": 8.4, "rot": 100, "radius": 0.7},
+    {"model": "town_well", "x": 11.2, "z": 9.4, "rot": 20, "radius": 0.9},
+    {"model": "sword_ground", "x": 15.6, "z": 12, "rot": 0, "blocks": false},
+    {"model": "house_brick", "x": 22, "z": 16, "rot": -160, "radius": 2.4},
+    {"model": "house", "x": 26.4, "z": 23.4, "rot": -130, "radius": 2.2, "scale": 1.0},
+    {"model": "town_laundry", "x": 25.4, "z": 18.8, "rot": 70, "blocks": false},
+    {"model": "town_flowers", "x": 18.6, "z": 18.8, "rot": 90, "blocks": false},
+    {"model": "town_bench", "x": 12.2, "z": 14.2, "rot": 150, "radius": 0.5},
+    {"model": "tree_oak", "x": 27.8, "z": 8.4, "rot": 0, "radius": 0.8},
+    {"model": "tree_autumn", "x": 28.4, "z": -4.4, "rot": 60, "radius": 0.8, "scale": 1.1},
+    {"model": "tree_blossom", "x": 19.6, "z": 28, "rot": 30, "radius": 0.7},
+    {"model": "tree_blossom", "x": 23.4, "z": 28.8, "rot": 100, "radius": 0.7, "scale": 1.1},
+    {"model": "tree_blossom", "x": 28, "z": 28.4, "rot": 10, "radius": 0.7},
+    {"model": "house_brick_bakery", "x": -12.4, "z": -24.6, "rot": 70, "radius": 2.5},
+    {"model": "town_barrels", "x": -8.4, "z": -26, "rot": 60, "radius": 0.6},
+    {"model": "house_brick", "x": -21.4, "z": -22.6, "rot": 50, "radius": 2.4},
+    {"model": "house_brick_cottage", "x": -27.4, "z": -14.8, "rot": 10, "radius": 2.2},
+    {"model": "town_garden", "x": -26.6, "z": -9.6, "rot": 0, "radius": 1.2},
+    {"model": "tree_oak_round", "x": -28.4, "z": -24.6, "rot": 0, "radius": 0.8, "scale": 1.15},
+    {"model": "tree_pine_wide", "x": -28, "z": -28.6, "rot": 0, "radius": 0.8},
+    {"model": "tree_maple", "x": -17, "z": -28.6, "rot": 0, "radius": 0.8},
+    {"model": "tree_oak", "x": -28, "z": -3.4, "rot": 30, "radius": 0.8},
+    {"model": "town_windmill", "x": 25.4, "z": -24.4, "rot": 125, "radius": 2.0},
+    {"model": "town_barn", "x": 11, "z": -26.6, "rot": 75, "radius": 2.4},
+    {"model": "crops_wheat", "x": 18, "z": -27, "rot": 0, "radius": 2.0, "footprint": [2, 2]},
+    {"model": "crops_wheat", "x": 18, "z": -22.6, "rot": 0, "radius": 2.0, "footprint": [2, 2]},
+    {"model": "crops_corn", "x": 13.8, "z": -20.8, "rot": 0, "radius": 2.0, "footprint": [2, 2]},
+    {"model": "crops_cabbage", "x": 27.6, "z": -17.4, "rot": 0, "radius": 2.0, "footprint": [2, 2]},
+    {"model": "scarecrow", "x": 20.9, "z": -24.8, "rot": 120, "radius": 0.3},
+    {"model": "hay_bale", "x": 7.2, "z": -23.2, "rot": 20, "radius": 0.5},
+    {"model": "hay_bale", "x": 6.4, "z": -24.8, "rot": 80, "radius": 0.5, "scale": 0.9},
+    {"model": "haystack", "x": 6.6, "z": -28.6, "rot": 0, "radius": 0.8},
+    {"model": "lantern_post", "x": -10.4, "z": -3, "rot": 90, "blocks": false},
+    {"model": "lantern_post", "x": -20.6, "z": 9.6, "rot": 90, "blocks": false},
+    {"model": "lantern_post", "x": 10.6, "z": -5.6, "rot": -90, "blocks": false},
+    {"model": "lantern_post", "x": 15.4, "z": 3.6, "rot": -90, "blocks": false},
+    {"model": "lantern_post", "x": -8, "z": -17.6, "rot": 0, "blocks": false},
+    {"model": "lantern_post", "x": 8.4, "z": -16, "rot": 180, "blocks": false},
+    {"model": "lantern_post", "x": -13, "z": 20.8, "rot": 0, "blocks": false},
+    {"model": "lantern_post", "x": 13.4, "z": 22.4, "rot": 180, "blocks": false},
+    {"model": "npc_villager_a", "x": 9.6, "z": 7.6, "rot": 60, "blocks": false},
+    {"model": "npc_villager_b", "x": -11, "z": -20.6, "rot": 75, "blocks": false},
+    {"model": "npc_villager_a", "x": -4.2, "z": -2.6, "rot": 200, "blocks": false},
+    {"model": "npc_villager_b", "x": -16.2, "z": 14.8, "rot": -60, "blocks": false},
+    {"model": "npc_villager_a", "x": -11.2, "z": 17.4, "rot": 0, "blocks": false},
+    {"model": "npc_villager_b", "x": 18.6, "z": 6.6, "rot": -60, "blocks": false},
+    {"model": "npc_villager_a", "x": 4.4, "z": 22.4, "rot": 170, "blocks": false},
+    {"model": "npc_villager_b", "x": 9.6, "z": -21.6, "rot": 60, "blocks": false},
+    {"model": "fence_pillar", "x": -32.3, "z": -32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 32.3, "z": -32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -32.3, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 32.3, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -12, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 12, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -22, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 22, "z": 32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -11, "z": -32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 11, "z": -32.3, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -32.3, "z": -11, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": -32.3, "z": 11, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 32.3, "z": -11, "rot": 0, "blocks": false},
+    {"model": "fence_pillar", "x": 32.3, "z": 11, "rot": 0, "blocks": false}
   ],
   "map": {
     "x": 4.5,
@@ -530,370 +199,63 @@
   },
   "wall": false,
   "paths": [
-    {
-      "x": 0,
-      "z": -1,
-      "r": 4.6
-    },
-    {
-      "points": [
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          22
-        ]
-      ],
-      "width": 3
-    },
-    {
-      "points": [
-        [
-          0,
-          22
-        ],
-        [
-          1.5,
-          30
-        ],
-        [
-          -1,
-          40
-        ],
-        [
-          2,
-          62
-        ]
-      ],
-      "width": 2.8
-    },
-    {
-      "points": [
-        [
-          0,
-          -5
-        ],
-        [
-          0,
-          -12.5
-        ]
-      ],
-      "width": 2.4
-    },
-    {
-      "points": [
-        [
-          -3.5,
-          -3
-        ],
-        [
-          -9,
-          -5.2
-        ],
-        [
-          -10.4,
-          -6.2
-        ]
-      ],
-      "width": 2.2
-    },
-    {
-      "points": [
-        [
-          3.6,
-          -3
-        ],
-        [
-          10.4,
-          -6.6
-        ]
-      ],
-      "width": 2.2
-    },
-    {
-      "points": [
-        [
-          -3.6,
-          1
-        ],
-        [
-          -8,
-          3.4
-        ],
-        [
-          -14,
-          6.8
-        ]
-      ],
-      "width": 2
-    },
-    {
-      "points": [
-        [
-          3.6,
-          1.4
-        ],
-        [
-          9,
-          3.4
-        ],
-        [
-          15.4,
-          1.2
-        ]
-      ],
-      "width": 2
-    },
-    {
-      "points": [
-        [
-          9,
-          3.4
-        ],
-        [
-          13.2,
-          8.6
-        ]
-      ],
-      "width": 1.8
-    },
-    {
-      "points": [
-        [
-          -10.6,
-          -1
-        ],
-        [
-          -14.8,
-          -1.5
-        ]
-      ],
-      "width": 1.8
-    },
-    {
-      "points": [
-        [
-          -3.8,
-          -1
-        ],
-        [
-          -10.6,
-          -1
-        ]
-      ],
-      "width": 1.8
-    },
-    {
-      "points": [
-        [
-          0,
-          -12.5
-        ],
-        [
-          7.6,
-          -14.6
-        ]
-      ],
-      "width": 1.8
-    },
-    {
-      "points": [
-        [
-          0,
-          14.4
-        ],
-        [
-          -7.5,
-          14.6
-        ]
-      ],
-      "width": 1.8
-    },
-    {
-      "points": [
-        [
-          0,
-          14.4
-        ],
-        [
-          8,
-          14.6
-        ]
-      ],
-      "width": 1.8
-    }
+    {"x": 0, "z": 0, "r": 6.2},
+    {"x": 0, "z": -12.2, "r": 4.2},
+    {"points": [[0, 6], [0, 32.3]], "width": 3.4},
+    {"points": [[0, 32.3], [1.5, 41], [-1, 51], [2, 76]], "width": 2.8},
+    {"points": [[0, -5], [0, -12]], "width": 3.4},
+    {"points": [[-5, -2.6], [-11, -6.4], [-13.6, -8.6]], "width": 2.4},
+    {"points": [[-6, 0.6], [-13, 1.2], [-18.4, 2]], "width": 2.2},
+    {"points": [[-4.6, 4], [-9.4, 8.6], [-13.6, 13.8], [-19, 17.6]], "width": 2.4},
+    {"points": [[5, -2.8], [11, -6.4], [14.4, -8.4]], "width": 2.2},
+    {"points": [[6, 0.8], [12, 3.2], [16, 6.6], [20.4, 6.8]], "width": 2.2},
+    {"points": [[5, 4.4], [9.6, 7], [13, 9]], "width": 2.0},
+    {"points": [[-3, -13.4], [-9, -19.6], [-11.4, -22]], "width": 2.0},
+    {"points": [[-9.6, -20], [-17.6, -19.6], [-19.6, -20.6]], "width": 1.8},
+    {"points": [[-17.6, -19.6], [-23.4, -15.4]], "width": 1.8},
+    {"points": [[3, -13.4], [8.6, -18.4], [9.8, -22.8]], "width": 2.0},
+    {"points": [[8.8, -18.4], [16, -17.8], [23.4, -20.8]], "width": 1.8},
+    {"points": [[0, 18.6], [6.6, 18.6]], "width": 1.8},
+    {"points": [[0, 25.6], [7, 26.4]], "width": 1.8},
+    {"points": [[0, 24.4], [-7, 24.6]], "width": 1.8},
+    {"points": [[-13.6, 13.8], [-23.6, 12.8]], "width": 1.8},
+    {"points": [[15.4, 6.4], [17.4, 9.4], [18.6, 14.6]], "width": 1.8},
+    {"points": [[18, 13.6], [21.6, 20.4], [24.2, 21.6]], "width": 1.8}
   ],
   "rows": [
-    {
-      "model": "fence_picket",
-      "from": [
-        -21,
-        22.3
-      ],
-      "to": [
-        -13,
-        22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_hedge",
-      "from": [
-        -11,
-        22.3
-      ],
-      "to": [
-        -3,
-        22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_hedge",
-      "from": [
-        3,
-        22.3
-      ],
-      "to": [
-        11,
-        22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_picket",
-      "from": [
-        13,
-        22.3
-      ],
-      "to": [
-        21,
-        22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_stone",
-      "from": [
-        -21,
-        -22.3
-      ],
-      "to": [
-        -9,
-        -22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_rail",
-      "from": [
-        -7,
-        -22.3
-      ],
-      "to": [
-        7,
-        -22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_stone",
-      "from": [
-        9,
-        -22.3
-      ],
-      "to": [
-        21,
-        -22.3
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_rail",
-      "from": [
-        -22.3,
-        -21
-      ],
-      "to": [
-        -22.3,
-        -7
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_picket",
-      "from": [
-        -22.3,
-        -5
-      ],
-      "to": [
-        -22.3,
-        5
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_hedge",
-      "from": [
-        -22.3,
-        7
-      ],
-      "to": [
-        -22.3,
-        21
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_stone",
-      "from": [
-        22.3,
-        -21
-      ],
-      "to": [
-        22.3,
-        -7
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_hedge",
-      "from": [
-        22.3,
-        -5
-      ],
-      "to": [
-        22.3,
-        5
-      ],
-      "step": 2,
-      "blocks": false
-    },
-    {
-      "model": "fence_rail",
-      "from": [
-        22.3,
-        7
-      ],
-      "to": [
-        22.3,
-        21
-      ],
-      "step": 2,
-      "blocks": false
-    }
-  ]
+    {"model": "fence_picket", "from": [-31, 32.3], "to": [-23, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_picket", "from": [-21, 32.3], "to": [-13, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_hedge", "from": [-11, 32.3], "to": [-3, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_hedge", "from": [3, 32.3], "to": [11, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_picket", "from": [13, 32.3], "to": [21, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_picket", "from": [23, 32.3], "to": [31, 32.3], "step": 2, "blocks": false},
+    {"model": "fence_stone", "from": [-31, -32.3], "to": [-12, -32.3], "step": 2, "blocks": false},
+    {"model": "fence_rail", "from": [-10, -32.3], "to": [10, -32.3], "step": 2, "blocks": false},
+    {"model": "fence_rail", "from": [12, -32.3], "to": [31, -32.3], "step": 2, "blocks": false},
+    {"model": "fence_stone", "from": [-32.3, -31], "to": [-32.3, -12], "step": 2, "blocks": false},
+    {"model": "fence_picket", "from": [-32.3, -10], "to": [-32.3, 10], "step": 2, "blocks": false},
+    {"model": "fence_hedge", "from": [-32.3, 12], "to": [-32.3, 31], "step": 2, "blocks": false},
+    {"model": "fence_rail", "from": [32.3, -31], "to": [32.3, -12], "step": 2, "blocks": false},
+    {"model": "fence_stone", "from": [32.3, -10], "to": [32.3, 10], "step": 2, "blocks": false},
+    {"model": "fence_hedge", "from": [32.3, 12], "to": [32.3, 31], "step": 2, "blocks": false}
+  ],
+  "pets": [
+    {"model": "pet_dog_brown", "kind": "dog", "x": -15.4, "z": 5, "range": 11},
+    {"model": "pet_dog_spotted", "kind": "dog", "x": 5.4, "z": 2.6, "range": 13},
+    {"model": "pet_dog_grey", "kind": "dog", "x": 14, "z": 12.6, "range": 10},
+    {"model": "pet_cat_orange", "kind": "cat", "x": -9.2, "z": 2.8, "range": 9},
+    {"model": "pet_cat_grey", "kind": "cat", "x": 5, "z": 17.6, "range": 9},
+    {"model": "pet_cat_black", "kind": "cat", "x": 13.2, "z": -5.6, "range": 9},
+    {"model": "pet_cat_white", "kind": "cat", "x": -9.6, "z": -18, "range": 9},
+    {"model": "pet_hen_white", "kind": "hen", "x": 9, "z": -21.6, "range": 5},
+    {"model": "pet_hen_brown", "kind": "hen", "x": 9.6, "z": -19.4, "range": 5},
+    {"model": "pet_hen_white", "kind": "hen", "x": 11, "z": -22.8, "range": 5},
+    {"model": "pet_hen_brown", "kind": "hen", "x": 8.6, "z": -23.2, "range": 5},
+    {"model": "pet_duck", "kind": "duck", "x": -23.9, "z": 21.2, "range": 1.0},
+    {"model": "pet_duck", "kind": "duck", "x": -23.1, "z": 22.1, "range": 1.15}
+  ],
+  "critters": {
+    "butterfly": 4,
+    "bird": 3
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "id": "barrel_broken",
+  "parts": [
+    {"pos":[0,0.24,0],"rot":[90,35,0],"children":[{"shape":"cylinder","pos":[0,0,0],"radiusTop":0.22,"radiusBottom":0.25,"height":0.6,"detail":9,"color":"#92683e"},{"shape":"cylinder","pos":[0,0.2,0],"radiusTop":0.25,"radiusBottom":0.255,"height":0.06,"detail":9,"color":"#5c6068"},{"shape":"cylinder","pos":[0,0.305,0],"radiusTop":0.2,"radiusBottom":0.2,"height":0.02,"detail":9,"color":"#2c1e14"}]},
+    {"shape":"box","pos":[0.5,0.03,0.3],"rot":[0,50,0],"size":[0.5,0.04,0.1],"color":"#6e5a44"},
+    {"shape":"box","pos":[0.35,0.03,-0.35],"rot":[0,-20,0],"size":[0.42,0.04,0.1],"color":"#6e5a44"}
+  ]
+}

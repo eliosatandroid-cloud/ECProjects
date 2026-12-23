@@ -1,0 +1,11 @@
+{
+  "id": "cairn",
+  "note": "Stones a traveller has piled up.",
+  "parts": [
+    {"shape":"ico","pos":[0,0.16,0],"rot":[10,10,10],"radius":0.5,"detail":0,"scale":[1,0.42,0.9],"facet":true,"color":"#6b7077"},
+    {"shape":"ico","pos":[0.03,0.5,0.02],"rot":[20,60,10],"radius":0.4,"detail":0,"scale":[1,0.42,0.95],"facet":true,"color":"#8b9097"},
+    {"shape":"ico","pos":[-0.03,0.78,0],"rot":[15,95,20],"radius":0.31,"detail":0,"scale":[1,0.45,1],"facet":true,"color":"#7a7f86"},
+    {"shape":"ico","pos":[0.02,1.02,0.01],"rot":[30,30,5],"radius":0.22,"detail":0,"scale":[1,0.5,1],"facet":true,"color":"#8b9097"},
+    {"shape":"ico","pos":[0,1.2,0],"rot":[30,70,20],"radius":0.13,"detail":0,"scale":[1,0.7,1],"facet":true,"color":"#6b7077"}
+  ]
+}

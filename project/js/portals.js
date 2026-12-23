@@ -16,7 +16,7 @@ export const portalMethods = {
   },
 
   /** A heart just made by spawnEnemy: it stands in its gate, belongs to no wave and resists nothing. */
-  placePortal(e) { e.x = e.gate.x; e.z = e.gate.z; e.inside = true; e.wave = -1; e.dres = null; e.critRes = 0; e.slam = null; e.gold = 0; e.xp = 0; },
+  placePortal(e) { e.x = e.gate.x; e.z = e.gate.z; e.inside = true; e.wave = -1; e.dres = null; e.critRes = 0; e.slam = null; e.gold = 0; e.xp = 0; e.sk = null; },
 
   /** The nearest heart in reach. asked: only one that a hero has hit in the last few seconds (minions and mercenaries join in, they never start). */
   nearestPortal(x, z, range, asked) {
@@ -35,7 +35,7 @@ export const portalMethods = {
     this.emit({ k: 'portalDown', x: g.x, z: g.z, gate: g.id, left });
     for (const P of this.players.values()) for (let i = 0; i < (C.gems === undefined ? 1 : C.gems); i++) { const m = this.pickGem(); P.run.gems[m] = (P.run.gems[m] || 0) + 1; this.emit({ k: 'portalGem', pid: P.pid, mat: m, left }); }
     if (this.night) this.mapLamps();
-    if (!left) { this.clearLevel(); return; }
+    if (!left) { if (this.tomb && !this.tomb.open) this.openTomb(); else this.clearLevel(); return; }
     // whoever was to come out of it takes another way
     const other = () => live[Math.floor(Math.random() * left)];
     for (const q of [...(ws.queue || []), ...((ws.next && ws.next.queue) || [])]) if (q.gate === g) q.gate = other();
@@ -46,11 +46,14 @@ export const portalMethods = {
 
   /** The last portal is gone: the monsters go with it, everything on the ground comes to its owner, and the run ends in victory a moment later. */
   clearLevel() {
-    this.clearing = this.t + ((this.G.portals && this.G.portals.outro) || 3);
+    this.clearing = this.t + ((this.G.portals && this.G.portals.outro) || 3); this.sweep();
+    this.emit({ k: 'cleared' });
+  },
+  /** Every monster vanishes, nothing more is to come, and what lies about flies to its owner. */
+  sweep() {
     for (const e of [...this.enemies.values()]) { this.enemies.delete(e.id); this.emit({ k: 'die', id: e.id, x: e.x, z: e.z, r: e.r, boss: false, ench: e.ench }); }
     this.projs = this.projs.filter((p) => p.owner !== 'enemy'); this.waveState.queue = []; for (const g of this.gates) g.active = false;
     for (const d of this.drops) d.fly = true;
-    this.emit({ k: 'cleared' });
   },
   finishClear() {
     for (const d of this.drops) { const P = this.players.get(d.owner); if (P) this.collect(P, d); }

@@ -1,0 +1,103 @@
+{
+  "id": "void_lair",
+  "order": 11,
+  "campaign": 11,
+  "name": "Void Lair",
+  "music": "echoes_loop.mid",
+  "description": "At the end of the valley the world stops. On the island beyond, everything comes out of one rift and nothing it brings is quite solid: arrows and stones do little here. Fire, ice and venom do.",
+  "map": {
+    "x": 31.8,
+    "y": 91.5, "label": [0, -3]
+  },
+  "unlock": {
+    "region": "valley_bottom",
+    "wave": 10
+  },
+  "size": {
+    "base": 66,
+    "perDifficulty": 4,
+    "max": 106,
+    "perPlayer": 10
+  },
+  "ground": {
+    "color": "#5f4a86",
+    "color2": "#7560a0",
+    "edge": "#2a2348",
+    "dirt": "#7a6aa8"
+  },
+  "sky": "#120c22",
+  "light": {
+    "sky": "#c4a8f0",
+    "bounce": "#5a3a70",
+    "sun": "#ffe0ff",
+    "sunDir": [-0.4, 0.88, 0.4],
+    "ambient": 0.72,
+    "sunStrength": 0.55
+  },
+  "clearRadius": 3.2,
+  "start": [0, 0.52],
+  "defend": {"model": "campfire_camp", "name": "Camp", "short": "camp"},
+  "shape": {
+    "points": 17,
+    "jag": 0.14,
+    "outside": "void"
+  },
+  "dark": {
+    "light": 0.72,
+    "lamps": 1.4,
+    "monsters": 0.3,
+    "hero": {
+      "color": "#d8c8ff",
+      "r": 4.4,
+      "power": 0.5
+    },
+    "tower": {
+      "color": "#c8a0ff",
+      "r": 3.2,
+      "power": 0.45
+    },
+    "shot": {
+      "r": 3,
+      "power": 0.9
+    }
+  },
+  "gates": {
+    "rift": [0, -1]
+  },
+  "gateModel": "gate_void",
+  "gateName": ["rift", "rifts"],
+  "waveTuning": {
+    "budget": 1.4,
+    "spawn": 0.75
+  },
+  "patterns": [
+    {"name": "The rift", "weight": 1, "mode": "random", "sets": [ ["rift"] ]}
+  ],
+  "monsters": [
+    {"type": "void_stalker", "weight": 4},
+    {"type": "wraith", "weight": 3},
+    {"type": "void_eye", "weight": 2.2, "minWave": 2}
+  ],
+  "bosses": ["void_herald"],
+  "gems": {
+    "amethyst": 4,
+    "diamond": 2,
+    "sapphire": 2,
+    "onyx": 2,
+    "ruby": 1,
+    "topaz": 1,
+    "emerald": 1
+  },
+  "critters": {},
+  "ambience": false,
+  "props": [
+    {"model": "void_pillar", "footprint": [1, 1], "count": [4, 7]},
+    {"set": "void_things", "zone": "inside", "density": 0.05, "blocks": true, "scale": [0.8, 1.2], "jitter": 0.15, "cluster": [1, 3]},
+    {"model": "void_shards", "zone": "inside", "density": 0.05, "blocks": false, "scale": [0.8, 1.3], "jitter": 0.15},
+    {"set": "relics_cave", "zone": "inside", "density": 0.006, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12}
+  ],
+  "placed": [
+    {"model": "lantern_post", "rel": true, "x": 0.1, "z": 0.44, "blocks": false},
+    {"model": "lantern_post", "rel": true, "x": -0.1, "z": 0.44, "rot": 180, "blocks": false}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "hay_bale",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.5,0],"rot":[90,20,0],"radiusTop":0.5,"radiusBottom":0.5,"height":1.0,"detail":12,"color":"#d8b252"},
+    {"shape":"torus","pos":[0,0.5,0],"rot":[0,20,0],"radius":0.5,"tube":0.03,"detail":12,"color":"#c39a3e"},
+    {"shape":"torus","pos":[0.0,0.5,0],"rot":[0,20,0],"radius":0.24,"tube":0.03,"detail":10,"scale":[1,1,17],"color":"#a8822e"},
+    {"pos":[0.652,0.063,0.501],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[0.157,5.907,-47.354],"radius":0.05,"height":0.186,"detail":3,"soft":true,"open":true,"color":"#d8b252"}]},
+    {"pos":[0.54,0.083,0.674],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[47.984,13.447,-6.606],"radius":0.05,"height":0.226,"detail":3,"soft":true,"open":true,"color":"#c39a3e"}]},
+    {"pos":[0.356,0.071,0.544],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[10.691,117.416,36.248],"radius":0.05,"height":0.202,"detail":3,"soft":true,"open":true,"color":"#d8b252"}]},
+    {"pos":[0.437,0.043,0.378],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[-32.611,108.29,24.755],"radius":0.05,"height":0.145,"detail":3,"soft":true,"open":true,"color":"#c39a3e"}]},
+    {"pos":[0.577,0.062,0.344],"rot":[0,0,0],"children":[{"shape":"cone","pos":[0,0,0],"rot":[-26.02,110.679,-23.383],"radius":0.05,"height":0.183,"detail":3,"soft":true,"open":true,"color":"#d8b252"}]}
+  ]
+}

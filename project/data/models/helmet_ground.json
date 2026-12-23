@@ -1,0 +1,6 @@
+{
+  "id": "helmet_ground",
+  "parts": [
+    {"pos":[0,0.15,0],"rot":[20,40,24],"children":[{"shape":"sphere","pos":[0,0.02,0],"radius":0.2,"scale":[1,0.95,1],"detail":8,"color":"#8d949c"},{"shape":"box","pos":[0.17,-0.02,0],"size":[0.08,0.05,0.24],"color":"#22262c"},{"shape":"box","pos":[0,0.2,0],"size":[0.34,0.05,0.04],"color":"#b08a3c"},{"shape":"cylinder","pos":[0,-0.12,0],"radiusTop":0.2,"radiusBottom":0.21,"height":0.06,"detail":8,"color":"#5c6068"}]}
+  ]
+}

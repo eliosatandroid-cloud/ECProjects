@@ -1,0 +1,8 @@
+{
+  "id": "rock_dark_tall",
+  "parts": [
+    {"shape":"ico","pos":[0,1.05,0],"rot":[15,15,15],"radius":0.95,"detail":1,"scale":[0.75,1.35,0.7],"facet":true,"color":"#5a544d"},
+    {"shape":"ico","pos":[0.62,0.4,0.35],"rot":[10,50,0],"radius":0.5,"detail":0,"scale":[1,0.9,0.9],"facet":true,"color":"#4c4741"},
+    {"shape":"ico","pos":[-0.55,0.3,-0.4],"rot":[0,80,5],"radius":0.42,"detail":0,"scale":[1.1,0.8,1],"facet":true,"color":"#69625a"}
+  ]
+}

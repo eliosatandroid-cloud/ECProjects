@@ -1,8 +1,8 @@
 // Shared by the editors: reading the game's live data folder, writing files back, rebuilding the data bundle.
 // No game data is packed into the editors. They read it from:
 //   1. the game folder you open (Chrome / Edge: "Open game folder…" reads and WRITES data/ directly), or
-//   2. the server they are opened from (../data/index.json and every file it lists): read-only, saving downloads.
-import { buildData } from '../js/data.js';
+//   2. the server they are opened from (../data/index.json and every file it lists, or on the website all of them in ../data/files.bin): read-only, saving downloads.
+import { buildData, unzip, pool } from '../js/data.js';
 
 export const $ = (id) => document.getElementById(id);
 export const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -56,7 +56,7 @@ export function download(name, text, type = 'application/json') {
 
 /**
  * The open data source.
- *   files:  { 'towers/arrow.json': object, 'game.json': object, ... }   (everything in data/ except index.json and bundle.json)
+ *   files:  { 'towers/arrow.json': object, 'game.json': object, ... }   (everything in data/ except index.json and bundle.bin)
  *   root:   the game folder handle (writable) or null
  *   data:   its data folder handle or null
  *   label:  where the files came from
@@ -154,9 +154,9 @@ export async function reopenFolder() {
 /** Read-only: the live files on the server the editor was opened from (the game's own data folder). */
 export async function loadFromServer() {
   const base = new URL('../data/', location.href);
-  const list = await (await fetch(new URL('index.json', base), { cache: 'no-store' })).json();
-  const out = {};
-  await Promise.all(list.map(async (p) => { try { out[p] = await (await fetch(new URL(p, base), { cache: 'no-store' })).json(); } catch (e) { out[p] = null; } }));
+  const ix = await fetch(new URL('index.json', base), { cache: 'no-store' }), list = ix.ok ? await ix.json() : [];
+  const out = ix.ok ? {} : await unzip(await fetch(new URL('files.bin', base), { cache: 'no-store' })); // (v38: the website has them all in one)
+  await pool(list, 48, async (p) => { try { out[p] = await (await fetch(new URL(p, base), { cache: 'no-store' })).json(); } catch (e) { out[p] = null; } });
   source.files = out; source.root = null; source.data = null; source.writable = false;
   source.label = 'the server (read-only: Save downloads files)';
   return true;
@@ -181,7 +181,7 @@ async function dirFor(path, create) {
 
 /**
  * Save files: writes = { 'towers/x.json': object }, removes = ['towers/old.json'].
- * Folder open: written into data/, then index.json, bundle.json and sw.js are refreshed so the game sees the change at once.
+ * Folder open: written into data/, then index.json, bundle.bin and sw.js are refreshed so the game sees the change at once.
  * Returns true (written), false (downloaded) or null (failed: nothing counts as saved).
  * No folder: every file is downloaded (put them into data/ and run  node tools/build.js).
  */
@@ -227,7 +227,7 @@ async function inlineArt(files) {
 }
 
 /**
- * The same as step 1-2 of tools/build.js: data/index.json (list of files) and data/bundle.json (all of them in one).
+ * The same as step 1-2 of tools/build.js: data/index.json (list of files) and data/bundle.bin (all of them in one, zipped).
  * sw.js gets a new VERSION too, so installed copies of the game pick the change up.
  * (The single-file offline build is only made by  node tools/build.js.)
  */
@@ -240,7 +240,8 @@ export async function rebuildBundle() {
   const bundle = JSON.stringify(own);
   const put = async (dir, name, text) => { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(text); await w.close(); };
   await put(source.data, 'index.json', JSON.stringify(keys));
-  await put(source.data, 'bundle.json', bundle);
+  await put(source.data, 'bundle.bin', await new Response(new Blob([bundle]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
+  try { await source.data.removeEntry('bundle.json'); } catch (e) { /* (from before v38: not there) */ }
   if (source.root) {
     const swh = await sub(source.root, 'sw.js', 'file');
     if (swh) {

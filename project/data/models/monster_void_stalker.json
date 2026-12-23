@@ -1,0 +1,14 @@
+{
+  "id": "monster_void_stalker",
+  "note": "It steps out of the world and back in behind your walls.",
+  "parts": [
+    {"shape":"loft","pos":[0,0.35,0],"rings":[[0,0.03,0.04],[0.25,0.13,0.17],[0.6,0.16,0.2],[0.95,0.2,0.27],[1.15,0.12,0.2]],"detail":8,"smooth":1,"facet":true,"glow":0.12,"color":"#33285a"},
+    {"shape":"loft","pos":[-0.08,0.3,0],"rings":[[-0.1,0.02,0.05],[0.3,0.17,0.22],[0.9,0.22,0.3],[1.18,0.15,0.22]],"detail":8,"smooth":1,"facet":true,"arc":[70,290],"glow":0.12,"color":"#4a3a78"},
+    {"name":"head","pos":[0.04,1.56,0],"children":[{"shape":"loft","pos":[0,-0.08,0],"rings":[[0,0.11,0.12],[0.14,0.15,0.15],[0.3,0.1,0.1],[0.42,0.02,0.02]],"detail":7,"smooth":1,"facet":true,"glow":0.1,"color":"#4a3a78"},{"shape":"ellipsoid","pos":[0.08,0.06,0],"radii":[0.08,0.1,0.09],"detail":7,"color":"#0a0616"},{"shape":"octa","pos":[0.155,0.08,-0.04],"radius":0.03,"glow":1,"color":"#c89aff"},{"shape":"octa","pos":[0.155,0.08,0.04],"radius":0.03,"glow":1,"color":"#c89aff"},{"shape":"cone","pos":[-0.06,0.3,0.0],"rot":[0,0,50],"radius":0.05,"height":0.32,"detail":4,"color":"#6a54a8"}]},
+    {"name":"armL","anim":"armL","pos":[0.02,1.38,-0.26],"children":[{"shape":"cylinder","pos":[0,-0.151,0],"radiusTop":0.061,"radiusBottom":0.05,"height":0.291,"detail":6,"color":"#4a3a78"},{"shape":"cylinder","pos":[0.02,-0.392,0],"radiusTop":0.047,"radiusBottom":0.052,"height":0.224,"detail":6,"color":"#3b2e60"},{"shape":"ico","pos":[0.02,-0.538,0],"radius":0.063,"detail":0,"color":"#6a54a8"},{"shape":"lock","pos":[0,0,0],"points":[[0.02,-0.5,0,0.02,0.02],[0.12,-0.72,0,0.09,0.02],[0.3,-0.98,0,0.06,0.015],[0.5,-1.12,0,0.004,0.004]],"side":[1,0.6,0],"detail":4,"smooth":2,"glow":0.6,"color":"#c89aff"}]},
+    {"name":"armR","anim":"weapon","pos":[0.02,1.38,0.26],"children":[{"shape":"cylinder","pos":[0,-0.151,0],"radiusTop":0.061,"radiusBottom":0.05,"height":0.291,"detail":6,"color":"#4a3a78"},{"shape":"cylinder","pos":[0.02,-0.392,0],"radiusTop":0.047,"radiusBottom":0.052,"height":0.224,"detail":6,"color":"#3b2e60"},{"shape":"ico","pos":[0.02,-0.538,0],"radius":0.063,"detail":0,"color":"#6a54a8"},{"shape":"lock","pos":[0,0,0],"points":[[0.02,-0.5,0,0.02,0.02],[0.12,-0.72,0,0.09,0.02],[0.3,-0.98,0,0.06,0.015],[0.5,-1.12,0,0.004,0.004]],"side":[1,0.6,0],"detail":4,"smooth":2,"glow":0.6,"color":"#c89aff"}],"swing":[120,-50]},
+    {"shape":"octa","pos":[-0.295,0.4,0.284],"radius":0.045,"glow":0.9,"color":"#c89aff"},
+    {"shape":"octa","pos":[-0.23,0.7,-0.344],"radius":0.045,"glow":0.9,"color":"#c89aff"},
+    {"shape":"octa","pos":[-0.399,1.0,-0.025],"radius":0.045,"glow":0.9,"color":"#c89aff"}
+  ]
+}

@@ -67,8 +67,8 @@ export class Changes {
 }
 
 /** The main packet. heroes: [{ n (player number), x, z, f, hp, fl }]; me: { mana, hp flask, mana flask, potion wait, shield, reserve, ack, age }. */
-export function packMain(t, cavern, heroes, me) {
-  const w = new Writer(); w.u8(KIND.main).f32(t).f32(cavern).u8(heroes.length);
+export function packMain(t, caverns, heroes, me) {
+  const w = new Writer(); w.u8(KIND.main).f32(t).u8(caverns.length); for (const c of caverns) w.f32(c); w.u8(heroes.length); // (v39: one or more defended points)
   for (const h of heroes) w.u8(h.n).i16(h.x).i16(h.z).u8(ang8(h.f)).f32(h.hp).u8(h.fl);
   w.f32(me.mana).f32(me.fh).f32(me.fm).f32(me.pot).f32(me.shield).f32(me.reserve).u32(me.ack).u16(Math.min(65535, me.age));
   return w.done();
@@ -77,7 +77,7 @@ export function packMain(t, cavern, heroes, me) {
 export function unpack(buf) {
   const d = new Reader(buf), kind = d.u8(), t = d.f32();
   if (kind === KIND.main) {
-    const o = { kind, t, cavern: d.f32(), heroes: [] };
+    const o = { kind, t, caverns: [], heroes: [] }; for (let k = d.u8(); k > 0; k--) o.caverns.push(d.f32());
     for (let k = d.u8(); k > 0; k--) o.heroes.push({ n: d.u8(), x: d.i16(), z: d.i16(), f: un8(d.u8()), hp: d.f32(), fl: d.u8() });
     o.me = { mana: d.f32(), fh: d.f32(), fm: d.f32(), pot: d.f32(), shield: d.f32(), reserve: d.f32(), ack: d.u32(), age: d.u16() };
     return o;

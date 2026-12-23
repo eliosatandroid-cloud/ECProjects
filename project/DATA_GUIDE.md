@@ -271,7 +271,7 @@ Mercenaries
   The texture multiplies the part's `color`, so a light-grey texture takes the part's colour. It is mapped from three sides, so no UVs
   are needed; baked scenery and tower bases keep their textures.
 * **Build step.** `node tools/build.js` replaces every such `icon` / `texture` path by the picture itself (a `data:` URL) inside
-  `data/bundle.json`. The source JSON files keep the paths. A path that does not exist is reported and left as it is.
+  `data/bundle.bin`. The source JSON files keep the paths. A path that does not exist is reported and left as it is.
 * **Keys.** `settings.keys.stance` (default `g`): the mercenary Follow / Defend switch.
 
 ## v19 additions
@@ -412,3 +412,49 @@ Hair, cloth, tassels and feathers:
 - **Hammers**: item `kind: "hammer"`. The seismic part comes from the stats `gainPhysicalSeismic` (share of physical damage dealt again as seismic) and `seismicDamage`.
 - **A model made of another one**: `{ "id": "merc_bard_town", "base": "merc_bard", "hold": [{ "at": "gripR", "model": "item_mace", "pos": [0,0,0], "rot": [0,0,-70] }], "parts": [] }`. `at` = the name of a part; without it the thing hangs on the model itself.
 - **Animations**: `hammer_blow`, `slam`, `overdrive`.
+
+## Scenery, scenes and small animals (v38)
+
+- **`props.json`**: `sets`: `{ "forest_trees": [["tree_pine", 5], ["tree_oak", 2, 0.9]] }` = model, how often, own size factor. `scenes`: `size` in tiles, `parts`: a part with `"tiles": [w, d]` stands in the way and `at` is its corner tile; without `tiles` it is only for the eye and `at` is its exact spot (in tiles from the scene's corner). `rot` in degrees (none: random).
+- **A region's `props`** are worked through from top to bottom. Each rule has `model`, `set` or `scene` (a name or a list of names), and `density` (share of all tiles) or `count` (a number or `[least, most]`):
+  - `"zone": "inside"`, `"outside"` (beyond the edge), `"foot"` (beside things that stand in the way), `"water"`, `"bank"` (dry tiles beside water).
+  - `"blocks": true` takes a tile; `"cluster": [1, 3]` makes clumps. `"footprint": [2, 2]` takes whole tiles. Things of 2 x 2 tiles, and scenes, keep 2 clear tiles from the camp, its entrance and the gates.
+  - `"blocks": false` is only for the eye; `"patch": [3, 7]` with `"spread": 2` (metres) sows it in patches. A tower built there clears it.
+- **Models**: `"soft": true` on a part: grass (lit like the ground, no outline, no shadow). `"open": true` on a cylinder or cone: no end caps. `"live": true` on a model: it is drawn alive, not baked into the map (the mill: a part with `"anim": "mill"` turns).
+- **`critters`** in a region: `{ "butterfly": 4, "bird": 3, "rabbit": 1, "dragonfly": 3, "firefly": 5, "bat": 2 }` = the most of each near the camera. `game.json` `critters`: `max` for all together, `every` = seconds between two arrivals of a kind. At night: `night.look.critters`.
+- **`pets`** in the village: `model`, `kind` (`cat`, `dog`, `hen`, `duck`), `x`, `z`, `range` (metres from home).
+
+## v39 additions
+
+**Shape of a level** (region file). Without `shape` a level is a square as before.
+
+| Field | Meaning |
+|---|---|
+| `shape` | `{ points, jag, lobes, stretch, size, turn, outside }`: corners of the outline (18), how far they jump in and out (0 to 0.3), `[[waves round the circle, how deep]]`, `[width, height]` (e.g. `[1, 0.6]` for a valley), times the usual ground, a fixed turn, `"outside": "void"` = an island in the abyss. Every battle draws its own outline from its seed |
+| `border` | `{ set, step, off, along, none }`: what stands along the outline (a set of `data/props.json`: `edge_rocks`, `edge_forest`, `edge_mossy`, `edge_field`, `edge_dark`, `edge_palisade`), metres between, metres outside the line; `along` turns the pieces along the line (fences) |
+| `defendPoints` | `[{ at: [x, z], name, model, face }]`: several points to defend; losing any one loses the level. `face` in degrees (0 = east, 90 = south). `defendShare`: times the usual health of each, `heroStart`: where heroes begin, `startGold`: times the usual gold |
+| `river` | `{ width, wander, bridge: { x, tiles, model } }`: water across the map with one bridge (tiles). `stone_bridge` is made for width 7 and a way of 3 tiles |
+| `tomb` | `{ at, items, gems, luck }`: a sealed tomb; it opens with the last portal, and every player gets the items and gems |
+| `map.label` | `[x, y]`: where the name stands on the world map, from the node. `onward`: the road into the uncharted lands starts here |
+
+Positions (`start`, `gates`, `at`) stay fractions of the field, -1 to 1. Gates are put on the outline in their direction from the middle.
+The drawing under the world map is `js/worldmap.js`.
+
+**Monster skills** (`data/monsters/*.json`): `"skills": [{ type, name, text, cooldown, first, windup, color, ... }]`. While preparing one (`windup` seconds) the monster stands still; a stun, a freeze or an arcane crit breaks it off. `damage` is times the monster's own blow.
+
+| type | Fields |
+|---|---|
+| `volley` | `range, count, arc, speed, damage, damageType, model` |
+| `rain` | `range, radius, hits, damage, damageType, model, prefer` (`hero`, `tower`, `cavern`) |
+| `bomb` | `range, radius, damage, damageType, model, scale, speed` (a tower first) |
+| `call` | `who` (one id or a list), `count, max` |
+| `blink` | `tiles, when` (a tower this near, or below 60% health) |
+| `hop` | `near, force` |
+| `mend` | `radius, heal` (share of their health), `least` (how many must be hurt) |
+| `ward` | `radius, less, time, least` |
+| `jam` | `radius` (all towers in it) or `one: true` + `range`; `slow, time, damage` |
+| `root` | `range, time, damage` |
+
+`equip`: what a monster built on a hero model holds, e.g. `{ "mainHand": { "item": "war_bow", "model": "item_queen_bow" } }`.
+
+**The stranger of the night**: `night.guestWeight` in `game.json` (1 = like an average monster of the level), `"guest": false` = none; `"nightGuest": false` in a region, `"noNight": true` in a monster file keep it out.

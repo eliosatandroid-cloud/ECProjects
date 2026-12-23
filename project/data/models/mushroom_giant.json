@@ -1,0 +1,17 @@
+{
+  "id": "mushroom_giant",
+  "note": "As tall as a hero; it glows.",
+  "lamp": {"color": "#5fe8d0", "r": 4.4, "power": 0.6},
+  "parts": [
+    {"shape":"loft","pos":[0,0,0],"rings":[[0,0.24,0.24],[0.5,0.15,0.15],[1.25,0.13,0.13],[1.6,0.2,0.2]],"detail":8,"smooth":1,"color":"#cfd8c8"},
+    {"shape":"loft","pos":[0,1.55,0],"rings":[[0,0.85,0.85],[0.12,0.82,0.82],[0.42,0.5,0.5],[0.58,0.12,0.12]],"detail":10,"smooth":1,"facet":true,"glow":0.35,"color":"#3aa89a"},
+    {"shape":"octa","pos":[0.478,1.93,0.148],"radius":0.09,"glow":0.7,"color":"#c8fff0"},
+    {"shape":"octa","pos":[-0.064,1.93,0.496],"radius":0.09,"glow":0.7,"color":"#c8fff0"},
+    {"shape":"octa","pos":[-0.5,1.93,0.021],"radius":0.09,"glow":0.7,"color":"#c8fff0"},
+    {"shape":"octa","pos":[-0.056,1.93,-0.497],"radius":0.09,"glow":0.7,"color":"#c8fff0"},
+    {"shape":"cylinder","pos":[0.5,0.25,0.35],"radiusTop":0.09,"radiusBottom":0.114,"height":0.5,"detail":5,"color":"#cfd8c8","rot":[0,0,0]},
+    {"shape":"cone","pos":[0.5,0.584,0.35],"radius":0.3,"height":0.225,"detail":7,"color":"#4cc0ae","rot":[0,0,0]},
+    {"shape":"cylinder","pos":[-0.45,0.15,0.3],"radiusTop":0.06,"radiusBottom":0.076,"height":0.3,"detail":5,"color":"#cfd8c8","rot":[0,0,0]},
+    {"shape":"cone","pos":[-0.45,0.356,0.3],"radius":0.2,"height":0.15,"detail":7,"color":"#3aa89a","rot":[0,0,0]}
+  ]
+}

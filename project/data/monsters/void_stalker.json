@@ -1,0 +1,48 @@
+{
+  "id": "void_stalker",
+  "name": "Void Stalker",
+  "model": "monster_void_stalker",
+  "scale": 1.1,
+  "radius": 0.42,
+  "hp": 40,
+  "traits": [
+    "ethereal"
+  ],
+  "speed": 2.9,
+  "fly": {
+    "height": 0.12,
+    "bob": 0.08
+  },
+  "focus": "cavern",
+  "aggro": 5,
+  "description": "Ethereal. Steps past walls and towers.",
+  "attack": {
+    "type": "melee",
+    "damage": 13,
+    "range": 1.6,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "sound": "swing",
+    "color": "#c89aff",
+    "damageType": "arcane"
+  },
+  "skills": [
+    {
+      "type": "blink",
+      "name": "Void Step",
+      "text": "Once a tower is within 5 m (or it is badly hurt) it steps up to 4 tiles on along its way, over towers and walls.",
+      "cooldown": 6,
+      "first": 1.5,
+      "windup": 0.45,
+      "tiles": 4,
+      "when": 5,
+      "color": "#c89aff"
+    }
+  ],
+  "gold": [
+    4,
+    6
+  ],
+  "xp": 11,
+  "cost": 2.2
+}

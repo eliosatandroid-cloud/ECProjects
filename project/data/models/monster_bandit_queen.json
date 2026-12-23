@@ -1,0 +1,26 @@
+{
+  "id": "monster_bandit_queen",
+  "note": "Boss of the Bandit's Lair. Built on the Ranger (tools/gen_ranger.py): changes there show here too.",
+  "base": "hero_ranger",
+  "hold": [{"at": "head", "model": "queen_crown", "pos": [-0.012, 0.215, 0], "rot": [0, 0, -4]}],
+  "recolor": {"#3b5a42": "#7d1f2e", "#2b4331": "#4c1420", "#7a8450": "#322629", "#4c4c36": "#221a1e", "#74873f": "#3d2c30", "#d6c9a6": "#c79a44", "#2f9468": "#ff4a4a", "#d9d5de": "#4a1c2c", "#eeebf2": "#662638", "#b3adbd": "#30121c", "#c3b283": "#c79a44", "#3a2b2c": "#1c1518", "#1f6a55": "#a02838", "#2c8268": "#c23a44", "#e6dcc0": "#e8c05a", "#cbbf9f": "#c79a44", "#3b2a26": "#2a1c20", "#54403a": "#3c2a2e"},
+  "parts": [
+    {"shape":"loft","pos":[0,1.42,-0.2],"rings":[[-0.05,0.1,0.1],[0.03,0.125,0.125],[0.09,0.08,0.08],[0.105,0.02,0.02]],"detail":8,"smooth":1,"facet":true,"color":"#2c2529"},
+    {"shape":"cone","pos":[-0.051,1.55,-0.209],"rot":[-35,0,-24],"radius":0.022,"height":0.15,"detail":5,"color":"#d9cfb8"},
+    {"shape":"cone","pos":[0.0,1.57,-0.18],"rot":[-35,0,0],"radius":0.022,"height":0.15,"detail":5,"color":"#d9cfb8"},
+    {"shape":"cone","pos":[0.053,1.55,-0.211],"rot":[-35,0,24],"radius":0.022,"height":0.15,"detail":5,"color":"#d9cfb8"},
+    {"shape":"torus","pos":[0,1.4,-0.2],"rot":[90,0,0],"radius":0.115,"tube":0.012,"detail":10,"color":"#b4904f"},
+    {"shape":"ico","pos":[0.033,1.5,0.102],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#5a2430"},
+    {"shape":"ico","pos":[-0.011,1.512,0.129],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#6e2d3a"},
+    {"shape":"ico","pos":[-0.057,1.5,0.117],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#5a2430"},
+    {"shape":"ico","pos":[-0.092,1.512,0.069],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#6e2d3a"},
+    {"shape":"ico","pos":[-0.105,1.5,0.0],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#5a2430"},
+    {"shape":"ico","pos":[-0.092,1.512,-0.069],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#6e2d3a"},
+    {"shape":"ico","pos":[-0.057,1.5,-0.117],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#5a2430"},
+    {"shape":"ico","pos":[-0.011,1.512,-0.129],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#6e2d3a"},
+    {"shape":"ico","pos":[0.033,1.5,-0.102],"radius":0.05,"detail":0,"scale":[1,0.8,1],"color":"#5a2430"},
+    {"shape":"sphere","pos":[0.13,1.1,-0.1],"radius":0.035,"scale":[1.05,0.95,0.9],"detail":7,"color":"#e0d8c2"},
+    {"shape":"octa","pos":[0.162,1.107,-0.088],"radius":0.009,"color":"#1c1418"},
+    {"shape":"octa","pos":[0.162,1.107,-0.112],"radius":0.009,"color":"#1c1418"}
+  ]
+}

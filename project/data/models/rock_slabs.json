@@ -1,0 +1,8 @@
+{
+  "id": "rock_slabs",
+  "parts": [
+    {"shape":"ico","pos":[0,0.28,0],"rot":[10,10,10],"radius":1.0,"detail":1,"scale":[1.15,0.34,0.95],"facet":true,"color":"#6b7077"},
+    {"shape":"ico","pos":[0.1,0.72,-0.08],"rot":[0,40,15],"radius":0.82,"detail":1,"scale":[1.05,0.34,0.95],"facet":true,"color":"#7a7f86"},
+    {"shape":"ico","pos":[-0.12,1.1,0.05],"rot":[35,75,0],"radius":0.55,"detail":1,"scale":[1.05,0.36,1],"facet":true,"color":"#8b9097"}
+  ]
+}

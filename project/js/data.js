@@ -1,5 +1,5 @@
 // Loads every JSON file in data/ (see DATA_GUIDE.md).
-// The fast path is data/bundle.json (all files in one, written by `node tools/build.js`).
+// The fast path is data/bundle.bin (all files in one, zipped, written by `node tools/build.js` and by the editors).
 // Add ?dev to the address to load the single files listed in data/index.json instead (no rebuild while editing data;
 // index.json itself only changes when you add or remove a file).
 
@@ -46,6 +46,7 @@ export function buildData(files) {
   for (const [path, obj] of Object.entries(files)) {
     if (path === 'game.json') { data.game = obj; continue; }
     if (path === 'fx.json') { data.fx = obj; continue; } // v21: full effects
+    if (path === 'props.json') { data.props = obj; continue; } // v38: sets of props and little scenes
     if (path === 'motion.json') { data.motion = obj; continue; } // v30: how heroes stand, breathe and walk
     const [dir, file] = path.split('/');
     if (!raw[dir] || !file) continue;
@@ -69,11 +70,13 @@ function validate(d, warn) {
     if (!has('models', c.model)) warn.push(`classes/${c.id}: unknown model "${c.model}"`);
   }
   for (const m of Object.values(d.monsters)) if (!has('models', m.model)) warn.push(`monsters/${m.id}: unknown model "${m.model}"`);
+  for (const [k, L] of Object.entries((d.props || {}).sets || {})) for (const e of L) if (!has('models', e[0])) warn.push(`props.json: set "${k}": unknown model "${e[0]}"`);
+  for (const [k, S] of Object.entries((d.props || {}).scenes || {})) for (const e of S.parts) if (e.set ? !d.props.sets[e.set] : !has('models', e.model)) warn.push(`props.json: scene "${k}": unknown model "${e.model || e.set}"`);
   for (const r of Object.values(d.regions)) {
     for (const m of r.monsters || []) if (!has('monsters', m.type)) warn.push(`regions/${r.id}: unknown monster "${m.type}"`);
     for (const b of r.bosses || []) if (!has('monsters', b)) warn.push(`regions/${r.id}: unknown boss "${b}"`);
     for (const p of r.patterns || []) for (const s of p.sets || []) for (const g of s) if (!r.gates || !r.gates[g]) warn.push(`regions/${r.id}: pattern "${p.name}" uses unknown gate "${g}"`);
-    for (const p of r.props || []) if (!has('models', p.model)) warn.push(`regions/${r.id}: unknown prop model "${p.model}"`);
+    for (const p of r.props || []) if (p.set ? !((d.props || {}).sets || {})[p.set] : p.scene ? [].concat(p.scene).some((q) => !((d.props || {}).scenes || {})[q]) : false) warn.push(`regions/${r.id}: unknown prop set or scene "${p.set || p.scene}"`); else if (!p.set && !p.scene && !has('models', p.model)) warn.push(`regions/${r.id}: unknown prop model "${p.model}"`);
     for (const g of Object.keys(r.gems || {})) if (!has('materials', g)) warn.push(`regions/${r.id}: unknown gem "${g}"`);
   }
   for (const t of Object.values(d.towers)) if (!has('models', t.model)) warn.push(`towers/${t.id}: unknown model "${t.model}"`);
@@ -85,19 +88,25 @@ function validate(d, warn) {
   }
 }
 
+/** Do something for every entry of a list, at most n at a time (v38: a browser refuses to fetch well over a thousand files at once). */
+export async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await fn(list[i++]); })); }
+
+/** A zipped JSON answer from the server (v38). */
+export async function unzip(r) { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); }
+
 export async function loadData() {
   const dev = /[?&]dev\b/.test(location.search);
   if (window.__DATA) return buildData(window.__DATA); // the offline single-file build carries its data inline
   if (!dev) {
     try {
-      const r = await fetch('data/bundle.json', { cache: 'no-cache' });
-      if (r.ok) return buildData(await r.json());
+      const r = 'DecompressionStream' in window && await fetch('data/bundle.bin', { cache: 'no-cache' });
+      if (r && r.ok) return buildData(await unzip(r));
     } catch (e) { /* fall through to the single files */ }
   }
   const list = await (await fetch('data/index.json', { cache: 'no-cache' })).json();
   const files = {};
-  await Promise.all(list.map(async (p) => {
+  await pool(list, 48, async (p) => {
     try { files[p] = await (await fetch('data/' + p, { cache: 'no-cache' })).json(); } catch (e) { files[p] = null; }
-  }));
+  });
   return buildData(files);
 }

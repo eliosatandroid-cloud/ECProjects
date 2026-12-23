@@ -1,7 +1,7 @@
-Heroes, Towers, Monsters (HTM) v37
+Heroes, Towers, Monsters (HTM) v39
 
 HTM-offline.html
-  The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
+  The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
   Co-op from this file: "Direct connect" works on the same Wi-Fi without internet;
   room codes work when the device has internet.
 
@@ -15,7 +15,7 @@ vercel-web/
 project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
-  After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/HTM-offline.html).
+  After editing: node tools/build.js (refreshes data/bundle.bin, sw.js and dist/HTM-offline.html).
   README.md: everything new (v26, The Beastmaster: a new hero with a detailed model, smoother co-op, Gem Hunter at 5%; v25, Shields & Songs: shield and two-handed swing animations, level-up chevrons, song notes over the whole area, softer light in town; v24, Blade & Spell: Attack Mastery and Spell Mastery, basic attack branch, Siphon for attacks only, new woods and cavern music; v23, Haven Grows: clearer skill recharge, Spellcasting area and unlimited crit, attack and skill passives kept apart, Comic by default, the fenced town, cloud and bird shadows; v22, The Smooth Update: drawing-only optimizations for big crowds and the Comic look; v21, The Comic Update: optional Comic graphics and Full effects in Settings > Display, footstep dust, an ice effect for Frost Nova; v20, Ailments & Camps: crit-ailment and Virulence nodes for every damaging skill, tents fixed, random tents and log piles that keep clear of the campsite and gates; v19, Bodies & Paths: minion pathfinding round the campsite and walls, minion collision, bigger campsite tent and log pile, hero bar in the lower left, paper-doll inventory with a Back slot and a bag scroll bar, shields on the back, skill tags, crit and ailment nodes for every damaging skill and a deeper Frost Nova tree; v18, Pictures & Stances: Healing Towers, auras and songs now reach mercs and summons, merc Follow/Defend stance (button or G), skill-tree pull tab with every branch grouped, picture icons (SVG/PNG/JPG), model textures (SVG works), the new Icon & Texture editor, 'by EC Games' credit; v17, The Village Update part 2: merc gifts and unlimited skills, fainting, merc/monster AI, tower cost rework, unlimited difficulty with monster resistances, map zoom, village fixes; v16, The Village Update: campaign world map, 7 missions, mercenary skills and skill tree, tavern fix; v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
 
 Vercel settings (if you deploy by dragging the folder into an existing project):
@@ -158,3 +158,18 @@ New in v37, Hammer and Gears:
   tools/gen_engineer_class.py, gen_engineer.py, gen_hammers.py and gen_mercs.py wrote these files; running them again replaces edits made by hand.
   Level-up cards: "levelUp" in project/data/game.json (rows: hero, towers, monsters). They are off unless "Roguelike level ups" is ticked before a run.
   Old saves load fine. Co-op: BOTH players need v37.
+
+New in v38:
+  Old saves load fine. Both co-op players need v38 (the maps are built differently).
+  The website folder has only 86 files now. Replace the whole old site with it (the old data/ and js/ folders are no longer needed there).
+  Scenery: sets and little scenes in  project/data/props.json , which level uses what in  project/data/regions/*.json  "props".
+  The village, its cats and dogs ("pets"):  project/data/regions/village.json .  Small animals: "critters" there and in  project/data/game.json .
+  project/dist is not in the zip any more (it was a copy of the files beside it). It comes back when you run  node tools/build.js .
+
+New in v39, Beyond the Map:
+  Old saves load fine. Both co-op players need v39.
+  Five new missions:  project/data/regions/  bandit_lair, forest_shrine, valley_bottom, void_lair, old_bridge  (.json).
+  They open after the wave 10 boss of the mission they branch from. To try them at once: Settings has "unlock all" for testing.
+  Shapes of levels ("shape", "border"), several points to defend ("defendPoints"), the river and the tomb: DATA_GUIDE.md, "v39 additions".
+  Twelve new monsters in  project/data/monsters/ ; their "skills" are explained in the same place and can be given to any monster.
+  tools/gen_foes.py wrote their models; running it again replaces edits made by hand.

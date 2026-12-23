@@ -1,0 +1,13 @@
+{
+  "id": "statue_broken",
+  "parts": [
+    {"shape":"box","pos":[0,0.22,0],"size":[1.1,0.44,1.1],"color":"#8f8c84"},
+    {"shape":"box","pos":[0,0.5,0],"size":[0.86,0.14,0.86],"color":"#a19e95"},
+    {"shape":"cylinder","pos":[-0.05,0.95,0.12],"radiusTop":0.11,"radiusBottom":0.14,"height":0.8,"detail":7,"color":"#a8a59c"},
+    {"shape":"cylinder","pos":[-0.05,0.85,-0.14],"rot":[8,0,0],"radiusTop":0.12,"radiusBottom":0.14,"height":0.62,"detail":7,"color":"#a8a59c"},
+    {"shape":"loft","pos":[0,1.3,0],"rings":[[0,0.2,0.27],[0.35,0.18,0.24],[0.62,0.22,0.34],[0.72,0.1,0.14]],"detail":8,"smooth":1,"facet":true,"color":"#b2afa6"},
+    {"shape":"ico","pos":[0.72,0.22,0.62],"radius":0.2,"detail":1,"facet":true,"color":"#b2afa6"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.02,1.95,0.3,0.08],[0.3,1.75,0.42,0.07],[0.5,1.9,0.4,0.05]],"radius":0.07,"detail":6,"smooth":1,"color":"#a8a59c"},
+    {"shape":"ico","pos":[-0.45,0.5,0.3],"radius":0.22,"detail":0,"scale":[1.2,0.4,1],"facet":true,"color":"#5d8a3e"}
+  ]
+}

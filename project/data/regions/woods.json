@@ -15,6 +15,8 @@
     0,
     0
   ],
+  "shape": {"points": 20, "jag": 0.12},
+  "border": {"set": "edge_forest", "step": 2.1},
   "ground": {
     "color": "#2f5a2c",
     "color2": "#41703a",
@@ -159,87 +161,26 @@
     "diamond": 1.5,
     "onyx": 1
   },
+  "critters": {"butterfly": 2, "bird": 3, "rabbit": 2, "firefly": 5},
   "props": [
-    {
-      "model": "tree_pine",
-      "zone": "inside",
-      "density": 0.075,
-      "blocks": true,
-      "scale": [
-        0.9,
-        1.4
-      ],
-      "jitter": 0.18,
-      "cluster": [
-        1,
-        4
-      ]
-    },
-    {
-      "model": "bush",
-      "zone": "inside",
-      "density": 0.035,
-      "blocks": false,
-      "scale": [
-        0.6,
-        1
-      ],
-      "jitter": 0.15
-    },
-    {
-      "model": "boulder",
-      "zone": "inside",
-      "density": 0.02,
-      "blocks": true,
-      "scale": [
-        0.5,
-        0.75
-      ],
-      "jitter": 0.1,
-      "cluster": [
-        2,
-        4
-      ]
-    },
-    {
-      "model": "tree_pine",
-      "zone": "outside",
-      "count": 200,
-      "scale": [
-        1.0,
-        1.8
-      ],
-      "jitter": 0.2
-    },
-    {
-      "model": "tent",
-      "footprint": [
-        2,
-        2
-      ],
-      "count": [
-        1,
-        2
-      ],
-      "scale": 2.3
-    },
-    {
-      "model": "log_pile",
-      "footprint": [
-        2,
-        1
-      ],
-      "count": [
-        1,
-        3
-      ],
-      "scale": 2.2
-    }
+    {"scene": ["old_battle", "graveyard", "woodcutters", "stone_circle", "lost_camp", "wagon"], "count": [2, 3]},
+    {"set": "groves_forest", "footprint": [2, 2], "count": [4, 6], "jitter": 0.08},
+    {"set": "low_things", "footprint": [2, 1], "count": [2, 4], "jitter": 0.08},
+    {"model": "log_pile", "footprint": [2, 1], "count": [1, 2], "scale": 2.2},
+    {"set": "dark_trees", "zone": "inside", "density": 0.045, "blocks": true, "scale": [0.9, 1.35], "jitter": 0.15, "cluster": [1, 4]},
+    {"set": "rocks_mossy", "zone": "inside", "density": 0.016, "blocks": true, "scale": [0.85, 1.15], "jitter": 0.15, "cluster": [2, 4]},
+    {"set": "bushes_dark", "zone": "inside", "density": 0.035, "blocks": false, "scale": [0.65, 1.05], "jitter": 0.12},
+    {"set": "forest_floor", "zone": "foot", "density": 0.07, "blocks": false, "scale": [0.8, 1.2], "jitter": 0.12},
+    {"set": "grass", "zone": "inside", "density": 0.1, "blocks": false, "scale": [0.9, 1.3], "jitter": 0.12, "patch": [3, 6], "spread": 2},
+    {"set": "wood_flowers", "zone": "inside", "density": 0.02, "blocks": false, "scale": [0.9, 1.2], "jitter": 0.12, "patch": [2, 5], "spread": 1.4},
+    {"set": "relics", "zone": "inside", "density": 0.008, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
+    {"set": "border_forest", "zone": "outside", "count": 185, "scale": [1, 1.75], "jitter": 0.18},
+    {"set": "bushes_dark", "zone": "outside", "count": 40, "scale": [0.8, 1.2], "jitter": 0.18}
   ],
   "campaign": 2,
   "map": {
     "x": 22,
-    "y": 38
+    "y": 38, "label": [-2, -2.4]
   },
   "defend": {
     "model": "campfire_camp",

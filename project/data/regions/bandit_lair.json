@@ -1,0 +1,104 @@
+{
+  "id": "bandit_lair",
+  "order": 8,
+  "campaign": 8,
+  "name": "Bandit's Lair",
+  "music": "woods_loop.mid",
+  "description": "The raiders' hideout in the hills north of the village: a ring of palisades full of stolen gold. Take it, light a fire in the middle of it and hold it. Their queen wants it back, and her bow is as tall as she is.",
+  "map": {
+    "x": 26,
+    "y": 7.7, "label": [2, -3]
+  },
+  "unlock": {
+    "region": "village_defense",
+    "wave": 10
+  },
+  "size": {
+    "base": 80,
+    "perDifficulty": 4,
+    "max": 120,
+    "perPlayer": 10
+  },
+  "ground": {
+    "color": "#8a7048",
+    "color2": "#9c8258",
+    "edge": "#54402a",
+    "dirt": "#6e5436"
+  },
+  "sky": "#d8c09a",
+  "light": {
+    "sky": "#e6f0fa",
+    "bounce": "#7a7a52",
+    "sun": "#fff2d0",
+    "sunDir": [-0.5, 0.85, 0.35],
+    "ambient": 0.64,
+    "sunStrength": 0.8
+  },
+  "clearRadius": 3.2,
+  "start": [0, 0],
+  "defend": {"model": "campfire_camp", "name": "Campsite", "short": "campsite"},
+  "shape": {
+    "points": 12,
+    "jag": 0.07,
+    "size": 0.95
+  },
+  "border": {"set": "edge_palisade", "step": 2.15, "along": true, "off": 0.35},
+  "gates": {
+    "n": [0.1, -1],
+    "e": [1, 0.25],
+    "w": [-1, 0.3]
+  },
+  "gateModel": "gate_bandit",
+  "gateName": ["camp gate", "camp gates"],
+  "patterns": [
+    {"name": "One gate", "weight": 4, "mode": "random", "sets": [ ["n"], ["e"], ["w"] ]},
+    {"name": "Two gates", "weight": 2, "minWave": 4, "mode": "random", "sets": [ ["n", "e"], ["e", "w"], ["n", "w"] ]},
+    {"name": "Every gate", "weight": 1, "minWave": 9, "mode": "random", "sets": [ ["n", "e", "w"] ]}
+  ],
+  "monsters": [
+    {"type": "bandit", "weight": 5},
+    {"type": "bandit_archer", "weight": 3},
+    {"type": "bandit_bomber", "weight": 2.2, "minWave": 2},
+    {"type": "swordsman", "weight": 1.2, "minWave": 5}
+  ],
+  "bosses": ["bandit_queen"],
+  "gems": {
+    "ruby": 2.5,
+    "topaz": 3,
+    "diamond": 1.5,
+    "onyx": 1.5,
+    "emerald": 1,
+    "sapphire": 1,
+    "amethyst": 1
+  },
+  "critters": {
+    "bird": 3,
+    "butterfly": 1
+  },
+  "props": [
+    {"scene": ["lost_camp", "wagon", "siege", "monster_camp"], "count": [2, 3]},
+    {"model": "watchtower", "footprint": [1, 1], "count": [2, 3]},
+    {"model": "loot_pile", "footprint": [1, 1], "count": [2, 4]},
+    {"set": "low_things", "footprint": [2, 1], "count": [2, 3], "jitter": 0.08},
+    {"set": "outcrops_tan", "footprint": [2, 2], "count": [1, 2], "jitter": 0.08},
+    {"set": "rocks_tan", "zone": "inside", "density": 0.018, "blocks": true, "scale": [0.8, 1.1], "jitter": 0.15, "cluster": [1, 3]},
+    {"set": "plain_trees", "zone": "inside", "density": 0.01, "blocks": true, "scale": [0.8, 1.15], "jitter": 0.15},
+    {"set": "bushes_dry", "zone": "inside", "density": 0.02, "blocks": false, "scale": [0.7, 1.05], "jitter": 0.12},
+    {"set": "grass_dry", "zone": "inside", "density": 0.09, "blocks": false, "scale": [0.9, 1.3], "jitter": 0.12, "patch": [3, 6], "spread": 2},
+    {"set": "relics", "zone": "inside", "density": 0.012, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
+    {"set": "pebbles", "zone": "inside", "density": 0.02, "blocks": false, "scale": [0.7, 1.1], "jitter": 0.12},
+    {"set": "rocks_tan", "zone": "outside", "count": 50, "scale": [1, 1.8], "jitter": 0.18},
+    {"set": "plain_trees", "zone": "outside", "count": 60, "scale": [0.9, 1.5], "jitter": 0.18},
+    {"set": "bushes_dry", "zone": "outside", "count": 30, "scale": [0.8, 1.2], "jitter": 0.18}
+  ],
+  "placed": [
+    {"model": "torch", "rel": true, "x": 0.12, "z": 0.12, "blocks": false}
+  ],
+  "night": {
+    "props": [],
+    "placed": [
+      {"model": "torch", "rel": true, "x": -0.12, "z": -0.12, "blocks": false}
+    ],
+    "path": {"model": "brazier", "from": 7, "every": 9, "side": 2.6, "keep": 7}
+  }
+}
