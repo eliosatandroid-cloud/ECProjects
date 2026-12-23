@@ -454,7 +454,7 @@ export class World {
       P.actives = heroActives(this.data, P.profile, P.classId); // active skills on buttons 1-2 (keys 1-4)
       P.skills = P.actives;
       P.attack = heroAttack(this.data, P.profile, P.classId);
-      P.moveSkill = (Object.values(this.data.skills).find((s) => s.movement === P.classId) || {}).id || null; // the class's dodge skill
+      P.moveSkill = (Object.values(this.data.skills).find((s) => [].concat(s.movement || []).includes(P.classId)) || {}).id || null; // the class's dodge skill
       { const au = P.profile.aura, sk = this.data.skills[au]; P.auraId = sk && learnedAuras(this.data, P.profile).includes(au) && !weaponNeed(this.data, P.profile, P.classId, sk) ? au : null; } // the aura picked in the tree
       P.auraFx = {}; // the weapon's attack, or the form picked in the Basic Attack branch
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
@@ -733,7 +733,7 @@ export class World {
       gold: def.gold ? rnd(def.gold[0], def.gold[1]) * goldM * MD.gold : 0, xp: (def.xp || 5) * (el ? el.xp || 3 : 1) * ex * (1 + 0.04 * (w - 1)) * MD.xp,
       gate: g, inside: false, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: 0, slamT: 0,
       slowAmt: 0, slowUntil: 0, frozenUntil: 0, stunUntil: 0, kx: 0, kz: 0, target: null, chasing: false, blockTower: 0, flash: 0, moving: 0, lastBurn: 0,
-      markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, burnUntil: 0, burnDps: 0, shockUntil: 0, shockAmp: 0, weakUntil: 0, weakAmt: 0, disruptUntil: 0, poison: [], dotT: 0,
+      markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, burnUntil: 0, burnDps: 0, shockUntil: 0, shockAmp: 0, weakUntil: 0, weakAmt: 0, disruptUntil: 0, woundUntil: 0, woundAmp: 0, poison: [], dotT: 0,
       crit: this.monsterCrit(def, w, !!q.elite, !!q.boss), lastTower: 0,
       ench: q.ench || null, atkType: q.ench || null,
     };
@@ -839,6 +839,7 @@ export class World {
   /** input: { mx, mz (world move vector, length <= 1), dash, skill: [bool, bool], aim: {x,z}|null } */
   updateHero(P, dt, input) {
     const h = P.hero, st = P.stats, data = this.data;
+    if (h.rage && (h.dead || h.rage.until <= this.t)) this.endRage(P); // v29: she shrinks back
     if (h.dead) {
       if (this.coop) { // co-op: back at the cavern after a while
         h.respawn -= dt;
@@ -1374,6 +1375,7 @@ export class World {
         m.singing = on.map((k) => k.key).join(',');
       }
       const list = on.map((k) => ({ sk: this.data.skills[k.spec.song], pw: 0.8 * (1 + (st[`mskill_${k.key}_power`] || 0) + ((k.stats || {}).power || 0)), r: (this.data.skills[k.spec.song] || {}).radius * (1 + (st[`mskill_${k.key}_area`] || 0)) || 9 }));
+      m.songR = list.reduce((a, q) => Math.max(a, q.r), 0); // (for the notes on screen)
       if (m.bless && m.bless.until > this.t && m.bless.sk) list.push({ sk: m.bless.sk, pw: m.bless.power, r: m.bless.r });
       for (const { sk, pw, r } of list) {
       if (!sk) continue;
@@ -1399,6 +1401,7 @@ export class World {
     if (why) { if (sk && !(h.noDodgeAt > this.t - 4)) { h.noDodgeAt = this.t; this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: `${why}: sidestep` }); } return this.heroDash(P, { mx: dx, mz: dz }); }
     h.mana -= cost;
     const mod = (k) => this.skillMod(P, sk, k), st = P.stats, M = mastery(st, sk);
+    if (sk.type === 'beastrage') return this.beastRage(P, sk, M);
     h.cd.dash = sk.cooldown * factor(mod('cooldown'));
     h.face = Math.atan2(dz, dx);
     const ty = sk.damageType || 'physical';
@@ -1458,8 +1461,8 @@ export class World {
         dashTo(dist, sk.duration);
         h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area') + M.area), hitSet: new Set() };
         buffFor({ as: sk.attackSpeed, crit: sk.crit });
-        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: 1.4, arc: 360, color: sk.color, ring: true });
-        this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: sk.width, color: sk.color });
+        this.emit({ k: 'swing', x: h.x, z: h.z, face: h.face, range: Math.max(1.4, h.dashStrike.w), arc: 360, color: sk.color, ring: true });
+        this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: h.dashStrike.w, color: sk.color });
         this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: h.mbuff.until - this.t, own: true });
         break;
       }
@@ -1491,6 +1494,45 @@ export class World {
       }
       default: return this.heroDash(P, { mx: dx, mz: dz });
     }
+  }
+
+  /* ------------------------------------------------------------- Beast Rage and the roars (v29) */
+
+  /** Beast Rage (Beastmaster's dodge): a roar sends out a shockwave of physical and arcane damage, then she grows: more reach and damage, slower blows. */
+  beastRage(P, sk, M) {
+    const h = P.hero, st = P.stats, mod = (k) => this.skillMod(P, sk, k), R = sk.rage || {};
+    if (h.rage) this.endRage(P);
+    h.cd.dash = sk.cooldown * factor(mod('cooldown'));
+    h.act = { skill: sk.id, t: 0, dur: 0.7, slow: 0.85 };
+    h.invuln = Math.max(h.invuln, sk.invuln || 0.5); // the "dodge" of it: nothing hurts her while she roars
+    const hd = this.heroDamageMult(P, sk) / (st.attackDamage || 1), A = mastery(st, { school: 'attack' }), S = mastery(st, { school: 'spell' }), wave = 1 + mod('damage');
+    const phys = sk.damage * hd * (1 + A.dmg) * wave * (st.physicalDamage || 1), arc = sk.magic * hd * (1 + S.dmg) * wave * (st.arcaneDamage || 1); // Attack Mastery helps the blow, Spell Mastery the magic
+    const hit = { mainShare: 1, pierceArm: st.armourPierce || 0, dmg: phys, type: 'physical', crit: (sk.critChance || 0) + (st.critChance || 0) + Math.max(A.crit, S.crit), critMul: 1.5 + (st.critDamage || 0) + Math.max(A.critDmg, S.critDmg), kb: sk.kb || 0, src: 'hero', pid: P.pid, skill: sk.id, attack: true, extra: [{ type: 'arcane', share: arc / Math.max(0.01, phys) }], ce: hitExtras(st, 'physical').ce };
+    const r = sk.radius * (1 + M.area) * (1 + mod('wave'));
+    this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound });
+    this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r, color: sk.color });
+    for (const e of this.enemiesNear(h.x, h.z, r)) if (Math.hypot(e.x - h.x, e.z - h.z) < r + e.r) this.damageEnemy(e, hit, h.x, h.z);
+    const dur = (sk.duration || 5) * (1 + mod('duration')), size = mod('area'), slow = (R.slow || 0) + mod('slow'), pw = 1 + mod('power');
+    const g = { until: this.t + dur, name: sk.name, color: sk.color, area: (R.area || 0) * pw + size, dmg: ((R.damage || 0) + mod('might')) * pw, flat: (R.flat || 0) + mod('flat'), guard: (R.guard || 0) + mod('guard'), as: 1 / (1 + slow) - 1, grow: Math.min(sk.maxGrow || 1.9, 1 + (R.grow || 0.2) + size * (R.growShare || 1)), hp: mod('hp'), mana: mod('manaPool') };
+    h.rage = g;
+    if (g.hp > 0) { h.bonusHp = g.hp; h.maxHp += g.hp; h.hp += g.hp; }
+    if (g.mana > 0) { h.bonusMana = g.mana; h.maxMana += g.mana; h.mana += g.mana; }
+    this.emit({ k: 'grow', pid: P.pid, dur, scale: g.grow });
+    this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur, own: true });
+  }
+  endRage(P) {
+    const h = P.hero; h.rage = null;
+    if (h.bonusHp) { h.maxHp -= h.bonusHp; h.hp = Math.min(h.hp, h.maxHp); h.bonusHp = 0; }
+    if (h.bonusMana) { h.maxMana -= h.bonusMana; h.mana = Math.min(h.mana, h.maxMana); h.bonusMana = 0; }
+    this.emit({ k: 'grow', pid: P.pid, dur: 0, scale: 1 });
+  }
+  /** Beast Calling, Primal Rage: a roar that strengthens her (and, for a call, the heroes who hear it). */
+  roarBuff(P, sk, area) {
+    const h = P.hero, mod = (k) => this.skillMod(P, sk, k), dur = (sk.duration || 8) * (1 + mod('duration')), r = (sk.radius || 8) * area;
+    this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r, color: sk.color, soft: true });
+    const tell = (Q) => this.emit({ k: 'buff', pid: Q.pid, x: Q.hero.x, z: Q.hero.z, name: sk.name, color: sk.color, dur, own: true });
+    if (sk.call) for (const Q of this.players.values()) { const o = Q.hero; if (o.dead || (Q !== P && Math.hypot(o.x - h.x, o.z - h.z) > r)) continue; o.call = { until: this.t + dur, dmg: sk.call * (1 + mod('damage')) }; tell(Q); }
+    if (sk.ward) { h.ward = { until: this.t + dur, type: sk.ward.type, share: sk.ward.share, flat: (sk.ward.flat || 0) + mod('guard') }; tell(P); }
   }
 
   /** The plain sidestep. */
@@ -1532,19 +1574,23 @@ export class World {
     h.face = face;
     const pb = h.pbuff && h.pbuff.until > this.t ? h.pbuff : null; // a battle buff from the mana potion
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
-    const as = st.attackSpeed * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
-    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) : (sk.cooldown / as) * factor(M.cd);
+    const rg = h.rage && h.rage.until > this.t ? h.rage : null; // v29: Beast Rage: bigger, stronger, slower
+    const as = st.attackSpeed * (rg ? 1 + rg.as : 1) * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
+    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) / (rg ? 1 + rg.as : 1) : (sk.cooldown / as) * factor(M.cd);
     if (isSkill) h.cd[sk.id] = cd * (P.shieldBack && (sk.weapon || []).includes('shield') ? SHIELD_BACK.cooldown : 1); else h.cd.attack = cd;
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
+    if (sk.roar) { h.act.dur = 0.7; h.act.slow = 0.8; }
     const cost = isSkill ? 0 : this.attackCost(P, sk), weak = !isSkill && h.mana < cost;
     if (!isSkill && !weak) h.mana -= cost;
     else if (isSkill) { /* paid by the caller */ } else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
     const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
-    const area = isSkill ? 1 + this.skillMod(P, sk, 'area') + M.area : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
-    const aArea = isSkill ? 1 : 1 + M.area; // the basic attack's reach and blasts
-    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1); // + the tree's bonus for this damage type
+    const area = isSkill ? 1 + this.skillMod(P, sk, 'area') + M.area + (rg ? rg.area : 0) : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
+    const aArea = isSkill ? 1 : 1 + M.area + (rg ? rg.area : 0); // the basic attack's reach and blasts
+    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1) // + the tree's bonus for this damage type
+      * (rg ? 1 + rg.dmg : 1) * (isSkill && st.clawSkill && (sk.weapon || []).includes('claw') ? 1 + st.clawSkill : 1); // v29: Beast Rage; claws make claw skills stronger
     const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
     let base = (sk.damage || 0) * dm;
+    if (rg && rg.flat && sk.damage) base += rg.flat * this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1);
     const extra = weak ? [] : hx.extra.slice();
     // flat damage of each type (element branches): raised by the damage bonuses; part of the attack, or an extra hit of that type
     const flats = [];
@@ -1576,6 +1622,8 @@ export class World {
       if (ap || ov) { const ce = hit.ce || {}; hit.ce = { ...ce, eff: (ce.eff || 0) + ov, pow: { ...(ce.pow || {}), [ty]: ((ce.pow || {})[ty] || 0) + ap } }; }
       if (vir) { hit.dotMul = 1 + vir; hit.dotFast = 1 + vir * 0.625; }
     }
+    const vsWound = (sk.vsWounded || 0) + (isSkill ? this.skillMod(P, sk, 'tear') : 0); // Tearing Claws: more damage to wounded monsters
+    if (sk.roar && sk.type === 'melee') this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r: sk.range * area, color: sk.color });
     const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1);
     if (P.merc) { hit.merc = true; this.emit({ k: 'minionAtk', id: P.mercId, face, ranged: true }); } // a mercenary casting (v16): its own swing, not the hero's
     else this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
@@ -1591,8 +1639,9 @@ export class World {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
               if (d > range + e.r) continue;
               if (arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (arc * Math.PI) / 360 + 0.15) continue;
-              const cold = brittle > 0 && (e.frozenUntil > this.t || e.slowUntil > this.t);
-              this.damageEnemy(e, cold ? { ...hit, dmg: hit.dmg * (1 + brittle) } : hit, h.x, h.z); struck.push(e);
+              const cold = brittle > 0 && (e.frozenUntil > this.t || e.slowUntil > this.t), torn = vsWound > 0 && e.woundUntil > this.t, mul = (cold ? 1 + brittle : 1) * (torn ? 1 + vsWound : 1);
+              this.damageEnemy(e, mul > 1 ? { ...hit, dmg: hit.dmg * mul } : hit, h.x, h.z); struck.push(e);
+              if (sk.wound && this.enemies.has(e.id)) this.woundEnemy(e, hit.dmg / Math.max(1, e.maxHp), hit.ce, 1 + (isSkill ? this.skillMod(P, sk, 'wound') : 0)); // Rending Roar: wounds for sure
               if (sk.slow) this.slowEnemy(e, sk.slow.amount, slowDur);
               if (sk.freeze && Math.random() < frzChance) this.freezeEnemy(e, frzDur * Math.max(1, frzChance));
               if (sk.stun) this.stunEnemy(e, stunDur);
@@ -1655,6 +1704,7 @@ export class World {
         for (const e of this.enemiesNear(x, z, r)) if (Math.hypot(e.x - x, e.z - z) < r + e.r) this.damageEnemy(e, hx2, x, z);
         break;
       }
+      case 'roar': this.roarBuff(P, sk, area); break;
       case 'buff': {
         const pw = 1 + this.skillMod(P, sk, 'damage'), dur = sk.duration * (1 + this.skillMod(P, sk, 'duration'));
         const b = { ...sk.buff }; for (const k of Object.keys(b)) if (typeof b[k] === 'number') b[k] *= pw;
@@ -1722,8 +1772,8 @@ export class World {
     }
     // health and mana pools follow the new numbers (same share filled)
     const hpS = h.maxHp ? h.hp / h.maxHp : 1, mnS = h.maxMana ? h.mana / h.maxMana : 1;
-    h.maxHp = st.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1)); if (!h.dead) h.hp = h.maxHp * hpS;
-    h.maxMana = (st.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1)); h.mana = h.maxMana * mnS;
+    h.maxHp = st.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1)) + (h.bonusHp || 0); if (!h.dead) h.hp = h.maxHp * hpS;
+    h.maxMana = (st.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1)) + (h.bonusMana || 0); h.mana = h.maxMana * mnS;
     P.lvTaken = (P.lvTaken || []).concat(ids);
     P.lvChoice = null;
     this.emit({ k: 'lvPick', pid: P.pid, ids, x: h.x, z: h.z });
@@ -1741,10 +1791,10 @@ export class World {
       while (h.xp >= need) {
         h.xp -= need; h.level++;
         const old = h.maxHp;
-        h.maxHp = P.stats.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1));
+        h.maxHp = P.stats.maxHp * (1 + (lv.maxHp || 0) * (h.level - 1)) + (h.bonusHp || 0);
         if (!h.dead) h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - old) + h.maxHp * ((this.G.hero && this.G.hero.levelHeal) || 0.3));
         const oldM = h.maxMana;
-        h.maxMana = (P.stats.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1));
+        h.maxMana = (P.stats.maxMana || 0) * (1 + (lv.maxMana || 0) * (h.level - 1)) + (h.bonusMana || 0);
         h.mana = Math.min(h.maxMana, h.mana + (h.maxMana - oldM));
         this.emit({ k: 'level', pid: P.pid, x: h.x, z: h.z, level: h.level });
         if (this.G.levelUp && this.rogue) { P.lvPending = (P.lvPending || 0) + 1; if (!P.lvChoice) this.rollLevelChoice(P); }
@@ -1767,6 +1817,9 @@ export class World {
     if (h.resistUntil > this.t) d *= 1 - Math.min(((this.G.potions || {}).resistMax) || 0.5, h.resistAmt === undefined ? P.stats.hpPotionResist || 0 : h.resistAmt); // Stoneflesh
     if (h.shield > 0) { const a = Math.min(h.shield, d); h.shield -= a; d -= a; } // Iron Tonic shield soaks it first
     if (mb && mb.guard) d = Math.max(0, d - mb.guard); // Escape: every hit a little smaller
+    const wd = h.ward && h.ward.until > this.t ? h.ward : null, fl = (h.rage && h.rage.until > this.t ? h.rage.guard : 0) + (wd ? wd.flat : 0); // v29: Primal Rage, Beast Rage
+    if (wd && type === wd.type) d *= 1 - wd.share;
+    if (fl > 0) d = Math.max(d * 0.1, d - fl); // a flat cut never takes more than nine tenths of a hit
     if (P.lm && P.lm.dmgTaken) d *= P.lm.dmgTaken; // level-up choices
     h.hp -= d; h.lastHurt = this.t;
     this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type });
@@ -2138,7 +2191,7 @@ export class World {
     if (!this.enemies.has(e.id)) return 0;
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
-    const cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)); // difficulty: resists being crit (v17)
+    const cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1); // difficulty: resists being crit (v17); wounded monsters are crit more often (v29)
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
     let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
     if (this.t < e.frozenUntil && hit.shatter) base *= 1 + hit.shatter;
@@ -2146,6 +2199,7 @@ export class World {
     if (hit.elite && (e.elite || e.boss || e.ench)) base *= 1 + hit.elite;
     if (hit.execute && e.hp < e.maxHp * 0.35) base *= 1 + hit.execute;
     if (hit.tower) e.lastTower = hit.tower;
+    else if (hit.pid) { const C = this.players.get(hit.pid), c = C && C.hero.call; if (c && c.until > this.t) base *= 1 + c.dmg; } // v29: Beast Calling: the hero and whoever fights for them
     // Fury (v14): conditional bonuses on the hero's own hits
     let FP = null;
     if (hit.src === 'hero' && hit.pid && !hit.merc) { // (a mercenary's hits use its own stats, not the owner's Fury)
@@ -2155,6 +2209,7 @@ export class World {
         let m = 1;
         if (fs.furyBurning && this.t < e.burnUntil && e.burnDps > 0) m += fs.furyBurning;
         if (fs.furyLowHp && FP.hero.hp < FP.hero.maxHp * 0.5) m += fs.furyLowHp;
+        if (fs.woundDamage && this.t < e.woundUntil) m += fs.woundDamage;
         if (fs.execute && e.hp < e.maxHp * 0.35) m += fs.execute;
         if (FP.fury && FP.fury.n && this.t < FP.fury.until) m += FP.fury.n * 0.02;
         base *= m;
@@ -2238,6 +2293,7 @@ export class World {
   critEffect(e, type, d, hit, fx, fz) {
     const T = this.DT[type];
     if (!T || !T.crit || !this.enemies.has(e.id)) return;
+    if (type === ((this.G.wounded || {}).type || 'physical')) this.woundEnemy(e, d / Math.max(1, e.maxHp), hit.ce); // v29
     const CE = this.G.critEffects || {}, P = hit.ce || {};
     const s = (d / Math.max(1, e.maxHp)) * (1 + (P.eff || 0));
     if (s < (CE.min === undefined ? 0.01 : CE.min)) return;
@@ -2290,6 +2346,14 @@ export class World {
       default: break;
     }
     this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: C.effect, dur });
+  }
+
+  /** Wounded (v29): critical hits land more often. 1 to 3 seconds, by how big a share of its health the blow took (game.json "wounded"). */
+  woundEnemy(e, share, ce, mul = 1) {
+    const W = this.G.wounded || {}, P = ce || {}, k = Math.min(1, (share * (1 + (P.eff || 0))) / (W.full || 0.2)), min = W.min === undefined ? 1 : W.min;
+    const dur = (min + ((W.max || 3) - min) * k) * (1 + (P.wd || 0)) * mul, amp = (W.crit === undefined ? 0.5 : W.crit) + (P.wp || 0), on = this.t < e.woundUntil;
+    e.woundAmp = Math.max(on ? e.woundAmp : 0, amp); e.woundUntil = Math.max(e.woundUntil, this.t + dur);
+    if (!on) this.emit({ k: 'status', id: e.id, x: e.x, z: e.z, s: 'wound', dur });
   }
 
   /** A trembling monster sends out a seismic ring; monsters it catches may tremble in turn (a chain through a crowd). */

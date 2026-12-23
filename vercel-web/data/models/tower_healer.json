@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#7dffa8", "r": 3.6, "power": 0.55},
   "id": "tower_healer",
   "note": "Healing Tower: a white stone shrine with a turning green crystal.",
   "parts": [

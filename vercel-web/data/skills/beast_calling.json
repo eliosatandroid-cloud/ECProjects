@@ -1,0 +1,26 @@
+{
+ "id": "beast_calling",
+ "name": "Beast Calling",
+ "icon": "🐺",
+ "type": "roar",
+ "radius": 9,
+ "duration": 8,
+ "call": 0.25,
+ "cooldown": 20,
+ "mana": 18,
+ "color": "#ffc56b",
+ "weapon": [],
+ "anim": [
+  "roar"
+ ],
+ "description": "A roar that calls to the wild: for 8 s you deal 25% more damage of every kind, and so do your minions, your mercenary and every hero who hears it (9 m).",
+ "tags": [
+  "Roar",
+  "Buff",
+  "Duration"
+ ],
+ "active": true,
+ "sound": "roar",
+ "roar": true,
+ "school": "attack"
+}

@@ -17,26 +17,26 @@
     0.35
   ],
   "ground": {
-    "color": "#6b8a52",
-    "color2": "#7fa062",
+    "color": "#446f37",
+    "color2": "#547f43",
     "edge": "#3d5430",
     "dirt": "#8a6a44",
-    "path": "#a8906a",
-    "stone": "#c4bcab",
-    "stone2": "#97917f"
+    "path": "#7c6748",
+    "stone": "#958d7d",
+    "stone2": "#716c63"
   },
   "sky": "#a7cbe8",
   "light": {
-    "sky": "#e0efff",
-    "bounce": "#6e6a4a",
-    "sun": "#fff4d6",
+    "sky": "#cfe6ff",
+    "bounce": "#5b6b3a",
+    "sun": "#fff0c8",
     "sunDir": [
       -0.5,
       0.85,
       0.35
     ],
-    "ambient": 0.68,
-    "sunStrength": 0.75
+    "ambient": 0.62,
+    "sunStrength": 0.76
   },
   "gates": {},
   "monsters": [],

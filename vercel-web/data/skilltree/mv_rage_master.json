@@ -1,0 +1,43 @@
+{
+ "id": "mv_rage_master",
+ "branch": "beast_rage",
+ "name": "Alpha",
+ "icon": "👑",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_power",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "skill_beast_rage_duration",
+   "mode": "add",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "skill_beast_rage_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "The +20% damage and +20% area of your rage are 5% stronger, and it lasts 2% longer, per point. Each point: the dodge costs +3% mana.",
+ "requires": [
+  "mv_rage_wave",
+  "mv_rage_vital",
+  "mv_rage_might"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

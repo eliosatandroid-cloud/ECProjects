@@ -169,7 +169,7 @@
     "respawnTime": 10,
     "respawnPerWave": 0.5,
     "respawnMax": 30,
-    "snapshotRate": 15,
+    "snapshotRate": 20,
     "damagePerPlayer": 0.1,
     "breakPerPlayer": 0.2
   },
@@ -218,7 +218,7 @@
       "crit": {
         "effect": "stun",
         "max": 1.0,
-        "text": "stuns"
+        "text": "stuns, and wounds (1 to 3 s: wounded monsters are 50% more likely to be crit)"
       }
     },
     "arcane": {
@@ -308,6 +308,14 @@
     "full": 0.1,
     "bossMult": 0.5
   },
+  "wounded": {
+    "_readme": "Wounded (v29): a critical hit of this damage type wounds. Wounded monsters are 'crit' more likely to be crit by anything (0.5 = 1.5 times the chance). It lasts 'min' to 'max' seconds: 'max' when the blow took 'full' (20%) or more of the monster's health. Passives: woundDuration, woundPower, woundDamage.",
+    "type": "physical",
+    "crit": 0.5,
+    "min": 1,
+    "max": 3,
+    "full": 0.2
+  },
   "statusRules": {
     "_readme": "How states change the damage a monster takes (multipliers). 'burning' also melts chill/freeze by the burn's length.",
     "chilled": {
@@ -372,7 +380,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.24.0",
+  "version": "0.33.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -466,6 +474,120 @@
     }
   ],
   "patchNotes": [
+    {
+     "version": "0.33.0",
+     "title": "Light and Wind",
+     "notes": [
+      "The West Forest Cavern is dark now, lit by your camp fire, lanterns, glowing mushrooms and crystals.",
+      "Towers, spells, explosions and burning monsters light up the cavern around them.",
+      "Hair and clothes have weight: they fly out in a dash, swing when you stop and come to rest.",
+      "More things move: feathers, tassels, ribbons, sleeves and the locks beside the face.",
+      "New setting under Display: Light sources. Switch it off for bright caves, as before."
+     ]
+    },
+    {
+     "version": "0.32.1",
+     "title": "Healthy Figures",
+     "notes": [
+      "The Warrior, Summoner, Ranger, Harlequin and Beastmaster no longer look flat from the side: fuller chests, deeper ribs and a natural curve of the back. Their clothes, straps and jewels fit the new shapes."
+     ]
+    },
+    {
+     "version": "0.32.0",
+     "title": "The Whole Company",
+     "notes": [
+      "New looks for the last four heroes, so that all seven now share one style.",
+      "Warrior: black and silver armour, a skirt of white feathers and a high ponytail.",
+      "Bard: a feathered green hat, a half cape with an emerald brooch, and tall brown boots.",
+      "Mage: an old wizard in starry blue robes, with a long white beard and a bent hat.",
+      "Summoner: a horned witch with burning red hair and a torn dress that ends in embers.",
+      "The hero page shows bonuses of starting items in words and percent."
+     ]
+    },
+    {
+     "version": "0.31.0",
+     "title": "Silver and Rose",
+     "notes": [
+      "The Ranger has a new look: silver hair with a feather clasp, a green cloak with golden vines, tall folded boots, and her quiver at the hip.",
+      "The Harlequin has a new look: long pink twin tails, little top hats, a frilled black and red dress, one white and one black stocking, and ballet heels.",
+      "Knees bend more cleanly on slender legs."
+     ]
+    },
+    {
+     "version": "0.30.0",
+     "title": "Body and Soul",
+     "notes": [
+      "Every hero and mercenary has knees, elbows, a waist and a neck.",
+      "Standing: one foot ahead, knees soft, leaning in, each hand ready in its own way for what it holds. They breathe.",
+      "Walking: real steps with bent knees, the body rising and falling, arms swinging against the legs. Heroes step sideways and backwards when they face another way.",
+      "Fighting: blows come from the shoulder with a step into them, bows are drawn by the string, big weapons are held in both hands, casters throw their weight behind a spell. Rushing dodges have their own pose.",
+      "Mercenaries swing, shoot and play instead of standing still.",
+      "Model editor: poses Stand and Walk, with the numbers for stance, breathing and steps to tune; elbow and knee tracks for motions."
+     ]
+    },
+    {
+     "version": "0.29.0",
+     "title": "Beast Rage",
+     "notes": [
+      "The Beastmaster is a class of her own, with her own basic attack tree, skills and dodge.",
+      "Beast Rage (her dodge): a roar that hurts everything around her, physical and arcane. For 5 seconds she grows, hits harder and wider, shrugs off part of every hit, and attacks a little slower.",
+      "New weapons, claws: Iron, Tiger, Venom and Bloodfang. Quick, short reach, one in each hand; each adds 50% to claw skills.",
+      "New skills: Poison Claws, Tearing Claws and three roars: Beast Calling, Primal Rage and Rending Roar.",
+      "Wounded: physical critical hits wound for 1 to 3 seconds, and wounded monsters are 50% more likely to be crit. Three new passives in the Physical tree.",
+      "An existing Beastmaster gets two Iron Claws, and the points she spent in her old Warrior trees move to her own."
+     ]
+    },
+    {
+      "version": "0.28.1",
+      "title": "High Heels",
+      "notes": [
+        "The Beastmaster has proper stiletto heels: pointed toes, slim gold heels, knot flowers and ankle cuffs with a gold clasp. Her first model was removed."
+      ]
+    },
+    {
+      "version": "0.28.0",
+      "title": "Beastmaster, Refined",
+      "notes": [
+        "The Beastmaster's body, face and hair were measured against her concept picture and rebuilt: slimmer waist, softer face with calmer eyes, fuller hair that sweeps back, wider see-through scarves.",
+        "Model editor: point at any number and the view shows what it changes, with arrows, rings and points."
+      ]
+    },
+    {
+      "version": "0.27.0",
+      "title": "Anime Beastmaster",
+      "notes": [
+        "The Beastmaster has a new look: big anime eyes, chunky wavy hair, knot flowers and tassels, high heels, and see-through scarves with golden clouds. Her skills are unchanged."
+      ]
+    },
+    {
+      "version": "0.26.1",
+      "title": "Editor Fix",
+      "notes": [
+        "The game is the same as 0.26.0. The editors work when their pages are opened with a double-click, and the Model editor can reshape the Beastmaster."
+      ]
+    },
+    {
+      "version": "0.26.0",
+      "title": "The Beastmaster",
+      "notes": [
+        "New hero, the Beastmaster: the first detailed model, with rounded body shapes, long hair and scarves that trail when she walks, red cords and gold knots. For testing she has all of the Warrior's skills, stats and gear.",
+        "Co-op is smoother: movement travels on its own fast lane, so a lost packet no longer holds everything up. Only what changed is sent, which takes about half the data.",
+        "Co-op: your own hero is corrected more gently, and the others move evenly on a poor connection.",
+        "Co-op: both players need this version.",
+        "Gem Hunter: 5% per point (was 8%)."
+      ]
+    },
+    {
+      "version": "0.25.0",
+      "title": "Shields & Songs",
+      "notes": [
+        "Shield Swing has its own animation: the shield arm draws back and sweeps round, the other arm is held back, the body leans in with one leg forward, then returns. Wide Swing got a proper two-handed sweep too (both skills had no body animation at all).",
+        "Swings show their real reach: the slash grows with area of effect, and now gets thicker as well. Spinning Dance and mercenaries' cuts follow their real size too.",
+        "Level up: green chevrons shoot up past the hero and vanish, instead of the critical hit's star.",
+        "Songs: notes rise all over the ground a song reaches, not only at the singer's feet. Just as many as before, bigger for wider songs, and they float up more slowly.",
+        "Haven is no longer so bright: its light and ground match the western forest."
+      ]
+    },
     {
       "version": "0.24.0",
       "title": "Blade & Spell",
@@ -727,7 +849,8 @@
       "ranger": "Archer",
       "harlequin": "Bladedancer",
       "bard": "Minstrel",
-      "summoner": "Necromancer"
+      "summoner": "Necromancer",
+      "beastmaster": "Beastmaster"
     },
     "singles": {
       "physical": "Steel",

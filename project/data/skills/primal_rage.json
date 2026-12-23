@@ -1,0 +1,31 @@
+{
+ "id": "primal_rage",
+ "name": "Primal Rage",
+ "icon": "🐻",
+ "type": "roar",
+ "radius": 4,
+ "duration": 8,
+ "ward": {
+  "type": "arcane",
+  "share": 0.5,
+  "flat": 3
+ },
+ "cooldown": 18,
+ "mana": 16,
+ "color": "#b48cff",
+ "weapon": [],
+ "anim": [
+  "roar"
+ ],
+ "description": "A roar from the gut: for 8 s you take 50% less arcane damage, and every hit of any kind is 3 smaller (a flat cut never takes more than nine tenths of a hit).",
+ "tags": [
+  "Roar",
+  "Buff",
+  "Duration",
+  "Defence"
+ ],
+ "active": true,
+ "sound": "roar",
+ "roar": true,
+ "school": "attack"
+}

@@ -1,0 +1,47 @@
+{
+ "id": "tiger_claws",
+ "name": "Tiger Claws",
+ "icon": "🐅",
+ "kind": "claw",
+ "slot": "mainHand",
+ "twoHanded": false,
+ "model": "item_tiger_claws",
+ "grip": {
+  "pos": [
+   0,
+   0.015,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   190
+  ]
+ },
+ "offHand": true,
+ "attack": "claw_swipe",
+ "stats": [
+  {
+   "stat": "clawSkill",
+   "mode": "add",
+   "value": 0.5
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": 0.16
+  },
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": -0.07
+  },
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "value": 0.03
+  }
+ ],
+ "description": "Thin striped blades, light as paws: faster cuts and more critical hits, a little less bite. +50% damage for claw skills.",
+ "minDropLevel": 4
+}

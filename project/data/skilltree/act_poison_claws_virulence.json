@@ -1,0 +1,31 @@
+{
+ "id": "act_poison_claws_virulence",
+ "branch": "poison_claws",
+ "name": "Virulence",
+ "icon": "🧪",
+ "pos": [
+  2,
+  4
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_dot",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "The poison from this skill deals 8% more damage per point and works it in 5% faster (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_poison_claws_overwhelm"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

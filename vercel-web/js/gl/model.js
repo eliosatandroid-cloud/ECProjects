@@ -3,6 +3,8 @@ import { mat4, deg, hexToRgb, lerp, clamp } from './math.js';
 import { fromPart } from './geometry.js';
 import { loadGltf } from './gltf.js';
 import { sample } from './anim.js';
+import { rigModel, poseRig } from './rig.js';
+import { findHangs } from './hang.js';
 
 export class Node {
   constructor(name = '') {
@@ -28,6 +30,8 @@ function localOf(node) {
     b[0] = e * s[0]; b[1] = f * s[0]; b[2] = 0; b[4] = -f * s[1]; b[5] = e * s[1]; b[6] = 0; b[8] = 0; b[9] = 0; b[10] = s[2];
     b[3] = b[7] = b[11] = 0; b[12] = p[0]; b[13] = p[1]; b[14] = p[2]; b[15] = 1;
   } else mat4.compose(b, p[0], p[1], p[2], r[0], r[1], r[2], s[0], s[1], s[2]);
+  const q = node.spin; // v33: hair and cloth that swings (hang.js), on top of its own turn
+  if (q) for (let c = 0; c < 12; c += 4) { const x = b[c], y = b[c + 1], z = b[c + 2]; b[c] = q[0] * x + q[3] * y + q[6] * z; b[c + 1] = q[1] * x + q[4] * y + q[7] * z; b[c + 2] = q[2] * x + q[5] * y + q[8] * z; }
 }
 
 /** o = a * b for affine matrices (the bottom row is 0 0 0 1). Same results as mat4.multiply, to the last bit (v22). */
@@ -90,6 +94,17 @@ function* meshNodes(node) {
 
 /** Geometry cache + model factory bound to one renderer. */
 /** v18: a part's texture: "texture": "art/textures/x.svg" (or a data: URL), "texScale" repeats per metre (1), "texStrength" 0..1 (1). */
+/** v32: a colour that runs into another from the top of a part to its lower end ("fade"; "fadeAt": where it starts and ends, 0..1; "fadeGlow": how much the end shines). */
+function fadeOf(p, g) {
+  const a = hexToRgb(p.color, [0.8, 0.8, 0.8]), b = hexToRgb(p.fade, a), [t0, t1] = Array.isArray(p.fadeAt) ? p.fadeAt : [0, 1], out = new Float32Array(g.count * 4), tall = g.max[1] - g.min[1] || 1;
+  for (let i = 0; i < g.count; i++) {
+    let t = clamp(((g.max[1] - g.pos[i * 3 + 1]) / tall - t0) / (t1 - t0 || 1), 0, 1); t = t * t * (3 - 2 * t);
+    for (let k = 0; k < 3; k++) out[i * 4 + k] = lerp(a[k], b[k], t);
+    out[i * 4 + 3] = t * (p.fadeGlow || 0);
+  }
+  return out;
+}
+
 function texOf(p) {
   if (!p || typeof p.texture !== 'string' || !p.texture) return null;
   const n = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -106,8 +121,9 @@ export class ModelLibrary {
     this.placeholder = null;
   }
 
-  setData(models, assetBase) {
-    this.models = models || {};
+  /** motion = data/motion.json: how heroes stand, breathe and walk (v30). */
+  setData(models, assetBase, motion) {
+    this.models = models || {}; if (motion) this.motion = motion;
     this.assetBase = assetBase || '';
   }
 
@@ -116,16 +132,18 @@ export class ModelLibrary {
     this.geos.clear();
     for (const g of this.gltfs.values()) if (g.geo) this.r.freeGeometry(g.geo);
     this.gltfs.clear();
+    if (this.cuts) { for (const g of this.cuts.made) this.r.freeGeometry(g); this.cuts = null; }
     this.placeholder = null;
   }
 
   geo(part) {
     const spec = fromPart(part);
     if (!spec) return null;
-    const tex = texOf(part), key = tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.scale}|${tex.strength}` : spec.key;
+    const tex = texOf(part), key = (tex ? `${spec.key}|${tex.src.length > 80 ? tex.src.length + ':' + tex.src.slice(-60) : tex.src}|${tex.scale}|${tex.strength}` : spec.key) + (part.fade ? `|${part.color}>${part.fade}|${part.fadeAt || ''}|${part.fadeGlow || 0}` : '');
     let g = this.geos.get(key);
     if (!g) {
-      g = this.r.createGeometry({ ...spec.make(), tex });
+      const made = spec.make(); if (part.fade) made.col = fadeOf(part, made);
+      g = this.r.createGeometry({ ...made, tex });
       this.geos.set(key, g);
     }
     return g;
@@ -143,7 +161,7 @@ export class ModelLibrary {
   build(ref, opts = {}) {
     const spec = this.resolve(ref);
     const root = new Node('root');
-    const model = { root, anims: [], sockets: {}, height: 1.8, spec, loading: false };
+    const model = { root, anims: [], sockets: {}, height: 1.8, spec, loading: false, lib: this };
     if (!spec) {
       this.addPlaceholder(root, model);
       return model;
@@ -151,7 +169,7 @@ export class ModelLibrary {
     const recolor = spec.recolor || null;
     const tint = opts.tint || 1;
     const add = (partSpec, parent) => {
-      const n = new Node(partSpec.name || '');
+      const n = new Node(partSpec.name || ''); n.part = partSpec;
       if (partSpec.pos) n.pos = partSpec.pos.slice(0, 3);
       if (partSpec.rot) n.rot = partSpec.rot.map((d) => d * deg);
       n.base = n.rot.slice();
@@ -161,6 +179,7 @@ export class ModelLibrary {
         n.blockRot = partSpec.blockRot.map((d) => d * deg);
         if (!n.anim) { n.anim = 'pose'; model.anims.push(n); }
       }
+      if (typeof partSpec.sway === 'number') n.sway = partSpec.sway; // v26: "anim": "sway": how far cloth and hair trail behind when walking
       if (Array.isArray(partSpec.swing)) n.swing = [partSpec.swing[0] * deg, partSpec.swing[1] * deg];
       parent.children.push(n);
       const g = this.geo(partSpec);
@@ -172,7 +191,7 @@ export class ModelLibrary {
         let hex = partSpec.color;
         if (recolor && hex && recolor[hex.toLowerCase()]) hex = recolor[hex.toLowerCase()];
         const c = hexToRgb(hex, [0.8, 0.8, 0.8]).map((v) => clamp(v * tint, 0, 1.5));
-        m.mesh = { geo: g, color: c, glow: clamp(partSpec.glow || 0, 0, 1), alpha: partSpec.alpha === undefined ? 1 : partSpec.alpha };
+        m.mesh = { geo: g, color: partSpec.fade ? [tint, tint, tint] : c, glow: clamp(partSpec.glow || 0, 0, 1), alpha: partSpec.alpha === undefined ? 1 : partSpec.alpha };
         n.children.push(m);
       }
       if (Array.isArray(partSpec.children)) for (const ch of partSpec.children) add(ch, n);
@@ -182,10 +201,52 @@ export class ModelLibrary {
       this.addGltf(spec, root, model);
     } else {
       for (const p of spec.parts || []) add(p, root);
+      if (opts.rig !== false) rigModel(this, Node, model); // v30: heroes and mercenaries get knees, elbows, a waist and a neck
     }
     if (typeof spec.scale === 'number' && spec.scale !== 1) root.scl = [spec.scale, spec.scale, spec.scale];
     this.measure(model);
+    if (spec.merge && this.merge && !(typeof spec.gltf === 'string')) this.mergeParts(model, tint);
+    if (model.anims.some((n) => n.anim === 'sway')) model.hangs = findHangs(model, updateWorld); // v33
     return model;
+  }
+
+  /**
+   * v26: detailed models ("merge": true) have hundreds of small parts. Parts that never move against each other are joined into one mesh
+   * per joint, with their colours in the mesh: a few draw calls instead of hundreds. Made once per model and shared. (Not in the editor.)
+   */
+  mergeParts(model, tint) {
+    const all = this.mergedGeo || (this.mergedGeo = new Map()), key = `${model.spec.id}|${tint}`;
+    let made = all.get(key); const first = !made; if (first) { made = []; all.set(key, made); }
+    let k = 0; const moves = (n) => !!n.anim || !!n.socket, I = mat4.create();
+    const joint = (J) => {
+      const mk = () => ({ pos: [], nrm: [], col: [] }), solid = mk(), sheers = new Map(), inner = []; // sheers: see-through parts ("alpha" below 1), one mesh per opacity
+      const walk = (n, M) => {
+        if (n.mesh && first) {
+          const al = n.mesh.alpha === undefined ? 1 : n.mesh.alpha; if (al < 1 && !sheers.has(al)) sheers.set(al, mk());
+          const out = al < 1 ? sheers.get(al) : solid, g = n.mesh.geo, w = M, C = n.mesh.color, a = w[0], b = w[1], c = w[2], d = w[4], e = w[5], f = w[6], q = w[8], h = w[9], i = w[10];
+          const N = [e * i - f * h, f * q - d * i, d * h - e * q, c * h - b * i, a * i - c * q, b * q - a * h, b * f - c * e, c * d - a * f, a * e - b * d], s = a * N[0] + b * N[1] + c * N[2] < 0 ? -1 : 1; // (inverse transpose, up to its length)
+          for (let v = 0; v < g.count; v++) {
+            const x = g.pos[v * 3], y = g.pos[v * 3 + 1], z = g.pos[v * 3 + 2], nx = g.nrm[v * 3], ny = g.nrm[v * 3 + 1], nz = g.nrm[v * 3 + 2];
+            out.pos.push(w[0] * x + w[4] * y + w[8] * z + w[12], w[1] * x + w[5] * y + w[9] * z + w[13], w[2] * x + w[6] * y + w[10] * z + w[14]);
+            const ox = N[0] * nx + N[3] * ny + N[6] * nz, oy = N[1] * nx + N[4] * ny + N[7] * nz, oz = N[2] * nx + N[5] * ny + N[8] * nz, l = (Math.hypot(ox, oy, oz) || 1) * s;
+            out.nrm.push(ox / l, oy / l, oz / l); if (g.col) out.col.push(C[0] * g.col[v * 4], C[1] * g.col[v * 4 + 1], C[2] * g.col[v * 4 + 2], n.mesh.glow + g.col[v * 4 + 3]); else out.col.push(C[0], C[1], C[2], n.mesh.glow);
+          }
+        }
+        n.mesh = null;
+        n.children = n.children.filter((ch) => {
+          const m = mat4.create(), L = mat4.create(); mat4.compose(L, ch.pos[0], ch.pos[1], ch.pos[2], ch.rot[0], ch.rot[1], ch.rot[2], ch.scl[0], ch.scl[1], ch.scl[2]); mat4.multiply(m, M, L);
+          if (moves(ch)) { if (n !== J) { inner.push([ch, m]); return false; } inner.push([ch, null]); return true; }
+          walk(ch, m); return false;
+        });
+      };
+      walk(J, I);
+      for (const [ch, m] of inner) if (m) { const h = new Node('at'); h.pos = [m[12], m[13], m[14]]; h.children.push(ch); ch.pos = [0, 0, 0]; J.children.push(h); } // a moving part inside a still one hangs from its place (those holders must not be turned)
+      const geoOf = (out) => { const p = new Float32Array(out.pos), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < p.length; i++) { const c = i % 3; if (p[i] < lo[c]) lo[c] = p[i]; if (p[i] > hi[c]) hi[c] = p[i]; } return this.r.createGeometry({ pos: p, nrm: new Float32Array(out.nrm), col: new Float32Array(out.col), count: p.length / 3, min: lo, max: hi }); };
+      if (first) made.push([...(solid.pos.length ? [[1, geoOf(solid)]] : []), ...[...sheers].map(([al, o]) => [al, geoOf(o)])]);
+      for (const [al, g] of made[k++]) { const mn = new Node('mesh'); mn.mesh = { geo: g, color: [1, 1, 1], glow: 0, alpha: al, sheer: al < 1 }; J.children.unshift(mn); }
+      for (const [ch] of inner) joint(ch);
+    };
+    joint(model.root);
   }
 
   /**
@@ -199,10 +260,12 @@ export class ModelLibrary {
       sock = new Node('quiverSocket');
       sock.pos = Array.isArray(spec.pos) ? spec.pos.slice(0, 3) : [-0.31, 1.3, 0.12];
       sock.rot = (Array.isArray(spec.rot) ? spec.rot : [-22, 0, 8]).map((d) => d * deg);
+      if (typeof spec.scale === 'number') sock.scl = [spec.scale, spec.scale, spec.scale];
       sock.base = sock.rot.slice();
-      model.root.children.push(sock);
+      if (model.rig) { sock.pos[1] -= model.rig.L.spine.pos[1]; model.rig.L.spine.children.push(sock); } else model.root.children.push(sock);
       model.sockets.quiver = sock;
     }
+    if (model.rig && slot !== 'quiver') { model.rig[slot === 'mainHand' ? 'main' : 'off'] = base || null; model.rig.sMain = null; } // (how it stands depends on what it holds)
     if (!sock) return;
     sock.children = sock.children.filter((c) => !c.isHeld);
     if (!base) return;
@@ -318,7 +381,7 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 /**
  * Drive the named animation nodes of a model.
- * st: { walk (radians), move 0..1, atk 0..1 or -1 (progress of an attack swing) }
+ * st: { walk (radians), move 0..1, atk 0..1 or -1 (progress of an attack swing), time (seconds, for breathing), rest: true = as the model file has it }
  */
 export function animate(model, st) {
   const act = st.act || null;          // { anim, t }: an action animation (swing, cast ...) at phase t 0..1
@@ -327,9 +390,12 @@ export function animate(model, st) {
   // whole-body rotation (degrees, track "root"): spins, twists, leans. poseView applies model.bodyRot to the root node.
   model.bodyRot = null;
   if (act && act.anim.tracks.root) { const s = sample(act.anim.tracks.root, act.t); model.bodyRot = [s[0] * deg, s[1] * deg, s[2] * deg]; }
+  model.bodyLift = act && act.anim.tracks.lift ? sample(act.anim.tracks.lift, act.t)[1] : 0; // v29: metres up or down (track "lift": [0, metres, 0]), for wide stances
   let env = 0; const sw = Math.sin(st.walk);
   if (act) { env = clamp(Math.min(act.t / 0.1, (1 - act.t) / 0.15), 0, 1); env = env * env * (3 - 2 * env); }
+  if (model.rig && !st.rest) poseRig(model, st, model.lib && model.lib.motion);
   for (const n of model.anims) {
+    if (n.rigged && (!st.rest || n.spin)) continue; // (posed by rig.js, or swinging by itself: hang.js)
     const b = n.base;
     n.rot[0] = b[0]; n.rot[1] = b[1]; n.rot[2] = b[2];
     switch (n.anim) {
@@ -337,6 +403,8 @@ export function animate(model, st) {
       case 'legR': n.rot[2] = b[2] - sw * 0.85 * st.move; break;
       case 'armL': n.rot[2] = b[2] - sw * 0.6 * st.move; break;
       case 'armR': n.rot[2] = b[2] + sw * 0.6 * st.move; break;
+      case 'mouth': { const o = act && act.anim.tracks.mouth ? sample(act.anim.tracks.mouth, act.t) : null, v = o ? Math.max(0.001, o[1]) : 0.001; n.scl[0] = n.scl[1] = n.scl[2] = v; break; } // v29: an open mouth, shown only while a track "mouth" ([0, how wide 0..1, 0]) opens it
+      case 'sway': { const k = n.sway === undefined ? 1 : n.sway; n.rot[2] = b[2] - st.move * 0.38 * k + Math.sin(st.walk * 2 + b[1] * 3 + n.pos[2] * 9) * 0.1 * st.move * k; n.rot[0] = b[0] + Math.sin(st.walk + n.pos[2] * 7) * 0.09 * st.move * k; break; }
       case 'weapon': {
         // legacy: a part that swings by itself (monsters)
         if (st.atk >= 0 && n.swing) {

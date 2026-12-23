@@ -1,0 +1,37 @@
+{
+ "id": "poison_claws",
+ "name": "Poison Claws",
+ "icon": "🧪",
+ "damage": 16,
+ "damageType": "poison",
+ "pulses": 2,
+ "pulseGap": 0.16,
+ "cooldown": 4.5,
+ "range": 2.1,
+ "arc": 140,
+ "knockback": 0.2,
+ "color": "#9be564",
+ "anim": [
+  "claw_dual",
+  "claw_rake"
+ ],
+ "critChance": 0.1,
+ "critMultiplier": 1.6,
+ "description": "Two venomous rakes in front of you. The poison works on for a few seconds; crits weaken.",
+ "active": true,
+ "mana": 11,
+ "tags": [
+  "Attack",
+  "Melee",
+  "Claw",
+  "Poison",
+  "Multi-hit"
+ ],
+ "type": "melee",
+ "sound": "swing",
+ "weapon": [
+  "claw"
+ ],
+ "school": "attack",
+ "fx": "claw"
+}

@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#ffb45e", "r": 10, "power": 1.35, "flicker": 1},
   "id": "campfire_camp",
   "note": "Your campsite: a campfire with tents. 2x2 tiles (4 m). +X faces the field middle.",
   "emitters": [

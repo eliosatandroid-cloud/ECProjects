@@ -107,9 +107,10 @@ export class FxLayer {
     else if (st === 'spark') this.sparkRing(e.x, e.z, r, c);
     else if (st === 'fire') { this.sparkRing(e.x, e.z, r, c); this.embers(e.x, e.z, r * 0.8, this.cfg.fire.embers * 2, this.cfg.fire.rise); }
     else if (st === 'poison') { this.add({ s: S.wave, mode: 'flat', x: e.x, y: 0.12, z: e.z, s0: 0.4, s1: r * 1.05, c, dur: 0.6, hold: 1 }); for (let i = 0; i < 22; i++) { const q = R() * TAU, u = Math.sqrt(R()) * r; if (!this.few) this.bubble(e.x + Math.cos(q) * u, e.z + Math.sin(q) * u, 0.3); } }
+    else if (st === 'claw') { const n = 3, a = ((e.arc || 120) * Math.PI) / 180, dir = sk && sk.fxSweep ? sk.fxSweep : R() < 0.5 ? 1 : -1; if (e.ring) for (let i = 0; i < n; i++) this.slash(e.x, e.z, R() * TAU, r * (1 - i * 0.2), Math.PI * 1.6, c, 0.7 + i * 0.25, dir); else for (let i = 0; i < n; i++) this.slash(e.x, e.z, e.face, (r + 0.25) * (1 - i * 0.19), a * (1 - i * 0.08), c, 1.12 - i * 0.2, dir, (sk && sk.fxDelay) || 0, 0.5); } // v29: three blades, three cuts
     else if (st === 'cracks') this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: r, c: hexToRgb(this.cfg.cracks.color), a: 0.85, dur: this.cfg.cracks.life, rot: R() * TAU, slow: 1 });
     else if (e.ring) { this.slash(e.x, e.z, R() * TAU, r, Math.PI * 1.7, c); this.slash(e.x, e.z, R() * TAU, r * 0.8, Math.PI * 1.3, c, 0.6); }
-    else this.slash(e.x, e.z, e.face, r + 0.25, ((e.arc || 120) * Math.PI) / 180, c);
+    else this.slash(e.x, e.z, e.face, r + 0.25, ((e.arc || 120) * Math.PI) / 180, c, 0.95, sk && sk.fxSweep, sk && sk.fxDelay);
   }
 
   /** Dust at the feet: one puff every stride, in the colour of the ground there, a little darker. Each TILE holds only a few puffs at
@@ -126,7 +127,8 @@ export class FxLayer {
     this.add({ s: S.dust, x: x - ux * 0.18 - uz * side, y: 0.1 + s * 0.4, z: z - uz * 0.18 + ux * side, vx: -ux * 0.5 + rnd(-0.2, 0.2), vz: -uz * 0.5 + rnd(-0.2, 0.2), vy: 0.32, drag: 2.5, s0: s * 0.55, s1: s, c, a: f.alpha, dur: f.life * rnd(0.75, 1.25), rot: rnd(-0.5, 0.5), tile: key });
   }
 
-  slash(x, z, face, range, arc, c, y = 0.95) { const f = this.cfg.slash; this.add({ s: S.slash, mode: 'arc', x, y, z, face, range, arc, flip: R() < 0.5 ? 1 : -1, tilt: rnd(-0.35, 0.35), th: Math.min(range * 0.55, f.thickness), c, a: f.alpha, add: 0.35, dur: f.life }); }
+  /** A curved cut that fills the swing's real reach; the blade of it grows thicker with the reach too (v25). sweep: 1 from the hero's left to right, -1 the other way. */
+  slash(x, z, face, range, arc, c, y = 0.95, sweep = 0, delay = 0, thin = 1) { const f = this.cfg.slash; this.add({ s: S.slash, mode: 'arc', x, y, z, face, range, arc, flip: sweep || (R() < 0.5 ? 1 : -1), tilt: sweep ? 0.12 : rnd(-0.35, 0.35), th: thin * Math.min(range * 0.55, f.thickness * Math.max(1, range / 2.6)), c, a: f.alpha, add: 0.35, dur: f.life, delay }); }
 
   /** Listen to one thing the game reports. */
   event(e) {
@@ -144,7 +146,7 @@ export class FxLayer {
       case 'potion': { const c = e.kind === 'hp' ? [1, 0.45, 0.5] : [0.5, 0.72, 1]; this.healed(e.x, e.z, c, [1, 1, 1]); break; }
       case 'swing': this.burstOf(e); break;
       case 'matk': if (e.type !== 'projectile') this.slash(e.x, e.z, e.face, (e.range || 1.2) + 0.35, ((e.arc || 120) * Math.PI) / 180, hexToRgb(e.color || C.slash.monster), 0.8); break;
-      case 'minionAtk': { const v = this.s.minionViews.get(e.id); if (v && !e.ranged) this.slash(v.x, v.z, e.face || 0, 1.7, 2, hexToRgb(C.slash.mercenary)); break; }
+      case 'minionAtk': { const v = this.s.minionViews.get(e.id); if (v && !e.ranged) this.slash(v.x, v.z, e.face || 0, Math.max(1.4, ((v.m && v.m.range) || 1.5)) + 0.2, 2, hexToRgb(C.slash.mercenary)); break; }
       case 'boom': {
         const c = hexToRgb(e.color || '#ffffff');
         if (c[0] > c[1] * 1.15 && c[0] > c[2] * 1.15) { // fire
@@ -170,11 +172,6 @@ export class FxLayer {
       }
       case 'slam': this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: e.r, c: hexToRgb(C.cracks.color), a: 0.85, dur: C.cracks.life, rot: R() * TAU, slow: 1 }); break;
       case 'hit': if (e.crit && !e.dot) this.add({ s: S.burst, x: e.x, y: 1.15, z: e.z, s0: C.crit.size * (0.8 + 0.25 * Math.min(3, e.crit)), pop: 1, c: e.crit > 1 ? [1, 0.5, 0.2] : hexToRgb(C.crit.color), dur: C.crit.life, rot: R() * 6 }); break;
-      case 'level': {
-        const f = C.level, c = hexToRgb(f.color); this.add({ s: S.burst, x: e.x, y: 1.2, z: e.z, s0: f.size, pop: 1, c, dur: f.life, vr: 0.8, back: 2.2 });
-        this.add({ s: S.circle, mode: 'flat', x: e.x, y: 0.1, z: e.z, s0: 0.6, s1: 2.6, c, add: 0.6, dur: 1.3, vr: 1.2 });
-        for (let i = 0; i < f.sparkles; i++) { const q = (i / f.sparkles) * TAU; this.sparkle(e.x + Math.cos(q) * 1.1, rnd(0.1, 0.5), e.z + Math.sin(q) * 1.1, c, 0.28, 1.1, rnd(1.5, 3.2), rnd(0, 0.35)); } break;
-      }
       case 'build': case 'upgrade': case 'special': for (let i = 0; i < 12; i++) { const q = R() * TAU; this.sparkle(e.x + Math.cos(q) * 0.9, rnd(0.2, 1.8), e.z + Math.sin(q) * 0.9, [1, 0.9, 0.55], 0.22, 0.7, 1.2, rnd(0, 0.25)); } break;
       case 'cacheOpen': for (let i = 0; i < 16; i++) { const q = R() * TAU; this.sparkle(e.x + Math.cos(q) * 0.4, 0.8, e.z + Math.sin(q) * 0.4, [1, 0.85, 0.4], 0.3, 0.9, rnd(1, 3)); } break;
       default:
@@ -218,13 +215,18 @@ export class FxLayer {
     }
     // auras and songs
     this.at = (this.at || 0) + dt;
-    const sing = (x, z, f, c) => {
+    // v25: a song's notes rise all over the ground it reaches (R), not only round the singer: as many in the air as before, bigger for a wider song, slower and longer
+    const sing = (x, z, f, c, reach) => {
       this.circles.push([x, z, f.circle, c]);
-      if (R() < dt * f.rate) { const q = R() * TAU, u = rnd(0.5, 1.1) * f.circle * 0.8; if (f.symbol === 'note') this.add({ s: S.note, x: x + Math.cos(q) * u, y: 0.7, z: z + Math.sin(q) * u, vy: 0.9, sway: 1.6, s0: 0.27, c, dur: 1.5, rot: rnd(-0.25, 0.25), a: 0.95 }); else this.sparkle(x + Math.cos(q) * u, 0.15, z + Math.sin(q) * u, c, 0.22, 1.1, 1.1); }
+      if (f.symbol === 'note') {
+        const N = C.notes; if (R() >= (dt * f.rate * 1.5) / N.life) return; // rate: as if a note lived 1.5 s
+        const q = R() * TAU, u = Math.sqrt(R()) * reach * 0.95, s = Math.min(N.max, N.size + N.perMetre * reach) * rnd(0.85, 1.15);
+        this.add({ s: S.note, x: x + Math.cos(q) * u, y: 0.3 + s, z: z + Math.sin(q) * u, vy: N.rise * rnd(0.85, 1.15), sway: 1.4, s0: s, c, dur: N.life * rnd(0.9, 1.1), rot: rnd(-0.25, 0.25), a: 0.95, pop: 1 });
+      } else if (R() < dt * f.rate) { const q = R() * TAU, u = rnd(0.5, 1.1) * f.circle * 0.8; this.sparkle(x + Math.cos(q) * u, 0.15, z + Math.sin(q) * u, c, 0.22, 1.1, 1.1); }
     };
     this.circles = [];
-    for (const P of w.players.values()) { const h = P.hero; if (h.dead || !h.aura) continue; const sk = w.data.skills[h.aura] || {}, f = C.auras[h.aura] || C.auras.default; sing(h.x, h.z, f, hexToRgb(f.color || sk.color || '#ffd56a')); }
-    for (const m of w.minions.values()) if (m.merc && !m.down && m.singing) { const v = sc.minionViews.get(m.id); if (v) sing(v.x, v.z, C.auras.song, hexToRgb(C.auras.song.color)); }
+    for (const P of w.players.values()) { const h = P.hero; if (h.dead || !h.aura) continue; const sk = w.data.skills[h.aura] || {}, f = C.auras[h.aura] || C.auras.default; sing(h.x, h.z, f, hexToRgb(f.color || sk.color || '#ffd56a'), (sk.radius || 9) * (1 + (w.skillMod ? w.skillMod(P, sk, 'area') : 0))); }
+    for (const m of w.minions.values()) if (m.merc && !m.down && m.singing) { const v = sc.minionViews.get(m.id); if (v) sing(v.x, v.z, C.auras.song, hexToRgb(C.auras.song.color), m.songR || C.notes.mercenary); }
     // move
     const L = this.L; this.L = [];
     for (const o of L) {

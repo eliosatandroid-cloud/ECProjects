@@ -1,0 +1,27 @@
+{
+ "id": "el_physical_prey",
+ "branch": "physical",
+ "name": "Scent of Blood",
+ "icon": "🐺",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "woundPower",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Monsters you wound are another 4% more likely to be crit per point (50% → 54% → 58% ...).",
+ "maxPoints": 15,
+ "requires": [
+  "el_physical"
+ ]
+}

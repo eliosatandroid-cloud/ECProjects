@@ -1,26 +1,26 @@
 {
-  "id": "gem_hunter",
-  "branch": "fortune",
-  "name": "Gem Hunter",
-  "icon": "💎",
-  "pos": [
-    0,
-    2
-  ],
-  "cost": {
-    "gem": "amethyst",
-    "base": 2,
-    "growth": 1.35
-  },
-  "effects": [
-    {
-      "stat": "gemFind",
-      "mode": "mult",
-      "perPoint": 0.08
-    }
-  ],
-  "description": "+8% chance per point that an enchanted monster drops one more gem.",
-  "requires": [
-    "prospector"
-  ]
+ "id": "gem_hunter",
+ "branch": "fortune",
+ "name": "Gem Hunter",
+ "icon": "💎",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "gemFind",
+   "mode": "mult",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+5% chance per point that an enchanted monster drops one more gem.",
+ "requires": [
+  "prospector"
+ ]
 }

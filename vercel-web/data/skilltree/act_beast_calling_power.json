@@ -1,0 +1,35 @@
+{
+ "id": "act_beast_calling_power",
+ "branch": "beast_calling",
+ "name": "Wilder Call",
+ "icon": "💥",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_calling_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_beast_calling_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "The damage bonus is 10% stronger per point (25% → 27.5% → 30% ...). Each point: the roar costs 3% more mana.",
+ "requires": [
+  "act_beast_calling"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

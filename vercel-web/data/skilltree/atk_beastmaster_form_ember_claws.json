@@ -1,0 +1,25 @@
+{
+ "id": "atk_beastmaster_form_ember_claws",
+ "branch": "attack",
+ "name": "Ember Claws",
+ "icon": "🔥",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack: Glowing claws. Crits set on fire. Once learned, choose it with \"Use this attack\". Costs 1 mana per attack.",
+ "maxPoints": 1,
+ "requires": [
+  "atk_beastmaster_more"
+ ],
+ "classes": [
+  "beastmaster"
+ ],
+ "unlockAttack": "ember_claws"
+}

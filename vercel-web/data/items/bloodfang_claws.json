@@ -1,0 +1,52 @@
+{
+ "id": "bloodfang_claws",
+ "name": "Bloodfang Claws",
+ "icon": "🩸",
+ "kind": "claw",
+ "slot": "mainHand",
+ "twoHanded": false,
+ "model": "item_bloodfang_claws",
+ "grip": {
+  "pos": [
+   0,
+   0.015,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   190
+  ]
+ },
+ "offHand": true,
+ "attack": "claw_swipe",
+ "stats": [
+  {
+   "stat": "clawSkill",
+   "mode": "add",
+   "value": 0.5
+  },
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.14
+  },
+  {
+   "stat": "critDamage",
+   "mode": "add",
+   "value": 0.2
+  },
+  {
+   "stat": "woundDuration",
+   "mode": "add",
+   "value": 0.2
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": -0.05
+  }
+ ],
+ "description": "Heavy hooked fangs that leave deep cuts: harder hits and crits, and wounds last 20% longer. +50% damage for claw skills.",
+ "minDropLevel": 15
+}

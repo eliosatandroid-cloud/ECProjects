@@ -2,7 +2,7 @@
 // planar (stencil-masked) shadows, additive point-sprite particles.
 // It is deliberately tiny and dependency free; swap it for three.js later if you wish.
 import { mat4 } from './math.js';
-import { program } from './program.js';
+import { program, BEND, LAMPS } from './program.js';
 import { comicMethods } from './comic.js';
 
 const VS_MAIN = `
@@ -17,12 +17,12 @@ varying vec4 v_col;
 varying vec3 v_tp;
 varying vec3 v_tn;
 varying vec2 v_wxz;
-void main() {
-  v_wxz = (u_model * vec4(a_pos, 1.0)).xz;
-  v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * a_nrm;
+${BEND}void main() {
+  vec3 P = bend(a_pos, a_pos); vec4 W = u_model * vec4(P, 1.0); v_wxz = W.xz;
+  v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * bend(a_pos, a_nrm);
   v_col = a_col;
   v_tp = a_pos * u_texScale; v_tn = a_nrm;
-  gl_Position = u_viewProj * u_model * vec4(a_pos, 1.0);
+  gl_Position = u_viewProj * W;
 }`;
 
 const FS_MAIN = `
@@ -56,13 +56,13 @@ uniform vec3 u_sky;
 uniform vec3 u_bounce;
 uniform vec3 u_sun;
 uniform vec3 u_lightDir;
-void main() {
+${LAMPS}void main() {
   vec3 n = normalize(v_nrm);
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * u_color;
   if (u_texP.x > 0.5) base *= texCol();
-  vec3 lit = base * (amb + u_sun * d) * clouds(v_wxz);
+  vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, u_alpha);
 }`;
@@ -72,7 +72,7 @@ attribute vec3 a_pos;
 uniform mat4 u_viewProj;
 uniform mat4 u_model;
 uniform mat4 u_shadow;
-void main() { gl_Position = u_viewProj * u_shadow * u_model * vec4(a_pos, 1.0); }`;
+${BEND}void main() { gl_Position = u_viewProj * u_shadow * u_model * vec4(bend(a_pos, a_pos), 1.0); }`;
 
 const FS_SHADOW = `
 precision mediump float;
@@ -166,13 +166,13 @@ uniform vec3 u_sky;
 uniform vec3 u_bounce;
 uniform vec3 u_sun;
 uniform vec3 u_lightDir;
-void main() {
+${LAMPS}void main() {
   vec3 n = normalize(v_nrm);
   float d = max(dot(n, u_lightDir), 0.0);
   vec3 amb = mix(u_bounce, u_sky, n.y * 0.5 + 0.5);
   vec3 base = v_col.rgb * v_tint;
   if (u_texP.x > 0.5) base *= texCol();
-  vec3 lit = base * (amb + u_sun * d) * clouds(v_wxz);
+  vec3 lit = base * ((amb + u_sun * d) * clouds(v_wxz) + lamps(v_wxz, n, 0.5));
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
 }`;
@@ -302,7 +302,7 @@ export class Renderer {
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
     gl.uniform3fv(u.u_sky, L.sky); gl.uniform3fv(u.u_bounce, L.bounce); gl.uniform3fv(u.u_sun, L.sun); gl.uniform3fv(u.u_lightDir, L.dir);
     if (this.comic) this.comicUniforms(u, this.cutOn);
-    this.cloudUniforms(u);
+    this.cloudUniforms(u); this.lampUniforms(u);
     gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
     this.instOn(7);
     for (const g of batch.order) {
@@ -448,7 +448,8 @@ export class Renderer {
       } catch (e) { t.failed = true; console.warn('Texture could not be used:', src.slice(0, 80), e.message); }
     };
     img.onerror = () => { t.failed = true; console.warn('Texture not found:', src.slice(0, 80)); };
-    img.src = /^(data:|https?:|blob:)/.test(src) ? src : (typeof location !== 'undefined' && /\/editor\//.test(location.pathname) ? '../' : '') + src;
+    const own = typeof window !== 'undefined' && window.__art && window.__art[src]; // the editors: the picture from the opened game folder
+    img.src = own || (/^(data:|https?:|blob:)/.test(src) ? src : (typeof location !== 'undefined' && /\/editor\//.test(location.pathname) ? '../' : '') + src);
     return t;
   }
 
@@ -486,6 +487,20 @@ export class Renderer {
   /** v23: cloud shadows: [offset x, offset y, strength, scale] or null for none. The pattern is the ready-made noise picture of the Comic look. */
   setClouds(c) { if (c) this.noise(); this.clouds = c; }
 
+  /**
+   * v33: the light of the lamps, as a picture seen from above (see lights.js): n x n dots over "span" metres round the middle of the map.
+   * It stays on texture unit 3. null = no lamps.
+   */
+  setLamps(px, n, span, power) {
+    const gl = this.gl; if (!px) { this.lamps = null; return; }
+    gl.activeTexture(gl.TEXTURE3);
+    if (!this.lampTex) { this.lampTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.lampTex); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE); }
+    gl.bindTexture(gl.TEXTURE_2D, this.lampTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    if (this.lampN !== n) { this.lampN = n; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, n, n, 0, gl.RGB, gl.UNSIGNED_BYTE, px); } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RGB, gl.UNSIGNED_BYTE, px);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.activeTexture(gl.TEXTURE0); this.lamps = [0.5, 0.5, 1 / span, power];
+  }
+  lampUniforms(u) { const gl = this.gl, L = this.lamps; gl.uniform1i(u.u_lamp, 3); if (L) gl.uniform4f(u.u_lampP, L[0], L[1], L[2], L[3]); else gl.uniform4f(u.u_lampP, 0, 0, 0, 0); }
+
   cloudUniforms(u) {
     const c = this.clouds, gl = this.gl;
     if (!c) { gl.uniform4f(u.u_cloud, 0, 0, 0, 0); return; }
@@ -501,7 +516,7 @@ export class Renderer {
     gl.uniform3fv(u.u_sun, L.sun);
     gl.uniform3fv(u.u_lightDir, L.dir);
     if (this.comic) this.comicUniforms(u, this.cutOn);
-    this.cloudUniforms(u);
+    this.cloudUniforms(u); this.lampUniforms(u);
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
     gl.disableVertexAttribArray(3);
@@ -526,7 +541,10 @@ export class Renderer {
     this.lastGeo = geo;
   }
 
-  /** Draw a lit mesh. opts: flash [r,g,b] added colour, glow 0..1 self light, alpha. */
+  /** v33: the curve of the next mesh (hair, cloth), or none. */
+  setBend(u, b, P) { const gl = this.gl; if (b) { gl.uniform4f(u.u_bend, b.r[0], b.r[1], b.r[2], b.k); gl.uniform3fv(u.u_bendA, b.a); P.bent = true; } else if (P.bent) { gl.uniform4f(u.u_bend, 0, 0, 0, 0); P.bent = false; } }
+
+  /** Draw a lit mesh. opts: flash [r,g,b] added colour, glow 0..1 self light, alpha, bend. */
   draw(geo, model, color, opts) {
     const gl = this.gl, u = this.main.u;
     if (geo.subs) for (const s of geo.subs) this.draw(s, model, color, opts);
@@ -535,6 +553,7 @@ export class Renderer {
     this.bindTex(u, geo);
     gl.uniformMatrix4fv(u.u_model, false, model || this.identity);
     gl.uniform3fv(u.u_color, color || [1, 1, 1]);
+    this.setBend(u, opts && opts.bend, this.main);
     if (opts) {
       gl.uniform3fv(u.u_flash, opts.flash || [0, 0, 0]);
       gl.uniform1f(u.u_glow, opts.glow || 0);
@@ -549,6 +568,13 @@ export class Renderer {
     gl.drawArrays(gl.TRIANGLES, 0, geo.count);
     if (opts && opts.solidBlend) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     this.stats.draws++;
+  }
+
+  /** See-through meshes (tree nodes) over a finished solid picture: the class preview and the Model editor. */
+  sheerDraw(nodes, flashOf) {
+    const gl = this.gl; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    for (const n of nodes) this.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: n.mesh.alpha, flash: flashOf ? flashOf(n) : null, bend: n.mesh.bend });
+    gl.depthMask(true); gl.disable(gl.BLEND);
   }
 
   /** Shadow pass: call begin, draw, end. Shadows are stencil-masked so overlaps do not darken twice. */
@@ -572,16 +598,16 @@ export class Renderer {
     this.shadowGeo = null;
   }
 
-  drawShadow(geo, model) {
+  drawShadow(geo, model, bend) {
     const gl = this.gl;
-    if (geo.subs) for (const sg of geo.subs) this.drawShadow(sg, model);
+    if (geo.subs) for (const sg of geo.subs) this.drawShadow(sg, model, bend);
     if (!geo.count) return;
     if (this.shadowGeo !== geo) {
       gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       this.shadowGeo = geo;
     }
-    gl.uniformMatrix4fv(this.shadow.u.u_model, false, model || this.identity);
+    gl.uniformMatrix4fv(this.shadow.u.u_model, false, model || this.identity); this.setBend(this.shadow.u, bend, this.shadow);
     gl.drawArrays(gl.TRIANGLES, 0, geo.count);
     this.stats.draws++;
   }

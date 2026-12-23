@@ -1,0 +1,31 @@
+{
+ "id": "act_poison_claws_3",
+ "branch": "poison_claws",
+ "name": "Wide Reach",
+ "icon": "📏",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_area",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% range per point.",
+ "maxPoints": 15,
+ "requires": [
+  "act_poison_claws"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

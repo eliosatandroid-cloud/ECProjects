@@ -205,7 +205,7 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 
 ## v10 additions
 
-- Dodge skills: `data/skills/*.json` with `"movement": "<classId>"` and `type` `charge | earthwall | escape | spindance | blast` (see each file's fields). `weaponNot: ["twoHanded"]` forbids a weapon kind. `data/skills/dash.json` is the plain sidestep. Their tree nodes carry `movement: true` and stats `skill_<id>_damage | cooldown | mana | area | distance | kb | duration | power | count | hp | stun | kbChance | heal | manaHeal | guard | dodge | as | crit`.
+- Dodge skills: `data/skills/*.json` with `"movement": "<classId>"` (or a list of class ids) and `type` `charge | earthwall | escape | spindance | blast` (see each file's fields). `weaponNot: ["twoHanded"]` forbids a weapon kind. `data/skills/dash.json` is the plain sidestep. Their tree nodes carry `movement: true` and stats `skill_<id>_damage | cooldown | mana | area | distance | kb | duration | power | count | hp | stun | kbChance | heal | manaHeal | guard | dodge | as | crit`.
 - Auras: skills with `"type": "aura"`, `radius`, `reserve` (flat mana), `drain` (mana a second) and `effects` (`physicalFlat`, `fireFlat`, ..., `healFlat`, `healPct`, `attackSpeed`, `moveSpeed`, `damage`, `armour`, `towerRate`, `towerDamage`). Nodes: `unlockAura`; stats `skill_<id>_power | area | reserve | drain`.
 - `data/towers/earth_wall.json` is a hidden tower (`"hidden": true`): never in the build menu or trees.
 - Arrow Rain: `skill_arrow_rain_size`; `maxExtra` (default 20) caps Downpour, +2 for every 3 Wide Volley points.
@@ -318,3 +318,60 @@ Mercenaries
   `"fxColor": "#rrggbb"`. Without it, a burst around the caster follows the skill's `damageType` (cold = frost, fire = fire, poison = poison,
   seismic = cracks, physical = slash, others = spark), and a swing in an arc is a slash.
 * **Settings** (`settings.look`: `classic` | `comic` | `light`; `effects`: `basic` | `full`; `lines`: `off` | `soft` | `normal` | `bold`; `brightness`: number).
+
+## Smooth shapes for models (v26)
+
+Parts in `data/models/*.json` can use, besides box, sphere, cylinder and so on:
+
+- `loft`: a rounded body. `rings`: list of `[y, front radius, side radius, x offset, z offset, back radius]` (the last three optional), `detail` (points around), `smooth` (steps between rings), `arc: [from, to]` in degrees for only a part of it (0 = front, 90 = right).
+- `ellipsoid`: `radii: [x, y, z]`, `detail`.
+- `ribbon`: cloth or hair, seen from both sides. `points`: list of `[x, y, z, width]`, `side`: direction of the width, `bend`: how cupped, `across`, `smooth`.
+- `tube`: a cord. `points`: list of `[x, y, z, radius]` (radius optional), `radius`, `detail`, `smooth`.
+- `lock` (v27): a chunk of hair. `points`: list of `[x, y, z, width, thickness]`; `out: [x, y, z]`: the point its flat side faces away from (`[x, null, z]`: an upright axis), or `side`: direction of its width.
+- `patch` (v27): a flat detail on a rounded face. `points`: `[side, height]` for an outline or `[side, height, width]` for a line; `on: [x, y, z, rx, ry, rz]`: the egg it lies on; `lift`: how far above it (higher ones cover lower ones).
+- `"facet": true` (v27): one flat shade per triangle, on any smooth shape.
+- `"anim": "sway"` with `"sway": 1`: the part hangs from its place and swings when the character moves (0 = hardly at all). See "v33 additions".
+- `"merge": true` at the top of a model: parts that never move against each other are drawn as one. Use it for models with many small parts; parts with textures lose them when merged; see-through parts (`"alpha"` below 1) keep their opacity (v27).
+
+## v29 additions
+
+* `game.json` `"wounded"`: critical hits of `type` wound for `min` to `max` seconds (`max` when the blow took `full` or more of the monster's health); wounded monsters are `crit` more likely to be crit (0.5 = 1.5 times the chance). A skill with `"wound": true` wounds with every hit, crit or not (passive `skill_<id>_wound`: longer).
+* Items `"kind": "claw"`; skills name it in `"weapon": ["claw"]`. Stat `clawSkill` (0.5 = +50% damage of those skills; two claws add up).
+* Stats `woundDuration`, `woundPower`, `woundDamage`: longer wounds, more crits on wounded monsters, more damage to them.
+* Skill `"school": "both"`: an attack and a spell; both masteries help it.
+* Skill `"type": "beastrage"` with `"rage"`: `grow`, `area`, `damage`, `slow` (shares), `flat` (added to every hit), `guard` (taken off every hit suffered). Passives: `skill_beast_rage_<name>`.
+* Skill `"type": "roar"`: `call` (share of extra damage for every hero within `radius`) or `ward`: `{ "type": "arcane", "share": 0.5, "flat": 3 }`, for `duration` seconds.
+* Animation tracks `head` (degrees), `lift` (`[0, metres, 0]`: moves the whole body up or down) and `mouth` (`[0, 0 to 1, 0]`; only for faces with a scream mouth). `"full": true`: always played at its own length.
+
+## v30 additions
+
+* `data/motion.json`: `stand`, `breathe`, `walk` (metres, degrees, seconds) and how items are held: `main` and `off`, by the item's `kind` (with a `2` for two-handed ones, such as `sword2`; `none` = empty hand; `default` = anything else). `arm`: `[away from the body, inwards, forwards]`, `elbow`: bend, `swing`: 0..1 when walking, `level`: 1 keeps the item's angle to the ground, `tilt`, `item`: the item's own rotation, `front`: `"R"` puts the right foot ahead, `free`: what the empty other hand does, `grip2`: where it holds a two-handed weapon.
+* Model `"rig": { "knee": 0.42, "elbow": 0.26, "ankle": 0.72, "waist": 1.0, "lower": ["belt"] }`: joints by hand (metres below the hip or shoulder; `waist`: height; `lower`: parts that stay with the hips). `"rig": false`: a stiff model as before. Without it the joints are found automatically.
+* Animation tracks, for jointed models:
+  * `elbowL` / `elbowR`: `[0, 0, bend]`, 0 = straight. The arm track aims the hand; bending the elbow pulls it closer on the same line.
+  * `legL` / `legR`: where the foot goes. It is put on the ground and the knee bends to suit.
+  * `root`: turns the upper body from the waist, the feet stay. More than 90 degrees round (a spin) turns everything; more than 30 forward or back (a dive) tilts everything, and then `kneeL` / `kneeR` count.
+  * `lift`: above 0 a jump, below 0 a crouch.
+  * `grip`: a point on the main item (metres) that the free hand holds, such as a bow's string.
+
+## v31 additions
+
+* Shape `loft`: `"wave": [count, depth]` makes frills, deepest at the lower end (a depth below 0: at the upper end). Give it a `detail` of at least 4 times the count. `"check": [round, rows]` draws only a pattern of diamonds on the shape: put it over the same shape in another colour.
+* Model `"quiverSocket"`: also `"scale"` (0.62 = a smaller quiver).
+
+## v32 additions
+
+* Any shape: `"fade": "#c23028"` runs from `color` at its top into this colour at its lower end. `"fadeAt": [0.4, 1]`: where that starts and ends (0 = top, 1 = lower end). `"fadeGlow": 0.4`: how much the end shines by itself.
+* Parts of an arm or leg: `"below": true` hangs the part from the lower half (forearm, shin) even if it rises over the elbow or knee.
+
+## v33 additions
+
+Light in dark places:
+
+* Region file: `"dark": { "light": 0.3, "lamps": 1.7, "monsters": 0.16, "hero": {...}, "tower": {...}, "shot": {...} }`. `light`: how much of the normal light is left (1 = all). `lamps`: strength of all lamps. `monsters`: how much monsters shine by themselves, so that they can be seen. `hero`, `tower`, `shot`: the lamp round heroes, round towers without their own, and round spells in flight. Without `"dark"` a region is drawn in its normal light.
+* Model file: `"lamp": { "color": "#ffb45e", "r": 10, "power": 1.35, "flicker": 1, "offset": [0.48, 0] }`: this prop or tower gives light in dark regions. `r`: reach in metres. `flicker`: 1 for fire, 0 for a steady light. `offset`: metres forward and to the right. Walls and rocks keep most of the light out.
+
+Hair, cloth, tassels and feathers:
+
+* `"anim": "sway"`: the part hangs from its `pos`; its geometry should start there. `"sway"` 0..1: how far it goes. `"hangMax": 30`: the furthest it may turn, in degrees. `"hangUp": true`: stands up by itself (a plume), gravity does not pull it down.
+* `data/motion.json`, `"hang"`, for all of them: `spring` (how fast it swings), `damp` (how soon it rests, 0..1), `tip` (speed of the tips against the root), `gravity`, `left` (left behind when the body moves), `air` (blown back when running), `turn` (left behind in a turn), `flutter`, `breeze` (movement while standing), `max`, `ahead`, `inward` (limits in degrees). The Model editor shows them under Motion, with the pose "Walk" or "Stand".

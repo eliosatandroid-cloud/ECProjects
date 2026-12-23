@@ -11,9 +11,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
-const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+const STAT_NAMES = { maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', clawSkill: 'Damage of claw skills', woundDuration: 'Wounded duration', woundPower: 'Crit chance against wounded', woundDamage: 'Damage to wounded', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
 
-const MASTERY_STAT = /^(basicCrit|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
+const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
 /** A readable name for any stat (items and trees). */
 function statName(k) {
@@ -420,7 +420,7 @@ export class UI {
         <h3>${esc(this.P.name || c.name)}</h3><div class="sub">${esc(bt.title)} · ${esc(c.name)}</div><p>${esc(c.description || '')}</p>
         <div class="kv"><span>Best DPS</span><span>${pw.dps.toFixed(1)}</span><span>Strength</span><span>${pw.strength.toFixed(3)} <em class="muted">(DPS ÷ (health + regen))</em></span></div>
         <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${iconHtml(basic.icon, '')} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
-        <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => `${STAT_NAMES[s.stat] || s.stat} ${s.mode === 'mult' ? pct(s.value) : (s.value > 0 ? '+' : '') + s.value}`).join(', '))}</em></div>`).join('')}</div>
+        <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => this.fxText(s)).join(', '))}</em></div>`).join('')}</div>
       </div>`;
     });
     const st = heroStats(D, this.P, this.P.classId);
@@ -466,8 +466,8 @@ export class UI {
 
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
-    const D = this.data, PCT = new Set(['critChance', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
-    const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
+    const D = this.data, PCT = new Set(['critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
+    const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
     return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat)}`;
@@ -476,9 +476,9 @@ export class UI {
   /** v24: which mastery helps this skill or basic attack, and with how much so far. */
   schoolHtml(sk) {
     if (!sk || !sk.school) return '';
-    const spell = schoolOf(sk) === 'spell', M = mastery(heroStats(this.data, this.P, this.P.classId), sk), pc = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 1000) / 10}%`;
+    const both = sk.school === 'both', spell = schoolOf(sk) === 'spell', M = mastery(heroStats(this.data, this.P, this.P.classId), sk), pc = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 1000) / 10}%`;
     const got = [[M.dmg, 'damage'], [M.crit, 'crit'], [M.critDmg, 'crit damage'], [M.area, 'area'], [M.cd, 'recharge time'], [M.cost, 'mana cost']].filter((x) => x[0]).map((x) => `${pc(x[0])} ${x[1]}`);
-    return `<div class="muted">${spell ? '📖 A spell: helped by <b>Spell Mastery</b>' : '🗡 An attack: helped by <b>Attack Mastery</b>'}${got.length ? ` (${got.join(', ')})` : ''}</div>`;
+    return `<div class="muted">${both ? '🗡📖 An attack and a spell: helped by <b>Attack Mastery</b> and <b>Spell Mastery</b>' : spell ? '📖 A spell: helped by <b>Spell Mastery</b>' : '🗡 An attack: helped by <b>Attack Mastery</b>'}${got.length ? ` (${got.join(', ')})` : ''}</div>`;
   }
   skillTagsHtml(sk) {
     const P = this.P, D = this.data;
@@ -544,7 +544,7 @@ export class UI {
     const pb = pick && D.items[pick.base];
     if (pb) {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
-      const tags = new Set([pb.kind]); if (['sword', 'dagger', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
+      const tags = new Set([pb.kind]); if (['sword', 'dagger', 'claw', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
       info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') + `<div class="muted">Sells for 🪙${sellPrice(D, pick)} at the merchant.</div>` +
         `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : mw ? `<button class="btn" id="inv-munequip">Take it off the mercenary</button>` : `<button class="btn primary" id="inv-equip">Equip</button>${M ? '<button class="btn" id="inv-mequip">Give to mercenary</button>' : ''}<button class="btn danger" id="inv-trash" title="Throw it away">🗑</button>`}</div>`);
@@ -845,7 +845,7 @@ export class UI {
       if (treeKey === 'hero' && n.tab === 'active') {
         const sk = D.skills[n.branch];
         if (sk) {
-          const need = (sk.weapon || []).map((k) => (Object.values(D.items).find((i) => i.kind === k) || { name: k }).name);
+          const need = (sk.weapon || []).map((k) => (Object.values(D.items).filter((i) => i.kind === k).sort((a, b) => (a.minDropLevel || 1) - (b.minDropLevel || 1))[0] || { name: k }).name);
           const why = weaponNeed(D, P, P.classId, sk);
           const slot = heroActives(D, P, P.classId).indexOf(sk.id);
           if (n.movement || n.aura) { // v10: the class dodge skill and the auras
@@ -1059,6 +1059,7 @@ export class UI {
         ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
         ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
         ['skyShadows', 'Cloud and bird shadows', 'check', '', 'Cloud shadows drift slowly over the land, and now and then a few birds fly over. (Birds need Shadows on.)'],
+        ['lamps', 'Light sources', 'check', '', 'Dark caves lit by camp fires, lanterns, towers and spells. Off: the caves are bright everywhere, as before.'],
         ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
         ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
         ['particles', 'Particles', 'select', [[0.35, 'Few'], [0.7, 'Some'], [1, 'All']]],
@@ -1453,7 +1454,7 @@ export class UI {
     }
     { // the dodge button: the class's dodge skill (its icon), shaded while it recharges
       this.recharge($('dash-btn'), 'dash', h.cd.dash || 0);
-      const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => x.movement === w.P.classId);
+      const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => [].concat(x.movement || []).includes(w.P.classId));
       if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
     }
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
@@ -1479,7 +1480,8 @@ export class UI {
       $('next-wave').classList.add('hidden');
     }
     const bf = $('hud-buff');
-    if (w.buff) { bf.classList.remove('hidden'); bf.textContent = `${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`; } else bf.classList.add('hidden');
+    { const mine = this.game.scene && this.game.scene.myBuffs, L = w.buff ? [`${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`] : []; if (mine) for (const [k, b] of mine) if (b.until > w.t && b.until < w.t + 600 && !w.hero.dead) L.push(`${k} ${Math.ceil(b.until - w.t)}s`); else mine.delete(k); // v29: your own roars, dodge effects and potions too
+      bf.classList.toggle('hidden', !L.length); const s = L.join(' · '); if (this.lastBuffs !== s) { this.lastBuffs = s; bf.textContent = s; } }
     // resources (cheap to rebuild 4x a second)
     if (this.hudT <= 0) {
       this.hudT = 0.25;

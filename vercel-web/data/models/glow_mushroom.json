@@ -1,4 +1,5 @@
 {
+ "lamp": {"color": "#3ddcc4", "r": 3, "power": 0.62},
  "id": "glow_mushroom",
  "note": "A cluster of glowing cave mushrooms.",
  "parts": [

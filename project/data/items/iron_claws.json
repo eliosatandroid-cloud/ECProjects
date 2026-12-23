@@ -1,0 +1,32 @@
+{
+ "id": "iron_claws",
+ "name": "Iron Claws",
+ "icon": "🐾",
+ "kind": "claw",
+ "slot": "mainHand",
+ "twoHanded": false,
+ "model": "item_iron_claws",
+ "grip": {
+  "pos": [
+   0,
+   0.015,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   190
+  ]
+ },
+ "offHand": true,
+ "attack": "claw_swipe",
+ "stats": [
+  {
+   "stat": "clawSkill",
+   "mode": "add",
+   "value": 0.5
+  }
+ ],
+ "description": "Three blades over the knuckles. Quick, short and light: +50% damage for claw skills. One in each hand counts twice.",
+ "minDropLevel": 1
+}

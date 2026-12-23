@@ -1,0 +1,35 @@
+{
+ "id": "act_poison_claws_power",
+ "branch": "poison_claws",
+ "name": "Empower",
+ "icon": "💥",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_poison_claws_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_poison_claws"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

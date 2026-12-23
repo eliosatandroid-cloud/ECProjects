@@ -60,6 +60,14 @@
   </div>
   <div id="right"><div id="pane"><p class="muted" style="margin-top:14px">Select a node.</p></div><div id="summary"></div></div>
 </div>
-<script type="module" src="tree-editor.js"></script>
+<script>
+// Opened from a server: the live modules. Opened by double-click (file://), where browsers block modules: the same code as one plain script (made by tools/build.js).
+(function () {
+  var s = document.createElement('script');
+  if (location.protocol === 'file:') s.src = 'built/tree-editor.js'; else { s.type = 'module'; s.src = 'tree-editor.js'; }
+  s.onerror = function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#7c1724;color:#fff;padding:12px 16px;font:15px system-ui'; d.textContent = 'The editor could not start: ' + s.src + ' is missing. Unzip the whole game folder first (do not open it inside the zip), then try again.'; document.body.appendChild(d); };
+  document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>

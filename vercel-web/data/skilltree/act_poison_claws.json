@@ -1,0 +1,23 @@
+{
+ "id": "act_poison_claws",
+ "branch": "poison_claws",
+ "name": "Poison Claws",
+ "icon": "🧪",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Poison Claws: two venomous rakes in front of you (needs a claw weapon). The poison works on for a few seconds; crits weaken.",
+ "maxPoints": 1,
+ "unlockActive": "poison_claws",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

@@ -21,6 +21,7 @@ export const typeDamageStat = (t) => `${t}Damage`;
  */
 export const schoolOf = (sk) => (sk && sk.school === 'spell' ? 'spell' : 'attack');
 export function mastery(st, sk) {
+  if (sk && sk.school === 'both') { const a = mastery(st, { school: 'attack' }), b = mastery(st, { school: 'spell' }); for (const k of Object.keys(a)) a[k] += b[k]; return a; } // v29: Beast Rage is an attack and a spell: both masteries help
   return schoolOf(sk) === 'spell'
     ? { dmg: st.spellDamage || 0, crit: st.spellCrit || 0, critDmg: st.spellCritDamage || 0, area: st.spellArea || 0, cd: st.spellCooldown || 0, cost: st.spellCost || 0, ail: st.ailmentDuration || 0 }
     : { dmg: st.attackPower || 0, crit: st.attackCrit || 0, critDmg: st.attackCritDamage || 0, area: st.attackArea || 0, cd: st.attackCooldown || 0, cost: st.attackCost || 0, ail: st.attackAilment || 0 };
@@ -45,7 +46,7 @@ export const HERO_TYPE_DEFAULTS = (() => {
 export function hitExtras(st, type) {
   const pow = {};
   for (const t of TYPES) { const v = st[critPowerStat(t)]; if (v) pow[t] = v; }
-  const ce = { eff: st.critEffect || 0, dur: st.critDuration || 0, pow, freeze: st.critFreeze || 0, chain: st.novaChain || 0 };
+  const ce = { eff: st.critEffect || 0, dur: st.critDuration || 0, pow, freeze: st.critFreeze || 0, chain: st.novaChain || 0, wd: st.woundDuration || 0, wp: st.woundPower || 0 };
   const extra = [];
   for (const [k, [from, to]] of Object.entries(GAINS)) { const v = st[k]; if (v > 0 && from === type) extra.push({ type: to, share: v }); }
   return { ce, extra };

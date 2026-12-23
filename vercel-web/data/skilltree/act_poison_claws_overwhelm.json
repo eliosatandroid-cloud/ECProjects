@@ -1,0 +1,31 @@
+{
+ "id": "act_poison_claws_overwhelm",
+ "branch": "poison_claws",
+ "name": "Overwhelm",
+ "icon": "🌀",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_overwhelm",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "This skill's critical hits count as 10% stronger per point when their weakening is worked out (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_poison_claws_ailment"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

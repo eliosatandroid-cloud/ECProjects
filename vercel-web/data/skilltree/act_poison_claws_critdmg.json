@@ -1,0 +1,31 @@
+{
+ "id": "act_poison_claws_critdmg",
+ "branch": "poison_claws",
+ "name": "Brutality",
+ "icon": "💢",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_critDamage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_poison_claws_crit"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

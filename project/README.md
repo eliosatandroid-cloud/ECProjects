@@ -139,6 +139,81 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
   attack), Earthspikes (hurts monsters against it), Mirror Stone (reflects shots too), Fortress, Titan Wall. v4 adds seven more per tower
   (wild crits, all-resistance + crit resistance, elite slaying, execute + bounty, armour piercing, toughness and a capstone each).
 
+## New in v33: Light and Wind
+
+* Light sources (`js/lights.js`): a region with `"dark"` in its file is lit by lamps. The light is one small picture seen from above, updated about 20 times a second; the shaders look it up once per dot, so the number of lamps hardly matters. Regions without `"dark"` are drawn as before. Setting: Display > Light sources.
+* Hair, cloth, tassels and feathers (`js/gl/hang.js`): every part with `"anim": "sway"` hangs on a spring with gravity and air, and curves along its length on the graphics card. For looks only, so nothing about it is sent in co-op.
+* `hang()` in `tools/anime_kit.py` hangs any named part of a generated hero. Numbers for both: see DATA_GUIDE.md.
+
+## New in v32.1: Healthy Figures
+
+* The five women have fuller chests and deeper torsos, measured against the concept pictures. `fuller()` in `tools/anime_kit.py` does it for all five and moves everything worn on the body along; the last but one line of each `tools/gen_*.py` sets how much (1 = the Warrior).
+
+## New in v32: The Whole Company
+
+* New anime models for the Warrior, Bard, Mage and Summoner, in the same files as before (`data/models/hero_*.json`).
+* `tools/gen_warrior.py`, `gen_bard.py`, `gen_mage.py`, `gen_summoner.py` write them (running one again replaces edits made to its file); shared parts are in `tools/anime_kit.py`.
+* Any part can fade into a second colour, and plates can be told to stay with the lower arm or leg. See DATA_GUIDE.md.
+
+## New in v31: Silver and Rose
+
+* New anime models for the Ranger and the Harlequin, in the same files as before: `data/models/hero_ranger.json`, `hero_harlequin.json`.
+* `tools/gen_ranger.py`, `tools/gen_harlequin.py` write them (running one again replaces edits made to its file); shared parts are in `tools/anime_kit.py`.
+* Loft shapes can have frills and diamond patterns; the Model editor has boxes for both. See DATA_GUIDE.md.
+
+## New in v30: Body and Soul
+
+* `js/gl/rig.js`: joints for every hero and mercenary (models with both hands as sockets). Built when a model is loaded: arms and legs are cut at elbow, knee and ankle, the upper body hangs from a waist. The model files did not change and need not.
+* `data/motion.json`: how they stand, breathe and walk, and how each kind of weapon is held. Tune it in the Model editor (pose "Stand" or "Walk", tab Motion).
+* Feet are placed on the ground and the knees follow (steps, lunges, crouches), so a motion only says where a leg points.
+* Animations (`data/animations`): new tracks `elbowL`, `elbowR`, `kneeL`, `kneeR`, `grip`. All hero motions were reworked; `bow_high` is new (Arrow Rain). The Beastmaster's motions are no longer written by `tools/gen_beast_class.py`.
+* Monsters are as before.
+
+## New in v29: Beast Rage
+
+* The Beastmaster is her own class: `data/classes/beastmaster.json`, tree nodes `atk_beastmaster_*`, `mv_rage*`, `act_*` with `"classes": ["beastmaster"]`. She no longer shares the warrior's files.
+* `tools/gen_beast_class.py` writes her claws, skills, tree nodes and animations (running it again replaces edits to those files).
+* Beast Rage (`data/skills/beast_rage.json`): her dodge. `world.js` `beastRage()` / `endRage()`; the numbers are in the skill file.
+* Weapon kind `claw`: `iron_claws`, `tiger_claws`, `venom_talons`, `bloodfang_claws`. Stat `clawSkill`: damage of skills whose `"weapon"` lists `claw`.
+* Skill kind `roar`: Beast Calling (damage for everyone near) and Primal Rage (less arcane damage, every hit smaller). Rending Roar is a claw attack with the roar pose.
+* Wounded: `data/game.json` `"wounded"`. Stats `woundDuration`, `woundPower`, `woundDamage`; tree nodes `el_physical_wound`, `el_physical_prey`, `el_physical_rend`.
+* Animations can move the head, lift the body and open the mouth. See DATA_GUIDE.md.
+* Old saves: points a Beastmaster had in the warrior's attack and dodge trees move to her own, one for one, and she gets two Iron Claws (`profile.js` `ownBeast`).
+
+## New in v28.1
+
+* The Beastmaster's heels were rebuilt after the concept picture. The first Beastmaster model and its script were removed; `hero_beastmaster2` is the only one.
+
+## New in v28: Beastmaster, Refined
+
+* `hero_beastmaster2` rebuilt to the proportions of the concept picture (`tools/gen_beastmaster2.py`, `tools/anime_kit.py`).
+* Model editor: pointing at (or typing in) a field shows what it changes: `editor/gizmo.js`. A picked part flashes once and then keeps its true colours; pointing at a name in the parts list lights that part up. Tab keeps its place while typing.
+
+## New in v27: Anime Beastmaster
+
+* Model `hero_beastmaster2`, written by `tools/gen_beastmaster2.py` (running it again replaces edits to that file).
+* `tools/anime_kit.py`: the anime face, hair locks, tassels, flower knots and scarves, for other heroes too.
+* New shapes `lock` and `patch`, `"facet": true`, and see-through parts (`"alpha"`) in merged models. See DATA_GUIDE.md.
+
+## New in v26.1: Editor Fix
+
+* The editor pages work by double-click: `tools/build.js` writes each editor as one plain script into `editor/built/` (browsers block modules on `file://`). From a server the live modules in `editor/` are used. After changing editor code, run the build.
+* Model editor: tables for the rings / points of smooth shapes, click a part in the view to select it, move the view sideways, closer zoom, mirror copy of smooth shapes.
+* `update-website.bat` / `.sh`: build and pack in one step (needs Node.js).
+
+## New in v26: The Beastmaster
+
+* Class `beastmaster` (`data/classes/beastmaster.json`): a copy of the warrior for testing. Its skills are the warrior's own files: `"classes": ["warrior", "beastmaster"]` on tree nodes, `"movement": ["warrior", "beastmaster"]` on the dodge skill. To give her skills of her own, add new files and take her id out of those lists.
+* New smooth shapes for any model: `loft`, `ellipsoid`, `ribbon`, `tube`; anim `sway`; `"merge": true`. See DATA_GUIDE.md.
+* Co-op: `js/netpack.js` (small binary movement packets), two lanes in `js/net.js`, `facts()` / `movement()` in `js/coop.js`. `NET_VERSION` changed: both players need v26.
+* Gem Hunter: 5% per point.
+
+## New in v25: Shields & Songs
+
+* Animations `shield_swing`, `swing_wide` (`data/animations`); tracks can move `legL` / `legR` too. Skills: `"fxSweep"` (1: the slash runs from the hero's left to right, -1: right to left), `"fxDelay"` (s).
+* Level-up chevrons: `CHEV` at the top of `js/render.js` (number, time, rise, width); shown with Basic and Full effects.
+* Song notes: `"notes"` in `data/fx.json` (size, perMetre, max, rise, life); how many: `auras.*.rate`.
+
 ## New in v24: Blade & Spell
 
 * Every skill file has a `"school"`: `"attack"` or `"spell"` (basic attacks and dodge skills too). `mastery()` in `js/dmg.js` gives what a mastery adds.

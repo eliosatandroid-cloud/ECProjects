@@ -12,7 +12,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'escape' },
@@ -102,12 +102,28 @@ function splitMastery(p) {
   p.mastery = 24;
   const H = p.hero || {}; let a = 0, s = 0;
   for (const [id, r] of Object.entries(H)) if (r > 0 && id.startsWith('act_')) { if (SPELL_ACTS.includes(id.slice(4))) s++; else if (ATTACK_ACTS.includes(id.slice(4))) a++; }
-  const fights = a !== s ? a > s : ['warrior', 'harlequin', 'ranger'].includes(p.classId);
+  const fights = a !== s ? a > s : ['warrior', 'harlequin', 'ranger', 'beastmaster'].includes(p.classId);
   for (const [from, to] of fights ? Object.entries(TWIN) : [['attack_area', 'spell_area']]) if (H[from] > 0) { H[to] = (H[to] || 0) + H[from]; delete H[from]; }
+}
+
+/** v29: the Beastmaster got her own dodge, basic attack and weapons. Points a test hero put into the Warrior's go to the matching nodes of her own, one for one. */
+const BEAST = { mv_charge: 'mv_rage', mv_charge_cd: 'mv_rage_cd', mv_charge_far: 'mv_rage_last', mv_charge_kb: 'mv_rage_wave', mv_charge_wide: 'mv_rage_size', mv_charge_slam: 'mv_rage_vital', mv_charge_master: 'mv_rage_master',
+  atk_warrior_form_cleave: 'atk_beastmaster_form_ember_claws', atk_warrior_form_thunder_slash: 'atk_beastmaster_form_storm_claws', atk_warrior_form_earthsplitter: 'atk_beastmaster_form_frost_claws' };
+function ownBeast(p) {
+  if (p.classId !== 'beastmaster' || p.beast) return;
+  p.beast = 29;
+  const H = p.hero || {};
+  for (const id of Object.keys(H)) { const to = BEAST[id] || (id.startsWith('atk_warrior_') ? id.replace('atk_warrior_', 'atk_beastmaster_') : null); if (to) { H[to] = (H[to] || 0) + H[id]; delete H[id]; } }
+  if (p.attackForm) delete p.attackForm.beastmaster;
+  const inv = p.inventory; if (!inv || !Array.isArray(inv.bag)) return; // a new hero starts with claws anyway
+  const add = () => { const uid = 'i' + (inv.next = (inv.next || 1) + 1); inv.bag.push({ uid, base: 'iron_claws' }); return uid; }, a = add(), b = add();
+  const plain = (slot, base) => { const it = inv.bag.find((x) => x.uid === inv.equip[slot]); return !it || (it.base === base && !(it.mods || []).length); };
+  if (plain('mainHand', 'sword') && plain('offHand', 'shield')) { inv.equip.mainHand = a; inv.equip.offHand = b; } // still in the plain starting gear: claws on; anything better stays in her hands
 }
 
 function migrate(p) {
   splitMastery(p);
+  ownBeast(p);
   // v16 campaign: areas open on beaten bosses ("cleared"); a save that already got past wave 10 in the woods counts
   // as having defended the village, so nobody loses the woods
   if (!p.cleared) {
@@ -233,6 +249,7 @@ export function doRefund(data, profile, treeKey, plan) {
 export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0,
   basicCrit: 0, attackPower: 0, attackCrit: 0, attackCritDamage: 0, attackArea: 0, attackCooldown: 0, attackCost: 0, attackAilment: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
+  clawSkill: 0, woundDuration: 0, woundPower: 0, woundDamage: 0, // claws and Wounded (v29)
   furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
   minionDamage: 1, minionLife: 1, minionRate: 1, minionSpeed: 1, minionLeech: 0, minionCap: 0, // minions (v12)
   hpFlask: 40, manaFlask: 30, flaskSize: 1, flaskRefill: 1, flaskSave: 0, hpPotionShield: 0, hpPotionResist: 0, hpPotionDuration: 0, manaPotionBuff: 0, manaPotionPower: 0, manaPotionDuration: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
@@ -325,7 +342,7 @@ export function ensureInventory(data, profile) {
 /* ---------------------------------------------------------------- items (v13): rolled instances, the merchant, the wizard */
 // An item in the bag: { uid, base, rarity, ilvl, mods: [{ id, r, fx: [{ stat, mode, value }] }], name }.
 // Items from before v13 are just { uid, base }: common, no modifiers. Rolled values live in the item.
-const MELEE = ['sword', 'dagger', 'mace', 'hammer', 'axe'];
+const MELEE = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'axe'];
 /** The tags a base item has for modifiers: its kind and slot, weapon / melee / ranged / spell, armour, offhand. */
 export function itemTags(b) {
   const t = new Set([b.kind, b.slot]);
@@ -604,8 +621,8 @@ export function discardItem(data, profile, uid) {
 }
 
 /** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
-export const WEAPON_TAGS = { doll: 'voodoo doll', shield: 'shield', melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', twoHandMelee: 'two-handed melee weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
-const MELEE_KINDS = ['sword', 'dagger', 'mace', 'hammer'];
+export const WEAPON_TAGS = { doll: 'voodoo doll', shield: 'shield', melee: 'melee weapon', oneHandMelee: 'one-handed melee weapon', twoHanded: 'two-handed weapon', twoHandMelee: 'two-handed melee weapon', bow: 'bow', staff: 'staff', wand: 'wand', instrument: 'instrument', claw: 'claw weapon', dagger: 'dagger', sword: 'sword', mace: 'mace', hammer: 'hammer' };
+const MELEE_KINDS = ['sword', 'dagger', 'claw', 'mace', 'hammer'];
 export function heldTags(data, profile, classId) {
   const eq = heroEquip(data, profile, classId), out = new Set();
   for (const slot of ['mainHand', 'offHand']) {
@@ -663,9 +680,10 @@ export function activePoints(data, profile) {
 /** Every active skill in the player's order: their own order (dragged, saved per class) or most points first. */
 export function activeOrder(data, profile, classId) {
   const pts = activePoints(data, profile);
-  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && !n.movement).map((n) => n.branch))]; // the dodge skill is listed apart; auras sit in the same list (v12) but never on buttons
+  const all = [...new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && !n.movement && (!n.classes || n.classes.includes(classId))).map((n) => n.branch))]; // the dodge skill is listed apart; auras sit in the same list (v12) but never on buttons
   const mine = ((profile.skillOrder || {})[classId] || []).filter((id) => all.includes(id));
-  const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || a.localeCompare(b));
+  const own = new Set(Object.values(data.skilltree).filter((n) => n.tab === 'active' && n.classes).map((n) => n.branch)); // v29: skills only this class has come before everyone's
+  const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || own.has(b) - own.has(a) || a.localeCompare(b));
   return mine.length ? [...mine, ...rest] : rest;
 }
 /** The skills on the buttons: the top learned skills of the list (buttons 1 and 2; keys 3 and 4 for the next two). */

@@ -1,6 +1,8 @@
 // Draws the world with the small WebGL renderer: ground, props, cavern, towers, hero, monsters, effects, and a 2D overlay.
 import { Renderer, InstanceBatch } from './gl/renderer.js';
 import { ModelLibrary, updateWorld, flatten, updateFlat, animate } from './gl/model.js';
+import { hang } from './gl/hang.js';
+import { Lights } from './lights.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
 import * as G from './gl/geometry.js';
 import { mat4, hexToRgb, deg, clamp, lerp } from './gl/math.js';
@@ -18,6 +20,9 @@ function roman(n) { let out = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM']
 const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
+/** v25: the level-up chevrons: how many, how long each lives (s), the gap between them, how far they rise and how wide they are (m). */
+const CHEV = { n: 3, dur: 0.6, gap: 0.09, rise: 2.7, width: 0.62 };
+const STRIDE = 2.6; // v30: how far a hero's steps carry (radians of the walk per metre; 2 pi = two steps)
 const CROWD = 60; // v22: with more monsters than this on screen, their limbs move every second frame
 
 function noise(x, z) {
@@ -48,15 +53,16 @@ export class Scene {
   constructor(glCanvas, overlay) {
     this.canvas = glCanvas; this.overlay = overlay; this.ctx = overlay.getContext('2d');
     this.r = new Renderer(glCanvas);
+    this.lights = new Lights(this); // v33: lamps in dark places
     this.fx = new FxLayer(this); // v21: the optional full effects
     this.puffs = []; this.cutBuf = new Float32Array(32);
-    this.lib = new ModelLibrary(this.r);
+    this.lib = new ModelLibrary(this.r); this.lib.merge = true;
     this.gfx = { renderScale: 1, shadows: true, particles: 1, damageNumbers: true, showGrid: true };
     this.zoom = 9.5; this.yaw = Math.PI / 4; this.yawTarget = this.yaw;
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
     this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map(); this.minionViews = new Map();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = [];
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = [];
     this.parts = { n: 0, px: new Float32Array(MAX_PARTICLES), py: new Float32Array(MAX_PARTICLES), pz: new Float32Array(MAX_PARTICLES), vx: new Float32Array(MAX_PARTICLES), vy: new Float32Array(MAX_PARTICLES), vz: new Float32Array(MAX_PARTICLES), life: new Float32Array(MAX_PARTICLES), max: new Float32Array(MAX_PARTICLES), size: new Float32Array(MAX_PARTICLES), grav: new Float32Array(MAX_PARTICLES), col: new Float32Array(MAX_PARTICLES * 3) };
     this.pbuf = new Float32Array((MAX_PARTICLES + 400) * 8);
     this.emitters = [];
@@ -70,7 +76,7 @@ export class Scene {
     this.data = data;
     this.lib.clearCache();
     this.kits = new Map();
-    this.lib.setData(data.models, '');
+    this.lib.setData(data.models, '', data.motion);
     this.modelCache.clear();
     this.ball = this.r.createGeometry(G.sphere(1, 8));
     this.ring = this.r.createGeometry(G.sector(TAU, 40, 0.82));
@@ -93,7 +99,7 @@ export class Scene {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  setGfx(g) { this.gfx = { ...this.gfx, ...g }; this.resize(); }
+  setGfx(g) { this.gfx = { ...this.gfx, ...g }; this.resize(); if (this.lights && this.lights.want !== (this.gfx.lamps !== false)) { this.lights.want = this.gfx.lamps !== false; if (this.world) this.setLight(this.world); } }
 
   /** v21: the look ('classic' | 'comic' | 'light'), full effects on or off, outline strength and brightness. Returns the look in use. */
   setLook(look, full, lines, bright) {
@@ -107,16 +113,21 @@ export class Scene {
 
   model(id) { let m = this.modelCache.get(id); if (!m) { m = this.lib.build(id); this.modelCache.set(id, m); } return m; }
 
+  /** The light of a region: sun, sky, and in dark places the lamps (v33). */
+  setLight(w) {
+    const R = w.region, L = R.light || {}, amb = L.ambient === undefined ? 0.62 : L.ambient; this.lights.setWorld(w);
+    const D = this.lights.on ? this.lights.D : null, k = D ? D.light || 0.3 : 1, cool = D ? [0.8, 0.9, 1.15] : [1, 1, 1];
+    this.r.setLight({ sky: hexToRgb(L.sky || '#cfe6ff').map((v, i) => v * amb * k * cool[i]), bounce: hexToRgb(L.bounce || '#6b6a4a').map((v) => v * amb * 0.85 * k), sun: hexToRgb(L.sun || '#fff2d0').map((v) => v * (L.sunStrength === undefined ? 0.8 : L.sunStrength) * (D ? k * 0.8 : 1)), dir: L.sunDir || [-0.5, 0.85, 0.4], shadow: D ? 0.2 : 0.3 });
+    this.r.clear = hexToRgb(R.sky || '#8fb8c9').map((v) => v * (D ? 0.5 : 1));
+  }
+
   /* ------------------------------------------------------------ world setup */
 
   setWorld(w) {
     this.world = w;
-    const R = w.region, L = R.light || {};
-    const amb = L.ambient === undefined ? 0.62 : L.ambient;
-    this.r.setLight({ sky: hexToRgb(L.sky || '#cfe6ff').map((v) => v * amb), bounce: hexToRgb(L.bounce || '#6b6a4a').map((v) => v * amb * 0.85), sun: hexToRgb(L.sun || '#fff2d0').map((v) => v * (L.sunStrength === undefined ? 0.8 : L.sunStrength)), dir: L.sunDir || [-0.5, 0.85, 0.4], shadow: 0.3 });
-    this.r.clear = hexToRgb(R.sky || '#8fb8c9');
+    this.setLight(w);
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.parts.n = 0; this.puffs = []; this.fx.clear();
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
@@ -428,6 +439,7 @@ export class Scene {
     for (const e of events) {
       if (this.r.comic) this.smokeFor(e);
       if (this.fx.on) this.fx.event(e);
+      if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
@@ -436,7 +448,7 @@ export class Scene {
         case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} fainted (${e.t} s)`, color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
         case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} is back up!`, color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
-        case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) v.atk = 0; if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
+        case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) { v.atk = 0; if (v.swing) v.act = { anim: v.swing, t: 0, dur: Math.max(0.3, Math.min(v.swing.duration, 0.6)) }; } if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
         case 'minionHurt': { const v = this.minionViews.get(e.id); if (v) v.flash = 0.12; break; }
         case 'hit': {
           const v = this.enemyViews.get(e.id);
@@ -527,7 +539,7 @@ export class Scene {
         }
         case 'status': {
           const v = this.enemyViews.get(e.id);
-          const lbl = { stun: ['Stunned', '#ffe680'], disrupt: ['Disrupted', '#d7b8ff'], weaken: ['Weakened', '#9be564'], burn: ['Burning', '#ff9a3d'], chill: ['Chilled', '#8fd8ff'], shock: ['Shocked', '#fff36b'], quake: ['Trembling', '#d9a35b'], melt: ['Steam', '#e8eef2'] }[e.s];
+          const lbl = { stun: ['Stunned', '#ffe680'], disrupt: ['Disrupted', '#d7b8ff'], weaken: ['Weakened', '#9be564'], burn: ['Burning', '#ff9a3d'], chill: ['Chilled', '#8fd8ff'], wound: ['Wounded', '#ff6b6b'], shock: ['Shocked', '#fff36b'], quake: ['Trembling', '#d9a35b'], melt: ['Steam', '#e8eef2'] }[e.s];
           if (lbl && v && this.gfx.damageNumbers && (!v.lastStatus || this.time - v.lastStatus > 0.6)) { v.lastStatus = this.time; this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: lbl[0], color: lbl[1], age: 0, life: 0.9, size: 12, dx: 0 }); }
           break;
         }
@@ -578,7 +590,8 @@ export class Scene {
           if (!hv) break;
           if (sk) {
             const a = resolveAnim(data, sk, hv.eqInfo || {});
-            if (a) hv.act = { anim: a, t: 0, dur: Math.max(0.2, Math.min(a.duration, 0.6)) };
+            const roaring = hv.act && hv.act.anim.full && hv.act.t < 0.8; // (a roar is seen to its end: quick attacks still hit, but do not cut the pose short)
+            if (a && (!roaring || a.full)) hv.act = { anim: a, t: 0, dur: a.full ? a.duration : Math.max(0.2, Math.min(a.duration, 0.6)) }; // "full": played at its own length (roars)
             Sfx.play(e.sound, { x: e.x, z: e.z, vol: other ? 0.45 : 0.7 });
             if (sk.type === 'projectile') this.burst(e.x + Math.cos(e.face) * 0.8, 1.1, e.z + Math.sin(e.face) * 0.8, hexToRgb(sk.color), 5, 2.2, 0.25, 0.12);
           }
@@ -603,6 +616,15 @@ export class Scene {
           break;
         }
         case 'tele': { this.teles.push({ x: e.x, z: e.z, r: e.r, t: 0, dur: e.dur, color: hexToRgb(e.color || '#ff5030'), id: e.id }); Sfx.play('warning', { x: e.x, z: e.z }); break; }
+        case 'grow': { // Beast Rage: she grows, gear and all, and shrinks back (a co-op partner sees it too)
+          const P = w.players.get(e.pid || w.me), hv = P && this.heroViewFor(P); if (!hv) break;
+          hv.growTo = e.scale || 1; hv.growUntil = this.time + (e.dur || 0); break;
+        }
+        case 'roar': { // three rings of sound, and dust flying off
+          const col = hexToRgb(e.color || '#ffb36b'); for (let i = 0; i < (e.soft ? 2 : 3); i++) this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: e.r * (1 - i * 0.16), color: col, t: -i * 0.1, dur: 0.42, a: e.soft ? 0.55 : 0.85, solid: true });
+          this.burst(e.x, 1.7, e.z, col, 14, 4.5, 0.4, 0.14); if (!e.soft) { this.burst(e.x, 0.25, e.z, [0.72, 0.64, 0.52], 30, 6, 0.6, 0.24); this.shake = Math.max(this.shake, other ? 0.12 : 0.35); }
+          break;
+        }
         case 'slam': {
           const col = hexToRgb(e.color || '#d8c39a');
           this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: e.r, color: col, t: 0, dur: 0.45, a: 0.9, solid: true });
@@ -616,12 +638,11 @@ export class Scene {
         case 'streak': this.lines.push({ x: e.x, z: e.z, face: e.face, len: e.len, w: e.w, color: hexToRgb(e.color), t: 0, dur: 0.4 }); Sfx.play('dash', { x: e.x, z: e.z }); break;
         case 'aura': this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3, color: hexToRgb(e.color || '#ffd56a'), t: 0, dur: 0.5, a: e.on ? 0.8 : 0.3 }); Sfx.play(e.on ? 'summon' : 'thud', { x: e.x, z: e.z, vol: 0.5 }); break;
         case 'dash': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.4, color: [0.75, 0.9, 1], t: 0, dur: 0.3, a: 0.6 }); Sfx.play(e.sound || 'dash', { x: e.x, z: e.z, vol: other ? 0.4 : 1 }); break;
-        case 'buff': if (e.own) { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.8, color: col, t: 0, dur: 0.5, a: 0.7, follow: e.pid }); this.burst(e.x, 1.2, e.z, col, 10, 1.6, 0.6, 0.12); break; } // a hero's own buff (dodge, potion): on the hero only (v12; it used to light every tower)
+        case 'buff': if (e.own) { if ((e.pid || w.me) === w.me) { (this.myBuffs || (this.myBuffs = new Map())).set(e.name, { until: w.t + e.dur, color: e.color }); } const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.8, color: col, t: 0, dur: 0.5, a: 0.7, follow: e.pid }); this.burst(e.x, 1.2, e.z, col, 10, 1.6, 0.6, 0.12); break; } // a hero's own buff (dodge, potion): on the hero only (v12; it used to light every tower)
         { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 7, color: col, t: 0, dur: 0.8, a: 0.7, solid: true }); for (const t of w.towers.values()) this.burst(t.x, 2.6, t.z, col, 8, 1.4, 0.8, 0.14, 1); Sfx.play('summon'); break; }
         case 'level': {
-          this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3.2, color: [1, 0.85, 0.3], t: 0, dur: 0.9, a: 0.9, follow: e.pid || w.me });
-          this.burst(e.x, 0.3, e.z, [1, 0.88, 0.4], other ? 12 : 30, 4.5, 1.0, 0.2, 3.5);
-          if (!other) { this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `Level ${e.level}!`, color: '#ffe08a', age: 0, life: 1.4, size: 18, dx: 0 }); Sfx.play('levelup'); }
+          this.chevrons.push({ x: e.x, z: e.z, pid: e.pid || w.me, t: 0 }); // v25: green chevrons shoot up past the hero (it used to borrow the critical hit's star)
+          if (!other) { this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `Level ${e.level}!`, color: '#b8ff9a', age: 0, life: 1.4, size: 18, dx: 0 }); Sfx.play('levelup'); }
           break;
         }
         case 'pick': {
@@ -654,6 +675,8 @@ export class Scene {
     this.updateSky(dt);
     for (const s of this.sectors) s.t += dt;
     keepIf(this.sectors, (s) => s.t < s.dur);
+    for (const q of this.chevrons) { q.t += dt; const h = this.heroOf(q.pid); if (h) { q.x = h.x; q.z = h.z; } }
+    keepIf(this.chevrons, (q) => q.t < CHEV.dur + CHEV.gap * (CHEV.n - 1));
     for (const l of this.lines) l.t += dt;
     keepIf(this.lines, (l) => l.t < l.dur);
     for (const z of this.zaps) z.t += dt;
@@ -694,6 +717,7 @@ export class Scene {
     if (Math.abs(this.yawTarget - this.r.yaw) < 1e-3) this.r.yaw = this.yawTarget;
     const sh = this.shake * 0.5;
     this.r.setCamera(this.cam.x + (Math.random() - 0.5) * sh, this.cam.z + (Math.random() - 0.5) * sh, this.zoom);
+    this.lights.update(dt);
     this.render(dt);
     this.drawOverlay();
   }
@@ -717,11 +741,12 @@ export class Scene {
       if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
       v.flash = Math.max(0, v.flash - dt);
       v.frozen = w.t < e.frozenUntil; v.slowed = w.t < e.slowUntil; v.stunned = w.t < e.stunUntil;
-      v.burning = w.t < (e.burnUntil || 0) && (e.burnDps > 0 || e.burnFlag); v.shocked = w.t < (e.shockUntil || 0); v.weak = w.t < (e.weakUntil || 0); v.disrupted = w.t < (e.disruptUntil || 0); v.poisoned = (e.poison && e.poison.length > 0) || e.poisonFlag;
+      v.burning = w.t < (e.burnUntil || 0) && (e.burnDps > 0 || e.burnFlag); v.shocked = w.t < (e.shockUntil || 0); v.weak = w.t < (e.weakUntil || 0); v.disrupted = w.t < (e.disruptUntil || 0); v.wounded = w.t < (e.woundUntil || 0); v.poisoned = (e.poison && e.poison.length > 0) || e.poisonFlag;
       if (e.ench && Math.random() < dt * 7) { const c = v.enchCol || (v.enchCol = hexToRgb((this.data.game.damageColors || {})[e.ench] || '#ffffff')), a = Math.random() * TAU, rr = e.r * 1.1; this.emit(v.x + Math.cos(a) * rr, 0.3 + Math.random() * 1.4 * v.scale, v.z + Math.sin(a) * rr, 0, 0.9, 0, 0.7, 0.13, c, 1); }
       if (e.carry && Math.random() < dt * 14) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 0.3, (v.model.height || 1.6) * v.scale + 0.5, v.z + Math.sin(a) * 0.3, Math.cos(a) * 0.6, 1.2, Math.sin(a) * 0.6, 0.6, 0.14, [1, 0.92, 0.45], 0); } // a gem thief glitters
       if (v.burning && Math.random() < dt * 10) this.emit(v.x + (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 1.1, v.z + (Math.random() - 0.5) * 0.6, 0, 1.4, 0, 0.45, 0.13, [1, 0.5 + Math.random() * 0.3, 0.15], 1);
       if (v.shocked && Math.random() < dt * 8) this.emit(v.x + (Math.random() - 0.5) * 0.9, 0.4 + Math.random() * 1.4, v.z + (Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3, 0.15, 0.1, [1, 1, 0.6], 0);
+      if (v.wounded && Math.random() < dt * 7) this.emit(v.x + (Math.random() - 0.5) * 0.5, (0.7 + Math.random() * 0.6) * v.scale, v.z + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.8, -1.2, (Math.random() - 0.5) * 0.8, 0.45, 0.1, [0.85, 0.08, 0.1], 0);
       if (v.poisoned && Math.random() < dt * 5) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.7 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.5, 0, 0.5, 0, 0.6, 0.1, [0.5, 1, 0.3], 0);
       if (v.disrupted && Math.random() < dt * 5) { const a = this.time * 4 + v.id; this.emit(v.x + Math.cos(a) * 0.5, (v.model.height || 1.6) * v.scale * 0.8, v.z + Math.sin(a) * 0.5, 0, 0.2, 0, 0.4, 0.1, [0.85, 0.7, 1], 0); }
       v.windup = e.windupMax > 0 ? clamp(1 - e.windup / e.windupMax, 0, 1) * (e.windup > 0 ? 1 : 0) : 0;
@@ -733,25 +758,28 @@ export class Scene {
     // minions and effigies (v12)
     for (const mn of (w.minions || new Map()).values()) {
       let v = this.minionViews.get(mn.id);
+      if (v && v.kind !== mn.kind) v = null; // another mercenary, or the same one with other gear, under the same number
       if (!v) {
         const sk = this.data.skills[mn.kind] || {}, def = sk.minion || {}, cls = this.data.classes[mn.classId];
         const mk = String(mn.kind).startsWith('merc:') ? String(mn.kind).split(':') : null, md = mk && this.data.mercenaries[mk[1]]; // a mercenary: merc:type:mainHand:offHand
         const model = mn.decoy ? ((cls && cls.model) || 'hero_mage') : md ? md.model : (def.model || 'monster_skeleton_warrior');
         const built = this.lib.build(model);
         if (md) { if (mk[2] && this.data.items[mk[2]]) this.lib.attachItem(built, 'mainHand', this.data.items[mk[2]]); if (mk[3] && this.data.items[mk[3]]) this.lib.attachItem(built, 'offHand', this.data.items[mk[3]]); }
-        v = { id: mn.id, model: built, merc: !!md, name: mn.name, x: mn.x, z: mn.z, face: mn.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, scale: mn.decoy ? 1 : (def.scale || 1), fly: def.fly ? { height: 0.2, bob: 0.15 } : null, decoy: !!mn.decoy, col: hexToRgb((md && md.color) || sk.color || '#b6ff9a') };
+        v = { id: mn.id, kind: mn.kind, model: built, merc: !!md, name: mn.name, x: mn.x, z: mn.z, face: mn.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, scale: mn.decoy ? 1 : (def.scale || 1), fly: def.fly ? { height: 0.2, bob: 0.15 } : null, decoy: !!mn.decoy, col: hexToRgb((md && md.color) || sk.color || '#b6ff9a') };
+        if (md) { const eq = { mainHand: mk[2] || null, offHand: mk[3] || null }, w0 = this.data.items[mk[2]] || this.data.items[mk[3]]; v.swing = resolveAnim(this.data, (w0 && w0.attack && this.data.skills[w0.attack]) || { anim: ['cast_thrust'] }, equipInfo(this.data, eq)); } // v30: mercenaries swing, shoot and play like heroes do
         this.minionViews.set(mn.id, v);
       }
       const ox = v.x, oz = v.z;
-      v.x = mn.x; v.z = mn.z; v.m = mn;
+      v.x = mn.x; v.z = mn.z; v.m = mn; if (v.model.rig) this.heading(v, v.x - ox, v.z - oz, mn.face, dt);
       v.face += angDiff(mn.face, v.face) * Math.min(1, dt * 14);
       const sp = Math.hypot(v.x - ox, v.z - oz) / Math.max(dt, 1e-4);
       v.move += (clamp(sp / 3, 0, 1) - v.move) * Math.min(1, dt * 10);
       v.walk += sp * dt * 2.6;
       if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
+      if (v.act) { v.act.t += dt / v.act.dur; if (v.act.t >= 1) v.act = null; }
       v.flash = Math.max(0, (v.flash || 0) - dt);
       v.lie = (v.lie || 0) + ((mn.down ? 1 : 0) - (v.lie || 0)) * Math.min(1, dt * 7); // v17: a fainted mercenary lies on the ground
-      if (mn.down) { v.move = 0; v.atk = -1; }
+      if (mn.down) { v.move = 0; v.atk = -1; v.act = null; }
       if (!v.merc && Math.random() < dt * (v.decoy ? 3 : 1.5)) this.emit(v.x + (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 1.2, v.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, 0.7, 0.08, v.col, 0);
     }
     for (const id of this.minionViews.keys()) if (!(w.minions && w.minions.has(id))) this.minionViews.delete(id);
@@ -776,12 +804,14 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       const sp = Math.hypot(h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z)) / Math.max(dt, 1e-4);
+      this.heading(hv, h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z), h.face, dt); hv.dash = (hv.dash || 0) + ((h.dashT > 0 || h.pdash > 0 ? 1 : 0) - (hv.dash || 0)) * Math.min(1, dt * 16);
       hv.x = h.x; hv.z = h.z;
       hv.face += angDiff(h.face, hv.face) * Math.min(1, dt * 18);
       hv.move += (clamp(sp / 4, 0, 1) * (h.dashT > 0 || h.pdash > 0 ? 0 : 1) - hv.move) * Math.min(1, dt * 10);
-      hv.walk += Math.min(sp, 8) * dt * 2.3;
+      hv.walk += Math.min(sp, 8) * dt * STRIDE;
       if (hv.act) { hv.act.t += dt / hv.act.dur; if (hv.act.t >= 1) hv.act = null; }
       hv.flash = Math.max(0, hv.flash - dt);
+      { const to = hv.growTo && this.time < hv.growUntil && !h.dead ? hv.growTo : 1; hv.grow = (hv.grow || 1) + (to - (hv.grow || 1)) * Math.min(1, dt * (to > 1 ? 7 : 5)); if (to > 1 && Math.random() < dt * 14) { const a = Math.random() * TAU; this.emit(h.x + Math.cos(a) * 0.5 * hv.grow, 0.2, h.z + Math.sin(a) * 0.5 * hv.grow, 0, 1.8, 0, 0.6, 0.13, [1, 0.42 + Math.random() * 0.25, 0.2], 0); } }
       hv.lie += ((h.dead ? 1 : 0) - hv.lie) * Math.min(1, dt * 8);
       if (h.dashT > 0 || h.pdash > 0) this.emit(h.x, 0.9, h.z, (Math.random() - 0.5) * 0.6, 0.3, (Math.random() - 0.5) * 0.6, 0.3, 0.28, [0.75, 0.9, 1], 0);
       if (w.buff && Math.random() < dt * 8) { const c = hexToRgb(w.buff.color || '#ffd36b'); this.emit(h.x + (Math.random() - 0.5), 0.3, h.z + (Math.random() - 0.5), 0, 1.2, 0, 0.7, 0.1, c, 0); }
@@ -818,11 +848,13 @@ export class Scene {
   walkTree(n, shadow, opts, o) {
     const m = n.mesh;
     if (m) {
-      if (shadow) this.shadowDraw(m.geo, n.world);
+      if (shadow) { if (m.bend) this.r.drawShadow(m.geo, n.world, m.bend); else this.shadowDraw(m.geo, n.world); }
+      else if (m.sheer && !(opts && opts.alpha < 1)) (this.sheers || (this.sheers = [])).push({ m, w: n.world, flash: opts && opts.flash, glow: opts ? opts.glow : 0, bend: m.bend }); // see-through cloth: drawn after everything solid
       else {
         if (opts) { o.flash = opts.flash; o.glow = Math.max(m.glow, opts.glow || 0); o.alpha = opts.alpha === undefined ? 1 : opts.alpha; o.solidBlend = !!opts.solid; }
         else { o.flash = null; o.glow = m.glow; o.alpha = 1; o.solidBlend = false; }
-        if (this.batching && o.alpha === 1 && !o.solidBlend) this.batch.add(m.geo, n.world, m.color, o.flash, o.glow);
+        o.bend = m.bend || null;
+        if (this.batching && o.alpha === 1 && !o.solidBlend && !m.bend) this.batch.add(m.geo, n.world, m.color, o.flash, o.glow);
         else this.r.draw(m.geo, n.world, m.color, o);
       }
     }
@@ -830,18 +862,26 @@ export class Scene {
     for (let i = 0; i < ch.length; i++) this.walkTree(ch[i], shadow, opts, o);
   }
 
+  /** Which way a jointed body walks as seen from its own front (1, 0 = forwards), so that its steps go the way it moves (v30). */
+  heading(v, dx, dz, face, dt) {
+    const l = Math.hypot(dx, dz), k = Math.min(1, dt * 12); if (v.fwd === undefined) { v.fwd = 1; v.side = 0; }
+    if (l < 1e-4) return;
+    const c = Math.cos(face), s = Math.sin(face); v.fwd += ((dx * c + dz * s) / l - v.fwd) * k; v.side += ((dz * c - dx * s) / l - v.side) * k;
+  }
+
   poseActor(v, x, z, face, scale, extraY = 0, flat = null) {
     const st = this._pose || (this._pose = { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act: null, hold: null });
     st.walk = v.walk; st.move = v.move; st.atk = v.atk === undefined ? -1 : v.atk; st.windup = v.windup || 0; st.act = v.act;
+    st.time = this.time + (v.id || 0) * 0.7; st.lie = v.lie || 0; st.fwd = v.fwd === undefined ? 1 : v.fwd; st.side = v.side || 0; st.dash = v.dash || 0;
     animate(v.model, st);
     const root = v.model.root, br = v.model.bodyRot;
     root.rot[2] = 0.3 * (v.windup || 0) + (br ? br[2] : 0);
     root.rot[0] = (v.lie || 0) * Math.PI / 2 + (br ? br[0] : 0);
     root.rot[1] = br ? br[1] : 0;
-    root.pos[1] = Math.abs(Math.sin(v.walk)) * 0.07 * v.move;
+    root.pos[1] = (v.model.rig ? 0 : Math.abs(Math.sin(v.walk)) * 0.07 * v.move) + (v.model.bodyLift || 0); // (jointed models: the hips rise and fall with the steps, see rig.js)
     const m = this._pm || (this._pm = mat4.create());
     mat4.compose(m, x, extraY, z, 0, -face, 0, scale, scale, scale);
-    if (flat) updateFlat(flat, m); else updateWorld(root, m);
+    if (flat) updateFlat(flat, m); else { updateWorld(root, m); if (v.model.hangs) hang(v.model, this.time, updateWorld, this.lib.motion && this.lib.motion.hang); }
   }
 
   /**
@@ -861,9 +901,10 @@ export class Scene {
 
   /** The solid pass for a monster: its flat list of meshes, no walk through the tree. */
   drawMonster(L, flash) {
-    if (!this.batching) { for (const n of L) this.r.draw(n.mesh.geo, n.world, n.mesh.color, { flash, glow: n.mesh.glow, alpha: 1, solidBlend: false }); return; }
+    const own = this.lights.on ? this.lights.D.monsters || 0 : 0; // in the dark they shine a little by themselves, so that they can be seen
+    if (!this.batching) { for (const n of L) this.r.draw(n.mesh.geo, n.world, n.mesh.color, { flash, glow: Math.max(own, n.mesh.glow), alpha: 1, solidBlend: false }); return; }
     const B = this.batch;
-    for (let i = 0; i < L.length; i++) { const n = L[i], m = n.mesh; B.add(m.geo, n.world, m.color, flash, m.glow); }
+    for (let i = 0; i < L.length; i++) { const n = L[i], m = n.mesh; B.add(m.geo, n.world, m.color, flash, m.glow > own ? m.glow : own); }
   }
 
   tint(v) {
@@ -915,7 +956,7 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       if (P.pid !== w.me && !this.inView(h.x, h.z, 120)) continue;
-      this.poseActor(hv, h.x, h.z, hv.face, 1);
+      this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1);
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
     const h = w.hero;
@@ -960,6 +1001,7 @@ export class Scene {
       this.shadowBatching = false;
       r.shadowEnd();
     }
+    if (this.sheers) this.sheers.length = 0;
     // the solid pass: every opaque mesh copy is queued and drawn per geometry (instanced) just before the effects
     this.batching = !!r.inst;
     if (this.batching) (this.batch || (this.batch = new InstanceBatch())).reset();
@@ -1031,7 +1073,7 @@ export class Scene {
     if (this.batching) r.flushMain(this.batch);
     this.batching = false;
 
-    if (r.comic) r.drawPuffs(this.puffs);
+    if (r.comic) r.drawPuffs(this.puffs, this.lights.on ? this.dimAt || (this.dimAt = (x, z) => this.lights.at(x, z)) : null);
 
     // transparent effects
     r.effectsBegin();
@@ -1112,6 +1154,7 @@ export class Scene {
     }
     // ethereal monsters: see-through, a faint glow of their own
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
+    for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     // selection: tile + range
     this.drawSelection(m);
     if (this.hover && this.hover.ghost && this.hover.ok) { // the tower that a click would build, see-through
@@ -1198,6 +1241,25 @@ export class Scene {
     ctx.fillStyle = color; ctx.fillRect(x, y, Math.max(0, wd * clamp(frac, 0, 1)), hg);
   }
 
+  /** Level up: green chevrons that rise quickly past the hero and are gone. */
+  drawChevrons(ctx) {
+    const r = this.r;
+    for (const q of this.chevrons) {
+      const px = r.project(q.x, 1, q.z), up = r.project(q.x, 2, q.z), m = r.cssH / (2 * r.zoom); // m: pixels in a metre across the view
+      if (px[0] < -80 || px[0] > r.cssW + 80) continue;
+      const rise = px[1] - up[1], foot = px[1] + rise * 0.8;
+      for (let i = 0; i < CHEV.n; i++) {
+        const k = (q.t - i * CHEV.gap) / CHEV.dur; if (k <= 0 || k >= 1) continue;
+        const y = foot - rise * CHEV.rise * (1 - (1 - k) * (1 - k)), w = CHEV.width * m * (0.75 + 0.25 * Math.min(1, k * 5)) * (1 - i * 0.1), h = w * 0.62, t = w * 0.42, x = px[0];
+        ctx.globalAlpha = Math.min(1, k * 8) * Math.min(1, (1 - k) * 2.4);
+        ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + t); ctx.lineTo(x, y - h + t); ctx.lineTo(x - w, y + t); ctx.lineTo(x - w, y); ctx.closePath();
+        const g = ctx.createLinearGradient(0, y - h, 0, y + t); g.addColorStop(0, '#e6ffc4'); g.addColorStop(0.45, '#7df075'); g.addColorStop(1, '#2fb866');
+        ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, m * 0.09); ctx.strokeStyle = 'rgba(12, 58, 34, 0.9)'; ctx.stroke(); ctx.fillStyle = g; ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   drawOverlay() {
     const ctx = this.ctx, r = this.r, w = this.world, h = w.hero;
     ctx.clearRect(0, 0, r.cssW, r.cssH);
@@ -1241,6 +1303,7 @@ export class Scene {
         ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
       }
     }
+    this.drawChevrons(ctx);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
       const c = w.cavern, [sx, sy] = r.project(c.x, 3.6, c.z);
@@ -1249,7 +1312,7 @@ export class Scene {
     // heroes: health, and the names of the other players
     for (const P of w.players.values()) {
       const h = P.hero, hv = this.heroViews.get(P.pid), me = P.pid === w.me;
-      const [sx, sy] = r.project(h.x, h.dead ? 0.9 : ((hv && hv.model.height) || 1.8) + 0.45, h.z);
+      const [sx, sy] = r.project(h.x, h.dead ? 0.9 : ((hv && hv.model.height) || 1.8) * ((hv && hv.grow) || 1) + 0.45, h.z);
       if (sx < -60 || sx > r.cssW + 60 || sy < -60 || sy > r.cssH + 60) continue;
       if (!h.dead) this.bar(ctx, sx - 26, sy - 6, 52, 5, h.hp / h.maxHp, me ? '#4ade80' : '#5fb8ff');
       if (!me) {

@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#b777ff", "r": 3.8, "power": 0.75},
   "id": "tower_arcane",
   "note": "Arcane Tower. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
   "parts": [

@@ -1,0 +1,30 @@
+{
+ "id": "act_primal_rage_haste",
+ "branch": "primal_rage",
+ "name": "Haste",
+ "icon": "⏱",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_primal_rage_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The roar recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_primal_rage"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

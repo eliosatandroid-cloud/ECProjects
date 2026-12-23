@@ -1,0 +1,31 @@
+{
+ "id": "act_rending_roar_3",
+ "branch": "rending_roar",
+ "name": "Wide Reach",
+ "icon": "📏",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_rending_roar_area",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% range per point.",
+ "maxPoints": 15,
+ "requires": [
+  "act_rending_roar"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

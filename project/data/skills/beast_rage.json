@@ -1,0 +1,42 @@
+{
+ "id": "beast_rage",
+ "name": "Beast Rage",
+ "icon": "🦁",
+ "type": "beastrage",
+ "movement": "beastmaster",
+ "damageType": "physical",
+ "color": "#ff9a4a",
+ "sound": "roar",
+ "damage": 14,
+ "magic": 14,
+ "critChance": 0.05,
+ "radius": 3.6,
+ "kb": 0.7,
+ "invuln": 0.5,
+ "duration": 5,
+ "cooldown": 12,
+ "mana": 12,
+ "maxGrow": 1.9,
+ "rage": {
+  "grow": 0.2,
+  "area": 0.2,
+  "damage": 0.2,
+  "slow": 0.15,
+  "flat": 2,
+  "guard": 2
+ },
+ "anim": [
+  "roar"
+ ],
+ "roar": true,
+ "description": "Your dodge (Beastmaster). Roar: nothing hurts you for half a second, and a shockwave of physical and arcane damage throws nearby monsters back. For 5 s you grow 20% bigger, with +20% area and +20% damage (attacks and spells), +2 flat damage and 2 less damage from every hit, but you attack and cast 15% slower.",
+ "school": "both",
+ "tags": [
+  "Attack",
+  "Spell",
+  "Dodge",
+  "Roar",
+  "Area",
+  "Duration"
+ ]
+}

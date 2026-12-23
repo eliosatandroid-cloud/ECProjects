@@ -4,7 +4,7 @@
   "name": "Bard",
   "title": "Songs and strings",
   "model": "hero_bard",
-  "description": "Her songs make every tower fire faster; her notes poison whole crowds.",
+  "description": "His songs make every tower fire faster; his notes poison whole crowds.",
   "basic": "echo_note",
   "items": {
     "mainHand": "lute"

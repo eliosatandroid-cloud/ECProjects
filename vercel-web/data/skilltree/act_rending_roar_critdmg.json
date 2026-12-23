@@ -1,0 +1,31 @@
+{
+ "id": "act_rending_roar_critdmg",
+ "branch": "rending_roar",
+ "name": "Brutality",
+ "icon": "💢",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_rending_roar_critDamage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_rending_roar_crit"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

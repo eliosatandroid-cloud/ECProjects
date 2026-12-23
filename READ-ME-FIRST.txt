@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v24
+Heroes, Towers, Monsters (HTM) v33
 
 HTM-offline.html
   The whole game in one file. Open it in Chrome, Edge, Firefox or Safari. Works with no internet.
@@ -16,7 +16,7 @@ project/
   The full project (code + JSON data). Run start.bat (Windows) or ./start.sh (Mac/Linux), then open
   http://localhost:8080  (game)  and  http://localhost:8080/editor/  (editors; Chrome or Edge for saving).
   After editing: node tools/build.js (refreshes data/bundle.json, sw.js and dist/HTM-offline.html).
-  README.md: everything new (v24, Blade & Spell: Attack Mastery and Spell Mastery, basic attack branch, Siphon for attacks only, new woods and cavern music; v23, Haven Grows: clearer skill recharge, Spellcasting area and unlimited crit, attack and skill passives kept apart, Comic by default, the fenced town, cloud and bird shadows; v22, The Smooth Update: drawing-only optimizations for big crowds and the Comic look; v21, The Comic Update: optional Comic graphics and Full effects in Settings > Display, footstep dust, an ice effect for Frost Nova; v20, Ailments & Camps: crit-ailment and Virulence nodes for every damaging skill, tents fixed, random tents and log piles that keep clear of the campsite and gates; v19, Bodies & Paths: minion pathfinding round the campsite and walls, minion collision, bigger campsite tent and log pile, hero bar in the lower left, paper-doll inventory with a Back slot and a bag scroll bar, shields on the back, skill tags, crit and ailment nodes for every damaging skill and a deeper Frost Nova tree; v18, Pictures & Stances: Healing Towers, auras and songs now reach mercs and summons, merc Follow/Defend stance (button or G), skill-tree pull tab with every branch grouped, picture icons (SVG/PNG/JPG), model textures (SVG works), the new Icon & Texture editor, 'by EC Games' credit; v17, The Village Update part 2: merc gifts and unlimited skills, fainting, merc/monster AI, tower cost rework, unlimited difficulty with monster resistances, map zoom, village fixes; v16, The Village Update: campaign world map, 7 missions, mercenary skills and skill tree, tavern fix; v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
+  README.md: everything new (v26, The Beastmaster: a new hero with a detailed model, smoother co-op, Gem Hunter at 5%; v25, Shields & Songs: shield and two-handed swing animations, level-up chevrons, song notes over the whole area, softer light in town; v24, Blade & Spell: Attack Mastery and Spell Mastery, basic attack branch, Siphon for attacks only, new woods and cavern music; v23, Haven Grows: clearer skill recharge, Spellcasting area and unlimited crit, attack and skill passives kept apart, Comic by default, the fenced town, cloud and bird shadows; v22, The Smooth Update: drawing-only optimizations for big crowds and the Comic look; v21, The Comic Update: optional Comic graphics and Full effects in Settings > Display, footstep dust, an ice effect for Frost Nova; v20, Ailments & Camps: crit-ailment and Virulence nodes for every damaging skill, tents fixed, random tents and log piles that keep clear of the campsite and gates; v19, Bodies & Paths: minion pathfinding round the campsite and walls, minion collision, bigger campsite tent and log pile, hero bar in the lower left, paper-doll inventory with a Back slot and a bag scroll bar, shields on the back, skill tags, crit and ailment nodes for every damaging skill and a deeper Frost Nova tree; v18, Pictures & Stances: Healing Towers, auras and songs now reach mercs and summons, merc Follow/Defend stance (button or G), skill-tree pull tab with every branch grouped, picture icons (SVG/PNG/JPG), model textures (SVG works), the new Icon & Texture editor, 'by EC Games' credit; v17, The Village Update part 2: merc gifts and unlimited skills, fainting, merc/monster AI, tower cost rework, unlimited difficulty with monster resistances, map zoom, village fixes; v16, The Village Update: campaign world map, 7 missions, mercenary skills and skill tree, tavern fix; v15: instanced rendering, co-op Ready fix, clean-up; v14: gem rebalance, the Fury branch, performance; v13: the village of Haven with the mission board, merchant, wizard, tavern and mercenaries, item rarities and modifiers, armour; v12: the Summoner, minions, poison spells, kept gold and per-skill refunds, controller, settings tabs; v11: roguelike level-up switch, gem counts on the Towers title row; v10: class dodge skills, auras, new swings, flasks, fleeing thieves; v9: roguelike level ups, Healing Tower, flasks, spellcasting; v8: items, drag and drop, boss drops; v7: active skills, heroes, build titles; v6: mana and attack forms; v5: damage types, editors). DATA_GUIDE.md: every JSON setting.
 
 Vercel settings (if you deploy by dragging the folder into an existing project):
   Settings > Build and Deployment: Framework "Other", Build Command, Install Command and Output Directory
@@ -56,3 +56,69 @@ New in v24:
   Old saves load fine. A hero who fights with attacks finds its Spellcasting points in Attack Mastery, one for one, the first time the save is opened.
   Whether a skill is an attack or a spell is its "school" in  project/data/skills/*.json .
   Music per area: "music" in  project/data/regions/*.json  (files in project/data/music). Run  node tools/build.js  after changing it.
+
+New in v25:
+  Animations: project/data/animations/shield_swing.json and swing_wide.json (the Model editor can play and change them).
+  Song notes: "notes" in project/data/fx.json . Town light and ground colours: project/data/regions/village.json .
+  Run  node tools/build.js  after changing them.
+
+New in v26:
+  Co-op: BOTH players need v26 (older versions cannot join). If a phone still shows the old version, close and reopen the game once.
+  Beastmaster: project/data/classes/beastmaster.json and project/data/models/hero_beastmaster2.json . She shares the Warrior's skill files for now,
+  so changing a Warrior skill changes hers too. The model is written by  python3 tools/gen_beastmaster2.py ; running it again replaces edits made in the Model editor.
+  Old saves load fine; Gem Hunter points already spent stay and now give 5% each.
+
+New in v26.1, the editors:
+  1. Unzip everything first. Then double-click  project/editor/index.html  (Chrome or Edge on a computer) and choose an editor.
+  2. Press "Open game folder..." and pick the  project  folder (not vercel-web). Allow the browser to edit files.
+  3. Save writes into project/data. To put your changes into the website and the offline file, run  project/update-website.bat
+     (Mac / Linux: update-website.sh; needs Node.js, nodejs.org), then deploy the contents of  project/dist/web .
+
+New in v27, the anime Beastmaster:
+  Her model is now  project/data/models/hero_beastmaster2.json  (open hero_beastmaster2 in the Model editor).
+  Do not run  tools/gen_beastmaster2.py  after polishing her by hand: it writes the model again from scratch.
+  Co-op: give both players v27, so that both see the new model.
+
+New in v28:
+  hero_beastmaster2 was rebuilt to match the concept picture. If you edited it in v27, keep your v27 folder: copying that file over this one brings the old shape back.
+  Model editor: point at a number (or type in it) to see in the view what it changes. Point at a name in the parts list to light that part up.
+
+New in v28.1:
+  New stiletto heels for the Beastmaster. Her first model (hero_beastmaster) was removed: hero_beastmaster2 is the only one now.
+  Unzip into a new folder rather than over an old one, or the old model file stays behind.
+
+New in v29, Beast Rage:
+  Co-op: BOTH players need v29.
+  Old saves load fine. A Beastmaster's points in the Warrior's attack and dodge trees move to her own trees, one for one, and she gets two Iron Claws.
+  Unzip into a new folder rather than over an old one.
+  Her files: project/data/classes/beastmaster.json, data/skills/beast_rage.json (and beast_calling, primal_rage, rending_roar, poison_claws, tearing_claws),
+  data/items/*_claws.json and venom_talons.json . Wounded: "wounded" in project/data/game.json .
+  tools/gen_beast_class.py  wrote these files; running it again replaces edits made by hand. After changing data run  project/update-website.bat .
+
+New in v30, Body and Soul:
+  Co-op: BOTH players need v30. Old saves load fine; rules and numbers are as in v29.
+  How heroes stand, breathe and walk: project/data/motion.json . To tune it: Model editor, open a hero, choose "Stand (ready)" or "Walk" under the view,
+  then the Motion tab. Save writes the file; run  project/update-website.bat  to put it into the website.
+  Your own models keep working: knees and elbows are added when the game loads them. "Pose: still" in the editor shows a model exactly as its file has it.
+
+New in v31, Silver and Rose:
+  New anime models for the Ranger and the Harlequin: project/data/models/hero_ranger.json and hero_harlequin.json (the old ones are replaced).
+  Polish them in the Model editor. tools/gen_ranger.py and tools/gen_harlequin.py wrote them; running one again replaces edits made by hand.
+  Old saves load fine. Co-op: BOTH players need v31.
+
+New in v32, The Whole Company:
+  New anime models for the Warrior, Bard, Mage and Summoner: project/data/models/hero_warrior.json, hero_bard.json, hero_mage.json, hero_summoner.json
+  (the old ones are replaced). Polish them in the Model editor. tools/gen_warrior.py and so on wrote them; running one again replaces edits made by hand.
+  Old saves load fine. Co-op: BOTH players need v32.
+
+New in v32.1, Healthy Figures:
+  Fuller chests and deeper torsos for the Warrior, Summoner, Ranger, Harlequin and Beastmaster (project/data/models/hero_*.json).
+  If you have edited one of these five models yourself, keep a copy of your file: this package replaces it.
+  Old saves load fine. Co-op: BOTH players need v32.1.
+
+New in v33, Light and Wind:
+  Light sources: the West Forest Cavern is dark and lit by the camp fire, lanterns, mushrooms, crystals, towers and spells.
+  How dark: "dark" in project/data/regions/west_cavern.json. Setting in the game: Display > Light sources.
+  Hair, cloth, tassels and feathers swing with weight. Numbers: "hang" in project/data/motion.json (Model editor > Motion).
+  The seven hero models are replaced (more parts swing). If you have edited one yourself, keep a copy of your file.
+  Old saves load fine. Co-op: BOTH players need v33.

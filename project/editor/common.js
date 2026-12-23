@@ -70,6 +70,18 @@ async function lastHandle() { try { const db = await idb(); return await new Pro
 const sub = async (d, name, kind = 'dir') => { try { return kind === 'dir' ? await d.getDirectoryHandle(name) : await d.getFileHandle(name); } catch (e) { return null; } };
 
 /** What the user picked may be the game folder (with data/ in it) or the data folder itself. */
+export async function gameFolder(root) {
+  // the unzipped download has the game one level down, in project/
+  if (!(await sub(root, 'data')) && !(await sub(root, 'game.json', 'file')) && !(await sub(root, 'models'))) { const p = await sub(root, 'project'); if (p && (await sub(p, 'data'))) root = p; }
+  if ((await sub(root, 'pack')) && (await sub(root, 'data'))) { toast('This is the packed website (vercel-web): changes here would not show in the game. Pick the "project" folder instead.', true, 9); return null; }
+  return root;
+}
+/** Why a folder could not be opened, in plain words ('' when the user just closed the window). */
+export function folderError(e) {
+  if (e && e.name === 'AbortError') return '';
+  if (e && e.name === 'SecurityError') return 'The browser blocked the folder window here. Open the editor in its own Chrome or Edge tab (not inside another page or app).';
+  return 'The folder could not be opened: ' + ((e && e.message) || e);
+}
 async function findData(root) {
   if (await sub(root, 'game.json', 'file')) return { root: null, data: root };
   const d = await sub(root, 'data');
@@ -77,40 +89,66 @@ async function findData(root) {
   return null;
 }
 
+/** Pictures of the opened folder (textures on models), so they also show when the editor page was opened by double-click. */
+export async function readArt(root) {
+  const out = {}, T = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, art = root && (await sub(root, 'art')), dir = art && (await sub(art, 'textures'));
+  if (dir) for await (const [name, h] of dir.entries()) { const t = T[name.split('.').pop().toLowerCase()]; if (h.kind === 'file' && t) out[`art/textures/${name}`] = URL.createObjectURL(new Blob([await h.getFile()], { type: t })); }
+  window.__art = out;
+}
+
 async function readDir(dir, prefix, out) {
+  const jobs = []; // read together: hundreds of small files
   for await (const [name, h] of dir.entries()) {
     const p = prefix ? `${prefix}/${name}` : name;
-    if (h.kind === 'directory') { if (name !== 'music') await readDir(h, p, out); continue; }
+    if (h.kind === 'directory') { if (name !== 'music') jobs.push(readDir(h, p, out)); continue; }
     if (!/\.json$/i.test(name) || p === 'index.json' || p === 'bundle.json') continue;
-    try { out[p] = JSON.parse((await (await h.getFile()).text()).replace(/^\uFEFF/, '')); } catch (e) { out[p] = null; console.warn('Bad JSON', p, e.message); source.bad = (source.bad || []).concat(`${p}: ${e.message}`); }
+    jobs.push((async () => { try { out[p] = JSON.parse((await (await h.getFile()).text()).replace(/^\uFEFF/, '')); } catch (e) { out[p] = null; console.warn('Bad JSON', p, e.message); source.bad = (source.bad || []).concat(`${p}: ${e.message}`); } })());
   }
+  await Promise.all(jobs);
   return out;
 }
 
 async function useHandle(h) {
+  h = await gameFolder(h); if (!h) return false;
   const f = await findData(h);
   if (!f) { toast('That folder has no data/game.json. Pick the game folder (the one with index.html and the data folder).', true, 6); return false; }
+  toast('Reading the folder…', false, 60);
   source.bad = [];
   source.files = await readDir(f.data, '', {});
-  source.root = f.root; source.data = f.data; source.writable = true;
+  source.root = f.root; source.data = f.data; source.writable = true; await readArt(f.root);
   source.label = `${h.name}${f.root ? '/data' : ''} (saving writes here)`;
-  remember(h);
+  remember(h); toast(`Opened ${source.label}`);
   return true;
 }
 
 /** Chrome / Edge: pick the game folder; it is read and written directly. */
 export async function openFolder() {
-  if (!window.showDirectoryPicker) { toast('This browser cannot write to folders (use Chrome or Edge). The data is loaded from the server and Save downloads files.', true, 7); return false; }
-  let h; try { h = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return false; }
-  return useHandle(h);
+  if (!window.showDirectoryPicker) return pickFiles();
+  try { return await useHandle(await window.showDirectoryPicker({ mode: 'readwrite' })); } catch (e) { const m = folderError(e); if (m) toast(m, true, 9); return false; }
+}
+
+/** Firefox, Safari: read a chosen folder; saving downloads the files. */
+function pickFiles() {
+  return new Promise((res) => {
+    const i = el('input', { type: 'file', multiple: true, style: 'display:none' }); i.webkitdirectory = true; document.body.append(i);
+    i.addEventListener('cancel', () => { i.remove(); res(false); });
+    i.addEventListener('change', async () => {
+      const out = {}, all = [...i.files]; i.remove();
+      const g = all.map((f) => f.webkitRelativePath || '').filter((p) => /(^|\/)game\.json$/.test(p)).sort((a, b) => a.length - b.length)[0];
+      if (!g) { toast('That folder has no data/game.json. Pick the game folder (the one with index.html and the data folder).', true, 6); return res(false); }
+      const base = g.slice(0, -'game.json'.length); source.bad = [];
+      for (const f of all) { const p = f.webkitRelativePath || ''; if (!p.startsWith(base) || !/\.json$/i.test(p)) continue; const k = p.slice(base.length); if (k === 'index.json' || k === 'bundle.json') continue; try { out[k] = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch (e) { out[k] = null; source.bad.push(`${k}: ${e.message}`); } }
+      source.files = out; source.root = null; source.data = null; source.writable = false; source.label = 'a folder, read-only (Save downloads files; Chrome and Edge can save into it)'; res(true);
+    });
+    i.click();
+  });
 }
 
 /** The folder used last time (the browser asks for permission again). */
 export async function reopenFolder() {
   const h = await lastHandle();
   if (!h) { toast('No folder remembered yet: use "Open game folder…".', true); return false; }
-  try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return false; } catch (e) { return false; }
-  return useHandle(h);
+  try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') { toast('Permission was not granted.', true); return false; } return await useHandle(h); } catch (e) { toast((folderError(e) || 'Not opened.') + ' Use "Open game folder…" instead.', true, 7); return false; }
 }
 
 /** Read-only: the live files on the server the editor was opened from (the game's own data folder). */
@@ -144,6 +182,7 @@ async function dirFor(path, create) {
 /**
  * Save files: writes = { 'towers/x.json': object }, removes = ['towers/old.json'].
  * Folder open: written into data/, then index.json, bundle.json and sw.js are refreshed so the game sees the change at once.
+ * Returns true (written), false (downloaded) or null (failed: nothing counts as saved).
  * No folder: every file is downloaded (put them into data/ and run  node tools/build.js).
  */
 export async function saveFiles(writes, removes = []) {
@@ -165,7 +204,7 @@ export async function saveFiles(writes, removes = []) {
     for (const p of removes) { try { const d = await dirFor(p, false); await d.removeEntry(p.split('/').pop()); } catch (e) { /* already gone */ } }
     await rebuildBundle();
     return true;
-  } catch (e) { toast('Could not save: ' + e.message, true, 8); return false; }
+  } catch (e) { toast('Could not save: ' + e.message, true, 8); return null; }
 }
 
 /**
@@ -196,7 +235,7 @@ export async function rebuildBundle() {
 /** Top bar: folder buttons and status. onLoaded() runs after every (re)load. */
 export function wireFolderButtons(onLoaded) {
   const status = () => { const s = $('source'); if (s) { s.textContent = 'Data: ' + source.label; s.className = source.writable ? 'ok' : ''; } };
-  const go = async (fn) => { if (await fn()) { status(); onLoaded(); if (source.bad && source.bad.length) toast('Some files are not valid JSON: ' + source.bad.join('; '), true, 9); } };
+  const go = async (fn) => { let ok = false; try { ok = await fn(); } catch (e) { toast(fn === loadFromServer ? 'There is no server here: open the game folder instead.' : 'Could not open: ' + e.message, true, 6); } if (ok) { const w = $('welcome'); if (w) w.hidden = true; status(); onLoaded(); if (source.bad && source.bad.length) toast('Some files are not valid JSON: ' + source.bad.join('; '), true, 9); } };
   if ($('b-folder')) $('b-folder').onclick = () => go(openFolder);
   if ($('b-reopen')) $('b-reopen').onclick = () => go(reopenFolder);
   if ($('b-server')) $('b-server').onclick = () => go(loadFromServer);

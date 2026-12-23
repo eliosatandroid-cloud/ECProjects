@@ -77,7 +77,7 @@ class Game {
     const S = this.profile.settings;
     Sfx.setVolume(S.sound); Sfx.setEnabled(S.sound > 0);
     Music.setVolume(S.music); Music.setEnabled(S.music > 0);
-    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false });
+    this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false, lamps: S.lamps !== false });
     const got = this.scene.setLook(S.look || 'comic', S.effects === 'full', S.lines, S.brightness); // v21
     if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast('Comic graphics are not available', 'This device lacks a feature they need, so Classic is used.', 4); }
     this.input.keymap = S.keys;

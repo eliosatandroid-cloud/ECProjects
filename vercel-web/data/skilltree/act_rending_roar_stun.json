@@ -1,0 +1,31 @@
+{
+ "id": "act_rending_roar_stun",
+ "branch": "rending_roar",
+ "name": "Terrifying Roar",
+ "icon": "💫",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_rending_roar_stun",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "The stun lasts 8% longer per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_rending_roar_ailment"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

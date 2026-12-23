@@ -1,0 +1,41 @@
+{
+ "id": "mv_rage_wave",
+ "branch": "beast_rage",
+ "name": "Thunderous Roar",
+ "icon": "📢",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_damage",
+   "mode": "add",
+   "perPoint": 0.12
+  },
+  {
+   "stat": "skill_beast_rage_wave",
+   "mode": "add",
+   "perPoint": 0.04
+  },
+  {
+   "stat": "skill_beast_rage_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The shockwave deals 12% more damage (physical and arcane) and reaches 4% further per point. Each point: the dodge costs +2% mana.",
+ "requires": [
+  "mv_rage_last"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

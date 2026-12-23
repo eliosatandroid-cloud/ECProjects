@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#fff08a", "r": 3.8, "power": 0.6},
   "id": "tower_lightning",
   "note": "Storm Tower. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
   "parts": [

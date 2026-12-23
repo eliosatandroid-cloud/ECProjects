@@ -1,0 +1,27 @@
+{
+ "id": "el_physical_wound",
+ "branch": "physical",
+ "name": "Open Wounds",
+ "icon": "🩸",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "woundDuration",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "Physical critical hits wound (1 to 3 s): wounded monsters are 50% more likely to be crit, by anything. +8% longer per point.",
+ "maxPoints": 20,
+ "requires": [
+  "el_physical"
+ ]
+}

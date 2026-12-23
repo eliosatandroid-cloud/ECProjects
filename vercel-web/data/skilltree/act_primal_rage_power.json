@@ -1,0 +1,35 @@
+{
+ "id": "act_primal_rage_power",
+ "branch": "primal_rage",
+ "name": "Thick Hide",
+ "icon": "🛡",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_primal_rage_guard",
+   "mode": "add",
+   "perPoint": 1
+  },
+  {
+   "stat": "skill_primal_rage_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Every hit you take while it lasts is 1 smaller per point (no limit). Each point: the roar costs 2% more mana.",
+ "requires": [
+  "act_primal_rage"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

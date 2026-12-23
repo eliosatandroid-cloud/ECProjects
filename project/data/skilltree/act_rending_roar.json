@@ -1,0 +1,23 @@
+{
+ "id": "act_rending_roar",
+ "branch": "rending_roar",
+ "name": "Rending Roar",
+ "icon": "🌪",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Rending Roar: roar and whirl round once with your claws out (needs a claw weapon): every monster near you is struck once, stunned for 1.5 s and wounded.",
+ "maxPoints": 1,
+ "unlockActive": "rending_roar",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

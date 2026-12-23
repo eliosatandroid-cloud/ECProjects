@@ -1,0 +1,36 @@
+{
+ "id": "mv_rage_might",
+ "branch": "beast_rage",
+ "name": "Savagery",
+ "icon": "💪",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_might",
+   "mode": "add",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "skill_beast_rage_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% damage of attacks and spells per point while you are grown. Each point: the dodge costs +2% mana.",
+ "requires": [
+  "mv_rage_size"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

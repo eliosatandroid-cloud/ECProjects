@@ -1,0 +1,23 @@
+{
+ "id": "act_tearing_claws",
+ "branch": "tearing_claws",
+ "name": "Tearing Claws",
+ "icon": "🩸",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Tearing Claws: three tearing cuts with a high chance to crit, and so to wound (needs a claw weapon). +30% damage to wounded monsters.",
+ "maxPoints": 1,
+ "unlockActive": "tearing_claws",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

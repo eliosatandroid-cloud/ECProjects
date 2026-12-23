@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#ff8a35", "r": 5, "power": 1.1, "flicker": 1},
   "id": "tower_fire",
   "parts": [
     {

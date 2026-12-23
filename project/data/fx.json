@@ -2,26 +2,186 @@
   "_note": "Every full effect. Colours are #rrggbb, sizes are in metres, times in seconds. Used only when Effects = Full.",
   "trails": {
     "_note": "Lines of air behind projectiles, by projectile model. Anything not listed uses 'default'.",
-    "default": { "color": "#dfeaff", "alpha": 0.32, "every": 0.05, "length": [0.5, 1.4], "life": [0.12, 0.24], "width": 0.05, "spread": 0.12 },
-    "proj_arrow": { "color": "#ffffff", "alpha": 0.6, "every": 0.03, "length": [0.7, 2.6], "life": [0.14, 0.34], "width": 0.055, "spread": 0.2 },
-    "proj_bone_arrow": { "color": "#efe6cf", "alpha": 0.55, "every": 0.035, "length": [0.6, 2.2], "life": [0.14, 0.3], "width": 0.055, "spread": 0.18 },
-    "proj_fire_arrow": { "color": "#ffb45a", "alpha": 0.65, "every": 0.03, "length": [0.6, 2], "life": [0.14, 0.3], "width": 0.06, "spread": 0.18, "embers": 0.5 },
-    "proj_fireball": { "color": "#ffa03c", "alpha": 0.6, "every": 0.03, "length": [0.5, 1.5], "life": [0.12, 0.26], "width": 0.1, "spread": 0.28, "embers": 1 }
+    "default": {
+      "color": "#dfeaff",
+      "alpha": 0.32,
+      "every": 0.05,
+      "length": [
+        0.5,
+        1.4
+      ],
+      "life": [
+        0.12,
+        0.24
+      ],
+      "width": 0.05,
+      "spread": 0.12
+    },
+    "proj_arrow": {
+      "color": "#ffffff",
+      "alpha": 0.6,
+      "every": 0.03,
+      "length": [
+        0.7,
+        2.6
+      ],
+      "life": [
+        0.14,
+        0.34
+      ],
+      "width": 0.055,
+      "spread": 0.2
+    },
+    "proj_bone_arrow": {
+      "color": "#efe6cf",
+      "alpha": 0.55,
+      "every": 0.035,
+      "length": [
+        0.6,
+        2.2
+      ],
+      "life": [
+        0.14,
+        0.3
+      ],
+      "width": 0.055,
+      "spread": 0.18
+    },
+    "proj_fire_arrow": {
+      "color": "#ffb45a",
+      "alpha": 0.65,
+      "every": 0.03,
+      "length": [
+        0.6,
+        2
+      ],
+      "life": [
+        0.14,
+        0.3
+      ],
+      "width": 0.06,
+      "spread": 0.18,
+      "embers": 0.5
+    },
+    "proj_fireball": {
+      "color": "#ffa03c",
+      "alpha": 0.6,
+      "every": 0.03,
+      "length": [
+        0.5,
+        1.5
+      ],
+      "life": [
+        0.12,
+        0.26
+      ],
+      "width": 0.1,
+      "spread": 0.28,
+      "embers": 1
+    }
   },
-  "heal": { "color": "#6dff9c", "color2": "#e9ffd0", "ring": 30, "inside": 10, "rise": 1.5, "size": 0.26, "life": 1.15, "target": 6 },
-  "slash": { "thickness": 0.6, "life": 0.24, "alpha": 0.9, "monster": "#ffb3a0", "mercenary": "#e6f0ff" },
-  "fire": { "color": "#ff8a2a", "color2": "#ffe07a", "embers": 16, "rise": 2.4, "scorchLife": 7, "scorch": 0.6 },
-  "frost": { "color": "#a9e4ff", "color2": "#f4fdff", "ring": 28, "inside": 10, "rise": 1.4, "size": 0.27, "shards": 18, "height": 0.95, "life": 1, "ground": 3.2 },
-  "lightning": { "branches": 5, "flash": 1.1 },
-  "poison": { "color": "#9be84a", "color2": "#e2ffa8", "rate": 7, "size": 0.2 },
-  "dust": { "_note": "Footsteps. perTile: how many puffs one tile can hold at once (crowds raise no more). shade: ground colour times this.", "perTile": 4, "max": 160, "stride": 0.42, "size": 0.27, "life": 0.75, "alpha": 0.9, "shade": 0.8 },
-  "crit": { "color": "#ffcf3a", "size": 0.75, "life": 0.26 },
-  "level": { "color": "#ffd75a", "size": 1.9, "life": 0.7, "sparkles": 26 },
-  "cracks": { "color": "#2c2230", "life": 5 },
+  "heal": {
+    "color": "#6dff9c",
+    "color2": "#e9ffd0",
+    "ring": 30,
+    "inside": 10,
+    "rise": 1.5,
+    "size": 0.26,
+    "life": 1.15,
+    "target": 6
+  },
+  "slash": {
+    "thickness": 0.6,
+    "life": 0.24,
+    "alpha": 0.9,
+    "monster": "#ffb3a0",
+    "mercenary": "#e6f0ff"
+  },
+  "fire": {
+    "color": "#ff8a2a",
+    "color2": "#ffe07a",
+    "embers": 16,
+    "rise": 2.4,
+    "scorchLife": 7,
+    "scorch": 0.6
+  },
+  "frost": {
+    "color": "#a9e4ff",
+    "color2": "#f4fdff",
+    "ring": 28,
+    "inside": 10,
+    "rise": 1.4,
+    "size": 0.27,
+    "shards": 18,
+    "height": 0.95,
+    "life": 1,
+    "ground": 3.2
+  },
+  "lightning": {
+    "branches": 5,
+    "flash": 1.1
+  },
+  "poison": {
+    "color": "#9be84a",
+    "color2": "#e2ffa8",
+    "rate": 7,
+    "size": 0.2
+  },
+  "dust": {
+    "_note": "Footsteps. perTile: how many puffs one tile can hold at once (crowds raise no more). shade: ground colour times this.",
+    "perTile": 4,
+    "max": 160,
+    "stride": 0.42,
+    "size": 0.27,
+    "life": 0.75,
+    "alpha": 0.9,
+    "shade": 0.8
+  },
+  "crit": {
+    "color": "#ffcf3a",
+    "size": 0.75,
+    "life": 0.26
+  },
+  "cracks": {
+    "color": "#2c2230",
+    "life": 5
+  },
   "auras": {
     "_note": "symbol: note or sparkle. The colour is the skill's own unless given here.",
-    "default": { "symbol": "sparkle", "rate": 5, "circle": 1.5 },
-    "aura_rest": { "symbol": "note", "rate": 4, "circle": 1.5 }, "aura_anthem": { "symbol": "note", "rate": 5, "circle": 1.5 }, "aura_haste": { "symbol": "note", "rate": 6, "circle": 1.5 },
-    "song": { "symbol": "note", "rate": 4, "circle": 1.2, "color": "#ffd98a" }
+    "default": {
+      "symbol": "sparkle",
+      "rate": 5,
+      "circle": 1.5
+    },
+    "aura_rest": {
+      "symbol": "note",
+      "rate": 4,
+      "circle": 1.5
+    },
+    "aura_anthem": {
+      "symbol": "note",
+      "rate": 5,
+      "circle": 1.5
+    },
+    "aura_haste": {
+      "symbol": "note",
+      "rate": 6,
+      "circle": 1.5
+    },
+    "song": {
+      "symbol": "note",
+      "rate": 4,
+      "circle": 1.2,
+      "color": "#ffd98a"
+    }
+  },
+  "notes": {
+    "_note": "Notes of auras and songs (symbol \"note\"): they rise all over the ground the song reaches. size + perMetre x reach (at most max), rise in m/s, life in s. How many: \"rate\" above, whatever the reach.",
+    "size": 0.26,
+    "perMetre": 0.032,
+    "max": 0.85,
+    "rise": 0.42,
+    "life": 2.7,
+    "mercenary": 9
   }
 }

@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#7ddc55", "r": 3.4, "power": 0.5},
   "id": "tower_poison",
   "note": "Venom Tower. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
   "parts": [

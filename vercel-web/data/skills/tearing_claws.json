@@ -1,0 +1,38 @@
+{
+ "id": "tearing_claws",
+ "name": "Tearing Claws",
+ "icon": "🩸",
+ "damage": 12,
+ "damageType": "physical",
+ "pulses": 3,
+ "pulseGap": 0.13,
+ "cooldown": 5,
+ "range": 2.2,
+ "arc": 110,
+ "knockback": 0.1,
+ "color": "#ff8f7a",
+ "anim": [
+  "claw_tear",
+  "claw_rake"
+ ],
+ "critChance": 0.2,
+ "critMultiplier": 1.7,
+ "vsWounded": 0.3,
+ "description": "Three tearing cuts with a high chance to crit, and so to wound. +30% damage to wounded monsters.",
+ "active": true,
+ "mana": 12,
+ "tags": [
+  "Attack",
+  "Melee",
+  "Claw",
+  "Multi-hit",
+  "Wound"
+ ],
+ "type": "melee",
+ "sound": "swing",
+ "weapon": [
+  "claw"
+ ],
+ "school": "attack",
+ "fx": "claw"
+}

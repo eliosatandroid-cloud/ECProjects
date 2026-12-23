@@ -17,7 +17,8 @@
  "cooldown": 5,
  "mana": 10,
  "anim": [
-  "slash"
+  "shield_swing",
+  "swing_1h"
  ],
  "description": "Bash everything in front of you with your shield: physical damage and a hard knockback.",
  "tags": [
@@ -26,5 +27,7 @@
   "Shield",
   "Area"
  ],
- "school": "attack"
+ "school": "attack",
+ "fxSweep": 1,
+ "fxDelay": 0.08
 }

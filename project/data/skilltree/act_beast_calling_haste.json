@@ -1,0 +1,30 @@
+{
+ "id": "act_beast_calling_haste",
+ "branch": "beast_calling",
+ "name": "Haste",
+ "icon": "⏱",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_calling_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The roar recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_beast_calling"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

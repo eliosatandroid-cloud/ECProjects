@@ -1,8 +1,10 @@
 import { Renderer } from '../js/gl/renderer.js';
 import { ModelLibrary, updateWorld, animate } from '../js/gl/model.js';
+import { hang, unhang } from '../js/gl/hang.js';
 import { mat4 } from '../js/gl/math.js';
-import { fromPart } from '../js/gl/geometry.js';
-import { source, autoLoad, rebuildBundle } from './common.js';
+
+import { drawHint, sayHint, wholePart } from './gizmo.js';
+import { source, autoLoad, rebuildBundle, gameFolder, folderError, readArt } from './common.js';
 // Model editor: view and edit data/models/*.json with the game's own renderer.
 
 
@@ -12,8 +14,8 @@ import { source, autoLoad, rebuildBundle } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus'];
-const ANIMS = ['', 'legL', 'legR', 'armL', 'armR', 'weapon'];
+const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch'];
+const ANIMS = ['', 'legL', 'legR', 'armL', 'armR', 'weapon', 'mainHand', 'offHand', 'head', 'sway'];
 const SHAPE_FIELDS = {
   box: [['size', 3, [1, 1, 1], 0.01]],
   sphere: [['radius', 1, 0.5, 0.01], ['detail', 1, 8, 1]],
@@ -22,8 +24,23 @@ const SHAPE_FIELDS = {
   ico: [['radius', 1, 0.5, 0.01], ['detail', 1, 0, 1]],
   octa: [['radius', 1, 0.5, 0.01]],
   torus: [['radius', 1, 0.5, 0.01], ['tube', 1, 0.1, 0.01], ['detail', 1, 16, 1]],
+  // v26 smooth shapes (loft, ribbon and tube also have a list of rings / points: LISTS)
+  loft: [['detail', 1, 14, 1], ['smooth', 1, 2, 1]],
+  ellipsoid: [['radii', 3, [0.2, 0.2, 0.2], 0.005], ['detail', 1, 14, 1]],
+  ribbon: [['side', 3, [0, 0, 1], 0.05], ['bend', 1, 0.1, 0.01], ['across', 1, 3, 1], ['smooth', 1, 3, 1]],
+  tube: [['radius', 1, 0.04, 0.002], ['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
+  lock: [['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
+  patch: [['lift', 1, 0.003, 0.0005], ['smooth', 1, 3, 1], ['detail', 1, 3, 1]],
 };
-const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube'];
+/** Rows of numbers: key, column names, columns that may be left out (what they are then), a starter. */
+const LISTS = {
+  loft: { key: 'rings', title: 'Rings', cols: ['height', 'front', 'side', 'shift X', 'shift Z', 'back'], need: 3, def: (r) => [0, 0, 0, 0, 0, r[1]], start: [[-0.25, 0.1, 0.1], [0, 0.15, 0.15], [0.25, 0.1, 0.1]], note: 'Each row is one ring of the body: its height, then how far it reaches to the front, to the sides and to the back.' },
+  ribbon: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width'], need: 3, def: () => [0, 0, 0, 0.1], start: [[0, 0.2, 0, 0.15], [0, 0, 0, 0.15], [0, -0.2, 0, 0.1]], note: 'The strip of cloth or hair runs through these points.' },
+  lock: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width', 'thick'], def: (r) => [0, 0, 0, 0.06, (r[3] === undefined ? 0.06 : r[3]) * 0.4], start: [[0, 0.2, 0, 0.1, 0.04], [0.02, 0, 0, 0.08, 0.035], [0, -0.2, 0, 0.004, 0.004]], note: 'A chunk of hair runs through these points. Width and thickness near 0 on the last row make a pointed tip.' },
+  patch: { key: 'points', title: 'Points', cols: ['side', 'height', 'width'], def: () => [0, 0, 0], start: [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], note: 'A flat detail on the face (eyes, mouth). Without widths the points are an outline; with widths they are a line. Give every row a width, or none.' },
+  tube: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'radius'], need: 3, def: (r, p) => [0, 0, 0, typeof p.radius === 'number' ? p.radius : 0.04], start: [[0, -0.2, 0], [0.05, 0, 0], [0, 0.2, 0]], note: 'The cord runs through these points.' },
+};
+const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift'];
 
 /* ------------------------------------------------------------------ state */
 
@@ -89,18 +106,9 @@ function initGL() {
 
 function rebuild() {
   const spec = st.models[st.cur];
-  lib.setData(st.models, '');
-  model = spec ? lib.build(spec) : null;
+  lib.setData(st.models, '', st.motion || undefined);
+  model = spec ? lib.build(spec, { rig: st.anim !== 'none' }) : null; // "Pose: still" shows the model exactly as its file has it; every other pose has knees and elbows (each node knows its part: node.part)
   if (model) for (const slot of ['mainHand', 'offHand']) lib.attachItem(model, slot, st.items[st.eq[slot]] || null);
-  if (model) {
-    // remember which part each node belongs to, so the selected part can be highlighted
-    const tag = (node, parts, off) => parts.forEach((p, i) => {
-      const pn = node.children[i + off]; if (!pn) return;
-      pn.part = p;
-      tag(pn, p.children || [], fromPart(p) ? 1 : 0);
-    });
-    if (!spec.gltf) tag(model.root, spec.parts || [], 0);
-  }
 }
 
 function frameModel() {
@@ -126,23 +134,49 @@ function draw(dt) {
   flat(1.6, 0.03, 0.04, 0.8, 0.02, 0, [1, 0.3, 0.25]);   // +X forward
   flat(0.04, 0.03, 1.6, 0, 0.02, 0.8, [0.3, 0.55, 1]);   // +Z right
   if (!model) return;
-  const walk = st.t * 8;
+  const walk = st.t * 9;
   const A = st.anims[st.anim];
   let act = null, hold = null;
   if (A && A.hold) hold = A;
   else if (A) { const ph = st.freeze !== null ? st.freeze : Math.min(1, (st.t % (A.duration + 0.6)) / A.duration); act = ph >= 1 && st.freeze === null ? null : { anim: A, t: ph }; }
-  animate(model, { walk, move: st.anim === 'walk' ? 1 : 0, atk: -1, windup: 0, block: hold ? 1 : 0, act, hold });
+  animate(model, { walk, move: st.anim === 'walk' ? 1 : 0, atk: -1, windup: 0, block: hold ? 1 : 0, act, hold, time: st.t, rest: st.anim === 'none', fresh: true });
   if (model.bodyRot) { model.root.rot[0] = model.bodyRot[0]; model.root.rot[1] = model.bodyRot[1]; model.root.rot[2] = model.bodyRot[2]; } else { model.root.rot[0] = model.root.rot[1] = model.root.rot[2] = 0; }
+  model.root.pos[1] = model.bodyLift || 0;
   updateWorld(model.root, mat4.create());
-  const selPart = getPart(st.sel);
+  if (model.hangs) { if (st.anim === 'none') unhang(model, updateWorld); else hang(model, performance.now() / 1000, updateWorld, st.motion && st.motion.hang, st.anim === 'walk' ? [-5, 0, 0] : null); } // v33: hair and cloth swing (walking on the spot: the air goes past instead)
+  const selPart = getPart(st.sel), sheer = [], H = activeHint();
+  if (selPart !== draw.sel) { draw.sel = selPart; draw.at = performance.now(); }
+  // the chosen part flashes when it is picked, then shows its true colours; hovering a name in the list, or a field about the whole part, lights it up
+  const age = (performance.now() - (draw.at || 0)) / 1000, pulse = 0.65 + 0.35 * Math.sin(performance.now() / 140), glow = (p) => (p === st.over ? 0.8 : p === selPart ? (H ? (wholePart(H) && H.key !== 'color' ? pulse : 0) : Math.max(0, 1 - age / 1.1)) : 0);
+  const amount = (n) => { let v = 0; for (let q = n.parent; q; q = q.parent) if (q.part) v = Math.max(v, glow(q.part)); return v; }, lit = (n) => { const v = amount(n); return [0.34 * v, 0.25 * v, 0.03 * v]; };
   const walkNodes = (n) => {
-    if (n.mesh) {
-      const on = selPart && n.parent && n.parent.part === selPart;
-      r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: n.mesh.alpha, flash: on ? [0.28, 0.2, 0.02] : [0, 0, 0] });
-    }
+    if (n.mesh && n.mesh.alpha < 1) sheer.push(n); // see-through parts go on top of the solid ones
+    else if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: n.mesh.alpha, flash: lit(n) });
     for (const c of n.children) { c.parent = n; walkNodes(c); }
   };
   walkNodes(model.root);
+  if (sheer.length) r.sheerDraw(sheer, lit);
+  overlay(selPart, H);
+}
+
+/* ------------------------------------------------- what am I changing? (arrows over the view, see gizmo.js) */
+
+/** The field under the pointer, or else the one being typed in. */
+function activeHint() {
+  if (st.tab !== 'part' || !getPart(st.sel)) return null;
+  const of = (e) => { for (let q = e; q && q.id !== 'pane'; q = q.parentNode) if (q._hint) return q._hint; return null; }, a = document.activeElement;
+  return (st.hoverEl && st.hoverEl.isConnected && of(st.hoverEl)) || (a && $('pane').contains(a) ? of(a) : null);
+}
+function overlay(part, H) {
+  const c = $('giz'), w = $('gl').clientWidth, h = $('gl').clientHeight, k = Math.min(2, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+  const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+  const say = $('say'); let node = null, up = null;
+  if (part && model) { const find = (n, u) => { if (n.part === part) { node = n; up = u; return true; } return n.children.some((q) => find(q, n)); }; find(model.root, model.root); }
+  say.hidden = !(H && node); $('hint').style.visibility = say.hidden ? '' : 'hidden'; if (say.hidden) return;
+  say.textContent = sayHint(part, H); if (st.freeze === null && st.anim !== 'none') say.textContent += '  (choose "Pose: still" to see it at rest)';
+  const mesh = node.children.find((q) => q.mesh); x.lineCap = x.lineJoin = 'round';
+  try { drawHint(x, w, h, r.viewProj, part, node.world, up.world, mesh ? mesh.world : node.world, H); } catch (e) { console.warn(e); }
 }
 
 let lastT = performance.now();
@@ -172,7 +206,9 @@ function commit() {
   st.redo = [];
   st.last = now;
   st.dirty.add(st.cur);
-  refreshAll(false);
+  rebuild(); renderModels(); renderTree(); topBar();
+  // the form is drawn again a moment later, so Tab and the arrow keys keep their place
+  clearTimeout(commit.h); commit.h = setTimeout(() => { const I = () => [...$('pane').querySelectorAll('input, select, textarea, button')], k = I().indexOf(document.activeElement), y = $('right').scrollTop; renderPane(); const t = k >= 0 && I()[k]; if (t) { t.focus({ preventScroll: true }); if (t.type === 'number' && t.select) t.select(); } $('right').scrollTop = y; }, 0);
 }
 function restore(s) {
   const o = JSON.parse(s);
@@ -185,7 +221,7 @@ function redo() { if (!st.redo.length) return; st.undo.push(snap()); restore(st.
 
 function toast(msg, bad) {
   const t = $('toast'); t.textContent = msg; t.style.display = 'block'; t.style.borderColor = bad ? '#ff6b5e' : '#5fb4ff';
-  clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600);
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, bad ? 8000 : 3200);
 }
 
 /* ------------------------------------------------------------------ lists */
@@ -205,7 +241,7 @@ function renderModels() {
 }
 
 function renderTree() {
-  const box = $('tree'); box.textContent = '';
+  const box = $('tree'); box.textContent = ''; st.over = null;
   const spec = cur();
   if (!spec) return;
   if (spec.gltf) { box.textContent = 'This model uses a glTF file; edit it on the Model / JSON tab.'; return; }
@@ -218,6 +254,7 @@ function renderTree() {
     d.firstChild.textContent = p.name || '(unnamed)';
     d.lastChild.textContent = (p.shape || 'group') + (p.anim ? ' · ' + p.anim : '');
     d.onclick = () => { st.sel = pp; renderTree(); renderPane(); };
+    d.onmouseenter = () => { st.over = p; }; d.onmouseleave = () => { if (st.over === p) st.over = null; };
     box.append(d);
     if (p.children) walk(p.children, pp, depth + 1);
   });
@@ -227,7 +264,9 @@ function renderTree() {
 function refreshAll(rebuildModel = true) {
   if (rebuildModel) rebuild();
   else rebuild();
-  renderModels(); renderTree(); renderPane();
+  renderModels(); renderTree(); renderPane(); topBar();
+}
+function topBar() {
   $('b-undo').disabled = !st.undo.length; $('b-redo').disabled = !st.redo.length;
   $('status').textContent = `${st.source}${st.dirty.size ? ` · ${st.dirty.size} unsaved` : ''}`;
 }
@@ -249,7 +288,7 @@ function el(tag, props, ...kids) {
 
 /** A row of 1..3 number inputs bound to part[key] (array) or part[key] (single number). */
 function numRow(part, key, n, def, step, opts = {}) {
-  const wrap = el('div', { className: n === 3 ? 'v3' : n === 2 ? 'v2' : '' });
+  const wrap = el('div', { className: n === 3 ? 'v3' : n === 2 ? 'v2' : '' }); wrap._hint = { key, i: null };
   const get = (i) => (n === 1 ? (typeof part[key] === 'number' ? part[key] : def) : (Array.isArray(part[key]) ? part[key][i] : (Array.isArray(def) ? def[i] : def)));
   for (let i = 0; i < n; i++) {
     const inp = el('input', { type: 'number', step, value: +get(i).toFixed(4) });
@@ -264,7 +303,7 @@ function numRow(part, key, n, def, step, opts = {}) {
       if (opts.clean) opts.clean(part);
       rebuild();
     };
-    inp.onchange = () => commit();
+    inp.onchange = () => commit(); inp._hint = { key, i: n === 1 ? null : i };
     wrap.append(inp);
   }
   return wrap;
@@ -275,7 +314,29 @@ function tidy(part) {
   z('pos', [0, 0, 0]); z('rot', [0, 0, 0]); z('offset', [0, 0, 0]);
 }
 
-function field(label, node) { return [el('label', { textContent: label }), node]; }
+function field(label, node) { const l = el('label', { textContent: label }); l._hint = node._hint; return [l, node]; }
+/** Say which setting a control changes, so the view can show it (see gizmo.js). */
+const hint = (node, key) => { node._hint = { key, i: null }; return node; };
+
+/** The rings of a loft, or the points of a ribbon or tube, as a table. */
+function listTable(p, L) {
+  const rows = Array.isArray(p[L.key]) ? p[L.key] : (p[L.key] = clone(L.start)), grid = `repeat(${L.cols.length}, minmax(0, 1fr)) 24px 24px`;
+  const box = el('div', { className: 'listtable' }, el('b', { textContent: L.title })), head = el('div', { className: 'lrow lhead' }, ...L.cols.map((c) => el('span', { textContent: c })), el('span'), el('span')); // (rows light up in the view)
+  head.style.gridTemplateColumns = grid; box.append(head);
+  rows.forEach((r, i) => {
+    const row = el('div', { className: 'lrow' }); row._hint = { key: L.key, row: i, col: null }; row.style.gridTemplateColumns = grid;
+    L.cols.forEach((c, k) => {
+      const v = r[k] === undefined ? L.def(r, p)[k] : r[k], inp = el('input', { type: 'number', step: 0.005, value: +(+v).toFixed(4), title: `${c}, row ${i + 1}` }); if (r[k] === undefined) inp.className = 'auto'; inp._hint = { key: L.key, row: i, col: k };
+      inp.oninput = () => { const n = parseFloat(inp.value); if (!isFinite(n)) return; const d = L.def(r, p); while (r.length < k) r.push(d[r.length]); r[k] = n; inp.className = ''; rebuild(); };
+      inp.onchange = () => commit(); row.append(inp);
+    });
+    const more = el('button', { className: 'small', textContent: '+', title: 'Add a row after this one' }), less = el('button', { className: 'small danger', textContent: '×', title: 'Remove this row', disabled: rows.length < 3 });
+    more.onclick = () => { const b = rows[i + 1], n = b ? r.map((v, k) => +((v + (b[k] === undefined ? L.def(b, p)[k] : b[k])) / 2).toFixed(4)) : r.map((v, k) => +(k === (L.key === 'rings' ? 0 : 1) ? v + (rows[i - 1] ? v - rows[i - 1][k] : 0.1) : v).toFixed(4)); rows.splice(i + 1, 0, n); commit(); };
+    less.onclick = () => { rows.splice(i, 1); commit(); };
+    row.append(more, less); box.append(row);
+  });
+  box.append(el('div', { className: 'note' }, L.note)); return box;
+}
 
 function renderPart(pane) {
   const spec = cur();
@@ -299,6 +360,7 @@ function renderPart(pane) {
       p.shape = shape.value;
       for (const [k, n, d] of SHAPE_FIELDS[p.shape]) p[k] = Array.isArray(d) ? d.slice() : d;
       if (p.shape === 'cylinder') { p.radiusTop = 0.2; p.radiusBottom = 0.2; p.height = 1; }
+      if (LISTS[p.shape]) p[LISTS[p.shape].key] = clone(LISTS[p.shape].start);
       if (p.color === undefined) p.color = '#9aa4b5';
     }
     commit(); // refreshAll rebuilds the pane
@@ -312,7 +374,18 @@ function renderPart(pane) {
       if (p.shape === 'cylinder' && (k === 'radiusTop' || k === 'radiusBottom') && typeof p[k] !== 'number') p[k] = typeof p.radius === 'number' ? p.radius : d;
       gs.append(...field(k, numRow(p, k, n, d, step)));
     }
-    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Shape'), gs));
+    const fc = el('input', { type: 'checkbox', checked: !!p.facet }); fc.onchange = () => { if (fc.checked) p.facet = true; else delete p.facet; commit(); }; if (LISTS[p.shape] || p.shape === 'ellipsoid') gs.append(...field('Facets', fc));
+    if (p.shape === 'loft') {
+      const part = el('input', { type: 'checkbox', checked: Array.isArray(p.arc) }); part.onchange = () => { if (part.checked) p.arc = [-90, 90]; else delete p.arc; commit(); };
+      gs.append(...field('Only a part', part)); if (Array.isArray(p.arc)) gs.append(...field('From / to °', numRow(p, 'arc', 2, [-90, 90], 5)));
+      for (const [k, title, sub, first, step] of [['wave', 'Frills', 'Count / depth (m)', [12, 0.02], 0.01], ['check', 'Diamonds only', 'Round / rows', [5, 8], 1]]) {
+        const on = el('input', { type: 'checkbox', checked: Array.isArray(p[k]) }); on.onchange = () => { if (on.checked) p[k] = first.slice(); else delete p[k]; commit(); };
+        gs.append(...field(title, on)); if (Array.isArray(p[k])) gs.append(...field(sub, numRow(p, k, 2, first, step)));
+      }
+    }
+    const fd = el('input', { type: 'checkbox', checked: !!p.fade }); fd.onchange = () => { if (fd.checked) p.fade = '#c23028'; else { delete p.fade; delete p.fadeAt; delete p.fadeGlow; } commit(); }; gs.append(...field('Fade', fd)); // v32: runs into a second colour towards its lower end
+    if (p.fade) { const c = el('input', { type: 'color', value: p.fade }); c.oninput = () => { p.fade = c.value; commit(); }; gs.append(...field('Fades to', c), ...field('From / to (0 top, 1 end)', numRow(p, 'fadeAt', 2, [0, 1], 0.05)), ...field('End shines (0..1)', numRow(p, 'fadeGlow', 1, 0, 0.05))); }
+    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Shape'), gs, LISTS[p.shape] ? listTable(p, LISTS[p.shape]) : null));
   }
 
   const gt = el('div', { className: 'grid2' });
@@ -333,15 +406,15 @@ function renderPart(pane) {
     col.oninput = () => { p.color = col.value; hex.value = col.value; rebuild(); };
     col.onchange = () => commit();
     hex.onchange = () => { if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex.value)) { p.color = hex.value; if (hex.value.length === 7) col.value = hex.value; commit(); } };
-    gl2.append(...field('Colour', el('div', { style: 'display:flex;gap:6px' }, col, hex)));
+    gl2.append(...field('Colour', hint(el('div', { style: 'display:flex;gap:6px' }, col, hex), 'color')));
     const glow = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: p.glow || 0 });
     glow.oninput = () => { if (+glow.value) p.glow = +glow.value; else delete p.glow; rebuild(); };
     glow.onchange = () => commit();
-    gl2.append(...field('Glow', glow));
+    gl2.append(...field('Glow', hint(glow, 'glow')));
     const al = el('input', { type: 'range', min: 0.1, max: 1, step: 0.05, value: p.alpha === undefined ? 1 : p.alpha });
     al.oninput = () => { if (+al.value < 1) p.alpha = +al.value; else delete p.alpha; rebuild(); };
     al.onchange = () => commit();
-    gl2.append(...field('Opacity', al));
+    gl2.append(...field('Opacity', hint(al, 'alpha')));
     // v18: a texture wrapped on the part (no UVs needed: it is projected from three sides). It multiplies the colour.
     const known = new Set(['art/textures/bricks.svg', 'art/textures/planks.svg', 'art/textures/stone.svg', 'art/textures/scales.svg']);
     const walkT = (ps) => { for (const q of ps || []) { if (typeof q.texture === 'string' && !q.texture.startsWith('data:')) known.add(q.texture); walkT(q.children); } };
@@ -367,7 +440,12 @@ function renderPart(pane) {
   const an = el('select');
   for (const a of ANIMS) an.append(el('option', { value: a, textContent: a || '(none)', selected: (p.anim || '') === a }));
   an.onchange = () => { if (an.value) p.anim = an.value; else delete p.anim; commit(); };
-  ga.append(...field('Animation', an));
+  ga.append(...field('Animation', hint(an, 'anim')));
+  if (p.anim === 'sway') { // v33: it hangs from its joint and swings (js/gl/hang.js)
+    ga.append(...field('Sway', numRow(p, 'sway', 1, 1, 0.05)));
+    const mx = el('input', { type: 'number', step: 5, min: 0, max: 180, placeholder: 'free', value: p.hangMax === undefined ? '' : p.hangMax }); mx.oninput = () => { const v = parseFloat(mx.value); if (isFinite(v)) p.hangMax = v; else delete p.hangMax; commit(); }; ga.append(...field('Swings at most (°)', mx));
+    const up = el('input', { type: 'checkbox', checked: !!p.hangUp }); up.onchange = () => { if (up.checked) p.hangUp = true; else delete p.hangUp; commit(); }; ga.append(...field('Stands up by itself', up));
+  }
   if (p.anim === 'weapon') ga.append(...field('Swing from/to °', numRow(p, 'swing', 2, [-60, 70], 1)));
   const hasBR = Array.isArray(p.blockRot);
   const brc = el('input', { type: 'checkbox', checked: hasBR });
@@ -375,7 +453,7 @@ function renderPart(pane) {
   ga.append(...field('Guard pose', brc));
   if (hasBR) ga.append(...field('Guard rot °', numRow(p, 'blockRot', 3, [0, 0, 0], 1)));
   pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Animation'), ga,
-    el('div', { className: 'note' }, 'legL/legR/armL/armR swing while walking, "weapon" swings when attacking. Guard pose is the rotation this part blends to while blocking. Try the pose menu above the view.')));
+    el('div', { className: 'note' }, 'legL/legR/armL/armR swing while walking (heroes and mercenaries: they get knees and elbows by themselves, see "Stand" and "Walk"), "weapon" swings when attacking, "sway" hangs from the point where it is placed and swings with every move (hair, cloth, tassels, feathers); see it under "Walk". Guard pose is the rotation this part blends to while blocking. Try the pose menu above the view.')));
 }
 
 function renderModel(pane) {
@@ -398,6 +476,8 @@ function renderModel(pane) {
   note.oninput = () => { if (note.value) spec.note = note.value; else delete spec.note; };
   note.onchange = () => commit();
   g.append(...field('Note', note));
+  const lp = el('input', { type: 'checkbox', checked: !!spec.lamp }); lp.onchange = () => { if (lp.checked) spec.lamp = { color: '#ffb45e', r: 4, power: 1, flicker: 0 }; else delete spec.lamp; commit(); }; g.append(...field('Gives light', lp)); // v33: in dark regions (js/lights.js)
+  if (spec.lamp) { const L = spec.lamp, c = el('input', { type: 'color', value: L.color || '#ffb45e' }); c.oninput = () => { L.color = c.value; commit(); }; g.append(...field('Light colour', c), ...field('Reach (m)', numRow(L, 'r', 1, 4, 0.5)), ...field('Strength', numRow(L, 'power', 1, 1, 0.05)), ...field('Flicker (0..1)', numRow(L, 'flicker', 1, 0, 0.1))); }
   const sc = el('input', { type: 'number', step: 0.05, value: typeof spec.scale === 'number' ? spec.scale : 1 });
   sc.oninput = () => { const v = parseFloat(sc.value); if (!isFinite(v) || v <= 0) return; if (v === 1) delete spec.scale; else spec.scale = v; rebuild(); };
   sc.onchange = () => commit();
@@ -435,11 +515,11 @@ function renderJson(pane) {
 
 /* ------------------------------------------------------- motions (animations) */
 
-const ROLES = ['armL', 'armR', 'legL', 'legR', 'mainHand', 'offHand', 'root'];
-const ROLE_HELP = { armL: 'left arm', armR: 'right arm', legL: 'left leg', legR: 'right leg', mainHand: 'main-hand item (relative to the arm)', offHand: 'off-hand item (relative to the arm)', root: 'whole body turn (degrees)' };
+const ROLES = ['armL', 'armR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR', 'head', 'mainHand', 'offHand', 'grip', 'root', 'lift'];
+const ROLE_HELP = { armL: 'left arm', armR: 'right arm', legL: 'left leg', legR: 'right leg', mainHand: 'main-hand item (relative to the arm)', offHand: 'off-hand item (relative to the arm)', root: 'the upper body turns from the waist, the feet stay (more than 90 sideways or 30 forward: the whole body)', head: 'head', lift: 'hips up / down: the middle number, in metres (below 0: a crouch)', elbowL: 'left elbow: the last number, 0 = straight. The arm track aims the hand', elbowR: 'right elbow: the last number, 0 = straight. The arm track aims the hand', kneeL: 'left knee, only for spins and dives (else the knees follow the feet)', kneeR: 'right knee, only for spins and dives', grip: 'where the left hand holds the main item: a point on it in metres (a bow\'s string)' };
 const NEEDS = ['weapon', 'noWeapon', 'oneHanded', 'twoHanded', 'dualWield', 'noDualWield', 'shield', 'noShield'];
 
-const curAnim = () => (st.anims[st.anim] && st.anim !== 'none' && st.anim !== 'walk' ? st.anims[st.anim] : null);
+const curAnim = () => (st.anims[st.anim] && !['none', 'walk', 'stand'].includes(st.anim) ? st.anims[st.anim] : null);
 function animTouched(id) {
   if (!st.animOrig[id]) return;
   st.animDirty.add(id);
@@ -448,6 +528,7 @@ function animTouched(id) {
 
 function renderAnim(pane) {
   const a = curAnim();
+  if (!a && (st.anim === 'walk' || st.anim === 'stand') && st.motion) { renderMotion(pane); return; }
   if (!a) {
     pane.append(el('p', { className: 'hint', textContent: 'Pick a motion in the menu under the 3D view (it says "Pose: still" now). Then edit its keyframes here, and watch the character move. Pick the weapons you want to see in the two item menus next to it.' }));
     return;
@@ -472,7 +553,7 @@ function renderAnim(pane) {
     needs.append(el('label', { className: 'chip' }, c, ' ' + n));
   }
   pane.append(needs);
-  pane.append(el('p', { className: 'hint', textContent: 'Each track turns one body part. Keys sit at a time from 0 (start) to 1 (end) and the values are rotations in degrees: x, y, z. Item tracks are added on top of the arm. Click ⏸ to freeze the 3D view at a key.' }));
+  pane.append(el('p', { className: 'hint', textContent: 'Each track turns one body part. Keys sit at a time from 0 (start) to 1 (end) and the values are rotations in degrees: x, y, z. Item tracks set how the item points. Click ⏸ to freeze the 3D view at a key.' }));
   for (const role of Object.keys(a.tracks)) {
     const keys = a.tracks[role];
     const box = el('div', { className: 'track' });
@@ -510,11 +591,39 @@ function renderAnim(pane) {
   dup.onclick = () => {
     let n = id + '_copy', i = 2; while (st.anims[n]) n = id + '_copy' + i++;
     const c = JSON.parse(JSON.stringify(a)); c.id = n; c.name = (a.name || id) + ' copy';
-    st.anims[n] = c; st.animOrig[n] = '{}'; st.animDirty.add(n); fillEquipAndAnims(); st.anim = n; $('anim').value = n; renderPane(); toast(`Created ${n}. Use it by adding "${n}" to a skill's "anim" list.`);
+    st.anims[n] = c; st.animOrig[n] = '{}'; st.animDirty.add(n); fillEquipAndAnims(); st.anim = n; $('anim').value = n; rebuild(); renderPane(); toast(`Created ${n}. Use it by adding "${n}" to a skill's "anim" list.`);
   };
   const rev = el('button', { className: 'danger', textContent: 'Revert' });
   rev.onclick = () => { if (st.animOrig[id] && st.animOrig[id] !== '{}') { const o = JSON.parse(st.animOrig[id]); for (const k of Object.keys(a)) delete a[k]; Object.assign(a, o); st.animDirty.delete(id); renderPane(); } };
   pane.append(el('div', { className: 'row' }, save1, dup, rev));
+}
+
+/* v30: how heroes stand, breathe and walk: the numbers of data/motion.json */
+const MOTION = {
+  stand: ['Standing', { ahead: 'front foot ahead (m)', behind: 'rear foot behind (m)', wide: 'feet apart (m)', sink: 'knees bent (m)', heel: 'rear heel up (°)', lean: 'leaning forward (°)', turn: 'shoulders turned (°)' }],
+  breathe: ['Breathing', { time: 'one breath (s)', rise: 'chest up and down (m)', chest: 'chest tilt (°)', arms: 'arms (°)' }],
+  walk: ['Walking', { stride: 'step length (m)', ground: 'share of a step on the ground', lift: 'foot height (m)', bob: 'body up and down (m)', sink: 'knees bent (m)', lean: 'leaning forward (°)', twist: 'shoulders twist (°)', arms: 'arm swing (°)', elbow: 'elbows bent at least (°)' }],
+  hang: ['Hair and cloth', { spring: 'how fast it swings', damp: 'how soon it comes to rest (0..1)', tip: 'speed of the tips (0..1)', gravity: 'pull downwards (0..1)', left: 'left behind when moving (0..1)', air: 'blown back when running', turn: 'left behind when turning (0..1)', flutter: 'flutter in the wind', breeze: 'moves while standing', max: 'furthest swing (°)', ahead: 'furthest to the front (°)', inward: 'into the body (°)' }],
+};
+function renderMotion(pane) {
+  const M = st.motion, num = (o, k, i) => { const get = () => (i === undefined ? o[k] : o[k][i]), e = el('input', { type: 'number', step: Math.abs(get() || 0) < 1 && i === undefined ? 0.01 : 1, value: get() === undefined ? 0 : get() }); e.oninput = () => { const v = parseFloat(e.value); if (!isFinite(v)) return; if (i === undefined) o[k] = v; else o[k][i] = v; st.motionDirty = true; if (model && model.rig) model.rig.sMain = null; $('status').textContent = 'motion.json unsaved'; }; return e; };
+  pane.append(el('h4', { textContent: 'How heroes stand and walk' }), el('p', { className: 'hint', textContent: 'For every hero and mercenary (data/motion.json). Choose "Stand" or "Walk" under the view and what the hands hold; changes show at once.' }));
+  for (const [g, [title, names]] of Object.entries(MOTION)) { const box = el('div', { className: 'grid2' }); M[g] = M[g] || {}; for (const k in names) box.append(...field(names[k], num(M[g], k))); pane.append(el('b', { textContent: title }), box); }
+  const kind = (id) => { const it = st.items[id]; return it ? it.kind + (it.twoHanded ? '2' : '') : 'none'; }, of = (T, id) => { const k = kind(id); return T[k] ? k : st.items[id] && T[st.items[id].kind] ? st.items[id].kind : 'default'; };
+  const mk = of(M.main, st.eq.mainHand), ok = of(M.off, st.eq.offHand), free = !st.eq.offHand && M.main[mk].free;
+  for (const [title, P] of [[`Main hand (${mk})`, M.main[mk]], [free ? `Off hand (free, with ${mk})` : `Off hand (${ok})`, free || M.off[ok]]]) {
+    const box = el('div', { className: 'grid2' }); P.arm = P.arm || [0, 0, 0];
+    ['away from the body (°)', 'inwards (°)', 'forwards (°)'].forEach((n, i) => box.append(...field('Arm ' + n, num(P, 'arm', i))));
+    for (const [k, n] of [['elbow', 'Elbow bent (°)'], ['swing', 'Swings when walking (0..1)'], ['level', 'Item keeps level (0..1)'], ['tilt', 'Item tilt (°)']]) box.append(...field(n, num(P, k)));
+    pane.append(el('b', { textContent: title }), box);
+  }
+  const b = el('button', { className: 'primary', textContent: 'Save motion.json' });
+  b.onclick = async () => {
+    const text = fmt(M) + '\n';
+    if (!st.dataDir) { download('motion.json', text); toast('Downloaded motion.json - put it in data/'); return; }
+    try { const w = await (await st.dataDir.getFileHandle('motion.json', { create: true })).createWritable(); await w.write(text); await w.close(); st.motionDirty = false; $('status').textContent = ''; await refreshBundle(); toast('Saved motion.json · data/bundle.json rebuilt'); } catch (e) { toast('Could not write motion.json: ' + e.message, true); }
+  };
+  pane.append(el('div', { className: 'row' }, b));
 }
 
 function sampleKeys(keys, t) {
@@ -576,6 +685,12 @@ function dupPart(mirror) {
     if (Array.isArray(q.offset)) q.offset[2] = -q.offset[2];
     if (Array.isArray(q.rot)) { q.rot[0] = -q.rot[0]; q.rot[1] = -q.rot[1]; }
     if (Array.isArray(q.blockRot)) { q.blockRot[0] = -q.blockRot[0]; q.blockRot[1] = -q.blockRot[1]; }
+    // smooth shapes: their points are mirrored too
+    if (q.shape === 'loft') { for (const r of q.rings || []) if (r[4]) r[4] = -r[4]; if (Array.isArray(q.arc)) q.arc = [-q.arc[1], -q.arc[0]]; }
+    if (q.shape === 'patch') { for (const r of q.points || []) r[0] = -r[0]; if (Array.isArray(q.on)) q.on[2] = -q.on[2]; }
+    if (q.shape === 'lock') { if (Array.isArray(q.out)) q.out[2] = -q.out[2]; else { const s = q.side || [0, 0, 1]; q.side = [-s[0], -s[1], s[2]]; } }
+    if (q.shape === 'ribbon' || q.shape === 'tube' || q.shape === 'lock') for (const r of q.points || []) r[2] = -r[2];
+    if (q.shape === 'ribbon') { const s = q.side || [0, 0, 1]; q.side = [-s[0], -s[1], s[2]]; }
     for (const k of q.children || []) flip(k);
   };
   if (mirror) {
@@ -625,7 +740,7 @@ function dupModel() {
 async function delModel() {
   if (!cur()) return;
   if (!confirm(`Delete model "${st.cur}"?` + (st.dir ? ' Its file in the opened folder will be removed too.' : ''))) return;
-  if (st.dir) { try { await st.dir.removeEntry(st.cur + '.json'); } catch (e) { /* not on disk */ } }
+  if (st.dir) { try { await st.dir.removeEntry(fileOf(st.cur)); await refreshBundle(); } catch (e) { /* not on disk */ } }
   delete st.models[st.cur]; st.dirty.delete(st.cur);
   const ids = Object.keys(st.models).sort();
   if (ids.length) selectModel(ids[0]); else { st.cur = null; refreshAll(); }
@@ -652,7 +767,7 @@ async function save() {
       const name = fileOf(spec.id);
       const fh = await st.dir.getFileHandle(name, { create: true });
       const w = await fh.createWritable(); await w.write(text); await w.close();
-      st.files[spec.id] = name;
+      st.files[spec.id] = name; toast(`Saving ${name}…`);
       st.dirty.delete(spec.id); refreshAll(); await refreshBundle(); toast(`Saved ${name}${st.dataDir ? ' · data/bundle.json rebuilt' : ''}`);
     } catch (e) { toast('Could not write the file: ' + e.message, true); }
   } else {
@@ -691,6 +806,7 @@ async function readJsonDir(dir, accept) {
 }
 
 function useGameData(models, files, items, anims, label, dir) {
+  const keep = st.cur; // stay on the model that was open
   st.models = models; st.files = files; st.dir = dir || null; st.dirty.clear(); st.source = label;
   if (items) st.items = items;
   if (anims) st.anims = anims;
@@ -700,18 +816,22 @@ function useGameData(models, files, items, anims, label, dir) {
   const ids = Object.keys(models).sort();
   st.eq = { mainHand: '', offHand: '' };
   st.cur = null;
-  if (ids.length) selectModel(ids.includes('hero_ranger') ? 'hero_ranger' : ids[0]); else refreshAll();
+  if (ids.length) selectModel(ids.includes(keep) ? keep : ids.includes('hero_ranger') ? 'hero_ranger' : ids[0]); else refreshAll();
   $('welcome') && ($('welcome').hidden = !!ids.length);
 }
 
 async function loadFolder(root) {
+  root = await gameFolder(root); if (!root) return false;
+  toast('Reading the folder…');
   const d = await findDataDirs(root);
   st.dataDir = d.data || null; st.rootDir = d.data && d.data !== root ? root : null;
+  await readArt(st.rootDir); if (r.textures) r.textures.clear();
   const m = await readJsonDir(d.models, (o) => Array.isArray(o.parts) || typeof o.gltf === 'string');
   const n = Object.keys(m.out).length;
   if (!n) { toast('No model files found. Pick the game folder (the one that contains "data").', true); return false; }
   const it = d.items ? await readJsonDir(d.items, (o) => typeof o.model === 'string') : null;
   const an = d.animations ? await readJsonDir(d.animations, (o) => o && typeof o.tracks === 'object') : null;
+  try { st.motion = d.data ? JSON.parse(await (await (await d.data.getFileHandle('motion.json')).getFile()).text()) : st.motion; } catch (e) { /* an older game folder: built-in numbers */ }
   useGameData(m.out, m.files, it ? it.out : null, an ? an.out : null, 'folder: ' + root.name, d.models);
   st.animDir = d.animations || null; st.animFiles = an ? an.files : {}; st.animDirty.clear(); st.animOrig = {};
   toast(`Opened ${n} models${it ? `, ${Object.keys(it.out).length} items` : ''}${an ? `, ${Object.keys(an.out).length} animations` : ''}. Save writes straight into ${d.models.name}/.`);
@@ -728,7 +848,7 @@ async function openFolder() {
   try {
     const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
     if (await loadFolder(dir)) rememberFolder(dir);
-  } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
+  } catch (e) { const m = folderError(e); if (m) toast(m, true); }
 }
 
 async function reopenFolder() {
@@ -748,6 +868,7 @@ async function loadFolderFiles(files) {
   if (!Object.keys(m.out).length) { toast('No models found. Pick the game folder (the one that contains "data").', true); return; }
   const it = await read(pick('items'), (o) => typeof o.model === 'string');
   const an = await read(pick('animations'), (o) => o && typeof o.tracks === 'object');
+  const mo = files.find((f) => f.name === 'motion.json'); if (mo) try { st.motion = JSON.parse(await mo.text()); } catch (e) { /* built-in numbers */ }
   useGameData(m.out, m.fl, Object.keys(it.out).length ? it.out : null, Object.keys(an.out).length ? an.out : null, 'folder (read-only)', null);
   st.animDir = null; st.animFiles = an.fl; st.animDirty.clear(); st.animOrig = {};
   toast(`Opened ${Object.keys(m.out).length} models. This browser cannot write files: Save downloads the .json, copy it into data/models/.`);
@@ -773,19 +894,45 @@ function setView(v) {
   st.yaw = P[0]; st.pitch = P[1];
 }
 
+/** Click in the view: select the part under the pointer. */
+function pick(e) {
+  const c = $('gl'), b = c.getBoundingClientRect(), x = ((e.clientX - b.left) / b.width) * 2 - 1, y = 1 - ((e.clientY - b.top) / b.height) * 2;
+  if (!model || cur().gltf) return;
+  let best = Infinity, hit = null; const m = mat4.create();
+  const walk = (n, part) => {
+    if (n.part) part = n.part;
+    if (n.mesh && part) {
+      mat4.multiply(m, r.viewProj, n.world); const P = n.mesh.geo.pos, q = [];
+      for (let i = 0; P && i < n.mesh.geo.count; i += 3) {
+        for (let k = 0; k < 3; k++) { const a = P[(i + k) * 3], d = P[(i + k) * 3 + 1], f = P[(i + k) * 3 + 2]; q[k * 3] = m[0] * a + m[4] * d + m[8] * f + m[12]; q[k * 3 + 1] = m[1] * a + m[5] * d + m[9] * f + m[13]; q[k * 3 + 2] = m[2] * a + m[6] * d + m[10] * f + m[14]; }
+        const D = (q[4] - q[7]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[1] - q[7]); if (Math.abs(D) < 1e-12) continue;
+        const u = ((q[4] - q[7]) * (x - q[6]) + (q[6] - q[3]) * (y - q[7])) / D, v = ((q[7] - q[1]) * (x - q[6]) + (q[0] - q[6]) * (y - q[7])) / D;
+        if (u < 0 || v < 0 || u + v > 1) continue;
+        const z = u * q[2] + v * q[5] + (1 - u - v) * q[8]; if (z < best) { best = z; hit = part; }
+      }
+    }
+    for (const k of n.children) walk(k, part);
+  };
+  walk(model.root, null);
+  const find = (l, path) => { for (let i = 0; i < (l || []).length; i++) { if (l[i] === hit) return [...path, i]; const f = find(l[i].children, [...path, i]); if (f) return f; } return null; };
+  st.sel = (hit && find(cur().parts, [])) || []; st.tab = 'part'; renderTree(); renderPane();
+  const s = document.querySelector('#tree .pn.sel'); if (s) s.scrollIntoView({ block: 'center' });
+}
+
 function setupInput() {
+  const pn = $('pane'); pn.addEventListener('pointerover', (e) => { st.hoverEl = e.target; }); pn.addEventListener('pointerleave', () => { st.hoverEl = null; });
   const c = $('gl');
   let drag = null;
   c.addEventListener('contextmenu', (e) => e.preventDefault());
-  c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; });
-  c.addEventListener('pointerup', () => { drag = null; });
+  c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, far: 0 }; });
+  c.addEventListener('pointerup', (e) => { if (drag && drag.far < 5 && !drag.pan) pick(e); drag = null; });
   c.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-    if (drag.pan) { st.target[1] += dy * (st.zoom * 2) / c.clientHeight; }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.far += Math.abs(dx) + Math.abs(dy);
+    if (drag.pan) { const k = (st.zoom * 2) / c.clientHeight, u = Math.max(0.2, Math.cos(st.pitch)); st.target[1] += (dy * k) / u; st.target[0] -= dx * k * Math.sin(st.yaw); st.target[2] += dx * k * Math.cos(st.yaw); }
     else { st.yaw -= dx * 0.008; st.pitch = Math.max(0.001, Math.min(1.5, st.pitch + dy * 0.006)); }
   });
-  c.addEventListener('wheel', (e) => { st.zoom = Math.max(0.3, Math.min(30, st.zoom * Math.exp(e.deltaY * 0.001))); e.preventDefault(); }, { passive: false });
+  c.addEventListener('wheel', (e) => { st.zoom = Math.max(0.06, Math.min(30, st.zoom * Math.exp(e.deltaY * 0.001))); e.preventDefault(); }, { passive: false });
   window.addEventListener('keydown', (e) => {
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -793,22 +940,22 @@ function setupInput() {
     else if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
     else if (e.key === 'Delete') delPart();
   });
-  window.addEventListener('beforeunload', (e) => { if (st.dirty.size || st.animDirty.size) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (st.dirty.size || st.animDirty.size || st.motionDirty) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 function fillEquipAndAnims() {
   const an = $('anim');
   const keep = an.value;
   an.textContent = '';
-  an.append(Object.assign(document.createElement('option'), { value: 'none', textContent: 'Pose: still' }), Object.assign(document.createElement('option'), { value: 'walk', textContent: 'Walk' }));
+  an.append(Object.assign(document.createElement('option'), { value: 'none', textContent: 'Pose: still' }), Object.assign(document.createElement('option'), { value: 'stand', textContent: 'Stand (ready)' }), Object.assign(document.createElement('option'), { value: 'walk', textContent: 'Walk' }));
   for (const [id, a] of Object.entries(st.anims)) an.append(Object.assign(document.createElement('option'), { value: id, textContent: `${a.name}${a.hold ? ' (hold)' : ''}` }));
-  if (st.anims[keep] || keep === 'walk') an.value = keep; else { an.value = 'none'; st.anim = 'none'; }
+  if (st.anims[keep] || keep === 'walk' || keep === 'stand') an.value = keep; else { an.value = 'none'; st.anim = 'none'; }
   for (const slot of ['mainHand', 'offHand']) {
     const sel = $('eq-' + slot);
     sel.textContent = '';
     sel.append(Object.assign(document.createElement('option'), { value: '', textContent: slot === 'mainHand' ? 'Main hand: empty' : 'Off hand: empty' }));
     for (const it of Object.values(st.items)) if (it.slot === slot) sel.append(Object.assign(document.createElement('option'), { value: it.id, textContent: it.name }));
-    sel.onchange = () => { st.eq[slot] = sel.value; if (slot === 'mainHand' && st.items[sel.value] && st.items[sel.value].twoHanded) { st.eq.offHand = ''; $('eq-offHand').value = ''; } rebuild(); };
+    sel.onchange = () => { st.eq[slot] = sel.value; if (slot === 'mainHand' && st.items[sel.value] && st.items[sel.value].twoHanded) { st.eq.offHand = ''; $('eq-offHand').value = ''; } rebuild(); if (st.tab === 'anim' && !curAnim()) renderPane(); };
   }
 }
 
@@ -826,6 +973,7 @@ function useServerData() {
   const m = fromFiles('models', (o) => Array.isArray(o.parts) || typeof o.gltf === 'string');
   const it = fromFiles('items', (o) => typeof o.model === 'string');
   const an = fromFiles('animations', (o) => o && typeof o.tracks === 'object');
+  if (source.files['motion.json']) st.motion = clone(source.files['motion.json']);
   useGameData(m.out, m.files, it.out, an.out, 'server (read-only: Save downloads)', null);
   st.animDir = null; st.animFiles = an.files; st.animDirty.clear(); st.animOrig = {};
   $('status').textContent = `${Object.keys(m.out).length} models from the server · open the game folder to save into it`;
@@ -853,7 +1001,7 @@ function boot() {
   $('p-dup').onclick = () => dupPart(false); $('p-mir').onclick = () => dupPart(true);
   $('p-up').onclick = () => movePart(-1); $('p-dn').onclick = () => movePart(1); $('p-del').onclick = delPart;
   for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
-  $('anim').onchange = () => { st.anim = $('anim').value; st.t = 0; if (st.tab === 'anim') renderPane(); };
+  $('anim').onchange = () => { st.anim = $('anim').value; st.t = 0; rebuild(); if (st.tab === 'anim') renderPane(); };
   for (const t of ['part', 'model', 'json', 'anim']) $('t-' + t).onclick = () => { st.tab = t; renderPane(); };
   setupInput();
   $('welcome').hidden = true;

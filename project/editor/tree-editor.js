@@ -428,6 +428,7 @@ async function save() {
   const { out } = checks();
   if (out.some((w) => /loop|share cell|unknown gem|requires unknown/.test(w)) && !confirm('There are problems listed under Checks. Save anyway?')) return;
   const ok = await saveFiles(writes, removes);
+  if (ok === null) return; // not written: still unsaved
   for (const p of Object.keys(writes)) st.orig[p] = JSON.stringify(st.work[p]);
   for (const p of removes) delete st.orig[p];
   st.removed.clear();

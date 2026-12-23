@@ -1,0 +1,30 @@
+{
+ "id": "act_beast_calling_reach",
+ "branch": "beast_calling",
+ "name": "Far Cry",
+ "icon": "📢",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_calling_area",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Heroes hear it 10% further away per point.",
+ "requires": [
+  "act_beast_calling_3"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

@@ -22,3 +22,17 @@ export function program(gl, vs, fs, attribs) {
   }
   return { p, u };
 }
+
+/** Shared by all vertex shaders of single meshes (v33). */
+export const BEND = `uniform vec4 u_bend; uniform vec3 u_bendA; // v33: a strand that curves: the turn at its tip, 1 / its length; its direction
+vec3 bend(vec3 p, vec3 q) { // q: the point (p itself, or the normal that belongs to p)
+  if (u_bend.w <= 0.0) return q;
+  float a = length(u_bend.xyz) * clamp(dot(p, u_bendA) * u_bend.w, 0.0, 1.25); if (a < 0.0005) return q;
+  vec3 k = normalize(u_bend.xyz); float c = cos(a); return q * c + cross(k, q) * sin(a) + k * dot(k, q) * (1.0 - c);
+}
+`;
+
+/** Shared by all shaders of lit meshes (v33). */
+export const LAMPS = `uniform sampler2D u_lamp; uniform vec4 u_lampP; // v33: lamps: offset, dots per metre, strength (0 = none)
+vec3 lamps(vec2 p, vec3 n, float y) { return u_lampP.w <= 0.0 ? vec3(0.0) : texture2D(u_lamp, (p + n.xz * 0.9) * u_lampP.z + u_lampP.xy).rgb * u_lampP.w * (0.75 + 0.35 * n.y) * (1.0 - 0.35 * smoothstep(0.5, 3.5, y)); } // (a side that faces the lamp looks up a brighter spot)
+`;

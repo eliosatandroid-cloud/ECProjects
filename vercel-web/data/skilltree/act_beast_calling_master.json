@@ -1,0 +1,37 @@
+{
+ "id": "act_beast_calling_master",
+ "branch": "beast_calling",
+ "name": "Mastery",
+ "icon": "👑",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_calling_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_beast_calling_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "The damage bonus is 6% stronger and the roar recharges 2% faster per point.",
+ "requires": [
+  "act_beast_calling_power",
+  "act_beast_calling_focus",
+  "act_beast_calling_3"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

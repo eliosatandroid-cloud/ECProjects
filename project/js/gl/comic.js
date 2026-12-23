@@ -3,7 +3,7 @@
  * These are methods added to the Renderer. Nothing here is compiled or run until setLook('comic' | 'light') is called;
  * with 'classic' the renderer uses its own original shaders.
  */
-import { program } from './program.js';
+import { program, BEND, LAMPS } from './program.js';
 
 const VS_MAIN = `
 attribute vec3 a_pos;
@@ -18,11 +18,11 @@ varying vec3 v_tp;
 varying vec3 v_tn;
 varying vec3 v_lp;
 varying vec3 v_wp;
-void main() {
-  v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * a_nrm;
+${BEND}void main() {
+  vec3 P = bend(a_pos, a_pos); v_nrm = mat3(u_model[0].xyz, u_model[1].xyz, u_model[2].xyz) * bend(a_pos, a_nrm);
   v_col = a_col;
-  v_tp = a_pos * u_texScale; v_tn = a_nrm; v_lp = a_pos; v_wp = (u_model * vec4(a_pos, 1.0)).xyz;
-  gl_Position = u_viewProj * u_model * vec4(a_pos, 1.0);
+  v_tp = a_pos * u_texScale; v_tn = a_nrm; v_lp = a_pos; v_wp = (u_model * vec4(P, 1.0)).xyz;
+  gl_Position = u_viewProj * vec4(v_wp, 1.0);
 }`;
 const FS_MAIN = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -83,7 +83,7 @@ uniform vec3 u_sky;
 uniform vec3 u_bounce;
 uniform vec3 u_sun;
 uniform vec3 u_lightDir;
-void main() {
+${LAMPS}void main() {
   vec3 n = normalize(v_nrm);
   float d = max(dot(n, u_lightDir), 0.0), w = 0.5;
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
@@ -91,7 +91,7 @@ void main() {
   vec3 base = v_col.rgb * u_color;
   if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
-  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz); }
+  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
   float g = max(u_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && n.y > 0.98 && v_lp.y < 0.06 && u_alpha > 0.99) ? 0.0 : u_alpha);
@@ -184,7 +184,7 @@ uniform vec3 u_sky;
 uniform vec3 u_bounce;
 uniform vec3 u_sun;
 uniform vec3 u_lightDir;
-void main() {
+${LAMPS}void main() {
   vec3 n = normalize(v_nrm);
   float d = max(dot(n, u_lightDir), 0.0), w = 0.5;
   if (u_comic > 0.5) { cutAway(); w = fbm((abs(n.y)>0.6 ? v_lp.xz : vec2(v_lp.x+v_lp.z, v_lp.y))*0.55+3.1); d = cel(d, w); }
@@ -192,7 +192,7 @@ void main() {
   vec3 base = v_col.rgb * v_tint;
   if (u_texP.x > 0.5) base *= texCol();
   vec3 lit;
-  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * (amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz); }
+  if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
   float g = max(v_glow, v_col.a);
   gl_FragColor = vec4(mix(lit, base, g) + v_flash, 1.0);
@@ -389,10 +389,10 @@ export const comicMethods = {
   },
 
   /** Smoke: list of puffs { x, y, z, r, c: [r, g, b], eat, seed, hot }. */
-  drawPuffs(list) {
+  drawPuffs(list, dim) {
     if (!this.comic || !list.length) return;
     const gl = this.gl, F = this.fx, u = F.puff.u, ext = this.inst, d = F.idata; let n = 0;
-    for (const q of list) { if (!(q.t > 0)) continue; if (n >= 400) break; const o = n++ * 12; d[o] = q.x; d[o + 1] = q.y; d[o + 2] = q.z; d[o + 3] = q.r; d[o + 4] = q.c[0]; d[o + 5] = q.c[1]; d[o + 6] = q.c[2]; d[o + 7] = q.eat; d[o + 8] = q.seed; d[o + 9] = q.hot; }
+    for (const q of list) { if (!(q.t > 0)) continue; if (n >= 400) break; const o = n++ * 12; d[o] = q.x; d[o + 1] = q.y; d[o + 2] = q.z; d[o + 3] = q.r; const k = dim && !(q.hot > 0) ? dim(q.x, q.z) : 1; d[o + 4] = q.c[0] * k; d[o + 5] = q.c[1] * k; d[o + 6] = q.c[2] * k; d[o + 7] = q.eat; d[o + 8] = q.seed; d[o + 9] = q.hot; }
     if (!n) return;
     gl.useProgram(F.puff.p);
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj); gl.uniform3fv(u.u_lightDir, this.light.dir);

@@ -1,4 +1,5 @@
 {
+ "lamp": {"color": "#7d84ff", "r": 3, "power": 0.75},
  "id": "crystal_cluster",
  "note": "Blue crystals growing out of the rock.",
  "parts": [

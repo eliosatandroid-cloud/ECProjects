@@ -18,7 +18,7 @@
  "mana": 14,
  "hitEffect": "ring",
  "anim": [
-  "slash"
+  "swing_wide"
  ],
  "description": "Swing your two-handed melee weapon in a full circle: damages and knocks back every monster around you.",
  "tags": [
@@ -26,5 +26,7 @@
   "Melee",
   "Area"
  ],
- "school": "attack"
+ "school": "attack",
+ "fxSweep": -1,
+ "fxDelay": 0.08
 }

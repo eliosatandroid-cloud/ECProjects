@@ -1,0 +1,40 @@
+{
+ "id": "rending_roar",
+ "name": "Rending Roar",
+ "icon": "🌪",
+ "type": "melee",
+ "damage": 26,
+ "damageType": "physical",
+ "cooldown": 12,
+ "range": 4,
+ "arc": 360,
+ "knockback": 0.3,
+ "stun": 1.5,
+ "wound": true,
+ "hitEffect": "ring",
+ "color": "#ff7a5a",
+ "weapon": [
+  "claw"
+ ],
+ "anim": [
+  "roar_spin"
+ ],
+ "critChance": 0.1,
+ "critMultiplier": 1.6,
+ "fx": "claw",
+ "description": "Roar and whirl round once with your claws out: every monster near you is struck once, stunned for 1.5 s and wounded.",
+ "tags": [
+  "Attack",
+  "Melee",
+  "Claw",
+  "Roar",
+  "Area",
+  "Stun",
+  "Wound"
+ ],
+ "mana": 18,
+ "active": true,
+ "sound": "roar",
+ "roar": true,
+ "school": "attack"
+}

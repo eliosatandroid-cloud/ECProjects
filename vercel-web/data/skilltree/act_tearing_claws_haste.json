@@ -1,0 +1,30 @@
+{
+ "id": "act_tearing_claws_haste",
+ "branch": "tearing_claws",
+ "name": "Haste",
+ "icon": "⏱",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_tearing_claws_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_tearing_claws"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

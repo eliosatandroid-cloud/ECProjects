@@ -1,0 +1,26 @@
+{
+ "id": "storm_claws",
+ "name": "Storm Claws",
+ "icon": "⚡",
+ "type": "melee",
+ "damage": 9,
+ "damageType": "lightning",
+ "cooldown": 0.32,
+ "range": 1.65,
+ "arc": 110,
+ "knockback": 0.12,
+ "color": "#fff36b",
+ "anim": [
+  "claw_dual",
+  "claw_rake"
+ ],
+ "sound": "swing",
+ "critChance": 0.08,
+ "critMultiplier": 1.6,
+ "description": "Claws that spit sparks. Crits shock.",
+ "mana": 1.0,
+ "attack": true,
+ "form": "claw_swipe",
+ "school": "attack",
+ "fx": "claw"
+}

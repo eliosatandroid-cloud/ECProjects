@@ -1,0 +1,25 @@
+{
+ "id": "claw_swipe",
+ "name": "Claw Swipe",
+ "icon": "🐾",
+ "type": "melee",
+ "damage": 9,
+ "damageType": "physical",
+ "cooldown": 0.32,
+ "range": 1.65,
+ "arc": 110,
+ "knockback": 0.12,
+ "color": "#ffe3d0",
+ "anim": [
+  "claw_dual",
+  "claw_rake"
+ ],
+ "sound": "swing",
+ "critChance": 0.08,
+ "critMultiplier": 1.6,
+ "description": "Quick rakes at arm's length: less damage and reach than a sword, but much faster.",
+ "mana": 0.8,
+ "attack": true,
+ "school": "attack",
+ "fx": "claw"
+}

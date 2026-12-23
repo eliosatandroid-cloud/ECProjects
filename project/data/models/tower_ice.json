@@ -1,4 +1,5 @@
 {
+  "lamp": {"color": "#7fc4ff", "r": 3.8, "power": 0.65},
   "id": "tower_ice",
   "parts": [
     {

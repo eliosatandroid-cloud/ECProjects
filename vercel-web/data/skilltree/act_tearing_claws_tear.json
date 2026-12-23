@@ -1,0 +1,30 @@
+{
+ "id": "act_tearing_claws_tear",
+ "branch": "tearing_claws",
+ "name": "Tear Open",
+ "icon": "🩸",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_tearing_claws_tear",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% damage of this skill to wounded monsters per point.",
+ "requires": [
+  "act_tearing_claws_ailment"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

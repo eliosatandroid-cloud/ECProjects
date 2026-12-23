@@ -1,0 +1,30 @@
+{
+ "id": "act_poison_claws_flurry",
+ "branch": "poison_claws",
+ "name": "Extra Rake",
+ "icon": "🐾",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_poison_claws_count",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% chance per point of one more rake (over 100%: always, and the rest is a chance of another).",
+ "requires": [
+  "act_poison_claws_critdmg"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

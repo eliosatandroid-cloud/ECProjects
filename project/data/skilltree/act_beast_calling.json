@@ -1,0 +1,23 @@
+{
+ "id": "act_beast_calling",
+ "branch": "beast_calling",
+ "name": "Beast Calling",
+ "icon": "🐺",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Beast Calling: for 8 s you deal 25% more damage of every kind, and so do your minions, your mercenary and every hero within 9 m.",
+ "maxPoints": 1,
+ "unlockActive": "beast_calling",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

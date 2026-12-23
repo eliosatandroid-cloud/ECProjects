@@ -1,0 +1,32 @@
+{
+ "_readme": "v30: how heroes and mercenaries stand, breathe and walk (js/gl/rig.js). Lengths in metres, angles in degrees, times in seconds. arm: [out from the body, inwards, forwards]; elbow: how far it is bent; swing: how much the arm swings when walking (1 = freely); level: 1 = the weapon keeps its angle to the ground however the arm moves; tilt: turns it on top of that; front: which foot is ahead (L, or R for bows); grip2: where the second hand holds the weapon (in the item's own space).",
+ "stand": { "ahead": 0.19, "behind": 0.17, "wide": 0.015, "sink": 0.045, "heel": 14, "lean": 7, "turn": 12 },
+ "breathe": { "time": 3.2, "rise": 0.026, "chest": 1, "arms": 1.6 },
+ "walk": { "stride": 0.46, "ground": 0.46, "lift": 0.2, "bob": 0.04, "sink": 0.055, "lean": 11, "twist": 8, "arms": 30, "elbow": 45 },
+ "hang": { "spring": 8.5, "tip": 0.62, "damp": 0.34, "gravity": 0.75, "left": 0.85, "air": 0.105, "flutter": 1, "breeze": 1, "max": 74, "ahead": 34, "inward": 7, "turn": 0.45 },
+ "main": {
+  "default": { "arm": [8, 0, -6], "elbow": 48, "swing": 0.45 },
+  "none": { "arm": [9, 0, 2], "elbow": 28, "swing": 1 },
+  "sword": { "arm": [10, 6, -14], "elbow": 58, "swing": 0.4, "tilt": 8 },
+  "sword2": { "arm": [6, 24, 8], "elbow": 62, "swing": 0.2, "tilt": 10, "grip2": [0, -0.24, 0] },
+  "hammer2": { "arm": [6, 24, 8], "elbow": 58, "swing": 0.2, "tilt": 14, "grip2": [0, -0.26, 0] },
+  "mace": { "arm": [10, 6, -14], "elbow": 62, "swing": 0.4, "tilt": 12 },
+  "dagger": { "arm": [12, 10, 4], "elbow": 74, "swing": 0.5 },
+  "wand": { "arm": [8, 8, 6], "elbow": 60, "swing": 0.5 },
+  "claw": { "arm": [16, 12, -8], "elbow": 72, "swing": 0.8 },
+  "staff2": { "arm": [12, 4, 14], "elbow": 44, "swing": 0.25, "level": 1, "free": { "arm": [10, 14, 6], "elbow": 46, "swing": 0.8 } },
+  "bow2": { "arm": [10, 10, 16], "elbow": 46, "swing": 0.3, "level": 1, "tilt": -24, "front": "R", "free": { "arm": [12, 18, 0], "elbow": 62, "swing": 0.8 } },
+  "instrument2": { "arm": [-41, 0, 30], "elbow": 10, "swing": 0, "item": [-102, 33, -16], "free": { "arm": [22, 0, 61], "elbow": 10, "swing": 0 } }
+ },
+ "off": {
+  "default": { "arm": [8, 8, 10], "elbow": 50, "swing": 0.5 },
+  "none": { "arm": [12, 10, 6], "elbow": 42, "swing": 0.9 },
+  "shield": { "arm": [8, 14, 22], "elbow": 58, "swing": 0.25, "level": 1 },
+  "sword": { "arm": [12, 10, 10], "elbow": 34, "swing": 0.4, "tilt": -6 },
+  "mace": { "arm": [12, 10, 10], "elbow": 40, "swing": 0.4 },
+  "dagger": { "arm": [12, 16, 24], "elbow": 60, "swing": 0.4 },
+  "claw": { "arm": [14, 16, 20], "elbow": 60, "swing": 0.8 },
+  "tome": { "arm": [6, 16, 14], "elbow": 70, "swing": 0.2, "level": 1 },
+  "doll": { "arm": [6, 14, 20], "elbow": 66, "swing": 0.25, "level": 1 }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "id": "act_beast_calling_focus",
+ "branch": "beast_calling",
+ "name": "Focus",
+ "icon": "🔷",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_calling_mana",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The roar costs 5% less mana per point (shrinks more and more slowly).",
+ "requires": [
+  "act_beast_calling_haste"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

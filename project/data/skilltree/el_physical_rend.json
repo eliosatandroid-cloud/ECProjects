@@ -1,0 +1,27 @@
+{
+ "id": "el_physical_rend",
+ "branch": "physical",
+ "name": "Finish the Prey",
+ "icon": "🗡",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "woundDamage",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% damage of your attacks and skills to wounded monsters per point.",
+ "requires": [
+  "el_physical_wound",
+  "el_physical_prey"
+ ]
+}

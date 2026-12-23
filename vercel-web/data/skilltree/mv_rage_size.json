@@ -1,0 +1,36 @@
+{
+ "id": "mv_rage_size",
+ "branch": "beast_rage",
+ "name": "Towering Beast",
+ "icon": "🐘",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_area",
+   "mode": "add",
+   "perPoint": 0.03
+  },
+  {
+   "stat": "skill_beast_rage_slow",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Per point, while you are grown: 3% bigger (you and all you wear) and +3% area for attacks and spells, but you attack and cast 2% slower.",
+ "requires": [
+  "mv_rage"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

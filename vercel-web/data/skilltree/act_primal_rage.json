@@ -1,0 +1,23 @@
+{
+ "id": "act_primal_rage",
+ "branch": "primal_rage",
+ "name": "Primal Rage",
+ "icon": "🐻",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Primal Rage: for 8 s you take 50% less arcane damage, and every hit of any kind is 3 smaller.",
+ "maxPoints": 1,
+ "unlockActive": "primal_rage",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

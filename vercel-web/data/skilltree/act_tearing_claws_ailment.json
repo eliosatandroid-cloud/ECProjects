@@ -1,0 +1,31 @@
+{
+ "id": "act_tearing_claws_ailment",
+ "branch": "tearing_claws",
+ "name": "Staggering Blows",
+ "icon": "⚔",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_tearing_claws_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "This skill's critical hits stun: 10% stronger and longer per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_tearing_claws_3"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

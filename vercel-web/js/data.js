@@ -46,6 +46,7 @@ export function buildData(files) {
   for (const [path, obj] of Object.entries(files)) {
     if (path === 'game.json') { data.game = obj; continue; }
     if (path === 'fx.json') { data.fx = obj; continue; } // v21: full effects
+    if (path === 'motion.json') { data.motion = obj; continue; } // v30: how heroes stand, breathe and walk
     const [dir, file] = path.split('/');
     if (!raw[dir] || !file) continue;
     if (!obj || typeof obj !== 'object') { warnings.push(`${path}: not a JSON object`); continue; }

@@ -1,0 +1,39 @@
+{
+ "id": "atk_beastmaster_master",
+ "branch": "attack",
+ "name": "Queen of the Hunt",
+ "icon": "👑",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "perPoint": 0.04
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+4% basic attack damage and +2% basic attack speed per point. Each point: your basic attack costs +0.05 mana.",
+ "requires": [
+  "atk_beastmaster_form_storm_claws"
+ ],
+ "classes": [
+  "beastmaster"
+ ]
+}

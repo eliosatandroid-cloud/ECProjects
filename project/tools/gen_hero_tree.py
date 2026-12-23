@@ -115,7 +115,7 @@ node('mending_stones', 'survival', 'Mending Stones', '💚', (1, 3), 'emerald', 
 node('fortune', 'fortune', 'Fortune', '🪙', (1, 0), 'amethyst', [('goldFind', M, 0.05)], '+5% gold from monsters per point.')
 node('war_chest', 'fortune', 'War Chest', '💰', (2, 1), 'amethyst', [('startGold', A, 20)], '+20 starting gold per point.', ['fortune'])
 node('prospector', 'fortune', 'Prospector', '🔷', (0, 1), 'amethyst', [('stoneFind', M, 0.08)], '+8% energy stone drop chance per point.', ['fortune'], base=2)
-node('gem_hunter', 'fortune', 'Gem Hunter', '💎', (0, 2), 'amethyst', [('gemFind', M, 0.08)], '+8% chance per point that an enchanted monster drops one more gem.', ['prospector'], base=2)
+node('gem_hunter', 'fortune', 'Gem Hunter', '💎', (0, 2), 'amethyst', [('gemFind', M, 0.05)], '+5% chance per point that an enchanted monster drops one more gem.', ['prospector'], base=2)
 node('magnet', 'fortune', 'Magnet', '🧲', (2, 2), 'emerald', [('pickupRadius', M, 0.15)], '+15% pick-up range per point.', ['war_chest'])
 node('scholar', 'fortune', 'Scholar', '📖', (1, 3), 'emerald', [('xpGain', M, 0.08)], '+8% experience per point.', ['gem_hunter', 'magnet'])
 

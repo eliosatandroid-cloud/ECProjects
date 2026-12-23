@@ -1,0 +1,25 @@
+{
+ "id": "atk_beastmaster_form_frost_claws",
+ "branch": "attack",
+ "name": "Frost Claws",
+ "icon": "❄",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack: Ice-rimmed claws. Crits chill. Once learned, choose it with \"Use this attack\". Costs 1 mana per attack.",
+ "maxPoints": 1,
+ "requires": [
+  "atk_beastmaster_impact"
+ ],
+ "classes": [
+  "beastmaster"
+ ],
+ "unlockAttack": "frost_claws"
+}

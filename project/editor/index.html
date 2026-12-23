@@ -23,13 +23,14 @@
     <a href="tree-editor.html"><b>🌳 Skill trees</b>The hero tree and every tower's primary and evolution tree: drag nodes, link them, set gem costs, effects and limits.</a>
     <a href="data-editor.html"><b>🗂 Data</b>Towers, monsters, hero skills, classes, regions, gems, items, and the damage rules (damage types, traits, crit effects, enchanted monsters).</a>
     <a href="svg-editor.html"><b>🎨 Icons &amp; textures</b>Draw small vector pictures (SVG): skill and tower icons, and tileable textures for the 3D models. Saves into <code>art/</code>.</a>
-    <a href="model-editor.html"><b>🧊 Models</b>The low-poly 3D models (towers, monsters, heroes, projectiles, props) and the hero motions.</a>
+    <a href="model-editor.html"><b>🧊 Models</b>The 3D models (towers, monsters, heroes, projectiles, props) and the hero motions.</a>
   </div>
   <h3>How saving works</h3>
   <ul>
+    <li>These pages work with a double-click (Chrome or Edge), or from a server. Unzip the game first, and pick the <code>project</code> folder, not <code>vercel-web</code>.</li>
     <li><b>Chrome or Edge on a computer:</b> press <i>Open game folder…</i> and pick the game folder (the one with <code>index.html</code> and <code>data</code>). Save writes the changed files into <code>data/</code> and also rewrites <code>data/index.json</code>, <code>data/bundle.json</code> and the version line in <code>sw.js</code>, so the game shows the change on its next reload. <i>Reopen last</i> skips the picking next time.</li>
     <li><b>Opened from a server</b> (<code>start.sh</code> / <code>start.bat</code>, or your Vercel site at <code>/editor/</code>): the live data is loaded read-only. Save downloads the changed files instead (named like <code>towers__arrow.json</code> = <code>data/towers/arrow.json</code>).</li>
-    <li>The single-file offline game (<code>dist/TowerDefense-offline.html</code>) is only rebuilt by <code>node tools/build.js</code>. Run it before you deploy.</li>
+    <li>The single-file offline game (<code>dist/HTM-offline.html</code>) and the website (<code>dist/web</code>) are only rebuilt by <code>update-website.bat</code> / <code>update-website.sh</code> (needs Node.js). Run it before you deploy.</li>
   </ul>
   <p class="muted">The file format of every table is described in <code>DATA_GUIDE.md</code>.</p>
 </div>

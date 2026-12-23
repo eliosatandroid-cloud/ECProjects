@@ -1,121 +1,157 @@
 {
-  "id": "bard_strum",
-  "name": "Strum (bard)",
-  "description": "Playing an instrument (needs one in the hands): the instrument is brought across the body, the right hand strums over the strings, the left hand holds the neck.",
-  "duration": 0.9,
-  "tracks": {
-    "armR": [
-      {
-        "t": 0,
-        "rot": [
-          40.7,
-          0,
-          29.5
-        ]
-      },
-      {
-        "t": 0.22,
-        "rot": [
-          40.7,
-          0,
-          23.5
-        ]
-      },
-      {
-        "t": 0.4,
-        "rot": [
-          40.7,
-          0,
-          32.5
-        ]
-      },
-      {
-        "t": 0.58,
-        "rot": [
-          40.7,
-          0,
-          23.5
-        ]
-      },
-      {
-        "t": 0.76,
-        "rot": [
-          40.7,
-          0,
-          32.5
-        ]
-      },
-      {
-        "t": 1,
-        "rot": [
-          40.7,
-          0,
-          29.5
-        ]
-      }
-    ],
-    "armL": [
-      {
-        "t": 0,
-        "rot": [
-          22.1,
-          0,
-          61
-        ]
-      },
-      {
-        "t": 0.35,
-        "rot": [
-          25.1,
-          0,
-          58
-        ]
-      },
-      {
-        "t": 0.7,
-        "rot": [
-          20.1,
-          0,
-          63
-        ]
-      },
-      {
-        "t": 1,
-        "rot": [
-          22.1,
-          0,
-          61
-        ]
-      }
-    ],
-    "mainHand": [
-      {
-        "t": 0,
-        "rot": [
-          -101.8,
-          32.9,
-          -15.6
-        ]
-      },
-      {
-        "t": 0.4,
-        "rot": [
-          -99.8,
-          32.9,
-          -17.6
-        ]
-      },
-      {
-        "t": 1,
-        "rot": [
-          -101.8,
-          32.9,
-          -15.6
-        ]
-      }
+ "id": "bard_strum",
+ "name": "Strum (bard)",
+ "description": "Playing an instrument (needs one in the hands): the instrument is brought across the body, the right hand strums over the strings, the left hand holds the neck.",
+ "duration": 0.9,
+ "tracks": {
+  "armR": [
+   {
+    "t": 0,
+    "rot": [
+     40.7,
+     0,
+     29.5
     ]
-  },
-  "needs": [
-    "kind:instrument"
+   },
+   {
+    "t": 0.22,
+    "rot": [
+     40.7,
+     0,
+     23.5
+    ]
+   },
+   {
+    "t": 0.4,
+    "rot": [
+     40.7,
+     0,
+     32.5
+    ]
+   },
+   {
+    "t": 0.58,
+    "rot": [
+     40.7,
+     0,
+     23.5
+    ]
+   },
+   {
+    "t": 0.76,
+    "rot": [
+     40.7,
+     0,
+     32.5
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     40.7,
+     0,
+     29.5
+    ]
+   }
+  ],
+  "armL": [
+   {
+    "t": 0,
+    "rot": [
+     22.1,
+     0,
+     61
+    ]
+   },
+   {
+    "t": 0.35,
+    "rot": [
+     25.1,
+     0,
+     58
+    ]
+   },
+   {
+    "t": 0.7,
+    "rot": [
+     20.1,
+     0,
+     63
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     22.1,
+     0,
+     61
+    ]
+   }
+  ],
+  "mainHand": [
+   {
+    "t": 0,
+    "rot": [
+     -101.8,
+     32.9,
+     -15.6
+    ]
+   },
+   {
+    "t": 0.4,
+    "rot": [
+     -99.8,
+     32.9,
+     -17.6
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     -101.8,
+     32.9,
+     -15.6
+    ]
+   }
+  ],
+  "elbowR": [
+   {
+    "t": 0,
+    "rot": [
+     0,
+     0,
+     10
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     0,
+     0,
+     10
+    ]
+   }
+  ],
+  "elbowL": [
+   {
+    "t": 0,
+    "rot": [
+     0,
+     0,
+     10
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     0,
+     0,
+     10
+    ]
+   }
   ]
+ },
+ "needs": [
+  "kind:instrument"
+ ]
 }

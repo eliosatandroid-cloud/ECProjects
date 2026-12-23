@@ -3,7 +3,7 @@
 //  - Direct connect: the two devices swap a code (or QR code) by hand. Works on the same Wi-Fi without internet.
 // Both give a Link: send(obj), close(), onmessage(obj), onclose(reason).
 
-export const NET_VERSION = 'td-coop-1';
+export const NET_VERSION = 'td-coop-2';
 const PREFIX = 'ecgtd-'; // room ids on the matchmaking service
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O (they look like 1 and 0)
 
@@ -28,16 +28,44 @@ function peerOptions() {
 
 const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
 
+/**
+ * One connection, two lanes (v26). send(): nothing gets lost and the order is kept (orders, builds, what happened).
+ * sendFast(): movement; a lost or late message is forgotten, so it never holds up what comes after it.
+ */
 class Link {
-  constructor(sendFn, closeFn) { this._send = sendFn; this._close = closeFn; this.onmessage = () => {}; this.onclose = () => {}; this.open = true; }
+  constructor(sendFn, closeFn, channel, pc) {
+    this._send = sendFn; this._close = closeFn; this._dc = channel; this.onmessage = () => {}; this.onfast = () => {}; this.onclose = () => {}; this.open = true; this.fast = null;
+    if (pc) try { // both sides open lane 100 themselves: no extra handshake
+      const f = pc.createDataChannel('fast', { negotiated: true, id: 100, ordered: false, maxRetransmits: 0 });
+      f.binaryType = 'arraybuffer'; f.onmessage = (ev) => this.receive(ev.data); this.fast = f;
+    } catch (e) { console.warn('[net] one lane only:', e.message); }
+  }
   send(obj) { if (!this.open) return; try { this._send(JSON.stringify(obj)); } catch (e) { /* channel closing */ } }
-  receive(raw) { let m; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; } try { this.onmessage(m); } catch (e) { console.error('[net]', e); } }
+  /** Bytes still waiting to leave on the sure lane. */
+  get backlog() { const d = this._dc && this._dc(); return (d && d.bufferedAmount) || 0; }
+  /** data: text or bytes. Skipped (false) when the connection cannot keep up: a newer one follows anyway. */
+  sendFast(data) {
+    if (!this.open) return false;
+    const f = this.fast;
+    try {
+      if (f && f.readyState === 'open') { if (f.bufferedAmount > 24000) return false; f.send(data); return true; }
+      if (this.backlog > 16000) return false; // no fast lane: use the sure one while it is free
+      this._send(data); return true;
+    } catch (e) { return false; }
+  }
+  receive(raw) {
+    try {
+      if (typeof raw !== 'string') { if (raw instanceof ArrayBuffer) this.onfast(raw); else if (ArrayBuffer.isView(raw)) this.onfast(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)); return; }
+      let m; try { m = JSON.parse(raw); } catch (e) { return; }
+      this.onmessage(m);
+    } catch (e) { console.error('[net]', e); }
+  }
   closed(reason) { if (!this.open) return; this.open = false; try { this.onclose(reason || 'closed'); } catch (e) { console.error(e); } }
   close() { if (!this.open) return; this.open = false; try { this._close(); } catch (e) { /* ignore */ } }
 }
 
 function linkFromPeerConn(conn, peerToDestroy) {
-  const link = new Link((s) => conn.send(s), () => { conn.close(); if (peerToDestroy) setTimeout(() => peerToDestroy.destroy(), 200); });
+  const link = new Link((s) => conn.send(s), () => { conn.close(); if (peerToDestroy) setTimeout(() => peerToDestroy.destroy(), 200); }, () => conn.dataChannel, conn.peerConnection);
   conn.on('data', (d) => link.receive(d));
   conn.on('close', () => { link.closed('closed'); if (peerToDestroy) peerToDestroy.destroy(); });
   conn.on('error', (e) => link.closed(e && e.message));
@@ -45,7 +73,8 @@ function linkFromPeerConn(conn, peerToDestroy) {
 }
 
 function linkFromChannel(dc, pc) {
-  const link = new Link((s) => dc.send(s), () => { dc.close(); pc.close(); });
+  dc.binaryType = 'arraybuffer';
+  const link = new Link((s) => dc.send(s), () => { dc.close(); pc.close(); }, () => dc, pc);
   dc.onmessage = (ev) => link.receive(ev.data);
   dc.onclose = () => link.closed('closed');
   pc.onconnectionstatechange = () => { if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { if (pc.connectionState === 'disconnected') setTimeout(() => { if (pc.connectionState !== 'connected') link.closed('lost'); }, 4000); else link.closed(pc.connectionState); } };

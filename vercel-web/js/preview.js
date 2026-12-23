@@ -1,6 +1,7 @@
 // A small turning 3D preview of a hero class or a tower. One WebGL canvas is moved to wherever a preview is shown.
 import { Renderer } from './gl/renderer.js';
 import { ModelLibrary, updateWorld, animate } from './gl/model.js';
+import { hang } from './gl/hang.js';
 import { equipInfo, resolveAnim } from './gl/anim.js';
 import { mat4 } from './gl/math.js';
 
@@ -11,8 +12,8 @@ export class Preview {
     this.canvas.className = 'preview-canvas';
     this.r = new Renderer(this.canvas, { alpha: true });
     this.r.setLight({ sky: [0.62, 0.66, 0.72], bounce: [0.3, 0.28, 0.24], sun: [0.85, 0.8, 0.7], dir: [-0.5, 0.85, 0.45], shadow: 0.3 });
-    this.lib = new ModelLibrary(this.r);
-    this.lib.setData(data.models, '');
+    this.lib = new ModelLibrary(this.r); this.lib.merge = true;
+    this.lib.setData(data.models, '', data.motion);
     this.model = null; this.key = ''; this.t = 0; this.host = null; this.running = false;
     this.m = mat4.create();
   }
@@ -61,18 +62,21 @@ export class Preview {
     if (this.kind === 'class') {
       // a swing every few seconds, idle in between
       const cyc = this.t % 3.2, act = this.anim && cyc < this.anim.duration ? { anim: this.anim, t: cyc / this.anim.duration } : null;
-      animate(m, { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act, hold: null });
-      const br = m.bodyRot; m.root.rot = br ? br.slice() : [0, 0, 0];
+      animate(m, { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act, hold: null, time: this.t });
+      const br = m.bodyRot; m.root.rot = br ? br.slice() : [0, 0, 0]; m.root.pos[1] = m.bodyLift || 0;
+    } else if (m.rig) { animate(m, { walk: 0, move: 0, atk: -1, windup: 0, block: 0, act: null, hold: null, time: this.t }); m.root.pos[1] = m.bodyLift || 0; // mercenaries stand and breathe too
     } else if (m.sockets && m.sockets.turret) m.sockets.turret.rot[1] = -this.t * 0.8;
     mat4.compose(this.m, 0, 0, 0, 0, -(this.t * 0.6) + Math.PI / 4, 0, 1, 1, 1);
-    updateWorld(m.root, this.m);
+    updateWorld(m.root, this.m); if (m.hangs) hang(m, this.t, updateWorld, this.lib.motion && this.lib.motion.hang);
     const r = this.r;
     r.begin();
     r.shadowBegin();
-    const walk = (n, sh) => { if (n.mesh) { if (sh) r.drawShadow(n.mesh.geo, n.world); else r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: 1 }); } for (const c of n.children) walk(c, sh); };
+    const sheer = [];
+    const walk = (n, sh) => { if (n.mesh) { if (n.mesh.sheer && !sh) sheer.push(n); else if (sh) r.drawShadow(n.mesh.geo, n.world, n.mesh.bend); else r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: 1, bend: n.mesh.bend }); } for (const c of n.children) walk(c, sh); };
     walk(m.root, true);
     r.shadowEnd();
     walk(m.root, false);
+    if (sheer.length) r.sheerDraw(sheer);
   }
 }
 
@@ -85,7 +89,7 @@ export class ItemIcons {
       this.r = new Renderer(this.canvas, { alpha: true, preserve: true });
       this.r.setLight({ sky: [0.7, 0.74, 0.8], bounce: [0.35, 0.32, 0.28], sun: [0.95, 0.9, 0.78], dir: [-0.5, 0.85, 0.45], shadow: 0 });
       this.r.resize(112, 112, 1);
-      this.lib = new ModelLibrary(this.r); this.lib.setData(data.models, '');
+      this.lib = new ModelLibrary(this.r); this.lib.merge = true; this.lib.setData(data.models, '');
     } catch (e) { this.r = null; }
     this.m = mat4.create();
   }

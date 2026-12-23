@@ -1,0 +1,38 @@
+{
+ "id": "mv_rage",
+ "branch": "beast_rage",
+ "name": "Beast Rage",
+ "icon": "🦁",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_flat",
+   "mode": "add",
+   "perPoint": 1
+  },
+  {
+   "stat": "skill_beast_rage_guard",
+   "mode": "add",
+   "perPoint": 1
+  },
+  {
+   "stat": "skill_beast_rage_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Your dodge button (always known; needs no weapon). Per point, while you are grown: +1 flat damage on every attack and skill, and every hit you take is 1 smaller (no limit). Each point: the dodge costs +3% mana.",
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

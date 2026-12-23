@@ -13,6 +13,7 @@
  "range": 12,
  "color": "#f2e6c8",
  "anim": [
+  "bow_high",
   "bow_shoot",
   "draw_bow"
  ],

@@ -1,4 +1,5 @@
 {
+ "lamp": {"color": "#ffc878", "r": 4.8, "power": 0.95, "flicker": 0.5, "offset": [0.48, 0]},
  "id": "lantern_post",
  "note": "A lantern on a wooden post.",
  "parts": [

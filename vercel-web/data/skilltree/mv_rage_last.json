@@ -1,0 +1,36 @@
+{
+ "id": "mv_rage_last",
+ "branch": "beast_rage",
+ "name": "Long Rage",
+ "icon": "⌛",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_beast_rage_duration",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "skill_beast_rage_cooldown",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "You stay grown 8% longer per point, but Beast Rage recharges 4% slower.",
+ "requires": [
+  "mv_rage"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ],
+ "movement": true
+}

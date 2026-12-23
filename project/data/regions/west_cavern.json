@@ -48,6 +48,14 @@
     "ambient": 0.64,
     "sunStrength": 0.5
   },
+  "dark": {
+    "light": 0.3,
+    "lamps": 1.7,
+    "monsters": 0.16,
+    "hero": { "color": "#cfc6b8", "r": 4.2, "power": 0.55 },
+    "tower": { "color": "#ffc27a", "r": 3.2, "power": 0.5 },
+    "shot": { "r": 3, "power": 0.9 }
+  },
   "gates": {
     "n": [
       0,

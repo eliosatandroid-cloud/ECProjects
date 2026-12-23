@@ -1,0 +1,30 @@
+{
+ "id": "act_primal_rage_3",
+ "branch": "primal_rage",
+ "name": "Lasting Echo",
+ "icon": "⌛",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_primal_rage_duration",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The effect lasts 6% longer per point.",
+ "requires": [
+  "act_primal_rage"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "beastmaster",
+  "order": 7,
+  "name": "Beastmaster",
+  "title": "Cord and claw",
+  "model": "hero_beastmaster2",
+  "description": "A wild-hearted fighter with claws on both hands. She roars instead of dodging: a shockwave, and she grows into a beast that hits wider and harder. Quick, bloody and tough while the rage lasts.",
+  "basic": "claw_swipe",
+  "items": {
+    "mainHand": "iron_claws",
+    "offHand": "iron_claws"
+  },
+  "stats": {
+    "maxHp": 190,
+    "hpRegen": 2.5,
+    "moveSpeed": 5.8,
+    "armour": 7,
+    "critChance": 0.03,
+    "maxMana": 60,
+    "manaRegen": 3.2
+  }
+}

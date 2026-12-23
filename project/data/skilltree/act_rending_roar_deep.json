@@ -1,0 +1,31 @@
+{
+ "id": "act_rending_roar_deep",
+ "branch": "rending_roar",
+ "name": "Deep Wounds",
+ "icon": "🩸",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_rending_roar_wound",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "The wounds from this roar last 8% longer per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_rending_roar_critdmg"
+ ],
+ "tab": "active",
+ "classes": [
+  "beastmaster"
+ ]
+}
