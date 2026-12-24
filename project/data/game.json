@@ -528,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.52.0",
+  "version": "0.53.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +627,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.53.0",
+      "title": "Home at Night",
+      "notes": [
+        "Haven has been rebuilt as a round village: a palisade in a wide ring, two gates with brick pillars, a paved road from one to the other through the fountain square, and houses on patches of their own. New: a foundry with a tall chimney, thatched cottages and slate-roofed houses.",
+        "Come home from a battle by night and it is night in Haven, too: lanterns burn, and there is light behind some of the windows. After a battle by day it is day again.",
+        "When the Nun catches her cross after a Sanctuary, its weight pushes her far back and into her knees, and the air it drove along bursts past her. She cannot move, turn or strike for 1.5 seconds, until she stands upright again. (Potions still work.)",
+        "The notice after the wave 10 boss has a box \"Don't show this again\". Settings, Display turns it on and off.",
+        "On a keyboard, Tab changes the minimap (as well as M)."
+      ]
+    },
     {
       "version": "0.52.0",
       "title": "Heavy Hands",

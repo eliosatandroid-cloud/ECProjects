@@ -10,6 +10,7 @@ const TAU = Math.PI * 2;
 
 /** The outline round the middle: corners as [x, z] in units where the farthest one is 1 away on its axis; and the ground inside it. */
 export function outline(S, rand) {
+  if (S.line) { const P = S.line.map((p) => p.slice()), m = Math.max(...P.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))), h = S.half || m; for (const p of P) { p[0] /= h; p[1] /= h; } return { P, area: 0, fixed: true }; } // v53: "line": the corners themselves, in metres ("half": half the width of the field)
   const n = Math.max(5, S.points || 18), jag = S.jag === undefined ? 0.1 : S.jag, [sx, sz] = S.stretch || [1, 1], turn = S.turn === undefined ? rand() * TAU : S.turn, ph = (S.lobes || []).map(() => rand() * TAU), P = [];
   for (let k = 0; k < n; k++) {
     const a = turn + ((k + (rand() - 0.5) * 0.5 * Math.min(1, jag * 6)) / n) * TAU; let r = 1 + (rand() * 2 - 1) * jag; (S.lobes || []).forEach(([m, d], i) => { r += d * Math.sin(a * m + ph[i]); });

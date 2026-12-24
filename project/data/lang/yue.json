@@ -1181,7 +1181,6 @@
     "Monsters are after it too: find the jewel on the minimap and get there first": "怪物都想要：睇小地圖上嘅寶石記號，搶先去到",
     "Map: small / big / see-through": "地圖：細／大／透明",
     "{0} less {1}": "{1}減少 {0}",
-    "The whole map in the corner. Tap it: bigger, then a see-through map over the screen, then small again.": "角落嘅全圖。撳一下變大，再撳就變成鋪滿畫面嘅透明地圖，再撳返細。",
     "A steep cliff": "陡崖",
     "Keep the slope clear": "斜路要留空",
     "Map (tap: small, big, see-through)": "地圖（撳：細、大、透明）",
@@ -1201,7 +1200,12 @@
     "Six skills": "六個技能",
     "Swipe the skill buttons: they turn like a ring and show the next three.": "掃一掃技能掣：佢哋會好似個環咁轉，轉出另外三個。",
     "Keys 1-6, or roll the mouse wheel over the skill buttons to turn the ring.": "用 1-6 鍵，或者喺技能掣上面碌滑鼠轆嚟轉個環。",
-    "Swipe the skills to turn the ring": "掃技能掣嚟轉個環"
+    "Swipe the skills to turn the ring": "掃技能掣嚟轉個環",
+    "The whole map in the corner. Tap it: bigger, then a see-through map over the screen, then small again. On a keyboard: Tab.": "角落嘅全圖。撳一下變大，再撳就變成鋪滿畫面嘅透明地圖，再撳返細。鍵盤：Tab。",
+    "Notice after the wave 10 boss": "第 10 波頭目之後嘅提示",
+    "Explains that the ways in can be destroyed. Off: only a short line at the top.": "講解點樣摧毀怪物嘅入口。關咗就淨係顯示一行短訊息。",
+    "They can be destroyed now (violet dots on the minimap).": "而家可以摧毀佢哋（小地圖上嘅紫色點）。",
+    "Don't show this again": "唔好再顯示"
   },
   "data": {
     "classes.bard.name": "吟遊詩人",
@@ -1572,11 +1576,6 @@
     "regions.valley_bottom.patterns.1.name": "兩頭齊攻",
     "regions.village.name": "避風村",
     "regions.village.description": "你嘅家鄉。行去任務板揀戰鬥、搵商人買賣、搵巫師聽下佢研究寶石嘅進展，仲有去酒館請傭兵。",
-    "regions.village.placed.13.stationName": "任務板",
-    "regions.village.placed.21.stationName": "酒館",
-    "regions.village.placed.28.stationName": "你嘅裝備",
-    "regions.village.placed.33.stationName": "商人",
-    "regions.village.placed.66.stationName": "巫師",
     "regions.village_defense.name": "守住村莊",
     "regions.village_defense.description": "山賊正殺向避風村。守住南面木柵欄嘅村口；怪物會由北、東、西三面嘅傳送門湧出嚟。",
     "regions.village_defense.defend.name": "村口",
@@ -4505,9 +4504,24 @@
     "skilltree.mv_sanct_breath.name": "綿長呼吸",
     "skilltree.mv_sanct_breath.description": "十字插喺地嗰陣，魔力回復減慢嘅幅度每點少 2%：由慢 60% 減到慢 30%（最多 15 點）。",
     "skilltree.mv_sanct_daze.name": "眩目歸途",
-    "skilltree.mv_sanct_daze.description": "十字飛返嚟嗰陣，每點令路徑闊 5%，並有 4% 機會擊暈打中嘅怪物 0.8 秒（最多 15 點）。每點：神聖領域嘅消耗同流失魔力多 3%。"
+    "skilltree.mv_sanct_daze.description": "十字飛返嚟嗰陣，每點令路徑闊 5%，並有 4% 機會擊暈打中嘅怪物 0.8 秒（最多 15 點）。每點：神聖領域嘅消耗同流失魔力多 3%。",
+    "regions.village.placed.0.stationName": "任務板",
+    "regions.village.placed.1.stationName": "酒館",
+    "regions.village.placed.2.stationName": "你嘅裝備",
+    "regions.village.placed.3.stationName": "商人",
+    "regions.village.placed.4.stationName": "巫師"
   },
   "notes": {
+    "0.53.0": {
+      "title": "夜歸",
+      "notes": [
+        "Haven 重新起過，變成一條圓形嘅村：一大圈木柵欄、兩個有磚柱嘅閘口、一條石板路由一邊閘口穿過噴水池廣場去到另一邊，每間屋都有自己嘅一小塊地。新建築：有高煙囪嘅鑄造廠、茅草屋同石板瓦頂嘅屋。",
+        "由夜戰返嚟，Haven 都會係夜晚：街燈會著，有啲屋嘅窗會透出燈光。打完日間嘅戰鬥返嚟就會變返日頭。",
+        "修女用完神聖領域接返十字嗰陣，個重量會將佢推到向後仰、膝頭彎低，十字帶起嘅氣流亦會喺佢身邊爆開。佢要 1.5 秒先企得返直，期間唔可以移動、轉身或者攻擊（仍然可以飲藥水）。",
+        "打低第 10 波頭目之後嘅提示多咗個「唔好再顯示」方格，亦可以喺設定嘅「顯示」入面開關。",
+        "用鍵盤玩嘅時候，㩒 Tab 都可以轉換小地圖（同 M 一樣）。"
+      ]
+    },
     "0.52.0": {
       "title": "重手",
       "notes": [

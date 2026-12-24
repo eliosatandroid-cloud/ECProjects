@@ -1,0 +1,24 @@
+{
+  "id": "town_palisade",
+  "note": "Two metres of the palisade round the village (along X; the beams are on the inner side, -Z).",
+  "parts": [
+    {"shape":"cylinder","pos":[-0.92,0.998,-0.003],"rot":[0.634,0,1.311],"radiusTop":0.115,"radiusBottom":0.135,"height":1.997,"detail":5,"color":"#8b6447"},
+    {"shape":"cone","pos":[-0.92,2.127,-0.003],"rot":[0,0,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[-0.658,0.979,0.016],"rot":[1.075,37,-1.39],"radiusTop":0.115,"radiusBottom":0.135,"height":1.958,"detail":5,"color":"#946d4b"},
+    {"shape":"cone","pos":[-0.658,2.088,0.016],"rot":[0,37,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[-0.396,0.909,0.017],"rot":[-0.717,2,0.727],"radiusTop":0.115,"radiusBottom":0.135,"height":1.818,"detail":5,"color":"#70543d"},
+    {"shape":"cone","pos":[-0.396,1.948,0.017],"rot":[0,2,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[-0.134,0.909,-0.019],"rot":[-0.905,39,-1.12],"radiusTop":0.115,"radiusBottom":0.135,"height":1.818,"detail":5,"color":"#70543d"},
+    {"shape":"cone","pos":[-0.134,1.948,-0.019],"rot":[0,39,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[0.128,0.945,0.001],"rot":[-0.29,4,1.324],"radiusTop":0.115,"radiusBottom":0.135,"height":1.89,"detail":5,"color":"#70543d"},
+    {"shape":"cone","pos":[0.128,2.02,0.001],"rot":[0,4,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[0.39,0.941,-0.029],"rot":[0.532,41,-0.262],"radiusTop":0.115,"radiusBottom":0.135,"height":1.883,"detail":5,"color":"#8b6447"},
+    {"shape":"cone","pos":[0.39,2.013,-0.029],"rot":[0,41,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[0.652,0.963,0.011],"rot":[-1.034,6,-1.345],"radiusTop":0.115,"radiusBottom":0.135,"height":1.926,"detail":5,"color":"#8b6447"},
+    {"shape":"cone","pos":[0.652,2.056,0.011],"rot":[0,6,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"cylinder","pos":[0.914,1.004,-0.019],"rot":[-0.467,43,1.373],"radiusTop":0.115,"radiusBottom":0.135,"height":2.009,"detail":5,"color":"#946d4b"},
+    {"shape":"cone","pos":[0.914,2.139,-0.019],"rot":[0,43,0],"radius":0.118,"height":0.28,"detail":5,"color":"#b08a60"},
+    {"shape":"box","pos":[0,1.25,-0.15],"size":[2.12,0.11,0.07],"color":"#94704c"},
+    {"shape":"box","pos":[0,0.5,-0.15],"size":[2.12,0.11,0.07],"color":"#94704c"}
+  ]
+}

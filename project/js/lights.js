@@ -20,7 +20,7 @@ export class Lights {
 
   /** Collect the lamps that never move and work out what they light. Called for every new map, and when the setting changes. */
   setWorld(w) {
-    const D = w && w.region && w.region.dark; this.flashes.length = 0; this.heroC = null; this.on = !!(D && this.want && !w.village); this.D = D || null; this.w = w;
+    const D = w && w.region && w.region.dark; this.flashes.length = 0; this.heroC = null; this.on = !!(D && this.want && (!w.village || w.night)); this.D = D || null; this.w = w;
     const r = this.s.r; if (!this.on) { r.setLamps(null); this.calm = this.fire = null; return; }
     this.half = w.half + EDGE; this.span = this.half * 2; this.calm = new Float32Array(N * N * 3); this.fire = new Float32Array(N * N * 3); this.lit = 0;
     const add = (ref, x, z, s = 1, yaw = 0) => {

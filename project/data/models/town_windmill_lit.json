@@ -1,0 +1,19 @@
+{
+ "id": "town_windmill_lit",
+ "note": "By night, with light behind the windows (tools/gen_village.py).",
+ "base": "town_windmill",
+ "recolor": {
+  "#ffe0a0": "#ffb648",
+  "#ffd98a": "#ffb648",
+  "#ffd27a": "#ffb648"
+ },
+ "lamp": {
+  "color": "#ffb458",
+  "r": 4.8,
+  "power": 0.85,
+  "offset": [
+   2.4,
+   0
+  ]
+ }
+}

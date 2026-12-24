@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v52
+Heroes, Towers, Monsters (HTM) v53
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -256,3 +256,9 @@ New in v52, Heavy Hands:
   The two blows of the heavy crosses: "blows" in project/data/items/holy_cross.json (sunfire_cross, bulwark_cross), with project/data/animations/cross_chop.json and cross_sweep.json. How slow they are: "attackSpeed" in the same files.
   The cross that strikes on its way back: "flyWidth", "flyKb" and "dazeTime" in project/data/skills/sanctuary.json; its skills: project/data/skilltree/mv_sanct_home.json and mv_sanct_daze.json.
   Everything in detail: project/DATA_GUIDE.md, "v52 additions".
+
+New in v53, Home at Night:
+  Old saves load as they are. Both co-op players need v53.
+  The round village: project/tools/gen_village.py writes project/data/regions/village.json. Its new buildings, palisade and gates: the end of project/tools/gen_props.py.
+  How long the Nun is held while she catches her cross: "catchTime" (1.5 seconds) in project/data/skills/sanctuary.json.
+  Everything in detail: project/DATA_GUIDE.md, "v53 additions".

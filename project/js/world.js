@@ -123,7 +123,7 @@ export class World {
     const extra = (sz.perPlayer || 0) * (this.players.size - 1);
     let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * Math.max(0, this.difficulty - (R.minDifficulty || 1))) + extra; // (v48: grows from the region's own lowest difficulty)
     // v39: an outline of its own: the field is made wider so that the ground inside the line stays as big as the square was
-    const O = R.shape && !R.village ? outline(R.shape, mulberry((this.seed ^ 0x5bd1e995) >>> 0)) : null; if (O) size *= Math.sqrt(((R.shape.size || 1) * 4 * 0.94) / O.area);
+    const O = R.shape && (!R.village || R.shape.line) ? outline(R.shape, mulberry((this.seed ^ 0x5bd1e995) >>> 0)) : null; if (O && !O.fixed) size *= Math.sqrt(((R.shape.size || 1) * 4 * 0.94) / O.area);
     let N = Math.max(10, Math.round(size / T)); if (N & 1 && R.river) N++;
     this.N = N;
     this.half = (N * T) / 2;
@@ -182,7 +182,7 @@ export class World {
     // the village (v13): buildings at fixed spots block the tiles they stand on; some are stations you walk up to
     this.stations = [];
     for (const pl0 of this.expandPlaced(R)) {
-      const pl = { ...pl0 };
+      const pl = { ...pl0 }; if (this.night && pl.night) pl.model = pl.night; // v53: a house with a light in its windows, or with none
       // v19: "footprint": [w, d] in tiles: the object sits squarely on exactly those tiles (and its model is scaled to fill them)
       if (pl.footprint && pl.blocks !== false) {
         const [fw, fd] = pl.footprint, snap = (v, n) => (n % 2 ? this.tx(this.tileOf(v)) : -this.half + Math.round((v + this.half) / T) * T);
@@ -284,9 +284,10 @@ export class World {
   isVoid(i, j) { return this.cellAt(i, j) === VOID; }
 
   /** v23: how far a spot is from the edge of the nearest walkpath (region "paths": [{ points: [[x, z], ...], width }, { x, z, r }]); below 0: on it. */
-  pathDist(x, z) {
+  pathDist(x, z, paved) { // paved: only those with flagstones (v53: "dirt": true has none)
     let d = 99;
     for (const p of this.region.paths || []) {
+      if (paved && p.dirt) continue;
       if (p.r) { d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); continue; }
       for (let i = 1; i < p.points.length; i++) {
         const [ax, az] = p.points[i - 1], dx = p.points[i][0] - ax, dz = p.points[i][1] - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
@@ -866,6 +867,7 @@ export class World {
       return;
     }
     if (h.cross && this.updateCross(P, dt, input)) { h.moving = false; this.updateFlasks(P, dt); if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind); return; } // v49: she waits for her cross
+    if (h.catchUntil > this.t) { h.moving = false; this.updateFlasks(P, dt); if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind); return; } // v53: catching the heavy cross takes all she has: no step, no turn, no blow until she stands upright again
     const mx = input ? input.mx || 0 : 0, mz = input ? input.mz || 0 : 0;
     const ml = Math.hypot(mx, mz);
     h.moving = ml > 0.05;

@@ -33,6 +33,7 @@
   "flyWidth": 1.1,
   "flyKb": 0.8,
   "dazeTime": 0.8,
+  "catchTime": 1.5,
   "invuln": 0.9,
   "school": "spell",
   "tags": [

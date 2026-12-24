@@ -13,7 +13,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },

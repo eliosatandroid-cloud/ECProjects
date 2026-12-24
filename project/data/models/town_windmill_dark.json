@@ -1,0 +1,10 @@
+{
+ "id": "town_windmill_dark",
+ "note": "By night, everybody asleep (tools/gen_village.py).",
+ "base": "town_windmill",
+ "recolor": {
+  "#ffe0a0": "#2b3350",
+  "#ffd98a": "#2b3350",
+  "#ffd27a": "#2b3350"
+ }
+}

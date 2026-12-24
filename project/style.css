@@ -745,6 +745,7 @@ body.village .vprompt.hidden { display: none; }
 .hud-portals { font-size: 12px; font-weight: 700; color: #d9c6ff; text-shadow: 0 1px 3px #000; }
 .portals-box { max-width: 460px; border-color: rgba(167, 123, 255, 0.6); }
 .portals-box h2 { color: #e2d2ff; }
+.portals-never { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 8px; font-size: 14px; cursor: pointer; } .portals-never input { width: 20px; height: 20px; accent-color: #a77bff; }
 .portals-box p { margin: 0 0 6px; } .portals-box ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.35; font-size: 14px; }
 .mission-card .mc-night { color: #c3d0ff; }
 .wiz-note { margin: auto; text-align: center; max-width: 440px; padding: 24px; } .wiz-note .big { font-size: 46px; }

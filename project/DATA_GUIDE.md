@@ -574,3 +574,11 @@ Each file has three parts:
 * **Blows of a heavy weapon**: an item may have `"blows"` (the three heavy crosses do; written by `BLOWS` in `tools/gen_nun_class.py`). Each basic attack picks one of them at random: `anim`, `time` (seconds; shorter when the attack recharges faster), `at` (0..1: when it lands, keep it in step with the animation), and optionally `arc`, `range`, `damage`, `kb` (the last three multiply), `kind` (`chop` or `sweep`: what it looks like when it lands).
 * **How slow a heavy cross is**: `attackSpeed` with `"mode": "less"` in the item's `stats` (0.34, 0.36, 0.38).
 * **The flying cross** (`data/skills/sanctuary.json`): it deals the damage of one ordinary blow with that cross. `flyWidth` (metres to each side), `flyKb` (push), `dazeTime` (stun of Blinding Return). Skills: `homecoming` (damage), `wake` (width), `daze` (chance to stun).
+
+## v53 additions
+
+* **The village** (`data/regions/village.json`) is written by `tools/gen_village.py`: outline, palisade, roads, houses, people, animals. Places are given as seen on the screen when you come home (u = metres to the right, v = metres up). Run it, then `node tools/build.js`. It says which things stand too close together.
+* **An outline of your own**: `"shape": { "half": 34, "line": [[x, z], ...] }` in a region file: the corners in metres (`half`: half the width of the field). `"dirt": true` on a path: no flagstones.
+* **Night in the village**: `"night"` in the region file, as for battles. A placed thing may have `"night": "other_model"`: what stands there after dark. `*_lit` and `*_dark` models are the houses with and without light (written by the same tool). `homeNight` in the save remembers how the last battle was.
+* **Catching the cross**: `catchTime` (1.5) in `data/skills/sanctuary.json`: seconds in which she can do nothing else; the animations `cross_catch` and `cross_shoulder` are stretched to it. The burst of air is `catchBoom` in `js/holyfx.js`.
+* **Notice of wave 10**: setting `portalNotice`.

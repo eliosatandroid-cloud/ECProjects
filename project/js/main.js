@@ -121,7 +121,7 @@ class Game {
     if (!this.data.regions.village) { this.ui.show('regions'); return; }
     this.leaveCoop(false);
     this.mode = 'solo';
-    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId: 'village', difficulty: 1, me: 'p1', rogue: false });
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId: 'village', difficulty: 1, me: 'p1', rogue: false, night: !!this.profile.homeNight }); // (v53: after a battle by night it is night at home, too)
   }
   /** The station the hero stands next to (or null). */
   nearStation() {
@@ -191,7 +191,7 @@ class Game {
     this.state = 'play';
     Music.play(r.music || null);
     document.body.classList.toggle('village', !!r.village); this.ui.updateMercButtons();
-    if (r.village) this.ui.toast(r.name, $t('Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern'), 4);
+    if (r.village) this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, $t('Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern'), 4);
     else this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, `${$t('Difficulty {0} · first wave in {1}s — build towers!{2}', o.difficulty, Math.ceil(this.world.waveState.timer), o.coop ? ` ${$t('· {0} players', o.players.length)}` : '')}`, 4);
     this.goFullscreen();
   }
@@ -306,7 +306,7 @@ class Game {
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
     if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0)) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas
-    P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
+    P.homeNight = !!o.night; P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
     saveProfile(P);
     let unlocked = '';
     { const R = this.data.regions[o.region]; if (R && !wasNight && nightOpen(this.data, P, R)) unlocked = $t('{0} can now be played at night!', R.name); }
@@ -358,7 +358,7 @@ class Game {
       else if (k === K.nextWave) this.callEarly();
       else if (k === K.build) this.toggleBuild();
       else if (k === K.repair) this.repairAll();
-      else if (k === (K.map || 'm')) this.minimap.cycle();
+      else if (k === (K.map || 'm') || (k === 'tab' && !Object.values(K).includes('tab'))) { this.minimap.cycle(); return true; } // (v53: Tab as well)
       else if (k === 'escape' && this.ui.panelSel) this.ui.closePanel();
       else if (k === K.pause || k === 'escape') this.pause();
       else if (k === '+' || k === '=') this.scene.zoomBy(1 / 1.1);

@@ -175,7 +175,8 @@ export const holyMethods = {
   },
   crossHome(P, sk) {
     const h = P.hero, back = !!(h.cross && h.cross.back); h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
-    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back });
+    const time = sk.catchTime || 0; h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
+    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, face: h.face, time });
   },
   /** She fell, or the battle is over: the cross is simply hers again. */
   dropCross(P) { const h = P.hero; if (!h.cross) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true); this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, lost: true }); },

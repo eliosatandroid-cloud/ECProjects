@@ -37,7 +37,7 @@ export class Input {
       if (k === km.potionMana) this.potionQueued[1] = true;
       if (k === km.aura) this.auraQueued = true;
       if (k === (km.stance || 'g')) this.stanceQueued = true;
-      if (k === ' ') e.preventDefault();
+      if (k === ' ' || k === 'tab') e.preventDefault(); // (Tab would walk through the page's buttons)
       if (k.startsWith('arrow')) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));

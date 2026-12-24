@@ -1078,9 +1078,10 @@ export class UI {
         ['effects', $t('Effects'), 'select', [['basic', $t('Basic')], ['full', $t('Full')]], $t('Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.')],
         ['lines', $t('Comic outlines'), 'select', [['off', $t('Off')], ['soft', $t('Soft')], ['normal', $t('Normal')], ['bold', $t('Bold')]]],
         ['brightness', $t('Comic brightness'), 'select', [[0.84, $t('Low')], [1, $t('Normal')], [1.18, $t('High')], [1.38, $t('Very high')]]],
-        ['minimap', $t('Minimap'), 'check', '', $t('The whole map in the corner. Tap it: bigger, then a see-through map over the screen, then small again.')],
+        ['minimap', $t('Minimap'), 'check', '', $t('The whole map in the corner. Tap it: bigger, then a see-through map over the screen, then small again. On a keyboard: Tab.')],
         ['minimapNorth', $t('North on the minimap'), 'check', '', $t('An N on the minimap\'s edge (the map turns with the camera).')],
         ['showGrid', $t('Show the tile grid under the mouse'), 'check'],
+        ['portalNotice', $t('Notice after the wave 10 boss'), 'check', '', $t('Explains that the ways in can be destroyed. Off: only a short line at the top.')],
         ['hudScale', $t('Battle button size'), 'select', [[0.85, $t('Small')], [1, $t('Normal')], [1.15, $t('Large')], [1.3, $t('Extra large')]]],
         ['fullscreen', $t('Full screen'), 'check', '', $t('Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).')],
         ['shadows', $t('Shadows'), 'check', '', $t('Turn off for more speed on old phones.')],
@@ -1740,13 +1741,18 @@ export class UI {
   /** The wave 10 boss is beaten: tell the player that the portals can be destroyed. Alone, the game waits for them to read it. */
   showPortals(n, w) {
     const one = n === 1, nm = one ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1);
+    if (this.P.settings.portalNotice === false) { this.toast(one ? $t('The {0} is weakened!', nm) : $t('The {0} are weakened!', nm), $t('They can be destroyed now (violet dots on the minimap).'), 4); return; } // v53: only a short word for those who know
+    $('portals-never').checked = false;
     $('portals-title').textContent = one ? $t('The {0} is weakened!', nm) : $t('The {0} are weakened!', nm);
     const B = (x) => `<b>${x}</b>`, last = n > 1 ? $t('Destroy all {0}', B(n)) : $t('Destroy it');
     $('portals-text').innerHTML = `<p>${$t('With their champion gone, the {0} the monsters come from can be {1}.', nm, B($t('destroyed')))}</p><ul><li>${$t('Walk up to {0} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.', one ? $t('it') : $t('one'))}</li><li>${one ? $t('It gives every player {0}.', B($t('1 random gem'))) : $t('Each one gives every player {0}.', B($t('1 random gem')))}</li><li>${w.tomb ? $t('{0} and the {1}: walk up to it and take what lies inside. Then the level is {2}.', last, B($t('tomb opens')), B($t('cleared'))) : $t('{0} and the level is {1}.', last, B($t('cleared')))}</li><li>${$t('Not done yet? Leave {0} standing and fight wave after wave, for as long as you can.', one ? $t('it') : $t('one'))}</li></ul>`;
     $('portals').classList.remove('hidden'); this.popOpen = true;
     clearTimeout(this.popT); if (this.game.mode !== 'solo') this.popT = setTimeout(() => this.closePortals(), 14000);
   }
-  closePortals() { clearTimeout(this.popT); this.popOpen = false; $('portals').classList.add('hidden'); }
+  closePortals() {
+    clearTimeout(this.popT); if (this.popOpen && $('portals-never').checked) { this.P.settings.portalNotice = false; saveProfile(this.P); }
+    this.popOpen = false; $('portals-never').blur(); $('portals').classList.add('hidden');
+  }
 
   /* ------------------------------------------------------------ end of run */
 

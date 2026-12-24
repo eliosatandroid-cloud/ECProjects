@@ -1,0 +1,19 @@
+{
+ "id": "town_foundry_lit",
+ "note": "By night, with light behind the windows (tools/gen_village.py).",
+ "base": "town_foundry",
+ "recolor": {
+  "#ffe0a0": "#ffb648",
+  "#ffd98a": "#ffb648",
+  "#ffd27a": "#ffb648"
+ },
+ "lamp": {
+  "color": "#ff9a3c",
+  "r": 7,
+  "power": 1.1,
+  "offset": [
+   3.4,
+   0
+  ]
+ }
+}

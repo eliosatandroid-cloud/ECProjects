@@ -357,6 +357,7 @@ export class Scene {
       // outside the walls: darker
       const out = w.outBy(x, z);
       if (out > 0) col = col.map((v, i) => lerp(v, ce[i], clamp(0.35 + out / 10, 0, 0.75)));
+      if (out > 0 && w.village) { const p = pave(x, z); if (p > 0) col = col.map((v, i) => lerp(v, cp[i] * (0.8 + 0.28 * noise(x * 0.7, z * 0.7)), p * 0.8)); } // v53: the roads go on outside
       if (sea && z < -h - 0.6) {
         const deep = clamp((-h - 0.6 - z) / 8, 0, 1), wn = noise(x * 0.18, z * 0.3) * 0.6 + noise(x * 0.6, z * 0.6) * 0.4;
         col = [0, 1, 2].map((i) => lerp(wsh[i], lerp(wc1[i], wc2[i], wn), deep));
@@ -432,9 +433,9 @@ export class Scene {
     // v23: flagstones on the walkpaths, set a little unevenly
     if (R.paths) {
       const s1 = hexToRgb(g.stone || '#b9b2a2'), s2 = hexToRgb(g.stone2 || '#8f8a80'), s = 0.62;
-      for (let x = -h; x < h; x += s) for (let z = -h - 1; z < h + 14; z += s) {
-        const k = Math.round(x / s), q = hash2(k * 1.31, Math.round(z / s) * 2.17), oz = (k & 1) * s * 0.5, cx = x + s / 2, cz = z + s / 2 + oz, d = w.pathDist(cx, cz);
-        if (d > -0.12 - q * 0.25 || q < 0.1 + Math.max(0, cz - h) / 13) continue; // (fewer and fewer stones on the way out of town)
+      const far = w.rim ? 14 : 0; for (let x = -h - far; x < h + far; x += s) for (let z = -h - 1 - far; z < h + 14; z += s) {
+        const k = Math.round(x / s), q = hash2(k * 1.31, Math.round(z / s) * 2.17), oz = (k & 1) * s * 0.5, cx = x + s / 2, cz = z + s / 2 + oz, d = w.pathDist(cx, cz, true);
+        if (d > -0.12 - q * 0.25 || q < 0.1 + Math.max(0, far ? w.outBy(cx, cz) : cz - h) / 13) continue; // (fewer and fewer stones on the way out of town)
         const a = 0.24 + q * 0.045, b = 0.24 + ((q * 7) % 1) * 0.045, dx = (((q * 13) % 1) - 0.5) * 0.06, col = [0, 1, 2].map((i) => lerp(s1[i], s2[i], (q * 31) % 1));
         mb.quad(cx - a + dx, cz - b, cx + a + dx, cz + b, 0.02, col);
       }

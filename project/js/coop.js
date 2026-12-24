@@ -469,7 +469,7 @@ export class ClientSession {
     const h = w.hero, P = w.P;
     if (h.dead) { h.moving = false; return; }
     if (h.pdash > 0) { h.pdash -= dt; w.moveCircle(h, h.pdx * dt, h.pdz * dt, false); return; }
-    if (h.cross && h.cross.mode === 'fly') { h.moving = false; return; } // v49: she waits for her cross
+    if ((h.cross && h.cross.mode === 'fly') || h.catchUntil > w.t) { h.moving = false; return; } // v49: she waits for her cross; v53: and catches it
     const ml = Math.hypot(inp.mx, inp.mz);
     h.moving = ml > 0.05;
     if (h.moving) {
