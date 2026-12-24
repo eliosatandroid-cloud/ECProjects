@@ -17,5 +17,13 @@
     "armour": 10,
     "maxMana": 50,
     "manaRegen": 3
+  },
+  "bonus": {
+    "name": "Shield Bearer",
+    "icon": "art/icons/set/shield.svg",
+    "text": "Shields never slow you: no loss of attack speed or movement from them, in your hand or drawn from your back.",
+    "noPenalty": [
+      "shield"
+    ]
   }
 }

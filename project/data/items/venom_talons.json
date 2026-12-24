@@ -1,47 +1,47 @@
 {
- "id": "venom_talons",
- "name": "Venom Talons",
- "icon": "🦂",
- "kind": "claw",
- "slot": "mainHand",
- "twoHanded": false,
- "model": "item_venom_talons",
- "grip": {
-  "pos": [
-   0,
-   0.015,
-   0
+  "id": "venom_talons",
+  "name": "Venom Talons",
+  "icon": "🦂",
+  "kind": "claw",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_venom_talons",
+  "grip": {
+    "pos": [
+      0,
+      0.015,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      190
+    ]
+  },
+  "offHand": true,
+  "attack": "claw_swipe",
+  "stats": [
+    {
+      "stat": "clawSkill",
+      "mode": "add",
+      "value": 0.5
+    },
+    {
+      "stat": "convertPhysicalPoison",
+      "mode": "add",
+      "value": 0.35
+    },
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.08
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    }
   ],
-  "rot": [
-   0,
-   0,
-   190
-  ]
- },
- "offHand": true,
- "attack": "claw_swipe",
- "stats": [
-  {
-   "stat": "clawSkill",
-   "mode": "add",
-   "value": 0.5
-  },
-  {
-   "stat": "convertPhysicalPoison",
-   "mode": "add",
-   "value": 0.35
-  },
-  {
-   "stat": "attackDamage",
-   "mode": "mult",
-   "value": 0.08
-  },
-  {
-   "stat": "manaCost",
-   "mode": "mult",
-   "value": 0.05
-  }
- ],
- "description": "Hollow green talons: 35% of the physical damage becomes poison. +50% damage for claw skills. Attacks cost a little more mana.",
- "minDropLevel": 9
+  "description": "Hollow green talons: 35% of the physical damage becomes poison. +50% damage for claw skills. Attacks cost a little more mana.",
+  "minDropLevel": 9
 }

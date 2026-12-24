@@ -29,19 +29,24 @@
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": -0.05
+      "value": -0.25
     },
     {
       "stat": "gainPhysicalSeismic",
       "mode": "add",
-      "value": 0.35
+      "value": 0.6
     },
     {
       "stat": "seismicDamage",
       "mode": "mult",
-      "value": 0.18
+      "value": 0.2
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.15
     }
   ],
-  "description": "A one-handed hammer with a head of living stone. It trembles in the hand; the ground trembles with it.",
+  "description": "A one-handed hammer with a head of living stone. It trembles in the hand; the ground trembles with it. Heavy: slow to swing, and it costs more mana.",
   "minDropLevel": 9
 }

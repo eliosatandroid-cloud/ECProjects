@@ -11,9 +11,9 @@
     {
       "stat": "armour",
       "mode": "add",
-      "min": 3,
-      "max": 9
+      "perLevel": 3
     }
   ],
-  "prefix": "Sturdy"
+  "prefix": "Sturdy",
+  "gem": "onyx"
 }

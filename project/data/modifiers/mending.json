@@ -10,9 +10,9 @@
     {
       "stat": "hpRegen",
       "mode": "add",
-      "min": 0.4,
-      "max": 1.2
+      "perLevel": 0.4
     }
   ],
-  "suffix": "of Mending"
+  "suffix": "of Mending",
+  "gem": "emerald"
 }

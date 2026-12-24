@@ -23,7 +23,7 @@
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": 0.2
+      "value": 0.15
     }
   ],
   "description": "A small, light bow: shoots much faster instead of harder.",

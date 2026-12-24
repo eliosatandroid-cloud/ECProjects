@@ -1,0 +1,26 @@
+{
+  "id": "block_mana",
+  "branch": "block",
+  "name": "Drawn Strength",
+  "icon": "art/icons/set/mana.svg",
+  "pos": [
+    3,
+    2
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockMana",
+      "mode": "add",
+      "perPoint": 0.5
+    }
+  ],
+  "description": "Every blocked hit gives back 0.5 more mana per point.",
+  "requires": [
+    "block_step"
+  ]
+}

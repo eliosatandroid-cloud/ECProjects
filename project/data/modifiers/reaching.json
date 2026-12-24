@@ -10,10 +10,10 @@
   "effects": [
     {
       "stat": "attackRange",
-      "mode": "mult",
-      "min": 0.05,
-      "max": 0.12
+      "mode": "add",
+      "perLevel": 0.02
     }
   ],
-  "suffix": "of Reach"
+  "suffix": "of Reach",
+  "gem": "topaz"
 }

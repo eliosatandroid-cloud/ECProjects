@@ -18,5 +18,18 @@
     "critChance": 0.04,
     "maxMana": 50,
     "manaRegen": 3
+  },
+  "bonus": {
+    "name": "Double Trouble",
+    "icon": "art/icons/set/swords.svg",
+    "text": "With a weapon in each hand, every hit has at least a 20% chance to crit, whatever the monster resists. 10% faster on your feet.",
+    "dualCrit": 0.2,
+    "stats": [
+      {
+        "stat": "moveSpeed",
+        "mode": "mult",
+        "value": 0.1
+      }
+    ]
   }
 }

@@ -12,9 +12,9 @@
     {
       "stat": "xpGain",
       "mode": "mult",
-      "min": 0.04,
-      "max": 0.1
+      "perLevel": 0.1
     }
   ],
-  "suffix": "of the Scholar"
+  "suffix": "of the Scholar",
+  "gem": "emerald"
 }

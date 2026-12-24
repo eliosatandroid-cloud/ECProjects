@@ -1,0 +1,27 @@
+{
+  "id": "block_counter",
+  "branch": "block",
+  "name": "Counterstrike",
+  "icon": "art/icons/set/swords.svg",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "counterStrike",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "With a weapon in each hand: after a perfect block, let go of the block button to send out a wave in front of you. It hits as hard as one and a half basic attacks.",
+  "requires": [
+    "block_root"
+  ],
+  "maxPoints": 1
+}

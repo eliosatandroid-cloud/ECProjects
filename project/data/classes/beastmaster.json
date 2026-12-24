@@ -18,5 +18,17 @@
     "critChance": 0.03,
     "maxMana": 60,
     "manaRegen": 3.2
+  },
+  "bonus": {
+    "name": "Wounded Beast",
+    "icon": "art/icons/set/paw.svg",
+    "text": "Whenever you take damage: 25% more damage and attack speed for 3 seconds. It does not add up, but every hit starts the 3 seconds again.",
+    "wrath": {
+      "name": "Wounded Beast",
+      "damage": 0.25,
+      "attackSpeed": 0.25,
+      "time": 3,
+      "color": "#ff5a3c"
+    }
   }
 }

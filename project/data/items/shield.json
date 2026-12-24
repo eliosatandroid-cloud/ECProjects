@@ -23,8 +23,13 @@
       "stat": "armour",
       "mode": "add",
       "value": 16
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.1
     }
   ],
-  "description": "Held in the off hand. Raised when you block.",
+  "description": "Held in the off hand. Solid cover, at the price of slower attacks.",
   "minDropLevel": 1
 }

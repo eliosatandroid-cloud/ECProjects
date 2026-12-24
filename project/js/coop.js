@@ -3,12 +3,13 @@
 // 20 times a second in small packets on the fast lane, which it plays back smoothly (its own hero moves at once).
 import { NET_VERSION, RoomHost, joinRoom, directInvite, directReply } from './net.js';
 import { KIND, Changes, packRows, packMain, unpack, addSample, sampleAt } from './netpack.js';
+import { $t, $x, say, toEnglish } from './lang.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, aura2: P.aura2 || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
 
 /** Events that are only for show: the first to go when a connection is choked. */
 const COSMETIC = new Set(['hit', 'shot', 'boom', 'swing', 'zap', 'matk', 'minionAtk', 'spikes', 'puff', 'status', 'drop', 'mark', 'streak', 'fizzle', 'towerHit']);
@@ -31,9 +32,9 @@ export class HostSession {
   get maxPlayers() { return (this.game.data.game.coop && this.game.data.game.coop.maxPlayers) || 4; }
 
   async openRoom() {
-    if (!navigator.onLine) { this.status = 'No internet, so no room code: friends join by Direct connect (on the right).'; this.onChange(); return ''; }
-    this.status = 'Getting a room code…'; this.onChange();
-    this.room = new RoomHost((link) => this.accept(link), (st) => { this.status = st === 'reconnecting' ? 'Reconnecting to the matchmaking service…' : `Matchmaking: ${st}`; this.onChange(); });
+    if (!navigator.onLine) { this.status = $t('No internet, so no room code: friends join by Direct connect (on the right).'); this.onChange(); return ''; }
+    this.status = $t('Getting a room code…'); this.onChange();
+    this.room = new RoomHost((link) => this.accept(link), (st) => { this.status = st === 'reconnecting' ? $t('Reconnecting to the matchmaking service…') : $t('Matchmaking: {0}', st); this.onChange(); });
     try { this.code = await this.room.open(); this.status = ''; }
     catch (e) { this.status = e.message; this.room = null; }
     this.onChange();
@@ -61,11 +62,11 @@ export class HostSession {
       if (!slot.pid) {
         if (m.t !== 'hello') return;
         clearTimeout(timer);
-        if (m.v !== NET_VERSION || m.data !== this.game.dataHash) { link.send({ t: 'bye', why: 'Your game is a different version. Both players should reload the game (or update the app) and try again.' }); setTimeout(() => link.close(), 300); return; }
-        if (this.inGame) { link.send({ t: 'bye', why: 'That game has already started.' }); setTimeout(() => link.close(), 300); return; }
-        if (this.links.size + 1 >= this.maxPlayers) { link.send({ t: 'bye', why: `That game is full (${this.maxPlayers} players).` }); setTimeout(() => link.close(), 300); return; }
+        if (m.v !== NET_VERSION || m.data !== this.game.dataHash) { link.send({ t: 'bye', why: $x('Your game is a different version. Both players should reload the game (or update the app) and try again.') }); setTimeout(() => link.close(), 300); return; }
+        if (this.inGame) { link.send({ t: 'bye', why: $x('That game has already started.') }); setTimeout(() => link.close(), 300); return; }
+        if (this.links.size + 1 >= this.maxPlayers) { link.send({ t: 'bye', why: $x('That game is full ({0} players).', this.maxPlayers) }); setTimeout(() => link.close(), 300); return; }
         slot.pid = 'p' + this.nextPid++;
-        this.links.set(slot.pid, { link, pid: slot.pid, name: String(m.name || 'Player').slice(0, 18), classId: this.game.data.classes[m.classId] ? m.classId : Object.keys(this.game.data.classes)[0], profile: m.profile || {}, ready: false });
+        this.links.set(slot.pid, { link, pid: slot.pid, name: String(m.name || $t('Player')).slice(0, 18), classId: this.game.data.classes[m.classId] ? m.classId : Object.keys(this.game.data.classes)[0], profile: m.profile || {}, ready: false });
         link.send({ t: 'welcome', pid: slot.pid });
         this.broadcastLobby();
         this.game.sfx('build');
@@ -89,14 +90,14 @@ export class HostSession {
         if (!P) break;
         const prev = P.input || {}, news = !(m.q <= L.inQ); // the two lanes can overtake each other: only the newest movement counts
         if (news) { L.inQ = m.q; L.ack = m.ts >>> 0; L.ackAt = performance.now(); }
-        P.input = { mx: news ? +m.mx || 0 : prev.mx || 0, mz: news ? +m.mz || 0 : prev.mz || 0, autoAttack: news ? m.aa !== false : prev.autoAttack !== false, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au, stance: !!prev.stance || !!m.st };
+        P.input = { mx: news ? +m.mx || 0 : prev.mx || 0, mz: news ? +m.mz || 0 : prev.mz || 0, autoAttack: news ? m.aa !== false : prev.autoAttack !== false, block: news ? !!m.bl : !!prev.block, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au, stance: !!prev.stance || !!m.st };
         break;
       }
       case 'lp': { if (this.inGame && w && !w.over) w.pickLevel(w.players.get(pid), +m.c); break; }
       case 'cmd': {
         if (!this.inGame || !w || w.over) break;
         const err = this.game.runCommand(pid, m.c, m.a || []);
-        if (err) L.link.send({ t: 'err', m: err });
+        if (err) L.link.send({ t: 'err', m: toEnglish(err) });
         break;
       }
       case 'leave': this.dropPlayer(pid, 'left'); break;
@@ -110,11 +111,11 @@ export class HostSession {
     this.links.delete(pid);
     try { L.link.close(); } catch (e) { /* ignore */ }
     if (this.inGame && this.game.world && !this.game.world.over) this.game.world.removePlayer(pid); // the game shows its own message
-    else this.game.ui.toast(`${L.name} ${why === 'kicked' ? 'was removed' : 'left the game'}`, '', 2.5);
+    else this.game.ui.toast(`${L.name} ${why === 'kicked' ? $t('was removed') : $t('left the game')}`, '', 2.5);
     this.broadcastLobby();
   }
 
-  kick(pid) { const L = this.links.get(pid); if (L) { L.link.send({ t: 'bye', why: 'The host removed you from the game.' }); setTimeout(() => this.dropPlayer(pid, 'kicked'), 200); } }
+  kick(pid) { const L = this.links.get(pid); if (L) { L.link.send({ t: 'bye', why: $x('The host removed you from the game.') }); setTimeout(() => this.dropPlayer(pid, 'kicked'), 200); } }
 
   lobbyState() {
     const G = this.game, P = G.profile;
@@ -148,7 +149,7 @@ export class HostSession {
     if (!w || !this.inGame) return;
     for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false]; P.input.potion = [false, false]; P.input.aura = false; }
     const evs = events.filter((e) => e.k !== 'buffEnd');
-    if (evs.length) { const out = evs.map((e) => { const o = {}; for (const [k, v] of Object.entries(e)) o[k] = typeof v === 'number' ? r2(v) : v; return o; }); for (const L of this.links.values()) if (L.ev) L.ev.push(...out); }
+    if (evs.length) { const out = evs.map((e) => { const o = {}; for (const [k, v] of Object.entries(e)) o[k] = typeof v === 'number' ? r2(v) : toEnglish(v); return o; }); for (const L of this.links.values()) if (L.ev) L.ev.push(...out); }
     const rate = (this.game.data.game.coop && this.game.data.game.coop.snapshotRate) || 20;
     this.snapT -= dt;
     if (this.snapT > 0 && !w.over) return;
@@ -163,7 +164,7 @@ export class HostSession {
       const h = P.hero;
       if (L.link.sendFast(packMain(w.t, w.caverns.map((c) => c.hp), heroes, { mana: h.mana, fh: h.flask.hp, fm: h.flask.mana, pot: h.potCd || 0, shield: h.shield || 0, reserve: h.reserve || 0, ack: L.ack, age: L.ackAt ? performance.now() - L.ackAt : 0 }))) for (const b of packs) if (!L.link.sendFast(b)) break;
     }
-    if (w.over) { for (const L of this.links.values()) L.link.send({ t: 'over', over: w.over }); this.inGame = false; }
+    if (w.over) { for (const L of this.links.values()) L.link.send({ t: 'over', over: { ...w.over, what: toEnglish(w.over.what) } }); this.inGame = false; }
   }
 
   heroRows(w) { return [...w.players.values()].map((P) => { const h = P.hero; return { n: +P.pid.slice(1), x: h.x, z: h.z, f: h.face, hp: h.hp, fl: (h.invuln > 0 ? 1 : 0) | (h.dashT > 0 ? 2 : 0) }; }); }
@@ -194,11 +195,11 @@ export class HostSession {
     const put = (k, v, sig = v) => { const q = JSON.stringify(sig); if (L.sec[k] !== q) { L.sec[k] = q; r[k] = v; any = true; } };
     const add = (k, v) => { if (v.length) { r[k] = v; any = true; } };
     put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0);
-    { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? ws.cur.pattern : '', nx: ws.next ? { w: ws.next.wave, p: ws.next.pattern, b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
-    put('bf', w.buff ? { n: w.buff.name, c: w.buff.color, u: r2(w.buff.until) } : null);
-    { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? h.aura : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
+    { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? toEnglish(ws.cur.pattern) : '', nx: ws.next ? { w: ws.next.wave, p: toEnglish(ws.next.pattern), b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
+    put('bf', w.buff ? { n: toEnglish(w.buff.name), c: w.buff.color, u: r2(w.buff.until) } : null);
+    { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? [h.aura, h.aura2].filter(Boolean).join() : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
     put('mi', [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), Math.round(m.maxHp), m.decoy ? 1 : 0, m.classId || 0, m.r, m.name || 0, m.singing ? r1(m.songR || 9) : 0]), [...w.minions.values()].map((m) => [m.id, Math.round(m.maxHp), m.singing ? 1 : 0, r1(m.songR || 0)]));
-    put('me', { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, ac: P.attack, au: P.auraId || 0, mm: Math.round(P.hero.maxMana), lc: P.lvChoice || null, lt: P.lvTaken || [] });
+    put('me', { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, ac: P.attack, au: [P.auraId, P.auraId2].filter(Boolean).join() || 0, mm: Math.round(P.hero.maxMana), lc: P.lvChoice || null, lt: P.lvTaken || [] });
     put('tc', Object.fromEntries([...w.players.values()].filter((Q) => Q.towerCards).map((Q) => [Q.pid, Q.towerCards]))); // v37: level-up cards for towers (everyone's: a guest works out every tower himself)
     { // recharge times count down over there too: news only when one starts, jumps or ends early
       const cd = {}; let jump = false; for (const [k, v] of Object.entries(P.hero.cd)) if (v > 0 && k !== 'attack') { cd[k] = r2(v); const was = L.cd[k]; if (was === undefined || Math.abs(was - (v + w.t)) > 0.12) jump = true; }
@@ -230,7 +231,7 @@ export class HostSession {
 
   /** The host ends the game for everyone. */
   close() {
-    for (const L of this.links.values()) { try { L.link.send({ t: 'bye', why: 'The host closed the game.' }); L.link.close(); } catch (e) { /* ignore */ } }
+    for (const L of this.links.values()) { try { L.link.send({ t: 'bye', why: $x('The host closed the game.') }); L.link.close(); } catch (e) { /* ignore */ } }
     this.links.clear();
     for (const inv of this.invites) inv.cancel();
     this.invites = [];
@@ -254,7 +255,7 @@ export class ClientSession {
   }
 
   async joinByCode(code) {
-    this.status = 'Connecting…'; this.onChange();
+    this.status = $t('Connecting…'); this.onChange();
     const link = await joinRoom(code);
     this.attach(link);
   }
@@ -270,7 +271,7 @@ export class ClientSession {
   attach(link) {
     const G = this.game, P = G.profile;
     this.link = link;
-    this.status = 'Connected. Waiting for the host…';
+    this.status = $t('Connected. Waiting for the host…');
     link.onmessage = (m) => this.onMessage(m);
     link.onfast = (b) => { if (this.inGame && this.ready2) this.applyMovement(unpack(b)); };
     link.onclose = () => this.lost();
@@ -287,18 +288,18 @@ export class ClientSession {
       case 'start': this.start(m); break;
       case 'r': if (this.inGame) this.applyFacts(m); break;
       case 'err': G.ui.toast(m.m, '', 1.2); G.sfx('warning'); break;
-      case 'over': if (this.inGame) { this.inGame = false; G.world.over = { ...m.over, reason: m.over.reason === 'quit' ? 'host' : m.over.reason, why: m.over.reason === 'quit' ? 'The host ended the game.' : '', gems: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].gems) || {}, items: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].items) || [] }; } break;
+      case 'over': if (this.inGame) { this.inGame = false; G.world.over = { ...m.over, reason: m.over.reason === 'quit' ? 'host' : m.over.reason, why: m.over.reason === 'quit' ? $t('The host ended the game.') : '', gems: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].gems) || {}, items: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].items) || [] }; } break;
       default: break;
     }
   }
 
   lost() {
-    const G = this.game, why = this.byeWhy || 'The connection to the host was lost.';
+    const G = this.game, why = this.byeWhy || $t('The connection to the host was lost.');
     this.link = null;
     if (this.inGame && G.world && !G.world.over) {
       this.inGame = false;
       G.world.over = { reason: 'host', why, wave: G.world.wave, kills: G.world.kills, gems: { ...G.world.run.gems }, time: G.world.t, region: G.world.region.id, difficulty: G.world.difficulty, night: G.world.night, coop: true };
-    } else if (!this.inGame) { G.ui.toast('Disconnected', why, 4); G.leaveCoop(true); }
+    } else if (!this.inGame) { G.ui.toast($t('Disconnected'), why, 4); G.leaveCoop(true); }
   }
 
   // send the hero as it is now first: gems, items and skills may have changed since joining (an earlier run in this session) (v14 fix)
@@ -320,13 +321,13 @@ export class ClientSession {
   sendInput(inp, dt) {
     if (!this.link || !this.inGame) return;
     this.inT -= dt;
-    const one = inp.dash || inp.aura || inp.stance || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean));
-    const mx = r2(inp.mx), mz = r2(inp.mz), key = `${mx},${mz},${inp.autoAttack}`;
+    const one = inp.dash || inp.aura || inp.stance || inp.skill.some(Boolean) || (inp.potion && inp.potion.some(Boolean)) || !!inp.block !== !!this.lastBl; this.lastBl = !!inp.block; // (v43: block pressed or let go: on the sure lane)
+    const mx = r2(inp.mx), mz = r2(inp.mz), key = `${mx},${mz},${inp.autoAttack},${!!inp.block}`;
     if (key !== this.lastIn) { this.stay = 4; this.inT = Math.min(this.inT, 0); }
     if (!one && this.inT > 0) return;
     if (!one && this.stay <= 0 && !(mx || mz) && this.inT > -0.2) return;
     this.stay--; this.inT = 0.05; this.lastIn = key;
-    const m = { t: 'in', q: ++this.inQ, ts: Math.round(performance.now()), mx, mz, aa: inp.autoAttack };
+    const m = { t: 'in', q: ++this.inQ, ts: Math.round(performance.now()), mx, mz, aa: inp.autoAttack, bl: inp.block ? 1 : 0 };
     if (one) this.link.send({ ...m, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0, st: inp.stance ? 1 : 0 });
     else this.link.sendFast(JSON.stringify(m));
   }
@@ -341,13 +342,13 @@ export class ClientSession {
     const G = this.game, w = G.world, ws = w.waveState;
     if (r.wv !== undefined) { w.wave = r.wv; for (const P of w.players.values()) P.run.wave = r.wv; }
     if (r.kl !== undefined) w.kills = r.kl;
-    if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: r.ws.cur } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: r.ws.nx.p, boss: r.ws.nx.b } : null; }
+    if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: say(r.ws.cur) } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: say(r.ws.nx.p), boss: r.ws.nx.b } : null; }
     if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; g.dead = r.ga[i] === '2'; });
     if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb;
-    if (r.bf !== undefined) w.buff = r.bf ? { name: r.bf.n, color: r.bf.c, until: r.bf.u } : null;
+    if (r.bf !== undefined) w.buff = r.bf ? { name: say(r.bf.n), color: r.bf.c, until: r.bf.u } : null;
     if (r.hs) {
       const seen = new Set();
-      for (const [pid, maxHp, level, xp, dead, au, resp] of r.hs) { const P = w.players.get(pid); if (!P) continue; seen.add(pid); const h = P.hero; if (h.dead !== !!dead) h.jump = true; h.maxHp = maxHp; h.level = level; h.xp = xp; h.dead = !!dead; h.respawn = resp; h.aura = au || null; h.auraOn = !!au; }
+      for (const [pid, maxHp, level, xp, dead, au, resp] of r.hs) { const P = w.players.get(pid); if (!P) continue; seen.add(pid); const h = P.hero; if (h.dead !== !!dead) h.jump = true; h.maxHp = maxHp; h.level = level; h.xp = xp; h.dead = !!dead; h.respawn = resp; { const [a1, a2] = au ? String(au).split(',') : []; h.aura = a1 || null; h.aura2 = a2 || null; } h.auraOn = !!au; }
       for (const pid of [...w.players.keys()]) if (!seen.has(pid) && pid !== w.me) w.removePlayer(pid);
     }
     if (r.mi) {
@@ -355,7 +356,7 @@ export class ClientSession {
       for (const [id, owner, kind, x, z, maxHp, decoy, cls, rr, nm, song] of r.mi) { const m = w.minions.get(id) || { id, x, z, face: 0, hp: maxHp, sm: [] }; Object.assign(m, { owner, kind, maxHp, decoy: !!decoy, classId: cls || null, r: rr || 0.4, name: nm || null, merc: String(kind).startsWith('merc:'), singing: song ? 'song' : '', songR: song || 0 }); keep.set(id, m); }
       w.minions = keep;
     }
-    if (r.me) { const R = w.run, m = r.me; R.gold = m.g; R.stones = m.st; R.gems = m.gm || {}; R.kills = m.k; if (m.ac) w.P.attack = m.ac; w.hero.auraId = m.au || null; w.hero.maxMana = m.mm; w.lvMe = m.lc || null; w.lvTakenMe = m.lt || []; }
+    if (r.me) { const R = w.run, m = r.me; R.gold = m.g; R.stones = m.st; R.gems = m.gm || {}; R.kills = m.k; if (m.ac) w.P.attack = m.ac; { const [a1, a2] = m.au ? String(m.au).split(',') : []; w.hero.auraId = a1 || null; w.hero.auraId2 = a2 || null; } w.hero.maxMana = m.mm; w.lvMe = m.lc || null; w.lvTakenMe = m.lt || []; }
     if (r.cd) w.hero.cd = r.cd;
     if (r.tc) for (const [pid, c] of Object.entries(r.tc)) { const Q = w.players.get(pid); if (Q) { Q.towerCards = c; w.refreshTowerCards(Q); } }
     // monsters
@@ -382,7 +383,7 @@ export class ClientSession {
     if (r.gr) w.grounds = r.gr.map(([x, z, rr, dur, t, kind]) => ({ x, z, r: rr, dur, t, kind }));
     if (r.ca) w.caches = r.ca.map(([id, x, z, gem]) => ({ id, x, z, gem: gem || null }));
     if (r.d) { const old = new Map(w.drops.map((d) => [d.id, d])); w.drops = r.d.map(([id, mat, amount, x, z, age]) => { const d = old.get(id) || { id, mat, amount, x, z }; d.tx = x; d.tz = z; d.age = age; return d; }); }
-    this.events = (this.events || []).concat(r.ev || []);
+    this.events = (this.events || []).concat((r.ev || []).map((e) => { for (const k of ['name', 'text', 'pattern']) if (typeof e[k] === 'string') e[k] = say(e[k]); return e; })); // (v45: in this player's own language)
   }
 
   /** The fast lane: where things are at the host's time o.t. */
@@ -470,10 +471,11 @@ export class ClientSession {
     const ml = Math.hypot(inp.mx, inp.mz);
     h.moving = ml > 0.05;
     if (h.moving) {
-      const sp = P.stats.moveSpeed * Math.min(1, ml);
+      const sp = P.stats.moveSpeed * Math.min(1, ml) * w.backSlow(h);
       w.moveCircle(h, (inp.mx / ml) * sp * dt, (inp.mz / ml) * sp * dt, false);
-      h.face = Math.atan2(inp.mz, inp.mx);
+      if (!h.block) h.face = Math.atan2(inp.mz, inp.mx);
     }
+    if (h.block) w.guardTurn(h, dt);
     if (inp.dash && !(h.cd.dash > 0)) {
       const sk = this.game.data.skills.dash || { distance: 5, duration: 0.2 };
       let dx = inp.mx, dz = inp.mz;

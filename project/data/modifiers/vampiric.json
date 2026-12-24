@@ -11,9 +11,9 @@
     {
       "stat": "lifeLeech",
       "mode": "add",
-      "min": 0.01,
-      "max": 0.025
+      "perLevel": 0.001
     }
   ],
-  "prefix": "Vampiric"
+  "prefix": "Vampiric",
+  "gem": "ruby"
 }

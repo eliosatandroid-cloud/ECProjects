@@ -475,3 +475,49 @@ The drawing under the world map is `js/worldmap.js`.
   `drop.rock` / `drop.rock2` colour the cliff, `mountains[].color` / `color2` / `snow` the mountains and cave walls (`height`, `depth`, `gap` as before; `step` is no longer used).
 * **High Arc** (`data/towertree/rock_evo_higharc.json`): four effects per point, each can be changed: `range`, `damage`, `flight` (time in the air) and `deadZone` (metres).
 * **Line of fire**: tiles blocked by scenery stop shots; water, a drop, towers and the camp do not. Hail, bombs and thrown stones come from above and need no clear line.
+
+## v42 additions
+
+* **Items and gems** (`items` in `game.json`; explained in its `_readme`): `maxPerGem`, `drop`, `rarities` (colour by gem levels), `purify`, `merchant`, and `boost`: for every stat an item can have of its own, the gem that raises it and by how much a level.
+* **Modifiers** (`data/modifiers/*.json`): `gem` (its group), `effects: [{ stat, mode, perLevel }]` (one or more), `weight`, `minLevel` (from which item level it can be found; the wizard does not mind), `tags` (which items). `min` and `max` are gone.
+* An item in a save: `{ uid, base, mods: [{ id, lv }], boost: { stat: lv } }`. Nothing is rolled any more, so changing a number here changes every item in the game.
+* `mode`: `add` = on top of the hero's base number (for damage, speed, range ... the base is 1, so 0.05 = 5%); `mult` = joins the percentages of the hero tree. Move speed, health and armour in percent have to be `mult`.
+* `convertPhysicalFire` and the like: conversions add up to 1 (all of it); one item alone may go over: 1.2 = all of it, and a fifth more.
+* `armourPierceFlat`: armour points ignored (after the share of `armourPierce`).
+* `hero.back` in `game.json`: `slow`, `time`, `min` for a shield or bow drawn from the back; `backGrip` in an item file places it there.
+
+## v43 additions
+
+* **Blocking** (`js/block.js`; numbers in `game.json` > `hero.block`): `time`, `cooldown` (starts when the block ends), `perfect` (seconds in which nothing gets through), `slow`, `arc` / `maxArc` (degrees), `mana` (per blocked hit) and `less`: the share of a hit stopped by a `shield`, `dual` weapons, a `two`-handed weapon, `one` weapon.
+* **Stats for the tree or for items** (`mode: "add"`): `canBlock`, `blockTime`, `blockArc`, `blockFlat`, `blockMana`, `blockStep` (less slowing), `blockPerfect`, `blockStun`, `counterStrike`, `counterArc`; `skill_counter_strike_damage` and `skill_counter_strike_area` as for every skill.
+* **The Block branch**: `data/skilltree/block_*.json`, written by `python3 tools/gen_block.py` (running it again replaces edits made by hand). The wave itself: `data/skills/counter_strike.json` (`power` = times the basic attack, `range`, `arc`, `maxArc`, `waveTime`).
+* **Guard poses**: `data/animations/guard_shield`, `guard_dual`, `guard_one`, `guard_two` (swords, hammers), `guard_staff` (staffs, bows), `guard_lute`. The pose at the middle of the animation is held.
+* **Monster skill `whirl`**: `radius`, `time`, `turns`, `shots`, `speed`, `reach`, `size`, `damage` (times the monster's own), `away` (metres it flies off), `awayTime`, `model`, `color`.
+* **`"recolor": { "#old": "#new" }`** in a model with a `"base"` changes the base's colours (see `npc_wizard.json`).
+
+## v44 additions
+
+* **Class bonuses**: `"bonus"` in `data/classes/<class>.json` (code: `js/perks.js`). `name`, `icon` and `text` are what the player reads; the rest does the work and can be mixed freely:
+  `stats: [{ stat, mode, value }]` (any hero stat), `noPenalty: ["shield"]` (item kinds whose slower attacks or walking do not count), `overcast: 1` (extra share of the mana for a spell with its whole recharge still to go), `auras: 2`, `dualCrit: 0.2` (least crit chance with two weapons), `minions: 1` (more per cast and at most), `wrath: { name, damage, attackSpeed, time, color }`, `repairMana: 100` (mana for a tower from 0 to 100%).
+* **The guard's shield and the wind of the counterstrike** are drawn by one small shader (`FS_VEIL` in `js/gl/renderer.js`; `drawGuards` and `drawWind` in `js/render.js`). The wind takes its tint from `color` in `data/skills/counter_strike.json`.
+
+## v45 additions: languages
+
+Every text of the game is in one file per language, in `data/lang/`:
+
+| File | What it is |
+|---|---|
+| `data/lang/en.json` | every English text. Change one here, run `node tools/build.js`, and the English game changes |
+| `data/lang/yue.json` | the same list in Cantonese |
+
+Each file has three parts:
+
+- `"ui"`: buttons, menus and messages, found by their English phrase: `"Repair all {0}": "全部維修 {0}"`. `{0}`, `{1}` are numbers and names the game puts in; they may stand in another order or be left out.
+- `"data"`: names and descriptions, found by where they stand in `data/`: `"skills.fireball.name": "火球"` is the `name` in `data/skills/fireball.json`.
+- `"notes"` (optional): patch notes by version.
+
+**A new language** (say, Japanese): copy `en.json` to `ja.json`, change `code` to `"ja"`, `name` to `"日本語"`, `htmlLang` to `"ja"`, `order` to 3 (its place in the list) and keep `"cjk": true` for Chinese, Japanese or Korean fonts. Translate the right-hand sides. Build. It appears in the language list by itself; whatever is missing shows in English.
+
+**Keeping them complete**: every build brings `en.json` up to date with the game and says how many texts each other language misses. `tools/lang_todo.txt` lists them, and also the texts whose English changed after they were translated. A name or description changed in `data/` or with the editors wins over the one in `en.json`; until you build again, players in other languages see the old translation.
+
+**In code**: `$t('Buy for {0}', price)` shows a text; `$n('Head')` marks one that is looked up later with `$t`; `$x('Not enough mana')` is for messages made by the rules in `world.js` and `profile.js`: it stays English inside and `say()` shows it, so co-op players each read their own language. The editors are in English only.

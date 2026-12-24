@@ -155,6 +155,7 @@ export class ModelLibrary {
   compose(m) {
     const C = this.composed || (this.composed = new WeakMap()); let q = C.get(m); if (q) return q;
     const b = this.resolve(m.base) || { parts: [] }; q = { ...b, ...m, parts: JSON.parse(JSON.stringify(b.parts || [])).concat(m.parts || []) };
+    if (m.recolor) { const C = (c) => (c && m.recolor[String(c).toLowerCase()]) || c, paint = (L) => { for (const p of L || []) { if (p.color) p.color = C(p.color); if (p.fade) p.fade = C(p.fade); paint(p.children); } }; paint(q.parts); q.recolor = null; } // v43: "recolor": { "#old": "#new" } on top of a base
     const find = (L, n) => { for (const p of L || []) { if (p.name === n) return p; const f = find(p.children, n); if (f) return f; } return null; };
     (m.hold || []).forEach((h, i) => { const it = this.resolve(h.model), to = h.at && find(q.parts, h.at), part = { name: `held${i}`, pos: h.pos, rot: h.rot, children: (it && it.parts) || [] }; if (to) (to.children || (to.children = [])).push(part); else q.parts.push(part); });
     C.set(m, q); return q;
@@ -285,7 +286,7 @@ export class ModelLibrary {
     const im = this.build(base.model);
     im.root.isHeld = true;
     // v19: a shield in the Back slot hangs flat across the back ("backGrip" in the item, else a default)
-    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : base.grip;
+    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : slot === 'quiver' && base.kind === 'bow' ? base.backGrip || { pos: [-0.1, 0.02, -0.1], rot: [-35, 90, 0] } : base.grip; // v42: a bow slung across it
     im.root.pos = g.pos.slice();
     im.root.rot = g.rot.map((d) => d * deg);
     im.root.gripRot = im.root.rot.slice(); im.root.gripPos = im.root.pos.slice(); im.root.carry = base.carry || null; im.root.sparks = (im.spec && im.spec.emitters) || null; // (carry: this item's own numbers for "carry" in motion.json)

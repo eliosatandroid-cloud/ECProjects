@@ -11,9 +11,9 @@
     {
       "stat": "critDamage",
       "mode": "add",
-      "min": 0.1,
-      "max": 0.3
+      "perLevel": 0.03
     }
   ],
-  "prefix": "Deadly"
+  "prefix": "Deadly",
+  "gem": "ruby"
 }

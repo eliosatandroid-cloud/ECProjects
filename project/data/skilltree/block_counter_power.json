@@ -1,0 +1,26 @@
+{
+  "id": "block_counter_power",
+  "branch": "block",
+  "name": "Heavier Answer",
+  "icon": "art/icons/set/fist.svg",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_counter_strike_damage",
+      "mode": "add",
+      "perPoint": 0.12
+    }
+  ],
+  "description": "+12% counterstrike damage per point.",
+  "requires": [
+    "block_counter"
+  ]
+}

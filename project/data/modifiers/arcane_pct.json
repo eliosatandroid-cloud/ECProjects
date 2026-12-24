@@ -12,10 +12,10 @@
   "effects": [
     {
       "stat": "arcaneDamage",
-      "mode": "mult",
-      "min": 0.05,
-      "max": 0.14
+      "mode": "add",
+      "perLevel": 0.05
     }
   ],
-  "suffix": "of the Arcane"
+  "suffix": "of the Arcane",
+  "gem": "amethyst"
 }

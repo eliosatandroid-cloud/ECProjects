@@ -1,0 +1,27 @@
+{
+  "id": "block_perfect",
+  "branch": "block",
+  "name": "Perfect Timing",
+  "icon": "art/icons/set/target.svg",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockPerfect",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The moment in which nothing gets through lasts 0.02 seconds longer per point (0.25 to begin with).",
+  "requires": [
+    "block_time"
+  ],
+  "maxPoints": 10
+}

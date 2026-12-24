@@ -22,8 +22,8 @@
   "stats": [
     {
       "stat": "attackDamage",
-      "mode": "mult",
-      "value": 0.3182
+      "mode": "add",
+      "value": 0.25
     },
     {
       "stat": "attackSpeed",
@@ -32,25 +32,25 @@
     },
     {
       "stat": "attackRange",
-      "mode": "mult",
-      "value": 0.225
+      "mode": "add",
+      "value": 0.25
     },
     {
       "stat": "attackArc",
       "mode": "add",
-      "value": 27
+      "value": 30
     },
     {
       "stat": "manaCost",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.3
     },
     {
       "stat": "convertPhysicalFire",
       "mode": "add",
-      "value": 0.5
+      "value": 1.2
     }
   ],
-  "description": "A burning two-handed sword: 50% of its physical damage becomes fire, and fire criticals set enemies alight. Slow, wide and hungry for mana.",
+  "description": "A burning two-handed sword: all of its physical damage becomes fire, and a fifth more on top. Fire criticals set enemies alight. Slow, wide and hungry for mana.",
   "minDropLevel": 12
 }

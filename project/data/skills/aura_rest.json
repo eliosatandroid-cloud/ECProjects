@@ -12,5 +12,5 @@
     "healFlat": 1.5,
     "healPct": 0.008
   },
-  "description": "Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura heals 1.5 health plus 0.8% of their health each second. Reserves 16 mana while on and drains 0.6 mana a second."
+  "description": "Aura (one at a time, a Bard can have two; turn it on or off in battle with the aura button). Every hero in the aura heals 1.5 health plus 0.8% of their health each second. Reserves 16 mana while on and drains 0.6 mana a second."
 }

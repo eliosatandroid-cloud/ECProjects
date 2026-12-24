@@ -11,9 +11,9 @@
     {
       "stat": "armour",
       "mode": "mult",
-      "min": 0.08,
-      "max": 0.18
+      "perLevel": 0.08
     }
   ],
-  "prefix": "Fortified"
+  "prefix": "Fortified",
+  "gem": "onyx"
 }

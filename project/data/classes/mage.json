@@ -15,5 +15,11 @@
     "moveSpeed": 5.3,
     "maxMana": 80,
     "manaRegen": 4.5
+  },
+  "bonus": {
+    "name": "Overcast",
+    "icon": "art/icons/set/mana.svg",
+    "text": "You can cast a spell while it still recharges, for extra mana: twice the mana right after casting, less the closer it is to ready.",
+    "overcast": 1
   }
 }

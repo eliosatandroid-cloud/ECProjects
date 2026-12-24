@@ -13,9 +13,9 @@
     {
       "stat": "seismicFlat",
       "mode": "add",
-      "min": 2,
-      "max": 6
+      "perLevel": 2
     }
   ],
-  "prefix": "Quaking"
+  "prefix": "Quaking",
+  "gem": "onyx"
 }

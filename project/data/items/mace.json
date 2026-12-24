@@ -29,7 +29,7 @@
     {
       "stat": "gainPhysicalSeismic",
       "mode": "add",
-      "value": 0.05
+      "value": 0.1
     }
   ],
   "description": "A one-handed flanged mace: knocks enemies back and punches through armour. Counts as a hammer for hammer skills.",

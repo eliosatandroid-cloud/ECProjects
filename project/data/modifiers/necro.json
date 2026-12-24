@@ -12,10 +12,10 @@
   "effects": [
     {
       "stat": "minionDamage",
-      "mode": "mult",
-      "min": 0.06,
-      "max": 0.15
+      "mode": "add",
+      "perLevel": 0.06
     }
   ],
-  "prefix": "Necrotic"
+  "prefix": "Necrotic",
+  "gem": "amethyst"
 }

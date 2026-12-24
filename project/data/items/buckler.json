@@ -27,9 +27,9 @@
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": 0.05
+      "value": -0.05
     }
   ],
-  "description": "A small round shield: blocks less, but you block and swing quicker.",
+  "description": "A small round shield: light on the arm, so you swing only a little slower.",
   "minDropLevel": 1
 }

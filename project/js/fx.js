@@ -241,7 +241,7 @@ export class FxLayer {
       } else if (R() < dt * f.rate) { const q = R() * TAU, u = rnd(0.5, 1.1) * f.circle * 0.8; this.sparkle(x + Math.cos(q) * u, 0.15, z + Math.sin(q) * u, c, 0.22, 1.1, 1.1); }
     };
     this.circles = [];
-    for (const P of w.players.values()) { const h = P.hero; if (h.dead || !h.aura) continue; const sk = w.data.skills[h.aura] || {}, f = C.auras[h.aura] || C.auras.default; sing(h.x, h.z, f, hexToRgb(f.color || sk.color || '#ffd56a'), (sk.radius || 9) * (1 + (w.skillMod ? w.skillMod(P, sk, 'area') : 0))); }
+    for (const P of w.players.values()) { const h = P.hero; if (h.dead) continue; for (const au of [h.aura, h.aura2]) { if (!au) continue; const sk = w.data.skills[au] || {}, f = C.auras[au] || C.auras.default; sing(h.x, h.z, f, hexToRgb(f.color || sk.color || '#ffd56a'), (sk.radius || 9) * (1 + (w.skillMod ? w.skillMod(P, sk, 'area') : 0))); } }
     for (const m of w.minions.values()) if (m.merc && !m.down && m.singing) { const v = sc.minionViews.get(m.id); if (v) sing(v.x, v.z, C.auras.song, hexToRgb(C.auras.song.color), m.songR || C.notes.mercenary); }
     // move
     const L = this.L; this.L = [];

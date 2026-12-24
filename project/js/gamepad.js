@@ -2,11 +2,13 @@
 // In battle:
 //   left stick: move · A / Cross: dodge · X / Square: skill 1 · Y / Triangle: skill 2 · B / Circle: skill 3
 //   RB / R1: skill 4 · LB / L1: aura on / off · LT / L2: health potion · RT / R2: mana potion
+//   right stick (pushed any way, or pressed): block while held
 //   D-pad left / right: turn the view · D-pad up: call the next wave · D-pad down: repair all
 //   Back / Select / Share: build mode · Start / Options: pause · in the village, A opens the board, shop, wizard or tavern you stand next to
 // Build mode: the chosen tower's ghost sits two tiles in front of the hero; A builds it there, LB / RB pick another
 //   tower, B or Back leaves build mode.
 // Menus (and the level-up grid): the left stick or D-pad moves between buttons, A presses, B goes back.
+import { $t } from './lang.js';
 
 const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 
@@ -17,7 +19,7 @@ export class Gamepads {
     this.connected = false;
     this.navT = 0; // menu: time until the held stick moves the focus again
     this.focus = null;
-    window.addEventListener('gamepadconnected', (e) => { this.connected = true; this.game.ui.toast('Controller connected', `${(e.gamepad.id || '').replace(/\(.*\)/, '').trim().slice(0, 40)} · see Settings → Controls`, 2.4); document.body.classList.add('pad'); });
+    window.addEventListener('gamepadconnected', (e) => { this.connected = true; this.game.ui.toast($t('Controller connected'), $t('{0} · see Settings → Controls', (e.gamepad.id || '').replace(/\(.*\)/, '').trim().slice(0, 40)), 2.4); document.body.classList.add('pad'); });
     window.addEventListener('gamepaddisconnected', () => { this.connected = [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean); if (!this.connected) document.body.classList.remove('pad'); });
   }
 
@@ -38,7 +40,7 @@ export class Gamepads {
     const S = this.game.profile.settings;
     const p = this.connected && S.gamepad !== false ? this.pad() : null;
     const inp = this.game.input;
-    if (!p) { inp.padMove = null; return; }
+    if (!p) { inp.padMove = null; inp.padBlock = false; return; }
     const now = p.buttons.map((b) => b.pressed || b.value > 0.5);
     const before = this.prev || [];
     const hit = (k) => now[k] && !before[k]; // pressed this frame
@@ -49,7 +51,7 @@ export class Gamepads {
     if (l < dz) { lx = 0; ly = 0; } else { const k = Math.min(1, (l - dz) / (1 - dz)) / l; lx *= k; ly *= k; }
     const g = this.game, ui = g.ui;
     const inMenu = g.state !== 'play' || ui.lvOpen || ui.popOpen;
-    if (inMenu) { inp.padMove = null; this.menu(dt, hit, now, lx, ly); return; }
+    if (inMenu) { inp.padMove = null; inp.padBlock = false; this.menu(dt, hit, now, lx, ly); return; }
     this.clearFocus();
     inp.padMove = lx || ly ? { x: lx, y: ly } : null;
     if (g.buildMode) { // build mode
@@ -61,6 +63,7 @@ export class Gamepads {
       return;
     }
     if (hit(BTN.A)) { if (g.world && g.world.village && g.nearStation()) g.interact(); else inp.dashQueued = true; } // in the village, A talks to whoever you stand next to
+    inp.padBlock = now[BTN.RS] || Math.hypot(p.axes[2] || 0, p.axes[3] || 0) > 0.5; // v43
     if (hit(BTN.X)) inp.skillQueued[0] = true;
     if (hit(BTN.Y)) inp.skillQueued[1] = true;
     if (hit(BTN.B)) inp.skillQueued[2] = true;
@@ -99,7 +102,7 @@ export class Gamepads {
     const k = Math.max(0, list.findIndex((t) => t.id === g.buildMode.type));
     const next = list[(k + dir + list.length) % list.length];
     g.buildMode = { type: next.id }; g.lastBuild = next.id;
-    g.ui.panelKey = ''; g.ui.toast(`${next.icon && !/\.(svg|png|jpe?g|webp|gif)$/i.test(next.icon) ? next.icon : ''} ${next.name}`, 'A: build in front of your hero', 1);
+    g.ui.panelKey = ''; g.ui.toast(`${next.icon && !/\.(svg|png|jpe?g|webp|gif)$/i.test(next.icon) ? next.icon : ''} ${next.name}`, $t('A: build in front of your hero'), 1);
   }
 
   /* ------------------------------------------------------------ menus: move the focus between buttons */

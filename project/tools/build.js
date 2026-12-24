@@ -26,6 +26,7 @@ function walk(dir, out = []) {
   return out;
 }
 
+(async () => {
 /* ---------- 1 + 2: data index and bundle ---------- */
 const dataFiles = walk('data').filter((p) => p.endsWith('.json') && !/data\/(index|bundle)\.json$/.test(p)).sort();
 const files = {};
@@ -35,6 +36,7 @@ for (const p of dataFiles) {
   try { files[key] = JSON.parse(read(p)); } catch (e) { errors.push(`${p}: ${e.message}`); }
 }
 if (errors.length) { console.error('JSON errors:\n  ' + errors.join('\n  ')); process.exitCode = 1; }
+await require('./lang').sync(files); // v45: data/lang/en.json is brought up to date, and what the other languages still miss is listed
 fs.writeFileSync(path.join(ROOT, 'data/index.json'), JSON.stringify(Object.keys(files)));
 // v18: picture icons and textures ("icon": "art/icons/x.svg", "texture": "art/textures/y.svg") go into the bundle as data: URLs,
 // so the offline file and the packed web build need no extra files (?dev mode still loads them from the folder)
@@ -130,3 +132,4 @@ fs.writeFileSync(out, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8
 console.log(`data: ${dataFiles.length} files -> data/bundle.bin (${(fs.statSync(path.join(ROOT, 'data/bundle.bin')).size / 1024).toFixed(0)} KB)`);
 console.log(`sw.js: ${appFiles.length} files, version ${version}`);
 console.log(`offline: ${rel(out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${(html.length / 1024).toFixed(0)} KB unpacked)`);
+})().catch((e) => { console.error(e); process.exit(1); });

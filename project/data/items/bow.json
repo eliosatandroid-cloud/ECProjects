@@ -23,9 +23,19 @@
     {
       "stat": "attackDamage",
       "mode": "mult",
-      "value": 0.15
+      "value": 0.1
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.05
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.1
     }
   ],
-  "description": "A two-handed longbow: harder hitting, faster arrows.",
+  "description": "A two-handed longbow: its arrows hit harder, but it takes longer to draw and a little more mana.",
   "minDropLevel": 1
 }

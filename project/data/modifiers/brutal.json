@@ -9,10 +9,10 @@
   "effects": [
     {
       "stat": "damage",
-      "mode": "mult",
-      "min": 0.06,
-      "max": 0.16
+      "mode": "add",
+      "perLevel": 0.06
     }
   ],
-  "prefix": "Brutal"
+  "prefix": "Brutal",
+  "gem": "diamond"
 }

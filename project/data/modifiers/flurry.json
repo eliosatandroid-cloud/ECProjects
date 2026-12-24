@@ -10,9 +10,9 @@
     {
       "stat": "extraHits",
       "mode": "add",
-      "min": 0.05,
-      "max": 0.15
+      "perLevel": 0.05
     }
   ],
-  "suffix": "of the Flurry"
+  "suffix": "of the Flurry",
+  "gem": "diamond"
 }

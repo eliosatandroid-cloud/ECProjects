@@ -22,20 +22,25 @@
   "stats": [
     {
       "stat": "attackDamage",
-      "mode": "mult",
+      "mode": "add",
       "value": 0.1
     },
     {
       "stat": "manaCost",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.2
     },
     {
       "stat": "convertPhysicalFire",
       "mode": "add",
       "value": 0.5
+    },
+    {
+      "stat": "critChance",
+      "mode": "add",
+      "value": 0.1
     }
   ],
-  "description": "A bow with a burning string: 50% of the physical damage of your arrows becomes fire. Skills cost a little more mana.",
+  "description": "A bow with a burning string: half of the physical damage of your arrows becomes fire, and they strike true more often. Attacks cost more mana.",
   "minDropLevel": 12
 }

@@ -12,10 +12,10 @@
   "effects": [
     {
       "stat": "coldDamage",
-      "mode": "mult",
-      "min": 0.05,
-      "max": 0.14
+      "mode": "add",
+      "perLevel": 0.05
     }
   ],
-  "suffix": "of Frost"
+  "suffix": "of Frost",
+  "gem": "sapphire"
 }

@@ -10,9 +10,9 @@
     {
       "stat": "maxHp",
       "mode": "add",
-      "min": 8,
-      "max": 20
+      "perLevel": 8
     }
   ],
-  "suffix": "of Vitality"
+  "suffix": "of Vitality",
+  "gem": "emerald"
 }

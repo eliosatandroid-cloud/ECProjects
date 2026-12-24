@@ -699,7 +699,7 @@ body.village .vprompt.hidden { display: none; }
 .doll .slot .ic.ghost { opacity: 0.28; filter: grayscale(1); }
 .doll .slot .nm { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doll .slot[style*="grid-area:head"], .doll .slot[style*="grid-area:back"] { border-style: solid; border-color: #565f78; }
-.doll .slot.slung::before { content: 'slung · ½'; position: absolute; top: 1px; left: 0; right: 0; font-size: 8.5px; color: #ffcf5a; }
+.doll .slot.slung::before { content: 'on the back'; position: absolute; top: 1px; left: 0; right: 0; font-size: 8.5px; color: #ffcf5a; }
 .doll .slot { position: relative; }
 @media (max-height: 520px), (max-width: 700px) { .doll { grid-template-rows: repeat(5, minmax(40px, 1fr)); gap: 3px; } .doll .slot .nm { display: none; } .doll .slot .ic { font-size: 17px; } }
 
@@ -751,3 +751,43 @@ body.village .vprompt.hidden { display: none; }
 .assign-btn .a-ic { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #14171f; font-size: 18px; } .assign-btn .a-ic .ic-img { width: 100%; height: 100%; border-radius: 50%; }
 .assign-btn small { font-size: 10.5px; white-space: nowrap; } .assign-btn.on { border-color: var(--gold); background: #3a3220; color: #ffe7a6; opacity: 1; } .assign-btn:disabled:not(.on) { opacity: 0.4; cursor: default; }
 .tab .ic-img { width: 20px; height: 20px; vertical-align: -5px; }
+
+/* v42: gems in items, the wizard's table */
+.gm { display: inline-block; font-weight: 700; } .gm svg, .gm img { width: 1em; height: 1em; vertical-align: -0.12em; }
+.mods .bad { color: #ff9c8a; } .mods small { opacity: 0.65; font-size: 11px; } .mods.gemmed div::before { content: ''; }
+.needs { font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; } .needs .nd { background: rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 1px 7px; }
+.low, .needs .nd.low small, .muted.low { color: #ff8d7a; }
+.wz-items { flex: 0 0 25%; } .wz-items .trade-grid { overflow: auto; } .wz-items .trade-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
+.wz-card { flex: 0 0 29%; width: auto; } .wz-card .inv-pic { height: 64px; } .wz-gem { flex: 1; width: auto; min-width: 0; }
+.wz-gem h3 { margin: 6px 0 2px; font-family: var(--display); color: #f4ead2; } .wz-gem h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+.wz-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.wz-tab { position: relative; display: flex; flex-direction: column; align-items: center; padding: 5px 2px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: #e8edf6; font-size: 17px; cursor: pointer; }
+.wz-tab b { font-size: 11px; font-weight: 600; } .wz-tab.on { border-color: var(--gold); background: rgba(240, 184, 78, 0.18); } .wz-tab.no { opacity: 0.35; }
+.wz-tab i { position: absolute; top: -4px; right: -2px; font: 700 10px/15px sans-serif; min-width: 15px; text-align: center; border-radius: 8px; background: #3d6be0; color: #fff; }
+.wz-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 4px 0; background: rgba(255, 255, 255, 0.045); border-radius: 9px; }
+.wz-row > div { flex: 1; min-width: 0; } .wz-row b { display: block; font-size: 13.5px; } .wz-row small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.3; } .wz-row .btn { flex: none; white-space: nowrap; min-height: 34px; }
+@media (max-width: 760px) { .wz-items, .wz-card { flex: none; } .wz-items { max-height: 180px; } }
+
+/* v43: the attack sign is the block button once Block is learned */
+#attack-ind.can-block { pointer-events: auto; cursor: pointer; width: 58px; height: 58px; right: 156px; bottom: 0; touch-action: none; }
+#attack-ind.can-block.weak { opacity: 1; } #attack-ind.can-block .ic { font-size: 25px; }
+.act .hold { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(0deg, rgba(70, 140, 255, 0.55), rgba(160, 210, 255, 0.65)); }
+.act.blocking { border-color: #a8d4ff; box-shadow: 0 0 16px rgba(130, 190, 255, 0.8); transform: scale(0.95); }
+.act.answer { border-color: #ffd98a; box-shadow: 0 0 20px rgba(255, 210, 110, 0.95); } .act.answer .hold { background: linear-gradient(0deg, rgba(255, 180, 60, 0.6), rgba(255, 226, 150, 0.7)); }
+.actions:has(#attack-ind.can-block) .aura-act { right: 220px; } .actions:has(#attack-ind.can-block) .stance-act { right: 270px; }
+
+/* v44: class bonuses, two songs, a spell cast early, mana repairs */
+.perk { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(255, 213, 106, 0.09); border: 1px solid rgba(255, 213, 106, 0.28); font-size: 12.5px; line-height: 1.35; color: #e6e0cf; } .perk b { color: var(--gold); } .perk .ic-img { width: 22px; height: 22px; flex: none; }
+.mods .freed { color: #8d95a5; text-decoration: line-through; } .mods .freed small { display: inline-block; text-decoration: none; color: #9fe08a; opacity: 1; }
+.act.skill.early { border-color: #a58bff; box-shadow: 0 0 12px rgba(150, 120, 255, 0.75); } .act.skill.early .key { color: #d9ccff; }
+.act.aura-act.two { width: 52px; height: 52px; } .act.aura-act.two > .ic, .act.aura-act .ic2 { position: absolute; margin: 0; left: 5px; top: 6px; transform: none; } .act.aura-act.two > .ic.ic2 { left: auto; right: 5px; top: 15px; } .act.aura-act.two .ic .ic-img { width: 23px; height: 23px; border-radius: 7px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); } .act.aura-act.two .key { margin-top: auto; }
+.btn.mana { border-color: #5f8fe8; color: #cfe0ff; }
+
+/* languages (v45) */
+.lang-pick { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.lang-sel { background: #232938; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; }
+.cjk { --ui: system-ui, -apple-system, "PingFang HK", "Noto Sans HK", "Noto Sans CJK HK", "Microsoft JhengHei", sans-serif; }
+.cjk .tagline { font-style: normal; }
+.title-mid .lang-pick { justify-content: center; }
+.cjk .logo span { font-size: 0.5em; }
+.cjk .logo { line-height: 1.12; }

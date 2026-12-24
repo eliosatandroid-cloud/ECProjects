@@ -2,51 +2,62 @@
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify } from './profile.js'; // v42
 import { nightOpen } from './night.js';
-import { canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, shieldOnBack } from './profile.js';
+import { WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
 const typeIcon = (D, t) => { const i = typeIconRaw(D, t); return i ? iconHtml(i) : ''; };
 import { cleanCode, qrSvg, scanQR } from './net.js';
+import { $t, $n, say, notesOf, orList, andList, langList, langCode, saveLang } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
 const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name));
-const STAT_NAMES = { lightRadius: 'Light radius', maxHp: 'Health', hpRegen: 'Health regen /s', moveSpeed: 'Move speed', armour: 'Armour', damage: 'Damage', attackSpeed: 'Basic attack speed', critChance: 'Crit chance (all)', critDamage: 'Crit damage', maxMana: 'Mana', manaRegen: 'Mana regen /s', manaOnHit: 'Mana per attack hit', manaOnKill: 'Mana per kill', manaCost: 'Basic attack mana cost ×', attackManaCost: 'Extra mana per basic attack', attackDamage: 'Basic attack damage', attackRange: 'Basic attack range', attackPower: 'Damage of attacks', attackCrit: 'Crit chance of attacks', attackCritDamage: 'Crit damage of attacks', attackArea: 'Area of attacks', attackCooldown: 'Recharge time of attacks', attackCost: 'Mana cost of attacks', basicCrit: 'Basic attack crit chance', spellDamage: 'Spell damage', spellCrit: 'Spell crit chance', spellCritDamage: 'Spell crit damage', spellArea: 'Spell area', spellCooldown: 'Spell recharge time', spellCost: 'Spell mana cost', clawSkill: 'Damage of claw skills', woundDuration: 'Wounded duration', woundPower: 'Crit chance against wounded', woundDamage: 'Damage to wounded', dodge: 'Dodge', dashDistance: 'Dash distance', cooldown: 'Dash cooldown', pickupRadius: 'Pick-up radius', goldFind: 'Gold find', stoneFind: 'Stone find', gemFind: 'Gem find', xpGain: 'Experience', startGold: 'Starting gold', cavernHp: 'Cavern health', cavernRegen: 'Cavern regen /s' };
+/** Single words the game looks up by itself (v45): kinds of damage, effects, gear and the tags of skills. */
+export const WORDS = [$n('physical'), $n('fire'), $n('cold'), $n('poison'), $n('arcane'), $n('lightning'), $n('seismic'), $n('Physical'), $n('Fire'), $n('Cold'), $n('Poison'), $n('Arcane'), $n('Lightning'), $n('Seismic'),
+  $n('stun'), $n('burn'), $n('chill'), $n('shock'), $n('disrupt'), $n('weaken'), $n('quake'), $n('cavern'), $n('sword'), $n('dagger'), $n('claw'), $n('mace'), $n('hammer'), $n('bow'), $n('staff'), $n('wand'), $n('doll'), $n('torch'), $n('tome'), $n('shield'), $n('instrument'), $n('quiver'),
+  $n('Area'), $n('Shield'), $n('Curse'), $n('Song'), $n('Minion'), $n('Projectile'), $n('Nova'), $n('Melee'), $n('Hammer'), $n('Spell'), $n('Freeze'), $n('Defence'), $n('Chill'), $n('Towers'), $n('Multi-hit'), $n('Summon'), $n('Claw'), $n('Wound'), $n('Duration'), $n('Bow'), $n('Buff'), $n('Roar'), $n('Movement'), $n('Dodge'), $n('Stun'), $n('Attack')];
+const STAT_NAMES = { lightRadius: $n('Light radius'), maxHp: $n('Health'), hpRegen: $n('Health regen /s'), moveSpeed: $n('Move speed'), armour: $n('Armour'), damage: $n('Damage'), attackSpeed: $n('Basic attack speed'), critChance: $n('Crit chance (all)'), critDamage: $n('Crit damage'), maxMana: $n('Mana'), manaRegen: $n('Mana regen /s'), manaOnHit: $n('Mana per attack hit'), manaOnKill: $n('Mana per kill'), manaCost: $n('Basic attack mana cost ×'), attackManaCost: $n('Extra mana per basic attack'), attackDamage: $n('Basic attack damage'), attackRange: $n('Basic attack range'), attackPower: $n('Damage of attacks'), attackCrit: $n('Crit chance of attacks'), attackCritDamage: $n('Crit damage of attacks'), attackArea: $n('Area of attacks'), attackCooldown: $n('Recharge time of attacks'), attackCost: $n('Mana cost of attacks'), basicCrit: $n('Basic attack crit chance'), spellDamage: $n('Spell damage'), spellCrit: $n('Spell crit chance'), spellCritDamage: $n('Spell crit damage'), spellArea: $n('Spell area'), spellCooldown: $n('Spell recharge time'), spellCost: $n('Spell mana cost'), clawSkill: $n('Damage of claw skills'), woundDuration: $n('Wounded duration'), woundPower: $n('Crit chance against wounded'), woundDamage: $n('Damage to wounded'), dodge: $n('Dodge'), dashDistance: $n('Dash distance'), cooldown: $n('Dash cooldown'), pickupRadius: $n('Pick-up radius'), goldFind: $n('Gold find'), stoneFind: $n('Stone find'), gemFind: $n('Gem find'), xpGain: $n('Experience'), startGold: $n('Starting gold'), cavernHp: $n('Cavern health'), cavernRegen: $n('Cavern regen /s') };
 
 const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
 /** A readable name for any stat (items and trees). */
+let skillNames = {}; // set by the UI: the skills of data/
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
 function statName(k) {
-  if (STAT_NAMES[k]) return STAT_NAMES[k];
+  if (STAT_NAMES[k]) return $t(STAT_NAMES[k]);
   let m;
-  if ((m = /^([a-z]+)Flat$/.exec(k))) return `Flat ${m[1]} damage`;
-  if ((m = /^(physical|fire|cold|poison|arcane|lightning|seismic)Damage$/.exec(k))) return `${m[1][0].toUpperCase() + m[1].slice(1)} damage`; // (v37)
-  if ((m = /^([a-z]+)CritPower$/.exec(k))) return `${m[1][0].toUpperCase() + m[1].slice(1)} crit power`;
-  if ((m = /^convert([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} → ${m[2].toLowerCase()}`;
-  if ((m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${m[1]} adds ${m[2].toLowerCase()}`;
-  if ((m = /^skill_([a-z_]+)_([a-z]+)$/.exec(k))) return `${m[1].replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}: ${{ damage: 'power', cooldown: 'recharge', duration: 'duration', area: 'area', mana: 'mana cost', count: 'count' }[m[2]] || m[2]}`;
-  return { minionDamage: 'Minion damage', minionLife: 'Minion health', minionRate: 'Minion attack speed', minionSpeed: 'Minion speed', lifeLeech: 'Life leech', lifeOnKill: 'Life per kill', armourPierce: 'Armour ignored', extraProj: 'Extra shots', extraHits: 'Extra hits', pierce: 'Pierce', attackArc: 'Wider swings (°)', splash: 'Shockwave' }[k] || k;
+  if ((m = /^([a-z]+)Flat$/.exec(k))) return $t('Flat {0} damage', $t(m[1]));
+  if ((m = /^(physical|fire|cold|poison|arcane|lightning|seismic)Damage$/.exec(k))) return $t('{0} damage', $t(cap1(m[1]))); // (v37)
+  if ((m = /^([a-z]+)CritPower$/.exec(k))) return $t('{0} crit power', $t(cap1(m[1])));
+  if ((m = /^convert([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return `${$t(m[1])} → ${$t(m[2].toLowerCase())}`;
+  if ((m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k))) return $t('{0} adds {1}', $t(m[1]), $t(m[2].toLowerCase()));
+  if ((m = /^skill_([a-z_]+)_([a-z]+)$/.exec(k))) return `${(skillNames[m[1]] || {}).name || cap1(m[1].replace(/_/g, ' '))}: ${{ damage: $t('power'), cooldown: $t('recharge'), duration: $t('duration'), area: $t('area'), mana: $t('mana cost'), count: $t('count') }[m[2]] || m[2]}`;
+  return { minionDamage: $t('Minion damage'), minionLife: $t('Minion health'), minionRate: $t('Minion attack speed'), minionSpeed: $t('Minion speed'), lifeLeech: $t('Life leech'), lifeOnKill: $t('Life per kill'), armourPierce: $t('Armour ignored'), armourPierceFlat: $t('Armour ignored (flat)'), extraProj: $t('Extra shots'), extraHits: $t('Extra hits'), pierce: $t('Pierce'), attackArc: $t('Wider swings (°)'), splash: $t('Shockwave') }[k] || k;
 }
 
 
+/** "Needs a sword" -> "sword" */
+const needShort = (n) => say(n).replace($t('Needs a {0}', ''), '');
 /** "sets on fire, up to 4.0 s (from 10% of the target's health)" plus the tree's bonuses. */
 function critEffectText(D, type, ce) {
   const T = (D.game.damageTypes || {})[type];
   if (!T || !T.crit) return '-';
   const C = T.crit, CE = D.game.critEffects || {}, pow = 1 + ((ce && ce.pow && ce.pow[type]) || 0), dur = (C.max || 1) * (1 + ((ce && ce.dur) || 0)) * pow;
-  let txt = `${C.text || C.effect}, up to ${dur.toFixed(1)} s`;
-  if (type === 'cold' && ce && ce.freeze) txt += ` · ${Math.round(ce.freeze * 100)}% freeze`;
-  if (type === 'seismic' && C.nova) txt += ` · nova chains ${(C.nova.chain || 0) + ((ce && ce.chain) || 0)}×`;
-  if (ce && ce.eff) txt += ` · crits count +${Math.round(ce.eff * 100)}% stronger`;
-  return `${txt} (full at ${Math.round((CE.full || 0.1) * 100)}% of the target's health)`;
+  let txt = $t('{0}, up to {1} s', C.text || C.effect, dur.toFixed(1));
+  if (type === 'cold' && ce && ce.freeze) txt += ` ${$t('· {0}% freeze', Math.round(ce.freeze * 100))}`;
+  if (type === 'seismic' && C.nova) txt += ` ${$t('· nova chains {0}×', (C.nova.chain || 0) + ((ce && ce.chain) || 0))}`;
+  if (ce && ce.eff) txt += ` ${$t('· crits count +{0}% stronger', Math.round(ce.eff * 100))}`;
+  return $t('{0} (full at {1}% of the target\'s health)', txt, Math.round((CE.full || 0.1) * 100));
 }
 
 export class UI {
   constructor(game) {
+    skillNames = game.data.skills;
     this.game = game;
     this.data = game.data; this.profile = game.profile;
     this.screen = 'boot';
@@ -64,6 +75,7 @@ export class UI {
 
   bind() {
     document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => this.show(b.dataset.go)));
+    document.querySelectorAll('.lang-pick').forEach((el) => { el.innerHTML = `<span>🌐</span>${this.langSelect()}`; this.wireLang(el); });
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
@@ -92,6 +104,9 @@ export class UI {
     $('rot-right').addEventListener('click', () => this.game.rotate(1));
     $('next-wave').addEventListener('click', () => this.game.callEarly());
     $('dash-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.dashQueued = true; });
+    { const b = $('attack-ind'), off = () => { this.game.input.blockBtn = false; }; // v43: held to block
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!b.classList.contains('can-block')) return; this.game.input.blockBtn = true; try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } });
+      for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, off); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
     $('panel').addEventListener('click', (e) => this.panelClick(e));
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
@@ -101,7 +116,7 @@ export class UI {
     $('aura-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.auraQueued = true; });
     $('stance-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.stanceQueued = true; });
     for (const [id, k] of [['pot-hp', 0], ['pot-mana', 1]]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.potionQueued[k] = true; });
-    $('save-new').addEventListener('click', () => { if (!confirm('Start a new hero? Your current hero stays saved under Heroes.')) return; saveProfile(this.P); newSave(); location.reload(); });
+    $('save-new').addEventListener('click', () => { if (!confirm($t('Start a new hero? Your current hero stays saved under Heroes.'))) return; saveProfile(this.P); newSave(); location.reload(); });
     // the phone keyboard's Done/Go key (or Enter) confirms the name too
     $('np-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('np-name').blur(); this.finishNewPlayer(); } });
     // co-op
@@ -111,9 +126,9 @@ export class UI {
     $('join-code').addEventListener('input', (e) => { e.target.value = cleanCode(e.target.value); });
     $('join-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.joinByCode(); });
     $('direct-go').addEventListener('click', () => this.directReply());
-    $('direct-paste').addEventListener('click', async () => { try { $('direct-in').value = await navigator.clipboard.readText(); } catch (e) { this.toast('Paste it into the box (long-press, Paste)', '', 2); } });
+    $('direct-paste').addEventListener('click', async () => { try { $('direct-in').value = await navigator.clipboard.readText(); } catch (e) { this.toast($t('Paste it into the box (long-press, Paste)'), '', 2); } });
     $('direct-scan').addEventListener('click', async () => { const t = await this.scan(); if (t) { $('direct-in').value = t; this.directReply(); } });
-    $('lobby-leave').addEventListener('click', () => { if (this.game.mode === 'host' && this.game.session && this.game.session.links.size && !confirm('Close the game for everyone?')) return; this.game.leaveCoop(false); this.show('coop'); });
+    $('lobby-leave').addEventListener('click', () => { if (this.game.mode === 'host' && this.game.session && this.game.session.links.size && !confirm($t('Close the game for everyone?'))) return; this.game.leaveCoop(false); this.show('coop'); });
     $('lobby-ready').addEventListener('click', () => { const S = this.game.session; if (S && S.role === 'client') S.setReady(!S.ready); });
     $('lobby-start').addEventListener('click', () => this.startCoop());
     $('invite-btn').addEventListener('click', () => this.makeInvite());
@@ -146,7 +161,7 @@ export class UI {
 
   walletHtml(only) {
     const mats = sorted(this.data.materials).filter((m) => m.kind === 'gem');
-    return `<span class="gem gold" title="Gold kept from battles (pays for refunds)">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
+    return `<span class="gem gold" title="${$t('Gold kept from battles (pays for refunds)')}">🪙${fmt(Math.floor(this.P.gold || 0))}</span>` + mats.map((m) => `<span class="gem" title="${esc(m.name)}"><span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>${fmt(this.P.gems[m.id] || 0)}</span>`).join('');
   }
 
   refreshWallets() { for (const id of ['title-wallet', 'regions-wallet', 'hero-wallet', 'towers-wallet', 'shop-wallet', 'wizard-wallet', 'tavern-wallet', 'mercs-wallet']) if ($(id)) $(id).innerHTML = this.walletHtml(); }
@@ -157,19 +172,19 @@ export class UI {
     this.refreshWallets();
     const t = this.P.totals, w = this.data.warnings;
     const step = this.setupStep();
-    $('title-hello').textContent = this.P.name ? `Commander ${this.P.name}` : '';
+    $('title-hello').textContent = this.P.name ? $t('Commander {0}', this.P.name) : '';
     if (this.P.name) {
       const bt = buildTitle(this.data, this.P), pw = heroPower(this.data, this.P, this.P.classId);
       const dots = bt.gems.map((g) => { const m = this.data.materials[g] || {}; return `<span style="color:${m.color}">${iconHtml(m.icon, '♦')}</span>`; }).join('');
-      $('title-build').innerHTML = `${esc(bt.title)} <span class="gems">${dots}</span><small>⚔ ${pw.dps.toFixed(1)} DPS · Strength ${pw.strength.toFixed(3)}</small>`;
+      $('title-build').innerHTML = `${esc(bt.title)} <span class="gems">${dots}</span><small>${$t('⚔ {0} DPS · Strength {1}', pw.dps.toFixed(1), pw.strength.toFixed(3))}</small>`;
     } else $('title-build').innerHTML = '';
     { // version and patch notes (data/game.json "version", "patchNotes")
       const G = this.data.game, notes = G.patchNotes || [];
-      $('title-patch').innerHTML = `<div class="ver">Version ${esc(G.version || '')}</div>` + notes.map((n, i) => `<div class="${i ? 'old' : ''}"><h4>${esc(n.version)}<small>${esc(n.title || '')}</small></h4><ul>${(n.notes || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+      $('title-patch').innerHTML = `<div class="ver">${$t('Version {0}', esc(G.version || ''))}</div>` + notes.map(notesOf).map((n, i) => `<div class="${i ? 'old' : ''}"><h4>${esc(n.version)}<small>${esc(n.title || '')}</small></h4><ul>${(n.notes || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
     }
-    let foot = step === 'hero' || step === 'towers' ? `<span class="warn">Spend your free ${step === 'hero' ? 'hero' : 'tower'} tree point before the first battle (press Play).</span><br>` : '';
-    foot += t.runs ? `Runs ${t.runs} · Best wave ${t.bestWave} · Monsters slain ${fmt(t.kills)}` : 'Defend the cavern: build towers on the tiles, collect what the monsters drop.';
-    if (w.length) foot += `<br><span class="warn">⚠ ${w.length} data warning${w.length > 1 ? 's' : ''} (see the browser console)</span>`;
+    let foot = step === 'hero' || step === 'towers' ? `<span class="warn">${$t('Spend your free {0} tree point before the first battle (press Play).', step === 'hero' ? $t('hero') : $t('tower'))}</span><br>` : '';
+    foot += t.runs ? $t('Runs {0} · Best wave {1} · Monsters slain {2}', t.runs, t.bestWave, fmt(t.kills)) : $t('Defend the cavern: build towers on the tiles, collect what the monsters drop.');
+    if (w.length) foot += `<br><span class="warn">${$t('⚠ {0} data warning{1} (see the browser console)', w.length, w.length > 1 ? 's' : '')}</span>`;
     $('title-foot').innerHTML = foot;
   }
 
@@ -187,20 +202,24 @@ export class UI {
     if (step === 'name') { this.show('newplayer'); return; }
     if (step === 'hero') { this.heroTab = 'tree'; this.show('hero'); }
     else { this.towerTab = 'all'; this.show('towers'); }
-    this.toast(step === 'hero' ? 'Free point: pick any open node in the hero tree' : 'Free point: pick any open node in a tower tree', 'It costs no gems', 3.5);
+    this.toast(step === 'hero' ? $t('Free point: pick any open node in the hero tree') : $t('Free point: pick any open node in a tower tree'), $t('It costs no gems'), 3.5);
   }
+
+  /** v45: pick a language; the game loads again with it. */
+  langSelect(off) { return `<select class="lang-sel" aria-label="Language"${off ? ' disabled' : ''}>${langList().map(([id, n]) => `<option value="${id}"${id === langCode() ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`; }
+  wireLang(root) { root.querySelectorAll('.lang-sel').forEach((el) => el.addEventListener('change', () => { saveLang(el.value); saveProfile(this.P); location.reload(); })); }
 
   renderNewPlayer() {
     const D = this.data;
     $('np-name').value = this.P.name || $('np-name').value || '';
-    $('np-classes').innerHTML = sorted(D.classes).map((c) => `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}"><h3>${esc(c.name)}</h3><div class="sub">${esc(c.title || '')}</div><p>${esc(c.description || '')}</p></div>`).join('');
-    $('np-classes').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { if (this.P.started) { this.toast('A hero keeps its class', 'Start a new hero under Heroes for another class', 2.5); return; } this.P.classId = el.dataset.cls; this.renderNewPlayer(); }));
+    $('np-classes').innerHTML = sorted(D.classes).map((c) => `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}"><h3>${esc(c.name)}</h3><div class="sub">${esc(c.title || '')}</div><p>${esc(c.description || '')}</p>${this.perkHtml(c)}</div>`).join('');
+    $('np-classes').querySelectorAll('.class-card').forEach((el) => el.addEventListener('click', () => { if (this.P.started) { this.toast($t('A hero keeps its class'), $t('Start a new hero under Heroes for another class'), 2.5); return; } this.P.classId = el.dataset.cls; this.renderNewPlayer(); }));
     this.game.preview.show($('np-preview'), 'class', this.P.classId);
   }
 
   finishNewPlayer() {
     const name = $('np-name').value.trim().slice(0, 18);
-    if (!name) { this.toast('Enter a name first', '', 1.5); $('np-name').focus(); return; }
+    if (!name) { this.toast($t('Enter a name first'), '', 1.5); $('np-name').focus(); return; }
     this.P.name = name;
     if (!this.P.started) { this.P.started = true; this.P.free = { hero: 1, towers: 1 }; this.P.inventory = null; ensureInventory(this.data, this.P); }
     saveProfile(this.P);
@@ -250,11 +269,11 @@ export class UI {
     const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${vh}" preserveAspectRatio="xMidYMid meet" class="wmap">
       ${mapArt()}
       <g class="roads">${roads}</g>
-      <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">Haven</text></g>
+      <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">${$t('Haven')}</text></g>
       <g class="nodes">${nodes}</g>
       <g class="compass" transform="translate(95 57)"><circle r="2.4"/><path d="M0 -2 L0.6 0 L0 2 L-0.6 0 Z"/><text y="-2.8">N</text></g>
     </svg>`;
-    $('world-map').innerHTML = svg + `<div class="wm-zoom"><button class="btn round" data-wz="1" title="Zoom in">+</button><button class="btn round" data-wz="-1" title="Zoom out">−</button><button class="btn round" data-wz="0" title="Whole map">⤢</button></div>`;
+    $('world-map').innerHTML = svg + `<div class="wm-zoom"><button class="btn round" data-wz="1" title="${$t('Zoom in')}">+</button><button class="btn round" data-wz="-1" title="${$t('Zoom out')}">−</button><button class="btn round" data-wz="0" title="${$t('Whole map')}">⤢</button></div>`;
     this.wireMapZoom();
     for (const g of $('world-map').querySelectorAll('.node[data-id]')) g.addEventListener('click', () => {
       if (this.mapDragged) return; // the end of a drag, not a click
@@ -265,14 +284,14 @@ export class UI {
     });
     // the mission card
     const f = D.regions[this.mapFocus], open = regionUnlocked(D, P, f);
-    const unlockTxt = f.soon ? 'Coming soon: this part of the campaign is still being made.'
-      : !open && f.unlock ? `🔒 Beat the wave ${f.unlock.wave || 10} boss in ${esc((D.regions[f.unlock.region] || {}).name || f.unlock.region)} to open this area.` : '';
+    const unlockTxt = f.soon ? $t('Coming soon: this part of the campaign is still being made.')
+      : !open && f.unlock ? `${$t('🔒 Beat the wave {0} boss in {1} to open this area.', f.unlock.wave || 10, esc((D.regions[f.unlock.region] || {}).name || f.unlock.region))}` : '';
     const boss = (f.bosses || []).map((b) => (D.monsters[b] || {}).name || b).join(' or ');
     const card = $('mission-card');
-    card.innerHTML = `${f.campaign ? `<div class="mc-num">Mission ${f.campaign}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
-      ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>At night</b>: ${esc(this.nightNote())}. Lamps and fires show the towers what is coming.</p>` : ''}<p>${esc(f.description || '')}</p>
-      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length} ${Object.keys(f.gates || {}).length === 1 ? 'way in' : 'ways in'}</span>${f.defendPoints ? `<span class="warn">Defend ${f.defendPoints.length} points: lose one and it is over</span>` : ''}${f.tomb ? '<span>Tomb with treasure</span>' : ''}${boss ? `<span>Boss: ${esc(boss)}</span>` : ''}${best(f) ? `<span>Best wave ${best(f)}</span>` : ''}${cleared(f) >= 10 ? '<span class="ok">✓ Boss beaten</span>' : ''}${won(f.id + ':') ? '<span class="ok">✓ Portals destroyed</span>' : ''}${nightBest(f) ? `<span>🌙 Best wave ${nightBest(f)}</span>` : ''}${won(f.id + '~night:') ? '<span class="ok">✓ Night cleared</span>' : ''}</div>
-      ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : '<div class="mc-ready">Ready: set the difficulty below and press Start.</div>'}`;
+    card.innerHTML = `${f.campaign ? `<div class="mc-num">${$t('Mission {0}', f.campaign)}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
+      ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>${$t('At night')}</b>${$t(': {0}. Lamps and fires show the towers what is coming.', esc(this.nightNote()))}</p>` : ''}<p>${esc(f.description || '')}</p>
+      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
+      ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : `<div class="mc-ready">${$t('Ready: set the difficulty below and press Start.')}</div>`}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
     this.diff = Math.max(1, Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
@@ -320,7 +339,7 @@ export class UI {
   /** v35: is the picked mission set to night (and open at night)? */
   nightOn(id = this.regionSel || (this.P.last || {}).region) { return !!((this.P.last || {}).night && nightOpen(this.data, this.P, this.data.regions[id])); }
   coopNightOn() { return !!(this.coopNight && nightOpen(this.data, this.P, this.data.regions[this.coopRegion])); }
-  nightNote(short) { const N = this.data.game.night || {}; return short ? 'For every player' : `Towers see ${Math.round((1 - (N.towerRange === undefined ? 0.8 : N.towerRange)) * 100)}% less far in the dark · one more kind of monster joins in · monsters ${Math.round(((N.monsterHp || 1) - 1) * 100)}% tougher · ${N.enchanted || 2}× the enchanted ones`; }
+  nightNote(short) { const N = this.data.game.night || {}; return short ? $t('For every player') : $t('Towers see {0}% less far in the dark · one more kind of monster joins in · monsters {1}% tougher · {2}× the enchanted ones', Math.round((1 - (N.towerRange === undefined ? 0.8 : N.towerRange)) * 100), Math.round(((N.monsterHp || 1) - 1) * 100), N.enchanted || 2); }
 
   /** The save keeps the map and difficulty picked last (also before a run is started). */
   rememberPick() { this.P.last = { ...(this.P.last || {}), region: this.regionSel, difficulty: this.diff }; saveProfile(this.P); }
@@ -330,12 +349,12 @@ export class UI {
     $('diff-val').textContent = this.diff;
     $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= 1; $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
     const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
-    $('diff-note').textContent = `Map ${Math.round(size)} m · Monsters +${Math.round((D.hp || 0) * (this.diff - 1) * 100)}% HP · Drops +${Math.round((D.rewards || 0) * (this.diff - 1) * 100)}%` + (this.diff > 1 ? ` · Each monster: ${this.diff}% resistance spread at random over 8 kinds` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` · Reach wave ${D.unlockWave || 10} to unlock ${this.diff + 1}` : '');
-    { const on = this.P.settings.roguelike === true; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? 'Run-only cards at each level' : 'Levels only raise basic stats'; }
-    { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? 'No night here' : !open ? `Beat the wave ${(this.data.game.night || {}).from || 10} boss first` : on ? 'Darker and harder' : 'Play it after dark'; }
+    $('diff-note').textContent = $t('Map {0} m · Monsters +{1}% HP · Drops +{2}%', Math.round(size), Math.round((D.hp || 0) * (this.diff - 1) * 100), Math.round((D.rewards || 0) * (this.diff - 1) * 100)) + (this.diff > 1 ? ` ${$t('· Each monster: {0}% resistance spread at random over 8 kinds', this.diff)}` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` ${$t('· Reach wave {0} to unlock {1}', D.unlockWave || 10, this.diff + 1)}` : '');
+    { const on = this.P.settings.roguelike === true; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? $t('Run-only cards at each level') : $t('Levels only raise basic stats'); }
+    { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? $t('No night here') : !open ? `${$t('Beat the wave {0} boss first', (this.data.game.night || {}).from || 10)}` : on ? $t('Darker and harder') : $t('Play it after dark'); }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
     const hp = $('hero-pick');
-    hp.innerHTML = `<span class="muted">Hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
+    hp.innerHTML = `<span class="muted">${$t('Hero')}</span><span class="chip sel">${esc(this.P.name)} · ${esc((this.data.classes[this.P.classId] || {}).name || '')}</span>`;
   }
 
   /** Extra enchanted monsters per wave (mission screen and co-op lobby): difficulty / 100 of them in all, the types are the player's pick. */
@@ -347,15 +366,15 @@ export class UI {
   renderEnchPicker(host, diff, sel, onChange) {
     const allow = Math.floor(diff / 100);
     if (!host) return;
-    if (allow < 1) { host.innerHTML = `<span class="muted">Extra enchanted monsters: from difficulty 100 (one per wave per 100 difficulty)</span>`; return; }
+    if (allow < 1) { host.innerHTML = `<span class="muted">${$t('Extra enchanted monsters: from difficulty 100 (one per wave per 100 difficulty)')}</span>`; return; }
     const cur = this.enchFor(sel, diff), used = Object.values(cur).reduce((a, b) => a + b, 0), D = this.data.game.damageTypes || {};
-    host.innerHTML = `<span class="muted">Extra enchanted per wave <b>${used} / ${allow}</b></span>` + TYPES.map((t) => {
+    host.innerHTML = `<span class="muted">${$t('Extra enchanted per wave')} <b>${used} / ${allow}</b></span>` + TYPES.map((t) => {
       const d = D[t] || {}, g = this.data.materials[d.gem] || {};
-      return `<span class="chip ench${cur[t] ? ' sel' : ''}" data-et="${t}" title="Tap: one more ${esc(d.name || t)}-enchanted monster each wave (drops ${esc(g.name || '')}). Hold or right-click: one fewer.">${iconHtml(d.icon, '')} ${cur[t] ? '×' + cur[t] : ''}</span>`;
-    }).join('') + (used ? '<span class="chip" data-et="clear">Clear</span>' : '');
+      return `<span class="chip ench${cur[t] ? ' sel' : ''}" data-et="${t}" title="${$t('Tap: one more {0}-enchanted monster each wave (drops {1}). Hold or right-click: one fewer.', esc(d.name || t), esc(g.name || ''))}">${iconHtml(d.icon, '')} ${cur[t] ? '×' + cur[t] : ''}</span>`;
+    }).join('') + (used ? `<span class="chip" data-et="clear">${$t('Clear')}</span>` : '');
     host.querySelectorAll('[data-et]').forEach((c) => {
       const t = c.dataset.et;
-      const change = (dv) => { const v = { ...cur }; if (t === 'clear') { onChange({}); return; } v[t] = Math.max(0, (v[t] || 0) + dv); if (!v[t]) delete v[t]; if (dv > 0 && used >= allow) { this.toast(`Only ${allow} extra per wave at difficulty ${diff}`, 'Tap Clear, or hold a type to take one away', 1.8); return; } onChange(v); };
+      const change = (dv) => { const v = { ...cur }; if (t === 'clear') { onChange({}); return; } v[t] = Math.max(0, (v[t] || 0) + dv); if (!v[t]) delete v[t]; if (dv > 0 && used >= allow) { this.toast($t('Only {0} extra per wave at difficulty {1}', allow, diff), $t('Tap Clear, or hold a type to take one away'), 1.8); return; } onChange(v); };
       c.addEventListener('click', () => change(1));
       c.addEventListener('contextmenu', (e) => { e.preventDefault(); change(-1); });
       let tm = 0; c.addEventListener('pointerdown', () => { tm = setTimeout(() => { tm = -1; change(-1); }, 500); });
@@ -406,24 +425,30 @@ export class UI {
     else { if (this.lastHeroTreeTab !== this.heroTab) { this.lastHeroTreeTab = this.heroTab; this.selHeroNode = null; this.heroBranch = null; } this.renderTree('hero'); }
   }
 
+  /** v44: what only this class can do. */
+  /** The auras picked in the tree (a Bard may have two). */
+  auraMax() { return ((this.data.classes[this.P.classId] || {}).bonus || {}).auras || 1; }
+  auraOnes() { const P = this.P, L = [...new Set([P.aura, P.aura2].filter((x) => x && this.data.skills[x]))]; return this.auraMax() > 1 ? L : L.filter((x) => x === P.aura); }
+  perkHtml(c) { const b = c && c.bonus; return b ? `<div class="perk">${iconHtml(b.icon, '★')} <span><b>${esc(b.name)}</b> ${esc(b.text)}</span></div>` : ''; }
+
   renderClasses() {
     const D = this.data;
     const cards = sorted(D.classes).filter((c) => c.id === this.P.classId).map((c) => {
       const st = heroStats(D, this.P, c.id);
       const basic = D.skills[heroAttack(D, this.P, c.id)];
       const forms = attackForms(D, this.P, c.id).slice(1).map((id) => D.skills[id]).filter(Boolean);
-      const skills = forms.length ? forms.map((s) => `${iconHtml(s.icon, '')} ${esc(s.name)}`) : ['<em>New forms in the first branch of the skill tree</em>'];
+      const skills = forms.length ? forms.map((s) => `${iconHtml(s.icon, '')} ${esc(s.name)}`) : [`<em>${$t('New forms in the first branch of the skill tree')}</em>`];
       const items = Object.values(heroEquip(D, this.P, c.id)).map((id) => D.items[id]).filter(Boolean);
       const bt = buildTitle(D, this.P), pw = heroPower(D, this.P, c.id);
       return `<div class="class-card${c.id === this.P.classId ? ' sel' : ''}" data-cls="${c.id}">
-        <h3>${esc(this.P.name || c.name)}</h3><div class="sub">${esc(bt.title)} · ${esc(c.name)}</div><p>${esc(c.description || '')}</p>
-        <div class="kv"><span>Best DPS</span><span>${pw.dps.toFixed(1)}</span><span>Strength</span><span>${pw.strength.toFixed(3)} <em class="muted">(DPS ÷ (health + regen))</em></span></div>
-        <div class="kv"><span>Health</span><span>${Math.round(st.maxHp)}</span><span>Armour</span><span>${Math.round(st.armour)}</span><span>Speed</span><span>${st.moveSpeed.toFixed(1)}</span><span>Mana</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>Attack</span><span>${basic ? `${iconHtml(basic.icon, '')} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>Forms</span><span>${skills.join('<br>')}</span></div>
+        <h3>${esc(this.P.name || c.name)}</h3><div class="sub">${esc(bt.title)} · ${esc(c.name)}</div><p>${esc(c.description || '')}</p>${this.perkHtml(c)}
+        <div class="kv"><span>${$t('Best DPS')}</span><span>${pw.dps.toFixed(1)}</span><span>${$t('Strength')}</span><span>${pw.strength.toFixed(3)} <em class="muted">${$t('(DPS ÷ (health + regen))')}</em></span></div>
+        <div class="kv"><span>${$t('Health')}</span><span>${Math.round(st.maxHp)}</span><span>${$t('Armour')}</span><span>${Math.round(st.armour)}</span><span>${$t('Speed')}</span><span>${st.moveSpeed.toFixed(1)}</span><span>${$t('Mana')}</span><span>${Math.round(st.maxMana)} · ${st.manaRegen.toFixed(1)}/s</span><span>${$t('Attack')}</span><span>${basic ? `${iconHtml(basic.icon, '')} ${esc(basic.name)} · 🔷${basic.mana || 0}` : '-'}</span><span>${$t('Forms')}</span><span>${skills.join('<br>')}</span></div>
         <div class="equip">${items.map((it) => `<div><b>${esc(it.name)}</b> <em>${esc((it.stats || []).map((s) => this.fxText(s)).join(', '))}</em></div>`).join('')}</div>
       </div>`;
     });
     const st = heroStats(D, this.P, this.P.classId);
-    const summary = Object.entries(STAT_NAMES).map(([k, n]) => {
+    const summary = Object.entries(STAT_NAMES).map(([k, n0]) => { const n = $t(n0);
       let v = st[k]; if (v === undefined || MASTERY_STAT.test(k)) return ''; // (the masteries have their own lines below)
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
       if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
@@ -432,32 +457,32 @@ export class UI {
     }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
       let o = '';
       for (const t of TYPES) {
-        if (st[t + 'Damage'] && Math.abs(st[t + 'Damage'] - 1) > 1e-6) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} damage</span><span>${Math.round(st[t + 'Damage'] * 100)}%</span>`;
-        const cp = st[t + 'CritPower']; if (cp) o += `<span>${typeIcon(D, t)} ${typeName(D, t)} crit power</span><span>+${Math.round(cp * 100)}%</span>`;
-        if (st[t + 'Flat']) o += `<span>${typeIcon(D, t)} Flat ${t} damage</span><span>+${st[t + 'Flat']}</span>`;
+        if (st[t + 'Damage'] && Math.abs(st[t + 'Damage'] - 1) > 1e-6) o += `<span>${$t('{0} {1} damage', typeIcon(D, t), typeName(D, t))}</span><span>${Math.round(st[t + 'Damage'] * 100)}%</span>`;
+        const cp = st[t + 'CritPower']; if (cp) o += `<span>${$t('{0} {1} crit power', typeIcon(D, t), typeName(D, t))}</span><span>+${Math.round(cp * 100)}%</span>`;
+        if (st[t + 'Flat']) o += `<span>${$t('{0} Flat {1} damage', typeIcon(D, t), $t(t))}</span><span>+${st[t + 'Flat']}</span>`;
       }
       // v24: the basic attack's own, then the two masteries
-      for (const [k, n] of [['basicCrit', '⚔ Basic attack crit chance'], ['attackPower', '🗡 Attack damage'], ['attackCrit', '🗡 Attack crit chance'], ['attackCritDamage', '🗡 Attack crit damage'], ['attackArea', '🗡 Attack area'], ['attackCooldown', '🗡 Attack recharge time'], ['attackCost', '🗡 Attack mana cost'], ['spellDamage', '📖 Spell damage'], ['spellCrit', '📖 Spell crit chance'], ['spellCritDamage', '📖 Spell crit damage'], ['spellArea', '📖 Spell area'], ['spellCooldown', '📖 Spell recharge time'], ['spellCost', '📖 Spell mana cost']]) if (st[k]) o += `<span>${n}</span><span>${st[k] > 0 ? '+' : '−'}${Math.round(Math.abs(st[k]) * 1000) / 10}%</span>`;
-      if (st.critEffect) o += `<span>Crit effect strength</span><span>+${Math.round(st.critEffect * 100)}%</span>`;
-      if (st.critDuration) o += `<span>Crit effect duration</span><span>+${Math.round(st.critDuration * 100)}%</span>`;
-      if (st.critFreeze) o += `<span>Cold crits freeze</span><span>${Math.round(st.critFreeze * 100)}%</span>`;
-      if (st.novaChain) o += `<span>Seismic nova chains</span><span>+${st.novaChain}</span>`;
-      if (st.extraHits) o += `<span>Extra hits</span><span>+${Math.round(st.extraHits * 100)}%</span>`;
-      if (st.extraProj) o += `<span>Extra shots</span><span>+${Math.round(st.extraProj * 100)}%</span>`;
-      if (st.pierce) o += `<span>Pierce</span><span>+${Math.round(st.pierce * 100)}%</span>`;
-      if (st.splash) o += `<span>Shockwave</span><span>${st.splash.toFixed(2)} m</span>`;
-      if (st.attackArc) o += `<span>Wider swings</span><span>+${st.attackArc}°</span>`;
+      for (const [k, n] of [['basicCrit', $t('⚔ Basic attack crit chance')], ['attackPower', $t('🗡 Attack damage')], ['attackCrit', $t('🗡 Attack crit chance')], ['attackCritDamage', $t('🗡 Attack crit damage')], ['attackArea', $t('🗡 Attack area')], ['attackCooldown', $t('🗡 Attack recharge time')], ['attackCost', $t('🗡 Attack mana cost')], ['spellDamage', $t('📖 Spell damage')], ['spellCrit', $t('📖 Spell crit chance')], ['spellCritDamage', $t('📖 Spell crit damage')], ['spellArea', $t('📖 Spell area')], ['spellCooldown', $t('📖 Spell recharge time')], ['spellCost', $t('📖 Spell mana cost')]]) if (st[k]) o += `<span>${n}</span><span>${st[k] > 0 ? '+' : '−'}${Math.round(Math.abs(st[k]) * 1000) / 10}%</span>`;
+      if (st.critEffect) o += `<span>${$t('Crit effect strength')}</span><span>+${Math.round(st.critEffect * 100)}%</span>`;
+      if (st.critDuration) o += `<span>${$t('Crit effect duration')}</span><span>+${Math.round(st.critDuration * 100)}%</span>`;
+      if (st.critFreeze) o += `<span>${$t('Cold crits freeze')}</span><span>${Math.round(st.critFreeze * 100)}%</span>`;
+      if (st.novaChain) o += `<span>${$t('Seismic nova chains')}</span><span>+${st.novaChain}</span>`;
+      if (st.extraHits) o += `<span>${$t('Extra hits')}</span><span>+${Math.round(st.extraHits * 100)}%</span>`;
+      if (st.extraProj) o += `<span>${$t('Extra shots')}</span><span>+${Math.round(st.extraProj * 100)}%</span>`;
+      if (st.pierce) o += `<span>${$t('Pierce')}</span><span>+${Math.round(st.pierce * 100)}%</span>`;
+      if (st.splash) o += `<span>${$t('Shockwave')}</span><span>${st.splash.toFixed(2)} m</span>`;
+      if (st.attackArc) o += `<span>${$t('Wider swings')}</span><span>+${st.attackArc}°</span>`;
       // Fury (v14)
-      if (st.furyBurning) o += `<span>🔥 vs burning monsters</span><span>+${Math.round(st.furyBurning * 100)}%</span>`;
-      if (st.bloodlust) o += `<span>🩸 Bloodlust stacks</span><span>up to ${Math.floor(st.bloodlust)} (+${Math.floor(st.bloodlust) * 2}%), ${5 + (st.furyDuration || 0)} s</span>`;
-      if (st.critIgnite) o += `<span>💥 Crits ignite</span><span>${Math.round(st.critIgnite * 100)}%</span>`;
-      if (st.furyLowHp) o += `<span>😤 Under half health</span><span>+${Math.round(st.furyLowHp * 100)}%</span>`;
-      if (st.execute) o += `<span>🗡 vs monsters under 35%</span><span>+${Math.round(st.execute * 100)}%</span>`;
-      if (st.burnKillHeal) o += `<span>❤‍🔥 Heal per burning kill</span><span>${Math.round(st.burnKillHeal * 100)}% health</span>`;
-      for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${m[1]} → ${m[2].toLowerCase()}</span><span>+${Math.round(v * 100)}%</span>`; }
+      if (st.furyBurning) o += `<span>${$t('🔥 vs burning monsters')}</span><span>+${Math.round(st.furyBurning * 100)}%</span>`;
+      if (st.bloodlust) o += `<span>${$t('🩸 Bloodlust stacks')}</span><span>${$t('up to {0} (+{1}%), {2} s', Math.floor(st.bloodlust), Math.floor(st.bloodlust) * 2, 5 + (st.furyDuration || 0))}</span>`;
+      if (st.critIgnite) o += `<span>${$t('💥 Crits ignite')}</span><span>${Math.round(st.critIgnite * 100)}%</span>`;
+      if (st.furyLowHp) o += `<span>${$t('😤 Under half health')}</span><span>+${Math.round(st.furyLowHp * 100)}%</span>`;
+      if (st.execute) o += `<span>${$t('🗡 vs monsters under 35%')}</span><span>+${Math.round(st.execute * 100)}%</span>`;
+      if (st.burnKillHeal) o += `<span>${$t('❤‍🔥 Heal per burning kill')}</span><span>${$t('{0}% health', Math.round(st.burnKillHeal * 100))}</span>`;
+      for (const [k, v] of Object.entries(st)) { const m = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (m && v) o += `<span>${$t(m[1])} → ${$t(m[2].toLowerCase())}</span><span>+${Math.round(v * 100)}%</span>`; }
       return o;
     })();
-    $('hero-class').innerHTML = `<div class="class-layout"><div class="preview-box big" id="hero-preview"></div><div class="class-grid">${cards.join('')}</div></div><h3 style="font-family:var(--display);margin:12px 0 6px">${esc(D.classes[this.P.classId].name)} — all bonuses</h3><div class="kv" style="max-width:420px;background:var(--panel);padding:10px;border-radius:10px">${summary}</div><p class="muted">A hero keeps its class: for another class, start a new hero (main menu → Heroes). Change weapons in the Inventory.</p>`;
+    $('hero-class').innerHTML = `<div class="class-layout"><div class="preview-box big" id="hero-preview"></div><div class="class-grid">${cards.join('')}</div></div><h3 style="font-family:var(--display);margin:12px 0 6px">${$t('{0} — all bonuses', esc(D.classes[this.P.classId].name))}</h3><div class="kv" style="max-width:420px;background:var(--panel);padding:10px;border-radius:10px">${summary}</div><p class="muted">${$t('A hero keeps its class: for another class, start a new hero (main menu → Heroes). Change weapons in the Inventory.')}</p>`;
     this.game.preview.show($('hero-preview'), 'class', this.P.classId, heroEquip(D, this.P, this.P.classId));
   }
 
@@ -465,7 +490,7 @@ export class UI {
 
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
-    const D = this.data, PCT = new Set(['critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave']);
+    const D = this.data, PCT = new Set(['critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave', 'damage', 'attackDamage', 'attackSpeed', 'attackRange', 'lightRadius', 'flaskSize', 'minionDamage', 'minionLife', ...TYPES.map((t) => t + 'Damage')]);
     const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$|^(convert|gain)[A-Z]|CritPower$|^(armourPierce|pierce)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
@@ -476,38 +501,50 @@ export class UI {
   schoolHtml(sk) {
     if (!sk || !sk.school) return '';
     const both = sk.school === 'both', spell = schoolOf(sk) === 'spell', M = mastery(heroStats(this.data, this.P, this.P.classId), sk), pc = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 1000) / 10}%`;
-    const got = [[M.dmg, 'damage'], [M.crit, 'crit'], [M.critDmg, 'crit damage'], [M.area, 'area'], [M.cd, 'recharge time'], [M.cost, 'mana cost']].filter((x) => x[0]).map((x) => `${pc(x[0])} ${x[1]}`);
-    return `<div class="muted">${both ? '🗡📖 An attack and a spell: helped by <b>Attack Mastery</b> and <b>Spell Mastery</b>' : spell ? '📖 A spell: helped by <b>Spell Mastery</b>' : '🗡 An attack: helped by <b>Attack Mastery</b>'}${got.length ? ` (${got.join(', ')})` : ''}</div>`;
+    const got = [[M.dmg, $t('damage')], [M.crit, $t('crit')], [M.critDmg, $t('crit damage')], [M.area, $t('area')], [M.cd, $t('recharge time')], [M.cost, $t('mana cost')]].filter((x) => x[0]).map((x) => `${pc(x[0])} ${x[1]}`);
+    return `<div class="muted">${both ? `${$t('🗡📖 An attack and a spell: helped by')} <b>${$t('Attack Mastery')}</b> ${$t('and')} <b>${$t('Spell Mastery')}</b>` : spell ? `${$t('📖 A spell: helped by')} <b>${$t('Spell Mastery')}</b>` : `${$t('🗡 An attack: helped by')} <b>${$t('Attack Mastery')}</b>`}${got.length ? ` (${got.join(', ')})` : ''}</div>`;
   }
   skillTagsHtml(sk) {
     const P = this.P, D = this.data;
     const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
     const st = heroStats(D, P, P.classId), MA = mastery(st, sk), bits = [];
-    if (sk.damage) bits.push(`crit ${(((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1)}% × ${((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)}`);
+    if (sk.damage) bits.push($t('crit {0}% × {1}', (((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1), ((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)));
     const ail = 1 + MA.ail;
-    if (sk.slow) bits.push(`chills ${Math.round(sk.slow.amount * 100)}% for ${(sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)}s`);
-    if (sk.freeze) bits.push(`${Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100)}% to freeze for ${(sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)}s`);
-    if (sk.stun) bits.push(`stuns for ${(sk.stun * ail * (1 + pts('stun'))).toFixed(1)}s`);
+    if (sk.slow) bits.push($t('chills {0}% for {1}s', Math.round(sk.slow.amount * 100), (sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)));
+    if (sk.freeze) bits.push($t('{0}% to freeze for {1}s', Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100), (sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)));
+    if (sk.stun) bits.push($t('stuns for {0}s', (sk.stun * ail * (1 + pts('stun'))).toFixed(1)));
     { const T = (D.game.damageTypes || {})[sk.damageType || 'physical'], ap = pts('ailment'), ov = pts('overwhelm'), vir = pts('dot'); // v20
-      if (sk.damage && T && T.crit && T.crit.effect) bits.push(`crits ${esc(T.crit.effect)}${ap ? ` +${Math.round(ap * 100)}%` : ''}${ov ? ` · overwhelm +${Math.round(ov * 100)}%` : ''}`);
-      if (vir) bits.push(`poison +${Math.round(vir * 100)}% damage, ${Math.round(vir * 62.5)}% faster`); }
-    const tags = (sk.tags || []).map((t) => `<span class="sk-tag t-${esc(t.toLowerCase().replace(/[^a-z]/g, ''))}">${esc(t)}</span>`).join('');
+      if (sk.damage && T && T.crit && T.crit.effect) bits.push(`${$t('crits {0}', $t(T.crit.effect))}${ap ? ` +${Math.round(ap * 100)}%` : ''}${ov ? ` ${$t('· overwhelm +{0}%', Math.round(ov * 100))}` : ''}`);
+      if (vir) bits.push($t('poison +{0}% damage, {1}% faster', Math.round(vir * 100), Math.round(vir * 62.5))); }
+    const tags = (sk.tags || []).map((t) => `<span class="sk-tag t-${esc(t.toLowerCase().replace(/[^a-z]/g, ''))}">${esc($t(t))}</span>`).join('');
     return (tags ? `<div class="sk-tags">${tags}</div>` : '') + this.schoolHtml(sk) + (bits.length ? `<div class="muted">${bits.join(' · ')}</div>` : '');
   }
 
-  /** An item's card (inventory, shop): name in its rarity's colour, level, base stats and modifiers. */
+  /** A gem's sign in its colour. */
+  gemIcon(g) { const m = this.data.materials[g] || {}; return `<span class="gm" style="color:${m.color || '#fff'}">${iconHtml(m.icon, '♦')}</span>`; }
+  gemName(g) { return (this.data.materials[g] || {}).name || g; }
+  /** The gems of whoever wears an item (the mercenary's own tree counts too), so that a card shows what it really gives. */
+  gemsFor(it) { const P = this.P; return it.uid && mercWears(P, it.uid) ? mercGems(this.data, P) : spentGems(this.data, P); }
+
+  /** An item's card (inventory, shop, wizard): name in its colour, its own bonuses (with boosts) and its modifiers. v42 */
   itemCardHtml(it, extra = '') {
-    const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity);
-    const pic = this.itemPic(b);
-    const slotNames = slotsFor(D, b.id).map((x) => (EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]);
-    const atk = b.attack && D.skills[b.attack];
-    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · item level ${it.ilvl || 1} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? ' · two-handed' : ''}</div><div class="desc">${esc(b.description || '')}</div>` +
-      ((b.stats || []).length ? `<div class="mods base">${b.stats.map((x) => `<div>${esc(this.fxText(x))}</div>`).join('')}</div>` : '') +
-      ((it.mods || []).length ? `<div class="mods">${it.mods.map((m) => `<div style="color:${rarityOf(D, m.r).color}">${(m.fx || []).map((x) => esc(this.fxText(x, m.id))).join(', ')}</div>`).join('')}</div>` : '') +
-      (atk ? `<div class="desc">Attack: <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc(atk.damageType || 'physical')})</div>` : '') +
-      (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">Grants: <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') +
-      (b.kind === 'shield' ? '<div class="muted">Can also be slung on your <b>Back</b>: half its stats and modifiers, and shield skills still work (you draw it for the blow), with 50% longer cooldowns and half damage.</div>' : '') + extra;
+    const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity), spent = this.gemsFor(it), F = itemShare(D, it, spent), L = itemLevels(D, it);
+    const pic = this.itemPic(b), atk = b.attack && D.skills[b.attack];
+    const slotNames = slotsFor(D, b.id).map((x) => $t((EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]));
+    const part = (g) => (F[g] < 1 ? ` <span class="low">${$t('works at {0}%', Math.round(F[g] * 100))}</span>` : '');
+    const own = (b.stats || []).map((x) => { const lv = isDrawback(x) ? 0 : (it.boost || {})[x.stat] || 0, g = lv ? statGem(D, x.stat) : null; const free = noPenalty(D.classes[this.P.classId], b, x) && !(it.uid && mercWears(this.P, it.uid)); return `<div${free ? ' class="freed"' : isDrawback(x) ? ' class="bad"' : ''}>${esc(this.fxText(g ? { ...x, value: x.value + boostStep(D, x.stat) * lv } : x))}${g ? ` <small>${$t('{0} boost {1}{2}', this.gemIcon(g), lv, part(g))}</small>` : ''}${free ? ` <small>${$t('not for a {0}', esc((D.classes[this.P.classId] || {}).name))}</small>` : ''}</div>`; }).join('');
+    const mods = (it.mods || []).map((m) => { const g = (D.modifiers[m.id] || {}).gem; return `<div>${this.gemIcon(g)} ${this.modText(m)} <small>${$t('lv {0}{1}', m.lv, part(g))}</small></div>`; }).join('');
+    const need = Object.entries(L).map(([g, n]) => `<span class="nd${F[g] < 1 ? ' low' : ''}" title="${esc($t('{0} {1} levels in this item, {2} {3} gems spent', n, this.gemName(g), spent[g] || 0, this.gemName(g)))}">${this.gemIcon(g)}${n}${F[g] < 1 ? ` <small>(${spent[g] || 0}: ${Math.round(F[g] * 100)}%)</small>` : ''}</span>`).join('');
+    const low = Object.keys(L).filter((g) => F[g] < 1);
+    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? (' ' + $t('· two-handed')) : ''}</div><div class="desc">${esc(b.description || '')}</div>` +
+      (own ? `<div class="mods base">${own}</div>` : '') + (mods ? `<div class="mods gemmed">${mods}</div>` : '') +
+      (need ? `<div class="needs"><b>${$t('Needs')}</b> ${need}</div>${low.length ? `<div class="muted low">${$t('Spend more {0} in your hero tree: until then those gem levels work only in part.', esc(low.map((g) => this.gemName(g)).join(', ')))}</div>` : ''}` : '') +
+      (atk ? `<div class="desc">${$t('Attack:')} <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc($t(atk.damageType || 'physical'))})</div>` : '') +
+      (b.grantSkill && D.skills[b.grantSkill] ? `<div class="desc">${$t('Grants:')} <b>${esc(D.skills[b.grantSkill].name)}</b></div>` : '') +
+      (['shield', 'bow'].includes(b.kind) ? `<div class="muted">${$t('Can be carried on your')} <b>${$t('Back')}</b>${$t(': no bonuses from there, but {0} skills work at full strength. You draw it for them and walk slower until it is put away.', $t(b.kind))}</div>` : '') + extra;
   }
+  /** What a modifier gives, in words. */
+  modText(m) { return modEffects(this.data, m).map((x) => esc(this.fxText(x, m.id))).join(', '); }
   itemPic(b) { const url = this.game.itemIcons && this.game.itemIcons.get(b.id); return url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`; }
 
   /** A preview of its own for the mercenary drawer, so the hero preview beside it keeps showing (v13). */
@@ -529,43 +566,44 @@ export class UI {
     // v19: a paper doll: head on top, weapons beside the body, the back (quiver or a slung shield) below, rings and charms at the sides
     const AREA = { head: 'head', mainHand: 'main', offHand: 'off', body: 'body', hands: 'hands', feet: 'feet', quiver: 'back', ring1: 'ring1', ring2: 'ring2', charm1: 'ch1', charm2: 'ch2', charm3: 'ch3' };
     const HINT = { head: '⛑', mainHand: '⚔', offHand: '🛡', body: '👕', hands: '🧤', feet: '👢', quiver: '🎒', ring1: '💍', ring2: '💍', charm1: '✦', charm2: '✦', charm3: '✦' };
-    for (const [slot, name] of EQUIP_SLOTS) {
+    for (const [slot, name0] of EQUIP_SLOTS) { const name = $t(name0);
       const it = itemOf(eq[slot]), b = it && D.items[it.base];
-      slots += `<div style="grid-area:${AREA[slot] || 'auto'}" class="slot${slot === 'quiver' && b && b.kind === 'shield' ? ' slung' : ''}${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : `<span class="ic ghost">${HINT[slot] || '＋'}</span>`}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
+      slots += `<div style="grid-area:${AREA[slot] || 'auto'}" class="slot${slot === 'quiver' && b && b.kind !== 'quiver' ? ' slung' : ''}${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : `<span class="ic ghost">${HINT[slot] || '＋'}</span>`}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
     }
     let bag = '';
     for (let i = 0; i < BAG_SIZE; i++) {
       const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid), mw = it && mercWears(P, it.uid);
       bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${mw ? ' meq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(it.name || b.name)}" style="border-color:${rc(it)}">${this.itemPic(b)}<small style="color:${rc(it)}">${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
     }
-    let info = '<div class="muted">Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items have a rarity and random modifiers. Your mercenary\'s gear is in the pull-out tab on the right.</div>';
+    let info = `<div class="muted">${$t('Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items are found with gems in them; the wizard can set more. Your mercenary\'s gear is in the pull-out tab on the right.')}</div>`;
     const pick = sel && (sel.uid ? itemOf(sel.uid) : sel.merc ? itemOf(((M || {}).equip || {})[sel.slot]) : itemOf(eq[sel.slot]));
     const pb = pick && D.items[pick.base];
     if (pb) {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
       const tags = new Set([pb.kind]); if (pb.kind === 'mace') tags.add('hammer'); if (['sword', 'dagger', 'claw', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
-      info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">Lets you use: ${esc(skills.join(', '))}</div>` : '') + `<div class="muted">Sells for 🪙${sellPrice(D, pick)} at the merchant.</div>` +
-        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">Take off</button>` : mw ? `<button class="btn" id="inv-munequip">Take it off the mercenary</button>` : `<button class="btn primary" id="inv-equip">Equip</button>${M ? '<button class="btn" id="inv-mequip">Give to mercenary</button>' : ''}<button class="btn danger" id="inv-trash" title="Throw it away">🗑</button>`}</div>`);
+      info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">${$t('Lets you use: {0}', esc(skills.join(', ')))}</div>` : '') + `<div class="muted">${$t('Sells for 🪙{0} at the merchant.', sellPrice(D, pick))}</div>` +
+        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${['shield', 'bow'].includes(pb.kind) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
     }
     // the mercenary: a drawer that slides out of the right side
     const md = M && D.mercenaries[M.type];
     let merc = '';
     if (md) {
       let ms = '';
-      for (const [slot, name] of MERC_SLOTS) { const it = itemOf((M.equip || {})[slot]), b = it && D.items[it.base]; ms += `<div class="slot mslot${b ? ' filled' : ''}${sel && sel.merc && sel.slot === slot ? ' sel' : ''}" data-mslot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''}>${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`; }
+      for (const [slot, name0] of MERC_SLOTS) { const name = $t(name0), it = itemOf((M.equip || {})[slot]), b = it && D.items[it.base]; ms += `<div class="slot mslot${b ? ' filled' : ''}${sel && sel.merc && sel.slot === slot ? ' sel' : ''}" data-mslot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''}>${b ? this.itemPic(b) : '<span class="ic">＋</span>'}<span class="nm">${b ? esc(b.name) : name}</span></div>`; }
       const st = mercStats(D, P, 1) || {};
-      merc = `<div class="merc-head"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">Health ${Math.round(st.maxHp || 0)} · armour ${Math.round(st.armour || 0)} (at level 1; grows with your level). Uses: ${esc((md.weapons || []).join(', '))}.</div>`;
-    } else merc = '<div class="muted">No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.</div>';
+      merc = `<div class="merc-head"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">${$t('Health {0} · armour {1} (at level 1; grows with your level). Uses: {2}.', Math.round(st.maxHp || 0), Math.round(st.armour || 0), esc((md.weapons || []).map((k) => $t(k)).join(', ')))}</div>`;
+    } else merc = `<div class="muted">${$t('No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.')}</div>`;
     const keepScroll = $('inv-bag') ? $('inv-bag').scrollTop : 0;
-    $('hero-inv').innerHTML = `<div class="inv-left"><div class="doll"><div class="preview-box" id="inv-preview" style="grid-area:prev"></div>${slots}</div></div><div class="inv-mid"><div class="muted">Bag ${inv.bag.length} / ${BAG_SIZE}</div><div class="bag-wrap"><div class="bag" id="inv-bag">${bag}</div><div class="vscroll" id="inv-bag-scroll" title="Scroll the bag"><button class="vs-btn up" aria-label="Scroll up">▲</button><div class="vs-track"><i class="vs-thumb"></i></div><button class="vs-btn down" aria-label="Scroll down">▼</button></div></div></div><div class="inv-info">${info}</div>` +
-      `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${iconHtml(md && md.icon, '🗡')}<span>Mercenary</span></button><div class="merc-body">${merc}</div></div>`;
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="doll"><div class="preview-box" id="inv-preview" style="grid-area:prev"></div>${slots}</div></div><div class="inv-mid"><div class="muted">${$t('Bag {0} / {1}', inv.bag.length, BAG_SIZE)}</div><div class="bag-wrap"><div class="bag" id="inv-bag">${bag}</div><div class="vscroll" id="inv-bag-scroll" title="${$t('Scroll the bag')}"><button class="vs-btn up" aria-label="${$t('Scroll up')}">▲</button><div class="vs-track"><i class="vs-thumb"></i></div><button class="vs-btn down" aria-label="${$t('Scroll down')}">▼</button></div></div></div><div class="inv-info">${info}</div>` +
+      `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${iconHtml(md && md.icon, '🗡')}<span>${$t('Mercenary')}</span></button><div class="merc-body">${merc}</div></div>`;
     const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
     const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
+    const bb = $('inv-back'); if (bb) bb.addEventListener('click', () => done(equipItem(D, P, pick.uid, 'quiver')));
     const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) unequipItem(D, P, on[0]); done(''); });
     const bm = $('inv-mequip'); if (bm) bm.addEventListener('click', () => { this.mercOpen = true; done(mercEquip(D, P, pick.uid)); });
     const bmu = $('inv-munequip'); if (bmu) bmu.addEventListener('click', () => { mercTakeOff(P, pick.uid); done(''); });
-    const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm(`Throw away ${pick.name || pb.name} for good?`)) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
+    const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm($t('Throw away {0} for good?', pick.name || pb.name))) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
     $('merc-tab').addEventListener('click', () => { this.mercOpen = !this.mercOpen; $('merc-drawer').classList.toggle('open', this.mercOpen); if (this.mercOpen && md) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); });
     this.wireInventoryDrag(inv);
     $('inv-bag').scrollTop = keepScroll;
@@ -652,15 +690,15 @@ export class UI {
       const p = e.id === S.current ? this.P : peekSave(e.id);
       const cls = D.classes[(p && p.classId) || e.classId];
       let title = '', power = '';
-      try { if (p && p.hero) { title = buildTitle(D, p).title; const pw = heroPower(D, { ...p, settings: {} }, p.classId); power = `⚔ ${pw.dps.toFixed(1)} DPS · Strength ${pw.strength.toFixed(3)}`; } } catch (err) { /* an old save */ }
+      try { if (p && p.hero) { title = buildTitle(D, p).title; const pw = heroPower(D, { ...p, settings: {} }, p.classId); power = $t('⚔ {0} DPS · Strength {1}', pw.dps.toFixed(1), pw.strength.toFixed(3)); } } catch (err) { /* an old save */ }
       const t = (p && p.totals) || {};
-      return `<div class="save-card${e.id === S.current ? ' cur' : ''}"><h3>${esc((p && p.name) || e.name || 'New hero')}</h3><div class="muted">${esc(title || (cls ? cls.name : ''))}${cls ? ` · ${esc(cls.name)}` : ''}</div><div class="muted">${power}</div><div class="muted">Runs ${t.runs || 0} · Best wave ${t.bestWave || 0}</div>
-        <div class="row">${e.id === S.current ? '<span class="using-tag">Playing</span>' : `<button class="btn primary tiny" data-load="${e.id}">Play this hero</button>`}<button class="btn danger tiny" data-del="${e.id}">Delete</button></div></div>`;
-    }).join('') || '<div class="muted">No heroes yet.</div>';
+      return `<div class="save-card${e.id === S.current ? ' cur' : ''}"><h3>${esc((p && p.name) || e.name || $t('New hero'))}</h3><div class="muted">${esc(title || (cls ? cls.name : ''))}${cls ? ` · ${esc(cls.name)}` : ''}</div><div class="muted">${power}</div><div class="muted">${$t('Runs {0} · Best wave {1}', t.runs || 0, t.bestWave || 0)}</div>
+        <div class="row">${e.id === S.current ? `<span class="using-tag">${$t('Playing')}</span>` : `<button class="btn primary tiny" data-load="${e.id}">${$t('Play this hero')}</button>`}<button class="btn danger tiny" data-del="${e.id}">${$t('Delete')}</button></div></div>`;
+    }).join('') || `<div class="muted">${$t('No heroes yet.')}</div>`;
     $('saves-list').querySelectorAll('[data-load]').forEach((b) => b.addEventListener('click', () => { saveProfile(this.P); useSave(b.dataset.load); location.reload(); }));
     $('saves-list').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.del, e = S.list.find((x) => x.id === id);
-      if (!confirm(`Delete the hero "${(e && e.name) || 'New hero'}" for good? Its gems and trees are lost.`)) return;
+      if (!confirm($t('Delete the hero "{0}" for good? Its gems and trees are lost.', (e && e.name) || $t('New hero')))) return;
       const cur = id === S.current;
       deleteSave(id);
       if (cur) location.reload(); else this.renderSaves();
@@ -676,15 +714,15 @@ export class UI {
     this.indexOpen = this.indexOpen || {};
     let tab = pane.querySelector(':scope > .pull-tab'), box = pane.querySelector(':scope > .branch-index');
     if (!tab) {
-      tab = document.createElement('button'); tab.className = 'pull-tab'; tab.title = 'Show every skill, grouped';
+      tab = document.createElement('button'); tab.className = 'pull-tab'; tab.title = $t('Show every skill, grouped');
       tab.addEventListener('click', () => { this.indexOpen[paneId] = !this.indexOpen[paneId]; pane.classList.toggle('index-open', this.indexOpen[paneId]); });
       pane.appendChild(tab);
       box = document.createElement('div'); box.className = 'branch-index'; pane.appendChild(box);
     }
-    tab.innerHTML = '<span>›</span><b>All</b>';
+    tab.innerHTML = `<span>›</span><b>${$t('All')}</b>`;
     const n = groups.reduce((a, g) => a + g.items.length, 0);
-    box.innerHTML = `<div class="bi-head"><b>All skills</b> <small class="muted">${n} · pick one to open its tree</small><button class="btn small bi-close" title="Close">‹ Back</button></div>` + groups.filter((g) => g.items.length).map((g) =>
-      `<div class="bi-group"><div class="bi-title">${esc(g.name)} <small>${g.items.length}</small></div><div class="bi-items">${g.items.map((it) =>
+    box.innerHTML = `<div class="bi-head"><b>${$t('All skills')}</b> <small class="muted">${$t('{0} · pick one to open its tree', n)}</small><button class="btn small bi-close" title="${$t('Close')}">${$t('‹ Back')}</button></div>` + groups.filter((g) => g.items.length).map((g) =>
+      `<div class="bi-group"><div class="bi-title">${g.icon ? `${g.icon} ` : ''}${esc(g.name)} <small>${g.items.length}</small></div><div class="bi-items">${g.items.map((it) =>
         `<button class="bi-item${it.id === current ? ' on' : ''}${it.pts ? ' has' : ''}" data-pick="${esc(it.id)}"><span class="bi-ic">${iconHtml(it.icon || '•')}</span><span class="bi-txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${it.pts ? `<span class="bi-pts">${it.pts}</span>` : ''}</button>`).join('')}</div></div>`).join('');
     box.querySelector('.bi-close').addEventListener('click', () => { this.indexOpen[paneId] = false; pane.classList.remove('index-open'); });
     box.querySelectorAll('[data-pick]').forEach((el) => el.addEventListener('click', () => { this.indexOpen[paneId] = false; pane.classList.remove('index-open'); pick(el.dataset.pick); const on = pane.querySelector('.branch-col .branch.on'); if (on) on.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
@@ -693,7 +731,7 @@ export class UI {
 
   renderTowers() {
     this.refreshWallets();
-    const tabs = [{ id: 'all', name: 'All towers' }, ...sorted(this.data.towers).map((t) => ({ id: t.id, name: t.name.replace(' Tower', ''), icon: t.icon }))];
+    const tabs = [{ id: 'all', name: $t('All towers') }, ...sorted(this.data.towers).map((t) => ({ id: t.id, name: t.name.replace(' Tower', '').replace(/(.)塔$/, '$1'), icon: t.icon }))];
     $('tower-tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === this.towerTab ? ' active' : ''}" data-tab="${t.id}">${t.icon ? iconHtml(t.icon, '') + ' ' : ''}${esc(t.name)}</button>`).join('');
     $('tower-tabs').querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; if (b.dataset.tab === 'all') this.towerEvo = false; this.renderTowers(); }));
     this.renderTree('towers');
@@ -704,8 +742,8 @@ export class UI {
     const D = this.data, id = this.towerTab;
     if (id === 'all' || !Object.values(D.towertree).some((n) => n.tree === id && n.evolution)) return '';
     const need = evolutionGate(D), have = primaryPoints(D, this.P, id), open = have >= need, evo = evolutionPoints(D, this.P, id);
-    return `<div class="tree-switch"><button class="tab${this.towerEvo ? '' : ' active'}" data-evo="0">Primary <small>${have} pts</small></button><button class="tab evo${this.towerEvo ? ' active' : ''}${open ? '' : ' shut'}" data-evo="1">⚡ Evolution <small>${open ? `${evo} pts` : `🔒 ${have}/${need}`}</small></button></div>` +
-      (this.towerEvo && !open ? `<div class="evo-gate">🔒 The ${esc(D.towers[id].name)} evolution tree opens at <b>${need}</b> points in its primary tree (you have ${have}). Its upgrades are wilder, and every point makes these towers look stronger.</div>` : '');
+    return `<div class="tree-switch"><button class="tab${this.towerEvo ? '' : ' active'}" data-evo="0">${$t('Primary')} <small>${$t('{0} pts', have)}</small></button><button class="tab evo${this.towerEvo ? ' active' : ''}${open ? '' : ' shut'}" data-evo="1">${$t('⚡ Evolution')} <small>${open ? $t('{0} pts', evo) : `🔒 ${have}/${need}`}</small></button></div>` +
+      (this.towerEvo && !open ? `<div class="evo-gate">${$t('🔒 The {0} evolution tree opens at', esc(D.towers[id].name))} <b>${need}</b> ${$t('points in its primary tree (you have {0}). Its upgrades are wilder, and every point makes these towers look stronger.', have)}</div>` : '');
   }
 
   /** The hero tree's branches for the current class: [{ id, name, icon, root, nodes, spent }] (game.json "heroBranches" gives the order). */
@@ -758,7 +796,7 @@ export class UI {
       col.innerHTML = shut ? '' : branches.map((b) => {
         const n = b.root, rk = P.towers[n.id] || 0, c = canLearn(D, P, 'towers', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
-        return `<div class="branch${b.id === this.towerBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : `${b.nodes.length} skills`}</small></div></div>`;
+        return `<div class="branch${b.id === this.towerBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : $t('{0} skills', b.nodes.length)}</small></div></div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => {
         const b = branches.find((x) => x.id === el.dataset.branch);
@@ -766,7 +804,7 @@ export class UI {
       }));
       { // v18: grouped by the gem the branch is paid in
         const byGem = new Map();
-        for (const b of shut ? [] : branches) { const g = b.root.cost.gem, m = D.materials[g] || {}; if (!byGem.has(g)) byGem.set(g, { name: `${iconHtml(m.icon, '')} ${m.name || g} skills`.trim(), items: [] }); byGem.get(g).items.push({ id: b.id, icon: b.root.icon, name: b.root.name, sub: b.nodes.length > 1 ? `${b.nodes.length} skills` : '', pts: b.spent }); }
+        for (const b of shut ? [] : branches) { const g = b.root.cost.gem, m = D.materials[g] || {}; if (!byGem.has(g)) byGem.set(g, { icon: iconHtml(m.icon, ''), name: $t('{0} skills', m.name || g), items: [] }); byGem.get(g).items.push({ id: b.id, icon: b.root.icon, name: b.root.name, sub: b.nodes.length > 1 ? $t('{0} skills', b.nodes.length) : '', pts: b.spent }); }
         this.branchIndex('towers-tree', [...byGem.values()], this.towerBranch, (id) => { const b = branches.find((x) => x.id === id); if (!b) return; this.towerBranch = b.id; this.selTowerNode = b.root.id; this.renderTree('towers'); });
       }
     }
@@ -777,7 +815,7 @@ export class UI {
         const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
         const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
-        const extra = active && b.kind === 'move' ? `<div class="slotno">Dodge button</div>${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}` : active && b.kind === 'aura' ? `${P.aura === b.id ? '<div class="slotno">Aura ✓</div>' : '<div class="slotno muted">Aura</div>'}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><button data-mv="1" title="Move down">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? `Button ${slot + 1}` : `Key ${slot + 1}`}</div>` : ''}${need ? `<div class="need">🔒 ${esc(need.replace('Needs a ', ''))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="Move up">▲</button><button data-mv="1" title="Move down">▼</button></div>` : '';
+        const extra = active && b.kind === 'move' ? `<div class="slotno">${$t('Dodge button')}</div>${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}` : active && b.kind === 'aura' ? `${this.auraOnes().includes(b.id) ? `<div class="slotno">${$t('Aura ✓')}</div>` : `<div class="slotno muted">${$t('Aura')}</div>`}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? $t('Button {0}', slot + 1) : $t('Key {0}', slot + 1)}</div>` : ''}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : '';
         return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon || b.icon)}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
@@ -787,16 +825,16 @@ export class UI {
       }));
       if (active) this.wireSkillOrder(col, branches.filter((b) => b.kind === 'skill' || b.kind === 'aura').map((b) => b.id));
       { // v18: every branch, grouped (actives: dodge, auras, summons, then by damage type)
-        const groups = new Map(), add = (k, name, it) => { if (!groups.has(k)) groups.set(k, { name, items: [] }); groups.get(k).items.push(it); };
+        const groups = new Map(), add = (k, name, it, icon) => { if (!groups.has(k)) groups.set(k, { name, icon, items: [] }); groups.get(k).items.push(it); };
         const order = ['move', 'aura', 'summon', ...TYPES, 'support', 'tree'];
         for (const b of branches) {
-          const sk = D.skills[b.id] || {}, it = { id: b.id, icon: b.root.icon || b.icon, name: b.name, sub: b.nodes.length > 1 ? `${b.nodes.length} skills` : '', pts: b.spent };
-          if (!active) add('tree', 'Passive trees', it);
-          else if (b.kind === 'move') add('move', 'Dodge', it);
-          else if (b.kind === 'aura') add('aura', 'Auras', it);
-          else if (/^summon_|^effigy/.test(b.id) || sk.summon) add('summon', 'Summons', it);
-          else if (sk.damageType) add(sk.damageType, `${typeIcon(D, sk.damageType) || ''} ${typeName(D, sk.damageType)} skills`.trim(), it);
-          else add('support', 'Songs & support', it);
+          const sk = D.skills[b.id] || {}, it = { id: b.id, icon: b.root.icon || b.icon, name: b.name, sub: b.nodes.length > 1 ? $t('{0} skills', b.nodes.length) : '', pts: b.spent };
+          if (!active) add('tree', $t('Passive trees'), it);
+          else if (b.kind === 'move') add('move', $t('Dodge'), it);
+          else if (b.kind === 'aura') add('aura', $t('Auras'), it);
+          else if (/^summon_|^effigy/.test(b.id) || sk.summon) add('summon', $t('Summons'), it);
+          else if (sk.damageType) add(sk.damageType, $t('{0} skills', typeName(D, sk.damageType)), it, typeIcon(D, sk.damageType));
+          else add('support', $t('Songs & support'), it);
         }
         const list = [...groups.entries()].sort((a, b) => ((order.indexOf(a[0]) + 1) || 50) - ((order.indexOf(b[0]) + 1) || 50)).map((e) => e[1]);
         this.branchIndex('hero-tree', list, this.heroBranch, (id) => { const b = branches.find((x) => x.id === id); if (!b) return; this.heroBranch = b.id; this.selHeroNode = b.root.id; this.renderTree('hero'); });
@@ -824,7 +862,7 @@ export class UI {
       const reqOk = (n.requires || []).every((r) => (ranks[r] || 0) > 0);
       const using = n.unlockAttack && n.unlockAttack === inUse;
       const cls = ['node', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : reqOk ? 'avail' : 'locked', this[selKey] === n.id ? 'sel' : '', n.unlockAttack ? 'form' : '', using ? 'using' : ''].join(' ');
-      html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? 'in use' : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
+      html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? $t('in use') : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
     }
     html += '</div></div>';
     const vkey = treeKey === 'hero' ? `${this.heroTab}:${this.heroBranch}` : `${this.towerTab}:${this.towerEvo}:${this.towerBranch || ''}`;
@@ -844,42 +882,42 @@ export class UI {
       if (treeKey === 'hero' && n.tab === 'active') {
         const sk = D.skills[n.branch];
         if (sk) {
-          const need = (sk.weapon || []).map((k) => (Object.values(D.items).filter((i) => i.kind === k).sort((a, b) => (a.minDropLevel || 1) - (b.minDropLevel || 1))[0] || { name: k }).name);
+          const need = (sk.weapon || []).map((k) => (Object.values(D.items).filter((i) => i.kind === k).sort((a, b) => (a.minDropLevel || 1) - (b.minDropLevel || 1))[0] || { name: $t(WEAPON_TAGS[k] || k) }).name);
           const why = weaponNeed(D, P, P.classId, sk);
           const slot = heroActives(D, P, P.classId).indexOf(sk.id);
           if (n.movement || n.aura) { // v10: the class dodge skill and the auras
             const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
-            const notNeed = sk.weaponNot ? `Not with a ${sk.weaponNot.map((k) => k === 'twoHanded' ? 'two-handed weapon' : k).join(' or ')}` : '';
-            const needTxt = need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : notNeed ? `${notNeed}${why ? ' (change it in the Inventory)' : ' ✔'}` : 'Needs no weapon';
+            const notNeed = sk.weaponNot ? $t('Not with a {0}', orList(sk.weaponNot.map((k) => $t(WEAPON_TAGS[k] || k)))) : '';
+            const needTxt = need.length ? $t('Needs: {0}{1}', esc(orList(need)), why ? (' ' + $t('(not held: change it in the Inventory)')) : ' ✔') : notNeed ? `${notNeed}${why ? (' ' + $t('(change it in the Inventory)')) : ' ✔'}` : $t('Needs no weapon');
             if (n.movement) {
               const cost = (sk.mana || 0) * factor(pts('mana') + mastery(heroStats(D, P, P.classId), sk).cost), cd = sk.cooldown * factor(pts('cooldown'));
-              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${cd.toFixed(1)}s recharge · 🔷${cost.toFixed(1)} mana</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">On the dodge button${why ? ' (a plain sidestep until then)' : ''}</div><div class="muted">${esc(sk.description || '')}</div>${sk.damage ? this.schoolHtml(sk) : ''}</div>`;
+              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${$t('{0}s recharge · 🔷{1} mana', cd.toFixed(1), cost.toFixed(1))}</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div><div class="using-tag">${$t('On the dodge button{0}', why ? (' ' + $t('(a plain sidestep until then)')) : '')}</div><div class="muted">${esc(sk.description || '')}</div>${sk.damage ? this.schoolHtml(sk) : ''}</div>`;
             } else {
-              const learned = (P.hero['act_' + sk.id] || 0) > 0, on = P.aura === sk.id;
+              const learned = (P.hero['act_' + sk.id] || 0) > 0, on = this.auraOnes().includes(sk.id), two = this.auraMax() > 1;
               const res = (sk.reserve || 0) + pts('reserve'), dr = (sk.drain || 0) + pts('drain');
-              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">reserves 🔷${res.toFixed(0)} · drains 🔷${dr.toFixed(2)}/s · radius ${((sk.radius || 9) * (1 + pts('area'))).toFixed(1)} m</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div>` +
-                (learned ? `<button class="btn${on ? ' primary' : ''}" id="aura-toggle">${on ? '✔ This is your aura (tap to turn it off)' : 'Use this aura'}</button><div class="muted">One aura at a time. In battle the aura button (key ${esc((P.settings.keys.aura || 'v').toUpperCase())}) turns it on and off.</div>` : '<div class="muted">Learn it to use it.</div>') + '</div>';
+              extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${$t('reserves 🔷{0} · drains 🔷{1}/s · radius {2} m', res.toFixed(0), dr.toFixed(2), ((sk.radius || 9) * (1 + pts('area'))).toFixed(1))}</span><div class="weapon-need${why ? '' : ' ok'}">${needTxt}</div>` +
+                (learned ? `<button class="btn${on ? ' primary' : ''}" id="aura-toggle">${on ? two ? $t('✔ One of your two songs (tap to drop it)') : $t('✔ This is your aura (tap to turn it off)') : two ? $t('Sing this one') : $t('Use this aura')}</button><div class="muted">${$t('{0} In battle the aura button (key {1}) turns it on and off.', two ? $t('You can have two songs at once; a third takes the place of the first.') : $t('One aura at a time.'), esc((P.settings.keys.aura || 'v').toUpperCase()))}</div>` : `<div class="muted">${$t('Learn it to use it.')}</div>`) + '</div>';
             }
           } else
-          extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${sk.damage ? `${esc(sk.damageType || 'physical')} · ${sk.damage} dmg · ` : ''}${sk.cooldown}s recharge · 🔷${sk.mana || 0} mana</span>` + this.skillTagsHtml(sk) +
-            ((sk.weapon || []).includes('shield') && shieldOnBack(D, P, P.classId) ? '<div class="muted">Using the shield on your back: 50% longer recharge and half damage. Hold it in the off hand for the full skill.</div>' : '') +
-            `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? `Needs: ${esc(need.join(' or '))}${why ? ' (not held: change it in the Inventory)' : ' ✔'}` : 'Needs no weapon'}</div>` +
-            (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">Granted by your ${esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || 'item')}: no need to learn it (learn it to upgrade it)</div>` : '') +
-            (n.gateTri ? `<div class="muted">Summoning points spent: ${summonPoints(D, P, n.id)} · next point needs ${n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2}</div>` : '') +
-            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? `On button ${slot + 1}` : `On key ${slot + 1}`}</div>` : '') + this.assignHtml(sk, why) + '</div>';
+          extra = `<div class="form-card"><b>${iconHtml(sk.icon, '')} ${esc(sk.name)}</b> <span class="muted">${$t('{0}{1}s recharge · 🔷{2} mana', sk.damage ? `${$t('{0} · {1} dmg ·', esc($t(sk.damageType || 'physical')), sk.damage)} ` : '', sk.cooldown, sk.mana || 0)}</span>` + this.skillTagsHtml(sk) +
+            (fromBack(D, P, P.classId, sk) ? `<div class="muted">${$t('Drawn from your back: full strength, but you walk slower until it is put away.')}</div>` : '') +
+            `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? $t('Needs: {0}{1}', esc(orList(need)), why ? (' ' + $t('(not held: change it in the Inventory)')) : ' ✔') : $t('Needs no weapon')}</div>` +
+            (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">${$t('Granted by your {0}: no need to learn it (learn it to upgrade it)', esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || $t('item')))}</div>` : '') +
+            (n.gateTri ? `<div class="muted">${$t('Summoning points spent: {0} · next point needs {1}', summonPoints(D, P, n.id), n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2)}</div>` : '') +
+            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? $t('On button {0}', slot + 1) : $t('On key {0}', slot + 1)}</div>` : '') + this.assignHtml(sk, why) + '</div>';
         }
       }
       if (formId && D.skills[formId]) {
         const f = D.skills[formId], has = attackForms(D, P, P.classId).includes(formId), using = heroAttack(D, P, P.classId) === formId;
-        extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${esc(f.damageType || 'physical')} · ${f.damage} dmg · ${(1 / f.cooldown).toFixed(1)}/s · 🔷${f.mana || 0} mana</span>` + this.schoolHtml(f) +
-          (using ? '<div class="using-tag">✔ Your attack now</div>' : has ? '<button class="btn" id="use-attack">Use this attack</button>' : '<div class="muted">Learn it to use it.</div>') + '</div>';
+        extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${$t('{0} · {1} dmg · {2}/s · 🔷{3} mana', esc($t(f.damageType || 'physical')), f.damage, (1 / f.cooldown).toFixed(1), f.mana || 0)}</span>` + this.schoolHtml(f) +
+          (using ? `<div class="using-tag">${$t('✔ Your attack now')}</div>` : has ? `<button class="btn" id="use-attack">${$t('Use this attack')}</button>` : `<div class="muted">${$t('Learn it to use it.')}</div>`) + '</div>';
       }
-      const evoNote = n.evolution ? `<div class="desc evo-note">⚡ Evolution: every point here also makes your ${esc((D.towers[n.tree] || {}).name || n.tree)}s look a little stronger.</div>` : '';
-      ih = `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + n.maxPoints : ' (no limit)'}</div>` +
-        (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">Free starting point: costs no gems</div>` : `<div class="cost">Next point: <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">(you have ${P.gems[n.cost.gem] || 0})</span></div>`) : '') +
-        (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">Learn</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`) +
-        ((n.requires || []).length ? `<div class="muted">Requires: ${n.requires.map((r) => esc((table[r] || {}).name || r)).join(', ')}</div>` : '');
-    } else ih = `<div class="muted">Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.</div>`;
+      const evoNote = n.evolution ? `<div class="desc evo-note">${$t('⚡ Evolution: every point here also makes your {0}s look a little stronger.', esc((D.towers[n.tree] || {}).name || n.tree))}</div>` : '';
+      ih = `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">${$t('Points {0}{1}', rk, maxOf(n) < Infinity ? ' / ' + n.maxPoints : (' ' + $t('(no limit)')))}</div>` +
+        (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">${$t('Free starting point: costs no gems')}</div>` : `<div class="cost">${$t('Next point:')} <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">${$t('(you have {0})', P.gems[n.cost.gem] || 0)}</span></div>`) : '') +
+        (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">${$t('Learn')}</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(say(c.reason))}</div>`) +
+        ((n.requires || []).length ? `<div class="muted">${$t('Requires: {0}', n.requires.map((r) => esc((table[r] || {}).name || r)).join(', '))}</div>` : '');
+    } else ih = `<div class="muted">${$t('Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.')}</div>`;
     if (treeKey === 'towers' && this.towerTab !== 'all') ih += this.towerInfoHtml(D.towers[this.towerTab]);
     // v12: refund only this node (and what hangs on it), for gold
     let rPlans = null;
@@ -887,15 +925,15 @@ export class UI {
       const all = refundPlan(D, P, treeKey, n, false), one = refundPlan(D, P, treeKey, n, true);
       rPlans = { all, one };
       const gemTxt = (pl) => Object.entries(pl.gems).map(([g, v]) => `${iconHtml((D.materials[g] || {}).icon, '♦')}${v}`).join(' ');
-      const extra = all.points.length > 1 ? `<div class="muted">Also refunds ${all.points.length - 1} skill${all.points.length > 2 ? 's' : ''} that need${all.points.length > 2 ? '' : 's'} it: ${all.points.slice(1).map(([id]) => esc((table[id] || {}).name || id)).join(', ')}.</div>` : '';
+      const extra = all.points.length > 1 ? `<div class="muted">${$t('Also refunds {0} skill{1} that need{2} it: {3}.', all.points.length - 1, all.points.length > 2 ? 's' : '', all.points.length > 2 ? '' : 's', all.points.slice(1).map(([id]) => esc((table[id] || {}).name || id)).join(', '))}</div>` : '';
       const have = Math.floor(P.gold || 0);
-      ih += `<div class="refund-box"><b>Refund</b> <span class="muted">(you have 🪙${have}; gold comes from what is left at the end of a battle)</span>${extra}<div class="refund-btns">` +
-        (ranks[n.id] > 1 ? `<button class="btn ghost tiny" id="refund-one"${have < one.gold ? ' disabled' : ''}>1 point: back ${gemTxt(one)} for 🪙${one.gold}</button>` : '') +
-        `<button class="btn ghost tiny" id="refund-all"${have < all.gold ? ' disabled' : ''}>${ranks[n.id] > 1 ? `All ${ranks[n.id]} points` : 'This skill'}: back ${gemTxt(all)} for 🪙${all.gold}</button></div></div>`;
+      ih += `<div class="refund-box"><b>${$t('Refund')}</b> <span class="muted">${$t('(you have 🪙{0}; gold comes from what is left at the end of a battle)', have)}</span>${extra}<div class="refund-btns">` +
+        (ranks[n.id] > 1 ? `<button class="btn ghost tiny" id="refund-one"${have < one.gold ? ' disabled' : ''}>${$t('1 point: back {0} for 🪙{1}', gemTxt(one), one.gold)}</button>` : '') +
+        `<button class="btn ghost tiny" id="refund-all"${have < all.gold ? ' disabled' : ''}>${$t('{0}: back {1} for 🪙{2}', ranks[n.id] > 1 ? $t('All {0} points', ranks[n.id]) : $t('This skill'), gemTxt(all), all.gold)}</button></div></div>`;
     }
     info.innerHTML = ih;
     const at = info.querySelector('#aura-toggle');
-    if (at && n) at.addEventListener('click', () => { const id = n.branch; P.aura = P.aura === id ? null : id; P.auraOn = !!P.aura; saveProfile(P); this.toast(P.aura ? `${D.skills[id].name} is your aura` : 'No aura', P.aura ? 'It starts on in battle; the aura button turns it off and on' : '', 1.8); this.renderTree(treeKey); });
+    if (at && n) at.addEventListener('click', () => { const id = n.branch; let L = this.auraOnes(), had = L.includes(id); L = had ? L.filter((x) => x !== id) : [...L, id].slice(-this.auraMax()); P.aura = L[0] || null; P.aura2 = L[1] || null; P.auraOn = !!P.aura; saveProfile(P); this.toast(L.length > 1 ? andList(L.map((x) => D.skills[x].name)) : P.aura ? $t('{0} is your aura', D.skills[P.aura].name) : $t('No aura'), P.aura ? $t('It starts on in battle; the aura button turns it off and on') : '', 1.8); this.renderTree(treeKey); });
     info.querySelectorAll('[data-assign]').forEach((b) => b.addEventListener('click', () => {
       const id = n.branch, k = +b.dataset.assign, L = assignSkill(D, P, P.classId, id, k); if (!L) return;
       this.saveSkillOrder(L); this.toast(`${D.skills[id].name}: ${k < 3 ? `button ${k + 1}` : `key ${k + 1}`}`, '', 1.4); this.game.sfx('click');
@@ -904,7 +942,7 @@ export class UI {
     if (ua) ua.addEventListener('click', () => {
       const id = n.unlockAttack || weaponAttack(D, P.classId, P);
       P.attackForm = { ...(P.attackForm || {}), [P.classId]: id }; saveProfile(P);
-      this.toast(`${D.skills[id].name} is your attack now`, '', 1.6); this.renderTree(treeKey);
+      this.toast($t('{0} is your attack now', D.skills[id].name), '', 1.6); this.renderTree(treeKey);
     });
     const lb = info.querySelector('#learn-btn');
     if (lb) lb.addEventListener('click', () => {
@@ -912,7 +950,7 @@ export class UI {
       if (!learn(D, P, treeKey, n)) return;
       this.refreshWallets(); this.renderTree(treeKey); this.game.sfx('levelup');
       const after = this.setupStep();
-      if (before !== after) { if (after) setTimeout(() => this.goSetup(after), 500); else { this.toast('All set!', 'Press Play to start your first battle', 3); setTimeout(() => this.show('title'), 900); } }
+      if (before !== after) { if (after) setTimeout(() => this.goSetup(after), 500); else { this.toast($t('All set!'), $t('Press Play to start your first battle'), 3); setTimeout(() => this.show('title'), 900); } }
     });
     const l5 = info.querySelector('#learn5-btn');
     if (l5) l5.addEventListener('click', () => { let k = 0; while (k < 5 && canLearn(D, P, treeKey, n).ok && !canLearn(D, P, treeKey, n).free && learn(D, P, treeKey, n)) k++; this.refreshWallets(); this.renderTree(treeKey); this.game.sfx('levelup'); });
@@ -922,19 +960,19 @@ export class UI {
       b.addEventListener('click', () => {
         const pl = rPlans[key];
         const names = pl.points.map(([id, f, t]) => `${(table[id] || {}).name || id} (${f} → ${t})`).join(', ');
-        if (!confirm(`Refund ${names} for ${pl.gold} gold?`)) return;
-        if (!doRefund(D, P, treeKey, pl)) { this.toast('Not enough gold', 'Gold left at the end of a battle is kept for this', 1.8); return; }
-        this.refreshWallets(); this.renderTree(treeKey); this.toast('Refunded', `−🪙${pl.gold}`, 1.4);
+        if (!confirm($t('Refund {0} for {1} gold?', names, pl.gold))) return;
+        if (!doRefund(D, P, treeKey, pl)) { this.toast($t('Not enough gold'), $t('Gold left at the end of a battle is kept for this'), 1.8); return; }
+        this.refreshWallets(); this.renderTree(treeKey); this.toast($t('Refunded'), `−🪙${pl.gold}`, 1.4);
       });
     }
   }
 
   /** v40: "put this skill on button 1 / 2 / 3 / key 4": each button shows what it holds now; the two skills change places. */
   assignHtml(sk, why) {
-    const D = this.data, P = this.P; if (!learnedActives(D, P).includes(sk.id)) return '<div class="muted">Learn it to put it on a button.</div>';
-    if (why) return '<div class="muted">You can put it on a button once you hold the weapon.</div>';
+    const D = this.data, P = this.P; if (!learnedActives(D, P).includes(sk.id)) return `<div class="muted">${$t('Learn it to put it on a button.')}</div>`;
+    if (why) return `<div class="muted">${$t('You can put it on a button once you hold the weapon.')}</div>`;
     const A = heroActives(D, P, P.classId), keys = P.settings.keys || {}, kn = (k) => String(keys['skill' + (k + 1)] || k + 1).toUpperCase();
-    return `<div class="assign"><b>Put it on</b><div class="assign-row">${[0, 1, 2, 3].map((k) => { const at = D.skills[A[k]], me = A[k] === sk.id; return `<button class="assign-btn${me ? ' on' : ''}" data-assign="${k}"${me || k >= A.length ? ' disabled' : ''} title="${at ? esc(at.name) : 'Learn more skills first'}"><span class="a-ic">${at ? iconHtml(at.icon, '★') : ''}</span><small>${me ? '✔ ' : ''}${k < 3 ? `Button ${k + 1}` : `Key ${kn(3)}`}</small></button>`; }).join('')}</div>${A.length > 1 ? '<div class="muted">The skill that is there now takes its place.</div>' : ''}</div>`;
+    return `<div class="assign"><b>${$t('Put it on')}</b><div class="assign-row">${[0, 1, 2, 3].map((k) => { const at = D.skills[A[k]], me = A[k] === sk.id; return `<button class="assign-btn${me ? ' on' : ''}" data-assign="${k}"${me || k >= A.length ? ' disabled' : ''} title="${at ? esc(at.name) : $t('Learn more skills first')}"><span class="a-ic">${at ? iconHtml(at.icon, '★') : ''}</span><small>${me ? '✔ ' : ''}${k < 3 ? $t('Button {0}', k + 1) : $t('Key {0}', kn(3))}</small></button>`; }).join('')}</div>${A.length > 1 ? `<div class="muted">${$t('The skill that is there now takes its place.')}</div>` : ''}</div>`;
   }
 
   /** Active skills: the player's own order (the buttons in a skill's description, or ▲ ▼), saved per class. The top learned ones go on the buttons. */
@@ -949,7 +987,7 @@ export class UI {
   }
 
   treeZoom() { return Math.min(1.6, Math.max(0.4, +(this.P.settings.treeZoom || 1))); }
-  zoomHtml() { return `<div class="tree-zoom-pin"><div class="tree-zoom"><button class="btn tiny" data-zoom="-1" title="Zoom out">−</button><span>${Math.round(this.treeZoom() * 100)}%</span><button class="btn tiny" data-zoom="1" title="Zoom in">+</button></div></div>`; }
+  zoomHtml() { return `<div class="tree-zoom-pin"><div class="tree-zoom"><button class="btn tiny" data-zoom="-1" title="${$t('Zoom out')}">−</button><span>${Math.round(this.treeZoom() * 100)}%</span><button class="btn tiny" data-zoom="1" title="${$t('Zoom in')}">+</button></div></div>`; }
 
   /** Zoom a tree: the − / + buttons, Ctrl + mouse wheel, or two fingers. Keeps the point under the fingers / mouse in place. */
   setTreeZoom(view, z, cx, cy) {
@@ -1002,8 +1040,8 @@ export class UI {
   towerInfoHtml(t) {
     if (!t) return '';
     const A = t.attack;
-    const stats = A && A.type === 'heal' ? `Heals ${Math.round(A.heal * 100)}% + ${A.healFlat} · Range ${A.range} m · ${A.rate}/s` : A ? `Damage ${A.damage} · Range ${A.range} m · ${A.rate}/s` : `Health ${t.hp}, +${Math.round(((t.upgrades.hp || {}).perLevel || 0) * 100)}% per gold level`;
-    return `<div class="preview-box" id="tw-preview"></div><div class="tower-base"><b>${iconHtml(t.icon, '')} ${esc(t.name)}</b> — ${esc(t.description)}<br>Cost ${t.cost} gold · ${stats}<br><b>Energy stone upgrades (during a run):</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
+    const stats = A && A.type === 'heal' ? $t('Heals {0}% + {1} · Range {2} m · {3}/s', Math.round(A.heal * 100), A.healFlat, A.range, A.rate) : A ? $t('Damage {0} · Range {1} m · {2}/s', A.damage, A.range, A.rate) : `${$t('Health {0}, +{1}% per gold level', t.hp, Math.round(((t.upgrades.hp || {}).perLevel || 0) * 100))}`;
+    return `<div class="preview-box" id="tw-preview"></div><div class="tower-base"><b>${iconHtml(t.icon, '')} ${esc(t.name)}</b> — ${esc(t.description)}<br>${$t('Cost {0} gold · {1}', t.cost, stats)}<br><b>${$t('Energy stone upgrades (during a run):')}</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
   }
 
   /* ------------------------------------------------------------ settings */
@@ -1012,45 +1050,46 @@ export class UI {
     const S = this.P.settings;
     // v12: settings in tabs
     const TABS = {
-      gameplay: ['Gameplay', [
-        ['autoAttack', 'Auto attack', 'check', '', 'The hero attacks the nearest enemy in reach by itself.'],
-        ['slowInMenus', 'Slow time in the tower panel', 'check', '', 'Solo: the game slows down while the build / upgrade panel is open.'],
-        ['menuSpeed', 'Game speed in the tower panel', 'select', [[0.1, 'Almost stopped'], [0.25, 'Quarter'], [0.5, 'Half']]],
-        ['levelUpPause', 'Pause for level-up choices', 'check', '', 'Solo: the game waits while the roguelike level-up grid is open.'],
-        ['northArrow', 'North marker on the field', 'check', '', 'A small N at the edge of the screen pointing north, like the wave markers.'],
-        ['gateArrows', 'Next-wave gate markers', 'check', '', 'Arrows at the edge of the screen towards the gates the next wave comes from.'],
-        ['damageNumbers', 'Damage numbers', 'check'],
-        ['healthBars', 'Monster health bars', 'check', '', 'Bars over hurt monsters.'],
+      gameplay: [$t('Gameplay'), [
+        ['_lang', `🌐 ${$t('Language')}`, 'lang'],
+        ['autoAttack', $t('Auto attack'), 'check', '', $t('The hero attacks the nearest enemy in reach by itself.')],
+        ['slowInMenus', $t('Slow time in the tower panel'), 'check', '', $t('Solo: the game slows down while the build / upgrade panel is open.')],
+        ['menuSpeed', $t('Game speed in the tower panel'), 'select', [[0.1, $t('Almost stopped')], [0.25, $t('Quarter')], [0.5, $t('Half')]]],
+        ['levelUpPause', $t('Pause for level-up choices'), 'check', '', $t('Solo: the game waits while the roguelike level-up grid is open.')],
+        ['northArrow', $t('North marker on the field'), 'check', '', $t('A small N at the edge of the screen pointing north, like the wave markers.')],
+        ['gateArrows', $t('Next-wave gate markers'), 'check', '', $t('Arrows at the edge of the screen towards the gates the next wave comes from.')],
+        ['damageNumbers', $t('Damage numbers'), 'check'],
+        ['healthBars', $t('Monster health bars'), 'check', '', $t('Bars over hurt monsters.')],
       ]],
-      display: ['Display', [
-        ['look', 'Graphics', 'select', [['comic', 'Comic'], ['light', 'Comic light (faster)'], ['classic', 'Classic (fastest)']], 'Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.'],
-        ['effects', 'Effects', 'select', [['basic', 'Basic'], ['full', 'Full']], 'Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.'],
-        ['lines', 'Comic outlines', 'select', [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['bold', 'Bold']]],
-        ['brightness', 'Comic brightness', 'select', [[0.84, 'Low'], [1, 'Normal'], [1.18, 'High'], [1.38, 'Very high']]],
-        ['minimap', 'Minimap', 'check', '', 'The whole map in the corner. Tap it to make it bigger.'],
-        ['minimapNorth', 'North on the minimap', 'check', '', 'An N on the minimap\'s edge (the map turns with the camera).'],
-        ['showGrid', 'Show the tile grid under the mouse', 'check'],
-        ['hudScale', 'Battle button size', 'select', [[0.85, 'Small'], [1, 'Normal'], [1.15, 'Large'], [1.3, 'Extra large']]],
-        ['fullscreen', 'Full screen', 'check', '', 'Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).'],
-        ['shadows', 'Shadows', 'check', '', 'Turn off for more speed on old phones.'],
-        ['skyShadows', 'Cloud and bird shadows', 'check', '', 'Cloud shadows drift slowly over the land, and now and then a few birds fly over. (Birds need Shadows on.)'],
-        ['critters', 'Small animals', 'check', '', 'Butterflies, birds, rabbits, fireflies and bats turn up now and then; cats and dogs live in the village. Only for looks.'],
-        ['lamps', 'Light sources', 'check', '', 'Dark caves lit by camp fires, lanterns, towers and spells. Off: the caves are bright everywhere, as before.'],
-        ['autoQuality', 'Automatic quality', 'check', '', 'Lowers resolution and effects by itself when the game runs slowly.'],
-        ['renderScale', 'Resolution', 'select', [[0.5, 'Low (fastest)'], [0.75, 'Medium'], [1, 'Full']]],
-        ['particles', 'Particles', 'select', [[0.35, 'Few'], [0.7, 'Some'], [1, 'All']]],
+      display: [$t('Display'), [
+        ['look', $t('Graphics'), 'select', [['comic', $t('Comic')], ['light', $t('Comic light (faster)')], ['classic', $t('Classic (fastest)')]], $t('Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.')],
+        ['effects', $t('Effects'), 'select', [['basic', $t('Basic')], ['full', $t('Full')]], $t('Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.')],
+        ['lines', $t('Comic outlines'), 'select', [['off', $t('Off')], ['soft', $t('Soft')], ['normal', $t('Normal')], ['bold', $t('Bold')]]],
+        ['brightness', $t('Comic brightness'), 'select', [[0.84, $t('Low')], [1, $t('Normal')], [1.18, $t('High')], [1.38, $t('Very high')]]],
+        ['minimap', $t('Minimap'), 'check', '', $t('The whole map in the corner. Tap it to make it bigger.')],
+        ['minimapNorth', $t('North on the minimap'), 'check', '', $t('An N on the minimap\'s edge (the map turns with the camera).')],
+        ['showGrid', $t('Show the tile grid under the mouse'), 'check'],
+        ['hudScale', $t('Battle button size'), 'select', [[0.85, $t('Small')], [1, $t('Normal')], [1.15, $t('Large')], [1.3, $t('Extra large')]]],
+        ['fullscreen', $t('Full screen'), 'check', '', $t('Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).')],
+        ['shadows', $t('Shadows'), 'check', '', $t('Turn off for more speed on old phones.')],
+        ['skyShadows', $t('Cloud and bird shadows'), 'check', '', $t('Cloud shadows drift slowly over the land, and now and then a few birds fly over. (Birds need Shadows on.)')],
+        ['critters', $t('Small animals'), 'check', '', $t('Butterflies, birds, rabbits, fireflies and bats turn up now and then; cats and dogs live in the village. Only for looks.')],
+        ['lamps', $t('Light sources'), 'check', '', $t('Dark caves lit by camp fires, lanterns, towers and spells. Off: the caves are bright everywhere, as before.')],
+        ['autoQuality', $t('Automatic quality'), 'check', '', $t('Lowers resolution and effects by itself when the game runs slowly.')],
+        ['renderScale', $t('Resolution'), 'select', [[0.5, $t('Low (fastest)')], [0.75, $t('Medium')], [1, $t('Full')]]],
+        ['particles', $t('Particles'), 'select', [[0.35, $t('Few')], [0.7, $t('Some')], [1, $t('All')]]],
       ]],
-      audio: ['Audio', [
-        ['sound', 'Sound volume', 'range', 0, 1, 0.05],
-        ['music', 'Music volume', 'range', 0, 1, 0.05],
+      audio: [$t('Audio'), [
+        ['sound', $t('Sound volume'), 'range', 0, 1, 0.05],
+        ['music', $t('Music volume'), 'range', 0, 1, 0.05],
       ]],
-      controls: ['Controls', [
-        ['gamepad', 'Controller', 'check', '', 'Use a connected game controller (Xbox, PlayStation, Switch Pro and most others).'],
-        ['padRumble', 'Controller vibration', 'check', '', 'A short rumble when your hero is hit (where the browser supports it).'],
-        ['padDeadzone', 'Stick dead zone', 'select', [[0.1, 'Small'], [0.2, 'Normal'], [0.3, 'Large']]],
+      controls: [$t('Controls'), [
+        ['gamepad', $t('Controller'), 'check', '', $t('Use a connected game controller (Xbox, PlayStation, Switch Pro and most others).')],
+        ['padRumble', $t('Controller vibration'), 'check', '', $t('A short rumble when your hero is hit (where the browser supports it).')],
+        ['padDeadzone', $t('Stick dead zone'), 'select', [[0.1, $t('Small')], [0.2, $t('Normal')], [0.3, $t('Large')]]],
       ]],
-      other: ['Other', [
-        ['unlockAll', 'Unlock all regions and difficulties', 'check', '', 'For testing: every region and difficulty can be picked.'],
+      other: [$t('Other'), [
+        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region and difficulty can be picked.')],
       ]],
     };
     const tab = TABS[this.setTab] ? this.setTab : 'gameplay';
@@ -1058,25 +1097,27 @@ export class UI {
     for (const [k, label, type, a, b, c] of TABS[tab][1]) {
       let ctl = '';
       const v = S[k] === undefined ? DEFAULT_SETTINGS[k] : S[k];
-      if (type === 'range') ctl = `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${v}">`;
+      if (type === 'lang') ctl = this.langSelect(this.settingsReturn === 'pause');
+      else if (type === 'range') ctl = `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${v}">`;
       else if (type === 'check') ctl = `<input type="checkbox" data-k="${k}" ${v !== false && v ? 'checked' : ''}>`;
       else ctl = `<select data-k="${k}">${a.map(([o, n]) => `<option value="${o}" ${(typeof o === 'string' ? v : Number(v)) === o ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-      const note = type === 'check' ? b : '';
+      const note = type === 'check' ? b : type === 'lang' ? (this.settingsReturn === 'pause' ? $t('Not during a battle: change it from the title screen.') : $t('The game starts again in the new language. Nothing is lost.')) : '';
       html += `<div class="set-row"><label>${label}${note ? `<small>${note}</small>` : ''}</label>${ctl}</div>`;
     }
-    const keyName = (k) => (k === ' ' ? 'Space' : k === 'escape' ? 'Esc' : !k ? '—' : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
+    const keyName = (k) => (k === ' ' ? $t('Space') : k === 'escape' ? 'Esc' : !k ? '—' : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
     if (tab === 'controls') {
-      html += `<div class="set-row keys"><label>Keyboard<small>Click a key, then press the new one. Arrow keys always move too. Touch: thumb stick on the left, buttons on the right.</small></label><div class="keygrid">${KEY_ACTIONS.map(([k, n]) => `<span>${n}</span><button class="btn keybtn" data-key="${k}">${keyName(S.keys[k])}</button>`).join('')}</div></div>`;
+      html += `<div class="set-row keys"><label>${$t('Keyboard')}<small>${$t('Click a key, then press the new one. Arrow keys always move too. Touch: thumb stick on the left, buttons on the right.')}</small></label><div class="keygrid">${KEY_ACTIONS.map(([k, n]) => `<span>${$t(n)}</span><button class="btn keybtn" data-key="${k}">${keyName(S.keys[k])}</button>`).join('')}</div></div>`;
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-      html += `<div class="set-row keys"><label>Controller buttons<small>${pads.length ? `Connected: ${esc(pads[0].id.replace(/\(.*\)/, '').trim())}` : 'No controller found yet: connect one and press any button.'}</small></label><div class="keygrid pad-map">${[
-        ['Left stick', 'Move'], ['A / Cross', 'Dodge'], ['X / Square', 'Skill 1'], ['Y / Triangle', 'Skill 2'], ['B / Circle', 'Skill 3'], ['RB / R1', 'Skill 4'], ['LB / L1', 'Aura on / off'],
-        ['LT / L2', 'Health potion'], ['RT / R2', 'Mana potion'], ['D-pad ← →', 'Turn the view'], ['D-pad ↑', 'Next wave'], ['D-pad ↓', 'Repair all'], ['Back / Select', 'Build mode (A builds in front of you, LB / RB pick the tower, B leaves)'],
-        ['Start / Options', 'Pause'], ['In menus', 'Stick or D-pad moves, A presses, B goes back']].map(([b, a]) => `<span>${a}</span><b class="padkey">${b}</b>`).join('')}</div></div>`;
+      html += `<div class="set-row keys"><label>${$t('Controller buttons')}<small>${pads.length ? $t('Connected: {0}', esc(pads[0].id.replace(/\(.*\)/, '').trim())) : $t('No controller found yet: connect one and press any button.')}</small></label><div class="keygrid pad-map">${[
+        [$t('Left stick'), $t('Move')], [$t('A / Cross'), $t('Dodge')], [$t('X / Square'), $t('Skill 1')], [$t('Y / Triangle'), $t('Skill 2')], [$t('B / Circle'), $t('Skill 3')], [$t('RB / R1'), $t('Skill 4')], [$t('LB / L1'), $t('Aura on / off')],
+        [$t('LT / L2'), $t('Health potion')], [$t('RT / R2'), $t('Mana potion')], [$t('D-pad ← →'), $t('Turn the view')], [$t('D-pad ↑'), $t('Next wave')], [$t('D-pad ↓'), $t('Repair all')], [$t('Back / Select'), $t('Build mode (A builds in front of you, LB / RB pick the tower, B leaves)')],
+        [$t('Start / Options'), $t('Pause')], [$t('In menus'), $t('Stick or D-pad moves, A presses, B goes back')]].map(([b, a]) => `<span>${a}</span><b class="padkey">${b}</b>`).join('')}</div></div>`;
     }
-    if (tab === 'other') html += `<div class="set-row"><label>Reset all progress<small>Deletes every gem, tree point and record of this hero in this browser.</small></label><button class="btn danger" id="reset-btn">Reset</button></div>`;
+    if (tab === 'other') html += `<div class="set-row"><label>${$t('Reset all progress')}<small>${$t('Deletes every gem, tree point and record of this hero in this browser.')}</small></label><button class="btn danger" id="reset-btn">${$t('Reset')}</button></div>`;
     html += '</div>';
     $('settings-body').innerHTML = html;
     $('settings-body').querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { this.setTab = b.dataset.stab; this.renderSettings(); }));
+    this.wireLang($('settings-body'));
     $('settings-body').querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
       const k = el.dataset.k;
       S[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && Number.isNaN(Number(el.value)) ? el.value : Number(el.value);
@@ -1084,7 +1125,7 @@ export class UI {
       this.game.applySettings();
     }));
     $('settings-body').querySelectorAll('.keybtn').forEach((b) => b.addEventListener('click', () => {
-      b.textContent = 'press a key…'; b.classList.add('warn');
+      b.textContent = $t('press a key…'); b.classList.add('warn');
       this.game.input.capture = (k) => {
         if (k !== 'escape' || b.dataset.key === 'pause') { for (const [a, v] of Object.entries(S.keys)) if (v === k && a !== b.dataset.key) S.keys[a] = ''; S.keys[b.dataset.key] = k; } // a key does one thing
         saveProfile(this.P); this.game.applySettings(); this.renderSettings();
@@ -1092,7 +1133,7 @@ export class UI {
     }));
     const rb = $('reset-btn');
     if (rb) rb.addEventListener('click', () => {
-      if (!confirm('Delete all progress (gems, trees, records)?')) return;
+      if (!confirm($t('Delete all progress (gems, trees, records)?'))) return;
       const fresh = newProfile();
       for (const k of Object.keys(this.P)) delete this.P[k];
       Object.assign(this.P, fresh, { settings: { ...DEFAULT_SETTINGS } });
@@ -1107,7 +1148,7 @@ export class UI {
   /** A grid of items for the village screens. sel: uid; price(it) -> text; dim(it) -> true for greyed out. */
   tradeGrid(items, sel, price, dim) {
     const D = this.data;
-    return items.map((it) => { const b = D.items[it.base] || {}, R = rarityOf(D, it.rarity); return `<div class="trade-item${sel === it.uid ? ' sel' : ''}${dim && dim(it) ? ' eq' : ''}" data-tuid="${it.uid}" style="border-color:${R.color}" title="${esc(it.name || b.name)}">${this.itemPic(b)}<small style="color:${R.color}">${esc(b.name || it.base)}</small>${price ? `<span class="price">${price(it)}</span>` : ''}</div>`; }).join('') || '<div class="muted">Nothing here.</div>';
+    return items.map((it) => { const b = D.items[it.base] || {}, R = rarityOf(D, it.rarity); return `<div class="trade-item${sel === it.uid ? ' sel' : ''}${dim && dim(it) ? ' eq' : ''}" data-tuid="${it.uid}" style="border-color:${R.color}" title="${esc(it.name || b.name)}">${this.itemPic(b)}<small style="color:${R.color}">${esc(b.name || it.base)}</small>${price ? `<span class="price">${price(it)}</span>` : ''}</div>`; }).join('') || `<div class="muted">${$t('Nothing here.')}</div>`;
   }
   wornBy(uid) { const P = this.P, inv = ensureInventory(this.data, P); return Object.values(inv.equip).includes(uid) ? 'you' : mercWears(P, uid) ? 'merc' : ''; }
 
@@ -1116,37 +1157,65 @@ export class UI {
     this.refreshWallets();
     const sel = this.shopSel || null;
     const pick = sel && (sel.side === 'buy' ? stock.find((x) => x.uid === sel.uid) : inv.bag.find((x) => x.uid === sel.uid));
-    let info = '<div class="muted">Tap an item to see it. The merchant sells new things after every battle, and buys anything you are not wearing. Gold comes from what you have left at the end of a battle.</div>';
+    let info = `<div class="muted">${$t('Tap an item to see it. The merchant sells new things after every battle, and buys anything you are not wearing. Gold comes from what you have left at the end of a battle.')}</div>`;
     if (pick) {
-      if (sel.side === 'buy') { const pr = buyPrice(D, pick), can = (P.gold || 0) >= pr; info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${can ? '' : ' disabled'}>Buy for 🪙${pr}</button></div>${can ? '' : '<div class="muted">Not enough gold.</div>'}`); }
-      else { const worn = this.wornBy(pick.uid); info = this.itemCardHtml(pick, worn ? `<div class="muted">Worn by ${worn === 'you' ? 'you' : 'your mercenary'}: take it off first to sell it.</div>` : `<div class="learn-row"><button class="btn" id="shop-sell">Sell for 🪙${sellPrice(D, pick)}</button></div>`); }
+      if (sel.side === 'buy') { const pr = buyPrice(D, pick), can = (P.gold || 0) >= pr; info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${can ? '' : ' disabled'}>${$t('Buy for 🪙{0}', pr)}</button></div>${can ? '' : `<div class="muted">${$t('Not enough gold.')}</div>`}`); }
+      else { const worn = this.wornBy(pick.uid); info = this.itemCardHtml(pick, worn ? `<div class="muted">${$t('Worn by {0}: take it off first to sell it.', worn === 'you' ? $t('you') : $t('your mercenary'))}</div>` : `<div class="learn-row"><button class="btn" id="shop-sell">${$t('Sell for 🪙{0}', sellPrice(D, pick))}</button></div>`); }
     }
-    $('shop-body').innerHTML = `<div class="trade-col"><h3>For sale</h3><div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(stock, sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div><button class="btn ghost tiny" id="shop-refresh">New stock now: 🪙${S.refreshCost || 25}</button>` +
-      `<h3>Your bag (${inv.bag.length} / ${BAG_SIZE})</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? 'worn' : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
+    $('shop-body').innerHTML = `<div class="trade-col"><h3>${$t('For sale')}</h3><div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(stock, sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div><button class="btn ghost tiny" id="shop-refresh">${$t('New stock now: 🪙{0}', S.refreshCost || 25)}</button>` +
+      `<h3>${$t('Your bag ({0} / {1})', inv.bag.length, BAG_SIZE)}</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
     $('shop-buy-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'buy', uid: el.dataset.tuid }; this.renderShop(); }));
     $('shop-sell-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'sell', uid: el.dataset.tuid }; this.renderShop(); }));
     const bb = $('shop-buy'); if (bb) bb.addEventListener('click', () => {
       const pr = buyPrice(D, pick); if ((P.gold || 0) < pr) return;
       const it = JSON.parse(JSON.stringify(pick));
-      if (!bagAdd(D, P, it)) { this.toast('Your bag is full', 'Sell or throw something away first', 1.8); return; }
+      if (!bagAdd(D, P, it)) { this.toast($t('Your bag is full'), $t('Sell or throw something away first'), 1.8); return; }
       P.gold -= pr; P.shop.items = P.shop.items.filter((x) => x.uid !== pick.uid);
-      saveProfile(P); this.shopSel = { side: 'sell', uid: it.uid }; this.game.sfx('coin'); this.toast(`Bought ${it.name}`, `−🪙${pr}`, 1.4); this.renderShop();
+      saveProfile(P); this.shopSel = { side: 'sell', uid: it.uid }; this.game.sfx('coin'); this.toast($t('Bought {0}', it.name), `−🪙${pr}`, 1.4); this.renderShop();
     });
     const bs = $('shop-sell'); if (bs) bs.addEventListener('click', () => {
       const pr = sellPrice(D, pick);
       inv.bag = inv.bag.filter((x) => x.uid !== pick.uid); P.gold = (P.gold || 0) + pr;
-      saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast(`Sold ${pick.name || pick.base}`, `+🪙${pr}`, 1.4); this.renderShop();
+      saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast($t('Sold {0}', pick.name || pick.base), `+🪙${pr}`, 1.4); this.renderShop();
     });
     $('shop-refresh').addEventListener('click', () => {
-      const c = S.refreshCost || 25; if ((P.gold || 0) < c) { this.toast('Not enough gold', '', 1.4); return; }
+      const c = S.refreshCost || 25; if ((P.gold || 0) < c) { this.toast($t('Not enough gold'), '', 1.4); return; }
       P.gold -= c; merchantStock(D, P, true); saveProfile(P); this.shopSel = null; this.renderShop();
     });
   }
 
-  /** v36: he no longer combines items. The gem work comes with the new item system. */
+  /** v42: the wizard sets gems into items: new modifiers, more levels for them and for the item's own bonuses; and takes them off again. */
   renderWizard() {
-    this.refreshWallets();
-    $('wizard-body').innerHTML = '<div class="wiz-note"><div class="big">🔮</div><p>"No more melting two swords into one, my friend. I am onto something better."</p><p class="muted">The wizard is studying how gems can be set into weapons and armour. Come back later.</p></div>';
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), kinds = gemKinds(D); this.refreshWallets();
+    const rank = (it) => ({ you: 0, merc: 1 })[this.wornBy(it.uid)] ?? 2, items = inv.bag.slice().sort((a, b) => rank(a) - rank(b));
+    const it = items.find((x) => x.uid === this.wizSel) || items[0], keep = $('wiz-grid') ? $('wiz-grid').scrollTop : 0, keep2 = $('wiz-gem') ? $('wiz-gem').scrollTop : 0;
+    if (!it) { $('wizard-body').innerHTML = `<div class="wiz-note"><div class="big">🔮</div><p>${$t('"Bring me something to work on, my friend."')}</p></div>`; return; }
+    this.wizSel = it.uid; const L = itemLevels(D, it), spent = this.gemsFor(it), has = (g) => (P.gems || {})[g] || 0;
+    const use = (g) => boostable(D, it, g).length || modsOf(D, it, g).length || modPool(D, it, g).length;
+    if (!kinds.includes(this.wizGem) || !use(this.wizGem)) this.wizGem = kinds.find((g) => L[g]) || kinds.find(use) || kinds[0];
+    const g = this.wizGem, gi = this.gemIcon(g), name = this.gemName(g), max = (D.game.items || {}).maxPerGem || 2;
+    const btn = (act, arg, n, text) => `<button class="btn tiny${has(g) >= n ? ' primary' : ''}" data-wz="${act}" data-arg="${esc(arg)}"${has(g) >= n ? '' : ' disabled'}>${text} ${gi}${n}</button>`;
+    const own = boostable(D, it, g).map((s) => `<div class="wz-row"><div><b>${esc(this.fxText({ ...s, value: s.value + s.step * s.lv }))}</b><small>${$t('boost {0} · each level {1}', s.lv, esc(this.fxText({ stat: s.stat, mode: s.mode, value: s.step }).split(' ')[0]))}</small></div>${btn('stat', s.stat, s.lv + 1, $t('Boost'))}</div>`).join('');
+    const mods = modsOf(D, it, g), pool = modPool(D, it, g);
+    const list = mods.map((m) => `<div class="wz-row"><div><b>${this.modText(m)}</b><small>${$t('level {0} · next: {1}', m.lv, this.modText({ ...m, lv: m.lv + 1 }))}</small></div>${btn('mod', m.id, m.lv + 1, $t('Raise'))}</div>`).join('');
+    const fresh = mods.length >= max ? `<div class="muted">${$t('Two {0} modifiers: that is all an item can take. Raise them, or purify to start again.', esc(name))}</div>` : pool.length ? `<div class="wz-row"><div><b>${$t('New modifier')}</b><small>${$t('at random: {0}', pool.map((m) => this.modText({ id: m.id, lv: 1 })).join(' · '))}</small></div>${btn('new', '', 1, $t('Infuse'))}</div>` : `<div class="muted">${$t('No {0} modifier fits this item.', esc(name))}</div>`;
+    const pur = ['mods', 'boost'].map((w) => { const c = purifyCost(D, it, g, w); if (!c.levels) return ''; const ok = (P.gold || 0) >= c.gold && Object.entries(c.gems).every(([q, n]) => has(q) >= n);
+      return `<div class="wz-row"><div><b>${w === 'mods' ? $t('Remove all {0} modifiers', esc(name)) : $t('Undo the {0} boosts', esc(name))}</b><small>${$t('{0} level{1} · costs {2}', c.levels, c.levels > 1 ? 's' : '', Object.entries(c.gems).map(([q, n]) => `<span class="${has(q) < n ? 'low' : ''}">${this.gemIcon(q)}${n}</span>`).join(' '))} <span class="${(P.gold || 0) < c.gold ? 'low' : ''}">🪙${c.gold}</span></small></div><button class="btn tiny danger" data-wz="purify" data-arg="${w}"${ok ? '' : ' disabled'}>${$t('Purify')}</button></div>`; }).join('');
+    $('wizard-body').innerHTML = `<div class="trade-col wz-items"><div class="trade-grid" id="wiz-grid">${this.tradeGrid(items, it.uid, (x) => ({ you: $t('worn'), merc: $t('mercenary') })[this.wornBy(x.uid)] || '')}</div></div><div class="trade-info wz-card">${this.itemCardHtml(it)}</div>` +
+      `<div class="trade-info wz-gem" id="wiz-gem"><div class="wz-tabs">${kinds.map((q) => `<button class="wz-tab${q === g ? ' on' : ''}${use(q) ? '' : ' no'}" data-gem="${q}" title="${esc(this.gemName(q))}">${this.gemIcon(q)}<b>${has(q)}</b>${L[q] ? `<i>${L[q]}</i>` : ''}</button>`).join('')}</div>` +
+      `<h3>${gi} ${esc(name)}</h3><div class="muted">${$t('{0} level{1} in this item · {2} spent in {3}{4}', L[g] || 0, L[g] === 1 ? '' : 's', spent[g] || 0, this.wornBy(it.uid) === 'merc' ? $t('the trees') : $t('your hero tree'), (L[g] || 0) > (spent[g] || 0) ? ` <span class="low">${$t('(not enough: it works only in part)')}</span>` : '')}</div>` +
+      `${own ? `<h4>${$t('Its own bonuses')}</h4>${own}` : ''}<h4>${$t('Modifiers {0} / {1}', mods.length, max)}</h4>${list}${fresh}${pur ? `<h4>${$t('Purify')}</h4>${pur}` : ''}<div class="muted">${$t('A level costs as many gems as its number: 1, then 2 more, then 3 more.')}</div></div>`;
+    $('wiz-grid').scrollTop = keep; $('wiz-gem').scrollTop = keep2;
+    $('wiz-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.wizSel = el.dataset.tuid; this.renderWizard(); }));
+    $('wizard-body').querySelectorAll('[data-gem]').forEach((el) => el.addEventListener('click', () => { this.wizGem = el.dataset.gem; this.renderWizard(); }));
+    $('wizard-body').querySelectorAll('[data-wz]').forEach((el) => el.addEventListener('click', () => {
+      const w = el.dataset.wz, a = el.dataset.arg; let ok = false, text = '';
+      if (w === 'new') { const m = infuseNew(D, P, it, g); ok = !!m; if (m) text = (D.modifiers[m.id].prefix || D.modifiers[m.id].suffix || '') + ': ' + modEffects(D, m).map((x) => this.fxText(x, m.id)).join(', '); }
+      else if (w === 'mod') { ok = infuseMod(D, P, it, a); if (ok) { const m = it.mods.find((x) => x.id === a); text = modEffects(D, m).map((x) => this.fxText(x, m.id)).join(', '); } }
+      else if (w === 'stat') { ok = infuseStat(D, P, it, a); const s = boostable(D, it).find((x) => x.stat === a); if (ok) text = this.fxText({ ...s, value: s.value + s.step * s.lv }); }
+      else if (w === 'purify') { if (!confirm($t('{0} {1}? The gems in them are lost.', a === 'mods' ? $t('Remove all {0} modifiers from', name) : $t('Undo the {0} boosts of', name), it.name))) return; ok = purify(D, P, it, g, a); text = $t('Clean as new'); }
+      this.game.sfx(ok ? 'levelup' : 'warning'); if (ok) this.toast(it.name, text, 1.8); this.renderWizard();
+    }));
   }
 
   renderTavern() {
@@ -1156,25 +1225,25 @@ export class UI {
     const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
     const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
     const M = P.merc, md = M && D.mercenaries[M.type];
-    const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">Your ${esc(md.name.toLowerCase())}</small><div class="merc-skills">${[`<span class="msk">${md.basic ? `${iconHtml(md.basic.icon, '')} ${esc(md.basic.name)}` : ''}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.</div><div class="learn-row"><button class="btn" id="tav-gear">🎒 Gear</button><button class="btn" id="tav-tree">🌟 Skills</button><button class="btn danger" id="tav-dismiss">Dismiss</button></div></div>` : '<div class="muted">No mercenary yet.</div>';
-    const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${iconHtml(t.icon, '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">Uses: ${esc((t.weapons || []).join(', '))} · starts with ${esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', '))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>Hire for 🪙${price}</button>` : ''}</div>`).join('');
-    $('tavern-body').innerHTML = `<div class="trade-col"><h3>Your mercenary</h3>${mine}<h3>For hire</h3><div class="merc-cards">${cards}</div></div>`;
+    const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">${$t('Your {0}', esc(md.name.toLowerCase()))}</small><div class="merc-skills">${[`<span class="msk">${md.basic ? `${iconHtml(md.basic.icon, '')} ${esc(md.basic.name)}` : ''}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">${$t('Fights beside you in every battle and walks with you in the village. Gear: the Mercenary tab of your inventory.')}</div><div class="learn-row"><button class="btn" id="tav-gear">${$t('🎒 Gear')}</button><button class="btn" id="tav-tree">${$t('🌟 Skills')}</button><button class="btn danger" id="tav-dismiss">${$t('Dismiss')}</button></div></div>` : `<div class="muted">${$t('No mercenary yet.')}</div>`;
+    const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${iconHtml(t.icon, '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">${$t('Uses: {0} · starts with {1}', esc((t.weapons || []).map((k) => $t(k)).join(', ')), esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', ')))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>${$t('Hire for 🪙{0}', price)}</button>` : ''}</div>`).join('');
+    $('tavern-body').innerHTML = `<div class="trade-col"><h3>${$t('Your mercenary')}</h3>${mine}<h3>${$t('For hire')}</h3><div class="merc-cards">${cards}</div></div>`;
     $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
     const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model);
     const hb = $('tav-hire'); if (hb) hb.addEventListener('click', () => {
       if ((P.gold || 0) < price) return;
-      if (P.merc && !confirm(`Send ${P.merc.name} away and hire a new ${td.name.toLowerCase()}? Their gear goes back to your bag, but every gem spent on their skill tree is lost.`)) return;
+      if (P.merc && !confirm($t('Send {0} away and hire a new {1}? Their gear goes back to your bag, but every gem spent on their skill tree is lost.', P.merc.name, td.name.toLowerCase()))) return;
       P.gold -= price;
       const names = td.names || [td.name];
       P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, skills: rollMercSkills(td), elements: rollMercElements(td), tree: {} }; // two skills and two damage types at random
-      for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, mods: 0 }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
-      saveProfile(P); this.game.sfx('levelup'); this.toast(`${P.merc.name} the ${td.name} joins you!`, `Knows ${mercSkillList(D, P).map((k) => k.name).join(' and ')}. Train them under 🛡 Mercenary.`, 3.2); this.renderTavern(); this.updateMercButtons();
+      for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, plain: true }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
+      saveProfile(P); this.game.sfx('levelup'); this.toast($t('{0} the {1} joins you!', P.merc.name, td.name), $t('Knows {0}. Train them under 🛡 Mercenary.', andList(mercSkillList(D, P).map((k) => k.name))), 3.2); this.renderTavern(); this.updateMercButtons();
     });
     const dg = $('tav-gear'); if (dg) dg.addEventListener('click', () => { this.heroTab = 'inv'; this.mercOpen = true; this.show('hero'); });
     const dt = $('tav-tree'); if (dt) dt.addEventListener('click', () => this.show('mercs'));
     const dd = $('tav-dismiss'); if (dd) dd.addEventListener('click', () => {
       const lost = Object.entries(mercTreeSpent(D, P)).map(([g, v]) => `${v} ${(D.materials[g] || {}).name || g}`).join(', ');
-      if (!confirm(`Dismiss ${M.name}? Their gear goes back to your bag.${lost ? ` The gems spent on their skill tree are lost: ${lost}.` : ''}`)) return;
+      if (!confirm(`${$t('Dismiss {0}? Their gear goes back to your bag.{1}', M.name, lost ? ` ${$t('The gems spent on their skill tree are lost: {0}.', lost)}` : '')}`)) return;
       P.merc = null; saveProfile(P); this.renderTavern(); this.updateMercButtons();
     });
   }
@@ -1192,18 +1261,18 @@ export class UI {
     this.refreshWallets();
     const M = ensureMerc(D, P), def = M && D.mercenaries[M.type];
     const view = $('merc-tree-view'), col = $('merc-branches'), info = $('merc-node-info');
-    if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = '<div class="muted">No mercenary yet. Hire one at the 🍺 Tavern in Haven.</div>'; return; }
+    if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = `<div class="muted">${$t('No mercenary yet. Hire one at the 🍺 Tavern in Haven.')}</div>`; return; }
     const nodes = mercNodes(D, P), skills = mercSkillList(D, P);
-    const branches = [{ id: 'general', name: 'General', icon: pic('star'), sub: 'Health, armour, speed' }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: 'Basic attack' },
-      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? 'Song' : k.kind === 'bless' ? 'Blessing' : k.kind === 'heal' ? 'Heal' : 'Skill', emp: k.empowered })),
-      ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIconRaw(D, el) || '✦', sub: 'Damage type' }))];
+    const branches = [{ id: 'general', name: $t('General'), icon: pic('star'), sub: $t('Health, armour, speed') }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: $t('Basic attack') },
+      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? $t('Song') : k.kind === 'bless' ? $t('Blessing') : k.kind === 'heal' ? $t('Heal') : $t('Skill'), emp: k.empowered })),
+      ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIconRaw(D, el) || '✦', sub: $t('Damage type') }))];
     if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
     const pts = (b) => mercBranchPoints(D, M, b);
     col.innerHTML = `<div class="merc-head"><b>${iconHtml(def.icon, '')} ${esc(M.name)}</b><small class="muted">${esc(def.name)}</small></div>` + branches.map((b) => `<div class="branch${b.id === this.mercBranch ? ' on' : ''}" data-branch="${b.id}"><div class="node root${pts(b.id) ? ' has' : ''}">${iconHtml(b.icon)}<span class="pts">${pts(b.id)}</span></div><div class="bname"><b>${esc(b.name)}${b.emp ? ' 🌟' : ''}</b><small class="muted">${esc(b.sub)}</small></div></div>`).join('');
     col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', () => { this.mercBranch = el.dataset.branch; this.selMercNode = null; this.renderMercTree(); }));
     { // v18: the pull-out list of every branch
       const it = (b) => ({ id: b.id, icon: b.icon, name: b.name, sub: b.sub, pts: pts(b.id) });
-      this.branchIndex('mercs-tree', [{ name: 'General & basic attack', items: branches.filter((b) => b.id === 'general' || b.id === 'basic').map(it) }, { name: 'Skills, songs & blessings', items: branches.filter((b) => skills.some((k) => k.key === b.id)).map(it) }, { name: 'Damage types', items: branches.filter((b) => b.id.startsWith('el_')).map(it) }],
+      this.branchIndex('mercs-tree', [{ name: $t('General & basic attack'), items: branches.filter((b) => b.id === 'general' || b.id === 'basic').map(it) }, { name: $t('Skills, songs & blessings'), items: branches.filter((b) => skills.some((k) => k.key === b.id)).map(it) }, { name: $t('Damage types'), items: branches.filter((b) => b.id.startsWith('el_')).map(it) }],
         this.mercBranch, (id) => { this.mercBranch = id; this.selMercNode = null; this.renderMercTree(); });
     }
     const list = nodes.filter((n) => n.branch === this.mercBranch);
@@ -1226,21 +1295,21 @@ export class UI {
     let ih = '';
     if (k) {
       const emp = (k.spec.empower || {});
-      ih += `<div class="form-card"><b>${iconHtml(k.icon, '')} ${esc(k.name)}</b>${k.empowered ? ' <span class="using-tag">🌟 Empowered</span>' : ''}<div class="desc">${esc(k.description || '')}</div>` +
-        (!k.empowered && emp.name ? `<div class="muted">🌟 With 12 points in this branch: becomes <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
-        (k.sk ? `<div class="muted">${esc(k.sk.damageType || 'physical')} · ${k.sk.damage || 0} base damage · ${k.sk.cooldown}s recharge</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
+      ih += `<div class="form-card"><b>${iconHtml(k.icon, '')} ${esc(k.name)}</b>${k.empowered ? ` <span class="using-tag">${$t('🌟 Empowered')}</span>` : ''}<div class="desc">${esc(k.description || '')}</div>` +
+        (!k.empowered && emp.name ? `<div class="muted">${$t('🌟 With 12 points in this branch: becomes')} <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
+        (k.sk ? `<div class="muted">${$t('{0} · {1} base damage · {2}s recharge', esc($t(k.sk.damageType || 'physical')), k.sk.damage || 0, k.sk.cooldown)}</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
     } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
-    else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${typeIcon(D, el)} ${esc(typeName(D, el))} damage</b><div class="desc">${esc(M.name)} has a gift for ${esc(typeName(D, el).toLowerCase())}: points here add ${esc(typeName(D, el).toLowerCase())} damage to the basic attack and to every skill, like your own element branches.</div></div>`; }
-    else ih += `<div class="form-card"><b>${esc(M.name)} knows</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">Gifts: ${M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', ')}</div><div class="muted">The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.</div></div>`;
+    else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${$t('{0} {1} damage', typeIcon(D, el), esc(typeName(D, el)))}</b><div class="desc">${$t('{0} has a gift for {1}: points here add {2} damage to the basic attack and to every skill, like your own element branches.', esc(M.name), esc(typeName(D, el).toLowerCase()), esc(typeName(D, el).toLowerCase()))}</div></div>`; }
+    else ih += `<div class="form-card"><b>${$t('{0} knows', esc(M.name))}</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">${$t('Gifts: {0}', M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', '))}</div><div class="muted">${$t('The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.')}</div></div>`;
     const n = this.selMercNode && D.merctree[this.selMercNode];
     if (n) {
       const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {};
-      ih += `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div><div class="muted">Points ${rk}${maxOf(n) < Infinity ? ' / ' + maxOf(n) : ' (no limit)'}</div>` +
-        (rk < maxOf(n) ? `<div class="cost">Next point: <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span></div>` : '') +
-        (c.ok ? `<div class="learn-row"><button class="btn primary" id="mlearn-btn">Learn</button>${maxOf(n) > 1 ? '<button class="btn" id="mlearn5-btn">+5</button>' : ''}</div>` : `<div class="why">${esc(c.reason)}</div>`);
+      ih += `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div><div class="muted">${$t('Points {0}{1}', rk, maxOf(n) < Infinity ? ' / ' + maxOf(n) : (' ' + $t('(no limit)')))}</div>` +
+        (rk < maxOf(n) ? `<div class="cost">${$t('Next point:')} <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span></div>` : '') +
+        (c.ok ? `<div class="learn-row"><button class="btn primary" id="mlearn-btn">${$t('Learn')}</button>${maxOf(n) > 1 ? '<button class="btn" id="mlearn5-btn">+5</button>' : ''}</div>` : `<div class="why">${esc(say(c.reason))}</div>`);
     }
     info.innerHTML = ih;
-    const go = (times) => { let got = 0; while (got < times && mercLearn(D, P, n)) got++; if (got) { this.game.sfx('levelup'); if (n.empower) this.toast(`${M.name} learned ${n.name}!`, 'The stronger skill is used from the next battle', 2.6); } this.renderMercTree(); };
+    const go = (times) => { let got = 0; while (got < times && mercLearn(D, P, n)) got++; if (got) { this.game.sfx('levelup'); if (n.empower) this.toast($t('{0} learned {1}!', M.name, n.name), $t('The stronger skill is used from the next battle'), 2.6); } this.renderMercTree(); };
     const lb = $('mlearn-btn'); if (lb) lb.addEventListener('click', () => go(1));
     const l5 = $('mlearn5-btn'); if (l5) l5.addEventListener('click', () => go(5));
   }
@@ -1263,17 +1332,17 @@ export class UI {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
       setIcon(b.querySelector('.ic'), s ? s.icon || '★' : pic('lock'));
-      b.title = s ? `${s.name}: ${s.description}` : 'Learn active skills in Hero → Active skills';
+      b.title = s ? `${s.name}: ${s.description}` : $t('Learn active skills in Hero → Active skills');
     }
     const atk = D.skills[w.P.attack];
-    setIcon($('attack-ind').querySelector('.ic'), atk ? atk.icon || '⚔' : '⚔');
-    $('attack-ind').title = atk ? `${atk.name} (automatic): ${atk.description}` : '';
+    const can = this.canBlock = w.P.stats && w.P.stats.canBlock > 0; $('attack-ind').classList.toggle('can-block', !!can); this.lastAtk = null; this.lastAtkCost = null; // v43: with Block learned the button is for blocking
+    $('attack-ind').title = can ? $t('Block: hold it') : atk ? $t('{0} (automatic): {1}', atk.name, atk.description) : '';
     this.closePanel();
     $('build-hint').style.opacity = 1;
     $('hud-name').textContent = this.P.name || '';
     $('hud-team').classList.toggle('hidden', !w.coop);
     this.teamHtml = '';
-    const K = this.P.settings.keys, kn = (k) => (k === ' ' ? 'Space' : (k || '').toUpperCase());
+    const K = this.P.settings.keys, kn = (k) => (k === ' ' ? $t('Space') : (k || '').toUpperCase());
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
@@ -1287,7 +1356,7 @@ export class UI {
 
   toast(text, sub, time = 2.6) {
     const t = $('toast');
-    t.innerHTML = `${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ''}`;
+    t.innerHTML = `${esc(say(text))}${sub ? `<small>${esc(say(sub))}</small>` : ''}`;
     t.classList.add('show');
     clearTimeout(this.toastT);
     this.toastT = setTimeout(() => t.classList.remove('show'), time * 1000);
@@ -1308,38 +1377,38 @@ export class UI {
 
   /** v37: what a tower card gives, in words. */
   towerCardText(o) {
-    const N = { damage: 'tower damage', rate: 'fire rate', range: 'range', hp: 'tower health', aoe: 'blast size', turnSpeed: 'turning speed', upgradeCost: 'upgrade cost', repairCost: 'repair cost', resistAll: 'resistance to all damage', critChance: 'tower crit chance', critDamage: 'tower crit damage', armourPierce: 'monster armour ignored', extraProjChance: 'chance of an extra shot', execute: 'damage to weak monsters', eliteDamage: 'tower damage to elites and bosses', regenCombat: 'health a second', reflect: 'melee damage thrown back', bounty: 'gold from tower kills', critResist: 'resistance to monster crits' };
+    const N = { damage: $t('tower damage'), rate: $t('fire rate'), range: $t('range'), hp: $t('tower health'), aoe: $t('blast size'), turnSpeed: $t('turning speed'), upgradeCost: $t('upgrade cost'), repairCost: $t('repair cost'), resistAll: $t('resistance to all damage'), critChance: $t('tower crit chance'), critDamage: $t('tower crit damage'), armourPierce: $t('monster armour ignored'), extraProjChance: $t('chance of an extra shot'), execute: $t('damage to weak monsters'), eliteDamage: $t('tower damage to elites and bosses'), regenCombat: $t('health a second'), reflect: $t('melee damage thrown back'), bounty: $t('gold from tower kills'), critResist: $t('resistance to monster crits') };
     const T = o.tower, p = (v) => `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%`, out = [];
     for (const k of ['mult', 'add']) for (const [s, v] of Object.entries(T[k] || {})) out.push(`${p(v)} ${N[s] || s}`);
-    for (const [t, v] of Object.entries(T.gain || {})) out.push(`tower hits deal ${p(v)} as ${t} damage`);
+    for (const [t, v] of Object.entries(T.gain || {})) out.push($t('tower hits deal {0} as {1} damage', p(v), $t(t)));
     return esc(o.text || out.join(', '));
   }
 
   cardText(o) {
     if (o.tower) return this.towerCardText(o);
     if (o.text && !o.mods) return esc(o.text);
-    const L = { attackSpeed: 'attack speed', maxHp: 'max health', damage: 'damage', moveSpeed: 'move speed', critChance: 'crit chance', critDamage: 'crit damage', hpRegen: 'health regen /s', maxMana: 'max mana', manaRegen: 'mana regen', armour: 'armour', lifeLeech: 'life leech', flaskRefill: 'flask refill speed', flaskSize: 'flask size', pickupRadius: 'pickup radius', xpGain: 'experience', extraProj: 'extra projectile chance', pierce: 'pierce', attackRange: 'attack range', extraHits: 'extra strike chance', attackArc: '° swing arc', attackArea: 'attack area', attackPower: 'attack damage (basic and skills)', attackCooldown: 'attack and attack skill', splash: 'm shockwave', fireFlat: 'fire damage per hit', coldFlat: 'cold damage per hit', lightningFlat: 'lightning damage per hit', poisonFlat: 'poison damage per hit', seismicFlat: 'seismic damage per hit', arcaneFlat: 'arcane damage per hit', spellDamage: 'spell damage (basic and skills)', spellCooldown: 'spell', spellArea: 'spell area', manaOnHit: 'mana per attack hit', armourPierce: 'armour pierce' };
+    const L = { attackSpeed: $t('attack speed'), maxHp: $t('max health'), damage: $t('damage'), moveSpeed: $t('move speed'), critChance: $t('crit chance'), critDamage: $t('crit damage'), hpRegen: $t('health regen /s'), maxMana: $t('max mana'), manaRegen: $t('mana regen'), armour: $t('armour'), lifeLeech: $t('life leech'), flaskRefill: $t('flask refill speed'), flaskSize: $t('flask size'), pickupRadius: $t('pickup radius'), xpGain: $t('experience'), extraProj: $t('extra projectile chance'), pierce: $t('pierce'), attackRange: $t('attack range'), extraHits: $t('extra strike chance'), attackArc: $t('° swing arc'), attackArea: $t('attack area'), attackPower: $t('attack damage (basic and skills)'), attackCooldown: $t('attack and attack skill'), splash: $t('m shockwave'), fireFlat: $t('fire damage per hit'), coldFlat: $t('cold damage per hit'), lightningFlat: $t('lightning damage per hit'), poisonFlat: $t('poison damage per hit'), seismicFlat: $t('seismic damage per hit'), arcaneFlat: $t('arcane damage per hit'), spellDamage: $t('spell damage (basic and skills)'), spellCooldown: $t('spell'), spellArea: $t('spell area'), manaOnHit: $t('mana per attack hit'), armourPierce: $t('armour pierce') };
     const pct = new Set(['critChance', 'lifeLeech', 'extraProj', 'extraHits', 'attackArea', 'attackPower', 'attackCooldown', 'spellDamage', 'spellArea', 'spellCooldown']);
-    const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${/Cooldown$/.test(e.stat) ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${/Cooldown$/.test(e.stat) ? ' speed' : ''}`; };
+    const f = (e) => { const v = e.value, neg = v < 0; const a = Math.abs(v); const n = e.mode === 'mult' || pct.has(e.stat) ? `${Math.round(a * 100)}%` : `${a}`; return `${/Cooldown$/.test(e.stat) ? '+' : neg ? '−' : '+'}${n} ${L[e.stat] || e.stat}${/Cooldown$/.test(e.stat) ? ` ${$t('speed')}` : ''}`; };
     if (o.stats) return (o.text ? esc(o.text) : o.stats.map(f).join(', '));
-    const MN = { hp: 'health', dmg: 'damage', speed: 'speed', count: 'numbers', range: 'shooting range' };
+    const MN = { hp: $t('health'), dmg: $t('damage'), speed: $t('speed'), count: $t('numbers'), range: $t('shooting range') };
     const bad = [], good = [];
     for (const [k, v] of Object.entries(o.mods || {})) {
-      if (k === 'elem') for (const [t, x] of Object.entries(v)) bad.push(`hits add ${Math.round(x * 100)}% ${t}`);
-      else if (k === 'projChance') bad.push(`shooters fire +${Math.round(v * 100)}% projectiles`);
-      else if (k === 'armour') bad.push(`+${v} armour`);
+      if (k === 'elem') for (const [t, x] of Object.entries(v)) bad.push($t('hits add {0}% {1}', Math.round(x * 100), $t(t)));
+      else if (k === 'projChance') bad.push($t('shooters fire +{0}% projectiles', Math.round(v * 100)));
+      else if (k === 'armour') bad.push($t('+{0} armour', v));
       else bad.push(`${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}% ${MN[k] || k}`);
     }
-    const RN = { gold: 'gold', xp: 'experience', loot: 'item drop chance' };
+    const RN = { gold: $t('gold'), xp: $t('experience'), loot: $t('item drop chance') };
     for (const [k, v] of Object.entries(o.reward || {})) good.push(`+${Math.round((v - 1) * 100)}% ${RN[k] || k}`);
-    return `<span class="bad">Monsters: ${bad.join(', ')}</span><br><span class="good">You: ${good.join(', ')}</span>`;
+    return `<span class="bad">${$t('Monsters: {0}', bad.join(', '))}</span><br><span class="good">${$t('You: {0}', good.join(', '))}</span>`;
   }
 
   openLevelUp(w, ch) {
     const picks = this.P.levelUpPicks || {};
-    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}"><span class="who">${['You', 'Your towers', 'Monsters'][r]}</span>${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${iconHtml(o.icon, '•')}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? 'Tap to take' : `Key ${c + 1}`}</div></div>`).join('');
+    $('lv-grid').innerHTML = ch.map((col, c) => `<div class="lv-col" data-col="${c}" tabindex="0">${col.map((id, r) => { const o = w.levelCard(id); if (!o) return ''; return `<div class="lv-card r${r}"><span class="who">${[$t('You'), $t('Your towers'), $t('Monsters')][r]}</span>${picks[id] ? `<span class="seen">★${picks[id]}</span>` : ''}<div class="t"><i>${iconHtml(o.icon, '•')}</i>${esc(o.name)}</div><div class="d">${this.cardText(o)}</div></div>`; }).join('')}<div class="key">${matchMedia('(pointer: coarse)').matches ? $t('Tap to take') : $t('Key {0}', c + 1)}</div></div>`).join('');
     const taken = w.myLevelTaken ? w.myLevelTaken() : [];
-    $('lv-taken').textContent = taken.length ? `This run: ${taken.length} cards taken` : 'Cards picked before come up more often (★).';
+    $('lv-taken').textContent = taken.length ? $t('This run: {0} cards taken', taken.length) : $t('Cards picked before come up more often (★).');
     $('lv-grid').querySelectorAll('[data-col]').forEach((el) => el.addEventListener('click', () => this.game.pickLevel(+el.dataset.col)));
     $('lv-later').onclick = () => this.closeLevelUp(false);
     $('lvup').classList.remove('hidden'); this.lvOpen = true;
@@ -1377,8 +1446,10 @@ export class UI {
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
       if (!s) continue;
       const f = this.recharge(b, id, h.cd[id] || 0);
-      b.classList.toggle('ready', f === 0 && h.mana >= w.skillCost(w.P, s));
-      b.classList.toggle('nomana', h.mana < w.skillCost(w.P, s));
+      const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null; // (v44: a Mage may cast it early, for more mana)
+      b.classList.toggle('ready', f === 0 && h.mana >= need); b.classList.toggle('early', early && h.mana >= need);
+      b.classList.toggle('nomana', h.mana < need);
+      { const k = b.querySelector('.key'), t = early ? `🔷${Math.ceil(cost)}` : null; if (k && b.dataset.over !== (t || '')) { if (b.dataset.keyTxt === undefined || !b.dataset.over) b.dataset.keyTxt = k.textContent; k.textContent = t || b.dataset.keyTxt; b.dataset.over = t || ''; } }
       if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.P.profile, w.P.classId, s));
     }
     { // potions: the flask fills as it refills; the shade from the top is the 5 s between drinks
@@ -1396,20 +1467,22 @@ export class UI {
       const atk = D.skills[w.P.attack], cost = atk ? w.attackCost(w.P, atk) : 0, weak = h.mana < cost;
       const b = $('attack-ind');
       b.classList.toggle('weak', weak);
-      if (this.lastAtkCost !== cost) { this.lastAtkCost = cost; $('attack-cost').textContent = `🔷${cost.toFixed(1)}`; }
-      if (this.lastAtk !== w.P.attack) { this.lastAtk = w.P.attack; setIcon(b.querySelector('.ic'), atk ? atk.icon || '⚔' : '⚔'); }
+      if (this.lastAtkCost !== cost) { this.lastAtkCost = cost; $('attack-cost').textContent = this.canBlock ? (this.P.settings.keys.block || 'f').toUpperCase() : `🔷${cost.toFixed(1)}`; }
+      if (this.lastAtk !== w.P.attack) { this.lastAtk = w.P.attack; setIcon(b.querySelector('.ic'), this.canBlock ? pic('shield') : atk ? atk.icon || '⚔' : '⚔'); }
+      if (this.canBlock) { const q = h.block; this.recharge(b, 'block', h.cd.block || 0); b.classList.toggle('ready', !(h.cd.block > 0) && !q); b.classList.toggle('blocking', !!q); b.classList.toggle('answer', !!(q && q.won && q.kind === 'dual' && w.P.stats.counterStrike > 0)); b.querySelector('.hold').style.height = q ? `${Math.max(0, Math.min(1, (q.until - w.t) / Math.max(0.1, q.until - q.at))) * 100}%` : '0'; }
       $('hud-mp').style.width = `${h.maxMana ? (h.mana / h.maxMana) * 100 : 0}%`;
       $('hud-mp-res').style.width = `${h.maxMana ? Math.min(100, ((h.reserve || 0) / h.maxMana) * 100) : 0}%`;
       { // the aura button: lit while on; the number is the mana it holds back
         const b = $('aura-btn'), sk = D.skills[h.auraId || w.P.auraId];
         b.classList.toggle('none', !sk); b.classList.toggle('on', !!h.auraOn); b.classList.toggle('off', !h.auraOn);
-        if (sk && this.lastAura !== sk.id) { this.lastAura = sk.id; setIcon(b.querySelector('.ic'), sk.icon || '♪'); b.style.setProperty('--aura', sk.color || '#ffd56a'); b.title = `${sk.name}: on / off`; }
+        if (sk && this.lastAura !== sk.id) { this.lastAura = sk.id; setIcon(b.querySelector('.ic'), sk.icon || '♪'); b.style.setProperty('--aura', sk.color || '#ffd56a'); b.title = $t('{0}: on / off', sk.name); }
+        { const s2 = D.skills[h.auraId2 || w.P.auraId2], id2 = s2 ? s2.id : ''; if (b.dataset.two !== id2) { b.dataset.two = id2; let e = b.querySelector('.ic2'); if (s2 && !e) { e = document.createElement('span'); e.className = 'ic ic2'; b.appendChild(e); } if (e) { e.style.display = s2 ? '' : 'none'; if (s2) { setIcon(e, s2.icon || '♪'); b.title = $t('{0} and {1}: on / off', sk.name, s2.name); } } b.classList.toggle('two', !!s2); } }
         b.querySelector('.amt').textContent = h.auraOn ? `−${Math.round(h.reserve || 0)}` : '';
       }
       { // v18: the mercenary's stance (follow you / defend the base)
         const b = $('stance-btn'), has = !!(w.P.profile && w.P.profile.merc) && !w.village, st = w.P.mercStance === 'defend' ? 'defend' : 'follow';
         b.classList.toggle('hidden', !has);
-        if (has && this.lastStance !== st) { this.lastStance = st; b.classList.toggle('on', st === 'defend'); setIcon(b.querySelector('.ic'), pic(st === 'defend' ? 'shield' : 'boot')); b.querySelector('.amt').textContent = st === 'defend' ? 'Defend' : 'Follow'; b.title = st === 'defend' ? 'Mercenary is defending the base (click: follow me)' : 'Mercenary is following you (click: defend the base)'; }
+        if (has && this.lastStance !== st) { this.lastStance = st; b.classList.toggle('on', st === 'defend'); setIcon(b.querySelector('.ic'), pic(st === 'defend' ? 'shield' : 'boot')); b.querySelector('.amt').textContent = st === 'defend' ? $t('Defend') : $t('Follow'); b.title = st === 'defend' ? $t('Mercenary is defending the base (click: follow me)') : $t('Mercenary is following you (click: defend the base)'); }
       }
       $('hud-mp-txt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana || 0)}`;
       $('hud-mp').parentNode.classList.toggle('low', weak);
@@ -1420,10 +1493,10 @@ export class UI {
       if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
     }
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
-    $('hud-hp-txt').textContent = h.dead && w.coop ? `Back in ${Math.ceil(h.respawn || 0)}s` : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;
+    $('hud-hp-txt').textContent = h.dead && w.coop ? $t('Back in {0}s', Math.ceil(h.respawn || 0)) : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;
     $('hud-xp').style.width = `${Math.min(100, (h.xp / w.xpNeeded()) * 100)}%`;
     $('hud-level').textContent = h.level;
-    if (this.hudT <= 0) { const rc = w.repairAllCost(); $('repair-cost').textContent = rc ? `🪙 ${fmt(rc)}` : 'Repair'; $('repair-btn').classList.toggle('need', rc > 0); }
+    if (this.hudT <= 0) { const rc = w.repairAllCost(), pl = rc ? w.repairPlan() : null; $('repair-cost').textContent = rc ? `${pl.mana ? `🔷${fmt(pl.mana)}` : ''}${pl.mana && pl.gold ? ' ' : ''}${pl.gold || !pl.mana ? `🪙${pl.mana ? '' : ' '}${fmt(pl.gold)}` : ''}` : $t('Repair'); $('repair-btn').classList.toggle('need', rc > 0); }
     { // v39: one bar for every defended point
       const box = document.querySelector('.cav'), key = w.caverns.map((c) => c.name).join('|'); if (this.cavKey !== key) { this.cavKey = key; box.innerHTML = w.caverns.map((c) => `<div class="cav-label">${esc(c.name)}</div><div class="cav-bar"><i></i></div>`).join(''); box.classList.toggle('two', w.caverns.length > 1); this.cavBars = [...box.querySelectorAll('i')]; }
       w.caverns.forEach((c, i) => { this.cavBars[i].style.width = `${(c.hp / c.maxHp) * 100}%`; this.cavBars[i].classList.toggle('low', c.hp < c.maxHp * 0.35); });
@@ -1431,19 +1504,19 @@ export class UI {
     if (this.game.minimap) this.game.minimap.update(w, dt);
     const ws = w.waveState; let foes = 0; for (const e of w.enemies.values()) if (!e.def.portal) foes++; // (portals are not counted)
     if (ws.phase === 'break') {
-      $('hud-wave').textContent = !w.run.wave ? 'Get ready' : foes ? `Wave ${w.run.wave} · ${foes} left` : `Wave ${w.run.wave} cleared`;
-      $('hud-pattern').textContent = ws.next ? `Next: ${ws.next.pattern}${ws.next.boss ? ' · BOSS' : ''}` : '';
+      $('hud-wave').textContent = !w.run.wave ? $t('Get ready') : foes ? $t('Wave {0} · {1} left', w.run.wave, foes) : $t('Wave {0} cleared', w.run.wave);
+      $('hud-pattern').textContent = ws.next ? $t('Next: {0}{1}', ws.next.pattern, ws.next.boss ? (' ' + $t('· BOSS')) : '') : '';
       $('hud-timer').textContent = `${Math.ceil(ws.timer)}s`;
       $('next-wave').classList.remove('hidden');
       const W = D.game.waves || {};
-      $('next-wave').textContent = `Call wave ${w.run.wave + 1} ▶ +${Math.round(ws.timer * (W.callEarlyGoldPerSecond || 1) * (1 + 0.1 * w.run.wave))}g${w.coop ? ' each' : ''}`;
+      $('next-wave').textContent = $t('Call wave {0} ▶ +{1}g{2}', w.run.wave + 1, Math.round(ws.timer * (W.callEarlyGoldPerSecond || 1) * (1 + 0.1 * w.run.wave)), w.coop ? ` ${$t('each')}` : '');
     } else {
-      $('hud-wave').textContent = `Wave ${w.run.wave}`;
+      $('hud-wave').textContent = $t('Wave {0}', w.run.wave);
       $('hud-pattern').textContent = ws.cur ? ws.cur.pattern : '';
-      $('hud-timer').textContent = `${foes + ws.queue.length} left to come`;
+      $('hud-timer').textContent = $t('{0} left to come', foes + ws.queue.length);
       $('next-wave').classList.add('hidden');
     }
-    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal) n++; const s = n ? `◈ ${n}${d ? ` / ${n + d}` : ''} ${n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1)} standing` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
+    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal) n++; const s = n ? `${$t('◈ {0}{1} {2} standing', n, d ? ` / ${n + d}` : '', n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1))}` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
     const bf = $('hud-buff');
     { const mine = this.game.scene && this.game.scene.myBuffs, L = w.buff ? [`${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`] : []; if (mine) for (const [k, b] of mine) if (b.until > w.t && b.until < w.t + 600 && !w.hero.dead) L.push(`${k} ${Math.ceil(b.until - w.t)}s`); else mine.delete(k); // v29: your own roars, dodge effects and potions too
       bf.classList.toggle('hidden', !L.length); const s = L.join(' · '); if (this.lastBuffs !== s) { this.lastBuffs = s; bf.textContent = s; } }
@@ -1454,7 +1527,7 @@ export class UI {
       const html = `<span class="r gold">🪙 ${fmt(w.run.gold)}</span><span class="r stone">🔷 ${w.run.stones}</span>${gems}`;
       if (html !== this.resHtml) { $('hud-res').innerHTML = html; this.resHtml = html; }
       if (w.coop) {
-        const team = [...w.players.values()].filter((P) => P.pid !== w.me).map((P) => { const q = P.hero; return `<div class="mate${q.dead ? ' dead' : ''}"><span class="nm">${esc(P.name)}</span><span class="cl">${esc(P.cls.name)} ${q.level}</span>${q.dead ? `<span class="rs">💀 ${Math.ceil(q.respawn || 0)}s</span>` : `<span class="hb"><i style="width:${Math.round((q.hp / q.maxHp) * 100)}%"></i></span>`}</div>`; }).join('') || '<div class="mate muted">Playing alone now</div>';
+        const team = [...w.players.values()].filter((P) => P.pid !== w.me).map((P) => { const q = P.hero; return `<div class="mate${q.dead ? ' dead' : ''}"><span class="nm">${esc(P.name)}</span><span class="cl">${esc(P.cls.name)} ${q.level}</span>${q.dead ? `<span class="rs">💀 ${Math.ceil(q.respawn || 0)}s</span>` : `<span class="hb"><i style="width:${Math.round((q.hp / q.maxHp) * 100)}%"></i></span>`}</div>`; }).join('') || `<div class="mate muted">${$t('Playing alone now')}</div>`;
         if (team !== this.teamHtml) { $('hud-team').innerHTML = team; this.teamHtml = team; }
       }
       if (this.panelSel) this.renderPanel();
@@ -1473,13 +1546,13 @@ export class UI {
     let html = '';
     if (s.build) {
       const sel = this.game.buildMode && this.game.buildMode.type;
-      html += `<h3>🔨 Build<button class="btn round x" data-act="close">✕</button></h3>`;
+      html += `<h3>${$t('🔨 Build')}<button class="btn round x" data-act="close">✕</button></h3>`;
       html += `<div class="preview-box" id="build-preview"></div>`;
       for (const t of sorted(D.towers)) {
         const cost = w.buildCost(t);
         html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
       }
-      html += `<div class="muted">${sel ? `Tap free tiles to place ${esc(D.towers[sel].name)}s. Tap 🔨 Build again (or ✕) to stop.` : 'Pick a tower, then tap free tiles to place it.'}</div>`;
+      html += `<div class="muted">${sel ? $t('Tap free tiles to place {0}s. Tap 🔨 Build again (or ✕) to stop.', esc(D.towers[sel].name)) : $t('Pick a tower, then tap free tiles to place it.')}</div>`;
     } else if (s.towerId) {
       const t = w.towers.get(s.towerId);
       if (!t) { this.closePanel(); return; }
@@ -1488,62 +1561,63 @@ export class UI {
       for (const sp of def.specials || []) { const rk = t.specials[sp.id] || 0; for (const [k, v] of Object.entries(sp.effects || {})) caps[k] = (caps[k] || 0) + v * rk; }
       const mine = w.canModify(t);
       html += `<h3>${iconHtml(def.icon, '')} ${esc(def.name)}<button class="btn round x" data-act="close">✕</button></h3>`;
-      if (w.coop) html += `<div class="owner${t.owner === w.me ? ' me' : ''}">${t.owner === w.me ? 'Your tower' : `${esc(t.ownerName || 'A player')}'s tower`}${t.evo ? ` · ⚡ ${t.evo}` : ''}${!mine ? ' · you can repair it' : !w.players.has(t.owner) ? ' · left behind: yours to look after' : ''}</div>`;
-      else if (t.evo) html += `<div class="owner">⚡ Evolution ${t.evo}</div>`;
+      if (w.coop) html += `<div class="owner${t.owner === w.me ? ' me' : ''}">${t.owner === w.me ? $t('Your tower') : $t('{0}\'s tower', esc(t.ownerName || $t('A player')))}${t.evo ? ` · ⚡ ${t.evo}` : ''}${!mine ? (' ' + $t('· you can repair it')) : !w.players.has(t.owner) ? (' ' + $t('· left behind: yours to look after')) : ''}</div>`;
+      else if (t.evo) html += `<div class="owner">${$t('⚡ Evolution {0}', t.evo)}</div>`;
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
       const rows = [];
       if (def.attack && A.type === 'heal') {
-        rows.push(['Heals', `${Math.round(S.heal * 100)}% + ${Math.round(S.healFlat)} every ${(1 / S.rate).toFixed(1)} s`], ['Heroes', `${Math.round(S.healHero * 100)}% health`], ['Range', `${S.range.toFixed(1)} m`]);
-        if (S.guard) rows.push(['Bulwark', `-${Math.round(S.guard * 100)}% damage taken`]);
+        rows.push([$t('Heals'), $t('{0}% + {1} every {2} s', Math.round(S.heal * 100), Math.round(S.healFlat), (1 / S.rate).toFixed(1))], [$t('Heroes'), $t('{0}% health', Math.round(S.healHero * 100))], [$t('Range'), `${S.range.toFixed(1)} m`]);
+        if (S.guard) rows.push([$t('Bulwark'), $t('-{0}% damage taken', Math.round(S.guard * 100))]);
         const au = S.aura || {};
-        if (au.rate) rows.push(['Aura: rate', `+${Math.round(au.rate * 100)}%`]);
-        if (au.damage) rows.push(['Aura: damage', `+${Math.round(au.damage * 100)}%`]);
-        if (au.range) rows.push(['Aura: range', `+${Math.round(au.range * 100)}%`]);
-        if (au.crit) rows.push(['Aura: crit', `+${Math.round(au.crit * 100)}%`]);
+        if (au.rate) rows.push([$t('Aura: rate'), `+${Math.round(au.rate * 100)}%`]);
+        if (au.damage) rows.push([$t('Aura: damage'), `+${Math.round(au.damage * 100)}%`]);
+        if (au.range) rows.push([$t('Aura: range'), `+${Math.round(au.range * 100)}%`]);
+        if (au.crit) rows.push([$t('Aura: crit'), `+${Math.round(au.crit * 100)}%`]);
       } else if (def.attack) {
         const dt0 = A.damageType || 'physical';
-        rows.push(['Damage', `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], ['Rate', `${S.rate.toFixed(2)}/s`]);
-        if ((S.extra || []).length) rows.push(['Also deals', S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
-        if (A.type === 'nova') rows.push(['Ring', `${S.radius.toFixed(1)} m`]); else rows.push(['Range', `${S.range.toFixed(1)} m`]);
-        if (S.minRange) rows.push(['Dead zone', `closer than ${S.minRange.toFixed(1)} m`]); // v41
-        if (S.flight > 1.01) rows.push(['Time in the air', `+${Math.round((S.flight - 1) * 100)}%`]);
-        if (w.night) rows.push(['🌙 In the dark', `${((A.type === 'nova' ? S.radius : S.range) * w.nightRange).toFixed(1)} m`]); // v35
+        rows.push([$t('Damage'), `${S.damage.toFixed(1)} ${typeIcon(D, dt0)} ${typeName(D, dt0)}`], [$t('Rate'), `${S.rate.toFixed(2)}/s`]);
+        if ((S.extra || []).length) rows.push([$t('Also deals'), S.extra.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
+        if (A.type === 'nova') rows.push([$t('Ring size'), `${S.radius.toFixed(1)} m`]); else rows.push([$t('Range'), `${S.range.toFixed(1)} m`]);
+        if (S.minRange) rows.push([$t('Dead zone'), $t('closer than {0} m', S.minRange.toFixed(1))]); // v41
+        if (S.flight > 1.01) rows.push([$t('Time in the air'), `+${Math.round((S.flight - 1) * 100)}%`]);
+        if (w.night) rows.push([$t('🌙 In the dark'), `${((A.type === 'nova' ? S.radius : S.range) * w.nightRange).toFixed(1)} m`]); // v35
       }
-      if (S.splash) rows.push(['Impact area', `${S.splash.toFixed(1)} m`]);
-      if (S.explode) rows.push(['Explosion', `${S.explode.toFixed(1)} m`]);
-      if (S.ground) rows.push(['Burning', `${S.ground.duration.toFixed(1)} s`]);
-      if (S.slow) rows.push(['Slow', `${Math.round(S.slow * 100)}% ${S.slowDur.toFixed(1)}s`]);
-      for (const [k, n] of [['extraShots', 'Extra shot'], ['split', 'Split'], ['bounce', 'Bounce'], ['freeze', 'Freeze'], ['stun', 'Stun']]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
-      if (S.chains) rows.push(['Bolt jumps', S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
-      if (def.attack && S.crit) rows.push(['Crit', `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
-      if (def.attack && A.type !== 'heal' && A.type !== 'nova') rows.push(['Turret turn', `${Math.round(S.turn)}°/s`]);
-      if (t.aura) rows.push(['Shrine aura', [t.aura.rate && `+${Math.round(t.aura.rate * 100)}% rate`, t.aura.damage && `+${Math.round(t.aura.damage * 100)}% dmg`, t.aura.range && `+${Math.round(t.aura.range * 100)}% range`].filter(Boolean).join(' · ') || '-']);
-      if (def.attack && A.type !== 'heal') rows.push(['Crit effect', critEffectText(D, A.damageType || 'physical', S.ce)]);
-      for (const [k, n] of [['elite', 'Vs elites/bosses'], ['execute', 'Vs weakened (<35%)'], ['bounty', 'Gold from kills']]) if (S[k]) rows.push([n, `+${Math.round(S[k] * 100)}%`]);
-      if (S.armourPierce) rows.push(['Ignores armour', `${Math.round(S.armourPierce * 100)}%`]);
-      if (S.reflect) rows.push(['Reflect', `${Math.round(S.reflect * 100)}%`]);
+      if (S.splash) rows.push([$t('Impact area'), `${S.splash.toFixed(1)} m`]);
+      if (S.explode) rows.push([$t('Explosion'), `${S.explode.toFixed(1)} m`]);
+      if (S.ground) rows.push([$t('Burning'), `${S.ground.duration.toFixed(1)} s`]);
+      if (S.slow) rows.push([$t('Slow'), `${Math.round(S.slow * 100)}% ${S.slowDur.toFixed(1)}s`]);
+      for (const [k, n] of [['extraShots', $t('Extra shot')], ['split', $t('Split')], ['bounce', $t('Bounce')], ['freeze', $t('Freeze')], ['stun', $t('Stun')]]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
+      if (S.chains) rows.push([$t('Bolt jumps'), S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
+      if (def.attack && S.crit) rows.push([$t('Crit'), `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
+      if (def.attack && A.type !== 'heal' && A.type !== 'nova') rows.push([$t('Turret turn'), `${Math.round(S.turn)}°/s`]);
+      if (t.aura) rows.push([$t('Shrine aura'), [t.aura.rate && $t('+{0}% rate', Math.round(t.aura.rate * 100)), t.aura.damage && $t('+{0}% dmg', Math.round(t.aura.damage * 100)), t.aura.range && $t('+{0}% range', Math.round(t.aura.range * 100))].filter(Boolean).join(' · ') || '-']);
+      if (def.attack && A.type !== 'heal') rows.push([$t('Crit effect'), critEffectText(D, A.damageType || 'physical', S.ce)]);
+      for (const [k, n] of [['elite', $t('Vs elites/bosses')], ['execute', $t('Vs weakened (<35%)')], ['bounty', $t('Gold from kills')]]) if (S[k]) rows.push([n, `+${Math.round(S[k] * 100)}%`]);
+      if (S.armourPierce) rows.push([$t('Ignores armour'), `${Math.round(S.armourPierce * 100)}%`]);
+      if (S.reflect) rows.push([$t('Reflect'), `${Math.round(S.reflect * 100)}%`]);
       const res = Object.entries(S.resist || {}).filter(([, v]) => v > 0);
-      if (res.length) rows.push(['Resist', res.map(([k, v]) => `${typeIcon(D, k) || k.slice(0, 4)} ${Math.round(v * 100)}%`).join(' ')]);
-      if (S.critResist) rows.push(['Crit resist', `${Math.round(S.critResist * 100)}%`]);
-      if (S.regen || S.regenCombat) rows.push(['Regen', `${((S.regen || 0) * 100).toFixed(1)}%/s${S.regenCombat ? ` · ${(S.regenCombat * 100).toFixed(1)}%/s in fights` : ''}`]);
-      html += `<div class="tstats">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}<span>Health</span><span id="p-hptxt"></span></div>`;
+      if (res.length) rows.push([$t('Resist'), res.map(([k, v]) => `${typeIcon(D, k) || k.slice(0, 4)} ${Math.round(v * 100)}%`).join(' ')]);
+      if (S.critResist) rows.push([$t('Crit resist'), `${Math.round(S.critResist * 100)}%`]);
+      if (S.regen || S.regenCombat) rows.push([$t('Regen'), `${((S.regen || 0) * 100).toFixed(1)}%/s${S.regenCombat ? ` ${$t('· {0}%/s in fights', (S.regenCombat * 100).toFixed(1))}` : ''}`]);
+      html += `<div class="tstats">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}<span>${$t('Health')}</span><span id="p-hptxt"></span></div>`;
       const rc = w.repairCost(t);
-      html += `<div class="row2"><button class="btn gold" data-act="repair" ${!rc || gold < 1 ? 'disabled' : ''}>🛠 Repair ${rc ? `🪙 ${fmt(rc)}` : '(full)'}</button><button class="btn" data-act="repairAll" ${w.repairAllCost() === 0 || gold < 1 ? 'disabled' : ''}>Repair all 🪙 ${fmt(w.repairAllCost())}</button></div>`;
-      if (mine) html += `<div class="sec">Gold upgrades</div>`;
+      html += `<div class="row2"><button class="btn gold" data-act="repair" ${!rc || gold < 1 ? 'disabled' : ''}>${$t('🛠 Repair {0}', rc ? `🪙 ${fmt(rc)}` : $t('(full)'))}</button><button class="btn" data-act="repairAll" ${w.repairAllCost() === 0 || (gold < 1 && !w.repairPlan().mana) ? 'disabled' : ''}>${$t('Repair all {0}', w.bonusOf(w.P).repairMana ? $t('🔷 then 🪙') : `🪙 ${fmt(w.repairAllCost())}`)}</button></div>`; // (an Engineer's exact split is on the Repair button: here it would redraw the panel all the time)
+      if (w.bonusOf(w.P).repairMana) html += `<div class="row2"><button class="btn mana" data-act="repairMana" ${!rc || w.hero.mana < 1 ? 'disabled' : ''}>${$t('🛠 Repair with mana {0}', rc ? `🔷 ${Math.ceil(w.manaRepairCost(t) * w.bonusOf(w.P).repairMana)}` : $t('(full)'))}</button></div>`; // v44: Engineer
+      if (mine) html += `<div class="sec">${$t('Gold upgrades')}</div>`;
       for (const [k, u] of Object.entries(mine ? U : {})) {
         const lv = t.levels[k] || 0, cost = w.upgradeCost(t, k);
         let vl;
-        if (u.perLevel) vl = `${pct(u.perLevel * lv)} → <b>${pct(u.perLevel * (lv + 1))}</b> <span class="muted">(no limit)</span>`;
-        else { const cap = (u.cap || 1) + (caps[`${k}Cap`] || 0); vl = `${pct(capBonus(lv, u.step, cap))} → <b>${pct(capBonus(lv + 1, u.step, cap))}</b> <span class="muted">(limit ${pct(cap)})</span>`; }
-        html += `<div class="up-row"><div><div class="nm">${esc(u.name)} <span class="muted">Lv ${lv}</span></div><div class="vl">${vl}</div></div><button class="btn gold" data-act="up" data-k="${k}" ${gold < cost ? 'disabled' : ''}>🪙 ${fmt(cost)}</button></div>`;
+        if (u.perLevel) vl = `${pct(u.perLevel * lv)} → <b>${pct(u.perLevel * (lv + 1))}</b> <span class="muted">${$t('(no limit)')}</span>`;
+        else { const cap = (u.cap || 1) + (caps[`${k}Cap`] || 0); vl = `${pct(capBonus(lv, u.step, cap))} → <b>${pct(capBonus(lv + 1, u.step, cap))}</b> <span class="muted">${$t('(limit {0})', pct(cap))}</span>`; }
+        html += `<div class="up-row"><div><div class="nm">${esc(u.name)} <span class="muted">${$t('Lv {0}', lv)}</span></div><div class="vl">${vl}</div></div><button class="btn gold" data-act="up" data-k="${k}" ${gold < cost ? 'disabled' : ''}>🪙 ${fmt(cost)}</button></div>`;
       }
-      if (mine && (def.specials || []).length) html += `<div class="sec">Energy stone specials</div>`;
+      if (mine && (def.specials || []).length) html += `<div class="sec">${$t('Energy stone specials')}</div>`;
       for (const sp of mine ? def.specials || [] : []) {
         const rk = t.specials[sp.id] || 0, cost = w.specialCost(t, sp), maxed = sp.max && rk >= sp.max;
-        html += `<div class="up-row"><div><div class="nm">${iconHtml(sp.icon, '')} ${esc(sp.name)} <span class="rk">${rk}${sp.max ? '/' + sp.max : ''}</span></div><div class="vl">${esc(sp.description)}</div></div>${maxed ? '<span class="muted">Max</span>' : `<button class="btn stone" data-act="sp" data-k="${sp.id}" ${stones < cost ? 'disabled' : ''}>🔷 ${cost}</button>`}</div>`;
+        html += `<div class="up-row"><div><div class="nm">${iconHtml(sp.icon, '')} ${esc(sp.name)} <span class="rk">${rk}${sp.max ? '/' + sp.max : ''}</span></div><div class="vl">${esc(sp.description)}</div></div>${maxed ? `<span class="muted">${$t('Max')}</span>` : `<button class="btn stone" data-act="sp" data-k="${sp.id}" ${stones < cost ? 'disabled' : ''}>🔷 ${cost}</button>`}</div>`;
       }
-      if (mine) html += `<button class="btn danger" data-act="sell" style="margin-top:6px">Sell for 🪙 ${w.sellValue(t)}</button>`;
-      else html += `<div class="muted">Only ${esc(t.ownerName || 'its owner')} can upgrade or sell it.</div>`;
+      if (mine) html += `<button class="btn danger" data-act="sell" style="margin-top:6px">${$t('Sell for 🪙 {0}', w.sellValue(t))}</button>`;
+      else html += `<div class="muted">${$t('Only {0} can upgrade or sell it.', esc(t.ownerName || $t('its owner')))}</div>`;
     }
     if (html !== this.panelKey) {
       $('panel').innerHTML = html; this.panelKey = html;
@@ -1561,7 +1635,7 @@ export class UI {
     let err = '';
     const G = this.game;
     if (act === 'close') { this.closePanel(); return; }
-    if (act === 'pick') { G.buildMode = { type: b.dataset.k }; if (b.dataset.poor) err = 'Not enough gold yet'; }
+    if (act === 'pick') { G.buildMode = { type: b.dataset.k }; if (b.dataset.poor) err = $t('Not enough gold yet'); }
     else if (act === 'repairAll') err = G.cmd('repairAll');
     else {
       const t = w.towers.get(s.towerId);
@@ -1569,6 +1643,7 @@ export class UI {
       if (act === 'up') err = G.cmd('upgrade', t.id, b.dataset.k);
       if (act === 'sp') err = G.cmd('special', t.id, b.dataset.k);
       if (act === 'repair') err = G.cmd('repair', t.id);
+      if (act === 'repairMana') err = G.cmd('repair', t.id, 'mana');
       if (act === 'sell') { G.cmd('sell', t.id); this.closePanel(); return; }
     }
     if (err) this.toast(err, '', 1.2);
@@ -1579,13 +1654,14 @@ export class UI {
   /* ------------------------------------------------------------ portals (v35) */
 
   /** What the monsters come out of here: 0 = "Portal", 1 = "portals". */
-  gateName(w, many) { const n = w.region.gateName || ['portal', 'portals'], s = n[many ? 1 : 0]; return many ? s : s[0].toUpperCase() + s.slice(1); }
+  gateName(w, many) { const n = w.region.gateName || [$n('portal'), $n('portals')], s = $t(n[many ? 1 : 0]); return many ? s : s[0].toUpperCase() + s.slice(1); }
 
   /** The wave 10 boss is beaten: tell the player that the portals can be destroyed. Alone, the game waits for them to read it. */
   showPortals(n, w) {
     const one = n === 1, nm = one ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1);
-    $('portals-title').textContent = one ? `The ${nm} is weakened!` : `The ${nm} are weakened!`;
-    $('portals-text').innerHTML = `<p>With their champion gone, the ${nm} the monsters come from can be <b>destroyed</b>.</p><ul><li>Walk up to ${one ? 'it' : 'one'} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.</li><li>${one ? 'It gives' : 'Each one gives'} every player <b>1 random gem</b>.</li><li>Destroy ${one ? 'it' : `all <b>${n}</b>`} and ${w.tomb ? 'the <b>tomb opens</b>: walk up to it and take what lies inside. Then the level is <b>cleared</b>' : 'the level is <b>cleared</b>'}.</li><li>Not done yet? Leave ${one ? 'it' : 'one'} standing and fight wave after wave, for as long as you can.</li></ul>`;
+    $('portals-title').textContent = one ? $t('The {0} is weakened!', nm) : $t('The {0} are weakened!', nm);
+    const B = (x) => `<b>${x}</b>`, last = n > 1 ? $t('Destroy all {0}', B(n)) : $t('Destroy it');
+    $('portals-text').innerHTML = `<p>${$t('With their champion gone, the {0} the monsters come from can be {1}.', nm, B($t('destroyed')))}</p><ul><li>${$t('Walk up to {0} and attack its glowing heart (violet dots on the minimap). Towers cannot hurt it.', one ? $t('it') : $t('one'))}</li><li>${one ? $t('It gives every player {0}.', B($t('1 random gem'))) : $t('Each one gives every player {0}.', B($t('1 random gem')))}</li><li>${w.tomb ? $t('{0} and the {1}: walk up to it and take what lies inside. Then the level is {2}.', last, B($t('tomb opens')), B($t('cleared'))) : $t('{0} and the level is {1}.', last, B($t('cleared')))}</li><li>${$t('Not done yet? Leave {0} standing and fight wave after wave, for as long as you can.', one ? $t('it') : $t('one'))}</li></ul>`;
     $('portals').classList.remove('hidden'); this.popOpen = true;
     clearTimeout(this.popT); if (this.game.mode !== 'solo') this.popT = setTimeout(() => this.closePortals(), 14000);
   }
@@ -1595,14 +1671,14 @@ export class UI {
 
   showOver(over, record, unlocked) {
     const D = this.data;
-    $('over-title').textContent = { hero: 'Your hero has fallen', heroes: 'Every hero has fallen', cleared: 'Level cleared!', quit: 'Run ended', host: 'The game ended' }[over.reason] || `${over.what || 'The cavern'} has fallen`;
-    $('again-btn').textContent = this.game.mode === 'host' ? 'Back to the lobby' : this.game.mode === 'client' ? (this.game.session && this.game.session.link ? 'Back to the lobby' : 'Co-op menu') : 'Play again';
+    $('over-title').textContent = { hero: $t('Your hero has fallen'), heroes: $t('Every hero has fallen'), cleared: $t('Level cleared!'), quit: $t('Run ended'), host: $t('The game ended') }[over.reason] || $t('{0} has fallen', say(over.what) || $t('The cavern'));
+    $('again-btn').textContent = this.game.mode === 'host' ? $t('Back to the lobby') : this.game.mode === 'client' ? (this.game.session && this.game.session.link ? $t('Back to the lobby') : $t('Co-op menu')) : $t('Play again');
     const m = Math.floor(over.time / 60), s = Math.floor(over.time % 60);
-    $('over-stats').innerHTML = (over.why ? `<span>Note</span><span>${esc(over.why)}</span>` : '') + `<span>Region</span><span>${esc(D.regions[over.region].name)}${over.night ? ' at night' : ''} · difficulty ${over.difficulty}</span><span>Wave reached</span><span>${over.wave}${record ? ' <span class="record">New record!</span>' : ''}</span><span>Monsters slain</span><span>${over.kills}</span><span>Time</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
-      (over.per && Object.keys(over.per).length > 1 ? `<span>Team</span><span>${Object.values(over.per).map((q) => `${esc(q.name)} (level ${q.level})`).join(', ')}</span>` : '');
+    $('over-stats').innerHTML = (over.why ? `<span>${$t('Note')}</span><span>${esc(say(over.why))}</span>` : '') + `<span>${$t('Region')}</span><span>${$t('{0}{1} · difficulty {2}', esc(D.regions[over.region].name), over.night ? ` ${$t('at night')}` : '', over.difficulty)}</span><span>${$t('Wave reached')}</span><span>${over.wave}${record ? ` <span class="record">${$t('New record!')}</span>` : ''}</span><span>${$t('Monsters slain')}</span><span>${over.kills}</span><span>${$t('Time')}</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
+      (over.per && Object.keys(over.per).length > 1 ? `<span>${$t('Team')}</span><span>${Object.values(over.per).map((q) => $t('{0} (level {1})', esc(q.name), q.level)).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">🪙 +${fmt(over.goldKept)} gold kept</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : '<span class="muted">No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.</span>') + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ' <span class="warn">(bag full: some were lost)</span>' : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
-    $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? '🏠 Back to the village' : 'Main menu';
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ` <span class="warn">${$t('(bag full: some were lost)')}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? $t('🏠 Back to the village') : $t('Main menu');
     $('over').classList.remove('hidden');
   }
 
@@ -1620,7 +1696,7 @@ export class UI {
     const m = /#td-invite=([^&]+)/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
-    if (this.setupStep()) { this.toast('Set up your hero first, then scan the invite again', '', 4); return; }
+    if (this.setupStep()) { this.toast($t('Set up your hero first, then scan the invite again'), '', 4); return; }
     this.show('coop');
     $('direct-in').value = decodeURIComponent(m[1]);
     this.directReply();
@@ -1628,10 +1704,10 @@ export class UI {
 
   async joinByCode() {
     const code = cleanCode($('join-code').value);
-    if (code.length !== 4) { $('join-status').textContent = 'The room code has 4 letters.'; return; }
+    if (code.length !== 4) { $('join-status').textContent = $t('The room code has 4 letters.'); return; }
     this.game.joinCoop();
     const S = this.game.session;
-    $('join-status').textContent = 'Connecting…'; $('coop-join').disabled = true;
+    $('join-status').textContent = $t('Connecting…'); $('coop-join').disabled = true;
     try { await S.joinByCode(code); this.show('lobby'); }
     catch (e) { $('join-status').textContent = e.message; this.game.leaveCoop(false); }
     $('coop-join').disabled = false;
@@ -1639,13 +1715,13 @@ export class UI {
 
   async directReply() {
     const code = $('direct-in').value.trim();
-    if (!code) { this.toast('Paste or scan the invite code first', '', 2); return; }
+    if (!code) { this.toast($t('Paste or scan the invite code first'), '', 2); return; }
     this.game.joinCoop();
     const S = this.game.session, out = $('direct-out');
-    out.innerHTML = '<div class="status">Making your reply code…</div>'; $('direct-go').disabled = true;
+    out.innerHTML = `<div class="status">${$t('Making your reply code…')}</div>`; $('direct-go').disabled = true;
     try {
       const reply = await S.replyTo(code);
-      out.innerHTML = `<div class="status">Show this reply code to the host (they scan it or paste it under “Enter the reply”):</div>${await this.codeBlock(reply, false)}<div class="status" id="direct-wait">Waiting for the host…</div>`;
+      out.innerHTML = `<div class="status">${$t('Show this reply code to the host (they scan it or paste it under “Enter the reply”):')}</div>${await this.codeBlock(reply, false)}<div class="status" id="direct-wait">${$t('Waiting for the host…')}</div>`;
       this.wireCodeBlock(out);
       S.onChange = () => { if (S.link) { S.onChange = () => this.renderLobby(); this.show('lobby'); } else { const st = $('direct-wait'); if (st) st.textContent = S.status; } };
     } catch (e) { out.innerHTML = `<div class="status warn">${esc(e.message)}</div>`; this.game.leaveCoop(false); }
@@ -1656,16 +1732,16 @@ export class UI {
   async codeBlock(code, invite) {
     const url = invite && /^https?:$/.test(location.protocol) ? `${location.origin}${location.pathname}#td-invite=${code}` : code;
     const svg = await qrSvg(url);
-    return `<div class="code-block">${svg ? `<div class="qr">${svg}</div>` : ''}<div class="code-side"><textarea class="code-box" readonly>${esc(code)}</textarea><div class="row2"><button class="btn tiny" data-copy="${esc(code)}">📋 Copy</button>${navigator.share ? `<button class="btn tiny" data-share="${esc(url)}">↗ Share</button>` : ''}</div></div></div>`;
+    return `<div class="code-block">${svg ? `<div class="qr">${svg}</div>` : ''}<div class="code-side"><textarea class="code-box" readonly>${esc(code)}</textarea><div class="row2"><button class="btn tiny" data-copy="${esc(code)}">${$t('📋 Copy')}</button>${navigator.share ? `<button class="btn tiny" data-share="${esc(url)}">${$t('↗ Share')}</button>` : ''}</div></div></div>`;
   }
 
   wireCodeBlock(el) {
-    el.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); this.toast('Copied', '', 1); } catch (e) { const ta = b.closest('.code-block').querySelector('textarea'); ta.select(); document.execCommand && document.execCommand('copy'); this.toast('Copied', '', 1); } }));
-    el.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => navigator.share({ title: 'Heroes, Towers, Monsters co-op', text: b.dataset.share }).catch(() => {})));
+    el.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); this.toast($t('Copied'), '', 1); } catch (e) { const ta = b.closest('.code-block').querySelector('textarea'); ta.select(); document.execCommand && document.execCommand('copy'); this.toast($t('Copied'), '', 1); } }));
+    el.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => navigator.share({ title: $t('Heroes, Towers, Monsters co-op'), text: b.dataset.share }).catch(() => {})));
   }
 
   async scan() {
-    if (!('BarcodeDetector' in window)) { this.toast('This browser cannot scan QR codes', 'Paste the code instead', 2.5); return ''; }
+    if (!('BarcodeDetector' in window)) { this.toast($t('This browser cannot scan QR codes'), $t('Paste the code instead'), 2.5); return ''; }
     $('scanner').classList.remove('hidden'); this.scanCancel = false;
     try { const t = await scanQR($('scan-video')); return this.scanCancel ? '' : t; }
     catch (e) { if (!this.scanCancel) this.toast(e.message, '', 2.5); return ''; }
@@ -1677,18 +1753,18 @@ export class UI {
     const S = this.game.session;
     if (!S || S.role !== 'host') return;
     const box = $('invite-box');
-    box.innerHTML = '<div class="status">Making an invite…</div>';
+    box.innerHTML = `<div class="status">${$t('Making an invite…')}</div>`;
     try {
       const inv = await S.newInvite();
-      box.innerHTML = `<div class="status">1. The joining player scans or pastes this invite:</div>${await this.codeBlock(inv.code, true)}<div class="status">2. Enter the reply code they show you:</div><textarea class="code-box" id="reply-in" placeholder="Reply code" spellcheck="false"></textarea><div class="row2">${'BarcodeDetector' in window ? '<button class="btn" id="reply-scan">📷 Scan</button>' : ''}<button class="btn" id="reply-paste">📋 Paste</button><button class="btn primary" id="reply-go">Connect</button></div><div class="status" id="reply-status"></div>`;
+      box.innerHTML = `<div class="status">${$t('1. The joining player scans or pastes this invite:')}</div>${await this.codeBlock(inv.code, true)}<div class="status">${$t('2. Enter the reply code they show you:')}</div><textarea class="code-box" id="reply-in" placeholder="${$t('Reply code')}" spellcheck="false"></textarea><div class="row2">${'BarcodeDetector' in window ? `<button class="btn" id="reply-scan">${$t('📷 Scan')}</button>` : ''}<button class="btn" id="reply-paste">${$t('📋 Paste')}</button><button class="btn primary" id="reply-go">${$t('Connect')}</button></div><div class="status" id="reply-status"></div>`;
       this.wireCodeBlock(box);
       const go = async () => {
-        const st = $('reply-status'); st.textContent = 'Connecting…';
-        try { await S.acceptReply(inv, $('reply-in').value); box.innerHTML = '<div class="status ok">Connected!</div>'; setTimeout(() => { if (box.textContent === 'Connected!') box.innerHTML = ''; }, 3000); }
+        const st = $('reply-status'); st.textContent = $t('Connecting…');
+        try { await S.acceptReply(inv, $('reply-in').value); box.innerHTML = `<div class="status ok">${$t('Connected!')}</div>`; setTimeout(() => { if (box.textContent === 'Connected!') box.innerHTML = ''; }, 3000); }
         catch (e) { st.textContent = e.message; }
       };
       $('reply-go').addEventListener('click', go);
-      $('reply-paste').addEventListener('click', async () => { try { $('reply-in').value = await navigator.clipboard.readText(); go(); } catch (e) { this.toast('Paste it into the box (long-press, Paste)', '', 2); } });
+      $('reply-paste').addEventListener('click', async () => { try { $('reply-in').value = await navigator.clipboard.readText(); go(); } catch (e) { this.toast($t('Paste it into the box (long-press, Paste)'), '', 2); } });
       const sc = $('reply-scan'); if (sc) sc.addEventListener('click', async () => { const t = await this.scan(); if (t) { $('reply-in').value = t; go(); } });
     } catch (e) { box.innerHTML = `<div class="status warn">${esc(e.message)}</div>`; }
   }
@@ -1699,14 +1775,14 @@ export class UI {
     if (!S) { this.show('coop'); return; }
     const host = S.role === 'host';
     const lob = host ? S.lobbyState() : S.lobby;
-    $('lobby-title').textContent = host ? 'Your co-op game' : 'Co-op game';
-    $('lobby-code').innerHTML = host ? (S.code ? `Room code <b>${S.code}</b>` : '') : lob && lob.code ? `Room <b>${lob.code}</b>` : '';
-    $('lobby-status').textContent = S.status || (host ? (S.code ? `Friends join with the room code ${S.code} (Co-op → Join), or by direct connect.` : '') : lob ? 'The host picks the region and starts the game.' : 'Waiting for the host…');
+    $('lobby-title').textContent = host ? $t('Your co-op game') : $t('Co-op game');
+    $('lobby-code').innerHTML = host ? (S.code ? `${$t('Room code')} <b>${S.code}</b>` : '') : lob && lob.code ? `${$t('Room')} <b>${lob.code}</b>` : '';
+    $('lobby-status').textContent = S.status || (host ? (S.code ? $t('Friends join with the room code {0} (Co-op → Join), or by direct connect.', S.code) : '') : lob ? $t('The host picks the region and starts the game.') : $t('Waiting for the host…'));
     $('lobby-direct').classList.toggle('hidden', !host);
     // players
     const players = (lob && lob.players) || [];
-    $('lobby-players').innerHTML = players.map((p) => `<div class="lp${p.pid === (host ? 'p1' : S.pid) ? ' me' : ''}"><span class="nm">${p.host ? '👑 ' : ''}${esc(p.name)}</span><span class="cl">${esc((D.classes[p.classId] || {}).name || p.classId)}</span><span class="rd ${p.ready ? 'ok' : ''}">${p.host ? 'Host' : p.ready ? '✔ Ready' : 'Not ready'}</span>${host && !p.host ? `<button class="btn tiny danger" data-kick="${p.pid}">✕</button>` : ''}</div>`).join('') +
-      `<div class="muted">${players.length} / ${(lob && lob.max) || 4} players. Each extra player brings more monsters; every player has their own gold, towers and loot.</div>`;
+    $('lobby-players').innerHTML = players.map((p) => `<div class="lp${p.pid === (host ? 'p1' : S.pid) ? ' me' : ''}"><span class="nm">${p.host ? '👑 ' : ''}${esc(p.name)}</span><span class="cl">${esc((D.classes[p.classId] || {}).name || p.classId)}</span><span class="rd ${p.ready ? 'ok' : ''}">${p.host ? $t('Host') : p.ready ? $t('✔ Ready') : $t('Not ready')}</span>${host && !p.host ? `<button class="btn tiny danger" data-kick="${p.pid}">✕</button>` : ''}</div>`).join('') +
+      `<div class="muted">${$t('{0} / {1} players. Each extra player brings more monsters; every player has their own gold, towers and loot.', players.length, (lob && lob.max) || 4)}</div>`;
     $('lobby-players').querySelectorAll('[data-kick]').forEach((b) => b.addEventListener('click', () => S.kick(b.dataset.kick)));
     // region and difficulty (the host's choice)
     const regions = sorted(D.regions).filter((r) => !r.village);
@@ -1714,7 +1790,7 @@ export class UI {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
       this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
-      $('lobby-settings').innerHTML = `<label>Region <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>Difficulty</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue === true ? ' checked' : ''}><span>Roguelike level ups</span><small>${this.coopRogue === true ? 'For every player' : 'Off: levels only raise basic stats'}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>🌙 Night</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `Beat the wave ${(D.game.night || {}).from || 10} boss here first`}</small></label>`;
+      $('lobby-settings').innerHTML = `<label>${$t('Region')} <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>${$t('Difficulty')}</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue === true ? ' checked' : ''}><span>${$t('Roguelike level ups')}</span><small>${this.coopRogue === true ? $t('For every player') : $t('Off: levels only raise basic stats')}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>${$t('🌙 Night')}</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `${$t('Beat the wave {0} boss here first', (D.game.night || {}).from || 10)}`}</small></label>`;
       $('lobby-night').addEventListener('change', (e) => { this.coopNight = e.target.checked; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); this.renderLobby(); });
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
@@ -1725,17 +1801,17 @@ export class UI {
       $('lobby-dp10').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 10); S.broadcastLobby(); });
     } else {
       const r = lob && D.regions[lob.region];
-      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b>${lob.night ? ' at night 🌙' : ''} · difficulty ${lob.difficulty} · roguelike level ups ${lob.rogue === false ? 'off' : 'on'}</div>` : '';
+      $('lobby-settings').innerHTML = r ? `<div><b>${esc(r.name)}</b>${$t('{0} · difficulty {1} · roguelike level ups {2}', lob.night ? (' ' + $t('at night 🌙')) : '', lob.difficulty, lob.rogue === false ? 'off' : 'on')}</div>` : '';
       { const k = r && r.id + (lob.night ? '~' : ''); if (r && this.shownRegion !== k && G.state === 'menu') { this.shownRegion = k; G.previewRegion(r.id, !!lob.night); } }
     }
     // my hero
     const cp = $('lobby-class');
-    cp.innerHTML = `<span class="muted">Your hero</span><span class="chip sel">${esc(this.P.name)} · ${esc((D.classes[this.P.classId] || {}).name || '')}</span>`;
+    cp.innerHTML = `<span class="muted">${$t('Your hero')}</span><span class="chip sel">${esc(this.P.name)} · ${esc((D.classes[this.P.classId] || {}).name || '')}</span>`;
     // ready / start
     const rb = $('lobby-ready'), sb = $('lobby-start');
     rb.classList.toggle('hidden', host); sb.classList.toggle('hidden', !host);
-    if (!host) { rb.textContent = S.ready ? '✔ Ready (tap to wait)' : "I'm ready"; rb.classList.toggle('primary', !S.ready); rb.disabled = !lob; }
-    else { const ok = S.allReady(); sb.disabled = !ok; sb.textContent = S.links.size ? (ok ? `Start with ${S.links.size + 1} players ▶` : 'Waiting for everyone to be ready…') : 'Start alone ▶'; }
+    if (!host) { rb.textContent = S.ready ? $t('✔ Ready (tap to wait)') : $t('I\'m ready'); rb.classList.toggle('primary', !S.ready); rb.disabled = !lob; }
+    else { const ok = S.allReady(); sb.disabled = !ok; sb.textContent = S.links.size ? (ok ? $t('Start with {0} players ▶', S.links.size + 1) : $t('Waiting for everyone to be ready…')) : $t('Start alone ▶'); }
   }
 
   startCoop() {

@@ -19,6 +19,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (
 function roman(n) { let out = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { out += s; n -= v; } return out; }
 
 import { cutPoly, rockFace, edgeLines, mountainSkin } from './terrain.js';
+import { $t, say } from './lang.js';
 const SND_HIT = { physical: 'hit', fire: 'hit_fire', cold: 'hit_ice', lightning: 'zap', arcane: 'hit_magic', poison: 'splat', seismic: 'hit_heavy' };
 
 function hash2(x, z) { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); }
@@ -78,7 +79,7 @@ export class Scene {
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
     this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map(); this.minionViews = new Map();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map();
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map();
     this.parts = { n: 0, px: new Float32Array(MAX_PARTICLES), py: new Float32Array(MAX_PARTICLES), pz: new Float32Array(MAX_PARTICLES), vx: new Float32Array(MAX_PARTICLES), vy: new Float32Array(MAX_PARTICLES), vz: new Float32Array(MAX_PARTICLES), life: new Float32Array(MAX_PARTICLES), max: new Float32Array(MAX_PARTICLES), size: new Float32Array(MAX_PARTICLES), grav: new Float32Array(MAX_PARTICLES), col: new Float32Array(MAX_PARTICLES * 3) };
     this.pbuf = new Float32Array((MAX_PARTICLES + 400) * 8);
     this.emitters = [];
@@ -143,7 +144,7 @@ export class Scene {
     this.world = w;
     this.setLight(w);
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
@@ -220,16 +221,45 @@ export class Scene {
     return v;
   }
 
-  /** v36: a shield slung on the back is drawn for a shield skill and goes back a moment later; whatever the left hand held waits meanwhile. */
-  drawShield(P, v, sk, hold) {
-    if (!P.shieldBack || !sk || !(sk.weapon || []).includes('shield')) return;
-    const eq = P.equip || {}, D = this.data;
-    if (!v.drawn) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'offHand', D.items[eq.quiver]); v.eqInfo = equipInfo(D, { ...eq, offHand: eq.quiver }); }
-    v.drawn = Math.max(v.drawn || 0, hold);
+  /** v36, v42: a shield or bow carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
+  drawBack(P, v, sk, hold) {
+    if (!P.backSk || !sk || !P.backSk.has(sk.id)) { if (v.drawn > 0 && sk && !sk.active && !sk.movement) this.putBack(P, v); return; } // (a normal attack: back to the weapon in hand)
+    const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], bow = it && it.kind === 'bow', use = bow ? { mainHand: eq.quiver } : { ...eq, offHand: eq.quiver };
+    if (!(v.drawn > 0)) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'mainHand', D.items[use.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[use.offHand] || null); v.eqInfo = equipInfo(D, use); }
+    v.drawn = hold;
   }
-  sheatheShield(P, v) {
+  putBack(P, v) {
     const eq = P.equip || {}, D = this.data; v.drawn = 0;
-    this.lib.attachItem(v.model, 'offHand', D.items[eq.offHand] || null); this.lib.attachItem(v.model, 'quiver', D.items[eq.quiver] || null); v.eqInfo = equipInfo(D, eq);
+    for (const k of ['mainHand', 'offHand', 'quiver']) this.lib.attachItem(v.model, k, D.items[eq[k]] || null); v.eqInfo = equipInfo(D, eq);
+  }
+
+  /** v44: the guard: a see-through white shield as wide as what it covers. Whitest while nothing gets through, then thinner and thinner until the block runs out. */
+  drawGuards(m) {
+    const r = this.r; let n = 0;
+    for (const v of this.heroViews.values()) {
+      const q = v.guard; if (!q || v.x === undefined) continue; const t = this.time - q.t0, T = Math.max(q.perfect + 0.1, q.time || 2), up = Math.min(1, t / 0.07);
+      const white = t <= q.perfect ? 1 : Math.max(0, 0.42 * (1 - (t - q.perfect) / 0.35)), left = Math.max(0, 1 - (t - q.perfect) / (T - q.perfect));
+      const a = up * (t <= q.perfect ? 0.95 : 0.12 + 0.56 * left), grow = 0.86 + 0.14 * up + q.hit * 0.05, R = 0.98 * grow;
+      mat4.compose(m, v.x, (v.y || 0) + 0.1, v.z, 0, -v.face, 0, R, 1.85 * grow, R);
+      r.drawVeil(m, { kind: 0, half: Math.min(q.arc, 300) * deg / 2, t: this.time, color: q.ready ? [1, 0.93, 0.7] : [0.86, 0.94, 1], a: Math.min(1, a + q.hit * 0.3), glow: white > 0.9 ? 0.16 : q.hit * 0.4, x: [white, q.hit] }); n++;
+    }
+    if (n) r.useMain();
+  }
+  /** v44: the counterstrike: a gust. Three fans of streaks, one along the ground, two lifted, that rush out behind a bright edge and throw up dust and leaves. */
+  drawWind(m) {
+    if (!this.waves || !this.waves.length) return; const r = this.r, dt = this.dt || 0.016;
+    for (const q of this.waves) {
+      q.t += dt; const k = Math.min(1, q.t / q.dur), e = 1 - (1 - k) * (1 - k), R = 0.9 + (q.r - 0.9) * Math.min(1, e * 1.12), fade = Math.min(1, k * 8) * (1 - k * k * k);
+      for (const [y, s, bowl, a, w, sd] of [[0.14, 1, 0.05, 0.9, 1, 1.3], [0.35, 0.97, 0.6, 0.75, 0.86, 4.7], [0.6, 0.9, 1.25, 0.5, 0.68, 8.2]]) {
+        const l = Math.max(0, Math.min(1, k * 1.15 - (1 - s) * 0.6)); mat4.compose(m, q.x, y, q.z, 0, -q.face, 0, R * s, 1, R * s);
+        r.drawVeil(m, { kind: 1, half: (q.arc / 2) * w, bowl, t: q.t, color: q.color, a: a * fade, glow: 0.45, x: [l, sd + q.seed] });
+      }
+      q.acc = (q.acc || 0) + dt * 150 * (1 - k); while (q.acc >= 1) { // what it carries along
+        q.acc--; const a = q.face + (Math.random() - 0.5) * q.arc * 0.95, c = Math.cos(a), z = Math.sin(a), side = (Math.random() - 0.5) * 5, sp = 5 + Math.random() * 6, leaf = Math.random() < 0.3;
+        this.emit(q.x + c * R * (0.75 + Math.random() * 0.25), 0.15 + Math.random() * 1.1, q.z + z * R * (0.75 + Math.random() * 0.25), c * sp - z * side, 0.8 + Math.random() * 2.2, z * sp + c * side, 0.35 + Math.random() * 0.35, leaf ? 0.13 : 0.08, leaf ? [0.55, 0.85, 0.35] : [0.92, 1, 0.97], leaf ? 5 : 1);
+      }
+    }
+    r.useMain(); keepIf(this.waves, (q) => q.t < q.dur);
   }
 
   /** Sparks from burning things in the hands (a torch). */
@@ -505,9 +535,9 @@ export class Scene {
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
-        case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? 'Defending the base' : 'Following', color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
-        case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} fainted (${e.t} s)`, color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
-        case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `${e.name || 'Mercenary'} is back up!`, color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
+        case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? $t('Defending the base') : $t('Following'), color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
+        case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} fainted ({1} s)', e.name || $t('Mercenary'), e.t), color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
+        case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} is back up!', e.name || $t('Mercenary')), color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
         case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) { v.atk = 0; if (v.swing) v.act = { anim: v.swing, t: 0, dur: Math.max(0.3, Math.min(v.swing.duration, 0.6)) }; } if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
         case 'minionHurt': { const v = this.minionViews.get(e.id); if (v) v.flash = 0.12; break; }
@@ -561,7 +591,7 @@ export class Scene {
         case 'cacheOpen': {
           this.burst(e.x, 0.8, e.z, [1, 0.85, 0.35], 26, 4, 0.9, 0.2, 2);
           this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 2.6, color: [1, 0.85, 0.35], t: 0, dur: 0.5, a: 0.9 });
-          if (e.pid === w.me) { this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `Treasure! +${e.v} gold`, color: '#ffd24a', age: 0, life: 1.6, size: 17, dx: 0 }); Sfx.play('levelup'); }
+          if (e.pid === w.me) { this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: $t('Treasure! +{0} gold', e.v), color: '#ffd24a', age: 0, life: 1.6, size: 17, dx: 0 }); Sfx.play('levelup'); }
           break;
         }
         case 'cacheSpawn': this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 2, color: [1, 0.85, 0.35], t: 0, dur: 0.8, a: 0.7 }); break;
@@ -600,28 +630,29 @@ export class Scene {
         }
         case 'status': {
           const v = this.enemyViews.get(e.id);
-          const lbl = { stun: ['Stunned', '#ffe680'], disrupt: ['Disrupted', '#d7b8ff'], weaken: ['Weakened', '#9be564'], burn: ['Burning', '#ff9a3d'], chill: ['Chilled', '#8fd8ff'], wound: ['Wounded', '#ff6b6b'], shock: ['Shocked', '#fff36b'], quake: ['Trembling', '#d9a35b'], melt: ['Steam', '#e8eef2'] }[e.s];
+          const lbl = { stun: [$t('Stunned'), '#ffe680'], disrupt: [$t('Disrupted'), '#d7b8ff'], weaken: [$t('Weakened'), '#9be564'], burn: [$t('Burning'), '#ff9a3d'], chill: [$t('Chilled'), '#8fd8ff'], wound: [$t('Wounded'), '#ff6b6b'], shock: [$t('Shocked'), '#fff36b'], quake: [$t('Trembling'), '#d9a35b'], melt: [$t('Steam'), '#e8eef2'] }[e.s];
           if (lbl && v && this.gfx.damageNumbers && (!v.lastStatus || this.time - v.lastStatus > 0.6)) { v.lastStatus = this.time; this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: lbl[0], color: lbl[1], age: 0, life: 0.9, size: 12, dx: 0 }); }
           break;
         }
-        case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: 'Interrupted!', color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
-        case 'skillNo': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: e.text, color: '#ffb07a', age: 0, life: 1.2, size: 13, dx: 0 }); break;
+        case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: $t('Interrupted!'), color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
+        case 'skillNo': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: say(e.text), color: '#ffb07a', age: 0, life: 1.2, size: 13, dx: 0 }); break;
         case 'heal': Sfx.play('heal', { x: e.x, z: e.z, vol: 0.3 }); this.rings.push({ x: e.x, z: e.z, r0: 0.5, r1: e.r, color: [0.45, 1, 0.6], t: 0, dur: 0.9, a: 0.55 }); break;
         case 'healT': if (this.gfx.damageNumbers !== false && e.v > 0) this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `+${e.v}`, color: '#7dffa4', age: 0, life: 0.9, size: 12, dx: 0 }); break;
         case 'potion': this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `+${e.v} ${e.kind === 'hp' ? '❤' : '🔷'}`, color: e.kind === 'hp' ? '#ff8a8a' : '#8fb0ff', age: 0, life: 1.2, size: 15, dx: 0 }); break;
-        case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: 'No mana: weak attacks', color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
-        case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: 'Dodge', color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
-        case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: 'Immune', color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
+        case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: $t('No mana: weak attacks'), color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
+        case 'overcast': this.rings.push({ x: e.x, z: e.z, r0: 1.5, r1: 0.3, color: [0.6, 0.5, 1], t: 0, dur: 0.3, a: 0.9, follow: e.pid }); this.burst(e.x, 1.2, e.z, [0.65, 0.6, 1], 12, 2.4, 0.5, 0.13); break; // v44: a Mage's early spell
+        case 'dodge': this.floaters.push({ x: e.x, y: 2.7, z: e.z, text: $t('Dodge'), color: '#cfe8ff', age: 0, life: 0.8, size: 12, dx: 0 }); break;
+        case 'immune': if (this.gfx.damageNumbers && Math.random() < 0.5) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: $t('Immune'), color: '#9be564', age: 0, life: 0.7, size: 12, dx: 0 }); break;
         case 'fury': { // Bloodlust at full stacks (v14)
           if (other) break;
-          this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `Fury ×${e.n}`, color: '#ff3b5c', age: 0, life: 1.4, size: 15, dx: 0 });
+          this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: $t('Fury ×{0}', e.n), color: '#ff3b5c', age: 0, life: 1.4, size: 15, dx: 0 });
           this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.6, color: [1, 0.25, 0.35], t: 0, dur: 0.5, a: 0.7, follow: e.pid });
           break;
         }
         case 'waveGem': {
           if (other) break;
           const m = data.materials[e.mat];
-          this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: `Wave reward: +${e.v} ${m ? m.name : e.mat}`, color: m ? m.color : '#fff', age: 0, life: 2, size: 16, dx: 0 });
+          this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: $t('Wave reward: +{0} {1}', e.v, m ? m.name : e.mat), color: m ? m.color : '#fff', age: 0, life: 2, size: 16, dx: 0 });
           this.burst(e.x, 1.2, e.z, hexToRgb((m && m.color) || '#ffffff'), 16, 2.5, 0.7, 0.15, 1);
           Sfx.play('pickup', { vol: 0.9 });
           break;
@@ -646,11 +677,28 @@ export class Scene {
         case 'bounce': this.burst(e.x, 1.1, e.z, [1, 1, 0.6], 5, 2.5, 0.25, 0.1); break;
         case 'freeze': { this.burst(e.x, 1, e.z, [0.8, 0.95, 1], 10, 2, 0.6, 0.15, 0); Sfx.play('ice', { x: e.x, z: e.z, vol: 0.4 }); break; }
         case 'stun': this.burst(e.x, 1.8, e.z, [1, 0.95, 0.5], 6, 1.5, 0.5, 0.12, 0); break;
+        case 'block': { // v43: up goes the guard (the pose is held until 'blockEnd')
+          const P = w.players.get(e.pid), hv = P && this.heroViewFor(P); if (!hv) break; if (hv.drawn > 0) this.putBack(P, hv);
+          const mk = (hv.eqInfo || {}).mainKind, kind = e.kind !== 'two' ? e.kind : mk === 'instrument' ? 'lute' : mk === 'sword' || mk === 'hammer' ? 'two' : 'staff', a = data.animations[`guard_${kind}`]; if (a) hv.act = { anim: a, t: 0, dur: 0.5, hold: true };
+          if (w.remote) P.hero.block = { at: w.t, until: w.t + e.time, kind: e.kind, arc: e.arc, slow: e.slow, perfect: e.perfect };
+          hv.guard = { arc: e.arc, t0: this.time, perfect: e.perfect, time: e.time, hit: 0 }; Sfx.play('swing', { x: e.x, z: e.z, vol: 0.35 }); break;
+        }
+        case 'blockEnd': { const P = w.players.get(e.pid), hv = P && this.heroViewFor(P); if (hv) { hv.guard = null; if (hv.act && hv.act.hold) hv.act.hold = false; } if (P && w.remote) P.hero.block = null; break; }
+        case 'blocked': {
+          const P = w.players.get(e.pid), hv = P && this.heroViewFor(P), x = e.x + Math.cos(e.face) * 0.7, z = e.z + Math.sin(e.face) * 0.7, mine = e.pid === w.me; if (hv && hv.guard) { hv.guard.hit = 1; if (e.ready) hv.guard.ready = true; } if (e.ready && P && w.remote && P.hero.block) P.hero.block.won = true;
+          if (e.perfect) { this.rings.push({ x, z, r0: 0.3, r1: 1.7, color: [1, 0.9, 0.55], t: 0, dur: 0.32, a: 0.9 }); this.burst(x, 1.15, z, [1, 0.93, 0.7], 14, 4.2, 0.35, 0.13); if (mine) this.floaters.push({ x: e.x, y: 2.5, z: e.z, text: $t('Perfect block!'), color: '#ffe08a', age: 0, life: 1, size: 16, dx: 0 }); Sfx.play('clang', { x: e.x, z: e.z, vol: 0.75 }); }
+          else { this.burst(x, 1.1, z, [0.8, 0.9, 1], 6, 2.8, 0.25, 0.1); Sfx.play('clang', { x: e.x, z: e.z, vol: 0.35 }); }
+          break;
+        }
+        case 'counterWave': this.waves = (this.waves || []); this.waves.push({ x: e.x, z: e.z, face: e.face, r: e.r, arc: e.arc * deg, dur: e.time + 0.2, t: 0, seed: Math.floor(Math.random() * 40), color: hexToRgb(e.color || '#bfeee0') }); Sfx.play('swing_heavy', { x: e.x, z: e.z, vol: 0.7 }); break;
+        case 'whirlShot': this.burst(e.x, 1.1, e.z, hexToRgb(e.color), 6, 2, 0.35, 0.14); Sfx.play('cast', { x: e.x, z: e.z, vol: 0.4 }); break;
+        case 'whirlAway': this.burst(e.x, 0.8, e.z, [0.75, 1, 0.5], 14, 3.4, 0.5, 0.16); Sfx.play('dash', { x: e.x, z: e.z, vol: 0.7 }); break;
         case 'heroAtk': {
           const P = w.players.get(e.pid || w.me), sk = data.skills[e.skill], hv = P && this.heroViewFor(P);
           if (!hv) break;
           if (sk) {
-            this.drawShield(P, hv, sk, 1.1);
+            const bt = ((data.game.hero || {}).back || {}).time || 1.5; this.drawBack(P, hv, sk, bt);
+            if (w.remote && P.backSk) { if (P.backSk.has(sk.id)) w.drawBack(P.hero); else if (!sk.active && !sk.movement) P.hero.drawnUntil = 0; } // (co-op: the partner's screen slows its own hero down too)
             let a = resolveAnim(data, sk, hv.eqInfo || {}); const was = hv.act;
             if (a && a.combo) { const L = a.combo.map((id) => data.animations[id]).filter(Boolean); hv.combo = was && L.includes(was.anim) ? (hv.combo + 1) % L.length : 0; a = L[hv.combo] || a; } // v35: blows that follow each other: right, left, both
             if (!a && sk.type === 'charge' && hv.eqInfo && hv.eqInfo.shield) { a = data.animations.shield_bash; if (a) hv.act = { anim: a, t: 0.28, dur: 0.75 }; a = null; } // v36: a charge goes behind the shield
@@ -715,11 +763,11 @@ export class Scene {
         case 'streak': this.lines.push({ x: e.x, z: e.z, face: e.face, len: e.len, w: e.w, color: hexToRgb(e.color), t: 0, dur: 0.4 }); Sfx.play('dash', { x: e.x, z: e.z }); break;
         case 'aura': this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 3, color: hexToRgb(e.color || '#ffd56a'), t: 0, dur: 0.5, a: e.on ? 0.8 : 0.3 }); Sfx.play(e.on ? 'summon' : 'thud', { x: e.x, z: e.z, vol: 0.5 }); break;
         case 'dash': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.4, color: [0.75, 0.9, 1], t: 0, dur: 0.3, a: 0.6 }); Sfx.play(e.sound || 'dash', { x: e.x, z: e.z, vol: other ? 0.4 : 1 }); break;
-        case 'buff': if (e.own) { if ((e.pid || w.me) === w.me) { (this.myBuffs || (this.myBuffs = new Map())).set(e.name, { until: w.t + e.dur, color: e.color }); } const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.8, color: col, t: 0, dur: 0.5, a: 0.7, follow: e.pid }); this.burst(e.x, 1.2, e.z, col, 10, 1.6, 0.6, 0.12); break; } // a hero's own buff (dodge, potion): on the hero only (v12; it used to light every tower)
+        case 'buff': if (e.own) { if ((e.pid || w.me) === w.me) { (this.myBuffs || (this.myBuffs = new Map())).set(e.name, { until: w.t + e.dur, color: e.color }); } if (e.wrath) { const v = this.heroViewFor(w.players.get(e.pid)); if (v) v.wrath = this.time + e.dur; if (e.again) break; } const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1.8, color: col, t: 0, dur: 0.5, a: 0.7, follow: e.pid }); this.burst(e.x, 1.2, e.z, col, 10, 1.6, 0.6, 0.12); break; } // a hero's own buff (dodge, potion): on the hero only (v12; it used to light every tower)
         { const col = hexToRgb(e.color); this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 7, color: col, t: 0, dur: 0.8, a: 0.7, solid: true }); for (const t of w.towers.values()) this.burst(t.x, 2.6, t.z, col, 8, 1.4, 0.8, 0.14, 1); Sfx.play('summon'); break; }
         case 'level': {
           this.chevrons.push({ x: e.x, z: e.z, pid: e.pid || w.me, t: 0 }); // v25: green chevrons shoot up past the hero (it used to borrow the critical hit's star)
-          if (!other) { this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `Level ${e.level}!`, color: '#b8ff9a', age: 0, life: 1.4, size: 18, dx: 0 }); Sfx.play('levelup'); }
+          if (!other) { this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: $t('Level {0}!', e.level), color: '#b8ff9a', age: 0, life: 1.4, size: 18, dx: 0 }); Sfx.play('levelup'); }
           break;
         }
         case 'pick': {
@@ -730,7 +778,7 @@ export class Scene {
           if (e.mat !== 'gold') this.floaters.push({ x: e.x, y: 2.3, z: e.z, text: `+${e.v} ${m ? m.name : e.mat}`, color: m ? m.color : '#fff', age: 0, life: 1.2, size: 15, dx: 0 });
           break;
         }
-        case 'gold': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: `+${e.v} gold`, color: '#ffd24a', age: 0, life: 1.1, size: 15, dx: 0 }); Sfx.play('coin'); break;
+        case 'gold': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('+{0} gold', e.v), color: '#ffd24a', age: 0, life: 1.1, size: 15, dx: 0 }); Sfx.play('coin'); break;
         case 'heroDie': this.burst(e.x, 1, e.z, [1, 0.3, 0.3], 30, 4, 1, 0.2); Sfx.play('death', { x: e.x, z: e.z }); break;
         case 'respawn': this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 2.4, color: [0.6, 1, 0.7], t: 0, dur: 0.6, a: 0.9, solid: true }); this.burst(e.x, 0.6, e.z, [0.6, 1, 0.7], 24, 3, 0.8, 0.18, 2); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.6 }); break;
         case 'bolt': Sfx.play('bow', { x: e.x, z: e.z, vol: 0.7 }); this.burst(e.x, 2.4, e.z, [1, 0.92, 0.6], 8, 2.5, 0.3, 0.14); break;
@@ -751,7 +799,7 @@ export class Scene {
         case 'foeMend': this.burst(e.x, 1.1, e.z, [0.5, 1, 0.5], 9, 1.6, 0.8, 0.15, 2); break;
         case 'foeWard': { const v = this.enemyViews.get(e.id); if (v) { v.wardT = this.time + e.time; v.wardC = hexToRgb(e.color); } break; }
         case 'foeJam': { const col = hexToRgb(e.color); for (const id of e.ids) { const t = w.towers.get(id), v = this.towerViews.get(id); if (v) { v.jamT = this.time + e.time; v.jamC = col; } if (t) this.burst(t.x, 2.2, t.z, col, 10, 2, 0.6, 0.14); } Sfx.play('fizzle', { x: e.x || 0, z: e.z || 0, vol: 0.4 }); break; }
-        case 'foeRoot': { const P = w.players.get(e.pid), col = hexToRgb(e.color); if (P && w.remote) P.hero.rootUntil = w.t + e.time; this.rings.push({ x: e.x, z: e.z, r0: 1.4, r1: 0.6, color: col, t: 0, dur: e.time, a: 0.85, follow: e.pid }); this.burst(e.x, 0.3, e.z, col, 20, 2.4, 0.8, 0.18, 3); if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.3, z: e.z, text: 'Rooted!', color: e.color, age: 0, life: 1, size: 15, dx: 0 }); break; }
+        case 'foeRoot': { const P = w.players.get(e.pid), col = hexToRgb(e.color); if (P && w.remote) P.hero.rootUntil = w.t + e.time; this.rings.push({ x: e.x, z: e.z, r0: 1.4, r1: 0.6, color: col, t: 0, dur: e.time, a: 0.85, follow: e.pid }); this.burst(e.x, 0.3, e.z, col, 20, 2.4, 0.8, 0.18, 3); if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.3, z: e.z, text: $t('Rooted!'), color: e.color, age: 0, life: 1, size: 15, dx: 0 }); break; }
         case 'tombOpen': case 'tombLoot': this.burst(e.x, 1.2, e.z, [0.5, 1, 0.8], 60, 5, 1.4, 0.22, -1); for (const [a, b] of [[7, 0.7], [4, 1.1]]) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: a, color: [0.5, 1, 0.8], t: 0, dur: b, a: 0.95, solid: true }); this.lights.flash(e.x, e.z, 9, [0.5, 1, 0.8], 1, 1.2); this.shake = 0.5; Sfx.play(e.k === 'tombOpen' ? 'explosion' : 'levelup', { x: e.x, z: e.z }); break;
         case 'cleared': for (const P of w.players.values()) { const h = P.hero; this.rings.push({ x: h.x, z: h.z, r0: 0.3, r1: 9, color: [1, 0.85, 0.4], t: 0, dur: 1.4, a: 0.9, solid: true }); this.burst(h.x, 1, h.z, [1, 0.85, 0.4], 50, 5, 1.4, 0.2, -2); } Sfx.play('levelup'); break;
         case 'spikes': this.burst(e.x, 0.3, e.z, [0.75, 0.68, 0.55], 6, 2.2, 0.3, 0.14); if (Math.random() < 0.3) Sfx.play('thud', { x: e.x, z: e.z, vol: 0.3 }); break;
@@ -763,6 +811,7 @@ export class Scene {
   /* ------------------------------------------------------------ frame */
 
   frame(dt) {
+    this.dt = dt;
     const w = this.world;
     if (!w) return;
     dt = Math.min(dt, 0.1);
@@ -784,7 +833,7 @@ export class Scene {
     keepIf(this.zaps, (z) => z.t < z.dur);
     // auras: a slow pulse on the ground around every hero with one on
     this.auraT = (this.auraT || 0) - dt;
-    if (this.auraT <= 0 && this.world && this.world.players) { this.auraT = 1.1; for (const P of this.world.players.values()) { const h = P.hero, sk = h && h.auraOn && h.aura && this.data.skills[h.aura]; if (sk && !h.dead) this.rings.push({ x: h.x, z: h.z, r0: (sk.radius || 9) * 0.15, r1: sk.radius || 9, color: hexToRgb(sk.color || '#ffd56a'), t: 0, dur: 1.4, a: 0.22, follow: P.pid }); } }
+    if (this.auraT <= 0 && this.world && this.world.players) { this.auraT = 1.1; for (const P of this.world.players.values()) { const h = P.hero; if (h && h.auraOn && !h.dead) for (const sk of [this.data.skills[h.aura], this.data.skills[h.aura2]]) if (sk) this.rings.push({ x: h.x, z: h.z, r0: (sk.radius || 9) * 0.15, r1: sk.radius || 9, color: hexToRgb(sk.color || '#ffd56a'), t: 0, dur: 1.4, a: 0.22, follow: P.pid }); } }
     for (const q of this.rings) { q.t += dt; if (q.follow) { const h = this.heroOf(q.follow); if (h) { q.x = h.x; q.z = h.z; } } }
     keepIf(this.rings, (q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
@@ -909,12 +958,14 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       const sp = Math.hypot(h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z)) / Math.max(dt, 1e-4);
-      this.heading(hv, h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z), h.face, dt); hv.dash = (hv.dash || 0) + ((h.dashT > 0 || h.pdash > 0 ? 1 : 0) - (hv.dash || 0)) * Math.min(1, dt * 16); if (hv.drawn) { hv.drawn -= dt; if (hv.drawn <= 0) this.sheatheShield(P, hv); }
+      this.heading(hv, h.x - (hv.x === undefined ? h.x : hv.x), h.z - (hv.z === undefined ? h.z : hv.z), h.face, dt); hv.dash = (hv.dash || 0) + ((h.dashT > 0 || h.pdash > 0 ? 1 : 0) - (hv.dash || 0)) * Math.min(1, dt * 16); if (hv.drawn) { hv.drawn -= dt; if (hv.drawn <= 0) this.putBack(P, hv); }
       hv.x = h.x; hv.z = h.z;
       hv.face += angDiff(h.face, hv.face) * Math.min(1, dt * 18);
       hv.move += (clamp(sp / 4, 0, 1) * (h.dashT > 0 || h.pdash > 0 ? 0 : 1) - hv.move) * Math.min(1, dt * 10);
       hv.walk += Math.min(sp, 8) * dt * STRIDE;
-      if (hv.act) { hv.act.t += dt / hv.act.dur; if (hv.act.t >= 1) hv.act = null; }
+      if (hv.act) { hv.act.t += dt / hv.act.dur; if (hv.act.hold && hv.act.t > 0.5) hv.act.t = 0.5; if (hv.act.t >= 1) hv.act = null; }
+      if (hv.wrath > this.time && Math.random() < dt * 26) this.emit(hv.x + (Math.random() - 0.5) * 0.8, 0.3 + Math.random() * 1.2, hv.z + (Math.random() - 0.5) * 0.8, 0, 1.6, 0, 0.5, 0.14, [1, 0.32, 0.18], 0); // v44: Wounded Beast
+      if (hv.guard) hv.guard.hit = Math.max(0, hv.guard.hit - dt * 5);
       hv.flash = Math.max(0, hv.flash - dt);
       { const to = hv.growTo && this.time < hv.growUntil && !h.dead ? hv.growTo : 1; hv.grow = (hv.grow || 1) + (to - (hv.grow || 1)) * Math.min(1, dt * (to > 1 ? 7 : 5)); if (to > 1 && Math.random() < dt * 14) { const a = Math.random() * TAU; this.emit(h.x + Math.cos(a) * 0.5 * hv.grow, 0.2, h.z + Math.sin(a) * 0.5 * hv.grow, 0, 1.8, 0, 0.6, 0.13, [1, 0.42 + Math.random() * 0.25, 0.2], 0); } }
       hv.lie += ((h.dead ? 1 : 0) - hv.lie) * Math.min(1, dt * 8);
@@ -1214,6 +1265,7 @@ export class Scene {
       mat4.compose(m, s.x, 0.18, s.z, 0, -s.face, 0, s.range, 1, s.range);
       r.draw(g, m, s.color, { glow: 1, alpha: 0.5 * (1 - k) });
     }
+    this.drawGuards(m); this.drawWind(m);
     for (const q of this.teles) { // boss slam warning: a red disc that fills in
       const k = q.t / q.dur;
       mat4.compose(m, q.x, 0.16, q.z, 0, 0, 0, q.r, 1, q.r);

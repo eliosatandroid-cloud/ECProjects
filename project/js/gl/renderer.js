@@ -135,6 +135,54 @@ void main() {
   gl_FragColor = vec4(c * (1.0 + 0.25 * u_power), al);
 }`;
 
+// v44: bent sheets of light, drawn on a small grid. u_kind 0: the guard, a see-through white shield round the front of the hero;
+// 1: the counterstrike's wind, a flat fan of streaks that rushes outwards behind a bright edge.
+const VS_VEIL = `
+attribute vec2 a_q; // across -1..1, along 0..1
+uniform mat4 u_viewProj;
+uniform mat4 u_model;
+uniform vec4 u_k; // kind, half angle, bowl (wind: how much the outside is lifted), -
+varying vec2 v_q;
+void main() {
+  v_q = a_q; float a = a_q.x * u_k.y; vec3 p;
+  if (u_k.x < 0.5) { float e = a_q.y * 2.0 - 1.0, r = sqrt(max(0.0, 1.0 - 0.32 * e * e)); p = vec3(cos(a) * r, a_q.y, sin(a) * r); }
+  else { float r = 0.3 + 0.7 * a_q.y; p = vec3(cos(a) * r, u_k.z * r * r * (0.35 + 0.65 * cos(a_q.x * 1.45)), sin(a) * r); }
+  gl_Position = u_viewProj * u_model * vec4(p, 1.0);
+}`;
+const FS_VEIL = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_q;
+uniform vec4 u_k;
+uniform float u_t;
+uniform vec4 u_c;    // colour, how much of it shows
+uniform vec2 u_x;    // guard: white (0..1), hit (0..1); wind: how far on (0..1), seed
+float h1(float n) { return fract(sin(n * 91.345) * 4758.5453); }
+void main() {
+  if (u_k.x < 0.5) {
+    vec2 q = vec2(v_q.x, v_q.y * 2.0 - 1.0); float w = u_k.y; // even borders: across, one unit is the half angle
+    vec2 d = vec2((1.0 - abs(q.x)) * w, (1.0 - abs(q.y)) * 0.85); float c = 0.34, m = min(d.x, d.y);
+    if (d.x < c && d.y < c) m = c - length(vec2(c - d.x, c - d.y)); if (m < 0.0) discard;
+    float rim = 1.0 - smoothstep(0.02, 0.085, m), halo = 1.0 - smoothstep(0.0, 0.42, m);
+    float s = fract((q.x * w * 0.55 + q.y * 0.35) - u_t * 0.55), sheen = smoothstep(0.0, 0.1, s) * (1.0 - smoothstep(0.1, 0.24, s));
+    float al = mix(0.2, 0.62, u_x.x) + halo * 0.2 + rim * 0.55 + sheen * mix(0.1, 0.22, u_x.x) + u_x.y * 0.35;
+    gl_FragColor = vec4(mix(u_c.rgb, vec3(1.0), clamp(u_x.x + rim * 0.5 + u_x.y, 0.0, 1.0)), clamp(al, 0.0, 0.96) * u_c.a);
+    return;
+  }
+  float x = v_q.x, r = v_q.y, end = 1.0 - x * x; // thick in the middle, pointed at both ends
+  float inn = 1.0 - (0.2 + 0.62 * end) * (1.0 - 0.45 * u_x.x);
+  float body = smoothstep(inn, 1.0, r) * smoothstep(0.0, 0.22, end);
+  float bx = r * 17.0 - x * x * 1.6 + sin(x * 3.0 + u_x.y) * 0.5, id = floor(bx), f = fract(bx); // streaks: each a line of its own that slides along the fan
+  float k = h1(id + u_x.y), k2 = h1(id * 1.7 + 3.1 + u_x.y), mid = mix(-0.75, 0.75, k) + (u_x.x - 0.35) * (k2 > 0.5 ? 1.0 : -1.0) * 0.55, len = 0.28 + 0.5 * k2;
+  float lx = clamp(1.0 - abs(x - mid) / len, 0.0, 1.0), line = smoothstep(0.0, 0.25, lx) * (1.0 - smoothstep(0.08 + 0.12 * lx, 0.14 + 0.3 * lx, abs(f - 0.5)));
+  float edge = smoothstep(1.0 - 0.02 - 0.11 * end, 0.965, r) * (1.0 - smoothstep(0.985, 1.0, r)) * smoothstep(0.0, 0.3, end);
+  float al = body * 0.42 + line * smoothstep(inn - 0.15, inn + 0.2, r) * 0.95 + edge;
+  gl_FragColor = vec4(mix(u_c.rgb, vec3(1.0), clamp(edge + line * 0.7, 0.0, 1.0)), clamp(al, 0.0, 1.0) * u_c.a);
+}`;
+
 // Instanced versions (v14): one draw call for every copy of the same mesh. Per instance: the model matrix's
 // three axis columns and its position (an affine matrix: the 4th row is always 0 0 0 1, so its slots carry the
 // flash colour and the glow), plus the colour tint. 8 vertex attributes in all, the WebGL 1 minimum.
@@ -678,6 +726,19 @@ export class Renderer {
     gl.uniform1f(u.u_t, (t * (S.speed || 1)) % 628.3185); gl.uniform1f(u.u_power, power || 0); gl.uniform3fv(u.u_c0, S.c[0]); gl.uniform3fv(u.u_c1, S.c[1]); gl.uniform3fv(u.u_c2, S.c[2]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.swirlBuf); gl.enableVertexAttribArray(0); for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); this.lastGeo = null; this.stats.draws++;
+  }
+
+  /** v44: a guard's shield or a wave of wind (FS_VEIL). o: { kind, half, bowl, t, color, a, x: [2 numbers] }. Between effectsBegin() and useMain(). */
+  drawVeil(model, o) {
+    const gl = this.gl; if (!this.veil) {
+      this.veil = program(gl, VS_VEIL, FS_VEIL, ['a_q']); const N = 28, M = 7, d = [];
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const x0 = i / N * 2 - 1, x1 = (i + 1) / N * 2 - 1, y0 = j / M, y1 = (j + 1) / M; d.push(x0, y0, x1, y0, x1, y1, x0, y0, x1, y1, x0, y1); }
+      this.veilN = d.length / 2; this.veilBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.veilBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW);
+    }
+    const u = this.veil.u; gl.useProgram(this.veil.p); gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj); gl.uniformMatrix4fv(u.u_model, false, model);
+    gl.uniform4f(u.u_k, o.kind, o.half, o.bowl || 0, 0); gl.uniform1f(u.u_t, o.t % 100); gl.uniform4f(u.u_c, o.color[0], o.color[1], o.color[2], o.a); gl.uniform2f(u.u_x, o.x[0], o.x[1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.veilBuf); gl.enableVertexAttribArray(0); for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.disable(gl.CULL_FACE); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, this.veilN); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); if (o.glow > 0.01) { gl.uniform4f(u.u_c, o.color[0], o.color[1], o.color[2], o.a * o.glow); gl.drawArrays(gl.TRIANGLES, 0, this.veilN); } this.lastGeo = null; this.stats.draws++;
   }
 
   /** data = Float32Array of [x,y,z, r,g,b,a, size] per point (additive). */

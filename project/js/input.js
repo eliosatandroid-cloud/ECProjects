@@ -8,7 +8,7 @@ export class Input {
     this.keys = new Set();
     this.dashQueued = false;
     this.skillQueued = [false, false, false, false];
-    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false;
+    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.blockBtn = this.blockMouse = this.padBlock = false; // v43: held to block: the button, the right mouse button, a controller's right stick
     this.stick = null; // { id, x0, y0, dx, dy }
     this.taps = []; // { x, y, button }
     this.hoverPos = null;
@@ -19,7 +19,7 @@ export class Input {
     this.onPinch = () => {};
     this.enabled = false;
     this.touch = false;
-    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g' }; // set from Settings
+    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f' }; // set from Settings
     this.capture = null; // Settings: the next key press is a new binding
     this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
@@ -44,7 +44,7 @@ export class Input {
       if (k.startsWith('arrow')) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
-    window.addEventListener('blur', () => { this.keys.clear(); this.stick = null; this.showStick(); });
+    window.addEventListener('blur', () => { this.keys.clear(); this.blockBtn = this.blockMouse = false; this.stick = null; this.showStick(); });
 
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.onWheel(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -57,7 +57,7 @@ export class Input {
   down(e) {
     if (e.pointerType === 'touch') this.touch = true;
     const p = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), type: e.pointerType, button: e.button, stick: false };
-    this.pointers.set(e.pointerId, p);
+    this.pointers.set(e.pointerId, p); if (e.pointerType === 'mouse' && e.button === 2 && !this.buildMode) this.blockMouse = true;
     try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     // touch: the lower-left part of the screen is a floating joystick
     if (this.enabled && e.pointerType !== 'mouse' && !this.stick && e.clientX < window.innerWidth * 0.42 && e.clientY > window.innerHeight * 0.3) {
@@ -105,6 +105,7 @@ export class Input {
   }
 
   up(e) {
+    if (e.pointerType === 'mouse' && e.button === 2) this.blockMouse = false;
     const p = this.pointers.get(e.pointerId);
     if (!p) return;
     this.pointers.delete(e.pointerId);
@@ -138,7 +139,10 @@ export class Input {
     return { x: 0, y: 0 };
   }
 
+  /** v43: is the block button held (any of the ways)? */
+  blocking() { return this.blockBtn || this.blockMouse || this.padBlock || this.keys.has(this.keymap.block || 'f'); }
+
   takeTaps() { const t = this.taps; this.taps = []; return t; }
   reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false];
-    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.showStick(); }
+    this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.blockBtn = this.blockMouse = this.padBlock = false; this.showStick(); }
 }

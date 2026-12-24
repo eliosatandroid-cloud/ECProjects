@@ -1,19 +1,19 @@
 {
- "id": "siphon",
- "text": "+{0} mana per attack hit",
- "tags": [
-  "weapon",
-  "offhand"
- ],
- "weight": 7,
- "minLevel": 1,
- "effects": [
-  {
-   "stat": "manaOnHit",
-   "mode": "add",
-   "min": 0.3,
-   "max": 1
-  }
- ],
- "suffix": "of Siphoning"
+  "id": "siphon",
+  "text": "+{0} mana per attack hit",
+  "tags": [
+    "weapon",
+    "offhand"
+  ],
+  "weight": 7,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "manaOnHit",
+      "mode": "add",
+      "perLevel": 0.1
+    }
+  ],
+  "suffix": "of Siphoning",
+  "gem": "sapphire"
 }

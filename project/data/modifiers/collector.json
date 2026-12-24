@@ -11,9 +11,9 @@
     {
       "stat": "pickupRadius",
       "mode": "mult",
-      "min": 0.1,
-      "max": 0.25
+      "perLevel": 0.05
     }
   ],
-  "suffix": "of the Magpie"
+  "suffix": "of the Magpie",
+  "gem": "emerald"
 }

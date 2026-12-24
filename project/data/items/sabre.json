@@ -28,13 +28,13 @@
     },
     {
       "stat": "attackSpeed",
-      "mode": "mult",
+      "mode": "add",
       "value": 0.12
     },
     {
       "stat": "critChance",
       "mode": "add",
-      "value": 0.03
+      "value": 0.1
     }
   ],
   "description": "A light curved blade: quicker cuts and more critical hits instead of raw damage.",

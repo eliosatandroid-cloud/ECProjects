@@ -16,5 +16,17 @@
     "moveSpeed": 5.8,
     "maxMana": 55,
     "manaRegen": 3
+  },
+  "bonus": {
+    "name": "Light Feet",
+    "icon": "art/icons/set/boot.svg",
+    "text": "20% chance to dodge a hit completely, before anything from the tree or your items.",
+    "stats": [
+      {
+        "stat": "dodge",
+        "mode": "add",
+        "value": 0.2
+      }
+    ]
   }
 }

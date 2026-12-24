@@ -24,14 +24,14 @@
     {
       "stat": "manaCost",
       "mode": "mult",
-      "value": 0.05
+      "value": 0.25
     },
     {
       "stat": "convertPhysicalFire",
       "mode": "add",
-      "value": 0.4
+      "value": 0.5
     }
   ],
-  "description": "A sword that smoulders: 40% of its physical damage burns as fire, and fire criticals set enemies alight. Skills cost a little more mana.",
+  "description": "A sword that smoulders: half of its physical damage burns as fire, and fire criticals set enemies alight. Attacks cost more mana.",
   "minDropLevel": 10
 }

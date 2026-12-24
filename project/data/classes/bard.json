@@ -15,5 +15,11 @@
     "moveSpeed": 5.7,
     "maxMana": 65,
     "manaRegen": 3.8
+  },
+  "bonus": {
+    "name": "Two Voices",
+    "icon": "art/icons/set/note.svg",
+    "text": "You can have two songs (auras) on at once. Each holds back and drains its own mana.",
+    "auras": 2
   }
 }

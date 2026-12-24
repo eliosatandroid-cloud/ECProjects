@@ -28,8 +28,13 @@
       "stat": "moveSpeed",
       "mode": "mult",
       "value": -0.08
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.2
     }
   ],
-  "description": "A huge shield: lots of armour and strong, long blocks, but it slows you down.",
+  "description": "A huge shield: lots of armour, but you walk and attack slower.",
   "minDropLevel": 6
 }

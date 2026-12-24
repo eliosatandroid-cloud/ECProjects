@@ -10,9 +10,9 @@
     {
       "stat": "moveSpeed",
       "mode": "mult",
-      "min": 0.03,
-      "max": 0.08
+      "perLevel": 0.02
     }
   ],
-  "prefix": "Fleet"
+  "prefix": "Fleet",
+  "gem": "topaz"
 }

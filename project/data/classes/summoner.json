@@ -15,5 +15,11 @@
     "moveSpeed": 5.2,
     "maxMana": 85,
     "manaRegen": 4.6
+  },
+  "bonus": {
+    "name": "Never Alone",
+    "icon": "art/icons/set/skull.svg",
+    "text": "Every summoning skill calls one minion more, and one more can be out at once.",
+    "minions": 1
   }
 }

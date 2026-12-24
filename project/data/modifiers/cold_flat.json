@@ -13,9 +13,9 @@
     {
       "stat": "coldFlat",
       "mode": "add",
-      "min": 2,
-      "max": 6
+      "perLevel": 2
     }
   ],
-  "prefix": "Frozen"
+  "prefix": "Frozen",
+  "gem": "sapphire"
 }

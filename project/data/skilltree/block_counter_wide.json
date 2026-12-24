@@ -1,0 +1,32 @@
+{
+  "id": "block_counter_wide",
+  "branch": "block",
+  "name": "Sweeping Answer",
+  "icon": "art/icons/set/wave.svg",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "counterArc",
+      "mode": "add",
+      "perPoint": 10
+    },
+    {
+      "stat": "skill_counter_strike_area",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The counterstrike wave is 10 degrees wider and reaches 4% further per point.",
+  "requires": [
+    "block_counter_power"
+  ],
+  "maxPoints": 10
+}

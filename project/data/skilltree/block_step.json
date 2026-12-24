@@ -1,0 +1,27 @@
+{
+  "id": "block_step",
+  "branch": "block",
+  "name": "Shifting Feet",
+  "icon": "art/icons/set/boot.svg",
+  "pos": [
+    3,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockStep",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Blocking slows you 5 points less for each point spent (80% to begin with, 30% at the most points).",
+  "requires": [
+    "block_root"
+  ],
+  "maxPoints": 10
+}

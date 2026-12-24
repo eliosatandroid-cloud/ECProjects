@@ -12,9 +12,9 @@
     {
       "stat": "dodge",
       "mode": "add",
-      "min": 0.01,
-      "max": 0.03
+      "perLevel": 0.01
     }
   ],
-  "prefix": "Nimble"
+  "prefix": "Nimble",
+  "gem": "topaz"
 }

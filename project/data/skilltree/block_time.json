@@ -1,0 +1,26 @@
+{
+  "id": "block_time",
+  "branch": "block",
+  "name": "Steady Arm",
+  "icon": "art/icons/set/hourglass.svg",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockTime",
+      "mode": "add",
+      "perPoint": 0.2
+    }
+  ],
+  "description": "You can hold a block 0.2 seconds longer per point.",
+  "requires": [
+    "block_root"
+  ]
+}

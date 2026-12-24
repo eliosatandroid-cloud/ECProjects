@@ -10,9 +10,9 @@
     {
       "stat": "maxMana",
       "mode": "add",
-      "min": 6,
-      "max": 16
+      "perLevel": 5
     }
   ],
-  "suffix": "of Wisdom"
+  "suffix": "of Wisdom",
+  "gem": "sapphire"
 }

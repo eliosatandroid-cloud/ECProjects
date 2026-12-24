@@ -1,6 +1,6 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
+import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
 import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
@@ -13,6 +13,7 @@ import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
 import { iconText } from './icon.js';
+import { $t, $x, useLang, andList } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,9 +23,11 @@ class Game {
     this.data = await loadData();
     if (this.data.warnings.length) console.warn('[data]', this.data.warnings.join('\n'));
     this.dataHash = hashData(this.data); // co-op: both devices must have the same game data
+    useLang(this.data); // v45: names and descriptions in the player's language (after the hash: co-op players may use different languages)
     this.mode = 'solo'; this.session = null;
     this.profile = loadProfile();
     if (this.profile.started) ensureInventory(this.data, this.profile);
+    renameItems(this.data, this.profile);
     this.scene = new Scene($('gl'), $('overlay'));
     this.scene.setData(this.data);
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
@@ -46,8 +49,8 @@ class Game {
     this.ui.show('title');
     this.ui.checkInviteLink();
     if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
-      const why = this.profile.refundedWhy || 'The skill trees were rebuilt', D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
-      setTimeout(() => this.ui.toast(why, `Your points were refunded: ${list}. Spend them again in the trees.`, 7), 600);
+      const why = this.profile.refundedWhy || $t('The skill trees were rebuilt'), D = this.data, list = Object.entries(this.profile.refunded).map(([g, n]) => `${n} ${D.materials[g] ? D.materials[g].name : g}`).join(', ');
+      setTimeout(() => this.ui.toast(why, $t('Your points were refunded: {0}. Spend them again in the trees.', list), 7), 600);
       this.profile.refunded = null; delete this.profile.refundedWhy; saveProfile(this.profile);
     }
     // full screen on the first tap or key press (browsers only allow it after one); Settings → "Full screen" turns it off
@@ -80,7 +83,7 @@ class Game {
     Music.setVolume(S.music); Music.setEnabled(S.music > 0);
     this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, critters: S.critters !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false, lamps: S.lamps !== false });
     const got = this.scene.setLook(S.look || 'comic', S.effects === 'full', S.lines, S.brightness); // v21
-    if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast('Comic graphics are not available', 'This device lacks a feature they need, so Classic is used.', 4); }
+    if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast($t('Comic graphics are not available'), $t('This device lacks a feature they need, so Classic is used.'), 4); }
     this.input.keymap = S.keys;
     document.documentElement.style.setProperty('--hud-scale', S.hudScale || 1); // bigger or smaller battle buttons (v12)
     this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
@@ -183,8 +186,8 @@ class Game {
     this.state = 'play';
     Music.play(r.music || null);
     document.body.classList.toggle('village', !!r.village); this.ui.updateMercButtons();
-    if (r.village) this.ui.toast(r.name, 'Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern', 4);
-    else this.ui.toast(this.world.night ? `${r.name}: night` : r.name, `Difficulty ${o.difficulty} · first wave in ${Math.ceil(this.world.waveState.timer)}s — build towers!${o.coop ? ` · ${o.players.length} players` : ''}`, 4);
+    if (r.village) this.ui.toast(r.name, $t('Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern'), 4);
+    else this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, `${$t('Difficulty {0} · first wave in {1}s — build towers!{2}', o.difficulty, Math.ceil(this.world.waveState.timer), o.coop ? ` ${$t('· {0} players', o.players.length)}` : '')}`, 4);
     this.goFullscreen();
   }
 
@@ -221,13 +224,13 @@ class Game {
     const t = typeof a[0] === 'number' ? w.towers.get(a[0]) : null;
     switch (c) {
       case 'build': return w.build(String(a[0]), a[1] | 0, a[2] | 0, pid);
-      case 'upgrade': return t ? w.upgrade(t, String(a[1]), pid) : 'That tower is gone';
-      case 'special': return t ? w.buySpecial(t, String(a[1]), pid) : 'That tower is gone';
-      case 'repair': return t ? (w.repair(t, pid) ? '' : 'Not enough gold') : 'That tower is gone';
-      case 'repairAll': { const cost = w.repairAllCost(pid); if (!cost) return 'Nothing to repair'; return w.repairAll(pid) ? '' : 'Not enough gold to repair'; }
-      case 'sell': return t ? (w.sell(t, pid) ? '' : 'Not your tower') : 'That tower is gone';
+      case 'upgrade': return t ? w.upgrade(t, String(a[1]), pid) : $x('That tower is gone');
+      case 'special': return t ? w.buySpecial(t, String(a[1]), pid) : $x('That tower is gone');
+      case 'repair': return !t ? $x('That tower is gone') : a[1] === 'mana' ? (w.repairWithMana(t, pid) ? '' : $x('Not enough mana')) : w.repair(t, pid) ? '' : $x('Not enough gold');
+      case 'repairAll': { const cost = w.repairAllCost(pid); if (!cost) return $x('Nothing to repair'); return w.repairAll(pid) ? '' : $x('Not enough gold to repair'); }
+      case 'sell': return t ? (w.sell(t, pid) ? '' : $x('Not your tower')) : $x('That tower is gone');
       case 'callEarly': w.callEarly(); return '';
-      default: return 'Unknown order';
+      default: return $x('Unknown order');
     }
   }
 
@@ -250,8 +253,8 @@ class Game {
     this.state = 'paused';
     this.input.reset();
     const w = this.world;
-    $('pause-info').textContent = `${w.region.name}${w.night ? ' at night' : ''} · difficulty ${w.difficulty} · wave ${w.run.wave}` + (this.mode !== 'solo' ? ' · co-op: the game goes on!' : '');
-    $('quit-btn').textContent = w.village ? 'Leave the village (title screen)' : this.mode === 'host' ? 'End the game for everyone (keep gems)' : this.mode === 'client' ? 'Leave the game (keep gems)' : 'End run (keep gems)';
+    $('pause-info').textContent = $t('{0}{1} · difficulty {2} · wave {3}', w.region.name, w.night ? ` ${$t('at night')}` : '', w.difficulty, w.run.wave) + (this.mode !== 'solo' ? (' ' + $t('· co-op: the game goes on!')) : '');
+    $('quit-btn').textContent = w.village ? $t('Leave the village (title screen)') : this.mode === 'host' ? $t('End the game for everyone (keep gems)') : this.mode === 'client' ? $t('Leave the game (keep gems)') : $t('End run (keep gems)');
     $('pause').classList.remove('hidden');
   }
 
@@ -292,7 +295,7 @@ class Game {
     { const left = Math.max(0, Math.floor(((w.P && w.P.run ? w.P.run.gold : w.run && w.run.gold) || 0) * ((this.data.game.refund || {}).keepGold ?? 1))); o.goldKept = left; P.gold = (P.gold || 0) + left; }
     const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
     o.items = found; o.itemsLost = []; o.itemsGot = [];
-    if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1))); o.itemsLost = r.lost; o.itemsGot = r.got; } // v13: rolled items (rarity, modifiers)
+    if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1)), o.difficulty || 1); o.itemsLost = r.lost; o.itemsGot = r.got; } // v13; v42: with gems, by difficulty
     const key = `${o.region}${o.night ? '~night' : ''}:${o.difficulty}`; // v35: nights have their own records
     if (o.reason === 'cleared') (P.conquered || (P.conquered = {}))[key] = (P.conquered[key] || 0) + 1; // every portal destroyed
     const record = o.wave > (P.best[key] || 0);
@@ -301,10 +304,10 @@ class Game {
     P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
     saveProfile(P);
     let unlocked = '';
-    { const R = this.data.regions[o.region]; if (R && !wasNight && nightOpen(this.data, P, R)) unlocked = `${R.name} can now be played at night!`; }
+    { const R = this.data.regions[o.region]; if (R && !wasNight && nightOpen(this.data, P, R)) unlocked = $t('{0} can now be played at night!', R.name); }
     for (const r of Object.values(this.data.regions)) {
       const now = `${r.id}:${regionUnlocked(this.data, P, r)}:${maxDifficulty(this.data, P, r)}`;
-      if (!before.includes(now)) unlocked = regionUnlocked(this.data, P, r) && !before.includes(`${r.id}:true`) ? `New region unlocked: ${r.name}!` : `Difficulty ${maxDifficulty(this.data, P, r)} unlocked in ${r.name}!${wasNight || !unlocked ? '' : ' It can now be played at night, too.'}`;
+      if (!before.includes(now)) unlocked = regionUnlocked(this.data, P, r) && !before.includes(`${r.id}:true`) ? $t('New region unlocked: {0}!', r.name) : $t('Difficulty {0} unlocked in {1}!{2}', maxDifficulty(this.data, P, r), r.name, wasNight || !unlocked ? '' : (' ' + $t('It can now be played at night, too.')));
     }
     setTimeout(() => this.ui.showOver(o, record && o.wave > 0, unlocked), o.reason === 'quit' ? 0 : 900);
   }
@@ -403,12 +406,12 @@ class Game {
   repairAll() {
     if (this.state !== 'play') return;
     const w = this.world, c = w.repairAllCost();
-    if (!c) { this.ui.toast('Nothing to repair', '', 1); return; }
+    if (!c) { this.ui.toast($t('Nothing to repair'), '', 1); return; }
     if (this.mode === 'client') { this.cmd('repairAll'); this.ui.panelKey = ''; return; }
     const gold = w.run.gold;
     const err = this.cmd('repairAll');
     const spent = gold - w.run.gold;
-    if (err) this.ui.toast(err, '', 1.2); else if (spent < c) this.ui.toast(`Repaired what ${spent} gold could`, '', 1.2);
+    if (err) this.ui.toast(err, '', 1.2); else if (w.repairAllCost() > 0) this.ui.toast(spent ? $t('Repaired what {0} gold could', spent) : $t('Repaired what your mana could'), '', 1.2);
     this.ui.panelKey = '';
   }
 
@@ -421,7 +424,7 @@ class Game {
       // build mode: a tap on a free tile places the chosen tower (the only way to build)
       if (this.buildMode && this.buildMode.type && tile && !s.tower) {
         let err;
-        if (this.mode === 'client') { err = w.canBuildAt(tile.i, tile.j) || (!w.inBuildRange(w.P, tile.i, tile.j) ? 'Too far away: build near your hero' : '') || (w.run.gold < w.buildCost(this.data.towers[this.buildMode.type]) ? 'Not enough gold' : ''); if (!err) this.cmd('build', this.buildMode.type, tile.i, tile.j); }
+        if (this.mode === 'client') { err = w.canBuildAt(tile.i, tile.j) || (!w.inBuildRange(w.P, tile.i, tile.j) ? $t('Too far away: build near your hero') : '') || (w.run.gold < w.buildCost(this.data.towers[this.buildMode.type]) ? $t('Not enough gold') : ''); if (!err) this.cmd('build', this.buildMode.type, tile.i, tile.j); }
         else err = this.cmd('build', this.buildMode.type, tile.i, tile.j);
         if (err) { this.ui.toast(err, '', 1); Sfx.play('warning', { vol: 0.4 }); } else this.lastBuild = this.buildMode.type;
         this.ui.panelKey = '';
@@ -470,7 +473,7 @@ class Game {
       this.handleTaps();
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
-      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, autoAttack: this.profile.settings.autoAttack };
+      inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, block: this.input.blocking(), autoAttack: this.profile.settings.autoAttack };
       this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false; this.input.stanceQueued = false;
     }
     let ev, gdt = dt;
@@ -490,36 +493,36 @@ class Game {
     }
     for (const e of ev) {
       if (e.k === 'hurt' && (e.pid || w.me) === w.me && this.pads && this.pads.connected) this.pads.rumble(0.45, 120);
-      if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? `Wave ${e.wave} — BOSS!` : `Wave ${e.wave}`, `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
-      if (e.k === 'break' && e.boss) this.ui.toast('A boss is coming next wave', 'Get your towers ready', 3);
+      if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? $t('Wave {0} — BOSS!', e.wave) : $t('Wave {0}', e.wave), `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
+      if (e.k === 'break' && e.boss) this.ui.toast($t('A boss is coming next wave'), $t('Get your towers ready'), 3);
       if (e.k === 'portalsOpen') setTimeout(() => { if (this.world === w && !w.over && !w.clearing) this.ui.showPortals(e.n, w); }, 900);
-      if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast(`${nm} destroyed: +1 ${m.name || e.mat}`, e.left ? `${e.left} left. Leave one standing if you want to fight on.` : 'That was the last one!', 3); }
-      if (e.k === 'nightGuest') { const m = this.data.monsters[e.type]; if (m) setTimeout(() => this.ui.toast(`🌙 Something is out tonight: ${m.name}`, m.description || '', 4), 2600); } // v39
-      if (e.k === 'tombOpen') { Sfx.play('wave'); this.ui.toast('The seal is broken: the tomb is open!', 'Walk up to it and take what lies inside (green mark on the minimap)', 5); }
-      if (e.k === 'cleared') this.ui.toast('The level is cleared!', 'The monsters are gone. Well fought!', 3);
+      if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast($t('{0} destroyed: +1 {1}', nm, m.name || e.mat), e.left ? $t('{0} left. Leave one standing if you want to fight on.', e.left) : $t('That was the last one!'), 3); }
+      if (e.k === 'nightGuest') { const m = this.data.monsters[e.type]; if (m) setTimeout(() => this.ui.toast($t('🌙 Something is out tonight: {0}', m.name), m.description || '', 4), 2600); } // v39
+      if (e.k === 'tombOpen') { Sfx.play('wave'); this.ui.toast($t('The seal is broken: the tomb is open!'), $t('Walk up to it and take what lies inside (green mark on the minimap)'), 5); }
+      if (e.k === 'cleared') this.ui.toast($t('The level is cleared!'), $t('The monsters are gone. Well fought!'), 3);
       if (e.k === 'bossBeaten' && this.world) { // v16: name the areas this opens (they open for good when the run ends)
         const R = this.world.region, opens = Object.values(this.data.regions).filter((r) => r.unlock && r.unlock.region === R.id && (r.unlock.wave || 10) <= e.wave && !r.soon && !regionUnlocked(this.data, this.profile, r));
-        this.ui.toast(`Wave ${e.wave} boss beaten!`, opens.length ? `New area${opens.length > 1 ? 's' : ''} on the map: ${opens.map((r) => r.name).join(' and ')}. Keep going, or head home.` : 'Well fought!', 5);
+        this.ui.toast($t('Wave {0} boss beaten!', e.wave), opens.length ? $t('New area{0} on the map: {1}. Keep going, or head home.', opens.length > 1 ? 's' : '', andList(opens.map((r) => r.name))) : $t('Well fought!'), 5);
       }
-      if (e.k === 'leave') this.ui.toast(`${e.name} left the game`, 'Their towers stay: anyone may now upgrade or sell them', 3);
-      if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast(`A shining cache holds a ${m.name || 'gem'}!`, 'Monsters are after it too: find the ✦ on the minimap and get there first', 3.2), 2600); }
-      else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast('Treasure cache spotted', 'Find the ✦ on the minimap and grab it', 2.4), 2600); }
-      if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`A monster grabbed the ${m.name || 'gem'}!`, 'It is running for a gate (gold dot on the minimap): catch it before it gets away!', 3); }
-      if (e.k === 'gemEscaped') { const m = this.data.materials[e.mat] || {}; this.ui.toast(`The thief got away with the ${m.name || 'gem'}`, 'Faster next time!', 2.4); }
-      if (e.k === 'cacheOpen' && e.gem && e.pid === w.me) { const m = this.data.materials[e.gem] || {}; this.ui.toast(`+1 ${m.name || 'gem'} from the cache`, 'Every player gets one', 2.2); }
+      if (e.k === 'leave') this.ui.toast($t('{0} left the game', e.name), $t('Their towers stay: anyone may now upgrade or sell them'), 3);
+      if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast($t('A shining cache holds a {0}!', m.name || $t('gem')), $t('Monsters are after it too: find the ✦ on the minimap and get there first'), 3.2), 2600); }
+      else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast($t('Treasure cache spotted'), $t('Find the ✦ on the minimap and grab it'), 2.4), 2600); }
+      if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast($t('A monster grabbed the {0}!', m.name || $t('gem')), $t('It is running for a gate (gold dot on the minimap): catch it before it gets away!'), 3); }
+      if (e.k === 'gemEscaped') { const m = this.data.materials[e.mat] || {}; this.ui.toast($t('The thief got away with the {0}', m.name || $t('gem')), $t('Faster next time!'), 2.4); }
+      if (e.k === 'cacheOpen' && e.gem && e.pid === w.me) { const m = this.data.materials[e.gem] || {}; this.ui.toast($t('+1 {0} from the cache', m.name || $t('gem')), $t('Every player gets one'), 2.2); }
       if (e.k === 'spawn' && e.ench) {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
-        this.ui.toast(`${iconText(T.icon)} ${T.name || e.ench}-enchanted ${def ? def.name : 'monster'}!`, `It hits with ${(T.name || e.ench).toLowerCase()} and resists it. Drops ${m ? m.name : 'a gem'}.`, 3);
+        this.ui.toast($t('{0} {1}-enchanted {2}!', iconText(T.icon), T.name || e.ench, def ? def.name : $t('monster')), $t('It hits with {0} and resists it. Drops {1}.', (T.name || e.ench).toLowerCase(), m ? m.name : $t('a gem')), 3);
       }
-      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`Item found: ${it ? `${iconText(it.icon)} ${it.name}` : e.item}`, 'It goes into your bag when the run ends', 3); Sfx.play('levelup', { vol: 0.5 }); }
-      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast(`Wave ${e.wave} cleared: +1 ${m ? m.name : e.mat}`, 'No rare monsters this wave, but you found a gem lying on the ground!', 2.8); }
+      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`${$t('Item found: {0}', it ? `${iconText(it.icon)} ${it.name}` : e.item)}`, $t('It goes into your bag when the run ends'), 3); Sfx.play('levelup', { vol: 0.5 }); }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast($t('Wave {0} cleared: +1 {1}', e.wave, m ? m.name : e.mat), $t('No rare monsters this wave, but you found a gem lying on the ground!'), 2.8); }
       if (e.k === 'lvPick' && e.pid === w.me) {
         const P = this.profile; P.levelUpPicks = P.levelUpPicks || {};
         for (const id of e.ids) P.levelUpPicks[id] = (P.levelUpPicks[id] || 0) + 1;
         saveProfile(P);
-        this.ui.toast('Level-up bonuses taken', e.ids.map((id) => { const o = w.levelCard(id); return o ? `${iconText(o.icon)} ${o.name}` : id; }).join(' · '), 2.4);
+        this.ui.toast($t('Level-up bonuses taken'), e.ids.map((id) => { const o = w.levelCard(id); return o ? `${iconText(o.icon)} ${o.name}` : id; }).join(' · '), 2.4);
       }
-      if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast('You have fallen', `Back at the cavern in ${Math.ceil(e.respawn || 10)}s`, 3);
+      if (e.k === 'heroDie' && e.pid === w.me && w.coop) this.ui.toast($t('You have fallen'), $t('Back at the cavern in {0}s', Math.ceil(e.respawn || 10)), 3);
     }
     sc.handleEvents(ev);
     sc.realDt = dt; sc.frame(gdt);
@@ -542,7 +545,7 @@ function hashData(data) {
 
 const game = new Game();
 window.__game = game; // handy in the browser console
-game.boot().catch((e) => { console.error(e); $('boot-msg').textContent = 'Could not start: ' + (e && e.message ? e.message : e); });
+game.boot().catch((e) => { console.error(e); $('boot-msg').textContent = ($t('Could not start:') + ' ') + (e && e.message ? e.message : e); });
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/[?&]dev\b/.test(location.search)) {
   const reg = () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('service worker:', e.message));

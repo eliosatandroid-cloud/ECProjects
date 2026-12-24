@@ -1,0 +1,26 @@
+{
+  "id": "block_firm",
+  "branch": "block",
+  "name": "Firm Guard",
+  "icon": "art/icons/set/bricks.svg",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockFlat",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "Blocked hits do 1 damage less per point, on top of the share your guard takes off.",
+  "requires": [
+    "block_root"
+  ]
+}

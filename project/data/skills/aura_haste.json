@@ -12,5 +12,5 @@
     "attackSpeed": 0.12,
     "moveSpeed": 0.08
   },
-  "description": "Aura (one at a time; turn it on or off in battle with the aura button). Every hero in the aura attacks 12% faster and moves 8% faster. Reserves 18 mana while on and drains 0.7 mana a second."
+  "description": "Aura (one at a time, a Bard can have two; turn it on or off in battle with the aura button). Every hero in the aura attacks 12% faster and moves 8% faster. Reserves 18 mana while on and drains 0.7 mana a second."
 }

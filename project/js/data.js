@@ -4,6 +4,7 @@
 // index.json itself only changes when you add or remove a file).
 
 import { PICS } from './icon.js';
+import { addLang } from './lang.js';
 export const TABLES = ['classes', 'skills', 'monsters', 'regions', 'towers', 'towertree', 'skilltree', 'materials', 'items', 'models', 'animations', 'modifiers', 'mercenaries', 'merctree'];
 
 /** Copy `extends` parents into children: objects merge, everything else replaces, null deletes. */
@@ -54,6 +55,7 @@ export function buildData(files) {
     if (path === 'props.json') { data.props = obj; continue; } // v38: sets of props and little scenes
     if (path === 'motion.json') { data.motion = obj; continue; } // v30: how heroes stand, breathe and walk
     const [dir, file] = path.split('/');
+    if (dir === 'lang') { addLang(file.replace(/\.json$/, ''), obj); continue; } // v45: languages
     if (!raw[dir] || !file) continue;
     if (!obj || typeof obj !== 'object') { warnings.push(`${path}: not a JSON object`); continue; }
     const id = obj.id || file.replace(/\.json$/, '');

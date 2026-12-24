@@ -30,6 +30,11 @@
       "stat": "seismicDamage",
       "mode": "mult",
       "value": 0.1
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "mult",
+      "value": -0.05
     }
   ],
   "description": "A one-handed hammer: slower and shorter than a sword, but it hits harder, and every blow shakes the ground for seismic damage.",

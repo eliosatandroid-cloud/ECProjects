@@ -16,5 +16,11 @@
     "armour": 6,
     "maxMana": 75,
     "manaRegen": 4.2
+  },
+  "bonus": {
+    "name": "Spare Parts",
+    "icon": "art/icons/set/wrench.svg",
+    "text": "You can repair towers with mana: 1 mana for each 1% of a tower's health. \"Repair all\" uses mana first, then gold.",
+    "repairMana": 100
   }
 }

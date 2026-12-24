@@ -13,9 +13,9 @@
     {
       "stat": "goldFind",
       "mode": "mult",
-      "min": 0.05,
-      "max": 0.12
+      "perLevel": 0.05
     }
   ],
-  "prefix": "Greedy"
+  "prefix": "Greedy",
+  "gem": "amethyst"
 }

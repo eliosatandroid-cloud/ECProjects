@@ -103,11 +103,12 @@ export class ItemIcons {
       try {
         const model = this.lib.build(it.model), r = this.r;
         // fit the model: measure its world-space height, then frame it
-        mat4.compose(this.m, 0, 0, 0, 0, Math.PI * 0.25, it.slot === 'mainHand' || it.offHand ? -0.6 : 0, 1, 1, 1);
+        const face = it.kind === 'shield'; // (v45: shields show their front, not their edge)
+        mat4.compose(this.m, 0, 0, 0, 0, Math.PI * (face ? -0.38 : 0.25), it.slot === 'mainHand' || (it.offHand && !face) ? -0.6 : 0, 1, 1, 1);
         updateWorld(model.root, this.m);
         const H = Math.max(0.35, model.height || 1);
-        r.camY = H * 0.45; r.yaw = Math.PI / 4;
-        r.setCamera(0, 0, H * 0.62);
+        r.camY = H * (face ? 0.02 : 0.45); r.yaw = Math.PI / 4;
+        r.setCamera(0, 0, H * (face ? 0.8 : 0.62));
         r.begin();
         const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); };
         walk(model.root);

@@ -1,22 +1,22 @@
 {
- "id": "martial_pow",
- "text": "+{0} damage with attacks",
- "tags": [
-  "melee",
-  "bow",
-  "quiver",
-  "offhand",
-  "head"
- ],
- "weight": 8,
- "minLevel": 1,
- "effects": [
-  {
-   "stat": "attackPower",
-   "mode": "add",
-   "min": 0.05,
-   "max": 0.12
-  }
- ],
- "prefix": "Martial"
+  "id": "martial_pow",
+  "text": "+{0} damage with attacks",
+  "tags": [
+    "melee",
+    "bow",
+    "quiver",
+    "offhand",
+    "head"
+  ],
+  "weight": 8,
+  "minLevel": 1,
+  "effects": [
+    {
+      "stat": "attackPower",
+      "mode": "add",
+      "perLevel": 0.02
+    }
+  ],
+  "prefix": "Martial",
+  "gem": "onyx"
 }

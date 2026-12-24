@@ -10,10 +10,10 @@
   "effects": [
     {
       "stat": "attackSpeed",
-      "mode": "mult",
-      "min": 0.04,
-      "max": 0.1
+      "mode": "add",
+      "perLevel": 0.02
     }
   ],
-  "prefix": "Swift"
+  "prefix": "Swift",
+  "gem": "topaz"
 }

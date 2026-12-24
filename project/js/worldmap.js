@@ -1,5 +1,6 @@
 // v39: the drawing under the world map (mission board): land, woods, hills, river, the dark valley and the rift. Units: 100 across, 62.5 down, as "map" in the region files (y x 0.625).
 // The roads and mission nodes are drawn over it by ui.js.
+import { $t } from './lang.js';
 export const VIEW = { x: -7, y: -2.2, w: 107, h: 66.9 };
 let art = null;
 const f = (v) => +v.toFixed(2);
@@ -59,8 +60,8 @@ export function mapArt() {
     <g class="art-br"><path d="M31.4 22.3 l4.4 4.4 l-1.2 1.2 l-4.4 -4.4 Z" class="dk"/><path class="tw" d="M29.5 22.6 v-2.3 h.4 v.4 h.4 v-.4 h.5 v.4 h.4 v-.4 h.4 v2.3 Z M35.2 29.3 v-2.3 h.4 v.4 h.4 v-.4 h.5 v.4 h.4 v-.4 h.4 v2.3 Z"/></g>
     <g class="uncharted"><rect x="47" y="10" width="51" height="47" rx="2" class="fogbox"/><rect x="47" y="10" width="51" height="47" rx="2" fill="url(#wm-hatch)"/>
       <path class="land-sand" d="M54 38 Q60 34 68 38 Q72 44 66 48 Q58 50 54 45 Z"/><g class="art-mt dim">${[[62, 22, 0.8], [65.5, 20.5, 0.9], [69, 22.4, 0.8], [72, 21, 0.75]].map(([x, y, k]) => peak(x, y, k)).join('')}</g>
-      <text x="72" y="14" class="unc-title">Uncharted lands</text><text x="72" y="16.6" class="unc-sub">More of the campaign is on its way</text>
-      ${[['Frostpeak Pass', 55, 18], ['Sunken Marsh', 56, 53], ['The Black Citadel', 90, 22]].map(([n, x, y]) => `<g transform="translate(${x} ${y})" class="node fake"><circle r="1.2" class="ring"/><text class="lbl" y="-1.9">${n}</text></g>`).join('')}
+      <text x="72" y="14" class="unc-title">${$t('Uncharted lands')}</text><text x="72" y="16.6" class="unc-sub">${$t('More of the campaign is on its way')}</text>
+      ${[[$t('Frostpeak Pass'), 55, 18], [$t('Sunken Marsh'), 56, 53], [$t('The Black Citadel'), 90, 22]].map(([n, x, y]) => `<g transform="translate(${x} ${y})" class="node fake"><circle r="1.2" class="ring"/><text class="lbl" y="-1.9">${n}</text></g>`).join('')}
     </g>
     <path class="sea-edge" d="M66 66 Q70 62 74 58 Q78 55 82 55 Q90 52 88 44 Q86 36 93 31 Q99 26 96 16 Q94 8 100 0" fill="none"/>`;
   return art;

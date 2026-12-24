@@ -2,6 +2,7 @@
 //  - Room codes: a free public matchmaking service (PeerJS) only introduces the devices; the game then runs device to device.
 //  - Direct connect: the two devices swap a code (or QR code) by hand. Works on the same Wi-Fi without internet.
 // Both give a Link: send(obj), close(), onmessage(obj), onclose(reason).
+import { $t } from './lang.js';
 
 export const NET_VERSION = 'td-coop-2';
 const PREFIX = 'ecgtd-'; // room ids on the matchmaking service
@@ -11,10 +12,10 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O (they look like 1 an
 
 const loaded = {};
 function loadScript(src) {
-  if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s); });
+  if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(($t('could not load') + ' ') + src)); document.head.appendChild(s); });
   return loaded[src];
 }
-export async function ensurePeer() { if (!window.Peer) await loadScript('vendor/peerjs.min.js'); if (!window.Peer) throw new Error('PeerJS is missing'); return window.Peer; }
+export async function ensurePeer() { if (!window.Peer) await loadScript('vendor/peerjs.min.js'); if (!window.Peer) throw new Error($t('PeerJS is missing')); return window.Peer; }
 export async function ensureQR() { if (!window.qrcode) await loadScript('vendor/qrcode.js'); return window.qrcode; }
 
 /** The matchmaking server: the free PeerJS cloud, or ?peer=host:port for a local test server. */
@@ -98,7 +99,7 @@ export class RoomHost {
       const ok = await new Promise((res) => {
         peer.on('open', () => res(true));
         peer.on('error', (e) => { if (e.type === 'unavailable-id') res(false); else if (!this.code) res(e); else this.onStatus('error', e.type || e.message); });
-        setTimeout(() => res(new Error('The matchmaking service did not answer. Check the internet connection, or use Direct connect.')), 12000);
+        setTimeout(() => res(new Error($t('The matchmaking service did not answer. Check the internet connection, or use Direct connect.'))), 12000);
       });
       if (ok === true) {
         this.peer = peer; this.code = code;
@@ -110,9 +111,9 @@ export class RoomHost {
         return code;
       }
       peer.destroy();
-      if (ok !== false) throw new Error(ok && ok.message && /did not answer/.test(ok.message) ? ok.message : 'Could not reach the matchmaking service (' + ((ok && (ok.type || ok.message)) || 'error') + '). Check the internet connection, or use Direct connect.');
+      if (ok !== false) throw new Error(ok && ok.message && /did not answer/.test(ok.message) ? ok.message : $t('Could not reach the matchmaking service (') + ((ok && (ok.type || ok.message)) || 'error') + $t('). Check the internet connection, or use Direct connect.'));
     }
-    throw new Error('Could not get a room code. Try again.');
+    throw new Error($t('Could not get a room code. Try again.'));
   }
 
   close() { this.closed = true; if (this.peer) this.peer.destroy(); this.peer = null; }
@@ -122,13 +123,13 @@ export class RoomHost {
 export async function joinRoom(code) {
   const Peer = await ensurePeer();
   const peer = new Peer(peerOptions());
-  await withTimeout(new Promise((res, rej) => { peer.on('open', res); peer.on('error', (e) => rej(new Error(e.type === 'network' || e.type === 'server-error' ? 'The matchmaking service did not answer. Check the internet connection, or use Direct connect.' : e.message || e.type))); }), 12000, 'The matchmaking service did not answer. Check the internet connection, or use Direct connect.');
+  await withTimeout(new Promise((res, rej) => { peer.on('open', res); peer.on('error', (e) => rej(new Error(e.type === 'network' || e.type === 'server-error' ? $t('The matchmaking service did not answer. Check the internet connection, or use Direct connect.') : e.message || e.type))); }), 12000, $t('The matchmaking service did not answer. Check the internet connection, or use Direct connect.'));
   const conn = peer.connect(PREFIX + cleanCode(code), { reliable: true, serialization: 'raw' });
   try {
     await withTimeout(new Promise((res, rej) => {
       conn.on('open', res);
-      peer.on('error', (e) => rej(new Error(e.type === 'peer-unavailable' ? `No game with the code ${cleanCode(code)}. Check the code with the host.` : e.message || e.type)));
-    }), 15000, 'Could not reach the host. Check the code, or use Direct connect.');
+      peer.on('error', (e) => rej(new Error(e.type === 'peer-unavailable' ? $t('No game with the code {0}. Check the code with the host.', cleanCode(code)) : e.message || e.type)));
+    }), 15000, $t('Could not reach the host. Check the code, or use Direct connect.'));
   } catch (e) { peer.destroy(); throw e; }
   return linkFromPeerConn(conn, peer);
 }
@@ -145,7 +146,7 @@ async function packSdp(type, sdp) {
 
 async function unpackSdp(code) {
   code = String(code || '').trim().replace(/^.*#td-invite=/, '').replace(/\s+/g, '');
-  if (!code.startsWith('TD1')) throw new Error('That is not a Heroes, Towers, Monsters connection code.');
+  if (!code.startsWith('TD1')) throw new Error($t('That is not a Heroes, Towers, Monsters connection code.'));
   const zipped = code[3] === 'z';
   const b64 = code.slice(4).replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
@@ -173,14 +174,14 @@ export async function directInvite() {
   await pc.setLocalDescription(await pc.createOffer());
   await gathered(pc);
   const code = await packSdp('o', pc.localDescription.sdp);
-  const opened = new Promise((res, rej) => { dc.onopen = () => res(linkFromChannel(dc, pc)); setTimeout(() => rej(new Error('No answer from the other device. Make a new invite and try again.')), 120000); });
+  const opened = new Promise((res, rej) => { dc.onopen = () => res(linkFromChannel(dc, pc)); setTimeout(() => rej(new Error($t('No answer from the other device. Make a new invite and try again.'))), 120000); });
   return {
     code,
     async accept(reply) {
       const r = await unpackSdp(reply);
-      if (r.type !== 'a') throw new Error('That is an invite code, not a reply code. Paste the code the joining player shows.');
+      if (r.type !== 'a') throw new Error($t('That is an invite code, not a reply code. Paste the code the joining player shows.'));
       await pc.setRemoteDescription({ type: 'answer', sdp: r.sdp });
-      return withTimeout(opened, 20000, 'Could not connect. Are both devices on the same network?');
+      return withTimeout(opened, 20000, $t('Could not connect. Are both devices on the same network?'));
     },
     cancel() { pc.close(); },
   };
@@ -189,11 +190,11 @@ export async function directInvite() {
 /** Joining side: takes the host's invite code, makes a reply code; `link` resolves once the host has entered it. */
 export async function directReply(invite) {
   const o = await unpackSdp(invite);
-  if (o.type !== 'o') throw new Error('That is a reply code. Paste the invite code from the host.');
+  if (o.type !== 'o') throw new Error($t('That is a reply code. Paste the invite code from the host.'));
   const pc = new RTCPeerConnection(iceConfig());
   const link = new Promise((res, rej) => {
     pc.ondatachannel = (ev) => { const dc = ev.channel; const go = () => res(linkFromChannel(dc, pc)); if (dc.readyState === 'open') go(); else dc.onopen = go; };
-    setTimeout(() => rej(new Error('The host did not connect. Ask them to enter your reply code, or start again.')), 180000);
+    setTimeout(() => rej(new Error($t('The host did not connect. Ask them to enter your reply code, or start again.'))), 180000);
   });
   await pc.setRemoteDescription({ type: 'offer', sdp: o.sdp });
   await pc.setLocalDescription(await pc.createAnswer());
@@ -212,7 +213,7 @@ export async function qrSvg(text) {
 
 /** Scan a QR code with the camera (where the browser can: Chrome on Android, Edge, ...). Resolves to the text. */
 export async function scanQR(video) {
-  if (!('BarcodeDetector' in window)) throw new Error('This browser cannot scan QR codes: paste the code instead.');
+  if (!('BarcodeDetector' in window)) throw new Error($t('This browser cannot scan QR codes: paste the code instead.'));
   const det = new window.BarcodeDetector({ formats: ['qr_code'] });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
   video.srcObject = stream; await video.play();
@@ -222,6 +223,6 @@ export async function scanQR(video) {
       if (found.length) return found[0].rawValue;
       await new Promise((r) => setTimeout(r, 150));
     }
-    throw new Error('No QR code found.');
+    throw new Error($t('No QR code found.'));
   } finally { stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
 }

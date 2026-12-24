@@ -1,0 +1,27 @@
+{
+  "id": "block_wide",
+  "branch": "block",
+  "name": "Wide Guard",
+  "icon": "art/icons/set/area.svg",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockArc",
+      "mode": "add",
+      "perPoint": 12
+    }
+  ],
+  "description": "Your guard covers 12 degrees more per point (120 to begin with, 240 at the most points).",
+  "requires": [
+    "block_firm"
+  ],
+  "maxPoints": 10
+}

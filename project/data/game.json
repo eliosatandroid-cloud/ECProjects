@@ -66,7 +66,9 @@
     "autoAttackRange": 1.15,
     "weakAttack": 0.4,
     "manaCostPerPoint": 0.05,
-    "maxDodge": 0.5
+    "maxDodge": 0.75,
+    "block": {"_readme": "v43, js/block.js: time: how long a block can be held (s); cooldown after it; perfect: the first moment, in which nothing gets through; slow: how much slower the hero walks; arc: degrees covered; mana: for each blocked hit; less: the share of a hit each way of blocking stops.", "time": 2, "cooldown": 5, "perfect": 0.25, "slow": 0.8, "arc": 120, "maxArc": 300, "mana": 1, "less": {"shield": 0.8, "dual": 0.8, "two": 0.75, "one": 0.5}},
+    "back": {"_readme": "v42: a shield or bow on the back: slow = how much slower the hero walks while it is in the hands, time = how long after a skill it stays there (a normal attack puts it away sooner, but not before min).", "slow": 0.35, "time": 1.5, "min": 0.55}
   },
   "cavern": {
     "model": "cavern",
@@ -408,7 +410,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.41.0",
+  "version": "0.45.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -450,6 +452,7 @@
       "name": "Survival",
       "icon": "art/icons/set/heart.svg"
     },
+    {"id": "block", "name": "Block", "icon": "art/icons/set/shield.svg"},
     {
       "id": "potions",
       "name": "Potions",
@@ -502,6 +505,57 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.45.0",
+      "title": "Two Tongues",
+      "notes": [
+        "The game speaks Cantonese: every menu, skill, item, monster and message. Pick the language at the top of the title screen or in Settings > Gameplay.",
+        "Every text now comes from one file per language (data/lang), so more languages can be added without touching the game.",
+        "Playing together: each player reads the game in their own language.",
+        "Weapons a skill needs are named in words everywhere (one-handed melee weapon).",
+        "Fixed: shields were shown edge-on, like a plank, in the bag and the shop."
+      ]
+    },
+    {
+      "version": "0.44.0",
+      "title": "Eight Ways",
+      "notes": [
+        "Every class has a bonus of its own now, shown on its card.",
+        "Warrior: shields never slow you, neither your attacks nor your feet. Ranger: 20% chance to dodge any hit.",
+        "Mage: cast a spell while it still recharges, for extra mana (twice the mana right after casting, less the closer it is to ready). The button shows the price and glows violet when you can pay it.",
+        "Bard: two songs at once. Pick both under Active skills; the aura button turns them on and off together.",
+        "Harlequin: at least 20% chance to crit with a weapon in each hand, whatever the monster resists, and 10% faster on her feet. Summoner: every summoning skill calls one minion more.",
+        "Beastmaster: taking damage gives 25% more damage and attack speed for 3 seconds. Engineer: repair towers with mana, 1 mana for each 1% of a tower's health; Repair all uses mana first, then gold.",
+        "Blocking shows a see-through white shield: brightest while nothing gets through, then thinner and thinner until the block runs out.",
+        "The counterstrike is a gust of wind that rushes out and throws up leaves and dust."
+      ]
+    },
+    {
+      "version": "0.43.0",
+      "title": "On Guard",
+      "notes": [
+        "Blocking: a new branch \"Block\" in the hero tree. Its first point turns the attack sign beside your skills into a block button (F, the right mouse button, or the right stick of a controller).",
+        "Hold it to block for up to 2 seconds, let go to attack again. In the first 0.25 seconds nothing gets through; after that a shield or two weapons stop 80%, a two-handed weapon 75%, a single weapon 50%. Only what comes from the front is blocked, as the arc on the ground shows; your hero turns to the nearest monster by itself.",
+        "Every blocked hit gives back 1 mana. Blocking slows you by 80% and needs 5 seconds of rest afterwards.",
+        "Counterstrike (Block branch): with a weapon in each hand, let go after a perfect block to send out a wave.",
+        "The Crazy Witch has a new trick: she flies round you on her broom, throwing slow orbs, and zooms away.",
+        "The town's wizard wears new robes: black, with golden trims.",
+        "Fixed: picture code shown as text above the skill groups in \"All skills\"."
+      ]
+    },
+    {
+      "version": "0.42.0",
+      "title": "Set in Stone",
+      "notes": [
+        "Items are made of gems now. What you find has gems in it: one chance for every 5 difficulty, and always at least one modifier above difficulty 5. The kind of gem decides what the modifier is about, the number how strong it is: level 1 takes 1 gem, level 2 two more, level 3 three more.",
+        "The wizard is open: he infuses items with new modifiers (at most two of each gem), raises them, and boosts an item's own bonuses. He can also purify an item: all modifiers of one gem come off for one gem of each other kind and some gold.",
+        "An item asks for as many gems spent in your hero tree as it has gem levels of that kind. With fewer, those levels work only in part; the item's own bonuses always count in full.",
+        "The random modifiers on the items you had are gone; the items themselves stay.",
+        "Many weapons have new numbers. Shields make you attack a little slower. Dodge goes up to 75%.",
+        "You can carry a bow on your back as well as a shield, and use bow skills with a sword in hand. Skills from the back work at full strength, but you walk slower until the weapon is put away, and it gives no bonuses while it hangs there.",
+        "Armour ignored from modifiers is a flat number now."
+      ]
+    },
     {
       "version": "0.41.0",
       "title": "Solid Ground",
@@ -1159,51 +1213,63 @@
     "keepGold": 1
   },
   "items": {
-    "_readme": "v13: every item is rolled: a rarity and random modifiers (data/modifiers) on top of the base item's own stats. maxMods: base + 1 every perLevels item levels. rarities: weight (how often), power (how strong the rolls), value (shop price points). ilvl of drops: wave/3 + difficulty/20 + 1.",
+    "_readme": "v42: gems make items. A level n of anything costs n gems on top of the levels before (1, 3, 6, 10 in all). maxPerGem: modifiers of one gem an item can have. drop: one chance (`chance`) of a gem for every `perDifficulty` difficulty; `again`: how often the next gem is of the same kind as the last (0.14 = no preference); above `sureAbove` there is always at least one modifier. rarities: the colour by gem levels in the item. boost: which gem raises an item's own bonus of a stat, and by how much a level. purify: gems of each other kind, and gold. Modifiers: data/modifiers (gem, perLevel).",
     "rarities": {
-      "common": {
-        "label": "Common",
-        "color": "#c8d0dc",
-        "weight": 60,
-        "power": 1,
-        "value": 1
-      },
-      "magic": {
-        "label": "Magic",
-        "color": "#6fa8ff",
-        "weight": 30,
-        "power": 1.25,
-        "value": 2
-      },
-      "rare": {
-        "label": "Rare",
-        "color": "#ffd23f",
-        "weight": 10,
-        "power": 1.6,
-        "value": 4
-      },
-      "epic": {
-        "label": "Epic",
-        "color": "#c77dff",
-        "weight": 2,
-        "power": 2,
-        "value": 8
-      }
+      "common": {"label": "Common", "color": "#c8d0dc", "levels": 0},
+      "magic": {"label": "Magic", "color": "#6fa8ff", "levels": 1},
+      "rare": {"label": "Rare", "color": "#ffd23f", "levels": 4},
+      "epic": {"label": "Epic", "color": "#c77dff", "levels": 9}
     },
-    "maxMods": {
-      "base": 2,
-      "perLevels": 8
+    "maxPerGem": 2,
+    "drop": {"perDifficulty": 5, "chance": 0.6, "again": 0.35, "sureAbove": 5},
+    "purify": {"gems": 1, "gold": 60, "goldPerLevel": 40},
+    "boost": {
+      "attackDamage": {"gem": "diamond", "perLevel": 0.05},
+      "damage": {"gem": "diamond", "perLevel": 0.06},
+      "clawSkill": {"gem": "diamond", "perLevel": 0.05},
+      "woundDuration": {"gem": "diamond", "perLevel": 0.05},
+      "armourPierce": {"gem": "diamond", "perLevel": 0.02},
+      "pierce": {"gem": "diamond", "perLevel": 0.05},
+      "extraProj": {"gem": "diamond", "perLevel": 0.05},
+      "extraHits": {"gem": "diamond", "perLevel": 0.05},
+      "physicalFlat": {"gem": "diamond", "perLevel": 2},
+      "critChance": {"gem": "ruby", "perLevel": 0.02},
+      "critDamage": {"gem": "ruby", "perLevel": 0.03},
+      "fireFlat": {"gem": "ruby", "perLevel": 2},
+      "fireCritPower": {"gem": "ruby", "perLevel": 0.05},
+      "convertPhysicalFire": {"gem": "ruby", "perLevel": 0.05},
+      "lightRadius": {"gem": "ruby", "perLevel": 0.12},
+      "lifeLeech": {"gem": "ruby", "perLevel": 0.001},
+      "lifeOnKill": {"gem": "ruby", "perLevel": 0.5},
+      "maxMana": {"gem": "sapphire", "perLevel": 5},
+      "manaRegen": {"gem": "sapphire", "perLevel": 0.3},
+      "manaOnHit": {"gem": "sapphire", "perLevel": 0.1},
+      "spellCooldown": {"gem": "sapphire", "perLevel": -0.03},
+      "cooldown": {"gem": "sapphire", "perLevel": -0.03},
+      "coldFlat": {"gem": "sapphire", "perLevel": 2},
+      "coldCritPower": {"gem": "sapphire", "perLevel": 0.05},
+      "convertPhysicalCold": {"gem": "sapphire", "perLevel": 0.05},
+      "attackSpeed": {"gem": "topaz", "perLevel": 0.02},
+      "attackRange": {"gem": "topaz", "perLevel": 0.02},
+      "attackArc": {"gem": "topaz", "perLevel": 3},
+      "moveSpeed": {"gem": "topaz", "perLevel": 0.02},
+      "dodge": {"gem": "topaz", "perLevel": 0.01},
+      "lightningFlat": {"gem": "topaz", "perLevel": 2},
+      "convertPhysicalLightning": {"gem": "topaz", "perLevel": 0.05},
+      "maxHp": {"gem": "emerald", "perLevel": 8},
+      "convertPhysicalPoison": {"gem": "emerald", "perLevel": 0.05},
+      "spellDamage": {"gem": "amethyst", "perLevel": 0.05},
+      "minionDamage": {"gem": "amethyst", "perLevel": 0.06},
+      "goldFind": {"gem": "amethyst", "perLevel": 0.05},
+      "skill_song_valor_damage": {"gem": "amethyst", "perLevel": 0.05},
+      "skill_song_valor_duration": {"gem": "amethyst", "perLevel": 0.05},
+      "skill_song_valor_cooldown": {"gem": "amethyst", "perLevel": -0.03},
+      "skill_toxic_note_area": {"gem": "amethyst", "perLevel": 0.05},
+      "armour": {"gem": "onyx", "perLevel": 3},
+      "gainPhysicalSeismic": {"gem": "onyx", "perLevel": 0.03},
+      "seismicDamage": {"gem": "onyx", "perLevel": 0.05}
     },
-    "levelScaling": 0.06,
-    "merchant": {
-      "_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold). Prices: buy = (base + perPoint x value points) x (1 + perLevel x ilvl); sell gives `sellShare` of that.",
-      "stock": 8,
-      "base": 40,
-      "perPoint": 30,
-      "perLevel": 0.08,
-      "sellShare": 0.3,
-      "refreshCost": 25
-    }
+    "merchant": {"_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold), with gems for the highest difficulty you have played (at least minDifficulty). Prices: buy = base + perPoint x (1 + gems in it); sell gives `sellShare` of that.", "stock": 8, "base": 40, "perPoint": 30, "minDifficulty": 5, "sellShare": 0.3, "refreshCost": 25}
   },
   "tavern": {
     "_readme": "v13: mercenaries. hireCost grows with the hero's level; a fallen mercenary gets back up after reviveTime seconds in battle.",

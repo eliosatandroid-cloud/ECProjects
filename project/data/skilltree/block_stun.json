@@ -1,0 +1,27 @@
+{
+  "id": "block_stun",
+  "branch": "block",
+  "name": "Turned Aside",
+  "icon": "art/icons/set/stun.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "blockStun",
+      "mode": "add",
+      "perPoint": 0.15
+    }
+  ],
+  "description": "A perfect block stuns the monster that struck you for 0.15 seconds per point.",
+  "requires": [
+    "block_perfect"
+  ],
+  "maxPoints": 10
+}

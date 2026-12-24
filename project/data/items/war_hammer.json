@@ -27,7 +27,7 @@
     },
     {
       "stat": "attackRange",
-      "mode": "mult",
+      "mode": "add",
       "value": 0.48
     },
     {
@@ -48,12 +48,12 @@
     {
       "stat": "gainPhysicalSeismic",
       "mode": "add",
-      "value": 0.3
+      "value": 0.4
     },
     {
       "stat": "seismicDamage",
-      "mode": "mult",
-      "value": 0.15
+      "mode": "add",
+      "value": 0.2
     }
   ],
   "description": "A huge two-handed hammer: much more damage, area and knockback than a sword, and a strong seismic shock, but very slow swings and skills cost more mana.",

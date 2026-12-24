@@ -29,12 +29,12 @@
     {
       "stat": "critChance",
       "mode": "add",
-      "value": 0.05
+      "value": 0.1
     },
     {
       "stat": "attackRange",
       "mode": "mult",
-      "value": -0.075
+      "value": -0.1
     }
   ],
   "description": "A short blade: fast stabs and more critical hits, but less damage and reach. Great in each hand.",

@@ -22,17 +22,17 @@
   "stats": [
     {
       "stat": "attackDamage",
-      "mode": "mult",
-      "value": 0.3182
+      "mode": "add",
+      "value": 0.3
     },
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": -0.22
+      "value": -0.25
     },
     {
       "stat": "attackRange",
-      "mode": "mult",
+      "mode": "add",
       "value": 0.2
     },
     {
@@ -48,14 +48,14 @@
     {
       "stat": "manaCost",
       "mode": "mult",
-      "value": 0.1
+      "value": 0.3
     },
     {
       "stat": "convertPhysicalCold",
       "mode": "add",
-      "value": 0.5
+      "value": 1.2
     }
   ],
-  "description": "An ice-cold two-handed sword: 50% of its physical damage becomes cold, and cold criticals chill harder. Slow, wide and hungry for mana.",
+  "description": "An ice-cold two-handed sword: all of its physical damage becomes cold, and a fifth more on top. Cold criticals chill harder. Slow, wide and hungry for mana.",
   "minDropLevel": 12
 }

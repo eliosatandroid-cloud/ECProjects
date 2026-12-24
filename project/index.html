@@ -32,7 +32,7 @@
       <div class="tagline">Hold the cavern. Survive the endless waves.</div>
       <div class="patch" id="title-patch"></div>
     </div>
-    <div class="title-mid"></div>
+    <div class="title-mid"><div class="lang-pick"></div></div>
     <div class="title-right">
       <div class="hello" id="title-hello"></div>
       <div class="build-title" id="title-build"></div>
@@ -54,7 +54,7 @@
 
 <!-- new player: name and starting class -->
 <div id="newplayer" class="screen">
-  <div class="topbar"><h2>Welcome, commander</h2><button class="btn big primary np-go" id="np-go">Continue ▶</button></div>
+  <div class="topbar"><h2>Welcome, commander</h2><div class="lang-pick"></div><button class="btn big primary np-go" id="np-go">Continue ▶</button></div>
   <div class="np-body">
     <div class="np-left">
       <div class="preview-box big" id="np-preview"></div>
@@ -207,7 +207,7 @@
     <button class="act skill" id="skill-3" data-skill="2"><span class="ic"></span><i class="cd"></i><small class="key">3</small></button>
     <button class="act stance-act hidden" id="stance-btn" title="Mercenary: follow you, or defend the base"><span class="ic" data-pic="boot"></span><b class="amt">Follow</b><small class="key">G</small></button>
     <button class="act aura-act off" id="aura-btn" title="Aura on / off (pick one in the Active tab of the hero tree)"><span class="ic" data-pic="note"></span><b class="amt"></b><small class="key">V</small></button>
-    <div class="act skill attack-ind" id="attack-ind" title="Your attack (automatic)"><span class="ic"></span><i class="cd"></i><small class="key" id="attack-cost"></small></div>
+    <button class="act skill attack-ind" id="attack-ind" title="Your attack (automatic)"><span class="ic"></span><i class="cd"></i><i class="hold"></i><small class="key" id="attack-cost"></small></button>
     <button class="act dash" id="dash-btn"><span class="ic" data-pic="fast"></span><i class="cd"></i><small class="key">Space</small></button>
   </div>
   <div class="side-btns">

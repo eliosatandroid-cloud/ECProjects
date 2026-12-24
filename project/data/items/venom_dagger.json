@@ -23,30 +23,30 @@
   "stats": [
     {
       "stat": "attackDamage",
-      "mode": "mult",
-      "value": 0.1111
+      "mode": "add",
+      "value": 0.1
     },
     {
       "stat": "attackSpeed",
       "mode": "mult",
-      "value": 0.15
+      "value": 0.2
     },
     {
       "stat": "critChance",
       "mode": "add",
-      "value": 0.04
+      "value": 0.1
     },
     {
       "stat": "manaCost",
       "mode": "mult",
-      "value": 0.05
+      "value": 0.1
     },
     {
       "stat": "convertPhysicalPoison",
       "mode": "add",
-      "value": 0.4
+      "value": 0.6
     }
   ],
-  "description": "A poisoned curved dagger: 40% of its physical damage becomes poison. Fast and deadly. Skills cost a little more mana.",
+  "description": "A poisoned curved dagger: 60% of its physical damage becomes poison. Fast and deadly. Attacks cost a little more mana.",
   "minDropLevel": 10
 }
