@@ -3,8 +3,9 @@
   "order": 13,
   "campaign": 13,
   "name": "Mesa",
+  "minDifficulty": 31,
   "music": "woods_loop.mid",
-  "description": "Test level. Barren and wide: your camp lies on the plain at the foot of a great table of red rock. Nobody climbs its cliffs, but three slopes lead up. Monsters keep coming out of the portals on the plain; the boss wakes in the portal on top and comes down to you.",
+  "description": "Barren and wide: your camp lies on the plain at the foot of a great table of red rock. Nobody climbs its cliffs, but three slopes lead up. Monsters keep coming out of the portals on the plain; the boss wakes in the portal on top and comes down to you.",
   "map": {
     "x": 43.5,
     "y": 51,
@@ -12,6 +13,10 @@
       0,
       -3
     ]
+  },
+  "unlock": {
+    "region": "rocky_plains",
+    "wave": 10
   },
   "linkFrom": "rocky_plains",
   "size": {
@@ -40,7 +45,7 @@
   },
   "onward": true,
   "plateau": {
-    "height": 3.4,
+    "height": 5.2,
     "size": 0.42,
     "points": 15,
     "jag": 0.1,
@@ -55,8 +60,8 @@
       "e",
       "w"
     ],
-    "slopeWide": 3,
-    "slopeLong": 6,
+    "slopeWide": 3.4,
+    "slopeLong": 9,
     "rock": "#a8502f",
     "rock2": "#742f20",
     "bands": [
@@ -69,7 +74,8 @@
     ],
     "top": "#bc8054",
     "top2": "#a86d46",
-    "path": "#cba27a"
+    "path": "#cba27a",
+    "slopeWander": 1
   },
   "bossGate": "top",
   "bossStream": {

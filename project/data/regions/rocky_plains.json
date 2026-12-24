@@ -3,11 +3,16 @@
   "order": 7,
   "campaign": 7,
   "name": "Rocky Plains",
+  "minDifficulty": 24,
   "music": "woods_loop.mid",
   "description": "Past the cliffs the land opens into wide, stony plains. Six roads cross them and the boulders give little cover, so monsters can come from almost anywhere.",
   "map": {
     "x": 33,
-    "y": 60, "label": [3, 3.9]
+    "y": 60,
+    "label": [
+      3,
+      3.9
+    ]
   },
   "unlock": {
     "region": "cliff_edge",
@@ -29,8 +34,14 @@
     "name": "Campsite",
     "short": "campsite"
   },
-  "shape": {"points": 11, "jag": 0.09},
-  "border": {"set": "edge_rocks", "step": 2.1},
+  "shape": {
+    "points": 11,
+    "jag": 0.09
+  },
+  "border": {
+    "set": "edge_rocks",
+    "step": 2.1
+  },
   "onward": true,
   "ground": {
     "color": "#8a8a5c",
@@ -205,24 +216,216 @@
     "sapphire": 1,
     "amethyst": 1
   },
-  "critters": {"bird": 4, "butterfly": 2, "rabbit": 2},
+  "critters": {
+    "bird": 4,
+    "butterfly": 2,
+    "rabbit": 2
+  },
   "props": [
-    {"scene": ["siege", "wagon", "old_battle", "last_stand", "fallen_kings", "giant_bones"], "count": [3, 4]},
-    {"set": "outcrops", "footprint": [2, 2], "count": [3, 5], "jitter": 0.08},
-    {"set": "stone_things", "footprint": [2, 1], "count": [2, 3], "jitter": 0.08},
-    {"set": "rocks_high", "zone": "inside", "density": 0.032, "blocks": true, "scale": [0.85, 1.25], "jitter": 0.15, "cluster": [2, 5]},
-    {"set": "spires", "zone": "inside", "density": 0.006, "blocks": true, "scale": [0.6, 1], "jitter": 0.15},
-    {"set": "plain_trees", "zone": "inside", "density": 0.008, "blocks": true, "scale": [0.8, 1.1], "jitter": 0.15, "cluster": [1, 2]},
-    {"model": "milestone", "zone": "inside", "count": [1, 2], "blocks": false, "scale": 1.1},
-    {"model": "signpost", "zone": "inside", "count": [1, 2], "blocks": false, "scale": 1},
-    {"set": "pebbles", "zone": "inside", "density": 0.04, "blocks": false, "scale": [0.7, 1.2], "jitter": 0.12},
-    {"set": "grass_dry", "zone": "inside", "density": 0.17, "blocks": false, "scale": [0.9, 1.4], "jitter": 0.12, "patch": [3, 7], "spread": 2.2},
-    {"set": "bushes_dry", "zone": "inside", "density": 0.018, "blocks": false, "scale": [0.8, 1.1], "jitter": 0.12},
-    {"set": "bushes", "zone": "inside", "density": 0.008, "blocks": false, "scale": [0.5, 0.8], "jitter": 0.12},
-    {"set": "meadow_flowers", "zone": "inside", "density": 0.02, "blocks": false, "scale": [0.9, 1.2], "jitter": 0.12, "patch": [2, 5], "spread": 1.4},
-    {"set": "relics", "zone": "inside", "density": 0.012, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
-    {"set": "rocks_high", "zone": "outside", "count": 80, "scale": [1, 1.9], "jitter": 0.18},
-    {"set": "plain_trees", "zone": "outside", "count": 20, "scale": [0.9, 1.3], "jitter": 0.18},
-    {"set": "grass_dry", "zone": "outside", "count": 60, "scale": [1, 1.5], "jitter": 0.18}
+    {
+      "scene": [
+        "siege",
+        "wagon",
+        "old_battle",
+        "last_stand",
+        "fallen_kings",
+        "giant_bones"
+      ],
+      "count": [
+        3,
+        4
+      ]
+    },
+    {
+      "set": "outcrops",
+      "footprint": [
+        2,
+        2
+      ],
+      "count": [
+        3,
+        5
+      ],
+      "jitter": 0.08
+    },
+    {
+      "set": "stone_things",
+      "footprint": [
+        2,
+        1
+      ],
+      "count": [
+        2,
+        3
+      ],
+      "jitter": 0.08
+    },
+    {
+      "set": "rocks_high",
+      "zone": "inside",
+      "density": 0.032,
+      "blocks": true,
+      "scale": [
+        0.85,
+        1.25
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        2,
+        5
+      ]
+    },
+    {
+      "set": "spires",
+      "zone": "inside",
+      "density": 0.006,
+      "blocks": true,
+      "scale": [
+        0.6,
+        1
+      ],
+      "jitter": 0.15
+    },
+    {
+      "set": "plain_trees",
+      "zone": "inside",
+      "density": 0.008,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.1
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        2
+      ]
+    },
+    {
+      "model": "milestone",
+      "zone": "inside",
+      "count": [
+        1,
+        2
+      ],
+      "blocks": false,
+      "scale": 1.1
+    },
+    {
+      "model": "signpost",
+      "zone": "inside",
+      "count": [
+        1,
+        2
+      ],
+      "blocks": false,
+      "scale": 1
+    },
+    {
+      "set": "pebbles",
+      "zone": "inside",
+      "density": 0.04,
+      "blocks": false,
+      "scale": [
+        0.7,
+        1.2
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "grass_dry",
+      "zone": "inside",
+      "density": 0.17,
+      "blocks": false,
+      "scale": [
+        0.9,
+        1.4
+      ],
+      "jitter": 0.12,
+      "patch": [
+        3,
+        7
+      ],
+      "spread": 2.2
+    },
+    {
+      "set": "bushes_dry",
+      "zone": "inside",
+      "density": 0.018,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.1
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "bushes",
+      "zone": "inside",
+      "density": 0.008,
+      "blocks": false,
+      "scale": [
+        0.5,
+        0.8
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "meadow_flowers",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": false,
+      "scale": [
+        0.9,
+        1.2
+      ],
+      "jitter": 0.12,
+      "patch": [
+        2,
+        5
+      ],
+      "spread": 1.4
+    },
+    {
+      "set": "relics",
+      "zone": "inside",
+      "density": 0.012,
+      "blocks": false,
+      "scale": [
+        0.95,
+        1.1
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "rocks_high",
+      "zone": "outside",
+      "count": 80,
+      "scale": [
+        1,
+        1.9
+      ],
+      "jitter": 0.18
+    },
+    {
+      "set": "plain_trees",
+      "zone": "outside",
+      "count": 20,
+      "scale": [
+        0.9,
+        1.3
+      ],
+      "jitter": 0.18
+    },
+    {
+      "set": "grass_dry",
+      "zone": "outside",
+      "count": 60,
+      "scale": [
+        1,
+        1.5
+      ],
+      "jitter": 0.18
+    }
   ]
 }

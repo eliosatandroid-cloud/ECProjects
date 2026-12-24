@@ -498,7 +498,7 @@ The drawing under the world map is `js/worldmap.js`.
 ## v44 additions
 
 * **Class bonuses**: `"bonus"` in `data/classes/<class>.json` (code: `js/perks.js`). `name`, `icon` and `text` are what the player reads; the rest does the work and can be mixed freely:
-  `stats: [{ stat, mode, value }]` (any hero stat), `noPenalty: ["shield"]` (item kinds whose slower attacks or walking do not count), `overcast: 1` (extra share of the mana for a spell with its whole recharge still to go), `auras: 2`, `dualCrit: 0.2` (least crit chance with two weapons), `minions: 1` (more per cast and at most), `wrath: { name, damage, attackSpeed, time, color }`, `repairMana: 100` (mana for a tower from 0 to 100%).
+  `stats: [{ stat, mode, value }]` (any hero stat), `noPenalty: ["shield"]` (item kinds whose slower attacks or walking do not count), `overcast: 1` (extra share of the mana for a spell with its whole recharge still to go), `auras: 2`, `leastCrit: 0.2` (no hit has less chance to crit), `minions: 1` (more per cast and at most), `wrath: { name, damage, attackSpeed, time, color }`, `repairMana: 100` (mana for a tower from 0 to 100%).
 * **The guard's shield and the wind of the counterstrike** are drawn by one small shader (`FS_VEIL` in `js/gl/renderer.js`; `drawGuards` and `drawWind` in `js/render.js`). The wind takes its tint from `color` in `data/skills/counter_strike.json`.
 
 ## v45 additions: languages
@@ -537,3 +537,11 @@ Each file has three parts:
 * **Item bonuses**: `"mode": "less"`, `"value": 0.5` = 50% less, multiplied (two of them: a quarter is left). For `critChance` it counts for the whole chance of a hit, whatever it comes from.
 * **Animations**: `"full": true` = played to its end at its own length; `"glide": true` = without the leaning pose of a dash (`spin_dance`).
 * **Map sizes**: setting `minimapSize` (0 small, 1 big, 2 see-through), key `map` (M).
+
+## v48 additions
+
+* **Lowest difficulty**: a region's `"minDifficulty"`. The mission cannot be played below it, levels above it open one by one (reach wave 10), and the map's size grows from it (`base` is its size on that level). The campaign: 1, 8, 10, 11, 13, 16, 18, 19, 21, 24, 26, 31, 36. New areas: 4 to 8 higher than the one before (the four that are still "soon" have 42, 47, 53 and 59 for now).
+* **Height rules**: `"height"` in `data/game.json`. `level`: how many metres up or down blows, novas and blasts reach (2). `straight` (0.04) and `high` (0.08): how much farther a shot carries for every metre its target lies lower, and how much less for every metre it lies higher; `high` is for what is thrown in an arc or rains down (a tower's `"lob"`, skills of the types `rain`, `cloud` and `hex`, a monster's `rain` and `bomb`). `least` / `most`: the limits (0.5 to 1.6 times the range).
+* **Slopes** of a `"plateau"`: `slopeWide` is the narrowest width in tiles, `slopeLong` the usual length in tiles, `slopeWander` how much they wind (0 = straight and even, 1 = natural). Every run draws its own; a slope that comes out too narrow for a big boss is drawn again with less of a bend.
+* **Class bonus** `"leastCrit": 0.2` (was `dualCrit`): no hit of this class has less chance to crit, whatever its weapons, the monster's resistance or the hero's items.
+* **Ribbons**: a part with `"anim": "sway"` and `"hangLoose": true` swings freely all round, comes to rest straight down, and its end slides over the floor. `"hangSpring"`: below 1 = slower. A moving part must not sit inside a group that is turned (`"rot"`): it keeps only its own turn.

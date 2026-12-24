@@ -1,8 +1,7 @@
 // v44: what each class can do that no other can. The numbers and the words are in data/classes/<class>.json "bonus":
 //   stats: [{ stat, mode, value }] (joins the class's stats: Ranger's dodge, Harlequin's speed), noPenalty: [item kinds] (Warrior: shields do not slow),
-//   overcast: 1 (Mage: extra mana share for a spell that has just been cast), auras: 2 (Bard), dualCrit: 0.2 (Harlequin: least crit chance with two weapons),
+//   overcast: 1 (Mage: extra mana share for a spell that has just been cast), auras: 2 (Bard), leastCrit: 0.2 (Harlequin: no hit has less chance to crit, v48: with any weapon),
 //   minions: 1 (Summoner: more of every summon), wrath: { damage, attackSpeed, time } (Beastmaster, when hurt), repairMana: 100 (Engineer: mana for a whole tower).
-import { blockKind } from './block.js';
 import { schoolOf, mastery } from './dmg.js';
 import { factor } from './profile.js';
 
@@ -33,8 +32,8 @@ export const perkMethods = {
   },
   wrathOf(h, k) { return h && h.wrath && h.wrath.until > this.t ? 1 + h.wrath[k] : 1; },
 
-  /* ---- Harlequin: with two weapons there is always a chance to crit */
-  leastCrit(pid) { const P = this.players.get(pid), k = this.bonusOf(P).dualCrit; return k && blockKind(this.data, P.equip) === 'dual' ? k : 0; },
+  /* ---- Harlequin: always a chance to crit, after everything that could lower it */
+  leastCrit(pid) { return this.bonusOf(this.players.get(pid)).leastCrit || 0; },
 
   /* ---- Engineer: repairs for mana */
   manaRepairCost(t) { return t.hp >= t.maxHp - 0.5 ? 0 : (1 - t.hp / t.maxHp); },

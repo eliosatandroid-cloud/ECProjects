@@ -19,18 +19,18 @@ export const portalMethods = {
   placePortal(e) { e.x = e.gate.x; e.z = e.gate.z; e.inside = true; e.wave = -1; e.dres = null; e.critRes = 0; e.slam = null; e.gold = 0; e.xp = 0; e.sk = null; },
 
   /** The nearest heart in reach. asked: only one that a hero has hit in the last few seconds (minions and mercenaries join in, they never start). */
-  nearestPortal(x, z, range, asked) {
+  nearestPortal(x, z, range, asked, kind) {
     if (!this.portalsOpen) return null;
     let best = null, bd = range;
-    for (const e of this.enemies.values()) { if (!e.def.portal || (asked && !(this.t - (e.lastHeroT || -99) < 4))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d < bd) { bd = d; best = e; } }
+    for (const e of this.enemies.values()) { if (!e.def.portal || (asked && !(this.t - (e.lastHeroT || -99) < 4))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d < bd * (kind ? this.carry(x, z, e.x, e.z, kind) : 1)) { bd = d; best = e; } }
     return best;
   },
 
   /** What a hero turns on: monsters first, then a portal. */
-  heroTarget(x, z, range, shot, near) { // near: a blow, which only reaches its own level (v47)
-    if (!shot) return this.nearestEnemy(x, z, range, near && this.heights ? (e) => this.sameLevel(x, z, e.x, e.z) : undefined) || this.nearestPortal(x, z, range);
+  heroTarget(x, z, range, shot, near) { // shot: true for what flies straight, 'high' for what comes down from above (v48); near: a blow, which only reaches its own level (v47)
+    if (shot !== true) return this.nearestEnemy(x, z, range, near && this.heights ? (e) => this.sameLevel(x, z, e.x, e.z) : undefined, shot) || this.nearestPortal(x, z, range, false, shot);
     const e = this.enemyInSight(x, z, range); if (e) return e; // v41: only what a shot can reach
-    const p = this.nearestPortal(x, z, range); return p && this.shotClear(x, z, p.x, p.z, p.r) ? p : null;
+    const p = this.nearestPortal(x, z, range, false, 'straight'); return p && this.shotClear(x, z, p.x, p.z, p.r) ? p : null;
   },
 
   portalDown(e) {

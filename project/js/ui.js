@@ -4,7 +4,7 @@ import { outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
-import { WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
+import { WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
@@ -80,9 +80,9 @@ export class UI {
     document.querySelectorAll('.lang-pick').forEach((el) => { el.innerHTML = `<span>🌐</span>${this.langSelect()}`; this.wireLang(el); });
     document.querySelectorAll('[data-saves]').forEach((b) => b.addEventListener('click', () => { this.setTab = 'saves'; this.show('settings'); }));
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
-    $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
+    $('diff-minus').addEventListener('click', () => { this.diff = Math.max(minDifficulty(this.data.regions[this.regionSel]), this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
-    const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(1, Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
+    const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(minDifficulty(r), Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
     $('diff-max').addEventListener('click', () => stepDiff('top'));
@@ -282,7 +282,7 @@ export class UI {
       if (this.mapDragged) return; // the end of a drag, not a click
       const r = D.regions[g.dataset.id];
       this.mapFocus = r.id;
-      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.min(this.diff, maxDifficulty(D, P, r)); this.rememberPick(); this.game.previewRegion(r.id, this.nightOn()); }
+      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.max(minDifficulty(r), Math.min(this.diff, maxDifficulty(D, P, r))); this.rememberPick(); this.game.previewRegion(r.id, this.nightOn()); }
       this.renderRegions();
     });
     // the mission card
@@ -293,11 +293,11 @@ export class UI {
     const card = $('mission-card');
     card.innerHTML = `${f.campaign ? `<div class="mc-num">${$t('Mission {0}', f.campaign)}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
       ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>${$t('At night')}</b>${$t(': {0}. Lamps and fires show the towers what is coming.', esc(this.nightNote()))}</p>` : ''}<p>${esc(f.description || '')}</p>
-      <div class="mc-meta"><span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
+      <div class="mc-meta">${f.campaign ? `<span>${$t('Difficulty {0} and up', minDifficulty(f))}</span>` : ''}<span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
       ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : `<div class="mc-ready">${$t('Ready: set the difficulty below and press Start.')}</div>`}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
-    this.diff = Math.max(1, Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
+    this.diff = Math.max(minDifficulty(D.regions[this.regionSel]), Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
     this.renderRegionFoot();
   }
 
@@ -350,8 +350,8 @@ export class UI {
   renderRegionFoot() {
     const r = this.data.regions[this.regionSel], maxD = maxDifficulty(this.data, this.P, r), D = this.data.game.difficulty || {};
     $('diff-val').textContent = this.diff;
-    $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= 1; $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
-    const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - 1));
+    $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= minDifficulty(r); $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
+    const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - minDifficulty(r)));
     $('diff-note').textContent = $t('Map {0} m · Monsters +{1}% HP · Drops +{2}%', Math.round(size), Math.round((D.hp || 0) * (this.diff - 1) * 100), Math.round((D.rewards || 0) * (this.diff - 1) * 100)) + (this.diff > 1 ? ` ${$t('· Each monster: {0}% resistance spread at random over 8 kinds', this.diff)}` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` ${$t('· Reach wave {0} to unlock {1}', D.unlockWave || 10, this.diff + 1)}` : '');
     { const on = this.P.settings.roguelike === true; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? $t('Run-only cards at each level') : $t('Levels only raise basic stats'); }
     { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? $t('No night here') : !open ? `${$t('Beat the wave {0} boss first', (this.data.game.night || {}).from || 10)}` : on ? $t('Darker and harder') : $t('Play it after dark'); }
@@ -460,7 +460,7 @@ export class UI {
       let v = st[k]; if (v === undefined || MASTERY_STAT.test(k)) return ''; // (the masteries have their own lines below)
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
       if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
-      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(critOf(st, v) * 100).toFixed(1)}%` : k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
+      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(this.critShown(st, v) * 100).toFixed(1)}%` : k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
       return `<span>${n}</span><span>${v}</span>`;
     }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
       let o = '';
@@ -506,6 +506,8 @@ export class UI {
     return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat).replace(/ ×$/, '')}`;
   }
   /** v19: a skill's tags (Spell, Attack, Area, Cold...) and, for damaging skills, its crit and ailments with the points spent. */
+  /** A crit chance as it works out for my class (the Harlequin never has less than her own least). */
+  critShown(st, c) { return Math.max(critOf(st, c), (((this.data.classes[this.P.classId] || {}).bonus) || {}).leastCrit || 0); }
   /** v24: which mastery helps this skill or basic attack, and with how much so far. */
   schoolHtml(sk) {
     if (!sk || !sk.school) return '';
@@ -517,7 +519,7 @@ export class UI {
     const P = this.P, D = this.data;
     const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
     const st = heroStats(D, P, P.classId), MA = mastery(st, sk), bits = [];
-    if (sk.damage) bits.push($t('crit {0}% × {1}', (critOf(st, (sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1), ((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)));
+    if (sk.damage) bits.push($t('crit {0}% × {1}', (this.critShown(st, (sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1), ((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)));
     const ail = 1 + MA.ail;
     if (sk.slow) bits.push($t('chills {0}% for {1}s', Math.round(sk.slow.amount * 100), (sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)));
     if (sk.freeze) bits.push($t('{0}% to freeze for {1}s', Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100), (sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)));
@@ -1862,15 +1864,15 @@ export class UI {
     if (host) {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
-      this.coopDiff = Math.max(1, Math.min(this.coopDiff || 1, maxD));
+      const minD = minDifficulty(r); this.coopDiff = Math.max(minD, Math.min(this.coopDiff || 1, maxD));
       $('lobby-settings').innerHTML = `<label>${$t('Region')} <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>${$t('Difficulty')}</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue === true ? ' checked' : ''}><span>${$t('Roguelike level ups')}</span><small>${this.coopRogue === true ? $t('For every player') : $t('Off: levels only raise basic stats')}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>${$t('🌙 Night')}</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `${$t('Beat the wave {0} boss here first', (D.game.night || {}).from || 10)}`}</small></label>`;
       $('lobby-night').addEventListener('change', (e) => { this.coopNight = e.target.checked; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); this.renderLobby(); });
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
-      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); });
-      $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 1); S.broadcastLobby(); });
+      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; { const q = D.regions[this.coopRegion]; this.coopDiff = Math.max(minDifficulty(q), Math.min(this.coopDiff, maxDifficulty(D, this.P, q))); } G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); });
+      $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(minD, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
-      $('lobby-dm10').addEventListener('click', () => { this.coopDiff = Math.max(1, this.coopDiff - 10); S.broadcastLobby(); });
+      $('lobby-dm10').addEventListener('click', () => { this.coopDiff = Math.max(minD, this.coopDiff - 10); S.broadcastLobby(); });
       $('lobby-dp10').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 10); S.broadcastLobby(); });
     } else {
       const r = lob && D.regions[lob.region];

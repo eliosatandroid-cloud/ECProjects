@@ -65,8 +65,8 @@ export const nightMethods = {
 
   /** Is a monster within a tower's reach? At night that is shorter for monsters in the dark. */
   towerSees(t, e, range) {
-    const d = Math.hypot(e.x - t.x, e.z - t.z) - e.r;
-    if (this.heights && !(t.def.attack && t.def.attack.type === 'lob') && !(t.def.attack && t.def.attack.type === 'nova' ? this.sameLevel(t.x, t.z, e.x, e.z) : this.lineOver(t.x, t.z, e.x, e.z, 2.4))) return false; // v47: not through a cliff (High Arc throws over it)
+    const d = Math.hypot(e.x - t.x, e.z - t.z) - e.r, ty = t.def.attack && t.def.attack.type; if (this.heights && ty !== 'nova') range *= this.carryTo(t, e, ty === 'lob' ? 'high' : 'straight'); // v48: farther downhill, less far uphill
+    if (this.heights && ty !== 'lob' && !(ty === 'nova' ? this.sameLevel(t.x, t.z, e.x, e.z) : this.lineOver(t.x, t.z, e.x, e.z, 2.4))) return false; // v47: not through a cliff (High Arc throws over it)
     return d <= range && (!this.night || d <= range * this.nightRange || this.isLit(e));
   },
 };

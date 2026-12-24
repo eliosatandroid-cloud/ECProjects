@@ -867,7 +867,7 @@ export function heroPower(data, profile, classId) {
   for (const [k, v] of Object.entries(st)) { const g = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (g && v > 0 && g[1].toLowerCase() === ty) extra += hit * v; }
   for (const t of ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic']) { const f = st[t + 'Flat'] || 0; if (f) extra += f * m * (st[t + 'Damage'] || 1); }
   hit += extra;
-  let c = (sk.critChance || 0) + st.critChance + (st.basicCrit || 0) + M.crit; { const B = (data.classes[classId] || {}).bonus, eq = B && B.dualCrit && heroEquip(data, profile, classId); if (eq && eq.mainHand && (data.items[eq.offHand] || {}).slot === 'mainHand') c = Math.max(c, B.dualCrit); } c = critOf(st, c);
+  let c = (sk.critChance || 0) + st.critChance + (st.basicCrit || 0) + M.crit; c = Math.max(critOf(st, c), ((data.classes[classId] || {}).bonus || {}).leastCrit || 0); // (Harlequin)
   const mul = (sk.critMultiplier || 1.5) + st.critDamage + M.critDmg;
   const hits = sk.type === 'melee' ? (sk.pulses || 1) + (st.extraHits || 0) : (sk.amount || 1) + (st.extraProj || 0);
   const dps = hit * (1 + c * (mul - 1)) * hits * (st.attackSpeed / sk.cooldown / factor(M.cd));
@@ -920,12 +920,15 @@ export function regionUnlocked(data, profile, region) {
   return Object.entries(profile.cleared || {}).some(([k, w]) => k.startsWith(u.region + ':') && w >= (u.wave || 10));
 }
 
+/** Where a region's difficulties begin (v48: "minDifficulty" in data/regions/<region>.json). */
+export const minDifficulty = (region) => Math.max(1, (region && region.minDifficulty) || 1);
+
 /** Highest difficulty the player may pick in a region (difficulty n+1 opens after reaching "unlockWave" on n). */
 export function maxDifficulty(data, profile, region) {
   const levels = (data.game.difficulty && data.game.difficulty.levels) || 0; // 0: no top (v17)
-  if (profile.settings.unlockAll) return levels > 0 ? levels : 999;
+  const least = minDifficulty(region); if (profile.settings.unlockAll) return Math.max(least, levels > 0 ? levels : 999);
   const need = (data.game.difficulty && data.game.difficulty.unlockWave) || 10;
-  let d = 1;
+  let d = least;
   while ((levels <= 0 || d < levels) && Math.max(profile.best[`${region.id}:${d}`] || 0, profile.best[`${region.id}~night:${d}`] || 0) >= need) d++; // v35: a night there counts too
   return d;
 }

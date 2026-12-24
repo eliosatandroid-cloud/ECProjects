@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v47
+Heroes, Towers, Monsters (HTM) v48
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -221,3 +221,11 @@ New in v47, High Ground:
   Gambler's Charm: project/data/items/gamblers_charm.json ("mode": "less", 0.5 = half of the whole crit chance, for each charm).
   Spinning Dance: project/data/skills/spin_dance.json ("duration", "width") and project/data/animations/spin_dance.json.
   Map: tap it (or M) for small, big and see-through.
+
+New in v48, The Long Climb:
+  Old saves load as they are and keep every difficulty they had unlocked. Both co-op players need v48.
+  Lowest difficulty of a mission: "minDifficulty" in project/data/regions/<region>.json. New areas: 4 to 8 higher than the one before.
+  Mesa opens after Rocky Plains: "unlock" in project/data/regions/mesa.json. How high it is and how much its slopes wind: "plateau" there ("height", "slopeWide", "slopeLong", "slopeWander").
+  Height rules (reach of blows and blasts, range of shots uphill and downhill): "height" in project/data/game.json.
+  Harlequin, lowest crit chance: "leastCrit" in project/data/classes/harlequin.json.
+  Everything in detail: project/DATA_GUIDE.md, "v48 additions".

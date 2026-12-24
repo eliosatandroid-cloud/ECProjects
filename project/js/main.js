@@ -1,6 +1,6 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, ensureInventory, addItems } from './profile.js';
+import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems } from './profile.js';
 import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
@@ -163,7 +163,7 @@ class Game {
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
     if (step) { this.ui.goSetup(step); return; }
-    difficulty = Math.max(1, Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
+    difficulty = Math.max(minDifficulty(r), Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
     this.lastRun = { region: regionId, difficulty, extraEnch, rogue, night };

@@ -120,7 +120,7 @@ export class HostSession {
   lobbyState() {
     const G = this.game, P = G.profile;
     return {
-      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: G.ui.coopDiff, rogue: G.ui.coopRogue === true, night: G.ui.coopNightOn(), max: this.maxPlayers,
+      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: Math.max(G.ui.coopDiff, (G.data.regions[G.ui.coopRegion] || {}).minDifficulty || 1), rogue: G.ui.coopRogue === true, night: G.ui.coopNightOn(), max: this.maxPlayers,
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }

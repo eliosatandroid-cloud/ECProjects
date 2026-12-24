@@ -150,6 +150,7 @@ export class Scene {
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
     { const H = w.heights; if (H) { const lo = -w.half - 6, step = 0.5, n = Math.ceil((w.half + 6) * 2 / step), px = new Uint8Array(n * n); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) px[b * n + a] = Math.round(H.y(lo + a * step, lo + b * step) / H.top * 255); this.r.setHeights(px, n, lo, step, H.top); } else this.r.setHeights(null); } // v47
+    if (this.reachMesh) this.reachMesh.key = ''; // (another map: made anew)
     this.chunks = this.buildGround(w);
     const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
     // gate arches
@@ -160,6 +161,7 @@ export class Scene {
     }
     // v37: figures with joints that stand about (the hired heroes in the village) are not baked into the ground's mesh: they breathe, blink and their clothes hang
     this.folk = []; for (let i = inst.length - 1; i >= 0; i--) { const q = inst[i], sp = !q.gate && this.lib.resolve(q.ref); if (!sp || !(sp.rig || sp.live)) continue; const p = w.props[i]; inst.splice(i, 1); this.folk.push({ model: this.lib.build(q.ref), x: q.x, z: q.z, face: p.rot * deg, scale: p.scale, walk: 0, move: 0, id: 11 + i * 3 }); }
+    this.tall = []; for (const q of inst) { const B = this.tallBox(q.ref); if (B) this.tall.push({ x: q.x, z: q.z, m: q.matrix, s: q.matrix[5], y: q.matrix[13], B }); } // v48
     const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
     for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
@@ -1015,13 +1017,31 @@ export class Scene {
   /** v47: is somebody at this spot hidden from the viewer by high ground? */
   behindHill(x, z) {
     const H = this.world.heights, a = this.r.yaw, dx = Math.sin(a), dz = Math.cos(a), y = H.y(x, z) + 0.9; if (y > H.top) return false;
-    for (let s = 0.5; s < 6; s += 0.5) if (H.y(x + dx * s, z + dz * s) > y + s * 0.7071) return true; return false; // (the view goes down at 35 degrees)
+    for (let s = 0.5, n = H.top / 0.7; s < n; s += 0.5) if (H.y(x + dx * s, z + dz * s) > y + s * 0.7071) return true; return false; // (the view goes down at 35 degrees)
   }
-  /** v47: whoever stands behind a cliff shows through it as a coloured shape. Drawn before anybody is, so only the land can hide them. */
+  /** v48: the box round the part of a model that stands higher than a man's chest (null: nothing of it can hide anybody). */
+  tallBox(ref) {
+    const M = this.tallBoxes || (this.tallBoxes = new Map()); if (M.has(ref)) return M.get(ref);
+    let B = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, h: 0 }; for (const g of this.lib.proto(ref)) for (let i = 0, P = g.pos; i < P.length; i += 3) if (P[i + 1] > 1.1) { B.x0 = Math.min(B.x0, P[i]); B.x1 = Math.max(B.x1, P[i]); B.z0 = Math.min(B.z0, P[i + 2]); B.z1 = Math.max(B.z1, P[i + 2]); B.h = Math.max(B.h, P[i + 1]); }
+    if (B.h < 1.9 || Math.max(B.x1 - B.x0, B.z1 - B.z0) < 0.9) B = null; M.set(ref, B); return B;
+  }
+  /** v48: is a monster out of sight behind high ground, a house, a tree or a big rock? (Then its health bar is not shown either. Looked up 5 times a second.) */
+  outOfSight(v) {
+    if (v.hideT > this.time) return v.hidden; v.hideT = this.time + 0.2; const up = Math.max(0.9, (v.model.height || 1.6) * v.scale * 0.75) + (v.fly ? v.fly.height : 0), a = this.r.yaw, dx = Math.sin(a), dz = Math.cos(a), y = this.gy(v.x, v.z) + up;
+    if (this.world.heights) { const H = this.world.heights; for (let s = 0.5, n = (H.top - y) / 0.7071; s < n; s += 0.5) if (H.y(v.x + dx * s, v.z + dz * s) > y + s * 0.7071) return (v.hidden = true); }
+    for (const q of this.tall) {
+      const ex = q.x - v.x, ez = q.z - v.z; if (ex * ex + ez * ez > 100) continue; const m = q.m, B = q.B, k = 1 / (q.s * q.s); // the line of sight, seen from the prop: is it inside the box somewhere?
+      const ox = -(ex * m[0] + ez * m[2]) * k, oz = -(ex * m[8] + ez * m[10]) * k, ux = (dx * m[0] + dz * m[2]) * k, uz = (dx * m[8] + dz * m[10]) * k; let t0 = 0.3, t1 = (B.h * q.s * 0.92 + q.y - y) / 0.7071;
+      for (const [o, u, lo, hi] of [[ox, ux, B.x0, B.x1], [oz, uz, B.z0, B.z1]]) { const c = (lo + hi) / 2, h = (hi - lo) * 0.42; if (Math.abs(u) < 1e-6) { if (Math.abs(o - c) > h) t1 = -1; continue; } const a0 = (c - h - o) / u, a1 = (c + h - o) / u; t0 = Math.max(t0, Math.min(a0, a1)); t1 = Math.min(t1, Math.max(a0, a1)); }
+      if (t1 > t0) return (v.hidden = true);
+    }
+    return (v.hidden = false);
+  }
+  /** v47: my own side shows through a cliff as a coloured shape (v48: monsters no longer do). Drawn before anybody is, so only the land can hide them. */
   drawHidden(w) {
     const r = this.r, gl = r.gl, L = [], see = (model, x, z, c) => { if (model && this.inView(x, z, 60) && this.behindHill(x, z)) L.push([model.root, c]); };
     for (const P of w.players.values()) if (!P.hero.dead) see(this.heroViewFor(P).model, P.hero.x, P.hero.z, P.pid === w.me ? [0.75, 0.92, 1] : [0.45, 0.75, 1]);
-    for (const v of this.minionViews.values()) see(v.model, v.x, v.z, [0.45, 1, 0.6]); for (const v of this.enemyViews.values()) see(v.model, v.x, v.z, v.e.boss ? [1, 0.25, 0.15] : [1, 0.42, 0.3]);
+    for (const v of this.minionViews.values()) see(v.model, v.x, v.z, [0.45, 1, 0.6]);
     if (!L.length) return; r.useMain(); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.depthFunc(gl.GREATER); gl.enable(gl.STENCIL_TEST); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
     const black = [0, 0, 0], walk = (n, c) => { if (n.mesh && !n.mesh.sheer) r.draw(n.mesh.geo, n.world, black, { glow: 1, flash: c, alpha: 0.78, bend: n.mesh.bend }); for (const q of n.children) walk(q, c); }; for (const [root, c] of L) walk(root, c);
     gl.disable(gl.STENCIL_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); r.lastGeo = null;
@@ -1087,7 +1107,7 @@ export class Scene {
     root.pos[1] = (v.model.rig ? 0 : Math.abs(Math.sin(v.walk)) * 0.07 * v.move) + (v.model.bodyLift || 0); // (jointed models: the hips rise and fall with the steps, see rig.js)
     const m = this._pm || (this._pm = mat4.create());
     mat4.compose(m, x, extraY + this.gy(x, z), z, 0, -face, 0, scale, scale, scale);
-    if (flat) updateFlat(flat, m); else { updateWorld(root, m); if (v.model.hangs) hang(v.model, this.time, updateWorld, this.lib.motion && this.lib.motion.hang); }
+    if (flat) updateFlat(flat, m); else { updateWorld(root, m); if (v.model.hangs) hang(v.model, this.time, updateWorld, this.lib.motion && this.lib.motion.hang, null, this.gy(v.x, v.z)); }
   }
 
   /**
@@ -1444,6 +1464,28 @@ export class Scene {
     }
   }
 
+  /** v48: the ground that a tower on this spot reaches, over hill and dale: farther below it, less far above it, and not what a cliff hides from it. Null: just a circle. */
+  reachShape(s, x, z) {
+    const w = this.world, H = w.heights, t = s.towerId && w.towers.get(s.towerId), d = t ? t.def : this.data.towers[s.ghost], type = d && d.attack && d.attack.type; if (!type || type === 'heal') return null;
+    const key = `${s.i},${s.j},${type},${s.range.toFixed(2)}`, old = this.reachMesh; if (old && old.key === key) return old.shape;
+    if (old && old.shape) { this.r.freeGeometry(old.shape.line); this.r.freeGeometry(old.shape.area); }
+    const kind = type === 'nova' ? null : type === 'lob' ? 'high' : 'straight', far = s.range * (kind ? w.carryMost() : 1), A = 80, step = 0.5, R = Math.ceil(far / step), y0 = H.y(x, z), ok = new Uint8Array(A * R); let flat = true;
+    for (let a = 0; a < A; a++) for (let k = 0, c = Math.cos(a / A * TAU), q = Math.sin(a / A * TAU); k < R; k++) {
+      const u = (k + 0.5) * step, px = x + c * u, pz = z + q * u, y = H.y(px, pz); if (y !== y0) flat = false; if (Math.abs(px) > w.half || Math.abs(pz) > w.half || u > s.range * (kind ? w.carry(x, z, px, pz, kind) : 1)) continue;
+      if (type === 'lob' || (type === 'nova' ? w.sameLevel(x, z, px, pz) : y === y0 || w.lineOver(x, z, px, pz, 2.4))) ok[a * R + k] = 1;
+    }
+    let shape = null; if (!flat) {
+      const area = [], line = [], at = (a, u) => [Math.cos(a / A * TAU) * u, 0, Math.sin(a / A * TAU) * u], quad = (L, p, q, r, s2) => L.push(...p, ...q, ...r, ...p, ...r, ...s2), on = (a, k) => k >= 0 && k < R && ok[((a + A) % A) * R + k], lvl = (p) => H.y(x + p[0], z + p[2]), b = 0.09;
+      for (let a = 0; a < A; a++) for (let k = 0; k < R; k++) {
+        if (!on(a, k)) continue; const e = k === R - 1 || !on(a, k + 1), u0 = k * step, u1 = (k + 1) * step, a0 = a - 0.5, a1 = a + 0.5, P = [at(a0, u0), at(a0, u1), at(a1, u1), at(a1, u0)], y = P.map(lvl); if (Math.max(...y) - Math.min(...y) > 1.6) continue; // (not down the face of a cliff)
+        quad(area, ...P); if (e) quad(line, at(a0, u1 - 2 * b), at(a0, u1), at(a1, u1), at(a1, u1 - 2 * b)); if (k && !on(a, k - 1)) quad(line, at(a0, u0), at(a0, u0 + 2 * b), at(a1, u0 + 2 * b), at(a1, u0));
+        if (!on(a - 1, k)) { const g = b * 2 / Math.max(0.4, u0) / TAU * A; quad(line, at(a0, u0), at(a0, u1), at(a0 + g, u1), at(a0 + g, u0)); } if (!on(a + 1, k)) { const g = b * 2 / Math.max(0.4, u0) / TAU * A; quad(line, at(a1 - g, u0), at(a1 - g, u1), at(a1, u1), at(a1, u0)); }
+      }
+      const geo = (L) => { const pos = new Float32Array(L), nrm = new Float32Array(L.length); for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1; return this.r.createGeometry({ pos, nrm, count: L.length / 3, min: [-far, 0, -far], max: [far, 0, far] }); };
+      if (area.length && line.length) shape = { area: geo(area), line: geo(line) };
+    }
+    this.reachMesh = { key, shape }; return shape;
+  }
   drawSelection(m) {
     const w = this.world, r = this.r, s = this.select || this.hover;
     if (!s) return;
@@ -1457,10 +1499,11 @@ export class Scene {
       r.draw(this.thinRing, m, [0.62, 0.72, 1], { glow: 1, alpha: 0.75, solidBlend: true });
     }
     if (s.range) {
-      mat4.compose(m, x, 0.14, z, 0, 0, 0, s.range, 1, s.range);
-      r.draw(this.thinRing, m, col, { glow: 1, alpha: 0.6, solidBlend: true });
-      mat4.compose(m, x, 0.13, z, 0, 0, 0, s.range, 1, s.range);
-      r.draw(this.disc, m, col, { glow: 1, alpha: 0.07 });
+      const own = w.heights && this.reachShape(s, x, z), size = own ? 1 : s.range; // v48: on a map with high ground: what it really reaches
+      mat4.compose(m, x, 0.14, z, 0, 0, 0, size, 1, size);
+      r.draw(own ? own.line : this.thinRing, m, col, { glow: 1, alpha: 0.6, solidBlend: true });
+      mat4.compose(m, x, 0.13, z, 0, 0, 0, size, 1, size);
+      r.draw(own ? own.area : this.disc, m, col, { glow: 1, alpha: own ? 0.13 : 0.07 });
       if (s.dead) { // v41: the dead zone of a tower that throws high
         mat4.compose(m, x, 0.16, z, 0, 0, 0, s.dead, 1, s.dead); r.draw(this.thinRing, m, [1, 0.35, 0.25], { glow: 1, alpha: 0.85, solidBlend: true });
         mat4.compose(m, x, 0.15, z, 0, 0, 0, s.dead, 1, s.dead); r.draw(this.disc, m, [1, 0.3, 0.2], { glow: 1, alpha: 0.16 });
@@ -1508,7 +1551,7 @@ export class Scene {
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
       const [sx, sy] = this.prj(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
-      if (e.boss) continue;
+      if (e.boss || (!e.def.portal && this.outOfSight(v))) continue;
       if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
       const bw = 26 + v.scale * 10;
       this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');

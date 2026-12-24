@@ -22,8 +22,8 @@
   "bonus": {
     "name": "Double Trouble",
     "icon": "art/icons/set/swords.svg",
-    "text": "With a weapon in each hand, every hit has at least a 20% chance to crit, whatever the monster resists. 10% faster on your feet.",
-    "dualCrit": 0.2,
+    "text": "Every hit has at least a 20% chance to crit, whatever you wield and however much the monster resists. 10% faster on your feet.",
+    "leastCrit": 0.2,
     "stats": [
       {
         "stat": "moveSpeed",

@@ -137,6 +137,14 @@
     "heavyDps": 18,
     "speed": 2.4
   },
+  "height": {
+    "_readme": "v48: high ground (a region's \"plateau\"). level: how many metres up or down melee blows, novas and blasts reach. straight / high: how much farther a shot carries for every metre its target lies lower (and how much less for every metre it lies higher): straight for arrows, bolts and orbs, high for what is thrown in an arc or rains down. Never less than least or more than most of its range.",
+    "level": 2,
+    "straight": 0.04,
+    "high": 0.08,
+    "least": 0.5,
+    "most": 1.6
+  },
   "waves": {
     "firstDelay": 30,
     "breakTime": 20,
@@ -490,7 +498,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.47.0",
+  "version": "0.48.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -589,6 +597,19 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.48.0",
+      "title": "The Long Climb",
+      "notes": [
+        "Every mission now has a lowest difficulty, from 1 (Defend the Village) to 36 (Void Lair), so the road through the campaign brings better items and more gems by itself. Higher levels still open one by one, everywhere, by reaching wave 10. What you had already unlocked stays open. The mission card shows where a mission begins, and its map now grows from that level on.",
+        "Mesa is part of the campaign: it opens after Rocky Plains (difficulty 31 and up). The table of rock is half as high again, and the three slopes wind their way up, wider here and narrower there, different every time.",
+        "Height changes how far a shot carries: 4% farther for every metre the target lies below, 4% less for every metre it lies above. What is thrown or rains down (Seismic Tower, Arrow Rain, bombs) gains and loses twice as much. It counts for everybody, monsters too. The ring round a tower shows the ground it really reaches.",
+        "Blows, novas and blasts now reach targets up to 2 metres higher or lower.",
+        "Monsters can hide: they no longer show through cliffs, houses and trees, and neither do their health bars. Turn the camera to find them. Your hero and your mercenaries still show.",
+        "The Harlequin never has less than a 20% chance to crit: with any weapon, against any crit resistance, and with a Gambler's Charm.",
+        "The Harlequin wears long ribbons on both ankles. They fly behind her when she runs, dances and fights, and slowly come to rest on the ground."
+      ]
+    },
     {
       "version": "0.47.0",
       "title": "High Ground",

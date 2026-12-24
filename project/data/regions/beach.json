@@ -2,6 +2,7 @@
   "id": "beach",
   "order": 3,
   "name": "Saltwind Shore",
+  "minDifficulty": 47,
   "description": "The cavern guards the dunes at the back of the beach. With the tide, crabs and turtles crawl out of the sea all along the shore.",
   "size": {
     "base": 78,
@@ -160,15 +161,94 @@
     "diamond": 1.5,
     "onyx": 1
   },
-  "critters": {"bird": 4, "butterfly": 1},
+  "critters": {
+    "bird": 4,
+    "butterfly": 1
+  },
   "props": [
-    {"scene": ["shipwreck"], "count": [2, 3]},
-    {"model": "palm_tree", "zone": "inside", "density": 0.03, "blocks": true, "scale": [0.8, 1.2], "jitter": 0.15, "cluster": [1, 3]},
-    {"model": "beach_rock", "zone": "inside", "density": 0.03, "blocks": true, "scale": [0.7, 1.1], "jitter": 0.1, "cluster": [2, 4]},
-    {"set": "dry_bits", "zone": "inside", "density": 0.03, "blocks": false, "scale": [0.8, 1.1], "jitter": 0.12},
-    {"model": "seashells", "zone": "inside", "density": 0.02, "blocks": false, "scale": [0.8, 1.2], "jitter": 0.1},
-    {"model": "driftwood", "zone": "inside", "density": 0.01, "blocks": false, "scale": [0.8, 1.2], "jitter": 0.1},
-    {"model": "palm_tree", "zone": "outside", "count": 60, "scale": [0.9, 1.4], "jitter": 0.15, "notSea": true}
+    {
+      "scene": [
+        "shipwreck"
+      ],
+      "count": [
+        2,
+        3
+      ]
+    },
+    {
+      "model": "palm_tree",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "model": "beach_rock",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.1
+      ],
+      "jitter": 0.1,
+      "cluster": [
+        2,
+        4
+      ]
+    },
+    {
+      "set": "dry_bits",
+      "zone": "inside",
+      "density": 0.03,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.1
+      ],
+      "jitter": 0.12
+    },
+    {
+      "model": "seashells",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "driftwood",
+      "zone": "inside",
+      "density": 0.01,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "model": "palm_tree",
+      "zone": "outside",
+      "count": 60,
+      "scale": [
+        0.9,
+        1.4
+      ],
+      "jitter": 0.15,
+      "notSea": true
+    }
   ],
   "soon": true,
   "map": {

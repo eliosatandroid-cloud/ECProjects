@@ -2,6 +2,7 @@
   "id": "crags",
   "order": 4,
   "name": "Shattered Crags",
+  "minDifficulty": 53,
   "description": "A maze of rock spires. The cavern hides in the north-east corner; skeletons climb out of three passes to the west and south.",
   "size": {
     "base": 78,
@@ -14,8 +15,14 @@
     0.48,
     -0.48
   ],
-  "shape": {"points": 15, "jag": 0.1},
-  "border": {"set": "edge_rocks", "step": 2.3},
+  "shape": {
+    "points": 15,
+    "jag": 0.1
+  },
+  "border": {
+    "set": "edge_rocks",
+    "step": 2.3
+  },
   "ground": {
     "color": "#6d6a68",
     "color2": "#827e7a",
@@ -136,17 +143,122 @@
     "emerald": 1,
     "onyx": 3
   },
-  "critters": {"bat": 3, "bird": 2},
+  "critters": {
+    "bat": 3,
+    "bird": 2
+  },
   "props": [
-    {"scene": ["last_stand", "giant_bones", "graveyard"], "count": [2, 3]},
-    {"set": "outcrops_dark", "footprint": [2, 2], "count": [2, 4], "jitter": 0.08},
-    {"set": "spires", "zone": "inside", "density": 0.055, "blocks": true, "scale": [0.7, 1.2], "jitter": 0.15, "cluster": [1, 4]},
-    {"set": "rocks", "zone": "inside", "density": 0.035, "blocks": true, "scale": [0.8, 1.15], "jitter": 0.15, "cluster": [2, 4]},
-    {"set": "pebbles", "zone": "inside", "density": 0.04, "blocks": false, "scale": [0.8, 1.2], "jitter": 0.12},
-    {"set": "grass_gray", "zone": "inside", "density": 0.05, "blocks": false, "scale": [0.9, 1.2], "jitter": 0.12, "patch": [2, 5], "spread": 1.6},
-    {"set": "relics_den", "zone": "inside", "density": 0.012, "blocks": false, "scale": [0.95, 1.1], "jitter": 0.12},
-    {"set": "spires", "zone": "outside", "count": 90, "scale": [0.9, 1.8], "jitter": 0.18},
-    {"set": "rocks", "zone": "outside", "count": 50, "scale": [1, 1.7], "jitter": 0.18}
+    {
+      "scene": [
+        "last_stand",
+        "giant_bones",
+        "graveyard"
+      ],
+      "count": [
+        2,
+        3
+      ]
+    },
+    {
+      "set": "outcrops_dark",
+      "footprint": [
+        2,
+        2
+      ],
+      "count": [
+        2,
+        4
+      ],
+      "jitter": 0.08
+    },
+    {
+      "set": "spires",
+      "zone": "inside",
+      "density": 0.055,
+      "blocks": true,
+      "scale": [
+        0.7,
+        1.2
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        4
+      ]
+    },
+    {
+      "set": "rocks",
+      "zone": "inside",
+      "density": 0.035,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.15
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        2,
+        4
+      ]
+    },
+    {
+      "set": "pebbles",
+      "zone": "inside",
+      "density": 0.04,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "grass_gray",
+      "zone": "inside",
+      "density": 0.05,
+      "blocks": false,
+      "scale": [
+        0.9,
+        1.2
+      ],
+      "jitter": 0.12,
+      "patch": [
+        2,
+        5
+      ],
+      "spread": 1.6
+    },
+    {
+      "set": "relics_den",
+      "zone": "inside",
+      "density": 0.012,
+      "blocks": false,
+      "scale": [
+        0.95,
+        1.1
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "spires",
+      "zone": "outside",
+      "count": 90,
+      "scale": [
+        0.9,
+        1.8
+      ],
+      "jitter": 0.18
+    },
+    {
+      "set": "rocks",
+      "zone": "outside",
+      "count": 50,
+      "scale": [
+        1,
+        1.7
+      ],
+      "jitter": 0.18
+    }
   ],
   "soon": true,
   "map": {

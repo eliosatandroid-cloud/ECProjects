@@ -80,23 +80,12 @@ export const smokeMethods = {
     keepIf(L, (q) => q.t < q.dur);
   },
 
-  /** The actors scenery opens up for: the hero, mercenaries and the nearest monsters. */
+  /** Whom the scenery opens up for: the hero and the mercenaries (v48: not the monsters, they can hide). */
   findCuts() {
     const w = this.world, B = this.cutBuf, h = w.hero; let n = 0;
     const add = (x, z, r) => { if (n < 8) { B[n * 4] = x; B[n * 4 + 1] = 0.85 + this.gy(x, z); B[n * 4 + 2] = z; B[n * 4 + 3] = r; n++; } };
     if (!h.dead) add(h.x, h.z, 1.55);
     for (const v of this.minionViews.values()) if (v.merc && n < 3) add(v.x, v.z, 1.3);
-    // the nearest few on screen, kept in order as we go: no list of everyone and no sorting (v22)
-    const room = 8 - n, N = this.cutNear || (this.cutNear = []), D = this.cutDist || (this.cutDist = []); N.length = D.length = 0;
-    for (const v of this.enemyViews.values()) {
-      const d = (v.x - h.x) ** 2 + (v.z - h.z) ** 2;
-      if (N.length >= room && !(d < D[N.length - 1])) continue;
-      if (!this.inView(v.x, v.z, 0)) continue;
-      let i = Math.min(N.length, room - 1);
-      while (i > 0 && D[i - 1] > d) { N[i] = N[i - 1]; D[i] = D[i - 1]; i--; }
-      N[i] = v; D[i] = d;
-    }
-    for (const v of N) add(v.x, v.z, 0.85 + v.e.r * 0.8);
     this.r.setCuts(B, n);
   },
 };

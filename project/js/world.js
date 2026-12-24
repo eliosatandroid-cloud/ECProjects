@@ -15,6 +15,7 @@ import { foeMethods } from './foes.js';
 import { $x } from './lang.js';
 
 const TAU = Math.PI * 2;
+const FROM_ABOVE = new Set(['rain', 'cloud', 'hex']); // skills that come down on the spot: the height tells more on their reach (heights.js: carry)
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
@@ -118,7 +119,7 @@ export class World {
     const sz = R.size || { base: 30 };
     // bigger on higher difficulty, and room to spread out for every extra co-op player (that part may go past "max")
     const extra = (sz.perPlayer || 0) * (this.players.size - 1);
-    let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * (this.difficulty - 1)) + extra;
+    let size = Math.min(sz.max || 999, (sz.base || 30) + (sz.perDifficulty || 0) * Math.max(0, this.difficulty - (R.minDifficulty || 1))) + extra; // (v48: grows from the region's own lowest difficulty)
     // v39: an outline of its own: the field is made wider so that the ground inside the line stays as big as the square was
     const O = R.shape && !R.village ? outline(R.shape, mulberry((this.seed ^ 0x5bd1e995) >>> 0)) : null; if (O) size *= Math.sqrt(((R.shape.size || 1) * 4 * 0.94) / O.area);
     let N = Math.max(10, Math.round(size / T)); if (N & 1 && R.river) N++;
@@ -763,7 +764,7 @@ export class World {
    *  monsters while looping. Callers still check the exact distance (v14: area hits no longer scan every monster). */
   enemiesNear(x, z, r) {
     const out = [];
-    const H = this.heights, y0 = H ? H.y(x, z) : 0, put = H ? (e) => { if (Math.abs(H.y(e.x, e.z) - y0) < 1.7) out.push(e); } : (e) => out.push(e); // (v47: a blast on the plain does not reach up a cliff)
+    const H = this.heights, y0 = H ? H.y(x, z) : 0, up = H && this.blowReach(), put = H ? (e) => { if (Math.abs(H.y(e.x, e.z) - y0) <= up) out.push(e); } : (e) => out.push(e); // (v47: a blast on the plain does not reach up a cliff)
     if (this.enemies.size < 24) { for (const e of this.enemies.values()) put(e); return out; }
     this.forNear(x, z, r + (this.maxR || 1), put);
     return out;
@@ -790,12 +791,13 @@ export class World {
     return m * (P.stats.attackDamage || 1);
   }
 
-  nearestEnemy(x, z, range, filter) {
-    let best = null, bd = range;
-    this.forNear(x, z, range, (e) => {
+  /** kind (v48): how the height tells on the reach: 'straight' or 'high' (heights.js: carry). */
+  nearestEnemy(x, z, range, filter, kind) {
+    const far = kind && this.heights; let best = null, bd = far ? 1e9 : range;
+    this.forNear(x, z, far ? range * this.carryMost() : range, (e) => {
       if (e.def.portal || (filter && !filter(e))) return; // (portals: nearestPortal)
       const d = Math.hypot(e.x - x, e.z - z) - e.r;
-      if (d < bd) { bd = d; best = e; }
+      if (d < bd && (!far || d < range * this.carry(x, z, e.x, e.z, kind))) { bd = d; best = e; }
     });
     return best;
   }
@@ -808,8 +810,8 @@ export class World {
   }
   /** The nearest monster that a shot can reach from here. */
   enemyInSight(x, z, range, filter) {
-    const see = (e) => this.shotClear(x, z, e.x, e.z, e.r), e = this.nearestEnemy(x, z, range, filter); if (!e || see(e)) return e;
-    return this.nearestEnemy(x, z, range, (q) => q !== e && (!filter || filter(q)) && see(q));
+    const see = (e) => this.shotClear(x, z, e.x, e.z, e.r), e = this.nearestEnemy(x, z, range, filter, 'straight'); if (!e || see(e)) return e;
+    return this.nearestEnemy(x, z, range, (q) => q !== e && (!filter || filter(q)) && see(q), 'straight');
   }
   /** Does this minion have a clear shot at its target? (Looked at ten times a second.) */
   minionSees(m, tg) {
@@ -1046,7 +1048,7 @@ export class World {
   /** A mercenary's special: an arrow volley, or a heal for the most hurt friend near it (the Bard's song is an aura: updateAuras). */
   mercAbility(m, tg) {
     const a = m.ability; if (!a || a.type === 'song') return;
-    if (a.type === 'volley' && tg && Math.hypot(tg.x - m.x, tg.z - m.z) < m.range + 1 && this.minionSees(m, tg)) {
+    if (a.type === 'volley' && tg && Math.hypot(tg.x - m.x, tg.z - m.z) < (m.range + 1) * this.carryTo(m, tg, 'straight') && this.minionSees(m, tg)) {
       const base = Math.atan2(tg.z - m.z, tg.x - m.x), n = a.count || 5;
       for (let k = 0; k < n; k++) { const ang = base + (k - (n - 1) / 2) * ((a.spread || 0.5) / Math.max(1, n - 1)) * 2; this.projs.push({ id: this.nextId++, owner: 'hero', kind: 'straight', x: m.x, z: m.z, y: 1.1, vx: Math.cos(ang) * m.projSpeed, vz: Math.sin(ang) * m.projSpeed, speed: m.projSpeed, left: m.range + 3, r: 0.25, model: m.proj, color: m.color, hit: { mainShare: 1, dmg: m.dmg * 0.8, type: m.type, crit: m.crit, critMul: 1.5, src: 'minion', pid: m.owner, extra: [] }, pid: m.owner }); }
       this.emit({ k: 'minionAtk', id: m.id, face: base, ranged: true }); m.abCd = a.cooldown || 9; return;
@@ -1099,7 +1101,7 @@ export class World {
       if (s.kind === 'cast') {
         const reach = (s.sk.range || 10) + 1;
         const shot = s.sk.type === 'projectile'; // v41: what flies straight needs a clear line; hail and the like come down from above
-        const t1 = tg && Math.hypot(tg.x - m.x, tg.z - m.z) <= reach && (!shot || this.minionSees(m, tg)) ? tg : shot ? this.enemyInSight(m.x, m.z, reach) : this.nearestEnemy(m.x, m.z, reach); // its own target, or the nearest in the skill's range
+        const how = shot ? 'straight' : FROM_ABOVE.has(s.sk.type) ? 'high' : undefined, t1 = tg && Math.hypot(tg.x - m.x, tg.z - m.z) <= reach * this.carryTo(m, tg, how) && (!shot || this.minionSees(m, tg)) ? tg : shot ? this.enemyInSight(m.x, m.z, reach) : this.nearestEnemy(m.x, m.z, reach, undefined, how); // its own target, or the nearest in the skill's range
         if (!t1) { s.cd = 0.25; continue; }
         const px = this.mercProxy(m, P);
         this.heroUse(px, s.sk, { x: t1.x, z: t1.z }, true);
@@ -1203,7 +1205,7 @@ export class World {
           const td = Math.hypot(tg.x - m.x, tg.z - m.z) || 1e-3, d = td - tg.r - m.r;
           m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
           if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
-          if (d <= m.range && this.minionSees(m, tg)) this.minionStrike(m, tg);
+          if (d <= m.range * this.carryTo(m, tg, 'straight') && this.minionSees(m, tg)) this.minionStrike(m, tg);
           else if (dh < FD0 + 6 || h.dead) { /* out of reach, or something in the way (v41): walk on until it has a clear shot */ const [sx, sz] = this.steer(m, tg.x, tg.z), sl = Math.hypot(sx, sz) || 1; vx += (sx / sl) * 0.7; vz += (sz / sl) * 0.7; }
         }
         const len = Math.hypot(vx, vz);
@@ -1216,7 +1218,7 @@ export class World {
         const d = Math.hypot(tg.x - m.x, tg.z - m.z) - tg.r - m.r;
         m.face = Math.atan2(tg.z - m.z, tg.x - m.x);
         if (m.merc && m.abCd <= 0) this.mercAbility(m, tg);
-        if (d <= m.range && (!m.ranged || this.minionSees(m, tg))) this.minionStrike(m, tg);
+        if (d <= (m.ranged ? m.range * this.carryTo(m, tg, 'straight') : m.range) && (m.ranged ? this.minionSees(m, tg) : this.sameLevel(m.x, m.z, tg.x, tg.z))) this.minionStrike(m, tg);
         else [dx, dz] = this.steer(m, tg.x, tg.z);
       }
       const l = Math.hypot(dx, dz);
@@ -1565,7 +1567,7 @@ export class World {
     const h = P.hero, st = P.stats, H = this.G.hero || {}, M = mastery(st, sk); // v24: Attack or Spell Mastery, whichever fits this skill or basic attack
     let tx, tz;
     if (aim) { tx = aim.x; tz = aim.z; } else {
-      const rg0 = (sk.range || 6) + 2, t = (sk.type === 'projectile' && this.heroTarget(h.x, h.z, rg0, true)) || this.heroTarget(h.x, h.z, rg0);
+      const rg0 = (sk.range || 6) + 2, t = (sk.type === 'projectile' && this.heroTarget(h.x, h.z, rg0, true)) || this.heroTarget(h.x, h.z, rg0, FROM_ABOVE.has(sk.type) ? 'high' : false);
       if (t) { tx = t.x; tz = t.z; } else { tx = h.x + Math.cos(h.face) * 3; tz = h.z + Math.sin(h.face) * 3; }
     }
     const face = Math.atan2(tz - h.z, tx - h.x);
@@ -1979,7 +1981,7 @@ export class World {
       if (e.blockTower && this.towers.has(e.blockTower) && !e.carry) tg = { kind: 'tower', id: e.blockTower };
       else e.blockTower = 0;
       e.target = tg;
-      const reach = (A.range || 1.2) * (A.type === 'projectile' ? ((this.mods && this.mods.range) || 1) : 1);
+      let reach = (A.range || 1.2) * (A.type === 'projectile' ? ((this.mods && this.mods.range) || 1) : 1); if (this.heights && A.type === 'projectile') { const q = this.targetPos(tg); if (q) reach *= this.carryTo(e, q, 'straight'); } // v48
       const dTarget = this.distTo(e.x, e.z, tg) - e.r * 0.5;
       let hid = false; // v41: an archer or caster with a rock in front of it walks on until it can see its target
       if (A.type === 'projectile' && dTarget <= reach && e.inside && tg.kind !== 'spot') {
@@ -2202,8 +2204,8 @@ export class World {
     if (!this.enemies.has(e.id) || (e.def.portal && hit.src === 'tower')) return 0; // v35: only heroes and those who fight beside them can break a portal
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
-    let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1); if (!opts.noCrit && hit.src === 'hero' && hit.pid && !hit.merc && cc < 0.5) cc = Math.max(cc, this.leastCrit(hit.pid)); // (v44: Harlequin)
-    if (cc > 0 && hit.src === 'hero' && hit.pid && !hit.merc) { const C = this.players.get(hit.pid); cc = critOf(C && C.stats, cc); } // v47: Gambler's Charm
+    let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1);
+    if (!opts.noCrit && hit.src === 'hero' && hit.pid && !hit.merc) { const C = this.players.get(hit.pid); cc = Math.max(critOf(C && C.stats, cc), this.leastCrit(hit.pid)); } // v47: Gambler's Charm; the Harlequin's own least (v44) comes after everything (v48)
     // difficulty: resists being crit (v17); wounded monsters are crit more often (v29)
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
     let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
@@ -2853,7 +2855,7 @@ export class World {
       if (tgt && (!this.towerSees(t, tgt, range) || (tooClose && tooClose(tgt)))) tgt = null;
       if (!tgt) {
         t.scanT -= dt;
-        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night || tooClose || this.heights ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, this.heights && A.type !== 'nova' ? range * this.carryMost() : range, this.night || tooClose || this.heights ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
       }
       t.target = tgt ? tgt.id : 0;
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
@@ -2928,10 +2930,10 @@ export class World {
     const extra = this.rollCount(S.extraShots);
     if (extra > 0) {
       // the `extra` nearest other monsters in range, kept in a small sorted list (no full sort, v14)
-      const near = [], nd = [];
-      this.forNear(t.x, t.z, S.range, (e) => {
+      const near = [], nd = [], how = A.type === 'lob' ? 'high' : 'straight';
+      this.forNear(t.x, t.z, S.range * this.carryMost(), (e) => {
         if (e === tgt) return;
-        const dx = e.x - t.x, dz = e.z - t.z, d2 = dx * dx + dz * dz, lim = S.range + e.r;
+        const dx = e.x - t.x, dz = e.z - t.z, d2 = dx * dx + dz * dz, lim = S.range * this.carryTo(t, e, how) + e.r;
         if (d2 > lim * lim || (S.minRange && d2 < S.minRange * S.minRange) || (this.heights && !this.towerSees(t, e, S.range))) return;
         if (near.length === extra && d2 >= nd[extra - 1]) return;
         let i = near.length < extra ? near.length : extra - 1;

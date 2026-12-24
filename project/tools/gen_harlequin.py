@@ -23,6 +23,17 @@ def strip(n, a, b, c, c2=None, gold=True, bend=.0):
     if gold: K += [cord(n + 'HemA', GOLD, a, .0036, detail=4, smooth=1), cord(n + 'HemB', GOLD, b, .0036, detail=4, smooth=1)]
     return K
 # ------------------------------------------------------------------ legs: one white, one black stocking with diamonds, pointe shoes with crossed ribbons
+def ankle_bow(n, o):
+    """The bow behind the ankle and its two long ribbons (v48): they fly behind her, then come to rest and hang straight down to the floor, just clear of the shoe."""
+    y = math.radians(180 + 52 * o); out = [bow(n + 'Bow', (-.03, .002, o * .03), .74, RED, RED2, (0, 180 + 52 * o, 0), 0)]; spot = lambda x, z: (-.03 + x * math.cos(y) + z * math.sin(y), -.001, o * .03 - x * math.sin(y) + z * math.cos(y))
+    for k, j, L, c in ((-1, 'A', .29, RED2), (1, 'B', .268, RED)):
+        w = ((0, .008, .008, 0), (.16, .030, .012, .008), (.42, .038, .014, .013), (.72, .036, .013, .018), (.92, .033, .012, .021), (1, .024, .010, .022))  # (how far down, its width, how far out, how far to the side)
+        T = [(a, r, t, u) for a, r, t, u in w]; at = lambda f, x, z, e=0: [x, -L * f + e, k * z]
+        out.append(group(f'{n}Ribbon{j}', spot(.012, k * .005), [  # (beside the bow, not in it: a moving part keeps only its own turn)
+            sheet(f'{n}Ribbon{j}Cloth', c, [[at(f, x, z - wd / 2, .012 if i == 5 else 0), at(f, x + .003 * (1 if i % 2 else -1), z), at(f, x, z + wd / 2, .012 if i == 5 else 0)] for i, (f, wd, x, z) in enumerate(T)]),
+            *[cord(f'{n}Ribbon{j}Hem{q}', GOLD, [at(f, x, z + s * wd / 2, .012 if i == 5 else 0) for i, (f, wd, x, z) in enumerate(T)], .0015, detail=3, smooth=1) for q, s in (('A', -1), ('B', 1))]],
+            rot=[0, 180 + 52 * o, 0], anim='sway', sway=.95, hangLoose=True, hangMax=170, hangSpring=.6))
+    return out
 def leg(sd):
     o = 1 if sd == 'R' else -1; n = 'leg' + sd; sock, dia, shoe, sole = (PALE, PALE2, '#f1e7e6', RED) if sd == 'R' else (DARK, DARK2, '#352a2e', WINE)
     R_ = [[.03, .089, .083, 0, 0, .1], [-.07, .081, .077, 0, 0, .086], [-.18, .07, .067, -.013, 0, .071], [-.27, .058, .0565, -.03, 0, .058], [-.33, .0555, .055, -.04, -.002, .057], [-.41, .049, .0545, -.05, -.004, .062], [-.5, .039, .045, -.055, -.007, .05], [-.58, .0295, .0325, -.058, -.01, .034], [-.65, .0265, .028, -.057, -.012, .03]]
@@ -44,7 +55,7 @@ def leg(sd):
         *[cord(f'{n}HeelRim{t}', GOLD, [S.on(y, 180 + u * k, .003) for y, k in ((-.056, 19), (-.072, 32), (-.088, 39), (-.104, 35), (-.12, 24), (-.141, 0))], .0032, detail=4) for t, u in (('A', -1), ('B', 1))],
         *[loft(f'{n}Tie{i}', c, [[y0, .0295 + e, .031 + e, 0, 0, .034 + e], [y1, .0295 + e, .0312 + e, 0, 0, .0345 + e]], detail=12, smooth=1) for i, (y0, y1, e, c) in enumerate(((-.012, .012, 0, RED), (-.0145, -.011, .001, GOLD), (.011, .0145, .001, GOLD)))],
         *[lock(f'{n}Lace{i}{t}', RED if i % 2 == 0 else RED2, [[*Q.on(y0 + (y1 - y0) * f, k * max(-edge(y0 + (y1 - y0) * f), min(edge(y0 + (y1 - y0) * f), a)), .0024 + (.0016 if k > 0 else 0)), .0125, .003] for f, a in ((0, 92), (.18, 68), (.34, 38), (.5, 0), (.66, -38), (.82, -68), (1, -92))], side=[0, 1, 0], smooth=1, detail=4) for i, (y0, y1) in enumerate(((-.014, -.075), (-.075, -.135), (-.135, -.188))) for k, t in ((1, 'A'), (-1, 'B'))],
-        bow(n + 'Bow', (-.03, .002, o * .03), .74, RED, RED2, (0, 180 + 52 * o, 0), .9)]
+        *ankle_bow(n, o)]
     ch = [*[sheet(f'{n}Dia{j}{i}', dia, [[G.on(y + h * f, a + (u - 2) / 2 * wd * g, .0016) for u in range(5)] for f, g in ((1, .02), (.5, .5), (0, 1), (-.5, .5), (-1, .02))]) for j, a in enumerate((o * 6, o * 96, 186, -o * 84)) for i, (y, h, wd) in enumerate(((-.12, .036, 15), (-.205, .034, 17), (-.285, .03, 18), (-.37, .034, 19), (-.455, .032, 20), (-.532, .027, 22)))], *([loft(n + 'Thigh', SK, [G.at(y, .0014) for y in (.03, 0, -.028)], detail=18, smooth=1, glow=.25), *G.strap(n + 'StockTop', PALE, -.066, .04, .0035, PALE2)] if sd == 'R' else []),
           *G.strap(n + 'Garter', RED, -.034, .02, .006, GOLD), *G.strap(n + 'GarterLow', BLACK, -.045, .011, .0055), *G.strap(n + 'GarterTop', BLACK, -.0145, .009, .0055)]
     a = o * 16; q = G.on(-.026, a, .014); t = []
