@@ -12,6 +12,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { bundleModules } = require('./bundle');
+const loader = require('./loader'); // v46: loading bar and tips
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist/web');
@@ -45,20 +46,21 @@ async function main() {
   const parts = [];
   for (let i = 0, n = 0; i < gz.length; i += CHUNK, n++) { const name = `pack/${version}-${n}.bin`; fs.writeFileSync(path.join(OUT, name), gz.subarray(i, i + CHUNK)); parts.push(name); }
 
-  const loader = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#14171f"><meta name="apple-mobile-web-app-capable" content="yes"><title>Heroes, Towers, Monsters</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
-<style>html,body{margin:0;height:100%;background:#14171f;color:#e9e4d8;font-family:system-ui,sans-serif}#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:Georgia,serif;letter-spacing:4px;color:#ffcf5a;font-size:22px;text-align:center}#l img{filter:drop-shadow(0 6px 14px #000)}#l small{font-family:system-ui;letter-spacing:0;color:#9aa0ad;font-size:13px}</style></head>
-<body><div id="l"><img src="icons/logo-128.png" alt="" width="96" height="96">HEROES · TOWERS · MONSTERS<small id="m">Loading…</small></div><script>
+  const page = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#14171f"><meta name="apple-mobile-web-app-capable" content="yes"><title>Heroes, Towers, Monsters</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>${loader.css}</style></head>
+<body>${loader.body('icons/logo-128.png')}<script>
 (async () => {
   try {
     if (!('DecompressionStream' in window)) throw new Error('please update your browser (needs Chrome 80+, Safari 16.4+ or Firefox 113+)');
     const parts = ${JSON.stringify(parts)};
-    const bufs = await Promise.all(parts.map((p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p + ': ' + r.status); return r.arrayBuffer(); })));
+    let got = 0;
+    const bufs = await Promise.all(parts.map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); }).then((u) => { p(++got / parts.length * 0.6); return u; })));
     const html = await new Response(new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     document.open(); document.write(html); document.close();
   } catch (e) { document.getElementById('m').textContent = 'Could not load: ' + e.message; }
 })();
 </script></body></html>`;
-  fs.writeFileSync(path.join(OUT, 'index.html'), loader);
+  fs.writeFileSync(path.join(OUT, 'index.html'), page);
   for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(OUT, 'icons', f));
   fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
   fs.copyFileSync(path.join(ROOT, 'vercel.json'), path.join(OUT, 'vercel.json'));

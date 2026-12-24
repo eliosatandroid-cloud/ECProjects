@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v45
+Heroes, Towers, Monsters (HTM) v47
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -207,3 +207,17 @@ New in v45, Two Tongues:
   The texts: project/data/lang/en.json (English) and yue.json (Cantonese). Change one, run  node tools/build.js  (and  node tools/pack.js  for the website).
   A new language: copy en.json, translate the right-hand sides, build. Steps in project/DATA_GUIDE.md, "v45 additions".
   What still needs translating after you change the game: project/tools/lang_todo.txt (written by every build).
+
+New in v46, Safe Keeping:
+  Old saves load as they are. Both co-op players need v46.
+  Export and import: Settings > Saved game. The file is locked with the password you type (0 to 20 characters); a forgotten password cannot be recovered.
+  Loading tips: "tips" in project/data/lang/en.json and yue.json. Add or change lines, then run  node tools/build.js  and  node tools/pack.js .
+  How close the legs are when walking: project/data/motion.json, "walk": "narrow" (0 wide .. 1 straight) and "sideways" (length of a side step).
+
+New in v47, High Ground:
+  Old saves load as they are. Both co-op players need v47.
+  Mesa, the test level: project/data/regions/mesa.json. Height, size and slopes of the high ground: its "plateau" (all fields: DATA_GUIDE.md, "v47 additions").
+  Any other region can get a "plateau" too. The code is in project/js/heights.js; regions without one run as before.
+  Gambler's Charm: project/data/items/gamblers_charm.json ("mode": "less", 0.5 = half of the whole crit chance, for each charm).
+  Spinning Dance: project/data/skills/spin_dance.json ("duration", "width") and project/data/animations/spin_dance.json.
+  Map: tap it (or M) for small, big and see-through.

@@ -53,6 +53,6 @@ export const skyMethods = {
   drawBirds(m) {
     if (!this.birds || !this.birds.length) return;
     const g = this.birdGeo || (this.birdGeo = this.r.createGeometry(birdMesh()));
-    for (const b of this.birds) { mat4.compose(m, b.x, 0.03, b.z, 0, -b.dir, 0, b.size, 1, b.size * (0.72 + 0.28 * Math.sin(b.flap))); this.shadowDraw(g, m); }
+    for (const b of this.birds) { mat4.compose(m, b.x, 0.03 + this.gy(b.x, b.z), b.z, 0, -b.dir, 0, b.size, 1, b.size * (0.72 + 0.28 * Math.sin(b.flap))); this.shadowDraw(g, m); }
   },
 };

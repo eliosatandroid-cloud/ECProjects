@@ -10,8 +10,11 @@
  "damageType": "physical",
  "color": "#ff9fd6",
  "sound": "swing",
+ "anim": [
+  "spin_dance"
+ ],
  "distance": 5,
- "duration": 0.3,
+ "duration": 0.42,
  "width": 1.2,
  "damage": 6,
  "cooldown": 5,

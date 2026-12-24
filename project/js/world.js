@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, onBack, fromBack, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS } from './profile.js';
+import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, onBack, fromBack, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
@@ -8,6 +8,7 @@ import { engineerMethods } from './engineer.js';
 import { sceneryMethods } from './scenery.js';
 import { shapeMethods, outline, OUT } from './shape.js';
 import { terrainMethods } from './terrain.js';
+import { heightMethods, CLIFF } from './heights.js';
 import { blockMethods } from './block.js';
 import { perkMethods } from './perks.js';
 import { foeMethods } from './foes.js';
@@ -25,7 +26,10 @@ function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) |
 // tile kinds
 const FREE = 0, ROCK = 1, CAVERN = 2, TOWER = 3, KEEP = 4; // KEEP: walkable, never buildable (gate mouths)
 const WATER = 5, VOID = 6; // v16: pools (shots fly over) and the cliff drop: nobody walks or builds there
-const BLOCKS = (c) => c === ROCK || c === WATER || c === VOID || c === OUT; // walls for walking (towers and the cavern apart)
+const BLOCKS = (c) => c === ROCK || c === WATER || c === VOID || c === OUT || c === CLIFF; // walls for walking (towers and the cavern apart)
+
+/** v47: a shot that is copied (split, bounce) looks for its height afresh. */
+const again = (p) => (p.hb === undefined ? {} : { hb: undefined, y: p.ry });
 
 /** Bonus of a gold upgrade at a level: approaches `cap` (1 = +100%) closer and closer, never reaches it. */
 export function capBonus(level, step, cap) { return cap * (1 - Math.pow(1 - step, level)); }
@@ -138,9 +142,16 @@ export class World {
     });
     this.cavern = this.caverns[0]; // (the first one: where everybody starts, unless the region has a "heroStart")
 
+    this.raisePlateau(rand); // v47: high ground (heights.js)
     // gates on the map edge
     this.gates = [];
     for (const [id, p] of Object.entries(R.gates || {})) {
+      if (!Array.isArray(p)) { // v47: one that stands inside the field: { "at": [x, z] (fractions of the field) }; it looks at the defended spot
+        const gi = this.tileOf(p.at[0] * this.half), gj = this.tileOf(p.at[1] * this.half), x = this.tx(gi), z = this.tx(gj), dx = this.cavern.x - x, dz = this.cavern.z - z, dir = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz) || 1];
+        this.gates.push({ id, i: gi, j: gj, x, z, dir, sx: x, sz: z, active: false, within: true });
+        for (let i = gi - 1; i <= gi + 1; i++) for (let j = gj - 1; j <= gj + 1; j++) if (this.inGrid(i, j) && this.cells[j * N + i] === FREE) this.cells[j * N + i] = KEEP;
+        continue;
+      }
       if (this.rim) { // v39: on the outline, wherever the direction from the middle meets it; the way in points at the middle
         const a = Math.atan2(p[1], p[0]), c = Math.cos(a), q = Math.sin(a); let r = this.rimHit(a) - T * 0.5; while (r > 4 && this.outBy(this.tx(this.tileOf(c * r)), this.tx(this.tileOf(q * r))) > -0.5) r -= 0.4;
         const gi = this.tileOf(c * r), gj = this.tileOf(q * r), x = this.tx(gi), z = this.tx(gj), dir = [-c, -q], g = { id, i: gi, j: gj, x, z, dir, sx: x - dir[0] * T * 1.6, sz: z - dir[1] * T * 1.6, active: false }; this.gates.push(g);
@@ -515,8 +526,9 @@ export class World {
     let set = pat.mode === 'cycle' ? pat.sets[(w - 1) % pat.sets.length] : pat.sets[Math.floor(Math.random() * pat.sets.length)];
     set = set.slice();
     if (pat.pick) { for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; } set = set.slice(0, pat.pick); }
-    const gates = this.gates.filter((g) => set.includes(g.id) && !g.dead);
-    if (!gates.length) gates.push(...this.liveGates()); // (v35: a destroyed portal lets nothing through)
+    const BG = R.bossGate && this.gates.find((g) => g.id === R.bossGate && !g.dead); // v47: only bosses come out of this one
+    let gates = this.gates.filter((g) => set.includes(g.id) && !g.dead);
+    if (!gates.length) gates.push(...this.liveGates()); if (BG && gates.length > 1) gates = gates.filter((g) => g !== BG); // (v35: a destroyed portal lets nothing through)
     // the monsters: spend a budget that grows every wave
     const B = W.budget || { base: 10, perWave: 3, growth: 1.05 };
     let budget = (B.base + B.perWave * (w - 1)) * Math.pow(B.growth || 1, w - 1);
@@ -540,7 +552,7 @@ export class World {
     const ec = W.eliteChance || { base: 0, perWave: 0, max: 0 };
     const eliteP = Math.min(ec.max || 0, (ec.base || 0) + (ec.perWave || 0) * (w - 1));
     const dur = (W.spawnDuration || 12) * (RT.spawn || 1);
-    const q = list.map((e, i) => ({ ...e, elite: !e.boss && Math.random() < eliteP, gate: gates[i % gates.length], at: e.boss ? dur * 0.5 : (i / Math.max(1, list.length)) * dur + rnd(-0.3, 0.3) }));
+    const q = list.map((e, i) => ({ ...e, elite: !e.boss && Math.random() < eliteP, gate: e.boss && BG ? BG : gates[i % gates.length], at: e.boss ? dur * 0.5 : (i / Math.max(1, list.length)) * dur + rnd(-0.3, 0.3) }));
     // enchanted monsters: (difficulty + wave) % per wave; over 100% = that many for sure plus a chance of one more
     const En = this.G.enchanted;
     let ench = 0;
@@ -559,6 +571,7 @@ export class World {
       ench++;
     }
     q.sort((a, b) => a.at - b.at);
+    if (BG && q.some((e) => e.gate === BG) && !gates.includes(BG)) gates.push(BG);
     return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss, ench };
   }
 
@@ -622,9 +635,18 @@ export class World {
     }
   }
 
+  /** v47: "bossStream": { "every": 5, "count": [2, 3] }: as long as a boss lives, small packs keep coming out of the other portals. */
+  streamMinions(dt, maxAlive) {
+    const S = this.region.bossStream; let boss = false; for (const e of this.enemies.values()) if (e.boss) { boss = true; break; } if (!boss) { this.streamT = S.every || 5; return; }
+    this.streamT = (this.streamT === undefined ? S.every || 5 : this.streamT) - dt; if (this.streamT > 0 || this.enemies.size >= maxAlive * 0.7) return; this.streamT = S.every || 5;
+    const gates = this.liveGates().filter((g) => g.id !== this.region.bossGate), pool = (this.region.monsters || []).filter((m) => this.data.monsters[m.type] && (m.minWave || 0) <= this.wave); if (!gates.length || !pool.length) return;
+    const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = Math.ceil(rndInt(c[0], c[1]) * (this.budgetMult || 1)); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
+  }
+
   updateWaves(dt) {
     this.checkWaveRewards();
     const ws = this.waveState, W = this.G.waves || {};
+    if (this.region.bossStream && !this.clearing) this.streamMinions(dt, W.maxAlive || 70);
     if (ws.phase === 'break') {
       ws.timer -= dt;
       if (ws.timer <= 0) this.startWave();
@@ -672,7 +694,7 @@ export class World {
       r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1) * es, scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1) * es,
       hp: def.hp * hpM, maxHp: def.hp * hpM, dmgM, speed: (def.speed || 2.5) * spM * MD.speed, armour: (def.armour || 0) + MD.armour,
       gold: def.gold ? rnd(def.gold[0], def.gold[1]) * goldM * MD.gold : 0, xp: (def.xp || 5) * (el ? el.xp || 3 : 1) * ex * (1 + 0.04 * (w - 1)) * MD.xp,
-      gate: g, inside: false, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: 0, slamT: 0,
+      gate: g, inside: !!g.within, heavy: !!q.boss || (def.scale || 1) >= 1.5, detourUntil: 0, cd: rnd(0.2, 0.8), windup: 0, windupMax: 0, slamCd: 0, slamT: 0,
       slowAmt: 0, slowUntil: 0, frozenUntil: 0, stunUntil: 0, kx: 0, kz: 0, target: null, chasing: false, blockTower: 0, flash: 0, moving: 0, lastBurn: 0,
       markUntil: 0, markAmp: 0, shred: 0, burnedBy: 0, burnUntil: 0, burnDps: 0, shockUntil: 0, shockAmp: 0, weakUntil: 0, weakAmt: 0, disruptUntil: 0, woundUntil: 0, woundAmp: 0, poison: [], dotT: 0,
       crit: this.monsterCrit(def, w, !!q.elite, !!q.boss), lastTower: 0,
@@ -705,7 +727,7 @@ export class World {
     this.updateTowers(dt);
     this.updateProjectiles(dt);
     this.updateGrounds(dt);
-    this.updatePending(dt);
+    this.updatePending(dt); if (this.heights) for (const p of this.projs) this.aimShot(p); // (whatever was let fly just now: before it is drawn or sent)
     this.updateDrops(dt);
     this.updateCaches();
     this.updateCavern(dt); if (this.tomb) this.updateTomb();
@@ -741,8 +763,9 @@ export class World {
    *  monsters while looping. Callers still check the exact distance (v14: area hits no longer scan every monster). */
   enemiesNear(x, z, r) {
     const out = [];
-    if (this.enemies.size < 24) { for (const e of this.enemies.values()) out.push(e); return out; }
-    this.forNear(x, z, r + (this.maxR || 1), (e) => out.push(e));
+    const H = this.heights, y0 = H ? H.y(x, z) : 0, put = H ? (e) => { if (Math.abs(H.y(e.x, e.z) - y0) < 1.7) out.push(e); } : (e) => out.push(e); // (v47: a blast on the plain does not reach up a cliff)
+    if (this.enemies.size < 24) { for (const e of this.enemies.values()) put(e); return out; }
+    this.forNear(x, z, r + (this.maxR || 1), put);
     return out;
   }
 
@@ -781,7 +804,7 @@ export class World {
   shotClear(x0, z0, x1, z1, near = 0) {
     const L = Math.hypot(x1 - x0, z1 - z0), end = L - near; if (end <= 0.3) return true;
     const ux = (x1 - x0) / L, uz = (z1 - z0) / L, N = this.N; let last = -1;
-    for (let d = 0.3; ; d += 0.3) { if (d > end) d = end; const i = this.tileOf(x0 + ux * d), j = this.tileOf(z0 + uz * d), k = j * N + i; if (k !== last) { last = k; if (this.inGrid(i, j) && this.cells[k] === ROCK) return false; } if (d >= end) return true; }
+    for (let d = 0.3; ; d += 0.3) { if (d > end) d = end; const i = this.tileOf(x0 + ux * d), j = this.tileOf(z0 + uz * d), k = j * N + i; if (k !== last) { last = k; if (this.inGrid(i, j) && this.cells[k] === ROCK) return false; } if (d >= end) return this.lineOver(x0, z0, x1, z1); }
   }
   /** The nearest monster that a shot can reach from here. */
   enemyInSight(x, z, range, filter) {
@@ -870,7 +893,7 @@ export class World {
       else if (auto) {
         const rng = (basic.range || 2) * (st.attackRange || 1);
         const reach = basic.type === 'melee' ? rng + 0.3 : rng * ((this.G.hero && this.G.hero.autoAttackRange) || 1);
-        const tgt = this.heroTarget(h.x, h.z, reach, basic.type === 'projectile'); // v41: no shooting at rocks
+        const tgt = this.heroTarget(h.x, h.z, reach, basic.type === 'projectile', basic.type === 'melee'); // v41: no shooting at rocks
         if (tgt) this.heroUse(P, basic, { x: tgt.x, z: tgt.z, id: tgt.id });
       }
     }
@@ -1007,13 +1030,13 @@ export class World {
     }
     m.skills = mercSkillList(this.data, P.profile).map((s) => ({ ...s, cd: 2 + Math.random() * 3 }));
     m.mst = st;
-    m.pstats = { ...HERO_DEFAULTS, damage: st.damage || 1, critChance: st.critChance || 0, critDamage: st.critDamage || 0, attackSpeed: st.attackSpeed || 1, spellCooldown: st.cooldown || 0, attackCooldown: st.cooldown || 0, armourPierce: st.armourPierce || 0, armourPierceFlat: st.armourPierceFlat || 0 };
+    m.pstats = { ...HERO_DEFAULTS, damage: st.damage || 1, critChance: st.critChance || 0, critKeep: st.critKeep, critDamage: st.critDamage || 0, attackSpeed: st.attackSpeed || 1, spellCooldown: st.cooldown || 0, attackCooldown: st.cooldown || 0, armourPierce: st.armourPierce || 0, armourPierceFlat: st.armourPierceFlat || 0 };
     for (const [k, v] of Object.entries(st)) if (k.startsWith('skill_') || /(Flat|Damage|CritPower)$/.test(k) || k.startsWith('gain')) m.pstats[k] = v; // v17: damage gifts and crits reach its skills
     { // ... and its basic attack: flat damage of each type, "infused" types, crits and crit effects
       const A0 = def.attack || {}, ty0 = A0.damageType || 'physical', lv0 = lvd;
       const hx = hitExtras(st, ty0), ex = hx.extra.slice();
       for (const t of TYPES) { const f = st[t + 'Flat'] || 0; if (f <= 0) continue; const v = f * lv0 * (st.damage || 1) * (st[t + 'Damage'] || 1); if (t === ty0) m.dmg += v; else ex.push({ type: t, share: v / Math.max(1, m.dmg) }); }
-      m.hitExtra = ex; m.hitCe = hx.ce; m.crit = 0.05 + (st.critChance || 0); m.critMul = 1.5 + (st.critDamage || 0); m.pierceArm = st.armourPierce || 0; m.pierceFlat = st.armourPierceFlat || 0;
+      m.hitExtra = ex; m.hitCe = hx.ce; m.crit = critOf(st, 0.05 + (st.critChance || 0)); m.critMul = 1.5 + (st.critDamage || 0); m.pierceArm = st.armourPierce || 0; m.pierceFlat = st.armourPierceFlat || 0;
     }
     for (const s of m.skills) if (s.sk) for (const [k, v] of Object.entries(s.stats || {})) m.pstats[`skill_${s.sk.id}_${k}`] = (m.pstats[`skill_${s.sk.id}_${k}`] || 0) + v; // empowered
     this.collide(m, false);
@@ -1155,7 +1178,7 @@ export class World {
       if (tg && !m.ranged) { const d0 = Math.hypot(tg.x - m.x, tg.z - m.z), mv = m.lastP ? Math.hypot(m.x - m.lastP[0], m.z - m.lastP[1]) : 1; m.lastP = [m.x, m.z]; if (m.lastD !== undefined && d0 > m.range + tg.r + m.r && d0 > m.lastD - 0.02 && (!m.path || mv < 0.01)) m.stuckT = (m.stuckT || 0) + dt; else m.stuckT = 0; m.lastD = d0; // v19: walking round on a path is not being stuck
       if (m.stuckT > 1.2) { (m.skip || (m.skip = new Map())).set(tg.id, this.t + 4); tg = null; m.tgt = 0; m.stuckT = 0; m.lastD = undefined; } }
       if (!tg || !tg.inside || Math.hypot(tg.x - m.x, tg.z - m.z) > 12 || dh > 16) {
-        const ok = (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t);
+        const ok = (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t) && (m.ranged || !this.heights || this.sameLevel(m.x, m.z, e.x, e.z));
         const reach = m.ranged ? m.range + 3 : 7;
         tg = (m.ranged && this.enemyInSight(m.x, m.z, reach, ok)) || this.nearestEnemy(m.x, m.z, reach, ok) || (!h.dead && this.nearestEnemy(h.x, h.z, m.ranged ? 11 : 8, ok)) || this.nearestPortal(m.x, m.z, 10, true) || null;
         m.tgt = tg ? tg.id : 0; m.lastD = undefined;
@@ -1436,8 +1459,7 @@ export class World {
         dashTo(dist, sk.duration);
         h.dashStrike = { hit: mkHit(sk.damage, 0), w: sk.width * (1 + mod('area') + M.area), hitSet: new Set() };
         buffFor({ as: sk.attackSpeed, crit: sk.crit });
-        this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range: Math.max(1.4, h.dashStrike.w), arc: 360, color: sk.color, ring: true });
-        this.emit({ k: 'streak', x: h.x, z: h.z, face: h.face, len: dist, w: h.dashStrike.w, color: sk.color });
+        this.emit({ k: 'spinWind', pid: P.pid, x: h.x, z: h.z, r: h.dashStrike.w, dur: sk.duration, color: sk.color }); // v47: the whirl shows how far the blades reach
         this.emit({ k: 'buff', pid: P.pid, x: h.x, z: h.z, name: sk.name, color: sk.color, dur: h.mbuff.until - this.t, own: true });
         break;
       }
@@ -1614,7 +1636,7 @@ export class World {
             const struck = [];
             for (const e of [...this.enemies.values()]) {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
-              if (d > range + e.r) continue;
+              if (d > range + e.r || (this.heights && !this.sameLevel(h.x, h.z, e.x, e.z))) continue;
               if (arc < 360 && Math.abs(angDiff(Math.atan2(e.z - h.z, e.x - h.x), h.face)) > (arc * Math.PI) / 360 + 0.15) continue;
               const cold = brittle > 0 && (e.frozenUntil > this.t || e.slowUntil > this.t), torn = vsWound > 0 && e.woundUntil > this.t, mul = (cold ? 1 + brittle : 1) * (torn ? 1 + vsWound : 1);
               this.damageEnemy(e, mul > 1 ? { ...hit, dmg: hit.dmg * mul } : hit, h.x, h.z); struck.push(e);
@@ -1924,13 +1946,13 @@ export class World {
 
       // choose what to go for
       const aggro = (def.aggro || 5) * (e.chasing ? 1.7 : 1);
-      if (def.focus !== 'cavern' && heroD < aggro && e.inside) e.chasing = true;
+      if (def.focus !== 'cavern' && heroD < aggro && e.inside && (!this.heights || this.sameLevel(e.x, e.z, h.x, h.z) || (A.type === 'projectile' && this.lineOver(e.x, e.z, h.x, h.z)))) e.chasing = true;
       else if (e.chasing && (heroD > aggro || !h)) e.chasing = false;
       if (def.focus === 'cavern' && heroD < Math.min(2.2, def.aggro || 2)) e.chasing = true; // even raiders swat at a hero right next to them
       const home = this.nearCavern(e.x, e.z); let tg = e.chasing && h ? { kind: 'hero', pid: h.pid } : { kind: 'cavern', c: home };
       // a shiny cache: one in three monsters (not bosses) that come within 22 m go and steal its gem
       if (!e.chasing && !e.carry && !e.boss && e.inside && e.id % 3 === 0 && this.caches.length) {
-        const gq = this.caches.find((q) => q.gem && Math.hypot(q.x - e.x, q.z - e.z) < 22);
+        const gq = this.caches.find((q) => q.gem && Math.hypot(q.x - e.x, q.z - e.z) < 22 && this.sameLevel(q.x, q.z, e.x, e.z));
         if (gq) {
           if (Math.hypot(gq.x - e.x, gq.z - e.z) < 1.2 + e.r) { e.carry = gq.gem; gq.gem = null; this.startFlee(e); this.emit({ k: 'gemStolen', id: e.id, cache: gq.id, mat: e.carry, x: gq.x, z: gq.z }); }
           else tg = { kind: 'spot', x: gq.x, z: gq.z };
@@ -1946,7 +1968,7 @@ export class World {
       if (this.minions.size && e.inside && !e.carry && def.focus !== 'cavern') {
         let mt = null, md = 1e9;
         for (const m of this.minions.values()) {
-          if (m.down) continue; // a fainted mercenary is not worth hitting
+          if (m.down || (this.heights && !this.sameLevel(e.x, e.z, m.x, m.z))) continue; // a fainted mercenary is not worth hitting
           const d = Math.hypot(m.x - e.x, m.z - e.z);
           if (m.taunt && d < m.taunt) { if (!mt || !mt.taunt || d < md) { mt = m; md = d; } continue; }
           if (mt && mt.taunt) continue;
@@ -1963,7 +1985,7 @@ export class World {
       if (A.type === 'projectile' && dTarget <= reach && e.inside && tg.kind !== 'spot') {
         if (this.t >= (e.hidT || 0)) { e.hidT = this.t + 0.2; const q = this.targetPos(tg); e.hid = !!q && !this.shotClear(e.x, e.z, q.x, q.z, tg.kind === 'cavern' ? q.half || 1 : 0.4); }
         hid = e.hid;
-      }
+      } else if (this.heights && dTarget <= reach + 1 && e.inside && tg.kind !== 'spot') { const q = this.targetPos(tg); hid = !!q && !this.sameLevel(e.x, e.z, q.x, q.z); } // v47: a cliff between them
       if (dTarget <= reach && e.inside && tg.kind !== 'spot' && !hid) {
         // turn and swing (or shoot)
         const tp = this.targetPos(tg);
@@ -2108,9 +2130,9 @@ export class World {
     if (this.t < e.disruptUntil) return; // disrupted while winding up: the skill fizzles
     const S = e.slam || e.def.slam, ty = S.type || 'physical', r = S.radius * (e.scale / (e.def.scale || 1)), dmg = ((e.def.attack && e.def.attack.damage) || 20) * (S.damage || 1.5) * e.dmgM * this.weakMult(e);
     this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color, type: ty });
-    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r) this.damageHero(P, dmg, ty, e.x, e.z); }
-    for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8) this.damageTower(t, dmg, ty, e);
-    for (const m of [...this.minions.values()]) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < r + m.r) this.damageMinion(m, dmg, ty);
+    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r && this.sameLevel(h.x, h.z, e.x, e.z)) this.damageHero(P, dmg, ty, e.x, e.z); }
+    for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8 && this.sameLevel(t.x, t.z, e.x, e.z)) this.damageTower(t, dmg, ty, e);
+    for (const m of [...this.minions.values()]) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < r + m.r && this.sameLevel(m.x, m.z, e.x, e.z)) this.damageMinion(m, dmg, ty);
     for (const c of this.caverns) if (this.distTo(e.x, e.z, { kind: 'cavern', c }) < r) this.damageCavern(dmg, c);
   }
 
@@ -2181,6 +2203,7 @@ export class World {
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1); if (!opts.noCrit && hit.src === 'hero' && hit.pid && !hit.merc && cc < 0.5) cc = Math.max(cc, this.leastCrit(hit.pid)); // (v44: Harlequin)
+    if (cc > 0 && hit.src === 'hero' && hit.pid && !hit.merc) { const C = this.players.get(hit.pid); cc = critOf(C && C.stats, cc); } // v47: Gambler's Charm
     // difficulty: resists being crit (v17); wounded monsters are crit more often (v29)
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
     let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
@@ -2495,8 +2518,10 @@ export class World {
     if (c === ROCK) return $x('Blocked');
     if (c === WATER) return $x('Water');
     if (c === VOID) return $x('A sheer drop');
+    if (c === CLIFF) return $x('A steep cliff');
     if (c === CAVERN) return $x('The {0} is here', (this.region.defend && this.region.defend.short) || 'cavern');
     if (c === TOWER) return $x('A tower is here');
+    if (c === KEEP && this.heights && this.heights.slopeAt(this.tx(i), this.tx(j))) return $x('Keep the slope clear');
     if (c === KEEP) return this.lampCells && this.lampCells.has(j * this.N + i) ? $x('A light stands here') : $x('Keep the gate clear');
     const x = this.tx(i), z = this.tx(j), hh = this.tile / 2;
     for (const e of this.enemies.values()) if (Math.abs(e.x - x) < hh + e.r && Math.abs(e.z - z) < hh + e.r) return $x('An enemy is in the way');
@@ -2828,7 +2853,7 @@ export class World {
       if (tgt && (!this.towerSees(t, tgt, range) || (tooClose && tooClose(tgt)))) tgt = null;
       if (!tgt) {
         t.scanT -= dt;
-        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night || tooClose ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, range, this.night || tooClose || this.heights ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
       }
       t.target = tgt ? tgt.id : 0;
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
@@ -2907,7 +2932,7 @@ export class World {
       this.forNear(t.x, t.z, S.range, (e) => {
         if (e === tgt) return;
         const dx = e.x - t.x, dz = e.z - t.z, d2 = dx * dx + dz * dz, lim = S.range + e.r;
-        if (d2 > lim * lim || (S.minRange && d2 < S.minRange * S.minRange)) return;
+        if (d2 > lim * lim || (S.minRange && d2 < S.minRange * S.minRange) || (this.heights && !this.towerSees(t, e, S.range))) return;
         if (near.length === extra && d2 >= nd[extra - 1]) return;
         let i = near.length < extra ? near.length : extra - 1;
         while (i > 0 && nd[i - 1] > d2) { near[i] = near[i - 1]; nd[i] = nd[i - 1]; i--; }
@@ -2967,13 +2992,15 @@ export class World {
   /* =============================================================== projectiles */
 
   updateProjectiles(dt) {
+    const H = this.heights;
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const p = this.projs[i];
+      if (H) this.aimShot(p);
       p.t += dt;
       if (p.kind === 'lob') {
         const k = Math.min(1, p.t / p.dur);
         p.x = p.sx + (p.ex - p.sx) * k; p.z = p.sz + (p.ez - p.sz) * k;
-        p.y = p.sy * (1 - k) + 0.2 * k + p.arc * 4 * k * (1 - k);
+        p.y = p.sy * (1 - k) + 0.2 * k + p.arc * 4 * k * (1 - k) + (H ? p.hb + (p.ht - p.hb) * k : 0);
         if (k >= 1) {
           if (p.owner === 'enemy') { this.foeBlast(p.ex, p.ez, p.splash, p.dmg, p.type, this.enemies.get(p.shooter)); this.projs.splice(i, 1); continue; } // v39: a monster's bomb
           this.lobImpact(p, p.ex, p.ez, p.hit, p.splash);
@@ -2998,24 +3025,26 @@ export class World {
       }
       const sx = p.vx * dt, sz = p.vz * dt;
       p.x += sx; p.z += sz; p.left -= Math.hypot(sx, sz);
-      let done = p.left <= 0;
-      if (p.owner === 'enemy') {
+      let done = p.left <= 0; const flies = !H || this.rideShot(p, Math.hypot(sx, sz));
+      if (!flies) { done = true; p.x -= sx; p.z -= sz; if (p.explode && p.owner !== 'enemy') this.explode(p, p.x, p.z); this.emit({ k: 'puff', x: p.x, z: p.z, color: p.color }); } // v47: against a cliff
+      else if (p.owner === 'enemy') {
         // hits a hero, a tower or the cavern
         let hitHero = null, hitMin = null;
-        for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < h.r + p.r) { hitHero = P; break; } }
-        if (!hitHero) for (const m of this.minions.values()) if (!m.fly && !m.down && Math.hypot(m.x - p.x, m.z - p.z) < m.r + p.r) { hitMin = m; break; }
+        for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < h.r + p.r && (!H || this.shotLevel(p, h.x, h.z))) { hitHero = P; break; } }
+        if (!hitHero) for (const m of this.minions.values()) if (!m.fly && !m.down && Math.hypot(m.x - p.x, m.z - p.z) < m.r + p.r && (!H || this.shotLevel(p, m.x, m.z))) { hitMin = m; break; }
         if (hitMin) { this.enemyProjHit(p, { kind: 'minion', id: hitMin.id }); done = true; }
         else if (hitHero) { this.enemyProjHit(p, { kind: 'hero', pid: hitHero.pid }); done = true; }
         else {
           const ti = this.tileOf(p.x), tj = this.tileOf(p.z), c = this.cellAt(ti, tj);
-          if (c === TOWER) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
+          if (H && !this.shotLevel(p, p.x, p.z)) { /* high over it */ }
+          else if (c === TOWER) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
           else if (c === CAVERN) { this.enemyProjHit(p, { kind: 'cavern' }); done = true; }
           else if (c === ROCK) done = true;
         }
       } else {
         this.forNear(p.x, p.z, p.r + 1.5, (e) => {
           if (done || (p.hitSet && p.hitSet.has(e.id)) || (e.def.portal && p.owner === 'tower')) return;
-          if (Math.hypot(e.x - p.x, e.z - p.z) > e.r + p.r) return;
+          if (Math.hypot(e.x - p.x, e.z - p.z) > e.r + p.r || (H && !this.shotLevel(p, e.x, e.z))) return;
           if (p.hitSet) p.hitSet.add(e.id);
           this.friendlyProjHit(p, e);
           if (p.pierce > 0) { p.pierce--; return; }
@@ -3060,7 +3089,7 @@ export class World {
         const a = Math.atan2(p.vz, p.vx);
         for (const s of [-0.6 - sp * 0.3, 0.6 + sp * 0.3]) {
           const near = this.nearestEnemy(e.x + Math.cos(a + s) * 2, e.z + Math.sin(a + s) * 2, 5, (q) => q !== e);
-          this.projs.push({ ...p, id: this.nextId++, child: true, target: near ? near.id : 0, kind: near ? 'homing' : 'straight', x: e.x, z: e.z, vx: Math.cos(a + s) * p.speed, vz: Math.sin(a + s) * p.speed, left: 6, hitSet: new Set([e.id]), hit: { ...p.hit, dmg: p.hit.dmg * 0.6 } });
+          this.projs.push({ ...p, id: this.nextId++, child: true, target: near ? near.id : 0, kind: near ? 'homing' : 'straight', x: e.x, z: e.z, vx: Math.cos(a + s) * p.speed, vz: Math.sin(a + s) * p.speed, left: 6, hitSet: new Set([e.id]), hit: { ...p.hit, dmg: p.hit.dmg * 0.6 }, ...again(p) });
         }
         this.emit({ k: 'split', x: e.x, z: e.z });
       }
@@ -3068,7 +3097,7 @@ export class World {
         const next = this.nearestEnemy(e.x, e.z, 5, (q) => q !== e && !p.hitSet.has(q.id));
         if (next) {
           const a = Math.atan2(next.z - e.z, next.x - e.x);
-          this.projs.push({ ...p, id: this.nextId++, target: next.id, kind: 'homing', x: e.x, z: e.z, vx: Math.cos(a) * p.speed, vz: Math.sin(a) * p.speed, left: 7, bounces: p.bounces + 1, hitSet: new Set(p.hitSet) });
+          this.projs.push({ ...p, id: this.nextId++, target: next.id, kind: 'homing', x: e.x, z: e.z, vx: Math.cos(a) * p.speed, vz: Math.sin(a) * p.speed, left: 7, bounces: p.bounces + 1, hitSet: new Set(p.hitSet), ...again(p) });
           this.emit({ k: 'bounce', x: e.x, z: e.z });
         }
       }
@@ -3108,4 +3137,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, foeMethods, blockMethods, perkMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods);

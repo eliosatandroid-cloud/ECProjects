@@ -94,7 +94,7 @@ export class Gamepads {
   }
   buildHere() {
     const g = this.game, t = this.frontTile(); if (!t) return;
-    const [sx, sy] = g.scene.r.project(g.world.tx(t.i), 0, g.world.tx(t.j));
+    const [sx, sy] = g.scene.prj(g.world.tx(t.i), 0, g.world.tx(t.j));
     g.input.taps.push({ x: sx, y: sy, button: 0 });
   }
   cycleTower(dir) {

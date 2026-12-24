@@ -21,8 +21,8 @@
   "stats": [
     {
       "stat": "critChance",
-      "mode": "add",
-      "value": -0.05
+      "mode": "less",
+      "value": 0.5
     },
     {
       "stat": "critDamage",
@@ -30,6 +30,6 @@
       "value": 1.0
     }
   ],
-  "description": "Wild. Your critical strike chance is halved, but your critical strikes hit three times as hard.",
+  "description": "Wild. Your critical strike chance is halved, but your critical strikes hit for 100% more on top of their multiplier. Two of them: a quarter of the chance, and 200% more.",
   "minDropLevel": 10
 }

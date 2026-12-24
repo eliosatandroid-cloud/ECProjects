@@ -8,6 +8,7 @@ import * as G from './gl/geometry.js';
 import { mat4, hexToRgb, deg, clamp, lerp } from './gl/math.js';
 import * as Sfx from './sfx.js';
 import { FxLayer } from './fx.js';
+import { highGround } from './heights.js';
 import { smokeMethods } from './smoke.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
@@ -147,14 +148,15 @@ export class Scene {
     this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
-    if (this.wallGeo) this.r.freeGeometry(this.wallGeo);
+    if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
+    { const H = w.heights; if (H) { const lo = -w.half - 6, step = 0.5, n = Math.ceil((w.half + 6) * 2 / step), px = new Uint8Array(n * n); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) px[b * n + a] = Math.round(H.y(lo + a * step, lo + b * step) / H.top * 255); this.r.setHeights(px, n, lo, step, H.top); } else this.r.setHeights(null); } // v47
     this.chunks = this.buildGround(w);
-    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, 0, p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
+    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
     // gate arches
     for (const g of w.gates) { g.gone = false;
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
       const gm = (w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', gs = gm === 'portal' ? 0.95 : 1; // v16: cave mouths etc.
-      inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, 0, z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
+      inst.push({ x, z, ref: gm, matrix: mat4.compose(mat4.create(), x, this.gy(g.x, g.z), z, 0, -ang, 0, gs, gs, gs), jitter: 0, gate: g });
     }
     // v37: figures with joints that stand about (the hired heroes in the village) are not baked into the ground's mesh: they breathe, blink and their clothes hang
     this.folk = []; for (let i = inst.length - 1; i >= 0; i--) { const q = inst[i], sp = !q.gate && this.lib.resolve(q.ref); if (!sp || !(sp.rig || sp.live)) continue; const p = w.props[i]; inst.splice(i, 1); this.folk.push({ model: this.lib.build(q.ref), x: q.x, z: q.z, face: p.rot * deg, scale: p.scale, walk: 0, move: 0, id: 11 + i * 3 }); }
@@ -177,7 +179,7 @@ export class Scene {
     // heroes (one per player)
     this.heroViews = new Map();
     this.heroView = this.heroViewFor(w.P);
-    this.cam.x = w.hero.x; this.cam.z = w.hero.z; this.setCritters(w); // v38
+    this.cam.x = w.hero.x; this.cam.z = w.hero.z; this.r.camY = this.gy(w.hero.x, w.hero.z); this.setCritters(w); // v38
   }
 
   /** v39: the tomb of the Forest Shrine, sealed or open. */
@@ -262,10 +264,28 @@ export class Scene {
     r.useMain(); keepIf(this.waves, (q) => q.t < q.dur);
   }
 
+  /** v47: the Spinning Dance: a whirl of wind goes with her, as wide as her blades reach, and leaves small eddies along the way. */
+  drawSpins(m) {
+    if (!this.spins || !this.spins.length) return; const r = this.r, dt = this.dt || 0.016, K = [1.6, 0.94];
+    for (const q of this.spins) {
+      q.t += dt; const h = this.heroOf(q.pid), on = q.t < q.dur; if (h && on) { q.x = h.x; q.z = h.z; }
+      const last = q.eddies[q.eddies.length - 1]; if (on && Math.hypot(q.x - last.x, q.z - last.z) > q.r * 0.8) q.eddies.push({ x: q.x, z: q.z, t: 0, a: Math.random() * 6 });
+      const ring = (x, z, y, R, bowl, a, t, inner, rim) => { mat4.compose(m, x, y, z, 0, 0, 0, R, 1, R); r.drawVeil(m, { kind: 2, half: 0, bowl, inner, t, color: q.color, a, glow: 0.4, x: [rim, q.seed] }); };
+      for (const d of q.eddies) { d.t += dt; const k = d.t / 0.5; if (k < 1) ring(d.x, d.z, 0.1, q.r * (0.94 + 0.08 * k), 0.12, 0.5 * (1 - k) * Math.min(1, d.t * 12), d.t * K[0] + d.a, 0.4, 0.5); }
+      const a = Math.min(1, q.t * 14) * (on ? 1 : Math.max(0, 1 - (q.t - q.dur) / 0.22)), g = 0.72 + 0.28 * Math.min(1, q.t * 9), t = q.t * 4.4;
+      if (a > 0) { ring(q.x, q.z, 0.12, q.r * g, 0.1, a, t, 0.25, 1); ring(q.x, q.z, 0.35, q.r * g * K[1], 0.55, a * 0.8, t * 1.15 + 0.4, 0.3, 0.35); ring(q.x, q.z, 0.8, q.r * g * 0.7, 0.75, a * 0.6, t * 1.35 + 0.75, 0.35, 0.2); }
+      q.acc += dt * (on ? 90 : 0); while (q.acc >= 1) { // petals and dust that fly round with it
+        q.acc--; const b = Math.random() * TAU, c = Math.cos(b), s = Math.sin(b), R = q.r * (0.6 + Math.random() * 0.4), sp = 5 + Math.random() * 4, petal = Math.random() < 0.4;
+        this.emit(q.x + c * R, 0.2 + Math.random() * 1.1, q.z + s * R, -s * sp + c, 0.8 + Math.random() * 1.6, c * sp + s, 0.3 + Math.random() * 0.25, petal ? 0.13 : 0.08, petal ? q.color : [0.95, 1, 1], 1);
+      }
+    }
+    r.useMain(); keepIf(this.spins, (q) => q.t < q.dur + 0.55);
+  }
+
   /** Sparks from burning things in the hands (a torch). */
   heldSparks(model, dt) {
     for (const k of ['offHand', 'mainHand']) for (const n of (model.sockets && model.sockets[k] && model.sockets[k].children) || []) for (const e of n.sparks || []) if (Math.random() < dt * (e.rate || 6)) {
-      const p = mat4.transform(n.world, ...e.offset), q = e.spread || 0.1; this.emit(p[0] + (Math.random() - 0.5) * q, p[1], p[2] + (Math.random() - 0.5) * q, 0, e.rise || 1, 0, e.life || 0.5, e.size || 0.1, hexToRgb(e.color || '#ffa63d'), 0);
+      const p = mat4.transform(n.world, ...e.offset), q = e.spread || 0.1; this.emit(p[0] + (Math.random() - 0.5) * q, p[1] - this.gy(p[0], p[2]), p[2] + (Math.random() - 0.5) * q, 0, e.rise || 1, 0, e.life || 0.5, e.size || 0.1, hexToRgb(e.color || '#ffa63d'), 0);
     }
   }
 
@@ -340,7 +360,7 @@ export class Scene {
       }
       return col.map((v) => v * (1 + (jit - 0.5) * 0.12));
     };
-    this.groundColor = (x, z) => colorAt(x, z, 0.5); // v21: dust takes the colour of the ground
+    this.groundColor = (x, z) => { const s = HG && w.heights.slopeAt(x, z); return s ? HG.slopeCol(x, z, s) : HG && w.heights.y(x, z) > 0 ? HG.topCol(x, z) : colorAt(x, z, 0.5); }; // v21: dust takes the colour of the ground
     // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below); v41: cut along smooth lines (terrain.js)
     const D = R.drop, isle = R.shape && R.shape.outside === 'void'; // v39: nothing but the abyss round an island
     const wd = W.depth || 0; // v39: a river that runs deep below its banks
@@ -357,7 +377,9 @@ export class Scene {
     const BANK = wd ? [[0, 0], [0.22, 0.12], [wd * 0.55 + 0.1, 0.2], [wd + 0.2, 0.42]] : [[0, 0], [0.17, 0.2]], bankC = wd ? rockA : cd, bankD = wd ? rockB : cd.map((v) => v * 0.8);
     const bankCol = (x, z, k) => (k ? mixc(bankC, bankD, noise(x * 0.7, z * 0.7 + k * 4)) : mixc(bankC, colorAt(x, z, 0.5), 0.45)).map((v) => v * (k ? 0.92 : 1));
     const waterCol = (x, z, dp) => { const wn = noise(x * 0.25, z * 0.25) * 0.6 + noise(x * 0.7, z * 0.7) * 0.4; return mixc(wsh, mixc(wc1, wc2, wn), dp); };
+    const shade = w.heights ? new Mesh() : null, HG = shade ? highGround(w, { cell, x0: X0, z0: X0, n: NC, at, noise, rgb: hexToRgb, mix: mixc, colour: (x, z) => colorAt(x, z, 0.5), sun: this.r.light.dir }, shade) : null; // v47
     for (let a = 0; a < NC - 1; a++) for (let b = 0; b < NC - 1; b++) {
+      if (HG && HG.cellDone(a, b, at(X0 + a * cell + cell / 2, X0 + b * cell + cell / 2))) continue;
       const x = X0 + a * cell, z = X0 + b * cell, mx = x + cell / 2, mz = z + cell / 2, k = b * NC + a, K = [k, k + 1, k + 1 + NC, k + NC], C = [[x, z], [x + cell, z], [x + cell, z + cell], [x, z + cell]], m = at(mx, mz);
       const v = K.map((q) => fV[q]), vMax = Math.max(...v), vMin = Math.min(...v);
       if (vMax > 0) {
@@ -387,15 +409,16 @@ export class Scene {
       } else if (vMax > -1.1) m.poly(C, 0, v.map(stony)); else m.quad(x, z, x + cell, z + cell, 0, col);
     }
     for (const L of edgeLines(brink, 1.9)) for (let k = 1; k < L.length; k++) rockFace(at((L[k][0] + L[k - 1][0]) / 2, (L[k][1] + L[k - 1][1]) / 2), L[k - 1], L[k], CLIFF, offLand, noise, cliffCol);
+    if (HG) { HG.finish(); this.cliffShade = shade.build(this.r); }
     const firm = (x, z) => Math.max(w.overEdge(x, z), w.shoreAt(x, z));
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
     for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
-      { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7) continue; }
-      const x0 = -h + i * T, z0 = -h + j * T, col = colorAt(x0 + T / 2, z0 + T / 2, 0.5).map((v) => v * 0.93);
+      const up = HG ? w.heights.y(w.tx(i), w.tx(j)) : 0; { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7 || c === 8 || (HG && w.heights.slopeAt(w.tx(i), w.tx(j)))) continue; }
+      const x0 = -h + i * T, z0 = -h + j * T, col = (up ? HG.topCol(x0 + T / 2, z0 + T / 2) : colorAt(x0 + T / 2, z0 + T / 2, 0.5)).map((v) => v * 0.93);
       const L = [[x0 + gl, z0 + gl], [x0 + T - gl, z0 + gl], [x0 + T - gl, z0 + T - gl], [x0 + gl, z0 + T - gl]], q = [...L, [x0 + T / 2, z0 + T / 2]].map((p) => firm(p[0], p[1]));
-      if (Math.max(...q) < -0.25) { mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, 0.012, col); continue; }
+      if (Math.max(...q) < -0.25) { mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, up + 0.012, col); continue; }
       for (const [ax, az] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { // (v41: at a shore or a cliff the checker follows the line)
         const u0 = x0 + (ax ? T / 2 : gl), u1 = x0 + (ax ? T - gl : T / 2), v0 = z0 + (az ? T / 2 : gl), v1 = z0 + (az ? T - gl : T / 2), cut = cutPoly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map((p) => [p[0], p[1], firm(p[0], p[1]) + 0.06]));
         if (cut.a.length > 2) at(x0 + 1, z0 + 1).poly(cut.a, 0.012, col);
@@ -439,7 +462,7 @@ export class Scene {
     // away from the field edge, with a gap where a gate is (its cave mouth sits in the gap)
     if (R.mountains) mountainSkin(w, R.mountains, at, noise, hexToRgb); // v41: one skin of rock instead of columns
     this.wallGeo = walls.build(this.r);
-    chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); ch.ylo = Math.min(0, meshes[k].ylo); ch.yhi = Math.max(9, meshes[k].yhi + 1); });
+    chunks.forEach((ch, k) => { ch.ground = meshes[k].build(this.r); ch.ylo = Math.min(0, meshes[k].ylo); ch.yhi = Math.max(9, meshes[k].yhi + 1) + (w.heights ? w.heights.top : 0); });
     return chunks;
   }
 
@@ -463,7 +486,11 @@ export class Scene {
   /** Screen directions on the ground for the current view: up (away from the viewer) and right. */
   axes() { const a = this.r.yaw; return { up: [-Math.sin(a), -Math.cos(a)], right: [Math.cos(a), -Math.sin(a)] }; }
 
-  groundAt(cx, cy) { return this.r.unprojectGround(cx, cy); }
+  groundAt(cx, cy) {
+    const H = this.world && this.world.heights; if (!H) return this.r.unprojectGround(cx, cy);
+    let y = H.top + 0.01, was = y; for (let k = 0; k <= 16; k++) { y = H.top * (1 - k / 16); const p = this.r.unprojectAt(cx, cy, y); if (H.y(p.x, p.z) >= y - 1e-3) { for (let q = 0; q < 6; q++) { const m = (was + y) / 2, o = this.r.unprojectAt(cx, cy, m); if (H.y(o.x, o.z) >= m) y = m; else was = m; } return this.r.unprojectAt(cx, cy, y); } was = y; }
+    return this.r.unprojectAt(cx, cy, 0);
+  }
 
   /* ------------------------------------------------------------ particles */
 
@@ -472,7 +499,7 @@ export class Scene {
     if (P.n >= MAX_PARTICLES) return;
     if (this.gfx.particles < 1 && Math.random() > this.gfx.particles) return;
     const i = P.n++;
-    P.px[i] = x; P.py[i] = y; P.pz[i] = z; P.vx[i] = vx; P.vy[i] = vy; P.vz[i] = vz;
+    P.px[i] = x; P.py[i] = y + this.gy(x, z); P.pz[i] = z; P.vx[i] = vx; P.vy[i] = vy; P.vz[i] = vz;
     P.life[i] = life; P.max[i] = life; P.size[i] = size; P.grav[i] = grav;
     P.col[i * 3] = col[0]; P.col[i * 3 + 1] = col[1]; P.col[i * 3 + 2] = col[2];
   }
@@ -487,7 +514,7 @@ export class Scene {
   updateParticles(dt) {
     this.updatePuffs(dt);
     this.fx.update(dt);
-    const P = this.parts;
+    const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
       if (P.life[i] <= 0) {
@@ -497,7 +524,8 @@ export class Scene {
       }
       P.vy[i] += P.grav[i] * dt;
       P.px[i] += P.vx[i] * dt; P.py[i] += P.vy[i] * dt; P.pz[i] += P.vz[i] * dt;
-      if (P.py[i] < 0.05) { P.py[i] = 0.05; P.vy[i] *= -0.3; P.vx[i] *= 0.7; P.vz[i] *= 0.7; }
+      const fl = hi ? 0.05 + hi.y(P.px[i], P.pz[i]) : 0.05;
+      if (P.py[i] < fl) { P.py[i] = fl; P.vy[i] *= -0.3; P.vx[i] *= 0.7; P.vz[i] *= 0.7; }
     }
     const Wd = this.world && this.world.region && this.world.region.wind; // v16: wind blowing dust and leaves across the view
     if (Wd && this.gfx.particles > 0) {
@@ -692,6 +720,7 @@ export class Scene {
         }
         case 'counterWave': this.waves = (this.waves || []); this.waves.push({ x: e.x, z: e.z, face: e.face, r: e.r, arc: e.arc * deg, dur: e.time + 0.2, t: 0, seed: Math.floor(Math.random() * 40), color: hexToRgb(e.color || '#bfeee0') }); Sfx.play('swing_heavy', { x: e.x, z: e.z, vol: 0.7 }); break;
         case 'whirlShot': this.burst(e.x, 1.1, e.z, hexToRgb(e.color), 6, 2, 0.35, 0.14); Sfx.play('cast', { x: e.x, z: e.z, vol: 0.4 }); break;
+        case 'spinWind': (this.spins = this.spins || []).push({ pid: e.pid, x: e.x, z: e.z, r: e.r + 0.3, dur: e.dur + 0.1, t: 0, eddies: [{ x: e.x, z: e.z, t: 0, a: 0 }], acc: 0, seed: Math.random() * 40, color: hexToRgb(e.color || '#ffffff').map((c) => c * 0.75 + 0.25) }); break; // v47
         case 'whirlAway': this.burst(e.x, 0.8, e.z, [0.75, 1, 0.5], 14, 3.4, 0.5, 0.16); Sfx.play('dash', { x: e.x, z: e.z, vol: 0.7 }); break;
         case 'heroAtk': {
           const P = w.players.get(e.pid || w.me), sk = data.skills[e.skill], hv = P && this.heroViewFor(P);
@@ -865,6 +894,7 @@ export class Scene {
     const rt = (this.data.game.camera && this.data.game.camera.rotateTime) || 0.3;
     this.r.yaw += (this.yawTarget - this.r.yaw) * Math.min(1, dt / (rt * 0.35));
     if (Math.abs(this.yawTarget - this.r.yaw) < 1e-3) this.r.yaw = this.yawTarget;
+    { const y = this.gy(w.hero.x, w.hero.z); this.r.camY += (y - this.r.camY) * (1 - Math.exp(-dt * 5)); }
     const sh = this.shake * 0.5;
     this.r.setCamera(this.cam.x + (Math.random() - 0.5) * sh, this.cam.z + (Math.random() - 0.5) * sh, this.zoom);
     this.lights.update(dt);
@@ -982,7 +1012,25 @@ export class Scene {
     }
   }
 
-  inView(x, z, m) { const p = this.r.project(x, 0, z); return p[0] > -m && p[0] < this.r.cssW + m && p[1] > -m * 1.5 && p[1] < this.r.cssH + m; }
+  /** v47: is somebody at this spot hidden from the viewer by high ground? */
+  behindHill(x, z) {
+    const H = this.world.heights, a = this.r.yaw, dx = Math.sin(a), dz = Math.cos(a), y = H.y(x, z) + 0.9; if (y > H.top) return false;
+    for (let s = 0.5; s < 6; s += 0.5) if (H.y(x + dx * s, z + dz * s) > y + s * 0.7071) return true; return false; // (the view goes down at 35 degrees)
+  }
+  /** v47: whoever stands behind a cliff shows through it as a coloured shape. Drawn before anybody is, so only the land can hide them. */
+  drawHidden(w) {
+    const r = this.r, gl = r.gl, L = [], see = (model, x, z, c) => { if (model && this.inView(x, z, 60) && this.behindHill(x, z)) L.push([model.root, c]); };
+    for (const P of w.players.values()) if (!P.hero.dead) see(this.heroViewFor(P).model, P.hero.x, P.hero.z, P.pid === w.me ? [0.75, 0.92, 1] : [0.45, 0.75, 1]);
+    for (const v of this.minionViews.values()) see(v.model, v.x, v.z, [0.45, 1, 0.6]); for (const v of this.enemyViews.values()) see(v.model, v.x, v.z, v.e.boss ? [1, 0.25, 0.15] : [1, 0.42, 0.3]);
+    if (!L.length) return; r.useMain(); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.depthFunc(gl.GREATER); gl.enable(gl.STENCIL_TEST); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+    const black = [0, 0, 0], walk = (n, c) => { if (n.mesh && !n.mesh.sheer) r.draw(n.mesh.geo, n.world, black, { glow: 1, flash: c, alpha: 0.78, bend: n.mesh.bend }); for (const q of n.children) walk(q, c); }; for (const [root, c] of L) walk(root, c);
+    gl.disable(gl.STENCIL_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); r.lastGeo = null;
+  }
+  /** v47: how high the ground is at a spot (0 on flat maps). */
+  gy(x, z) { const H = this.world && this.world.heights; return H ? H.y(x, z) : 0; }
+  /** Where on the screen is a spot `y` metres above the ground? */
+  prj(x, y, z) { return this.r.project(x, y + this.gy(x, z), z); }
+  inView(x, z, m) { const p = this.prj(x, 0, z); return p[0] > -m && p[0] < this.r.cssW + m && p[1] > -m * 1.5 && p[1] < this.r.cssH + m; }
 
   /** Draw a node tree. One options object is reused for every mesh (the renderer reads it at once): no closure or
    *  object per mesh per frame (v14). */
@@ -1038,7 +1086,7 @@ export class Scene {
     root.rot[1] = br ? br[1] : 0;
     root.pos[1] = (v.model.rig ? 0 : Math.abs(Math.sin(v.walk)) * 0.07 * v.move) + (v.model.bodyLift || 0); // (jointed models: the hips rise and fall with the steps, see rig.js)
     const m = this._pm || (this._pm = mat4.create());
-    mat4.compose(m, x, extraY, z, 0, -face, 0, scale, scale, scale);
+    mat4.compose(m, x, extraY + this.gy(x, z), z, 0, -face, 0, scale, scale, scale);
     if (flat) updateFlat(flat, m); else { updateWorld(root, m); if (v.model.hangs) hang(v.model, this.time, updateWorld, this.lib.motion && this.lib.motion.hang); }
   }
 
@@ -1050,12 +1098,12 @@ export class Scene {
   poseMonster(v, lift) {
     if (v.model.rig) { this.poseActor(v, v.x, v.z, v.face, v.scale, lift); return; } // v39: figures with knees and elbows (the Bandit Queen) are posed like heroes
     if (!v.flat || v.loading) { v.loading = v.model.loading; v.flat = flatten(v.model.root); } // again while a glTF model is still loading
-    const F = v.flat, L = F.meshes, P = v.pose || (v.pose = { f: -9, t: 0, x: 0, y: 0, z: 0, scale: 0 }), f = this.frameNo;
+    const Y = lift + this.gy(v.x, v.z), F = v.flat, L = F.meshes, P = v.pose || (v.pose = { f: -9, t: 0, x: 0, y: 0, z: 0, scale: 0 }), f = this.frameNo;
     if (F.ready && this.crowded && ((f + v.id) & 1) && P.f === f - 1 && P.scale === v.scale && this.time - P.t < 0.1 && !v.e.boss && !v.act && !(v.windup > 0)) {
-      const dx = v.x - P.x, dy = lift - P.y, dz = v.z - P.z;
+      const dx = v.x - P.x, dy = Y - P.y, dz = v.z - P.z;
       for (let i = 0; i < L.length; i++) { const W = L[i].world; W[12] += dx; W[13] += dy; W[14] += dz; }
     } else { this.poseActor(v, v.x, v.z, v.face, v.scale, lift, F); P.t = this.time; P.scale = v.scale; }
-    P.f = f; P.x = v.x; P.y = lift; P.z = v.z;
+    P.f = f; P.x = v.x; P.y = Y; P.z = v.z;
   }
 
   /** The solid pass for a monster: its flat list of meshes, no walk through the tree. */
@@ -1100,7 +1148,7 @@ export class Scene {
       // gold levels make a tower a little bigger; evolution points a little more, and it glows
       const grow = 1 + Math.min(0.18, lv * 0.006) + (evo ? Math.min(0.22, 0.05 + evo * 0.008) : 0);
       const tm = v.tm || (v.tm = mat4.create());
-      mat4.compose(tm, v.t.x, 0, v.t.z, 0, 0, 0, grow, s * grow, grow);
+      mat4.compose(tm, v.t.x, this.gy(v.t.x, v.t.z), v.t.z, 0, 0, 0, grow, s * grow, grow);
       const eg = evo ? Math.min(0.3, 0.06 + evo * 0.012) : 0;
       const ef = v.flash > 0 ? [0.5, 0.2, 0.2] : eg ? (v.evoTint || (v.evoTint = hexToRgb(v.t.def.color || '#ffd36b').map((c) => c * eg))) : null;
       if (v.kit.base) statics.push({ geo: v.kit.base, m: tm, flash: ef });
@@ -1135,7 +1183,7 @@ export class Scene {
       this.poseActor(v, v.x, v.z, v.face, v.scale, lift);
       if (v.m && v.m.down && v.lie > 0.6 && this.gfx.particles > 0) { // ... with stars going round its head
         const W = v.model.root.world, hy = 1.45, hx = W[4] * hy + W[12], hz = W[6] * hy + W[14], top = W[5] * hy + W[13] + 0.35;
-        for (let k = 0; k < 4; k++) { const a = this.time * 3.2 + k * 1.571; this.emit(hx + Math.cos(a) * 0.5, top + Math.sin(a * 2) * 0.06, hz + Math.sin(a) * 0.5, 0, 0, 0, 0.08, 0.16, [1, 0.9, 0.35], 0); }
+        for (let k = 0; k < 4; k++) { const a = this.time * 3.2 + k * 1.571; this.emit(hx + Math.cos(a) * 0.5, top - this.gy(hx, hz) + Math.sin(a * 2) * 0.06, hz + Math.sin(a) * 0.5, 0, 0, 0, 0.08, 0.16, [1, 0.9, 0.35], 0); }
       }
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? null : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
@@ -1152,9 +1200,10 @@ export class Scene {
       if (this.shadowBatching) (this.shadowBatch || (this.shadowBatch = new InstanceBatch())).reset();
       for (const ch of this.shadowChunks) if (ch.props) this.shadowDraw(ch.props, null); // props just off screen still throw shadows onto it
       for (const q of this.cavViews) if (q.geo) this.shadowDraw(q.geo, null);
+      if (this.cliffShade) this.shadowDraw(this.cliffShade, null); // v47
       for (const q of statics) this.shadowDraw(q.geo, q.m);
       // monsters cast a soft round blob, not a shadow per body part (all the blobs: one instanced draw)
-      for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02, a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
+      for (const a of actors) { if (a.blob) { mat4.compose(m, a.x, 0.02 + this.gy(a.x, a.z), a.z, 0, 0, 0, a.blob, 1, a.blob); this.shadowDraw(this.disc, m); } else this.drawTree(a.root, true); }
       for (const q of this.puffs) if (q.t > 0 && q.eat < 0.7) { const k = q.r * (1 - q.eat * 0.6); mat4.compose(m, q.x, q.y, q.z, 0, 0, 0, k, k, k); this.shadowDraw(this.ball, m); }
       this.drawBirds(m); this.drawCritters(m, true); // v23, v38
       if (this.shadowBatching) r.flushShadow(this.shadowBatch);
@@ -1168,6 +1217,7 @@ export class Scene {
     for (const q of this.cavViews) if (q.geo) this.solidDraw(q.geo, null, [1, 1, 1], q.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
     for (const q of statics) this.solidDraw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
     if (this.batching && r.comic) { r.cut(true); r.flushMain(this.batch); r.cut(false); this.batch.reset(); } // Comic: towers and the campsite open up too
+    if (w.heights) this.drawHidden(w);
     for (const a of actors) if (a.ghost) continue; else if (a.meshes) this.drawMonster(a.meshes, a.flash); else this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
     const ga = this.ghostActors && this.ghostActors !== actors ? this.ghostActors : (this.ghostActors = []); ga.length = 0; for (const a of actors) if (a.ghost) ga.push(a);
 
@@ -1192,7 +1242,7 @@ export class Scene {
     for (const f of this.falls) {
       if (f.t > f.dur || f.t < 0) continue;
       const im = this.model(f.model || 'proj_arrow'), k = f.t / f.dur;
-      mat4.compose(m, f.x, 6 * (1 - k) + 0.3, f.z, 0, 0, -Math.PI / 2, 1, 1, 1);
+      mat4.compose(m, f.x, 6 * (1 - k) + 0.3 + this.gy(f.x, f.z), f.z, 0, 0, -Math.PI / 2, 1, 1, 1);
       updateWorld(im.root, m);
       this.drawTree(im.root, false);
     }
@@ -1200,19 +1250,19 @@ export class Scene {
     for (const q of w.caches || []) {
       if (!this.inView(q.x, q.z, 60)) continue;
       const im = this.model((w.G.caches && w.G.caches.model) || 'cache_chest');
-      mat4.compose(m, q.x, 0.05 + Math.abs(Math.sin(this.time * 2.2 + q.id)) * 0.08, q.z, 0, this.time * 0.6 + q.id, 0, 1, 1, 1);
+      const y0 = this.gy(q.x, q.z); mat4.compose(m, q.x, y0 + 0.05 + Math.abs(Math.sin(this.time * 2.2 + q.id)) * 0.08, q.z, 0, this.time * 0.6 + q.id, 0, 1, 1, 1);
       updateWorld(im.root, m);
       this.drawTree(im.root, false, q.gem ? { flash: hexToRgb((this.data.materials[q.gem] || {}).color || '#ffffff').map((c) => c * 0.35), glow: 0.4 } : null);
       if (q.gem) { // the gem floats above a shining cache
         const mat = this.data.materials[q.gem] || {};
-        mat4.compose(m, q.x, 1.7 + Math.sin(this.time * 3 + q.id) * 0.15, q.z, 0, this.time * 2, 0, 0.32, 0.42, 0.32);
+        mat4.compose(m, q.x, y0 + 1.7 + Math.sin(this.time * 3 + q.id) * 0.15, q.z, 0, this.time * 2, 0, 0.32, 0.42, 0.32);
         this.solidDraw(mat.shape === 'ico' ? this.ico : this.octa, m, hexToRgb(mat.color || '#ffffff'), { glow: 0.8 });
       }
     }
     // drops: coins, stones, gems
     for (const d of w.drops) {
       if ((d.owner && d.owner !== w.me) || !this.inView(d.x, d.z, 40)) continue; // co-op: only your own loot
-      const pop = Math.min(1, d.age / 0.45), y = 0.45 + Math.sin(this.time * 3 + d.id) * 0.07 + Math.sin(pop * Math.PI) * 0.7 * (1 - pop);
+      const pop = Math.min(1, d.age / 0.45), y = this.gy(d.x, d.z) + 0.45 + Math.sin(this.time * 3 + d.id) * 0.07 + Math.sin(pop * Math.PI) * 0.7 * (1 - pop);
       if (d.mat === 'gold') {
         const sz = 0.18 + Math.min(0.14, d.amount * 0.01);
         mat4.compose(m, d.x, y, d.z, this.time * 5 + d.id, 0, Math.PI / 2, sz, sz, sz);
@@ -1239,6 +1289,7 @@ export class Scene {
     // transparent effects
     r.effectsBegin();
     { let n = 0; for (const q of this.swirls || []) if (!q.gate.gone && this.inView(q.x, q.z, 160)) { q.p += ((q.gate.active ? 1 : 0) - q.p) * 0.06; q.t = (q.t || 0) + dt * (1 + q.p * 1.4); r.drawSwirl(q.S, q.m, q.t, q.p); n++; } if (n) r.useMain(); }
+    r.lift(true); // v47
     // gates that will spawn (or are spawning) glow
     for (const g of w.gates) {
       if (!g.active) continue;
@@ -1265,7 +1316,7 @@ export class Scene {
       mat4.compose(m, s.x, 0.18, s.z, 0, -s.face, 0, s.range, 1, s.range);
       r.draw(g, m, s.color, { glow: 1, alpha: 0.5 * (1 - k) });
     }
-    this.drawGuards(m); this.drawWind(m);
+    this.drawGuards(m); this.drawWind(m); this.drawSpins(m);
     for (const q of this.teles) { // boss slam warning: a red disc that fills in
       const k = q.t / q.dur;
       mat4.compose(m, q.x, 0.16, q.z, 0, 0, 0, q.r, 1, q.r);
@@ -1325,8 +1376,10 @@ export class Scene {
       r.draw(this.thinRing, m, v.evoCol || hexToRgb(v.t.def.color || '#ffd36b'), { glow: 1, alpha: Math.min(0.8, 0.3 + evo * 0.02) * (0.75 + 0.25 * Math.sin(this.time * 3 + v.t.id)) });
     }
     // ethereal monsters: see-through, a faint glow of their own
+    r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
+    r.lift(true);
     // selection: tile + range
     this.drawSelection(m);
     if (this.hover && this.hover.ghost && this.hover.ok) { // the tower that a click would build, see-through
@@ -1344,6 +1397,7 @@ export class Scene {
         r.draw(this.arrowGeo, m, [1, 0.45, 0.2], { glow: 0.6, alpha: pulse });
       }
     }
+    r.lift(false);
     r.effectsEnd();
     this.fx.draw();
 
@@ -1353,7 +1407,7 @@ export class Scene {
     const put = (x, y, z, cr, cg, cb, a, s) => { const o = n * 8; buf[o] = x; buf[o + 1] = y; buf[o + 2] = z; buf[o + 3] = cr; buf[o + 4] = cg; buf[o + 5] = cb; buf[o + 6] = a; buf[o + 7] = s; n++; };
     for (let i = 0; i < P.n; i++) { const t = P.life[i] / P.max[i]; put(P.px[i], P.py[i], P.pz[i], P.col[i * 3], P.col[i * 3 + 1], P.col[i * 3 + 2], t * 0.95, P.size[i] * (0.5 + 0.5 * t) * 2.2); }
     for (const p of w.projs) { if (n >= MAX_PARTICLES + 390) break; if (this.fx.on && /arrow/.test(p.model || '')) continue; /* the air lines replace the glow */ const c = hexToRgb(p.color || '#ffffff'); put(p.x, p.y, p.z, c[0], c[1], c[2], 0.8, p.model ? 0.5 : 1.2); }
-    for (const d of w.drops) { if (n >= MAX_PARTICLES + 399 || d.mat === 'gold' || (d.owner && d.owner !== w.me)) continue; const mm = this.data.materials[d.mat]; const c = hexToRgb((mm && mm.color) || '#ffffff'); put(d.x, 0.7, d.z, c[0], c[1], c[2], 0.5 + 0.3 * Math.sin(this.time * 6 + d.id), 1.1); }
+    for (const d of w.drops) { if (n >= MAX_PARTICLES + 399 || d.mat === 'gold' || (d.owner && d.owner !== w.me)) continue; const mm = this.data.materials[d.mat]; const c = hexToRgb((mm && mm.color) || '#ffffff'); put(d.x, 0.7 + this.gy(d.x, d.z), d.z, c[0], c[1], c[2], 0.5 + 0.3 * Math.sin(this.time * 6 + d.id), 1.1); }
     r.drawPoints(buf, n);
     if (r.comic) r.comicEnd();
   }
@@ -1425,7 +1479,7 @@ export class Scene {
   drawChevrons(ctx) {
     const r = this.r;
     for (const q of this.chevrons) {
-      const px = r.project(q.x, 1, q.z), up = r.project(q.x, 2, q.z), m = r.cssH / (2 * r.zoom); // m: pixels in a metre across the view
+      const px = this.prj(q.x, 1, q.z), up = this.prj(q.x, 2, q.z), m = r.cssH / (2 * r.zoom); // m: pixels in a metre across the view
       if (px[0] < -80 || px[0] > r.cssW + 80) continue;
       const rise = px[1] - up[1], foot = px[1] + rise * 0.8;
       for (let i = 0; i < CHEV.n; i++) {
@@ -1452,7 +1506,7 @@ export class Scene {
       if (e.hp >= e.maxHp && !e.elite && !e.ench && !e.def.portal) continue;
       if (this.gfx.healthBars === false && !e.elite && !e.ench && !e.def.portal) continue;
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
-      const [sx, sy] = r.project(v.x, hgt, v.z);
+      const [sx, sy] = this.prj(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
       if (e.boss) continue;
       if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
@@ -1472,13 +1526,13 @@ export class Scene {
     // towers: health when hurt, level stars
     for (const v of this.towerViews.values()) {
       const t = v.t;
-      const [sx, sy] = r.project(t.x, 3.2, t.z);
+      const [sx, sy] = this.prj(t.x, 3.2, t.z);
       if (sx < -40 || sx > r.cssW + 40 || sy < -40 || sy > r.cssH + 40) continue;
       if (t.hp < t.maxHp) this.bar(ctx, sx - 18, sy - 4, 36, 4, t.hp / t.maxHp, '#7fd36b');
       // energy-stone upgrades: a Roman numeral over the tower while your hero is close enough to build
       const sp = Object.values(t.specials).reduce((a, b) => a + b, 0);
       if (sp > 0 && h && !h.dead && w.buildRange && Math.hypot(t.x - h.x, t.z - h.z) <= w.buildRange() + 2) {
-        const txt = roman(sp), [rx, ry] = r.project(t.x, 2.75 + Math.sin(this.time * 2 + t.id) * 0.04, t.z);
+        const txt = roman(sp), [rx, ry] = this.prj(t.x, 2.75 + Math.sin(this.time * 2 + t.id) * 0.04, t.z);
         ctx.save(); ctx.globalAlpha = 0.6;
         ctx.font = `700 ${sp >= 10 ? 10 : 12}px Georgia, serif`; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(8,10,16,0.8)';
         ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
@@ -1487,12 +1541,12 @@ export class Scene {
     this.drawChevrons(ctx);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
-      for (const c of w.caverns) { const [sx, sy] = r.project(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
+      for (const c of w.caverns) { const [sx, sy] = this.prj(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
     }
     // heroes: health, and the names of the other players
     for (const P of w.players.values()) {
       const h = P.hero, hv = this.heroViews.get(P.pid), me = P.pid === w.me;
-      const [sx, sy] = r.project(h.x, h.dead ? 0.9 : ((hv && hv.model.height) || 1.8) * ((hv && hv.grow) || 1) + 0.45, h.z);
+      const [sx, sy] = this.prj(h.x, h.dead ? 0.9 : ((hv && hv.model.height) || 1.8) * ((hv && hv.grow) || 1) + 0.45, h.z);
       if (sx < -60 || sx > r.cssW + 60 || sy < -60 || sy > r.cssH + 60) continue;
       if (!h.dead) this.bar(ctx, sx - 26, sy - 6, 52, 5, h.hp / h.maxHp, me ? '#4ade80' : '#5fb8ff');
       if (!me) {
@@ -1504,14 +1558,14 @@ export class Scene {
     // mercenaries and minions: a health bar when hurt (mercenaries always, with their name)
     for (const v of this.minionViews.values()) {
       const mn = v.m; if (!mn || (!v.merc && mn.hp >= mn.maxHp)) continue;
-      const [sx, sy] = r.project(v.x, (v.model.height || 1.8) * v.scale + 0.35, v.z);
+      const [sx, sy] = this.prj(v.x, (v.model.height || 1.8) * v.scale + 0.35, v.z);
       if (sx < -40 || sx > r.cssW + 40 || sy < -40 || sy > r.cssH + 40) continue;
       this.bar(ctx, sx - 16, sy - 4, 32, 4, mn.hp / mn.maxHp, v.merc ? '#7fd3ff' : '#9be36a');
       if (v.merc && v.name) { ctx.font = font(11); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(v.name, sx, sy - 8); ctx.fillStyle = '#cfeaff'; ctx.fillText(v.name, sx, sy - 8); }
     }
     // floating numbers
     for (const f of this.floaters) {
-      const k = f.age / f.life, [sx, sy] = r.project(f.x, f.y, f.z), oy = -k * 34 - Math.sin(Math.min(1, k * 3) * Math.PI) * 6;
+      const k = f.age / f.life, [sx, sy] = this.prj(f.x, f.y, f.z), oy = -k * 34 - Math.sin(Math.min(1, k * 3) * Math.PI) * 6;
       ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       ctx.font = font(f.size); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,10,16,0.9)';
       ctx.strokeText(f.text, sx + f.dx * k, sy + oy); ctx.fillStyle = f.color; ctx.fillText(f.text, sx + f.dx * k, sy + oy);
@@ -1520,7 +1574,7 @@ export class Scene {
     // gates of the next wave: a marker on the edge of the screen when off-screen
     // north (v12): a small N at the edge of the screen, in the direction of the map's north (−z); Settings → Gameplay
     if (this.gfx.northArrow !== false && w.hero && !w.remoteMenu) {
-      const h = w.hero, [ax, ay] = r.project(h.x, 0, h.z), [bx, by2] = r.project(h.x, 0, h.z - 10);
+      const h = w.hero, [ax, ay] = this.prj(h.x, 0, h.z), [bx, by2] = this.prj(h.x, 0, h.z - 10);
       const a = Math.atan2(by2 - ay, bx - ax), cx = r.cssW / 2, cy = r.cssH / 2, dx = Math.cos(a), dy = Math.sin(a);
       // on an oval well inside the screen edges, so it never hides under the minimap or the corner buttons
       const ex = cx + dx * (r.cssW / 2 - 90), ey = cy + dy * (r.cssH / 2 - 95);
@@ -1533,7 +1587,7 @@ export class Scene {
     if (this.gfx.gateArrows !== false && (w.waveState.phase === 'break' || w.waveState.phase === 'spawning')) {
       for (const g of w.gates) {
         if (!g.active) continue;
-        let [sx, sy] = r.project(g.x, 1, g.z);
+        let [sx, sy] = this.prj(g.x, 1, g.z);
         const inside = sx > 30 && sx < r.cssW - 30 && sy > 70 && sy < r.cssH - 30;
         if (inside) { ctx.font = font(18); ctx.fillStyle = '#ff7a4a'; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.lineWidth = 4; ctx.strokeText('⚠', sx, sy - 30); ctx.fillText('⚠', sx, sy - 30); continue; }
         const cx = r.cssW / 2, cy = r.cssH / 2, dx = sx - cx, dy = sy - cy;

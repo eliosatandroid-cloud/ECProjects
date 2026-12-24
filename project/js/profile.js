@@ -13,12 +13,12 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', pause: 'p' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },
 };
-export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['pause', $n('Pause')]];
+export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['map', $n('Map: small / big / see-through')], ['pause', $n('Pause')]];
 
 /** A node's point limit: none unless the file sets "maxPoints" (skill unlocks are 1). */
 export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : Infinity);
@@ -29,6 +29,7 @@ export function newProfile() {
   return { version: PROFILE_VERSION, name: '', started: false, free: { hero: 0, towers: 0 }, gems: {}, gold: 0, hero: {}, towers: {}, attackForm: {}, skillOrder: {}, inventory: null, classId: 'warrior', unlocked: {}, best: {}, totals: { runs: 0, kills: 0, waves: 0, bestWave: 0 }, settings: { ...DEFAULT_SETTINGS }, last: {} };
 }
 
+let locked = false; // v46: nothing is written any more (see addSaves and deleteSave)
 let memory = null; // when localStorage is blocked (private mode on some phones) progress lives for this session only
 const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -64,7 +65,7 @@ export function newSave() {
 }
 export function useSave(id) { const S = saveList(); if (S.list.some((x) => x.id === id)) { S.current = id; ls.set(SAVES_KEY, S); } }
 export function deleteSave(id) {
-  const S = saveList();
+  const S = saveList(); if (id === S.current) locked = true; // (its page loads again: it must not save itself once more on the way out)
   S.list = S.list.filter((x) => x.id !== id);
   ls.del(SAVE_PREFIX + id);
   if (S.current === id) S.current = S.list.length ? S.list[0].id : null;
@@ -72,6 +73,37 @@ export function deleteSave(id) {
 }
 /** A save's profile without making it current (for the save list). */
 export function peekSave(id) { const p = ls.get(SAVE_PREFIX + id); return p && typeof p === 'object' ? p : null; }
+
+/** v46: every hero on this device and the settings, for a save file (js/savefile.js). p: the hero being played. */
+export function heroSaves(p) {
+  saveProfile(p); const S = saveList(), heroes = [];
+  for (const e of S.list) { const d = e.id === p.saveId ? p : peekSave(e.id); if (d && d.name) heroes.push({ id: e.id, name: d.name, classId: d.classId, created: e.created, last: e.last, data: { ...d, settings: undefined } }); }
+  return { current: S.current, heroes, settings: p.settings };
+}
+/**
+ * v46: puts the heroes of a save file on this device. replace: they take the place of everything here, settings too; else they come beside the
+ * heroes that are here (the same hero in another state is kept twice, exactly the same one is left out). Nothing that was here is removed before
+ * the new ones are safely stored. Returns { added, same, reload } or null when the browser has no room.
+ */
+export function addSaves(g, replace, p) {
+  if (!replace) saveProfile(p);
+  const S = saveList(), old = S.list, fresh = [], wrote = [], plain = (o) => JSON.stringify({ ...o, settings: undefined, saveId: undefined }); let same = 0, cur = null;
+  const room = () => { let id; do id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); while (ls.get(SAVE_PREFIX + id)); return id; };
+  for (const h of g.heroes) {
+    const id = String(h.id).replace(/[^a-z0-9]/gi, '').slice(0, 24) || room(), here = old.some((e) => e.id === id) ? (id === p.saveId ? p : peekSave(id)) : null;
+    if (!replace && here && plain(here) === plain(h.data)) { same++; continue; }
+    const to = here || ls.get(SAVE_PREFIX + id) || fresh.some((e) => e.id === id) ? room() : id;
+    if (!ls.set(SAVE_PREFIX + to, { ...h.data, saveId: to })) { for (const w of wrote) ls.del(SAVE_PREFIX + w); return null; }
+    wrote.push(to); fresh.push({ id: to, name: String(h.data.name || ''), classId: h.data.classId || 'warrior', created: h.created || Date.now(), last: h.last || Date.now() }); if (h.id === g.current) cur = to;
+  }
+  const blank = !p.name && fresh.length > 0, gone = replace ? old : blank ? old.filter((e) => e.id === p.saveId) : []; // an unnamed new hero makes room for the ones that come in
+  const list = [...old.filter((e) => !gone.includes(e)), ...fresh], current = replace || blank ? cur || fresh[0].id : S.current;
+  if (!ls.set(SAVES_KEY, { current, list })) { for (const w of wrote) ls.del(SAVE_PREFIX + w); return null; }
+  for (const e of gone) ls.del(SAVE_PREFIX + e.id);
+  if (replace && g.settings && typeof g.settings === 'object') ls.set(SETTINGS_KEY, g.settings);
+  if (gone.length) locked = true;
+  return { added: fresh.length, same, reload: gone.length > 0 };
+}
 
 export function loadProfile() {
   const S = saveList();
@@ -165,6 +197,7 @@ function migrate(p) {
 }
 
 export function saveProfile(p) {
+  if (locked) return; // the page is about to load again with other saves
   memory = p;
   if (!p.saveId) p.saveId = saveList().current || newSave();
   ls.set(SAVE_PREFIX + p.saveId, p);
@@ -268,14 +301,18 @@ export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, mo
 function apply(acc, stat, mode, v) {
   if (!(stat in acc.base)) acc.base[stat] = 0;
   if (mode === 'mult') acc.mult[stat] = (acc.mult[stat] || 0) + v;
+  else if (mode === 'less') acc.less[stat] = (acc.less[stat] || 1) * (1 - v); // v47: "50% less": every one of them halves what is left
   else acc.add[stat] = (acc.add[stat] || 0) + v;
 }
 
 function finish(acc) {
   const out = {};
   for (const k of Object.keys(acc.base)) out[k] = (acc.base[k] + (acc.add[k] || 0)) * factor(acc.mult[k]);
+  for (const [k, v] of Object.entries(acc.less || {})) if (k === 'critChance') out.critKeep = v; else out[k] *= v; // (crits: the share that is left counts for the whole chance of a hit, see critOf)
   return out;
 }
+/** v47: the chance of a hit after everything that makes crits rarer (Gambler's Charm). */
+export const critOf = (st, c) => (st && st.critKeep !== undefined ? c * st.critKeep : c);
 
 /** v44: does this class shrug off a drawback of such an item? (Warrior: a shield does not make him slower.) */
 export const noPenalty = (cls, item, e) => !!(cls && cls.bonus && item && (cls.bonus.noPenalty || []).includes(item.kind) && e.value < 0 && (e.stat === 'attackSpeed' || e.stat === 'moveSpeed'));
@@ -285,7 +322,7 @@ export function heroStats(data, profile, classId) {
   const cls = data.classes[classId] || Object.values(data.classes)[0];
   const g = data.game || {};
   const base = { ...HERO_DEFAULTS, pickupRadius: (g.hero && g.hero.pickupRadius) || 2.5, cavernHp: (g.cavern && g.cavern.hp) || 1500, startGold: g.startGold || 0, ...(cls ? cls.stats : {}) };
-  const acc = { base, add: {}, mult: {} };
+  const acc = { base, add: {}, mult: {}, less: {} };
   for (const e of ((cls && cls.bonus) || {}).stats || []) apply(acc, e.stat, e.mode, e.value); // v44: what only this class has
   const spent = spentGems(data, profile), whole = {}; // v42
   for (const [slot, it] of Object.entries(heroEquipItems(data, profile, classId))) {
@@ -393,7 +430,7 @@ export const gemsFor = (n) => (n * (n + 1)) / 2;
 export const statGem = (data, stat) => ((itemRules(data).boost || {})[stat] || {}).gem || null;
 export const boostStep = (data, stat) => ((itemRules(data).boost || {})[stat] || {}).perLevel || 0;
 /** Is an item's own bonus really a drawback? (Those cannot be boosted.) */
-export const isDrawback = (s) => (/^(manaCost|attackManaCost)$|[cC]ooldown$|_cooldown$/.test(s.stat) ? s.value > 0 : s.value < 0);
+export const isDrawback = (s) => (/^(manaCost|attackManaCost)$|[cC]ooldown$|_cooldown$/.test(s.stat) ? s.value > 0 : s.value < 0) || s.mode === 'less';
 /** The item's own bonuses that a gem can boost: [{ stat, mode, value, gem, step, lv }]. */
 export function boostable(data, it, gem) {
   const b = data.items[it.base]; if (!b) return [];
@@ -693,11 +730,12 @@ export function mercStats(data, profile, level) {
   const M = ensureMerc(data, profile), def = M && data.mercenaries[M.type]; if (!def) return null;
   const inv = ensureInventory(data, profile), lv = Math.max(1, level || 1), st = { ...def.stats };
   for (const [k, v] of Object.entries(def.perLevel || {})) st[k] = (st[k] || 0) + v * (lv - 1);
-  const add = {}, mult = {}, gems = mercGems(data, profile);
+  const add = {}, mult = {}, less = {}, gems = mercGems(data, profile);
   for (const [id, r] of Object.entries(M.tree || {})) { const n = data.merctree && data.merctree[id]; if (!n || !(r > 0)) continue; for (const e of n.effects || []) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.perPoint * r; else add[e.stat] = (add[e.stat] || 0) + e.perPoint * r; } } // v16: the skill tree
-  for (const uid of Object.values(M.equip || {})) { const it = inv.bag.find((x) => x.uid === uid); for (const e of itemEffects(data, it, gems)) { if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.value; else add[e.stat] = (add[e.stat] || 0) + e.value; } }
+  for (const uid of Object.values(M.equip || {})) { const it = inv.bag.find((x) => x.uid === uid); for (const e of itemEffects(data, it, gems)) { if (e.mode === 'less') less[e.stat] = (less[e.stat] || 1) * (1 - e.value); else if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.value; else add[e.stat] = (add[e.stat] || 0) + e.value; } }
   const out = {};
   for (const k of new Set([...Object.keys(st), ...Object.keys(add), ...Object.keys(mult)])) out[k] = ((st[k] ?? (['damage', 'attackSpeed', 'moveSpeed', 'basicDamage', 'basicRate', 'attackRange'].includes(k) || /^(physical|fire|cold|lightning|poison|arcane|seismic)Damage$/.test(k) ? 1 : 0)) + (add[k] || 0)) * (1 + (mult[k] || 0));
+  for (const [k, v] of Object.entries(less)) if (k === 'critChance') out.critKeep = v; else out[k] = (out[k] || 0) * v;
   const main = inv.bag.find((x) => x.uid === (M.equip || {}).mainHand);
   out.weapon = main ? main.base : null;
   return out;
@@ -829,7 +867,7 @@ export function heroPower(data, profile, classId) {
   for (const [k, v] of Object.entries(st)) { const g = /^gain([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(k); if (g && v > 0 && g[1].toLowerCase() === ty) extra += hit * v; }
   for (const t of ['physical', 'arcane', 'poison', 'fire', 'cold', 'lightning', 'seismic']) { const f = st[t + 'Flat'] || 0; if (f) extra += f * m * (st[t + 'Damage'] || 1); }
   hit += extra;
-  let c = (sk.critChance || 0) + st.critChance + (st.basicCrit || 0) + M.crit; { const B = (data.classes[classId] || {}).bonus, eq = B && B.dualCrit && heroEquip(data, profile, classId); if (eq && eq.mainHand && (data.items[eq.offHand] || {}).slot === 'mainHand') c = Math.max(c, B.dualCrit); }
+  let c = (sk.critChance || 0) + st.critChance + (st.basicCrit || 0) + M.crit; { const B = (data.classes[classId] || {}).bonus, eq = B && B.dualCrit && heroEquip(data, profile, classId); if (eq && eq.mainHand && (data.items[eq.offHand] || {}).slot === 'mainHand') c = Math.max(c, B.dualCrit); } c = critOf(st, c);
   const mul = (sk.critMultiplier || 1.5) + st.critDamage + M.critDmg;
   const hits = sk.type === 'melee' ? (sk.pulses || 1) + (st.extraHits || 0) : (sk.amount || 1) + (st.extraProj || 0);
   const dps = hit * (1 + c * (mul - 1)) * hits * (st.attackSpeed / sk.cooldown / factor(M.cd));

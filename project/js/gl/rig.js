@@ -225,7 +225,7 @@ export function poseRig(model, st, motion) {
   const act = st.act || null, tr = act ? act.anim.tracks : null; let env = 0;
   if (act) { env = clamp(Math.min(act.chain ? 1 : act.t / 0.12, (1 - act.t) / 0.2), 0, 1); env = smooth(env); } // (chain: goes straight on from the blow before)
   const kind = act ? wholeBody(act.anim, st.fresh) : 0, whole = kind === 2, at = (k) => (tr && tr[k] ? sample(tr[k], act.t) : null), root = at('root');
-  const br = Math.sin((t / (Q.time || 3.4)) * TAU) * (1 - (st.lie || 0)) * (1 - 0.75 * mv), front = R.sMain.front === 'R' ? -1 : 1, ds = clamp(st.dash || 0, 0, 1); // front: 1 = left foot ahead
+  const br = Math.sin((t / (Q.time || 3.4)) * TAU) * (1 - (st.lie || 0)) * (1 - 0.75 * mv), front = R.sMain.front === 'R' ? -1 : 1, ds = clamp(st.dash || 0, 0, 1) * (act && act.anim.glide ? 0.15 : 1); // front: 1 = left foot ahead
   const fwd = st.fwd === undefined ? 1 : st.fwd, side = st.side || 0, u = (st.walk || 0) / TAU, duty = W.ground || 0.46, c = Math.cos(TAU * (u - 0.02)) * mv * (fwd < -0.3 ? -1 : 1);
 
   R.narrow = lerp(S.narrow || 0, W.narrow || 0, mv);

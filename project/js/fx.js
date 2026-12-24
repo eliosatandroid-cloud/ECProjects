@@ -77,7 +77,9 @@ export class FxLayer {
   get cfg() { return this.s.data.fx || {}; }
 
   /** o: s (shape), x y z, vx vy vz, g (gravity), drag, s0 s1 (size from, to), h (height / width), c, a, add, dur, delay, rot, vr, mode: undefined (faces you) | 'up' (stands) | 'flat', grow, flick */
-  add(o) { if (this.L.length < MAX) this.L.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, s0: 0.2, h: 1, a: 1, add: 0, dur: 1, rot: 0, vr: 0, seed: R() * 50, ...o, t: -(o.delay || 0) }); }
+  add(o) {
+    if (o.mode !== 'flat' && !o.high) { const S = this.s, y = S.gy(o.x || 0, o.z || 0); if (y || S.world.heights) { o.y = (o.y || 0) + y; o.low = y; if (o.by !== undefined) o.by += S.gy(o.bx, o.bz); } } // v47: on the ground under it (high: it knows its height already)
+    if (this.L.length < MAX) this.L.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, s0: 0.2, h: 1, a: 1, add: 0, dur: 1, rot: 0, vr: 0, seed: R() * 50, ...o, t: -(o.delay || 0) }); }
 
   /** "Particles: Few / Some" in Settings thins the small stuff out. */
   get few() { const q = this.s.gfx.particles; return q < 1 && R() > q; }
@@ -206,7 +208,7 @@ export class FxLayer {
       if (d < 0.05 || d > 6 || !sc.inView(p.x, p.z, 60)) continue;
       const ux = dx / d, uy = dy / d, uz = dz / d, L = pick(f.length), o = f.spread, ox = rnd(-o, o), oy = rnd(-o, o), oz = rnd(-o, o), c = hexToRgb(f.color === 'own' ? p.color || '#ffffff' : f.color), back = rnd(0.1, 0.6);
       const hx = p.x - ux * back + ox, hy = p.y - uy * back + oy, hz = p.z - uz * back + oz;
-      this.add({ s: S.line, mode: 'line', x: hx - ux * L, y: Math.max(0.1, hy - uy * L), z: hz - uz * L, bx: hx, by: Math.max(0.1, hy), bz: hz, w: f.width * rnd(0.6, 1.4), c, a: f.alpha * rnd(0.5, 1), add: 0.25, dur: pick(f.life), shrink: 1 });
+      this.add({ high: true, s: S.line, mode: 'line', x: hx - ux * L, y: Math.max(0.1, hy - uy * L), z: hz - uz * L, bx: hx, by: Math.max(0.1, hy), bz: hz, w: f.width * rnd(0.6, 1.4), c, a: f.alpha * rnd(0.5, 1), add: 0.25, dur: pick(f.life), shrink: 1 });
       if (f.embers && R() < f.embers) this.embers(p.x, p.z, 0.15, 1, 0.8);
     }
     for (const q of sc.falls) if (!q.fxLine && q.t < q.dur) { q.fxLine = 1; for (let i = 0; i < 2; i++) { const x = q.x + rnd(-0.15, 0.15), z = q.z + rnd(-0.15, 0.15), h = rnd(1.4, 3.2); this.add({ s: S.line, mode: 'line', x, y: h + 1.4, z, bx: x, by: 0.3, bz: z, w: 0.05, c: [1, 1, 1], a: 0.5, add: 0.25, dur: 0.36, delay: 0.12, shrink: 1 }); } }
@@ -246,7 +248,7 @@ export class FxLayer {
     // move
     const L = this.L; this.L = [];
     for (const o of L) {
-      o.t += dt; if (o.t >= o.dur) { if (o.tile !== undefined) { const n = this.dustN.get(o.tile) - 1; if (n > 0) this.dustN.set(o.tile, n); else this.dustN.delete(o.tile); this.dustAll--; } if (o.bub) { for (let i = 0; i < 3; i++) this.sparkle(o.x, o.y, o.z, o.c, 0.1, 0.25, rnd(-0.6, 1)); } continue; }
+      o.t += dt; if (o.t >= o.dur) { if (o.tile !== undefined) { const n = this.dustN.get(o.tile) - 1; if (n > 0) this.dustN.set(o.tile, n); else this.dustN.delete(o.tile); this.dustAll--; } if (o.bub) { for (let i = 0; i < 3; i++) this.sparkle(o.x, o.y - (o.low || 0), o.z, o.c, 0.1, 0.25, rnd(-0.6, 1)); } continue; }
       if (o.t > 0) { const d = o.drag ? Math.exp(-o.drag * dt) : 1; o.vx *= d; o.vz *= d; o.vy += o.g * dt; o.x += (o.vx + (o.sway ? Math.sin(o.t * 5 + o.seed) * o.sway * 0.3 : 0)) * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.rot += o.vr * dt; }
       this.L.push(o);
     }
@@ -275,7 +277,7 @@ export class FxLayer {
       }
       if (o.mode === 'arc') {
         const N = 16, sweep = 1 - Math.pow(1 - Math.min(1, k * 1.9), 3), tail = Math.max(0, k * 1.5 - 0.45), a0 = o.face - (o.flip * o.arc) / 2, al = o.a * (1 - Math.max(0, k - 0.45) / 0.55);
-        const pt = (t, rad) => { const an = a0 + o.flip * o.arc * t; return [o.x + Math.cos(an) * rad, Math.max(0.12, o.y + (t - 0.5) * o.tilt * 2), o.z + Math.sin(an) * rad]; };
+        const pt = (t, rad) => { const an = a0 + o.flip * o.arc * t; return [o.x + Math.cos(an) * rad, Math.max(0.12 + (o.low || 0), o.y + (t - 0.5) * o.tilt * 2), o.z + Math.sin(an) * rad]; };
         for (let i = 0; i < N; i++) { const u0 = i / N, u1 = (i + 1) / N, t0 = tail + (sweep - tail) * u0, t1 = tail + (sweep - tail) * u1; if (sweep <= tail) break; this.quad(pt(t0, o.range - o.th), pt(t1, o.range - o.th), pt(t1, o.range), pt(t0, o.range), u0, u1, -1, 1, o, al, k); }
         continue;
       }
@@ -300,5 +302,5 @@ export class FxLayer {
     gl.drawArrays(gl.TRIANGLES, 0, this.n); r.stats.draws++;
     gl.disableVertexAttribArray(3); gl.colorMask(true, true, true, true); gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE); r.lastGeo = null;
   }
-  flat(o, s, al, k) { const c = Math.cos(o.rot) * s, n = Math.sin(o.rot) * s, q = (a, b) => [o.x + a * c - b * n, o.y, o.z + a * n + b * c]; this.quad(q(-1, -1), q(1, -1), q(1, 1), q(-1, 1), -1, 1, -1, 1, o, al, k); }
+  flat(o, s, al, k) { const S = this.s, c = Math.cos(o.rot) * s, n = Math.sin(o.rot) * s, q = (a, b) => { const x = o.x + a * c - b * n, z = o.z + a * n + b * c; return [x, o.y + (S.world.heights ? S.gy(o.x + (x - o.x) * 0.7, o.z + (z - o.z) * 0.7) : 0), z]; }; this.quad(q(-1, -1), q(1, -1), q(1, 1), q(-1, 1), -1, 1, -1, 1, o, al, k); }
 }

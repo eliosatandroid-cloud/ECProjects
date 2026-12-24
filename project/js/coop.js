@@ -409,7 +409,7 @@ export class ClientSession {
     if (o.kind === KIND.towers) { for (const q of o.rows) { const t = w.towers.get(q.id); if (t) { t.hp = q.hp; t.aim = q.aim; } } return; }
     if (o.kind === KIND.projs) {
       const age = Math.min(0.2, Math.max(0, now - C.base - o.t));
-      for (const q of o.rows) { const p = this.shots.get(q.id); if (!p || p.kind === 'lob') continue; const x = q.x + q.vx * age, z = q.z + q.vz * age; p.vx = q.vx; p.vz = q.vz; p.y = q.y; if (Math.hypot(p.x - x, p.z - z) > 2) { p.x = x; p.z = z; } else { p.x += (x - p.x) * 0.5; p.z += (z - p.z) * 0.5; } }
+      for (const q of o.rows) { const p = this.shots.get(q.id); if (!p || p.kind === 'lob') continue; const x = q.x + q.vx * age, z = q.z + q.vz * age; p.vx = q.vx; p.vz = q.vz; p.y = q.y; if (p.ry !== undefined) p.hb = q.y - p.ry; if (Math.hypot(p.x - x, p.z - z) > 2) { p.x = x; p.z = z; } else { p.x += (x - p.x) * 0.5; p.z += (z - p.z) * 0.5; } }
       return;
     }
     const mon = o.kind === KIND.enemies, all = mon ? w.enemies : w.minions, on = (f) => (f ? 1e9 : 0);
@@ -451,9 +451,9 @@ export class ClientSession {
     for (const P of w.players.values()) if (P.pid !== w.me) step(P.hero);
     { const ws = w.waveState; if (ws.timer > 0) ws.timer = Math.max(0, ws.timer - dt); const cd = w.hero.cd; for (const q in cd) if (cd[q] > 0) cd[q] = Math.max(0, cd[q] - dt); for (const P of w.players.values()) if (P.hero.respawn > 0) P.hero.respawn = Math.max(0, P.hero.respawn - dt); }
     for (const p of w.projs) {
-      p.t += dt;
-      if (p.kind === 'lob') { const q = Math.min(1, p.t / p.dur); p.x = p.sx + (p.ex - p.sx) * q; p.z = p.sz + (p.ez - p.sz) * q; p.y = p.sy * (1 - q) + 0.2 * q + p.arc * 4 * q * (1 - q); }
-      else if (p.vx !== undefined) { p.x += p.vx * dt; p.z += p.vz * dt; }
+      p.t += dt; if (w.heights && p.hb === undefined) { p.wire = true; w.aimShot(p); } // v47
+      if (p.kind === 'lob') { const q = Math.min(1, p.t / p.dur); p.x = p.sx + (p.ex - p.sx) * q; p.z = p.sz + (p.ez - p.sz) * q; p.y = p.sy * (1 - q) + 0.2 * q + p.arc * 4 * q * (1 - q) + (w.heights ? p.hb + (p.ht - p.hb) * q : 0); }
+      else if (p.vx !== undefined) { p.x += p.vx * dt; p.z += p.vz * dt; if (w.heights) w.rideShot(p, Math.hypot(p.vx, p.vz) * dt); }
     }
     for (const g of w.grounds) g.t += dt;
     for (const d of w.drops) { if (d.tx !== undefined) { d.x += (d.tx - d.x) * k; d.z += (d.tz - d.z) * k; } d.age += dt; }

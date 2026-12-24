@@ -33,8 +33,12 @@ button { font: inherit; color: inherit; }
 .screen { position: fixed; inset: 0; display: none; flex-direction: column; padding: calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l)); }
 .screen.show { display: flex; }
 .boot-box { margin: auto; text-align: center; }
-.logo-small { font-family: var(--display); font-size: 28px; letter-spacing: 6px; color: var(--gold); }
-#boot-msg { color: var(--muted); margin-top: 10px; max-width: 80vw; white-space: pre-wrap; }
+.logo-small { font-family: Georgia, serif; font-size: clamp(18px, 4.4vw, 28px); letter-spacing: 6px; color: var(--gold); }
+#boot { background: #14171f; z-index: 50; } /* the same look as tools/loader.js, which comes before it */
+.boot-bar { width: min(420px, 70vw); height: 10px; margin: 16px auto 6px; border-radius: 6px; background: #0b0d13; border: 1px solid #3a4256; overflow: hidden; }
+.boot-bar b { display: block; height: 100%; background: linear-gradient(90deg, #e0a43a, #ffe08a); transform-origin: 0 0; transition: transform 0.25s ease-out; }
+#boot-msg { color: var(--muted); font-size: 13px; max-width: 80vw; margin: 0 auto; white-space: pre-wrap; }
+#boot-tip { margin: 14px auto 0; max-width: min(560px, 84vw); min-height: 42px; font-size: 15px; line-height: 1.4; } #boot-tip b { color: var(--gold); margin-right: 6px; }
 .title-wrap { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .logo { font-family: var(--display); font-size: clamp(38px, 8vw, 84px); font-weight: 700; letter-spacing: 0.12em; color: #f4ead2; text-shadow: 0 3px 0 #6b4a1d, 0 6px 22px rgba(0, 0, 0, 0.7); line-height: 0.95; text-align: center; }
 .logo span { display: block; font-size: 0.48em; letter-spacing: 0.62em; color: var(--gold); text-shadow: 0 2px 0 #5a3a10, 0 4px 14px rgba(0, 0, 0, 0.8); margin-left: 0.62em; }
@@ -402,7 +406,11 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .minimap { position: absolute; inset: auto; left: auto; bottom: auto; top: calc(52px + var(--safe-t)); right: calc(70px + var(--safe-r)); width: 112px; height: 112px; border-radius: 12px; background: rgba(10, 12, 18, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); cursor: pointer; touch-action: none; transition: width 0.15s, height 0.15s; }
 .minimap.big { width: 230px; height: 230px; }
 .minimap.hidden { display: none; }
-@media (max-height: 520px) { .minimap { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); width: 92px; height: 92px; } .minimap.big { width: 190px; height: 190px; } }
+/* v47: the see-through map over the whole screen; a small button in the corner takes it away again */
+#hud .minimap.over { top: 0; right: 0; left: 0; bottom: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; pointer-events: none; opacity: 0.86; transition: none; }
+.minimap-tab { position: absolute; inset: auto; left: auto; bottom: auto; top: calc(52px + var(--safe-t)); right: calc(70px + var(--safe-r)); width: 44px; height: 44px; padding: 0; border-radius: 12px; background: rgba(10, 12, 18, 0.55); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 20px; cursor: pointer; touch-action: none; }
+.minimap-tab.hidden { display: none; }
+@media (max-height: 520px) { .minimap { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); width: 92px; height: 92px; } .minimap.big { width: 190px; height: 190px; } .minimap.over { top: 0; right: 0; width: 100%; height: 100%; } .minimap-tab { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); } }
 .learn-row { display: flex; gap: 6px; }
 .learn-row .btn { flex: 1; }
 @media (max-height: 520px), (max-width: 700px) { .node { width: 54px; height: 54px; margin: -27px 0 0 -27px; font-size: 21px; } }
@@ -543,7 +551,7 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .pad-focus { outline: 3px solid #ffd56a !important; outline-offset: 2px; box-shadow: 0 0 14px rgba(255, 213, 106, 0.7) !important; }
 
 /* v12: settings tabs, controller map, HUD button size */
-.set-tabs { margin-bottom: 10px; position: sticky; top: 0; z-index: 2; }
+.set-tabs { margin-bottom: 10px; padding-bottom: 6px; position: sticky; top: 0; z-index: 2; background: #171b26; border-radius: 0 0 10px 10px; }
 .pad-map .padkey { font-size: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; text-align: center; }
 .potions { transform: scale(var(--hud-scale, 1)); transform-origin: left center; }
 
@@ -791,3 +799,26 @@ body.village .vprompt.hidden { display: none; }
 .title-mid .lang-pick { justify-content: center; }
 .cjk .logo span { font-size: 0.5em; }
 .cjk .logo { line-height: 1.12; }
+
+/* v46: slimmer title buttons: all eight (with Mercenary and Install app) fit on a phone without scrolling */
+.title-right .menu { gap: 7px; margin-top: 2px; }
+.title-right .menu .btn.big { padding: 7px 16px; font-size: 16px; line-height: 1.25; }
+@media (max-height: 520px) {
+  .title-right { gap: 4px; padding-bottom: 2px; }
+  .title-right .wallet { gap: 4px; } .title-right .wallet .gem { padding: 1px 7px; font-size: 12px; }
+  .title-right .menu { gap: 5px; }
+  .title-right .menu .btn.big { padding: clamp(3px, calc((100vh - 360px) * 0.09), 7px) 12px; font-size: 14px; border-radius: 9px; }
+  .credit { right: auto; left: 50%; transform: translateX(-50%); }
+}
+@media (max-height: 380px) { /* very low screens: Play and Co-op stay wide, the others stand in pairs */
+  .title-right .menu { display: grid; grid-template-columns: 1fr 1fr; }
+  .title-right .menu .btn.big { padding: 4px 6px; font-size: 13px; } .title-right .menu .btn.big.primary { grid-column: 1 / -1; }
+}
+/* v46: saved game to a file and back */
+.set-row.sv { flex-direction: column; align-items: stretch; gap: 8px; }
+.sv-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sv-lock { font-size: 13px; color: #9fe0a8; } .sv-lock.warn { color: #ffcf7a; }
+.sv-pw { display: inline-flex; gap: 4px; align-items: center; flex: 1 1 250px; max-width: 330px; }
+.sv-pw input, #sv-text { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: #1c2130; color: var(--text); user-select: text; -webkit-user-select: text; }
+.sv-msg ul { margin: 4px 0 8px; padding-left: 20px; } .sv-msg small { margin-top: 6px; }
+.sv-msg.warn { color: #ffb07a; }

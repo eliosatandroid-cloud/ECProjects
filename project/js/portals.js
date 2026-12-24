@@ -27,8 +27,8 @@ export const portalMethods = {
   },
 
   /** What a hero turns on: monsters first, then a portal. */
-  heroTarget(x, z, range, shot) {
-    if (!shot) return this.nearestEnemy(x, z, range) || this.nearestPortal(x, z, range);
+  heroTarget(x, z, range, shot, near) { // near: a blow, which only reaches its own level (v47)
+    if (!shot) return this.nearestEnemy(x, z, range, near && this.heights ? (e) => this.sameLevel(x, z, e.x, e.z) : undefined) || this.nearestPortal(x, z, range);
     const e = this.enemyInSight(x, z, range); if (e) return e; // v41: only what a shot can reach
     const p = this.nearestPortal(x, z, range); return p && this.shotClear(x, z, p.x, p.z, p.r) ? p : null;
   },

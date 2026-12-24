@@ -138,7 +138,7 @@ export const critterMethods = {
   drawCritters(m, shadow) {
     if (!this.wild) return; const draw = (g, c, glow) => { if (shadow) this.shadowDraw(g, m); else this.solidDraw(g, m, c, glow ? { flash: null, glow, alpha: 1 } : null); };
     for (const q of this.wild) {
-      if (q.k === 'firefly' || !this.inView(q.x, q.z, 60)) continue; const y = shadow && q.y > 0.4 ? 0.04 : q.y, s = Math.min(1, q.t * 3, (q.life - q.t) * 3);
+      if (q.k === 'firefly' || !this.inView(q.x, q.z, 60)) continue; const y = (shadow && q.y > 0.4 ? 0.04 : q.y) + this.gy(q.x, q.z), s = Math.min(1, q.t * 3, (q.life - q.t) * 3);
       if (q.k === 'bird' || q.k === 'rabbit') { mat4.compose(m, q.x, y, q.z, 0, -q.a, -(q.peck || 0) + (q.k === 'rabbit' && q.air > 0 ? 0.25 * Math.cos((1 - q.air / q.dur) * Math.PI) : 0), 1.25 * s, 1.25 * s, 1.25 * s); draw(this.critGeo(q.k), q.c, 0.12); if (q.k === 'rabbit' || !q.up) continue; }
       const g = this.critGeo('wing_' + q.k), k = (q.k === 'butterfly' ? 1.45 : q.k === 'bat' ? 1.5 : q.k === 'dragonfly' ? 1.4 : 1.25) * s, w = q.k === 'bird' ? 0.16 : 0, f = q.flap || 0;
       for (const sd of [1, -1]) { wingTurn(m, q, y + w, f * sd, k, sd); draw(g, q.c, q.k === 'bat' ? 0.45 : 0.55); }

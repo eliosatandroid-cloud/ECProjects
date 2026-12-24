@@ -521,3 +521,19 @@ Each file has three parts:
 **Keeping them complete**: every build brings `en.json` up to date with the game and says how many texts each other language misses. `tools/lang_todo.txt` lists them, and also the texts whose English changed after they were translated. A name or description changed in `data/` or with the editors wins over the one in `en.json`; until you build again, players in other languages see the old translation.
 
 **In code**: `$t('Buy for {0}', price)` shows a text; `$n('Head')` marks one that is looked up later with `$t`; `$x('Not enough mana')` is for messages made by the rules in `world.js` and `profile.js`: it stays English inside and `say()` shows it, so co-op players each read their own language. The editors are in English only.
+
+## v46 additions
+
+* **Walk**: `data/motion.json` `"walk"`: `narrow` (0 = the wide stance of the model, 1 = legs straight down; 0.6 now) and `sideways` (how far the feet step out when moving sideways; 0.5 now, 0.8 before) are for every hero and mercenary. `"gaits"` can still give a single model its own: `dancer` (Harlequin), `prowl` (Beastmaster). The Motion panel of the model editor shows it live.
+* **Loading tips**: `"tips"` in `data/lang/en.json` and `data/lang/yue.json`, a plain list each. Add, change or remove lines, then build (and pack for the website). They need not match line by line.
+* **Loading screen**: `tools/loader.js` (while the files arrive, 0-60 %) and `#boot` in `index.html` (while the game starts, 60-100 %). The steps are the `await step(...)` lines in `Game.boot()`, `js/main.js`.
+* **Saved game files**: `js/savefile.js`. Zipped JSON, locked with AES-256-GCM; the key comes from the password (PBKDF2, 150,000 rounds). A forgotten password cannot be recovered, not even by you.
+
+## v47 additions
+
+* **High ground** (`js/heights.js`): a region's `"plateau"`: `height` (metres), `size` (share of half the map), `at` ([x, z] as a share of the half map), `points` / `jag` / `lobes` / `stretch` (the outline, as in `"shape"`), `slopes` (any of `"n"`, `"e"`, `"s"`, `"w"`), `slopeWide` and `slopeLong` (tiles), and colours: `top`, `top2`, `path` (the slopes), `rock`, `rock2`, `bands` (layers of the cliff, top to bottom). `data/regions/mesa.json` is the example. Cliffs are tiles nobody walks on; slopes are tiles where nothing is built. Keep the defended spot (`start`) well outside.
+* **A gate inside the field**: `"gates": { "top": { "at": [0, 0] } }`. `"bossGate": "top"`: only bosses come out of it. `"bossStream": { "every": 5, "count": [2, 3] }`: while a boss lives, packs keep coming out of the other gates.
+* **Props**: `"zone": "cliff"` (rubble at the foot of the cliffs) and `"zone": "slope"` with `"step"` (stones along both sides of the slopes).
+* **Item bonuses**: `"mode": "less"`, `"value": 0.5` = 50% less, multiplied (two of them: a quarter is left). For `critChance` it counts for the whole chance of a hit, whatever it comes from.
+* **Animations**: `"full": true` = played to its end at its own length; `"glide": true` = without the leaning pose of a dash (`spin_dance`).
+* **Map sizes**: setting `minimapSize` (0 small, 1 big, 2 see-through), key `map` (M).

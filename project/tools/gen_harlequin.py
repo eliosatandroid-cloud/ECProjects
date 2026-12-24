@@ -142,4 +142,4 @@ def arm(sd):
 P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.06, 1.378, .056), (.0565, .053, .0575)), SK, .95)  # a healthy figure: chest, ribs, back
 for s in 'LR': hang(P, 'sideLock' + s, .28, hangMax=28)
-save({'id': 'hero_harlequin', 'note': "The anime Harlequin, made by tools/gen_harlequin.py. She stands en pointe. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .32, 'elbow': .262, 'ankle': .64}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})
+save({'id': 'hero_harlequin', 'note': "The anime Harlequin, made by tools/gen_harlequin.py. She stands en pointe. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .32, 'gait': 'dancer', 'elbow': .262, 'ankle': .64}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})

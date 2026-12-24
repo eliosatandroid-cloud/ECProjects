@@ -317,7 +317,7 @@ export const comicMethods = {
       try {
         const ext = gl.getExtension('WEBGL_depth_texture');
         if (!ext || !this.inst) throw new Error('depth textures or instancing missing');
-        const F = { ext, main: program(gl, VS_MAIN, FS_MAIN, ['a_pos', 'a_nrm', 'a_col']), mainI: program(gl, VS_MAIN_I, FS_MAIN_I, ['a_pos', 'a_nrm', 'a_col', 'a_m0', 'a_m1', 'a_m2', 'a_m3', 'a_tint']), shadow: program(gl, this.src.VS_SHADOW, FS_SHADOW, ['a_pos']), shadowI: program(gl, this.src.VS_SHADOW_I, FS_SHADOW, ['a_pos', null, null, 'a_m0', 'a_m1', 'a_m2', 'a_m3']), post: program(gl, VS_POST, FS_POST, ['a_pos']), puff: program(gl, VS_PUFF, FS_PUFF, ['a_pos', null, null, 'a_i0', 'a_i1', 'a_i2']) };
+        const F = { src: { VS_MAIN, FS_MAIN, FS_SHADOW }, ext, main: program(gl, VS_MAIN, FS_MAIN, ['a_pos', 'a_nrm', 'a_col']), mainI: program(gl, VS_MAIN_I, FS_MAIN_I, ['a_pos', 'a_nrm', 'a_col', 'a_m0', 'a_m1', 'a_m2', 'a_m3', 'a_tint']), shadow: program(gl, this.src.VS_SHADOW, FS_SHADOW, ['a_pos']), shadowI: program(gl, this.src.VS_SHADOW_I, FS_SHADOW, ['a_pos', null, null, 'a_m0', 'a_m1', 'a_m2', 'a_m3']), post: program(gl, VS_POST, FS_POST, ['a_pos']), puff: program(gl, VS_PUFF, FS_PUFF, ['a_pos', null, null, 'a_i0', 'a_i1', 'a_i2']) };
         F.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, F.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         F.ibuf = gl.createBuffer(); F.idata = new Float32Array(12 * 400);
         // a smooth ball: an icosahedron split twice
@@ -335,7 +335,7 @@ export const comicMethods = {
     if (!this.classic) this.classic = { main: this.main, mainI: this.mainI, shadow: this.shadow, shadowI: this.shadowI }; // the original shaders, untouched
     const S = look === 'classic' ? this.classic : this.fx;
     this.main = S.main; this.mainI = S.mainI; this.shadow = S.shadow; this.shadowI = S.shadowI; this.lastGeo = null;
-    this.look = look; this.comic = look !== 'classic';
+    this.look = look; this.comic = look !== 'classic'; if (this.hgt) this.useHeights();
     return look;
   },
 

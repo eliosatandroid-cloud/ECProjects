@@ -1,0 +1,40 @@
+{
+  "id": "dust_jackal",
+  "name": "Dust Jackal",
+  "model": "monster_dust_jackal",
+  "scale": 1.1,
+  "radius": 0.42,
+  "hp": 24,
+  "speed": 4.3,
+  "focus": "hero",
+  "aggro": 9,
+  "description": "Hunts in packs on the plain round the Mesa. Quick, and it leaps back out of reach after a bite.",
+  "attack": {
+    "type": "melee",
+    "damage": 7,
+    "range": 1.2,
+    "cooldown": 0.75,
+    "windup": 0.2,
+    "sound": "stab",
+    "color": "#ffd9a0"
+  },
+  "skills": [
+    {
+      "type": "hop",
+      "name": "Leap back",
+      "text": "Jumps away from a hero who comes too near.",
+      "cooldown": 6,
+      "first": 4,
+      "windup": 0.12,
+      "near": 2.2,
+      "force": 11,
+      "color": "#ffd9a0"
+    }
+  ],
+  "gold": [
+    2,
+    4
+  ],
+  "xp": 7,
+  "cost": 1.4
+}

@@ -2,7 +2,7 @@
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
-import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify } from './profile.js'; // v42
+import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
 import { WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
@@ -13,6 +13,8 @@ import { cleanCode, qrSvg, scanQR } from './net.js';
 import { $t, $n, say, notesOf, orList, andList, langList, langCode, saveLang } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
+import { addSaves } from './profile.js';
+import { makeSave, openSave, cleanPassword } from './savefile.js'; // v46
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
@@ -76,6 +78,7 @@ export class UI {
   bind() {
     document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => this.show(b.dataset.go)));
     document.querySelectorAll('.lang-pick').forEach((el) => { el.innerHTML = `<span>🌐</span>${this.langSelect()}`; this.wireLang(el); });
+    document.querySelectorAll('[data-saves]').forEach((b) => b.addEventListener('click', () => { this.setTab = 'saves'; this.show('settings'); }));
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(1, this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
@@ -396,6 +399,11 @@ export class UI {
     ctx.save(); edge(); ctx.fillStyle = g.color || '#556'; ctx.fill(); ctx.clip();
     if (r.drop) { const d = s * (0.5 - (r.drop.at || 0) / 2), a = { n: [ox, oy, s, d], s: [ox, oy + s - d, s, d], w: [ox, oy, d, s], e: [ox + s - d, oy, d, s] }[r.drop.side]; ctx.fillStyle = r.drop.valley || '#4a6a42'; ctx.fillRect(...a); }
     const wc = (r.water && r.water.color2) || '#2e6a8c';
+    if (r.plateau) { // v47: high ground, its cliffs and slopes
+      const C = r.plateau, R0 = (C.size || 0.44) * h, Q = outline({ points: 13, jag: 0.12, ...C }, rand).P, cx = mx + (C.at || [0, 0])[0] * h, cy = my + (C.at || [0, 0])[1] * h, ring = (d) => { ctx.beginPath(); Q.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](cx + x * R0, cy + y * R0 + d)); ctx.closePath(); };
+      ring(6); ctx.fillStyle = C.rock2 || '#8a4630'; ctx.fill(); ring(0); ctx.fillStyle = C.top || '#cf9a5e'; ctx.fill(); ctx.strokeStyle = C.rock || '#b5673f'; ctx.lineWidth = 3; ctx.stroke();
+      for (const q of C.slopes || ['n', 'e', 'w']) { const [a, b] = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[q], u = R0 * 0.72, v = R0 * 1.38, wd = R0 * 0.15; ctx.fillStyle = C.path || '#c79a68'; ctx.fillRect(Math.min(cx + a * u, cx + a * v) - (b ? wd : 0), Math.min(cy + b * u, cy + b * v) - (a ? wd : 0), a ? v - u : wd * 2, b ? v - u : wd * 2); }
+    }
     if (r.pools) { ctx.fillStyle = wc; for (const [px, py, pr] of [[0.3, 0.32, 0.08], [0.7, 0.3, 0.06], [0.7, 0.68, 0.09], [0.32, 0.72, 0.06]]) { ctx.beginPath(); ctx.ellipse(ox + px * s, oy + py * s, pr * s, pr * s * 0.7, 0, 0, Math.PI * 2); ctx.fill(); } }
     if (r.river) { ctx.fillStyle = wc; ctx.fillRect(ox, my - s * 0.075, s, s * 0.15); ctx.fillStyle = '#c4beb0'; ctx.fillRect(mx - s * 0.035, my - s * 0.09, s * 0.07, s * 0.18); }
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; const dens = (r.props || []).filter((p) => p.zone === 'inside' && p.blocks).reduce((a, p) => a + (p.density || 0), 0);
@@ -403,7 +411,7 @@ export class UI {
     ctx.restore(); edge(); ctx.strokeStyle = isle ? '#8a6ae0' : 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.stroke();
     if ((r.rows || []).length) { const zz = my + (r.start || [0, 0])[1] * h; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
     // where they come from, what you defend
-    const pts = (r.defendPoints ? r.defendPoints.map((q) => q.at) : [r.start || [0, 0]]).map((p) => [mx + p[0] * h, my + p[1] * h]), G = Object.values(r.gates || {}).map(hit);
+    const pts = (r.defendPoints ? r.defendPoints.map((q) => q.at) : [r.start || [0, 0]]).map((p) => [mx + p[0] * h, my + p[1] * h]), G = Object.values(r.gates || {}).map((q) => (Array.isArray(q) ? hit(q) : hit(q.at)));
     ctx.strokeStyle = 'rgba(255,120,80,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
     for (const [gx, gy] of G) { const [cx, cy] = pts.slice().sort((a, b) => Math.hypot(a[0] - gx, a[1] - gy) - Math.hypot(b[0] - gx, b[1] - gy))[0]; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(cx, cy); ctx.stroke(); }
     ctx.setLineDash([]);
@@ -452,7 +460,7 @@ export class UI {
       let v = st[k]; if (v === undefined || MASTERY_STAT.test(k)) return ''; // (the masteries have their own lines below)
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
       if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
-      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' || k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
+      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(critOf(st, v) * 100).toFixed(1)}%` : k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
       return `<span>${n}</span><span>${v}</span>`;
     }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
       let o = '';
@@ -494,6 +502,7 @@ export class UI {
     const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$|^(convert|gain)[A-Z]|CritPower$|^(armourPierce|pierce)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
+    if (e.mode === 'less') return $t('{0} less {1}', `${Math.round(v * 1000) / 10}%`, statName(e.stat).replace(/ ×$/, '')); // v47
     return `${v < 0 ? '−' : '+'}${s} ${statName(e.stat).replace(/ ×$/, '')}`;
   }
   /** v19: a skill's tags (Spell, Attack, Area, Cold...) and, for damaging skills, its crit and ailments with the points spent. */
@@ -508,7 +517,7 @@ export class UI {
     const P = this.P, D = this.data;
     const pts = (k) => { let v = 0; for (const m of Object.values(D.skilltree)) if (m.branch === sk.id) for (const e of m.effects || []) if (e.stat === `skill_${sk.id}_${k}`) v += e.perPoint * (P.hero[m.id] || 0); return v; };
     const st = heroStats(D, P, P.classId), MA = mastery(st, sk), bits = [];
-    if (sk.damage) bits.push($t('crit {0}% × {1}', (((sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1), ((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)));
+    if (sk.damage) bits.push($t('crit {0}% × {1}', (critOf(st, (sk.critChance || 0) + (st.critChance || 0) + pts('crit') + MA.crit) * 100).toFixed(1), ((sk.critMultiplier || 1.5) + (st.critDamage || 0) + pts('critDamage') + MA.critDmg).toFixed(2)));
     const ail = 1 + MA.ail;
     if (sk.slow) bits.push($t('chills {0}% for {1}s', Math.round(sk.slow.amount * 100), (sk.slow.duration * ail * (1 + pts('chill'))).toFixed(1)));
     if (sk.freeze) bits.push($t('{0}% to freeze for {1}s', Math.round(Math.min(1, sk.freeze.chance + pts('freezeChance')) * 100), (sk.freeze.duration * ail * (1 + pts('freezeDuration'))).toFixed(1)));
@@ -1066,7 +1075,7 @@ export class UI {
         ['effects', $t('Effects'), 'select', [['basic', $t('Basic')], ['full', $t('Full')]], $t('Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.')],
         ['lines', $t('Comic outlines'), 'select', [['off', $t('Off')], ['soft', $t('Soft')], ['normal', $t('Normal')], ['bold', $t('Bold')]]],
         ['brightness', $t('Comic brightness'), 'select', [[0.84, $t('Low')], [1, $t('Normal')], [1.18, $t('High')], [1.38, $t('Very high')]]],
-        ['minimap', $t('Minimap'), 'check', '', $t('The whole map in the corner. Tap it to make it bigger.')],
+        ['minimap', $t('Minimap'), 'check', '', $t('The whole map in the corner. Tap it: bigger, then a see-through map over the screen, then small again.')],
         ['minimapNorth', $t('North on the minimap'), 'check', '', $t('An N on the minimap\'s edge (the map turns with the camera).')],
         ['showGrid', $t('Show the tile grid under the mouse'), 'check'],
         ['hudScale', $t('Battle button size'), 'select', [[0.85, $t('Small')], [1, $t('Normal')], [1.15, $t('Large')], [1.3, $t('Extra large')]]],
@@ -1088,6 +1097,7 @@ export class UI {
         ['padRumble', $t('Controller vibration'), 'check', '', $t('A short rumble when your hero is hit (where the browser supports it).')],
         ['padDeadzone', $t('Stick dead zone'), 'select', [[0.1, $t('Small')], [0.2, $t('Normal')], [0.3, $t('Large')]]],
       ]],
+      saves: [`💾 ${$t('Saved game')}`, []],
       other: [$t('Other'), [
         ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region and difficulty can be picked.')],
       ]],
@@ -1113,11 +1123,12 @@ export class UI {
         [$t('LT / L2'), $t('Health potion')], [$t('RT / R2'), $t('Mana potion')], [$t('D-pad ← →'), $t('Turn the view')], [$t('D-pad ↑'), $t('Next wave')], [$t('D-pad ↓'), $t('Repair all')], [$t('Back / Select'), $t('Build mode (A builds in front of you, LB / RB pick the tower, B leaves)')],
         [$t('Start / Options'), $t('Pause')], [$t('In menus'), $t('Stick or D-pad moves, A presses, B goes back')]].map(([b, a]) => `<span>${a}</span><b class="padkey">${b}</b>`).join('')}</div></div>`;
     }
+    if (tab === 'saves') html += this.savesHtml();
     if (tab === 'other') html += `<div class="set-row"><label>${$t('Reset all progress')}<small>${$t('Deletes every gem, tree point and record of this hero in this browser.')}</small></label><button class="btn danger" id="reset-btn">${$t('Reset')}</button></div>`;
     html += '</div>';
     $('settings-body').innerHTML = html;
     $('settings-body').querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { this.setTab = b.dataset.stab; this.renderSettings(); }));
-    this.wireLang($('settings-body'));
+    this.wireLang($('settings-body')); if (tab === 'saves') this.wireSaves();
     $('settings-body').querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
       const k = el.dataset.k;
       S[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && Number.isNaN(Number(el.value)) ? el.value : Number(el.value);
@@ -1141,6 +1152,68 @@ export class UI {
       this.game.applySettings();
       this.renderSettings();
     });
+  }
+
+  /* ------------------------------------------------------------ v46: saved game to a file and back */
+
+  savesHtml() {
+    const busy = this.settingsReturn === 'pause', n = saveList().list.filter((e) => e.name || (e.id === this.P.saveId && this.P.name)).length;
+    const pw = (id) => `<span class="sv-pw"><input id="${id}" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${$t('Password (up to 20 characters)')}"><button class="btn tiny" data-eye="${id}" title="${$t('Show or hide the password')}">👁</button></span>`;
+    return `<div class="set-row sv"><label>${$t('Export saved game')}<small>${$t('All your heroes ({0}) with their gems, trees, items and opened maps, and your settings, in one file. Keep it safe, or take it to another device. Any password works; empty means no password. A forgotten password cannot be recovered.', n)}</small></label>
+      <div class="sv-line">${pw('sv-pw1')}<button class="btn primary" id="sv-file">${$t('⬇ Save file')}</button><button class="btn" id="sv-copy">${$t('📋 Copy as text')}</button></div><div id="sv-lock" class="sv-lock"></div></div>
+      <div class="set-row sv"><label>${$t('Import saved game')}<small>${busy ? $t('Not during a battle: do it from the title screen.') : $t('Pick a save file (or paste its text), type its password and press Open. You then choose what happens to the heroes on this device.')}</small></label>
+      ${busy ? '' : `<div class="sv-line"><button class="btn" id="sv-pick">${$t('📂 Choose file')}</button><button class="btn" id="sv-paste">${$t('📋 Paste text')}</button>${pw('sv-pw2')}<button class="btn primary" id="sv-open">${$t('Open')}</button><input id="sv-in" type="file" class="hidden"></div>
+      <textarea id="sv-text" class="hidden" rows="2" spellcheck="false" placeholder="${$t('Paste the text of the save here')}"></textarea><div id="sv-msg" class="sv-msg"></div>`}</div>`;
+  }
+
+  wireSaves() {
+    const root = $('settings-body'), ver = this.data.game.version || '', msg = (s, bad) => { $('sv-msg').innerHTML = s; $('sv-msg').classList.toggle('warn', !!bad); $('sv-msg').scrollIntoView({ block: 'nearest' }); };
+    root.querySelectorAll('.sv-pw input').forEach((el) => el.addEventListener('input', (e) => { if (!e.isComposing && el.value !== cleanPassword(el.value)) el.value = cleanPassword(el.value); })); // (counted in characters, not in bytes)
+    const lock = () => { const on = $('sv-pw1').value.length > 0; $('sv-lock').classList.toggle('warn', !on); $('sv-lock').textContent = on ? $t('🔒 Encrypted with this password: without it, neither the file nor the copied text can be read or imported.') : $t('⚠ No password: anyone who has the file or the copied text can import it.'); }; // v47
+    lock(); $('sv-pw1').addEventListener('input', () => setTimeout(lock));
+    root.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => { const el = $(b.dataset.eye); el.type = el.type === 'text' ? 'password' : 'text'; }));
+    const make = async (b) => { b.disabled = true; try { return await makeSave(this.P, ver, $('sv-pw1').value); } catch (e) { console.warn('save file:', e); this.toast($t('The save could not be made'), e.message, 4); return ''; } finally { b.disabled = false; } };
+    $('sv-file').addEventListener('click', async (e) => {
+      const text = await make(e.currentTarget); if (!text) return;
+      const d = new Date(), two = (x) => String(x).padStart(2, '0'), name = `HTM-save-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.txt`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      this.toast($t('Saved game exported'), $t('{0} is in your downloads. If no file appears, use "Copy as text".', name), 5);
+    });
+    $('sv-copy').addEventListener('click', async (e) => {
+      const text = await make(e.currentTarget); if (!text) return; let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { /* old browser */ } t.remove(); }
+      this.toast(ok ? $t('Copied') : $t('The browser does not allow copying'), ok ? $t('Paste it into a note or a message to yourself.') : $t('Use "Save file".'), 4);
+    });
+    if (!$('sv-pick')) return;
+    let text = '';
+    const open = async () => {
+      if (!$('sv-text').classList.contains('hidden')) text = $('sv-text').value;
+      if (!text.trim()) { msg($t('Choose a file or paste the text first.'), true); return; }
+      msg($t('Opening…')); let g; const pass = $('sv-pw2').value;
+      try { g = await openSave(text, pass); } catch (e) {
+        msg(e.message === 'password' ? (pass ? $t('Wrong password, or the file is damaged.') : $t('This save has a password: type it and press Open.')) : e.message === 'newer' ? $t('This save is from a newer version of the game: update the game first.') : $t('This is not a saved game of Heroes, Towers, Monsters.'), true); return;
+      }
+      this.saveChoice(g, msg);
+    };
+    $('sv-open').addEventListener('click', open); $('sv-pw2').addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+    $('sv-pick').addEventListener('click', () => $('sv-in').click());
+    $('sv-in').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('sv-text').classList.add('hidden'); text = f.size > 2e7 ? '-' : await f.text(); open(); });
+    $('sv-paste').addEventListener('click', async () => { const t = $('sv-text'); t.classList.remove('hidden'); try { t.value = await navigator.clipboard.readText(); open(); } catch (e) { t.focus(); this.toast($t('Paste it into the box (long-press, Paste)'), '', 2); } });
+  }
+
+  /** What is in the opened save, and what to do with it. */
+  saveChoice(g, msg) {
+    const D = this.data, here = saveList().list.filter((e) => e.name || (e.id === this.P.saveId && this.P.name)).length, day = String(g.made || '').slice(0, 10);
+    msg(`<b>${$t('Saved on {0}, game version {1}:', esc(day), esc(g.version || '?'))}</b><ul>${g.heroes.map((h) => `<li>${esc(h.data.name || '?')} · ${esc((D.classes[h.data.classId] || {}).name || '?')} · ${$t('best wave {0}', Number((h.data.totals || {}).bestWave) || 0)}</li>`).join('')}</ul>
+      <div class="sv-line"><button class="btn primary" id="sv-add">${here ? $t('Add to my heroes') : $t('Load')}</button>${here ? `<button class="btn danger" id="sv-over">${$t('Replace everything here')}</button>` : ''}</div>${here ? `<small>${$t('Add: the heroes here stay as they are. Replace: all heroes on this device ({0}) and the settings are deleted first.', here)}</small>` : ''}`);
+    const go = (replace) => {
+      const r = addSaves(g, replace, this.P);
+      if (!r) { msg($t('There is no room for it in this browser. Nothing was changed.'), true); return; }
+      if (r.reload) { location.reload(); return; }
+      this.show('saves'); this.toast($t('Heroes added: {0}', r.added), r.same ? $t('{0} were here already, exactly the same.', r.same) : '', 4);
+    };
+    $('sv-add').addEventListener('click', () => go(!here));
+    if ($('sv-over')) $('sv-over').addEventListener('click', () => { if (confirm($t('Delete all heroes on this device ({0}) and load those of the save ({1}) instead? This cannot be undone.', here, g.heroes.length))) go(true); });
   }
 
   /* ------------------------------------------------------------ the village (v13): merchant, wizard, tavern */

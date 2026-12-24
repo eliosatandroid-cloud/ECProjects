@@ -13,39 +13,44 @@ import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
 import { iconText } from './icon.js';
-import { $t, $x, useLang, andList } from './lang.js';
+import { $t, $x, useLang, andList, tips } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
+/** v46: the loading bar. Each step of boot() moves it, then lets the browser draw it before the next piece of work. */
+const step = (x) => { $('boot-bar').style.transform = `scaleX(${Math.max(x, window.__boot || 0)})`; window.__boot = Math.max(x, window.__boot || 0); return new Promise((r) => { const t = setTimeout(r, 60); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }, 0)); }); };
 
 class Game {
   async boot() {
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
-    this.data = await loadData();
+    await step(0.62); this.data = await loadData();
     if (this.data.warnings.length) console.warn('[data]', this.data.warnings.join('\n'));
     this.dataHash = hashData(this.data); // co-op: both devices must have the same game data
     useLang(this.data); // v45: names and descriptions in the player's language (after the hash: co-op players may use different languages)
+    if (!window.__tip) { const T = tips(); if (T.length) $('boot-tip').append(Object.assign(document.createElement('b'), { textContent: $t('Tip') }), T[Math.floor(Math.random() * T.length)]); } // (the website's loader shows it earlier)
+    await step(0.7);
     this.mode = 'solo'; this.session = null;
     this.profile = loadProfile();
     if (this.profile.started) ensureInventory(this.data, this.profile);
     renameItems(this.data, this.profile);
     this.scene = new Scene($('gl'), $('overlay'));
-    this.scene.setData(this.data);
+    await step(0.76); this.scene.setData(this.data);
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
     this.input = new Input($('gl'), $('stick'));
     this.pads = new Gamepads(this); // controllers (v12)
     this.input.onKey = (k, e) => this.key(k, e);
     this.input.onWheel = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
-    this.preview = new Preview(this.data);
+    await step(0.8); this.preview = new Preview(this.data);
     this.itemIcons = new ItemIcons(this.data);
     this.buildMode = null;
-    this.ui = new UI(this);
-    this.minimap = new Minimap($('minimap'), this);
+    await step(0.84); this.ui = new UI(this);
+    this.minimap = new Minimap($('minimap'), this, $('minimap-tab'));
     this.state = 'menu';
     this.world = null;
     this.applySettings();
-    const firstRegion = Object.values(this.data.regions).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+    await step(0.9); const firstRegion = Object.values(this.data.regions).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
     this.previewRegion((this.profile.last.region && this.data.regions[this.profile.last.region]) ? this.profile.last.region : firstRegion.id, !!this.profile.last.night && nightOpen(this.data, this.profile, this.data.regions[this.profile.last.region]));
+    await step(1);
     this.ui.show('title');
     this.ui.checkInviteLink();
     if (this.profile.refunded) { // v5 reset the skill trees once (new damage types and gems)
@@ -353,6 +358,7 @@ class Game {
       else if (k === K.nextWave) this.callEarly();
       else if (k === K.build) this.toggleBuild();
       else if (k === K.repair) this.repairAll();
+      else if (k === (K.map || 'm')) this.minimap.cycle();
       else if (k === 'escape' && this.ui.panelSel) this.ui.closePanel();
       else if (k === K.pause || k === 'escape') this.pause();
       else if (k === '+' || k === '=') this.scene.zoomBy(1 / 1.1);
@@ -505,7 +511,7 @@ class Game {
         this.ui.toast($t('Wave {0} boss beaten!', e.wave), opens.length ? $t('New area{0} on the map: {1}. Keep going, or head home.', opens.length > 1 ? 's' : '', andList(opens.map((r) => r.name))) : $t('Well fought!'), 5);
       }
       if (e.k === 'leave') this.ui.toast($t('{0} left the game', e.name), $t('Their towers stay: anyone may now upgrade or sell them'), 3);
-      if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast($t('A shining cache holds a {0}!', m.name || $t('gem')), $t('Monsters are after it too: find the ✦ on the minimap and get there first'), 3.2), 2600); }
+      if (e.k === 'cacheSpawn' && e.gem) { const m = this.data.materials[e.gem] || {}; this.cacheToastT = w.t; setTimeout(() => this.ui.toast($t('A shining cache holds a {0}!', m.name || $t('gem')), $t('Monsters are after it too: find the jewel on the minimap and get there first'), 3.2), 2600); }
       else if (e.k === 'cacheSpawn' && this.cacheToastT !== w.t) { this.cacheToastT = w.t; setTimeout(() => this.ui.toast($t('Treasure cache spotted'), $t('Find the ✦ on the minimap and grab it'), 2.4), 2600); }
       if (e.k === 'gemStolen') { const m = this.data.materials[e.mat] || {}; this.ui.toast($t('A monster grabbed the {0}!', m.name || $t('gem')), $t('It is running for a gate (gold dot on the minimap): catch it before it gets away!'), 3); }
       if (e.k === 'gemEscaped') { const m = this.data.materials[e.mat] || {}; this.ui.toast($t('The thief got away with the {0}', m.name || $t('gem')), $t('Faster next time!'), 2.4); }

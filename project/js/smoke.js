@@ -11,7 +11,7 @@ export const smokeMethods = {
   puff(x, y, z, o) {
     if (!this.r.comic || this.puffs.length >= 380) return;
     if (this.gfx.particles < 1 && Math.random() > this.gfx.particles) return;
-    this.puffs.push({ x, y, z, vx: 0, vy: 0.5, vz: 0, r0: 0.2, r1: 0.7, dur: 1, c0: [1, 1, 1], hot0: 0, from: 0.3, ...o, c: [1, 1, 1], r: 0.01, eat: 0, hot: 0, t: -(o.delay || 0), seed: Math.random() * 60 });
+    this.puffs.push({ x, y: y + this.gy(x, z), z, vx: 0, vy: 0.5, vz: 0, r0: 0.2, r1: 0.7, dur: 1, c0: [1, 1, 1], hot0: 0, from: 0.3, ...o, c: [1, 1, 1], r: 0.01, eat: 0, hot: 0, t: -(o.delay || 0), seed: Math.random() * 60 });
   },
 
   /** A cloud: n puffs thrown outwards from a spot. */
@@ -53,7 +53,7 @@ export const smokeMethods = {
       // a dash leaves a trail, clouds of poison / fire / frost keep boiling, and campfires smoke
       for (const P of w.players.values()) {
         const h = P.hero, lx = h.smX === undefined ? h.x : h.smX, lz = h.smZ === undefined ? h.z : h.smZ, vx = (h.x - lx) / dt, vz = (h.z - lz) / dt; h.smX = h.x; h.smZ = h.z;
-        if (!(h.dashT > 0 || h.pdash > 0) || h.dead || Math.hypot(vx, vz) > 60) continue;
+        if (!(h.dashT > 0 || h.pdash > 0) || h.dead || (this.spins && this.spins.some((q) => q.pid === P.pid)) || Math.hypot(vx, vz) > 60) continue;
         for (let i = 0; i < 2; i++) this.puff(h.x + (Math.random() - 0.5) * 0.4, 0.3, h.z + (Math.random() - 0.5) * 0.4, { vx: -vx * 0.06, vz: -vz * 0.06, vy: 0.5, r0: 0.22, r1: 0.6 + Math.random() * 0.25, dur: 1 + Math.random() * 0.4, c0: [1, 1, 1], c1: [0.88, 0.9, 1], from: 0.25 });
       }
       for (const g of w.grounds) {
@@ -83,7 +83,7 @@ export const smokeMethods = {
   /** The actors scenery opens up for: the hero, mercenaries and the nearest monsters. */
   findCuts() {
     const w = this.world, B = this.cutBuf, h = w.hero; let n = 0;
-    const add = (x, z, r) => { if (n < 8) { B[n * 4] = x; B[n * 4 + 1] = 0.85; B[n * 4 + 2] = z; B[n * 4 + 3] = r; n++; } };
+    const add = (x, z, r) => { if (n < 8) { B[n * 4] = x; B[n * 4 + 1] = 0.85 + this.gy(x, z); B[n * 4 + 2] = z; B[n * 4 + 3] = r; n++; } };
     if (!h.dead) add(h.x, h.z, 1.55);
     for (const v of this.minionViews.values()) if (v.merc && n < 3) add(v.x, v.z, 1.3);
     // the nearest few on screen, kept in order as we go: no list of everyone and no sorting (v22)

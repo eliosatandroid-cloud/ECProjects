@@ -135,9 +135,9 @@ export const foeMethods = {
   /** A monster's blast hurts everything on the players' side. */
   foeBlast(x, z, r, dmg, type, e, quiet) {
     if (this.over) return; if (!quiet) this.emit({ k: 'boom', x, z, r, color: (this.G.damageColors || {})[type] || '#ffb070', small: true }); const at = { x, z };
-    for (const P of this.players.values()) if (!P.hero.dead && inR(P.hero, at, r + P.hero.r)) this.damageHero(P, dmg, type, x, z);
-    for (const t of [...this.towers.values()]) if (inR(t, at, r + 0.8)) this.damageTower(t, dmg, type, e, true);
-    for (const m of [...this.minions.values()]) if (!m.down && inR(m, at, r + m.r)) this.damageMinion(m, dmg, type);
+    for (const P of this.players.values()) if (!P.hero.dead && inR(P.hero, at, r + P.hero.r) && this.sameLevel(x, z, P.hero.x, P.hero.z)) this.damageHero(P, dmg, type, x, z);
+    for (const t of [...this.towers.values()]) if (inR(t, at, r + 0.8) && this.sameLevel(x, z, t.x, t.z)) this.damageTower(t, dmg, type, e, true);
+    for (const m of [...this.minions.values()]) if (!m.down && inR(m, at, r + m.r) && this.sameLevel(x, z, m.x, m.z)) this.damageMinion(m, dmg, type);
     for (const c of this.caverns) if (this.distTo(x, z, { kind: 'cavern', c }) < r) this.damageCavern(dmg, c);
   },
 };

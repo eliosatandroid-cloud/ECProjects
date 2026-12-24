@@ -1,0 +1,380 @@
+{
+  "id": "mesa",
+  "order": 13,
+  "campaign": 13,
+  "name": "Mesa",
+  "music": "woods_loop.mid",
+  "description": "Test level. Barren and wide: your camp lies on the plain at the foot of a great table of red rock. Nobody climbs its cliffs, but three slopes lead up. Monsters keep coming out of the portals on the plain; the boss wakes in the portal on top and comes down to you.",
+  "map": {
+    "x": 43.5,
+    "y": 51,
+    "label": [
+      0,
+      -3
+    ]
+  },
+  "linkFrom": "rocky_plains",
+  "size": {
+    "base": 104,
+    "perDifficulty": 4,
+    "max": 136,
+    "perPlayer": 8
+  },
+  "clearRadius": 3.5,
+  "start": [
+    0,
+    0.74
+  ],
+  "defend": {
+    "model": "campfire_camp",
+    "name": "Campsite",
+    "short": "campsite"
+  },
+  "shape": {
+    "points": 17,
+    "jag": 0.07
+  },
+  "border": {
+    "set": "rocks_tan",
+    "step": 2.1
+  },
+  "onward": true,
+  "plateau": {
+    "height": 3.4,
+    "size": 0.42,
+    "points": 15,
+    "jag": 0.1,
+    "lobes": [
+      [
+        3,
+        0.05
+      ]
+    ],
+    "slopes": [
+      "n",
+      "e",
+      "w"
+    ],
+    "slopeWide": 3,
+    "slopeLong": 6,
+    "rock": "#a8502f",
+    "rock2": "#742f20",
+    "bands": [
+      "#d39a63",
+      "#b4602f",
+      "#dca873",
+      "#8f4329",
+      "#c07040",
+      "#7d3a28"
+    ],
+    "top": "#bc8054",
+    "top2": "#a86d46",
+    "path": "#cba27a"
+  },
+  "bossGate": "top",
+  "bossStream": {
+    "every": 5,
+    "count": [
+      2,
+      3
+    ]
+  },
+  "ground": {
+    "color": "#b9a27c",
+    "color2": "#cdb78c",
+    "edge": "#7a5534",
+    "dirt": "#9c8058"
+  },
+  "sky": "#e6bd8c",
+  "light": {
+    "sky": "#ffe6c8",
+    "bounce": "#8a5a34",
+    "sun": "#fff0d0",
+    "sunDir": [
+      -0.55,
+      0.8,
+      0.32
+    ],
+    "ambient": 0.64,
+    "sunStrength": 0.86
+  },
+  "wind": {
+    "dir": [
+      0.9,
+      0.25
+    ],
+    "speed": 5,
+    "rate": 16,
+    "color": "#e6cfa6"
+  },
+  "gates": {
+    "top": {
+      "at": [
+        0,
+        -0.02
+      ]
+    },
+    "w": [
+      -1,
+      0.18
+    ],
+    "e": [
+      1,
+      0.18
+    ],
+    "nw": [
+      -0.75,
+      -1
+    ],
+    "ne": [
+      0.75,
+      -1
+    ]
+  },
+  "patterns": [
+    {
+      "name": "One road",
+      "weight": 4,
+      "mode": "random",
+      "sets": [
+        [
+          "w"
+        ],
+        [
+          "e"
+        ],
+        [
+          "nw"
+        ],
+        [
+          "ne"
+        ]
+      ]
+    },
+    {
+      "name": "Both sides",
+      "weight": 3,
+      "minWave": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "e"
+        ],
+        [
+          "nw",
+          "ne"
+        ]
+      ]
+    },
+    {
+      "name": "Three roads",
+      "weight": 2,
+      "minWave": 6,
+      "mode": "random",
+      "pick": 3,
+      "sets": [
+        [
+          "w",
+          "e",
+          "nw",
+          "ne"
+        ]
+      ]
+    },
+    {
+      "name": "Stampede",
+      "weight": 1,
+      "minWave": 11,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "e",
+          "nw",
+          "ne"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "dust_jackal",
+      "weight": 5
+    },
+    {
+      "type": "grunt",
+      "weight": 3
+    },
+    {
+      "type": "crab",
+      "weight": 2
+    },
+    {
+      "type": "bandit_archer",
+      "weight": 1.5,
+      "minWave": 3
+    },
+    {
+      "type": "spitter",
+      "weight": 1.5,
+      "minWave": 2
+    },
+    {
+      "type": "brute",
+      "weight": 1.2,
+      "minWave": 4
+    }
+  ],
+  "bosses": [
+    "redstone_colossus"
+  ],
+  "gems": {
+    "topaz": 3,
+    "ruby": 2.5,
+    "onyx": 2,
+    "diamond": 1.5,
+    "emerald": 1,
+    "sapphire": 1,
+    "amethyst": 1
+  },
+  "critters": {
+    "bird": 3,
+    "butterfly": 1
+  },
+  "props": [
+    {
+      "scene": [
+        "giant_bones",
+        "wagon",
+        "last_stand",
+        "lost_camp"
+      ],
+      "count": [
+        2,
+        3
+      ]
+    },
+    {
+      "set": "outcrops_tan",
+      "footprint": [
+        2,
+        2
+      ],
+      "count": [
+        2,
+        4
+      ],
+      "jitter": 0.08
+    },
+    {
+      "set": "cacti",
+      "zone": "inside",
+      "density": 0.016,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        2
+      ]
+    },
+    {
+      "set": "rocks_tan",
+      "zone": "inside",
+      "density": 0.018,
+      "blocks": true,
+      "scale": [
+        0.8,
+        1.15
+      ],
+      "jitter": 0.15,
+      "cluster": [
+        1,
+        3
+      ]
+    },
+    {
+      "set": "rocks_tan",
+      "zone": "slope",
+      "step": 1.5,
+      "scale": [
+        0.26,
+        0.42
+      ],
+      "jitter": 0.15
+    },
+    {
+      "set": "rocks_tan",
+      "zone": "cliff",
+      "density": 0.045,
+      "blocks": false,
+      "scale": [
+        0.55,
+        0.95
+      ],
+      "jitter": 0.15
+    },
+    {
+      "set": "dry_bits",
+      "zone": "inside",
+      "density": 0.05,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.15
+      ],
+      "jitter": 0.12,
+      "patch": [
+        1,
+        3
+      ],
+      "spread": 1.6
+    },
+    {
+      "set": "relics",
+      "zone": "inside",
+      "density": 0.006,
+      "blocks": false,
+      "scale": [
+        0.95,
+        1.1
+      ],
+      "jitter": 0.12
+    },
+    {
+      "model": "bones",
+      "zone": "inside",
+      "density": 0.006,
+      "blocks": false,
+      "scale": [
+        0.8,
+        1.2
+      ],
+      "jitter": 0.1
+    },
+    {
+      "set": "rocks_tan",
+      "zone": "outside",
+      "count": 70,
+      "scale": [
+        0.9,
+        1.7
+      ],
+      "jitter": 0.18
+    },
+    {
+      "set": "cacti",
+      "zone": "outside",
+      "count": 44,
+      "scale": [
+        0.8,
+        1.3
+      ],
+      "jitter": 0.18
+    }
+  ]
+}

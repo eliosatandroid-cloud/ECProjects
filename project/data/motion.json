@@ -2,9 +2,10 @@
  "_readme": "v30: how heroes and mercenaries stand, breathe and walk (js/gl/rig.js). Lengths in metres, angles in degrees, times in seconds. arm: [out from the body, inwards, forwards]; elbow: how far it is bent; swing: how much the arm swings when walking (1 = freely); level: 1 = the weapon keeps its angle to the ground however the arm moves; tilt: turns it on top of that; front: which foot is ahead (L, or R for bows); carry (v36): two-handed things held in front of the body: at = where the item's origin is (forwards, up from the shoulders, to the right), tilt = [to the right, forwards, turned about its length], right / left = the points of the item (its own space) the hands go to; an item file may have its own \"carry\". grip2: where the second hand holds the weapon (in the item's own space).",
  "stand": { "ahead": 0.19, "behind": 0.17, "wide": 0.015, "sink": 0.045, "heel": 14, "lean": 7, "turn": 12 },
  "breathe": { "time": 3.2, "rise": 0.026, "chest": 1, "arms": 1.6 },
- "walk": { "stride": 0.46, "ground": 0.46, "lift": 0.2, "bob": 0.04, "sink": 0.055, "lean": 11, "twist": 8, "arms": 30, "elbow": 45 },
+ "walk": { "stride": 0.46, "ground": 0.46, "lift": 0.2, "bob": 0.04, "sink": 0.055, "lean": 11, "twist": 8, "arms": 30, "elbow": 45, "narrow": 0.6, "sideways": 0.5 },
  "gaits": {
   "_readme": "v35: ways of walking for single models (model file: \"rig\": { \"gait\": \"prowl\" }). Each may change any number of \"stand\" and \"walk\". narrow: 0..1, how far the legs come in from the wide stance of the model; sideways: how far the feet step to the side when walking sideways.",
+  "dancer": { "walk": { "narrow": 1, "sideways": 0.8 } },
   "prowl": { "stand": { "ahead": 0.31, "behind": 0.31, "wide": 0, "sink": 0.11, "heel": 24, "lean": 15, "turn": 18, "narrow": 0.95 }, "walk": { "stride": 0.56, "lift": 0.15, "bob": 0.025, "sink": 0.13, "lean": 21, "twist": 11, "narrow": 1, "sideways": 0.4 } }
  },
  "hang": { "spring": 8.5, "tip": 0.62, "damp": 0.34, "gravity": 0.75, "left": 0.85, "air": 0.105, "flutter": 1, "breeze": 1, "max": 74, "ahead": 34, "inward": 7, "turn": 0.45 },

@@ -1,0 +1,79 @@
+{
+  "id": "redstone_colossus",
+  "name": "Redstone Colossus",
+  "tier": "boss",
+  "model": "monster_redstone_colossus",
+  "scale": 1.85,
+  "radius": 1.3,
+  "hp": 1500,
+  "traits": [
+    "rocky",
+    "armoured",
+    "tough"
+  ],
+  "speed": 1.45,
+  "armour": 25,
+  "knockbackResist": 1,
+  "focus": "cavern",
+  "aggro": 5,
+  "description": "It sleeps in the portal on top of the Mesa. Awake, it hurls boulders down at your towers and comes down one of the slopes.",
+  "attack": {
+    "type": "melee",
+    "damage": 30,
+    "range": 2.8,
+    "cooldown": 2.8,
+    "windup": 0.9,
+    "sound": "swing_heavy",
+    "color": "#ffb27a",
+    "arc": 160,
+    "anim": [
+      "golem_slam"
+    ]
+  },
+  "slam": {
+    "radius": 4,
+    "damage": 1.5,
+    "cooldown": 9,
+    "windup": 1.1,
+    "color": "#ffb27a",
+    "type": "seismic"
+  },
+  "skills": [
+    {
+      "type": "bomb",
+      "name": "Boulder",
+      "text": "Throws a boulder up to 15 m, over cliffs too: at a tower if it can, and everything within 2.4 m is hurt.",
+      "cooldown": 7,
+      "first": 3,
+      "windup": 0.8,
+      "range": 15,
+      "radius": 2.4,
+      "speed": 11,
+      "damage": 0.8,
+      "model": "proj_redstone",
+      "color": "#ffb27a",
+      "damageType": "seismic",
+      "anim": [
+        "golem_slam"
+      ]
+    },
+    {
+      "type": "call",
+      "name": "Pack call",
+      "text": "Calls 2 Dust Jackals to its side (at most 6 of its own at once).",
+      "cooldown": 16,
+      "first": 9,
+      "windup": 0.9,
+      "who": "dust_jackal",
+      "count": 2,
+      "max": 6,
+      "color": "#ffd9a0"
+    }
+  ],
+  "gold": [
+    65,
+    85
+  ],
+  "xp": 210,
+  "cost": 0
+}

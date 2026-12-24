@@ -21,7 +21,8 @@
 <div id="dim"></div>
 
 <!-- loading -->
-<div id="boot" class="screen show"><div class="boot-box"><img class="boot-ic" src="icons/logo-128.png" alt=""><div class="logo-small">HEROES · TOWERS · MONSTERS</div><div id="boot-msg">Loading…</div></div></div>
+<div id="boot" class="screen show"><div class="boot-box"><img class="boot-ic" src="icons/logo-128.png" alt=""><div class="logo-small">HEROES · TOWERS · MONSTERS</div><div class="boot-bar"><b id="boot-bar"></b></div><div id="boot-msg">Loading…</div><div id="boot-tip"></div></div></div>
+<script>document.getElementById('boot-bar').style.transform = `scaleX(${window.__boot || 0.05})`; if (window.__tip) document.getElementById('boot-tip').append(Object.assign(document.createElement('b'), { textContent: window.__tip[0] }), window.__tip[1]);</script>
 
 <!-- title -->
 <div id="title" class="screen">
@@ -54,7 +55,7 @@
 
 <!-- new player: name and starting class -->
 <div id="newplayer" class="screen">
-  <div class="topbar"><h2>Welcome, commander</h2><div class="lang-pick"></div><button class="btn big primary np-go" id="np-go">Continue ▶</button></div>
+  <div class="topbar"><h2>Welcome, commander</h2><button class="btn tiny" data-saves>💾 Import saved game</button><div class="lang-pick"></div><button class="btn big primary np-go" id="np-go">Continue ▶</button></div>
   <div class="np-body">
     <div class="np-left">
       <div class="preview-box big" id="np-preview"></div>
@@ -164,7 +165,7 @@
 <!-- settings -->
 <!-- save files: one hero each -->
 <div id="saves" class="screen">
-  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Heroes</h2><button class="btn primary" id="save-new">＋ New hero</button></div>
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Heroes</h2><button class="btn" data-saves>💾 Export / import</button><button class="btn primary" id="save-new">＋ New hero</button></div>
   <div class="saves-list" id="saves-list"></div>
   <div class="muted" style="margin-top:8px">Each hero is its own save: class, gems, skill trees, tower trees, inventory and unlocked regions. A hero keeps its class; for another class, start a new hero. Settings are shared.</div>
 </div>
@@ -176,6 +177,7 @@
 
 <!-- in-game HUD -->
 <div id="hud" class="hidden">
+  <canvas class="minimap" id="minimap" title="Map (tap: small, big, see-through)"></canvas>
   <button class="corner left" id="rot-left" title="Rotate view (Q)"><span>⟲</span><small class="key">Q</small></button>
   <button class="corner right" id="rot-right" title="Rotate view (E)"><span>⟳</span><small class="key">E</small></button>
   <div class="hud-top">
@@ -196,7 +198,7 @@
     <div class="bars"><div class="hp"><i id="hud-hp"></i><span id="hud-hp-txt"></span></div><div class="mp"><i id="hud-mp"></i><b class="res" id="hud-mp-res"></b><span id="hud-mp-txt"></span></div><div class="xp"><i id="hud-xp"></i></div></div>
   </div>
   <div class="team hidden" id="hud-team"></div>
-  <canvas class="minimap" id="minimap" title="Minimap (tap to make it bigger)"></canvas>
+  <button class="minimap-tab hidden" id="minimap-tab" title="Map (tap: small, big, see-through)"><span class="ic" data-pic="pin"></span></button>
   <div class="potions">
     <button class="pot hp" id="pot-hp" title="Health potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="heart"></span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
     <button class="pot mana" id="pot-mana" title="Mana potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="mana"></span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>

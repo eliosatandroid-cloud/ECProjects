@@ -39,7 +39,7 @@ async function sync(files) {
   const { buildData } = await import('file://' + path.join(ROOT, 'js/data.js'));
   const own = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(files).filter(([k]) => !k.startsWith('lang/') && k !== '__pics')))), src = dataTexts(buildData(own));
   fs.mkdirSync(DIR, { recursive: true });
-  const old = json(path.join(DIR, 'en.json'), {}), { en: seen = {}, late: lateOf = {} } = json(SEEN, {}), en = { code: 'en', name: 'English', order: 1, ui: {}, data: {} };
+  const old = json(path.join(DIR, 'en.json'), {}), { en: seen = {}, late: lateOf = {} } = json(SEEN, {}), en = { code: 'en', name: 'English', order: 1, ui: {}, data: {}, tips: old.tips || [] };
   for (const k of uiTexts()) en.ui[k] = (old.ui || {})[k] || k;
   // a text changed in data/ since the last build wins; otherwise what stands in en.json does
   for (const [k, v] of Object.entries(src)) en.data[k] = old.data && old.data[k] && seen[k] === v ? old.data[k] : v;
@@ -54,6 +54,7 @@ async function sync(files) {
     for (const [k, v] of Object.entries(src)) { const tr = (L.data || {})[k]; if (tr && ((seen[k] && seen[k] !== v) || was[k] === tr)) { now[k] = tr; late.push(`data: ${k} = ${v}`); } } // (stays on the list until its translation changes)
     lateOf[f] = now;
     console.log(`language ${L.name || f}: ${Object.keys(en.ui).length + Object.keys(en.data).length} texts, ${miss.length} not translated${late.length ? `, ${late.length} changed in English since` : ''}`);
+    if ((L.tips || []).length < en.tips.length) todo.push(`# ${f}: ${en.tips.length - (L.tips || []).length} loading tips fewer than in English ("tips")`, '');
     if (miss.length) todo.push(`# ${f}: not translated yet (shown in English)`, ...miss, ''); if (late.length) todo.push(`# ${f}: the English changed, please check`, ...late, '');
   }
   fs.writeFileSync(path.join(__dirname, 'lang_todo.txt'), (todo.join('\n') || 'Nothing to do: every language is complete.') + '\n');

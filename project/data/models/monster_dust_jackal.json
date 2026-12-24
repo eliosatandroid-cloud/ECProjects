@@ -1,0 +1,100 @@
+{
+  "id": "monster_dust_jackal",
+  "note": "The Mesa's own beast: a lean desert dog with big ears and a dark saddle.",
+  "base": "minion_wolf",
+  "recolor": {
+    "#7fa6c6": "#8a5a34",
+    "#8fb6d6": "#c08a4e",
+    "#a8c8e2": "#dcae72",
+    "#e8f6ff": "#ffe14a",
+    "#9cbcd8": "#7a4c2c"
+  },
+  "parts": [
+    {
+      "name": "saddle",
+      "pos": [
+        -0.04,
+        0.72,
+        0
+      ],
+      "shape": "box",
+      "size": [
+        0.66,
+        0.06,
+        0.26
+      ],
+      "color": "#5b3826"
+    },
+    {
+      "name": "bigEarL",
+      "pos": [
+        0.5,
+        1.0,
+        -0.11
+      ],
+      "rot": [
+        -14,
+        0,
+        -6
+      ],
+      "shape": "cone",
+      "radius": 0.075,
+      "height": 0.34,
+      "detail": 4,
+      "color": "#c08a4e"
+    },
+    {
+      "name": "bigEarR",
+      "pos": [
+        0.5,
+        1.0,
+        0.11
+      ],
+      "rot": [
+        14,
+        0,
+        -6
+      ],
+      "shape": "cone",
+      "radius": 0.075,
+      "height": 0.34,
+      "detail": 4,
+      "color": "#c08a4e"
+    },
+    {
+      "name": "ruff",
+      "pos": [
+        0.36,
+        0.8,
+        0
+      ],
+      "shape": "ico",
+      "radius": 0.2,
+      "scale": [
+        0.8,
+        0.7,
+        1
+      ],
+      "facet": true,
+      "color": "#5b3826"
+    },
+    {
+      "name": "tailTip",
+      "pos": [
+        -0.74,
+        0.62,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "shape": "cone",
+      "radius": 0.07,
+      "height": 0.24,
+      "detail": 5,
+      "color": "#5b3826"
+    }
+  ]
+}

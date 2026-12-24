@@ -24,7 +24,7 @@ export class Input {
     this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
       const k = e.key.toLowerCase();
       if (this.capture) { e.preventDefault(); const f = this.capture; this.capture = null; f(k); return; }
       if (!e.repeat && this.onKey(k, e) === true) { e.preventDefault(); return; } // taken by a menu (the level-up grid)

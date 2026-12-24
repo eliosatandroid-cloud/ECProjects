@@ -6,7 +6,32 @@
   "critters": {
     "_readme": "v38: small animals (looks only). max: the most at once near the camera; every: seconds between two arrivals of a kind. Which kinds and how many: \"critters\" in a region's file; at night \"night.look.critters\".",
     "max": 14,
-    "every": { "butterfly": [2, 7], "dragonfly": [2, 6], "bird": [6, 16], "rabbit": [10, 24], "firefly": [0.6, 2], "bat": [7, 18] }
+    "every": {
+      "butterfly": [
+        2,
+        7
+      ],
+      "dragonfly": [
+        2,
+        6
+      ],
+      "bird": [
+        6,
+        16
+      ],
+      "rabbit": [
+        10,
+        24
+      ],
+      "firefly": [
+        0.6,
+        2
+      ],
+      "bat": [
+        7,
+        18
+      ]
+    }
   },
   "ambience": {
     "_readme": "Shadows from the sky (looks only): clouds = strength 0..1, cloudSize = metres of one blotch, cloudSpeed = metres a second; birds: a flock of birds every birdEvery [from, to] seconds. A region's own \"ambience\" changes these; \"ambience\": false = no open sky.",
@@ -67,8 +92,28 @@
     "weakAttack": 0.4,
     "manaCostPerPoint": 0.05,
     "maxDodge": 0.75,
-    "block": {"_readme": "v43, js/block.js: time: how long a block can be held (s); cooldown after it; perfect: the first moment, in which nothing gets through; slow: how much slower the hero walks; arc: degrees covered; mana: for each blocked hit; less: the share of a hit each way of blocking stops.", "time": 2, "cooldown": 5, "perfect": 0.25, "slow": 0.8, "arc": 120, "maxArc": 300, "mana": 1, "less": {"shield": 0.8, "dual": 0.8, "two": 0.75, "one": 0.5}},
-    "back": {"_readme": "v42: a shield or bow on the back: slow = how much slower the hero walks while it is in the hands, time = how long after a skill it stays there (a normal attack puts it away sooner, but not before min).", "slow": 0.35, "time": 1.5, "min": 0.55}
+    "block": {
+      "_readme": "v43, js/block.js: time: how long a block can be held (s); cooldown after it; perfect: the first moment, in which nothing gets through; slow: how much slower the hero walks; arc: degrees covered; mana: for each blocked hit; less: the share of a hit each way of blocking stops.",
+      "time": 2,
+      "cooldown": 5,
+      "perfect": 0.25,
+      "slow": 0.8,
+      "arc": 120,
+      "maxArc": 300,
+      "mana": 1,
+      "less": {
+        "shield": 0.8,
+        "dual": 0.8,
+        "two": 0.75,
+        "one": 0.5
+      }
+    },
+    "back": {
+      "_readme": "v42: a shield or bow on the back: slow = how much slower the hero walks while it is in the hands, time = how long after a skill it stays there (a normal attack puts it away sooner, but not before min).",
+      "slow": 0.35,
+      "time": 1.5,
+      "min": 0.55
+    }
   },
   "cavern": {
     "model": "cavern",
@@ -373,10 +418,45 @@
     "monsterDamage": 1,
     "look": {
       "sky": "#22304e",
-      "light": { "sky": "#90a8ea", "bounce": "#2f3a58", "sun": "#b9caff", "sunDir": [0.45, 0.8, 0.5], "ambient": 0.6, "sunStrength": 0.5 },
-      "dark": { "light": 0.5, "lamps": 1.6, "monsters": 0.13, "hero": { "color": "#cfc6b8", "r": 4.6, "power": 0.5 }, "tower": { "color": "#ffc27a", "r": 3.2, "power": 0.5 }, "shot": { "r": 3, "power": 0.9 } },
-      "ambience": { "birds": false, "clouds": 0.35 },
-      "critters": { "firefly": 9, "bat": 2 }
+      "light": {
+        "sky": "#90a8ea",
+        "bounce": "#2f3a58",
+        "sun": "#b9caff",
+        "sunDir": [
+          0.45,
+          0.8,
+          0.5
+        ],
+        "ambient": 0.6,
+        "sunStrength": 0.5
+      },
+      "dark": {
+        "light": 0.5,
+        "lamps": 1.6,
+        "monsters": 0.13,
+        "hero": {
+          "color": "#cfc6b8",
+          "r": 4.6,
+          "power": 0.5
+        },
+        "tower": {
+          "color": "#ffc27a",
+          "r": 3.2,
+          "power": 0.5
+        },
+        "shot": {
+          "r": 3,
+          "power": 0.9
+        }
+      },
+      "ambience": {
+        "birds": false,
+        "clouds": 0.35
+      },
+      "critters": {
+        "firefly": 9,
+        "bat": 2
+      }
     }
   },
   "portals": {
@@ -410,7 +490,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.45.0",
+  "version": "0.47.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -452,7 +532,11 @@
       "name": "Survival",
       "icon": "art/icons/set/heart.svg"
     },
-    {"id": "block", "name": "Block", "icon": "art/icons/set/shield.svg"},
+    {
+      "id": "block",
+      "name": "Block",
+      "icon": "art/icons/set/shield.svg"
+    },
     {
       "id": "potions",
       "name": "Potions",
@@ -505,6 +589,29 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.47.0",
+      "title": "High Ground",
+      "notes": [
+        "New test level: Mesa. Your camp lies on the plain, a great table of red rock stands in the middle of the map, and three slopes lead up. The boss, the Redstone Colossus, wakes in the portal on top and comes down to you, while small packs keep coming out of the portals below. Open from the start (world map, near Rocky Plains).",
+        "High ground is real: shots need a clear line in all three directions, climb or drop to their target and break on a cliff; blows and blasts only reach their own level; the Seismic Tower throws over the edge. Whoever stands behind a cliff shows through it as a coloured shape.",
+        "The map has three sizes now: small, bigger, and a see-through map over the whole screen. Tap it (or press M) to go round.",
+        "On the map: mercenaries are small green dots, a cache with a gem is a jewel in the gem's colour, and the village shows the mission board, merchant, wizard, tavern and your chest.",
+        "The Harlequin's Spinning Dance really spins, in a whirl of wind as wide as her blades reach. It takes a little longer (0.42 s instead of 0.3 s) over the same distance.",
+        "Gambler's Charm does what it says: each one halves your whole critical chance and adds 100% to the critical multiplier.",
+        "Export saved game shows whether your save is locked: with a password, the file and the copied text are encrypted; without one, anybody can open them."
+      ]
+    },
+    {
+      "version": "0.46.0",
+      "title": "Safe Keeping",
+      "notes": [
+        "Settings > Saved game: export all your heroes and settings to one file (or as text) with a password, and import them again on any device. Imported heroes can join the ones you have or replace them.",
+        "A real loading bar from the first download to the title screen, with a random tip.",
+        "Heroes and mercenaries walk with their legs closer together, and take shorter steps when they move sideways. The Harlequin and the Beastmaster keep their own walk.",
+        "Slimmer buttons on the title screen: Install app shows without scrolling."
+      ]
+    },
     {
       "version": "0.45.0",
       "title": "Two Tongues",
@@ -654,76 +761,76 @@
       ]
     },
     {
-     "version": "0.34.0",
-     "title": "Face to Face",
-     "notes": [
-      "New faces for all seven heroes, painted after their portraits: sharper eyes, calm brows, small mouths and a real profile with a nose, lips and a pointed chin.",
-      "Heroes blink, and close their eyes when they are knocked out.",
-      "Fringes frame the faces more closely."
-     ]
+      "version": "0.34.0",
+      "title": "Face to Face",
+      "notes": [
+        "New faces for all seven heroes, painted after their portraits: sharper eyes, calm brows, small mouths and a real profile with a nose, lips and a pointed chin.",
+        "Heroes blink, and close their eyes when they are knocked out.",
+        "Fringes frame the faces more closely."
+      ]
     },
     {
-     "version": "0.33.0",
-     "title": "Light and Wind",
-     "notes": [
-      "The West Forest Cavern is dark now, lit by your camp fire, lanterns, glowing mushrooms and crystals.",
-      "Towers, spells, explosions and burning monsters light up the cavern around them.",
-      "Hair and clothes have weight: they fly out in a dash, swing when you stop and come to rest.",
-      "More things move: feathers, tassels, ribbons, sleeves and the locks beside the face.",
-      "New setting under Display: Light sources. Switch it off for bright caves, as before."
-     ]
+      "version": "0.33.0",
+      "title": "Light and Wind",
+      "notes": [
+        "The West Forest Cavern is dark now, lit by your camp fire, lanterns, glowing mushrooms and crystals.",
+        "Towers, spells, explosions and burning monsters light up the cavern around them.",
+        "Hair and clothes have weight: they fly out in a dash, swing when you stop and come to rest.",
+        "More things move: feathers, tassels, ribbons, sleeves and the locks beside the face.",
+        "New setting under Display: Light sources. Switch it off for bright caves, as before."
+      ]
     },
     {
-     "version": "0.32.1",
-     "title": "Healthy Figures",
-     "notes": [
-      "The Warrior, Summoner, Ranger, Harlequin and Beastmaster no longer look flat from the side: fuller chests, deeper ribs and a natural curve of the back. Their clothes, straps and jewels fit the new shapes."
-     ]
+      "version": "0.32.1",
+      "title": "Healthy Figures",
+      "notes": [
+        "The Warrior, Summoner, Ranger, Harlequin and Beastmaster no longer look flat from the side: fuller chests, deeper ribs and a natural curve of the back. Their clothes, straps and jewels fit the new shapes."
+      ]
     },
     {
-     "version": "0.32.0",
-     "title": "The Whole Company",
-     "notes": [
-      "New looks for the last four heroes, so that all seven now share one style.",
-      "Warrior: black and silver armour, a skirt of white feathers and a high ponytail.",
-      "Bard: a feathered green hat, a half cape with an emerald brooch, and tall brown boots.",
-      "Mage: an old wizard in starry blue robes, with a long white beard and a bent hat.",
-      "Summoner: a horned witch with burning red hair and a torn dress that ends in embers.",
-      "The hero page shows bonuses of starting items in words and percent."
-     ]
+      "version": "0.32.0",
+      "title": "The Whole Company",
+      "notes": [
+        "New looks for the last four heroes, so that all seven now share one style.",
+        "Warrior: black and silver armour, a skirt of white feathers and a high ponytail.",
+        "Bard: a feathered green hat, a half cape with an emerald brooch, and tall brown boots.",
+        "Mage: an old wizard in starry blue robes, with a long white beard and a bent hat.",
+        "Summoner: a horned witch with burning red hair and a torn dress that ends in embers.",
+        "The hero page shows bonuses of starting items in words and percent."
+      ]
     },
     {
-     "version": "0.31.0",
-     "title": "Silver and Rose",
-     "notes": [
-      "The Ranger has a new look: silver hair with a feather clasp, a green cloak with golden vines, tall folded boots, and her quiver at the hip.",
-      "The Harlequin has a new look: long pink twin tails, little top hats, a frilled black and red dress, one white and one black stocking, and ballet heels.",
-      "Knees bend more cleanly on slender legs."
-     ]
+      "version": "0.31.0",
+      "title": "Silver and Rose",
+      "notes": [
+        "The Ranger has a new look: silver hair with a feather clasp, a green cloak with golden vines, tall folded boots, and her quiver at the hip.",
+        "The Harlequin has a new look: long pink twin tails, little top hats, a frilled black and red dress, one white and one black stocking, and ballet heels.",
+        "Knees bend more cleanly on slender legs."
+      ]
     },
     {
-     "version": "0.30.0",
-     "title": "Body and Soul",
-     "notes": [
-      "Every hero and mercenary has knees, elbows, a waist and a neck.",
-      "Standing: one foot ahead, knees soft, leaning in, each hand ready in its own way for what it holds. They breathe.",
-      "Walking: real steps with bent knees, the body rising and falling, arms swinging against the legs. Heroes step sideways and backwards when they face another way.",
-      "Fighting: blows come from the shoulder with a step into them, bows are drawn by the string, big weapons are held in both hands, casters throw their weight behind a spell. Rushing dodges have their own pose.",
-      "Mercenaries swing, shoot and play instead of standing still.",
-      "Model editor: poses Stand and Walk, with the numbers for stance, breathing and steps to tune; elbow and knee tracks for motions."
-     ]
+      "version": "0.30.0",
+      "title": "Body and Soul",
+      "notes": [
+        "Every hero and mercenary has knees, elbows, a waist and a neck.",
+        "Standing: one foot ahead, knees soft, leaning in, each hand ready in its own way for what it holds. They breathe.",
+        "Walking: real steps with bent knees, the body rising and falling, arms swinging against the legs. Heroes step sideways and backwards when they face another way.",
+        "Fighting: blows come from the shoulder with a step into them, bows are drawn by the string, big weapons are held in both hands, casters throw their weight behind a spell. Rushing dodges have their own pose.",
+        "Mercenaries swing, shoot and play instead of standing still.",
+        "Model editor: poses Stand and Walk, with the numbers for stance, breathing and steps to tune; elbow and knee tracks for motions."
+      ]
     },
     {
-     "version": "0.29.0",
-     "title": "Beast Rage",
-     "notes": [
-      "The Beastmaster is a class of her own, with her own basic attack tree, skills and dodge.",
-      "Beast Rage (her dodge): a roar that hurts everything around her, physical and arcane. For 5 seconds she grows, hits harder and wider, shrugs off part of every hit, and attacks a little slower.",
-      "New weapons, claws: Iron, Tiger, Venom and Bloodfang. Quick, short reach, one in each hand; each adds 50% to claw skills.",
-      "New skills: Poison Claws, Tearing Claws and three roars: Beast Calling, Primal Rage and Rending Roar.",
-      "Wounded: physical critical hits wound for 1 to 3 seconds, and wounded monsters are 50% more likely to be crit. Three new passives in the Physical tree.",
-      "An existing Beastmaster gets two Iron Claws, and the points she spent in her old Warrior trees move to her own."
-     ]
+      "version": "0.29.0",
+      "title": "Beast Rage",
+      "notes": [
+        "The Beastmaster is a class of her own, with her own basic attack tree, skills and dodge.",
+        "Beast Rage (her dodge): a roar that hurts everything around her, physical and arcane. For 5 seconds she grows, hits harder and wider, shrugs off part of every hit, and attacks a little slower.",
+        "New weapons, claws: Iron, Tiger, Venom and Bloodfang. Quick, short reach, one in each hand; each adds 50% to claw skills.",
+        "New skills: Poison Claws, Tearing Claws and three roars: Beast Calling, Primal Rage and Rending Roar.",
+        "Wounded: physical critical hits wound for 1 to 3 seconds, and wounded monsters are 50% more likely to be crit. Three new passives in the Physical tree.",
+        "An existing Beastmaster gets two Iron Claws, and the points she spent in her old Warrior trees move to her own."
+      ]
     },
     {
       "version": "0.28.1",
@@ -1131,79 +1238,882 @@
     "repeatBoost": 0.6,
     "repeatCap": 5,
     "stack": "add",
-    "caps": {"hp": [1, 6], "dmg": [1, 4], "speed": [1, 1.6], "count": [0.4, 3], "range": [1, 2], "projChance": [0, 3], "armour": [0, 30], "gold": [1, 6], "loot": [1, 6], "xp": [1, 1.5], "elem": [0, 1.5]},
+    "caps": {
+      "hp": [
+        1,
+        6
+      ],
+      "dmg": [
+        1,
+        4
+      ],
+      "speed": [
+        1,
+        1.6
+      ],
+      "count": [
+        0.4,
+        3
+      ],
+      "range": [
+        1,
+        2
+      ],
+      "projChance": [
+        0,
+        3
+      ],
+      "armour": [
+        0,
+        30
+      ],
+      "gold": [
+        1,
+        6
+      ],
+      "loot": [
+        1,
+        6
+      ],
+      "xp": [
+        1,
+        1.5
+      ],
+      "elem": [
+        0,
+        1.5
+      ]
+    },
     "rows": [
-      { "id": "hero", "name": "Hero", "icon": "art/icons/set/dagger.svg", "options": [
-        {"id": "lv_swift", "name": "Quicksilver", "icon": "art/icons/set/bolt.svg", "stats": [{"stat": "attackSpeed", "mode": "mult", "value": 0.15}]},
-        {"id": "lv_vigor", "name": "Giant's Heart", "icon": "art/icons/set/heart.svg", "stats": [{"stat": "maxHp", "mode": "mult", "value": 0.2}]},
-        {"id": "lv_might", "name": "Brute Force", "icon": "art/icons/set/fist.svg", "stats": [{"stat": "damage", "mode": "mult", "value": 0.15}]},
-        {"id": "lv_fleet", "name": "Wind Step", "icon": "art/icons/set/boot.svg", "stats": [{"stat": "moveSpeed", "mode": "mult", "value": 0.1}]},
-        {"id": "lv_keen", "name": "Hawk Eye", "icon": "art/icons/set/target.svg", "stats": [{"stat": "critChance", "mode": "add", "value": 0.06}]},
-        {"id": "lv_brutal", "name": "Executioner", "icon": "art/icons/set/skull.svg", "stats": [{"stat": "critDamage", "mode": "add", "value": 0.4}]},
-        {"id": "lv_regen", "name": "Troll Blood", "icon": "art/icons/set/blood.svg", "stats": [{"stat": "hpRegen", "mode": "add", "value": 3}]},
-        {"id": "lv_well", "name": "Wellspring", "icon": "art/icons/set/drop.svg", "stats": [{"stat": "maxMana", "mode": "mult", "value": 0.25}, {"stat": "manaRegen", "mode": "mult", "value": 0.2}]},
-        {"id": "lv_iron", "name": "Iron Skin", "icon": "art/icons/set/shield.svg", "stats": [{"stat": "armour", "mode": "add", "value": 3}]},
-        {"id": "lv_leech", "name": "Vampiric", "icon": "art/icons/set/bat.svg", "stats": [{"stat": "lifeLeech", "mode": "add", "value": 0.02}]},
-        {"id": "lv_glass", "name": "Glass Cannon", "icon": "art/icons/set/orb.svg", "stats": [{"stat": "damage", "mode": "mult", "value": 0.35}], "hero": {"dmgTaken": 1.2}, "text": "+35% damage, but you take 20% more damage"},
-        {"id": "lv_flask", "name": "Alchemist", "icon": "art/icons/set/flask.svg", "stats": [{"stat": "flaskRefill", "mode": "mult", "value": 0.5}, {"stat": "flaskSize", "mode": "mult", "value": 0.2}]},
-        {"id": "lv_magnet", "name": "Magnet", "icon": "art/icons/set/magnet.svg", "stats": [{"stat": "pickupRadius", "mode": "mult", "value": 0.6}, {"stat": "xpGain", "mode": "mult", "value": 0.1}]},
-        {"id": "lv_volley", "name": "Volley", "icon": "art/icons/set/bow.svg", "weapon": "ranged", "stats": [{"stat": "extraProj", "mode": "add", "value": 0.35}], "text": "35% chance of an extra projectile (more past 100%)"},
-        {"id": "lv_pierce", "name": "Skewer", "icon": "art/icons/set/pin.svg", "weapon": "ranged", "stats": [{"stat": "pierce", "mode": "add", "value": 1}]},
-        {"id": "lv_reach", "name": "Long Shot", "icon": "art/icons/set/scope.svg", "weapon": "ranged", "stats": [{"stat": "attackRange", "mode": "mult", "value": 0.2}]},
-        {"id": "lv_flurry", "name": "Flurry", "icon": "art/icons/set/swirl.svg", "weapon": "melee", "stats": [{"stat": "extraHits", "mode": "add", "value": 0.35}], "text": "35% chance of an extra strike (more past 100%)"},
-        {"id": "lv_cleave", "name": "Wide Swings", "icon": "art/icons/set/axe.svg", "weapon": "melee", "stats": [{"stat": "attackArc", "mode": "add", "value": 40}, {"stat": "attackArea", "mode": "add", "value": 0.15}]},
-        {"id": "lv_shock", "name": "Shockwave", "icon": "art/icons/set/burst.svg", "weapon": "melee", "stats": [{"stat": "splash", "mode": "add", "value": 1.2}], "text": "Struck monsters burst for half damage around them"},
-        {"id": "lv_fire", "name": "Ember Touch", "icon": "art/icons/set/flame.svg", "stats": [{"stat": "fireFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_cold", "name": "Frost Touch", "icon": "art/icons/set/flake.svg", "stats": [{"stat": "coldFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_light", "name": "Storm Touch", "icon": "art/icons/set/bolt.svg", "stats": [{"stat": "lightningFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_poison", "name": "Venom Touch", "icon": "art/icons/set/skull.svg", "stats": [{"stat": "poisonFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_arcane", "name": "Arcane Touch", "icon": "art/icons/set/spark.svg", "stats": [{"stat": "arcaneFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_seismic", "name": "Tremor Touch", "icon": "art/icons/set/rock.svg", "stats": [{"stat": "seismicFlat", "mode": "add", "value": 5}], "w": 0.4},
-        {"id": "lv_spell", "name": "Spellfire", "icon": "art/icons/set/book.svg", "stats": [{"stat": "spellDamage", "mode": "add", "value": 0.25}, {"stat": "spellCooldown", "mode": "add", "value": -0.12}], "school": "spell"},
-        {"id": "lv_attackpow", "name": "Battle Focus", "icon": "art/icons/set/dagger.svg", "school": "attack", "stats": [{"stat": "attackPower", "mode": "add", "value": 0.25}, {"stat": "attackCooldown", "mode": "add", "value": -0.12}]},
-        {"id": "lv_area", "name": "Wide Reach", "icon": "art/icons/set/area.svg", "stats": [{"stat": "spellArea", "mode": "add", "value": 0.2}, {"stat": "attackArea", "mode": "add", "value": 0.2}]},
-        {"id": "lv_manahit", "name": "Siphon", "icon": "art/icons/set/mana.svg", "stats": [{"stat": "manaOnHit", "mode": "add", "value": 1}], "school": "attack"},
-        {"id": "lv_pierce_arm", "name": "Armour Breaker", "icon": "art/icons/set/hammer.svg", "stats": [{"stat": "armourPierce", "mode": "add", "value": 0.12}], "text": "Your hits ignore 12% of the monsters' armour"}
-      ] },
-      { "id": "towers", "name": "Towers", "icon": "art/icons/set/tower.svg", "options": [
-        {"id": "lv_t_power", "name": "Heavy Shot", "icon": "art/icons/set/burst.svg", "tower": {"mult": {"damage": 0.12}}},
-        {"id": "lv_t_rate", "name": "Rapid Fire", "icon": "art/icons/set/clock.svg", "tower": {"mult": {"rate": 0.1}}},
-        {"id": "lv_t_range", "name": "Watchtowers", "icon": "art/icons/set/scope.svg", "tower": {"mult": {"range": 0.08}}},
-        {"id": "lv_t_hp", "name": "Reinforced Stone", "icon": "art/icons/set/bricks.svg", "tower": {"mult": {"hp": 0.25}}},
-        {"id": "lv_t_resist", "name": "Warded Walls", "icon": "art/icons/set/shield.svg", "tower": {"add": {"resistAll": 0.07}}},
-        {"id": "lv_t_crit", "name": "Weak Points", "icon": "art/icons/set/target.svg", "tower": {"add": {"critChance": 0.06}}},
-        {"id": "lv_t_brutal", "name": "Siege Breakers", "icon": "art/icons/set/skull.svg", "tower": {"add": {"critDamage": 0.35}}},
-        {"id": "lv_t_area", "name": "Wide Blasts", "icon": "art/icons/set/area.svg", "tower": {"mult": {"aoe": 0.15}}, "text": "Splashes, novas, fires and clouds of your towers +15% wider"},
-        {"id": "lv_t_pierce", "name": "Bodkin Points", "icon": "art/icons/set/hammer.svg", "tower": {"add": {"armourPierce": 0.1}}},
-        {"id": "lv_t_extra", "name": "Twin Shots", "icon": "art/icons/set/bow.svg", "tower": {"add": {"extraProjChance": 0.12}}},
-        {"id": "lv_t_execute", "name": "Finishing Fire", "icon": "art/icons/set/blood.svg", "tower": {"add": {"execute": 0.2}}, "text": "+20% tower damage to monsters under 35% health"},
-        {"id": "lv_t_giant", "name": "Giant Slayers", "icon": "art/icons/set/skull.svg", "tower": {"add": {"eliteDamage": 0.18}}},
-        {"id": "lv_t_mend", "name": "Living Masonry", "icon": "art/icons/set/heart_green.svg", "tower": {"add": {"regenCombat": 0.006}}, "text": "Your towers mend 0.6% of their health a second, even under attack"},
-        {"id": "lv_t_thorns", "name": "Barbed Walls", "icon": "art/icons/set/thorn.svg", "tower": {"add": {"reflect": 0.12}}},
-        {"id": "lv_t_swivel", "name": "Oiled Swivels", "icon": "art/icons/set/gear.svg", "tower": {"mult": {"turnSpeed": 0.35, "rate": 0.05}}},
-        {"id": "lv_t_bounty", "name": "Trophy Hunters", "icon": "art/icons/set/coin.svg", "tower": {"add": {"bounty": 0.12}}},
-        {"id": "lv_t_build", "name": "Master Masons", "icon": "art/icons/set/hammer.svg", "tower": {"mult": {"upgradeCost": -0.1, "repairCost": -0.2}}},
-        {"id": "lv_t_guard", "name": "Keen Lookouts", "icon": "art/icons/set/shield_gold.svg", "tower": {"add": {"critResist": 0.12, "resistAll": 0.04}}},
-        {"id": "lv_t_fire", "name": "Burning Shots", "icon": "art/icons/set/flame.svg", "tower": {"gain": {"fire": 0.12}}, "w": 0.5},
-        {"id": "lv_t_cold", "name": "Frozen Shots", "icon": "art/icons/set/flake.svg", "tower": {"gain": {"cold": 0.12}}, "w": 0.5},
-        {"id": "lv_t_storm", "name": "Charged Shots", "icon": "art/icons/set/bolt.svg", "tower": {"gain": {"lightning": 0.12}}, "w": 0.5},
-        {"id": "lv_t_quake", "name": "Quaking Shots", "icon": "art/icons/set/wave.svg", "tower": {"gain": {"seismic": 0.12}}, "w": 0.5},
-        {"id": "lv_t_over", "name": "Overcharged", "icon": "art/icons/set/orb.svg", "tower": {"mult": {"damage": 0.3, "hp": -0.15}}, "text": "+30% tower damage, but your towers have 15% less health"}
-      ] },
-      { "id": "monsters", "name": "Curse & Reward", "icon": "art/icons/set/skull.svg", "options": [
-        {"id": "lv_m_hard", "name": "Hardened Horde", "icon": "art/icons/set/rock.svg", "mods": {"hp": 1.2}, "reward": {"gold": 1.2}},
-        {"id": "lv_m_elite", "name": "Fewer, Fiercer", "icon": "art/icons/set/skull.svg", "mods": {"count": 0.85, "hp": 1.35, "dmg": 1.15}, "reward": {"loot": 1.35}},
-        {"id": "lv_m_frenzy", "name": "Frenzy", "icon": "art/icons/set/wolf.svg", "mods": {"speed": 1.08}, "reward": {"gold": 1.2}},
-        {"id": "lv_m_snipers", "name": "Far Shots", "icon": "art/icons/set/target.svg", "mods": {"range": 1.15}, "reward": {"gold": 1.15, "xp": 1.05}},
-        {"id": "lv_m_barrage", "name": "Barrage", "icon": "art/icons/set/rain.svg", "mods": {"projChance": 0.3}, "reward": {"gold": 1.2}},
-        {"id": "lv_m_plated", "name": "Plated", "icon": "art/icons/set/shield.svg", "mods": {"armour": 2}, "reward": {"loot": 1.2}},
-        {"id": "lv_m_swarm", "name": "Swarm", "icon": "art/icons/set/ant.svg", "mods": {"count": 1.2}, "reward": {"gold": 1.15, "xp": 1.05}},
-        {"id": "lv_m_brutes", "name": "Brutes", "icon": "art/icons/set/lion.svg", "mods": {"dmg": 1.2}, "reward": {"loot": 1.3}},
-        {"id": "lv_m_fire", "name": "Burning Blood", "icon": "art/icons/set/flame.svg", "mods": {"elem": {"fire": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
-        {"id": "lv_m_cold", "name": "Frozen Fangs", "icon": "art/icons/set/flake.svg", "mods": {"elem": {"cold": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
-        {"id": "lv_m_storm", "name": "Charged", "icon": "art/icons/set/bolt.svg", "mods": {"elem": {"lightning": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}},
-        {"id": "lv_m_venom", "name": "Toxic", "icon": "art/icons/set/skull.svg", "mods": {"elem": {"poison": 0.15}}, "reward": {"loot": 1.15, "gold": 1.1}}
-      ] }
+      {
+        "id": "hero",
+        "name": "Hero",
+        "icon": "art/icons/set/dagger.svg",
+        "options": [
+          {
+            "id": "lv_swift",
+            "name": "Quicksilver",
+            "icon": "art/icons/set/bolt.svg",
+            "stats": [
+              {
+                "stat": "attackSpeed",
+                "mode": "mult",
+                "value": 0.15
+              }
+            ]
+          },
+          {
+            "id": "lv_vigor",
+            "name": "Giant's Heart",
+            "icon": "art/icons/set/heart.svg",
+            "stats": [
+              {
+                "stat": "maxHp",
+                "mode": "mult",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "id": "lv_might",
+            "name": "Brute Force",
+            "icon": "art/icons/set/fist.svg",
+            "stats": [
+              {
+                "stat": "damage",
+                "mode": "mult",
+                "value": 0.15
+              }
+            ]
+          },
+          {
+            "id": "lv_fleet",
+            "name": "Wind Step",
+            "icon": "art/icons/set/boot.svg",
+            "stats": [
+              {
+                "stat": "moveSpeed",
+                "mode": "mult",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "id": "lv_keen",
+            "name": "Hawk Eye",
+            "icon": "art/icons/set/target.svg",
+            "stats": [
+              {
+                "stat": "critChance",
+                "mode": "add",
+                "value": 0.06
+              }
+            ]
+          },
+          {
+            "id": "lv_brutal",
+            "name": "Executioner",
+            "icon": "art/icons/set/skull.svg",
+            "stats": [
+              {
+                "stat": "critDamage",
+                "mode": "add",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "id": "lv_regen",
+            "name": "Troll Blood",
+            "icon": "art/icons/set/blood.svg",
+            "stats": [
+              {
+                "stat": "hpRegen",
+                "mode": "add",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "id": "lv_well",
+            "name": "Wellspring",
+            "icon": "art/icons/set/drop.svg",
+            "stats": [
+              {
+                "stat": "maxMana",
+                "mode": "mult",
+                "value": 0.25
+              },
+              {
+                "stat": "manaRegen",
+                "mode": "mult",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "id": "lv_iron",
+            "name": "Iron Skin",
+            "icon": "art/icons/set/shield.svg",
+            "stats": [
+              {
+                "stat": "armour",
+                "mode": "add",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "id": "lv_leech",
+            "name": "Vampiric",
+            "icon": "art/icons/set/bat.svg",
+            "stats": [
+              {
+                "stat": "lifeLeech",
+                "mode": "add",
+                "value": 0.02
+              }
+            ]
+          },
+          {
+            "id": "lv_glass",
+            "name": "Glass Cannon",
+            "icon": "art/icons/set/orb.svg",
+            "stats": [
+              {
+                "stat": "damage",
+                "mode": "mult",
+                "value": 0.35
+              }
+            ],
+            "hero": {
+              "dmgTaken": 1.2
+            },
+            "text": "+35% damage, but you take 20% more damage"
+          },
+          {
+            "id": "lv_flask",
+            "name": "Alchemist",
+            "icon": "art/icons/set/flask.svg",
+            "stats": [
+              {
+                "stat": "flaskRefill",
+                "mode": "mult",
+                "value": 0.5
+              },
+              {
+                "stat": "flaskSize",
+                "mode": "mult",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "id": "lv_magnet",
+            "name": "Magnet",
+            "icon": "art/icons/set/magnet.svg",
+            "stats": [
+              {
+                "stat": "pickupRadius",
+                "mode": "mult",
+                "value": 0.6
+              },
+              {
+                "stat": "xpGain",
+                "mode": "mult",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "id": "lv_volley",
+            "name": "Volley",
+            "icon": "art/icons/set/bow.svg",
+            "weapon": "ranged",
+            "stats": [
+              {
+                "stat": "extraProj",
+                "mode": "add",
+                "value": 0.35
+              }
+            ],
+            "text": "35% chance of an extra projectile (more past 100%)"
+          },
+          {
+            "id": "lv_pierce",
+            "name": "Skewer",
+            "icon": "art/icons/set/pin.svg",
+            "weapon": "ranged",
+            "stats": [
+              {
+                "stat": "pierce",
+                "mode": "add",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "lv_reach",
+            "name": "Long Shot",
+            "icon": "art/icons/set/scope.svg",
+            "weapon": "ranged",
+            "stats": [
+              {
+                "stat": "attackRange",
+                "mode": "mult",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "id": "lv_flurry",
+            "name": "Flurry",
+            "icon": "art/icons/set/swirl.svg",
+            "weapon": "melee",
+            "stats": [
+              {
+                "stat": "extraHits",
+                "mode": "add",
+                "value": 0.35
+              }
+            ],
+            "text": "35% chance of an extra strike (more past 100%)"
+          },
+          {
+            "id": "lv_cleave",
+            "name": "Wide Swings",
+            "icon": "art/icons/set/axe.svg",
+            "weapon": "melee",
+            "stats": [
+              {
+                "stat": "attackArc",
+                "mode": "add",
+                "value": 40
+              },
+              {
+                "stat": "attackArea",
+                "mode": "add",
+                "value": 0.15
+              }
+            ]
+          },
+          {
+            "id": "lv_shock",
+            "name": "Shockwave",
+            "icon": "art/icons/set/burst.svg",
+            "weapon": "melee",
+            "stats": [
+              {
+                "stat": "splash",
+                "mode": "add",
+                "value": 1.2
+              }
+            ],
+            "text": "Struck monsters burst for half damage around them"
+          },
+          {
+            "id": "lv_fire",
+            "name": "Ember Touch",
+            "icon": "art/icons/set/flame.svg",
+            "stats": [
+              {
+                "stat": "fireFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_cold",
+            "name": "Frost Touch",
+            "icon": "art/icons/set/flake.svg",
+            "stats": [
+              {
+                "stat": "coldFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_light",
+            "name": "Storm Touch",
+            "icon": "art/icons/set/bolt.svg",
+            "stats": [
+              {
+                "stat": "lightningFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_poison",
+            "name": "Venom Touch",
+            "icon": "art/icons/set/skull.svg",
+            "stats": [
+              {
+                "stat": "poisonFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_arcane",
+            "name": "Arcane Touch",
+            "icon": "art/icons/set/spark.svg",
+            "stats": [
+              {
+                "stat": "arcaneFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_seismic",
+            "name": "Tremor Touch",
+            "icon": "art/icons/set/rock.svg",
+            "stats": [
+              {
+                "stat": "seismicFlat",
+                "mode": "add",
+                "value": 5
+              }
+            ],
+            "w": 0.4
+          },
+          {
+            "id": "lv_spell",
+            "name": "Spellfire",
+            "icon": "art/icons/set/book.svg",
+            "stats": [
+              {
+                "stat": "spellDamage",
+                "mode": "add",
+                "value": 0.25
+              },
+              {
+                "stat": "spellCooldown",
+                "mode": "add",
+                "value": -0.12
+              }
+            ],
+            "school": "spell"
+          },
+          {
+            "id": "lv_attackpow",
+            "name": "Battle Focus",
+            "icon": "art/icons/set/dagger.svg",
+            "school": "attack",
+            "stats": [
+              {
+                "stat": "attackPower",
+                "mode": "add",
+                "value": 0.25
+              },
+              {
+                "stat": "attackCooldown",
+                "mode": "add",
+                "value": -0.12
+              }
+            ]
+          },
+          {
+            "id": "lv_area",
+            "name": "Wide Reach",
+            "icon": "art/icons/set/area.svg",
+            "stats": [
+              {
+                "stat": "spellArea",
+                "mode": "add",
+                "value": 0.2
+              },
+              {
+                "stat": "attackArea",
+                "mode": "add",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "id": "lv_manahit",
+            "name": "Siphon",
+            "icon": "art/icons/set/mana.svg",
+            "stats": [
+              {
+                "stat": "manaOnHit",
+                "mode": "add",
+                "value": 1
+              }
+            ],
+            "school": "attack"
+          },
+          {
+            "id": "lv_pierce_arm",
+            "name": "Armour Breaker",
+            "icon": "art/icons/set/hammer.svg",
+            "stats": [
+              {
+                "stat": "armourPierce",
+                "mode": "add",
+                "value": 0.12
+              }
+            ],
+            "text": "Your hits ignore 12% of the monsters' armour"
+          }
+        ]
+      },
+      {
+        "id": "towers",
+        "name": "Towers",
+        "icon": "art/icons/set/tower.svg",
+        "options": [
+          {
+            "id": "lv_t_power",
+            "name": "Heavy Shot",
+            "icon": "art/icons/set/burst.svg",
+            "tower": {
+              "mult": {
+                "damage": 0.12
+              }
+            }
+          },
+          {
+            "id": "lv_t_rate",
+            "name": "Rapid Fire",
+            "icon": "art/icons/set/clock.svg",
+            "tower": {
+              "mult": {
+                "rate": 0.1
+              }
+            }
+          },
+          {
+            "id": "lv_t_range",
+            "name": "Watchtowers",
+            "icon": "art/icons/set/scope.svg",
+            "tower": {
+              "mult": {
+                "range": 0.08
+              }
+            }
+          },
+          {
+            "id": "lv_t_hp",
+            "name": "Reinforced Stone",
+            "icon": "art/icons/set/bricks.svg",
+            "tower": {
+              "mult": {
+                "hp": 0.25
+              }
+            }
+          },
+          {
+            "id": "lv_t_resist",
+            "name": "Warded Walls",
+            "icon": "art/icons/set/shield.svg",
+            "tower": {
+              "add": {
+                "resistAll": 0.07
+              }
+            }
+          },
+          {
+            "id": "lv_t_crit",
+            "name": "Weak Points",
+            "icon": "art/icons/set/target.svg",
+            "tower": {
+              "add": {
+                "critChance": 0.06
+              }
+            }
+          },
+          {
+            "id": "lv_t_brutal",
+            "name": "Siege Breakers",
+            "icon": "art/icons/set/skull.svg",
+            "tower": {
+              "add": {
+                "critDamage": 0.35
+              }
+            }
+          },
+          {
+            "id": "lv_t_area",
+            "name": "Wide Blasts",
+            "icon": "art/icons/set/area.svg",
+            "tower": {
+              "mult": {
+                "aoe": 0.15
+              }
+            },
+            "text": "Splashes, novas, fires and clouds of your towers +15% wider"
+          },
+          {
+            "id": "lv_t_pierce",
+            "name": "Bodkin Points",
+            "icon": "art/icons/set/hammer.svg",
+            "tower": {
+              "add": {
+                "armourPierce": 0.1
+              }
+            }
+          },
+          {
+            "id": "lv_t_extra",
+            "name": "Twin Shots",
+            "icon": "art/icons/set/bow.svg",
+            "tower": {
+              "add": {
+                "extraProjChance": 0.12
+              }
+            }
+          },
+          {
+            "id": "lv_t_execute",
+            "name": "Finishing Fire",
+            "icon": "art/icons/set/blood.svg",
+            "tower": {
+              "add": {
+                "execute": 0.2
+              }
+            },
+            "text": "+20% tower damage to monsters under 35% health"
+          },
+          {
+            "id": "lv_t_giant",
+            "name": "Giant Slayers",
+            "icon": "art/icons/set/skull.svg",
+            "tower": {
+              "add": {
+                "eliteDamage": 0.18
+              }
+            }
+          },
+          {
+            "id": "lv_t_mend",
+            "name": "Living Masonry",
+            "icon": "art/icons/set/heart_green.svg",
+            "tower": {
+              "add": {
+                "regenCombat": 0.006
+              }
+            },
+            "text": "Your towers mend 0.6% of their health a second, even under attack"
+          },
+          {
+            "id": "lv_t_thorns",
+            "name": "Barbed Walls",
+            "icon": "art/icons/set/thorn.svg",
+            "tower": {
+              "add": {
+                "reflect": 0.12
+              }
+            }
+          },
+          {
+            "id": "lv_t_swivel",
+            "name": "Oiled Swivels",
+            "icon": "art/icons/set/gear.svg",
+            "tower": {
+              "mult": {
+                "turnSpeed": 0.35,
+                "rate": 0.05
+              }
+            }
+          },
+          {
+            "id": "lv_t_bounty",
+            "name": "Trophy Hunters",
+            "icon": "art/icons/set/coin.svg",
+            "tower": {
+              "add": {
+                "bounty": 0.12
+              }
+            }
+          },
+          {
+            "id": "lv_t_build",
+            "name": "Master Masons",
+            "icon": "art/icons/set/hammer.svg",
+            "tower": {
+              "mult": {
+                "upgradeCost": -0.1,
+                "repairCost": -0.2
+              }
+            }
+          },
+          {
+            "id": "lv_t_guard",
+            "name": "Keen Lookouts",
+            "icon": "art/icons/set/shield_gold.svg",
+            "tower": {
+              "add": {
+                "critResist": 0.12,
+                "resistAll": 0.04
+              }
+            }
+          },
+          {
+            "id": "lv_t_fire",
+            "name": "Burning Shots",
+            "icon": "art/icons/set/flame.svg",
+            "tower": {
+              "gain": {
+                "fire": 0.12
+              }
+            },
+            "w": 0.5
+          },
+          {
+            "id": "lv_t_cold",
+            "name": "Frozen Shots",
+            "icon": "art/icons/set/flake.svg",
+            "tower": {
+              "gain": {
+                "cold": 0.12
+              }
+            },
+            "w": 0.5
+          },
+          {
+            "id": "lv_t_storm",
+            "name": "Charged Shots",
+            "icon": "art/icons/set/bolt.svg",
+            "tower": {
+              "gain": {
+                "lightning": 0.12
+              }
+            },
+            "w": 0.5
+          },
+          {
+            "id": "lv_t_quake",
+            "name": "Quaking Shots",
+            "icon": "art/icons/set/wave.svg",
+            "tower": {
+              "gain": {
+                "seismic": 0.12
+              }
+            },
+            "w": 0.5
+          },
+          {
+            "id": "lv_t_over",
+            "name": "Overcharged",
+            "icon": "art/icons/set/orb.svg",
+            "tower": {
+              "mult": {
+                "damage": 0.3,
+                "hp": -0.15
+              }
+            },
+            "text": "+30% tower damage, but your towers have 15% less health"
+          }
+        ]
+      },
+      {
+        "id": "monsters",
+        "name": "Curse & Reward",
+        "icon": "art/icons/set/skull.svg",
+        "options": [
+          {
+            "id": "lv_m_hard",
+            "name": "Hardened Horde",
+            "icon": "art/icons/set/rock.svg",
+            "mods": {
+              "hp": 1.2
+            },
+            "reward": {
+              "gold": 1.2
+            }
+          },
+          {
+            "id": "lv_m_elite",
+            "name": "Fewer, Fiercer",
+            "icon": "art/icons/set/skull.svg",
+            "mods": {
+              "count": 0.85,
+              "hp": 1.35,
+              "dmg": 1.15
+            },
+            "reward": {
+              "loot": 1.35
+            }
+          },
+          {
+            "id": "lv_m_frenzy",
+            "name": "Frenzy",
+            "icon": "art/icons/set/wolf.svg",
+            "mods": {
+              "speed": 1.08
+            },
+            "reward": {
+              "gold": 1.2
+            }
+          },
+          {
+            "id": "lv_m_snipers",
+            "name": "Far Shots",
+            "icon": "art/icons/set/target.svg",
+            "mods": {
+              "range": 1.15
+            },
+            "reward": {
+              "gold": 1.15,
+              "xp": 1.05
+            }
+          },
+          {
+            "id": "lv_m_barrage",
+            "name": "Barrage",
+            "icon": "art/icons/set/rain.svg",
+            "mods": {
+              "projChance": 0.3
+            },
+            "reward": {
+              "gold": 1.2
+            }
+          },
+          {
+            "id": "lv_m_plated",
+            "name": "Plated",
+            "icon": "art/icons/set/shield.svg",
+            "mods": {
+              "armour": 2
+            },
+            "reward": {
+              "loot": 1.2
+            }
+          },
+          {
+            "id": "lv_m_swarm",
+            "name": "Swarm",
+            "icon": "art/icons/set/ant.svg",
+            "mods": {
+              "count": 1.2
+            },
+            "reward": {
+              "gold": 1.15,
+              "xp": 1.05
+            }
+          },
+          {
+            "id": "lv_m_brutes",
+            "name": "Brutes",
+            "icon": "art/icons/set/lion.svg",
+            "mods": {
+              "dmg": 1.2
+            },
+            "reward": {
+              "loot": 1.3
+            }
+          },
+          {
+            "id": "lv_m_fire",
+            "name": "Burning Blood",
+            "icon": "art/icons/set/flame.svg",
+            "mods": {
+              "elem": {
+                "fire": 0.15
+              }
+            },
+            "reward": {
+              "loot": 1.15,
+              "gold": 1.1
+            }
+          },
+          {
+            "id": "lv_m_cold",
+            "name": "Frozen Fangs",
+            "icon": "art/icons/set/flake.svg",
+            "mods": {
+              "elem": {
+                "cold": 0.15
+              }
+            },
+            "reward": {
+              "loot": 1.15,
+              "gold": 1.1
+            }
+          },
+          {
+            "id": "lv_m_storm",
+            "name": "Charged",
+            "icon": "art/icons/set/bolt.svg",
+            "mods": {
+              "elem": {
+                "lightning": 0.15
+              }
+            },
+            "reward": {
+              "loot": 1.15,
+              "gold": 1.1
+            }
+          },
+          {
+            "id": "lv_m_venom",
+            "name": "Toxic",
+            "icon": "art/icons/set/skull.svg",
+            "mods": {
+              "elem": {
+                "poison": 0.15
+              }
+            },
+            "reward": {
+              "loot": 1.15,
+              "gold": 1.1
+            }
+          }
+        ]
+      }
     ]
   },
   "refund": {
@@ -1215,61 +2125,226 @@
   "items": {
     "_readme": "v42: gems make items. A level n of anything costs n gems on top of the levels before (1, 3, 6, 10 in all). maxPerGem: modifiers of one gem an item can have. drop: one chance (`chance`) of a gem for every `perDifficulty` difficulty; `again`: how often the next gem is of the same kind as the last (0.14 = no preference); above `sureAbove` there is always at least one modifier. rarities: the colour by gem levels in the item. boost: which gem raises an item's own bonus of a stat, and by how much a level. purify: gems of each other kind, and gold. Modifiers: data/modifiers (gem, perLevel).",
     "rarities": {
-      "common": {"label": "Common", "color": "#c8d0dc", "levels": 0},
-      "magic": {"label": "Magic", "color": "#6fa8ff", "levels": 1},
-      "rare": {"label": "Rare", "color": "#ffd23f", "levels": 4},
-      "epic": {"label": "Epic", "color": "#c77dff", "levels": 9}
+      "common": {
+        "label": "Common",
+        "color": "#c8d0dc",
+        "levels": 0
+      },
+      "magic": {
+        "label": "Magic",
+        "color": "#6fa8ff",
+        "levels": 1
+      },
+      "rare": {
+        "label": "Rare",
+        "color": "#ffd23f",
+        "levels": 4
+      },
+      "epic": {
+        "label": "Epic",
+        "color": "#c77dff",
+        "levels": 9
+      }
     },
     "maxPerGem": 2,
-    "drop": {"perDifficulty": 5, "chance": 0.6, "again": 0.35, "sureAbove": 5},
-    "purify": {"gems": 1, "gold": 60, "goldPerLevel": 40},
-    "boost": {
-      "attackDamage": {"gem": "diamond", "perLevel": 0.05},
-      "damage": {"gem": "diamond", "perLevel": 0.06},
-      "clawSkill": {"gem": "diamond", "perLevel": 0.05},
-      "woundDuration": {"gem": "diamond", "perLevel": 0.05},
-      "armourPierce": {"gem": "diamond", "perLevel": 0.02},
-      "pierce": {"gem": "diamond", "perLevel": 0.05},
-      "extraProj": {"gem": "diamond", "perLevel": 0.05},
-      "extraHits": {"gem": "diamond", "perLevel": 0.05},
-      "physicalFlat": {"gem": "diamond", "perLevel": 2},
-      "critChance": {"gem": "ruby", "perLevel": 0.02},
-      "critDamage": {"gem": "ruby", "perLevel": 0.03},
-      "fireFlat": {"gem": "ruby", "perLevel": 2},
-      "fireCritPower": {"gem": "ruby", "perLevel": 0.05},
-      "convertPhysicalFire": {"gem": "ruby", "perLevel": 0.05},
-      "lightRadius": {"gem": "ruby", "perLevel": 0.12},
-      "lifeLeech": {"gem": "ruby", "perLevel": 0.001},
-      "lifeOnKill": {"gem": "ruby", "perLevel": 0.5},
-      "maxMana": {"gem": "sapphire", "perLevel": 5},
-      "manaRegen": {"gem": "sapphire", "perLevel": 0.3},
-      "manaOnHit": {"gem": "sapphire", "perLevel": 0.1},
-      "spellCooldown": {"gem": "sapphire", "perLevel": -0.03},
-      "cooldown": {"gem": "sapphire", "perLevel": -0.03},
-      "coldFlat": {"gem": "sapphire", "perLevel": 2},
-      "coldCritPower": {"gem": "sapphire", "perLevel": 0.05},
-      "convertPhysicalCold": {"gem": "sapphire", "perLevel": 0.05},
-      "attackSpeed": {"gem": "topaz", "perLevel": 0.02},
-      "attackRange": {"gem": "topaz", "perLevel": 0.02},
-      "attackArc": {"gem": "topaz", "perLevel": 3},
-      "moveSpeed": {"gem": "topaz", "perLevel": 0.02},
-      "dodge": {"gem": "topaz", "perLevel": 0.01},
-      "lightningFlat": {"gem": "topaz", "perLevel": 2},
-      "convertPhysicalLightning": {"gem": "topaz", "perLevel": 0.05},
-      "maxHp": {"gem": "emerald", "perLevel": 8},
-      "convertPhysicalPoison": {"gem": "emerald", "perLevel": 0.05},
-      "spellDamage": {"gem": "amethyst", "perLevel": 0.05},
-      "minionDamage": {"gem": "amethyst", "perLevel": 0.06},
-      "goldFind": {"gem": "amethyst", "perLevel": 0.05},
-      "skill_song_valor_damage": {"gem": "amethyst", "perLevel": 0.05},
-      "skill_song_valor_duration": {"gem": "amethyst", "perLevel": 0.05},
-      "skill_song_valor_cooldown": {"gem": "amethyst", "perLevel": -0.03},
-      "skill_toxic_note_area": {"gem": "amethyst", "perLevel": 0.05},
-      "armour": {"gem": "onyx", "perLevel": 3},
-      "gainPhysicalSeismic": {"gem": "onyx", "perLevel": 0.03},
-      "seismicDamage": {"gem": "onyx", "perLevel": 0.05}
+    "drop": {
+      "perDifficulty": 5,
+      "chance": 0.6,
+      "again": 0.35,
+      "sureAbove": 5
     },
-    "merchant": {"_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold), with gems for the highest difficulty you have played (at least minDifficulty). Prices: buy = base + perPoint x (1 + gems in it); sell gives `sellShare` of that.", "stock": 8, "base": 40, "perPoint": 30, "minDifficulty": 5, "sellShare": 0.3, "refreshCost": 25}
+    "purify": {
+      "gems": 1,
+      "gold": 60,
+      "goldPerLevel": 40
+    },
+    "boost": {
+      "attackDamage": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "damage": {
+        "gem": "diamond",
+        "perLevel": 0.06
+      },
+      "clawSkill": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "woundDuration": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "armourPierce": {
+        "gem": "diamond",
+        "perLevel": 0.02
+      },
+      "pierce": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "extraProj": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "extraHits": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "physicalFlat": {
+        "gem": "diamond",
+        "perLevel": 2
+      },
+      "critChance": {
+        "gem": "ruby",
+        "perLevel": 0.02
+      },
+      "critDamage": {
+        "gem": "ruby",
+        "perLevel": 0.03
+      },
+      "fireFlat": {
+        "gem": "ruby",
+        "perLevel": 2
+      },
+      "fireCritPower": {
+        "gem": "ruby",
+        "perLevel": 0.05
+      },
+      "convertPhysicalFire": {
+        "gem": "ruby",
+        "perLevel": 0.05
+      },
+      "lightRadius": {
+        "gem": "ruby",
+        "perLevel": 0.12
+      },
+      "lifeLeech": {
+        "gem": "ruby",
+        "perLevel": 0.001
+      },
+      "lifeOnKill": {
+        "gem": "ruby",
+        "perLevel": 0.5
+      },
+      "maxMana": {
+        "gem": "sapphire",
+        "perLevel": 5
+      },
+      "manaRegen": {
+        "gem": "sapphire",
+        "perLevel": 0.3
+      },
+      "manaOnHit": {
+        "gem": "sapphire",
+        "perLevel": 0.1
+      },
+      "spellCooldown": {
+        "gem": "sapphire",
+        "perLevel": -0.03
+      },
+      "cooldown": {
+        "gem": "sapphire",
+        "perLevel": -0.03
+      },
+      "coldFlat": {
+        "gem": "sapphire",
+        "perLevel": 2
+      },
+      "coldCritPower": {
+        "gem": "sapphire",
+        "perLevel": 0.05
+      },
+      "convertPhysicalCold": {
+        "gem": "sapphire",
+        "perLevel": 0.05
+      },
+      "attackSpeed": {
+        "gem": "topaz",
+        "perLevel": 0.02
+      },
+      "attackRange": {
+        "gem": "topaz",
+        "perLevel": 0.02
+      },
+      "attackArc": {
+        "gem": "topaz",
+        "perLevel": 3
+      },
+      "moveSpeed": {
+        "gem": "topaz",
+        "perLevel": 0.02
+      },
+      "dodge": {
+        "gem": "topaz",
+        "perLevel": 0.01
+      },
+      "lightningFlat": {
+        "gem": "topaz",
+        "perLevel": 2
+      },
+      "convertPhysicalLightning": {
+        "gem": "topaz",
+        "perLevel": 0.05
+      },
+      "maxHp": {
+        "gem": "emerald",
+        "perLevel": 8
+      },
+      "convertPhysicalPoison": {
+        "gem": "emerald",
+        "perLevel": 0.05
+      },
+      "spellDamage": {
+        "gem": "amethyst",
+        "perLevel": 0.05
+      },
+      "minionDamage": {
+        "gem": "amethyst",
+        "perLevel": 0.06
+      },
+      "goldFind": {
+        "gem": "amethyst",
+        "perLevel": 0.05
+      },
+      "skill_song_valor_damage": {
+        "gem": "amethyst",
+        "perLevel": 0.05
+      },
+      "skill_song_valor_duration": {
+        "gem": "amethyst",
+        "perLevel": 0.05
+      },
+      "skill_song_valor_cooldown": {
+        "gem": "amethyst",
+        "perLevel": -0.03
+      },
+      "skill_toxic_note_area": {
+        "gem": "amethyst",
+        "perLevel": 0.05
+      },
+      "armour": {
+        "gem": "onyx",
+        "perLevel": 3
+      },
+      "gainPhysicalSeismic": {
+        "gem": "onyx",
+        "perLevel": 0.03
+      },
+      "seismicDamage": {
+        "gem": "onyx",
+        "perLevel": 0.05
+      }
+    },
+    "merchant": {
+      "_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold), with gems for the highest difficulty you have played (at least minDifficulty). Prices: buy = base + perPoint x (1 + gems in it); sell gives `sellShare` of that.",
+      "stock": 8,
+      "base": 40,
+      "perPoint": 30,
+      "minDifficulty": 5,
+      "sellShare": 0.3,
+      "refreshCost": 25
+    }
   },
   "tavern": {
     "_readme": "v13: mercenaries. hireCost grows with the hero's level; a fallen mercenary gets back up after reviveTime seconds in battle.",

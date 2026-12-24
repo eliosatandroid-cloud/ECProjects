@@ -2,7 +2,7 @@
 // planar (stencil-masked) shadows, additive point-sprite particles.
 // It is deliberately tiny and dependency free; swap it for three.js later if you wish.
 import { mat4 } from './math.js';
-import { program, BEND, LAMPS, FACE } from './program.js';
+import { program, BEND, LAMPS, FACE, lifted } from './program.js';
 import { comicMethods } from './comic.js';
 
 const VS_MAIN = `
@@ -141,11 +141,12 @@ const VS_VEIL = `
 attribute vec2 a_q; // across -1..1, along 0..1
 uniform mat4 u_viewProj;
 uniform mat4 u_model;
-uniform vec4 u_k; // kind, half angle, bowl (wind: how much the outside is lifted), -
+uniform vec4 u_k; // kind, half angle, bowl (wind: how much the outside is lifted), whirl: how far in it starts
 varying vec2 v_q;
 void main() {
   v_q = a_q; float a = a_q.x * u_k.y; vec3 p;
   if (u_k.x < 0.5) { float e = a_q.y * 2.0 - 1.0, r = sqrt(max(0.0, 1.0 - 0.32 * e * e)); p = vec3(cos(a) * r, a_q.y, sin(a) * r); }
+  else if (u_k.x > 1.5) { float r = mix(u_k.w, 1.0, a_q.y), b = a_q.x * 3.1415927; p = vec3(cos(b) * r, u_k.z * a_q.y * a_q.y, sin(b) * r); } // v47: a whirl: a whole ring
   else { float r = 0.3 + 0.7 * a_q.y; p = vec3(cos(a) * r, u_k.z * r * r * (0.35 + 0.65 * cos(a_q.x * 1.45)), sin(a) * r); }
   gl_Position = u_viewProj * u_model * vec4(p, 1.0);
 }`;
@@ -171,6 +172,12 @@ void main() {
     float al = mix(0.2, 0.62, u_x.x) + halo * 0.2 + rim * 0.55 + sheen * mix(0.1, 0.22, u_x.x) + u_x.y * 0.35;
     gl_FragColor = vec4(mix(u_c.rgb, vec3(1.0), clamp(u_x.x + rim * 0.5 + u_x.y, 0.0, 1.0)), clamp(al, 0.0, 0.96) * u_c.a);
     return;
+  }
+  if (u_k.x > 1.5) { // v47: a whirl of wind: three arms that wind outwards, fine lines in them, and an edge where it ends
+    float q = v_q.y, p3 = fract(v_q.x * 1.5 + q * 0.85 - u_t), arm = smoothstep(0.0, 0.07, p3) * (1.0 - smoothstep(0.07, 0.7, p3));
+    float n = q * 7.0 + p3 * 1.6 + u_x.y, id = floor(n), f = abs(fract(n) - 0.5), ln = (1.0 - smoothstep(0.05 + 0.12 * h1(id), 0.2 + 0.14 * h1(id), f)) * smoothstep(0.0, 0.2, arm);
+    float rim = smoothstep(0.86, 0.95, q) * (1.0 - smoothstep(0.985, 1.0, q)), al = (arm * 0.55 + ln * 0.95) * smoothstep(0.0, 0.3, q) * (1.0 - smoothstep(0.97, 1.0, q)) + rim * u_x.x * (0.45 + 0.55 * arm);
+    gl_FragColor = vec4(mix(u_c.rgb, vec3(1.0), clamp(ln * 0.85 + rim * 0.35, 0.0, 1.0)), clamp(al, 0.0, 1.0) * u_c.a); return;
   }
   float x = v_q.x, r = v_q.y, end = 1.0 - x * x; // thick in the middle, pointed at both ends
   float inn = 1.0 - (0.2 + 0.62 * end) * (1.0 - 0.45 * u_x.x);
@@ -333,7 +340,7 @@ export class Renderer {
     this.clear = [0.5, 0.6, 0.7];
     this.stats = { draws: 0 };
     this.shadowCasting = true;
-    this.src = { VS_SHADOW, VS_SHADOW_I }; this.look = 'classic'; this.comic = false; // v21: see gl/comic.js
+    this.src = { VS_SHADOW, VS_SHADOW_I, VS_MAIN, FS_MAIN, FS_SHADOW }; this.look = 'classic'; this.comic = false; // v21: see gl/comic.js
     this.initInstancing();
   }
 
@@ -408,7 +415,7 @@ export class Renderer {
     gl.useProgram(this.shadowI.p);
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
     gl.uniformMatrix4fv(u.u_shadow, false, this.shadowMat);
-    gl.uniform1f(u.u_alpha, this.light.shadow);
+    gl.uniform1f(u.u_alpha, this.light.shadow); this.hgtUniforms(u);
     gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
     this.instOn(6);
     for (const g of batch.order) {
@@ -479,6 +486,12 @@ export class Renderer {
     const bx = b[0] / b[3], by = b[1] / b[3], bz = b[2] / b[3];
     const t = ay / (ay - by);
     return { x: ax + (bx - ax) * t, z: az + (bz - az) * t };
+  }
+
+  /** CSS pixel -> the point of the line of sight that is `y` metres up. */
+  unprojectAt(sx, sy, y) {
+    const nx = (sx / this.cssW) * 2 - 1, ny = 1 - (sy / this.cssH) * 2, a = mat4.transform(this.invViewProj, nx, ny, -1), b = mat4.transform(this.invViewProj, nx, ny, 1), t = (a[1] - y) / (a[1] - b[1]); // (straight on: no perspective)
+    return { x: a[0] + (b[0] - a[0]) * t, z: a[2] + (b[2] - a[2]) * t };
   }
 
   /** Pixels per world unit at the current zoom. */
@@ -597,7 +610,7 @@ export class Renderer {
     gl.uniform3fv(u.u_sun, L.sun);
     gl.uniform3fv(u.u_lightDir, L.dir);
     if (this.comic) this.comicUniforms(u, this.cutOn);
-    this.cloudUniforms(u); this.lampUniforms(u);
+    this.cloudUniforms(u); this.lampUniforms(u); if (u.u_hgt) this.hgtUniforms(u);
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
     gl.disableVertexAttribArray(3);
@@ -658,6 +671,30 @@ export class Renderer {
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 
+  /* ------------------------------------------------ high ground (v47) */
+
+  /** The heights of the map: px: n x n dots (0..255 = 0..top metres) from (lo, lo), `step` metres apart; null: flat. They stay on texture unit 4. */
+  setHeights(px, n, lo, step, top) {
+    const gl = this.gl, had = !!this.hgt; this.hgt = null;
+    if (!px || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) { if (had) { const S = this.comic ? this.fx : this.classic || this.flat; this.main = S.main; this.shadow = S.shadow; this.shadowI = S.shadowI; this.lastGeo = null; } return; }
+    gl.activeTexture(gl.TEXTURE4);
+    if (!this.hgtTex) this.hgtTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.hgtTex); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, n, n, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.activeTexture(gl.TEXTURE0);
+    const k = 1 / (n * step), o = (0.5 * step - lo) * k; this.hgt = [o, o, k, top]; this.useHeights();
+  }
+  /** Take the shaders that know about heights for the look in use (made the first time they are needed). */
+  useHeights() {
+    const gl = this.gl, U = this.ups || (this.ups = {}), q = this.comic ? 'comic' : 'classic'; if (!this.flat) this.flat = this.classic || { main: this.main, shadow: this.shadow, shadowI: this.shadowI };
+    if (!U[q]) {
+      const V = this.comic ? this.fx.src : this.src, S = this.src; U[q] = { main: program(gl, lifted(V.VS_MAIN, 'up'), V.FS_MAIN, ['a_pos', 'a_nrm', 'a_col']), shadow: program(gl, lifted(S.VS_SHADOW, 'shadow'), V.FS_SHADOW, ['a_pos']), shadowI: this.inst ? program(gl, lifted(S.VS_SHADOW_I, 'shadow'), V.FS_SHADOW, ['a_pos', null, null, 'a_m0', 'a_m1', 'a_m2', 'a_m3']) : null };
+      if (U[q].main.u.u_noise !== undefined) { gl.useProgram(U[q].main.p); gl.uniform1i(U[q].main.u.u_noise, 2); }
+    }
+    this.up = U[q]; this.shadow = U[q].shadow; if (U[q].shadowI) this.shadowI = U[q].shadowI; this.lastGeo = null;
+  }
+  hgtUniforms(u) { const H = this.hgt, D = this.light.dir; if (!H) return; this.gl.uniform1i(u.u_hgt, 4); this.gl.uniform4f(u.u_hgtP, H[0], H[1], H[2], H[3]); if (u.u_sunD) this.gl.uniform3f(u.u_sunD, D[0], D[1], D[2]); }
+  /** From here on everything is drawn on top of the ground under it (true), or where its matrix says (false). */
+  lift(on) { if (!this.hgt) return; const S = this.comic ? this.fx : this.classic || this.flat; this.main = on ? this.up.main : S.main; this.useMain(); }
+
   /** Shadow pass: call begin, draw, end. Shadows are stencil-masked so overlaps do not darken twice. */
   shadowBegin() {
     const gl = this.gl;
@@ -665,7 +702,7 @@ export class Renderer {
     const u = this.shadow.u;
     gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
     gl.uniformMatrix4fv(u.u_shadow, false, this.shadowMat);
-    gl.uniform1f(u.u_alpha, this.light.shadow);
+    gl.uniform1f(u.u_alpha, this.light.shadow); this.hgtUniforms(u);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -730,13 +767,13 @@ export class Renderer {
 
   /** v44: a guard's shield or a wave of wind (FS_VEIL). o: { kind, half, bowl, t, color, a, x: [2 numbers] }. Between effectsBegin() and useMain(). */
   drawVeil(model, o) {
-    const gl = this.gl; if (!this.veil) {
+    const gl = this.gl; if (this.hgt && !this.veilUp) this.veilUp = program(gl, lifted(VS_VEIL, 'up'), FS_VEIL, ['a_q']); if (!this.veil) {
       this.veil = program(gl, VS_VEIL, FS_VEIL, ['a_q']); const N = 28, M = 7, d = [];
       for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const x0 = i / N * 2 - 1, x1 = (i + 1) / N * 2 - 1, y0 = j / M, y1 = (j + 1) / M; d.push(x0, y0, x1, y0, x1, y1, x0, y0, x1, y1, x0, y1); }
       this.veilN = d.length / 2; this.veilBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.veilBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW);
     }
-    const u = this.veil.u; gl.useProgram(this.veil.p); gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj); gl.uniformMatrix4fv(u.u_model, false, model);
-    gl.uniform4f(u.u_k, o.kind, o.half, o.bowl || 0, 0); gl.uniform1f(u.u_t, o.t % 100); gl.uniform4f(u.u_c, o.color[0], o.color[1], o.color[2], o.a); gl.uniform2f(u.u_x, o.x[0], o.x[1]);
+    const VP = this.hgt ? this.veilUp : this.veil, u = VP.u; gl.useProgram(VP.p); this.hgtUniforms(u); gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj); gl.uniformMatrix4fv(u.u_model, false, model);
+    gl.uniform4f(u.u_k, o.kind, o.half || 0, o.bowl || 0, o.inner || 0); gl.uniform1f(u.u_t, o.t % 100); gl.uniform4f(u.u_c, o.color[0], o.color[1], o.color[2], o.a); gl.uniform2f(u.u_x, o.x[0], o.x[1]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.veilBuf); gl.enableVertexAttribArray(0); for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.disable(gl.CULL_FACE); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, this.veilN); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); if (o.glow > 0.01) { gl.uniform4f(u.u_c, o.color[0], o.color[1], o.color[2], o.a * o.glow); gl.drawArrays(gl.TRIANGLES, 0, this.veilN); } this.lastGeo = null; this.stats.draws++;
   }

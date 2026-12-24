@@ -29,7 +29,7 @@ export const sceneryMethods = {
       if (pr.blocks) { // blocking ones take a whole tile; they never cut a gate off from the cavern
         const placeRock = (i, j, sc) => {
           const k = j * N + i;
-          if (!this.inGrid(i, j) || this.cells[k] !== FREE || near(i, j, clear) || nearGate(i, j)) return;
+          if (!this.inGrid(i, j) || this.cells[k] !== FREE || near(i, j, clear) || nearGate(i, j) || this.nearCliff(i, j)) return;
           this.cells[k] = ROCK;
           if (!this.gatesReachCavern()) { this.cells[k] = FREE; return; }
           const q = this.propPick(pr, rand);
@@ -46,6 +46,13 @@ export const sceneryMethods = {
         const i = this.tileOf(x), j = this.tileOf(z); if (!this.inGrid(i, j) || this.cells[j * N + i] !== want || (want === FREE && near(i, j, pr.near === undefined ? 1.5 : pr.near)) || (R.paths && this.pathDist(x, z) < 0.35)) return;
         const q = this.propPick(pr, rand); this.props.push({ model: q.model, x, z, rot: rand() * 360, scale: this.propScale(pr, rand) * q.k, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0), deco: true });
       };
+      if (pr.zone === 'slope') { // v47: stones along both sides of the slopes, so that the way up is easy to see
+        for (const s of (this.heights || { slopes: [] }).slopes) for (const v of [s.lo + 0.3, s.hi - 0.3]) for (let u = s.a + rand(); u < s.b; u += (pr.step || 1.5) * (0.8 + rand() * 0.4)) { const q = this.propPick(pr, rand); this.props.push({ model: q.model, x: s.alongX ? s.sg * u : v, z: s.alongX ? v : s.sg * u, rot: rand() * 360, scale: this.propScale(pr, rand) * q.k, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0), deco: true }); } continue;
+      }
+      if (pr.zone === 'cliff') { // v47: rubble at the foot of the cliffs: on the cliffs' own tiles, on the low side
+        const L = []; for (let k = 0; k < N * N; k++) if (this.cells[k] === 8) { const x = this.tx(k % N), z = this.tx((k / N) | 0); for (let q = 0; q < 6; q++) { const a = x + (rand() - 0.5) * T, b = z + (rand() - 0.5) * T; if (this.groundY(a, b) === 0 && this.heights.edge(a, b) > 0.85 && !this.heights.slopeAt(a, b, 0.9)) { L.push([a, b]); break; } } }
+        for (let n = 0; n < count && L.length; n++) { const [x, z] = L.splice(Math.floor(rand() * L.length), 1)[0], q = this.propPick(pr, rand); this.props.push({ model: q.model, x, z, rot: rand() * 360, scale: this.propScale(pr, rand) * q.k, jitter: ((rand() - 0.5) * 2) * (pr.jitter || 0), deco: true }); } continue;
+      }
       const feet = pr.zone === 'foot' ? this.props.filter((p) => !p.deco && !p.outside) : null, want = pr.zone === 'water' ? WATER : FREE;
       const spots = pr.zone === 'water' || pr.zone === 'bank' ? this.waterSpots(pr.zone) : null; if ((feet && !feet.length) || (spots && !spots.length)) continue;
       for (let n = 0; n < count;) {
@@ -83,7 +90,7 @@ export const sceneryMethods = {
   /** May this block of tiles be taken? All free, not in front of the entrance, and "gap" clear tiles away from the defended spot, its entrance and the gates. */
   boxFree(i0, j0, i1, j1, gap, big, front) {
     const N = this.N, gapRect = (a0, b0, a1, b1) => Math.max(a0 - i1 - 1, i0 - a1 - 1, b0 - j1 - 1, j0 - b1 - 1); // tiles between two boxes
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (!this.inGrid(i, j) || this.cells[j * N + i] !== FREE || front.has(j * N + i)) return false;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (!this.inGrid(i, j) || this.cells[j * N + i] !== FREE || front.has(j * N + i) || this.nearCliff(i, j)) return false;
     if (this.caverns.some((c) => gapRect(c.ci, c.cj, c.ci + c.n2 - 1, c.cj + c.n2 - 1) < gap)) return false;
     if (this.gates.some((g) => gapRect(g.i - 1, g.j - 1, g.i + 1, g.j + 1) < Math.max(1, gap))) return false;
     if (big) for (const k of front) { const fi = k % N, fj = (k / N) | 0; if (gapRect(fi, fj, fi, fj) < gap) return false; }

@@ -41,6 +41,8 @@ export function toEnglish(s) {
 export const orList = (l) => l.join(` ${$t('or')} `);
 export const andList = (l) => l.join(` ${$t('and')} `);
 
+/** v46: tips for the loading screen: "tips" in the language's file. */
+export const tips = () => (cur.tips && cur.tips.length ? cur.tips : en.tips || []);
 /** The patch notes of a version, if this language has them. */
 export const notesOf = (n) => { const t = (cur.notes || {})[n.version]; return t ? { ...n, ...t } : n; };
 
