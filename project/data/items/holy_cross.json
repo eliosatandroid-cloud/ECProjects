@@ -28,7 +28,7 @@
     {
       "stat": "attackSpeed",
       "mode": "less",
-      "value": 0.25
+      "value": 0.34
     },
     {
       "stat": "attackRange",
@@ -57,5 +57,24 @@
     }
   ],
   "description": "A great cross of white stone, bound in gold: slow to swing, but every blow brings a little seismic and arcane damage with it. Two hands; it can also be carried on the back.",
-  "minDropLevel": 2
+  "minDropLevel": 2,
+  "blows": [
+    {
+      "kind": "chop",
+      "anim": "cross_chop",
+      "time": 0.98,
+      "at": 0.57,
+      "arc": 70,
+      "range": 1.1,
+      "damage": 1.25
+    },
+    {
+      "kind": "sweep",
+      "anim": "cross_sweep",
+      "time": 0.95,
+      "at": 0.52,
+      "arc": 150,
+      "kb": 1.35
+    }
+  ]
 }

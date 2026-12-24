@@ -77,6 +77,19 @@ export const holyFxMethods = {
     return true;
   },
 
+  /** v52: a blow with a great cross lands. "chop": into the ground in front of her; else a wide swing that drives the air before it. */
+  heavyLands(e, other) {
+    const c = Math.cos(e.face), s = Math.sin(e.face), col = hexToRgb(e.color || '#ffe9b0'), k = Math.max(0.35, this.gfx.particles);
+    if (e.heavy === 'chop') {
+      const x = e.x + c * e.range * 0.72, z = e.z + s * e.range * 0.72; this.burst(x, 0.25, z, [0.62, 0.54, 0.4], Math.round(16 * k), 4.2, 0.5, 0.19); this.burst(x, 0.4, z, col, Math.round(9 * k), 3.4, 0.4, 0.15); this.gust('breath', x, z, { r1: 1.9, dur: 0.5, color: col, a: 0.8 });
+      this.cloud(x, 0.12, z, 3, 0.3, { speed: 2.2, r0: 0.09, r1: 0.2, dur: 0.6, c0: [0.95, 0.9, 0.8], c1: [0.78, 0.72, 0.62], from: 0.2 }); this.shake = Math.max(this.shake, other ? 0.05 : 0.17);
+    } else {
+      const n = Math.round(16 * k), half = ((e.arc || 150) * Math.PI) / 360; for (let i = 0; i < n; i++) { const a = e.face + half * (1 - (2 * i) / Math.max(1, n - 1)), d = e.range * (0.75 + Math.random() * 0.3), q = Math.cos(a), p = Math.sin(a); this.emit(e.x + q * d, 0.7 + Math.random() * 0.4, e.z + p * d, p * 3.4 + q, 0.5, -q * 3.4 + p, 0.32 + Math.random() * 0.15, 0.12, i % 3 ? col : [1, 1, 1], 0); }
+      this.shake = Math.max(this.shake, other ? 0.03 : 0.08);
+    }
+    Sfx.play(e.sound || 'thud', { x: e.x, z: e.z, vol: (e.heavy === 'chop' ? 0.85 : 0.6) * (other ? 0.6 : 1) });
+  },
+
   /** Her hands (or her back) without the cross. */
   bareHands(P, v, back) {
     const eq = P.equip || {}, D = this.data; v.bare = back ? 'back' : 'hands'; v.drawn = 0;

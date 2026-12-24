@@ -528,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.51.0",
+  "version": "0.52.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +627,16 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.52.0",
+      "title": "Heavy Hands",
+      "notes": [
+        "The basic attack with a heavy cross is about 13% slower: every blow carries its weight.",
+        "It has two blows of its own now, picked at random. The chop: raised high over the head, then down into the ground in front of you, with a narrower arc, 10% more reach and 25% more damage. The wide swing: drawn far back and swung level through a wide arc, pushing monsters back harder. The damage falls when the cross lands, not when the swing begins.",
+        "When the Nun calls her cross back from a Sanctuary, it strikes every monster in its path with the damage of one blow.",
+        "Homecoming makes the flying cross hit 12% harder per point. The new skill Blinding Return widens its path and gives it a chance to stun."
+      ]
+    },
     {
       "version": "0.51.0",
       "title": "Weight of the Cross",

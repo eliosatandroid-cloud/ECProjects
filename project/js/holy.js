@@ -146,7 +146,7 @@ export const holyMethods = {
     }
     // flying home, straight and at one speed
     const dx = h.x - C.x, dz = h.z - C.z, d = Math.hypot(dx, dz), step = (sk.flySpeed || 16) * dt; h.act = h.act || { skill: 'recall', t: 0, dur: 9, slow: 1 }; if (d > 0.1) h.face = Math.atan2(-dz, -dx);
-    if (C.hit) for (const e of [...this.enemiesNear(C.x, C.z, 1.2)]) if (!C.hit.seen.has(e.id) && Math.hypot(e.x - C.x, e.z - C.z) < 1.1 + e.r) { C.hit.seen.add(e.id); this.damageEnemy(e, C.hit.hit, C.x, C.z); }
+    if (C.hit) for (const e of [...this.enemiesNear(C.x, C.z, C.hit.w)]) if (!C.hit.seen.has(e.id) && Math.hypot(e.x - C.x, e.z - C.z) < C.hit.w + e.r) { C.hit.seen.add(e.id); this.damageEnemy(e, C.hit.hit, C.x, C.z); if (C.hit.stun > 0 && this.enemies.has(e.id) && Math.random() < C.hit.stun) this.stunEnemy(e, sk.dazeTime || 0.8); }
     if (d <= step + 0.35) { this.crossHome(P, sk); return false; }
     C.x += (dx / d) * step; C.z += (dz / d) * step; return true;
   },
@@ -158,9 +158,19 @@ export const holyMethods = {
     const hit = this.holyHit(P, sk, sk.damage * (1 + mod('damage')), 'seismic', sk.kb * (1 + mod('kb')), C.st); hit.extra = [{ type: 'arcane', share: (sk.arcane || 1) * (C.st.arcaneDamage || 1) / (C.st.seismicDamage || 1) }];
     for (const e of [...this.enemiesNear(C.x, C.z, r)]) if (Math.hypot(e.x - C.x, e.z - C.z) < r + e.r) this.damageEnemy(e, hit, C.x, C.z);
   },
+  /** v52: what the flying cross does to everything in its way: the damage of one blow with it (her attack with it, its damage type and all that the cross adds); Homecoming makes it more. */
+  flightHit(P, sk, C) {
+    const it = this.data.items[this.crossItem(P, C.back)] || {}, id = C.back ? it.attack : P.fullAttack || P.attack, bs = this.data.skills[id] || this.data.skills[it.attack] || this.data.skills.holy_smite, st = C.st, ty = bs.damageType || 'physical';
+    const hit = this.holyHit(P, bs, bs.damage * (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'homecoming')), ty, sk.flyKb || 0.8, st); hit.crit += st.basicCrit || 0; hit.extra = hitExtras(st, ty).extra; hit.attack = true; hit.skill = sk.id; return hit;
+  },
+  /** v52: a great cross has ways of its own to strike (the item's "blows"), picked at random: { anim, time: how long, at: when it lands (0..1 of it), arc, range, damage, kb, kind }. */
+  heavyBlow(P, cd) {
+    const it = this.data.items[(P.equip || {}).mainHand], L = it && it.blows; if (!L || !L.length || P.merc) return null;
+    const b = L[Math.floor(Math.random() * L.length)], time = Math.min(b.time || 0.9, cd * 0.94); return { ...b, time, land: time * (b.at || 0.5) };
+  },
   recallCross(P, sk) {
     const h = P.hero, C = h.cross; C.mode = 'fly'; C.fx = C.x; C.fz = C.z; this.endBlock(P); h.act = { skill: 'recall', t: 0, dur: 9, slow: 1 };
-    const back = this.skillMod(P, sk, 'homecoming'); C.hit = back > 0 ? { hit: this.holyHit(P, sk, sk.damage * back, 'arcane', 0.6, C.st), seen: new Set() } : null;
+    C.hit = { hit: this.flightHit(P, sk, C), seen: new Set(), w: (sk.flyWidth || 1.1) * (1 + this.skillMod(P, sk, 'wake')), stun: this.skillMod(P, sk, 'daze') };
     this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
   },
   crossHome(P, sk) {

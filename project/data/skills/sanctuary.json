@@ -30,6 +30,9 @@
   "cast": 1.05,
   "ahead": 0.95,
   "flySpeed": 16,
+  "flyWidth": 1.1,
+  "flyKb": 0.8,
+  "dazeTime": 0.8,
   "invuln": 0.9,
   "school": "spell",
   "tags": [
@@ -42,5 +45,5 @@
     "Arcane",
     "Towers"
   ],
-  "description": "Your dodge (Nun, with a two-handed holy cross in your hands or on your back). Heave the cross up and ram it into the ground (about a second; nothing can hurt you until it stands): once a second it heals friends, mends towers and strikes monsters within 4.2 m for seismic and arcane damage, pushing them back a little. It drains 6 mana a second, and your mana comes back 60% slower meanwhile. Press again to call the cross back (it comes by itself when your mana runs out): you stand still until it is in your hands. Taken from your hands, it leaves you unarmed until then."
+  "description": "Your dodge (Nun, with a two-handed holy cross in your hands or on your back). Heave the cross up and ram it into the ground (about a second; nothing can hurt you until it stands): once a second it heals friends, mends towers and strikes monsters within 4.2 m for seismic and arcane damage, pushing them back a little. It drains 6 mana a second, and your mana comes back 60% slower meanwhile. Press again to call the cross back (it comes by itself when your mana runs out): you stand still until it is in your hands, and it strikes every monster on its way as hard as a blow with it. Taken from your hands, it leaves you unarmed until then."
 }

@@ -1,0 +1,42 @@
+{
+  "id": "mv_sanct_daze",
+  "branch": "sanctuary",
+  "name": "Blinding Return",
+  "icon": "art/icons/set/stun.svg",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_daze",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_sanctuary_wake",
+      "mode": "add",
+      "perPoint": 0.05
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "On its way back the cross sweeps a path 5% wider per point, and has a 4% chance per point to stun what it strikes for 0.8 s (up to 15 points). Each point: the Sanctuary costs and drains 3% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_sanct_home"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

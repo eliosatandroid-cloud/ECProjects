@@ -16,7 +16,7 @@
     {
       "stat": "skill_sanctuary_homecoming",
       "mode": "add",
-      "perPoint": 0.25
+      "perPoint": 0.12
     },
     {
       "stat": "skill_sanctuary_mana",
@@ -24,7 +24,7 @@
       "perPoint": 0.04
     }
   ],
-  "description": "On its way back the cross strikes everything it passes for 25% of a pulse's damage per point, as arcane damage. Each point: the Sanctuary costs and drains 4% more mana.",
+  "description": "The cross strikes 12% harder per point on its way back. Each point: the Sanctuary costs and drains 4% more mana.",
   "requires": [
     "mv_sanct_push"
   ],

@@ -737,7 +737,8 @@ export class Scene {
             let a = resolveAnim(data, sk, hv.eqInfo || {}); const was = hv.act;
             if (a && a.combo) { const L = a.combo.map((id) => data.animations[id]).filter(Boolean); hv.combo = was && L.includes(was.anim) ? (hv.combo + 1) % L.length : 0; a = L[hv.combo] || a; } // v35: blows that follow each other: right, left, both
             if (!a && sk.type === 'charge' && hv.eqInfo && hv.eqInfo.shield) { a = data.animations.shield_bash; if (a) hv.act = { anim: a, t: 0.28, dur: 0.75 }; a = null; } // v36: a charge goes behind the shield
-            const roaring = hv.act && hv.act.anim.full && hv.act.t < 0.8; // (a roar is seen to its end: quick attacks still hit, but do not cut the pose short)
+            if (e.a && data.animations[e.a]) a = { ...data.animations[e.a], full: true, blow: true, duration: e.ad || data.animations[e.a].duration }; // v52: the world has picked the blow (a great cross) and how long it takes
+            const roaring = hv.act && hv.act.anim.full && !hv.act.anim.blow && hv.act.t < 0.8; // (a roar is seen to its end: quick attacks still hit, but do not cut the pose short)
             if (a && (!roaring || a.full)) hv.act = { anim: a, t: 0, dur: a.full ? a.duration : Math.max(0.2, Math.min(a.duration, 0.6)), chain: !!(a.sweep && was && was.anim.sweep && was.t < 0.9) }; // "full": played at its own length (roars)
             Sfx.play(e.sound, { x: e.x, z: e.z, vol: other ? 0.45 : 0.7 });
             if (sk.type === 'projectile') this.burst(e.x + Math.cos(e.face) * 0.8, 1.1, e.z + Math.sin(e.face) * 0.8, hexToRgb(sk.color), 5, 2.2, 0.25, 0.12);
@@ -745,7 +746,7 @@ export class Scene {
           break;
         }
         case 'swing': {
-          const col = hexToRgb(e.color || '#ffffff');
+          const col = hexToRgb(e.color || '#ffffff'); if (e.heavy) this.heavyLands(e, other);
           if (e.ring) { this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: e.range, color: col, t: 0, dur: 0.35, a: 0.85, solid: true }); }
           else this.sectors.push({ x: e.x, z: e.z, face: e.face, range: e.range + 0.2, arc: (e.arc || 120) * deg, color: col, t: 0, dur: 0.22 });
           break;

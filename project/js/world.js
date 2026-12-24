@@ -1588,6 +1588,7 @@ export class World {
     if (isSkill) { h.cd[sk.id] = cd; if (P.backSk && P.backSk.has(sk.id)) this.drawBack(h); } else { h.cd.attack = cd; h.drawnUntil = 0; } // v42: a normal attack: back to the weapon in hand
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
     if (sk.roar) { h.act.dur = 0.7; h.act.slow = 0.8; }
+    const BW = !isSkill && sk.type === 'melee' ? this.heavyBlow(P, cd) : null; if (BW) { h.act.dur = Math.max(h.act.dur, BW.land + 0.1); h.act.slow = 0.4; } // v52: a great cross: the blow lands when the swing gets there
     const cost = isSkill ? 0 : this.attackCost(P, sk), weak = !isSkill && h.mana < cost;
     if (!isSkill && !weak) h.mana -= cost;
     else if (isSkill) { /* paid by the caller */ } else if (!(h.noManaAt > this.t - 3)) { h.noManaAt = this.t; this.emit({ k: 'noMana', pid: P.pid, x: h.x, z: h.z }); }
@@ -1597,7 +1598,7 @@ export class World {
     const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1) // + the tree's bonus for this damage type
       * (rg ? 1 + rg.dmg : 1) * (isSkill && st.clawSkill && (sk.weapon || []).includes('claw') ? 1 + st.clawSkill : 1); // v29: Beast Rage; claws make claw skills stronger
     const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
-    let base = (sk.damage || 0) * dm;
+    let base = (sk.damage || 0) * dm * (BW ? BW.damage || 1 : 1);
     if (rg && rg.flat && sk.damage) base += rg.flat * this.heroDamageMult(P, sk) * (st[typeDamageStat(ty)] || 1);
     const extra = weak ? [] : hx.extra.slice();
     // flat damage of each type (element branches): raised by the damage bonuses; part of the attack, or an extra hit of that type
@@ -1620,6 +1621,7 @@ export class World {
     if (!isSkill) hit.critMul += M.critDmg;
     // v19: a skill's own crit nodes, the mastery's, and its ailments (chill, freeze, stun) made longer or likelier
     if (isSkill) { hit.crit += this.skillMod(P, sk, 'crit') + M.crit; hit.critMul += this.skillMod(P, sk, 'critDamage') + M.critDmg; }
+    if (BW && BW.kb) hit.kb *= BW.kb;
     const ail = 1 + M.ail;
     const slowDur = sk.slow ? sk.slow.duration * ail * (1 + (isSkill ? this.skillMod(P, sk, 'chill') : 0)) : 0;
     const frzChance = sk.freeze ? sk.freeze.chance + (isSkill ? this.skillMod(P, sk, 'freezeChance') : 0) : 0;
@@ -1633,16 +1635,16 @@ export class World {
     }
     const vsWound = (sk.vsWounded || 0) + (isSkill ? this.skillMod(P, sk, 'tear') : 0); // Tearing Claws: more damage to wounded monsters
     if (sk.roar && sk.type === 'melee') this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r: sk.range * area, color: sk.color });
-    const range = isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1);
+    const range = (BW ? BW.range || 1 : 1) * (isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1));
     if (P.merc) { hit.merc = true; this.emit({ k: 'minionAtk', id: P.mercId, face, ranged: true }); } // a mercenary casting (v16): its own swing, not the hero's
-    else this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: sk.sound });
+    else this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face, x: h.x, z: h.z, sound: BW ? 'swing' : sk.sound, ...(BW ? { a: BW.anim, ad: Math.round(BW.time * 1000) / 1000 } : {}) });
     switch (sk.type) {
       case 'melee': {
         const pulses = (sk.pulses || 1) + (isSkill ? this.rollCount(more) : weak ? 0 : this.rollCount(st.extraHits || 0));
-        const arc = Math.min(360, (sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : (st.splash || 0) * aArea;
+        const arc = Math.min(360, ((BW && BW.arc) || sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : (st.splash || 0) * aArea;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
-            this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty });
+            this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty, ...(BW ? { heavy: BW.kind || 'swing', sound: sk.sound } : {}) });
             const struck = [];
             for (const e of [...this.enemies.values()]) {
               const d = Math.hypot(e.x - h.x, e.z - h.z);
@@ -1658,7 +1660,8 @@ export class World {
             // Shockwave: each struck monster bursts around itself (half damage)
             if (splash > 0) for (const e of struck) { const x = e.x, z = e.z; this.emit({ k: 'boom', x, z, r: splash, color: sk.color }); for (const q of this.enemiesNear(x, z, splash)) if (q !== e && Math.hypot(q.x - x, q.z - z) < splash + q.r) this.damageEnemy(q, { ...hit, dmg: hit.dmg * 0.5, kb: 0 }, x, z, { noFx: true }); }
           };
-          if (p === 0) fire(); else this.pending.push({ t: this.t + p * (sk.pulseGap || 0.15), fn: fire });
+          if (BW) this.pending.push({ t: this.t + BW.land + p * 0.15, fn: () => { if (!h.dead && !h.cross) fire(); } }); // (not if the cross has left her hands meanwhile)
+          else if (p === 0) fire(); else this.pending.push({ t: this.t + p * (sk.pulseGap || 0.15), fn: fire });
         }
         break;
       }

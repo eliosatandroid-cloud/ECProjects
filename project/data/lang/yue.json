@@ -4386,7 +4386,7 @@
     "skills.radiant_smite.name": "光輝重擊",
     "skills.radiant_smite.description": "十字落下嗰陣發光。傷害全部係秘法；暴擊會擾亂。",
     "skills.sanctuary.name": "神聖領域",
-    "skills.sanctuary.description": "你嘅閃避技（修女，手上或者背脊要有雙手聖十字）。將十字舉高再猛力插落地（大約一秒，十字企定之前你唔會受傷）：每秒一次，醫隊友、修塔，同時對 4.2 米內嘅怪物造成震地同秘法傷害，並輕輕推開。每秒流失 6 點魔力，期間魔力回復慢 60%。再撳一次就召返個十字（魔力用完會自動召返）：未返到手之前你要企定定。如果十字係由手上插落去，期間你就係空手。",
+    "skills.sanctuary.description": "你嘅閃避技（修女，手上或者背脊要有雙手聖十字）。將十字舉高再猛力插落地（大約一秒，十字企定之前你唔會受傷）：每秒一次，醫隊友、修塔，同時對 4.2 米內嘅怪物造成震地同秘法傷害，並輕輕推開。每秒流失 6 點魔力，期間魔力回復慢 60%。再撳一次就召返個十字（魔力用完會自動召返）：未返到手之前你要企定定，十字會對沿途每隻怪物造成一次普通攻擊嘅傷害。如果十字係由手上插落去，期間你就係空手。",
     "skills.white_fire.name": "白火",
     "skills.white_fire.description": "將沉重嘅十字砸落地（需要雙手聖十字）：一圈白火向四面爆開 4.4 米，掃過嘅怪都會受到秘法同火焰傷害。",
     "skilltree.act_healing_light.name": "治癒之光",
@@ -4469,7 +4469,7 @@
     "skilltree.mv_sanct_heal.name": "慈愛之手",
     "skilltree.mv_sanct_heal.description": "每點脈衝醫人同修塔 +10%。每點：神聖領域嘅消耗同流失魔力多 5%。",
     "skilltree.mv_sanct_home.name": "歸途",
-    "skilltree.mv_sanct_home.description": "十字飛返嚟嗰陣，會擊中沿途所有怪：每點係脈衝傷害嘅 25%（秘法傷害）。每點：神聖領域嘅消耗同流失魔力多 4%。",
+    "skilltree.mv_sanct_home.description": "十字飛返嚟嗰陣，每點傷害多 12%。每點：神聖領域嘅消耗同流失魔力多 4%。",
     "skilltree.mv_sanct_master.name": "大教堂",
     "skilltree.mv_sanct_master.description": "每點脈衝傷害同治療 +6%，冷卻快 2%。每點：神聖領域嘅消耗同流失魔力多 5%。",
     "skilltree.mv_sanct_mend.name": "石匠祝福",
@@ -4503,9 +4503,20 @@
     "skilltree.act_white_fire_haste.description": "每點技能冷卻快 5%（加得越多效果遞減）。",
     "skilltree.act_white_fire_power.description": "每點技能傷害 +10%。每點：技能魔力消耗多 3%。",
     "skilltree.mv_sanct_breath.name": "綿長呼吸",
-    "skilltree.mv_sanct_breath.description": "十字插喺地嗰陣，魔力回復減慢嘅幅度每點少 2%：由慢 60% 減到慢 30%（最多 15 點）。"
+    "skilltree.mv_sanct_breath.description": "十字插喺地嗰陣，魔力回復減慢嘅幅度每點少 2%：由慢 60% 減到慢 30%（最多 15 點）。",
+    "skilltree.mv_sanct_daze.name": "眩目歸途",
+    "skilltree.mv_sanct_daze.description": "十字飛返嚟嗰陣，每點令路徑闊 5%，並有 4% 機會擊暈打中嘅怪物 0.8 秒（最多 15 點）。每點：神聖領域嘅消耗同流失魔力多 3%。"
   },
   "notes": {
+    "0.52.0": {
+      "title": "重手",
+      "notes": [
+        "用重型十字嘅普通攻擊慢咗大約 13%：每一擊都帶住佢嘅重量。",
+        "而家有兩種攻擊動作，完全隨機。直劈：高舉過頭，再劈落面前嘅地面，範圍窄啲，但係距離遠 10%、傷害高 25%。橫掃：向後拉盡，再水平咁掃出一個大弧，擊退力更強。傷害會喺十字打中嗰刻先計，唔係一開始揮動就計。",
+        "修女由神聖領域召返十字嗰陣，十字會對沿途所有怪物造成一次普通攻擊嘅傷害。",
+        "「歸途」每點令飛返嚟嘅十字傷害 +12%。新技能「眩目歸途」令路徑更闊，仲有機會擊暈怪物。"
+      ]
+    },
     "0.51.0": {
       "title": "十字之重",
       "notes": [

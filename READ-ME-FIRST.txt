@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v51
+Heroes, Towers, Monsters (HTM) v52
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -250,3 +250,9 @@ New in v51, Weight of the Cross:
   Sanctuary: "cast", "delay" and "invuln" in project/data/skills/sanctuary.json go together with project/data/animations/cross_plant.json; the catch: cross_catch.json and cross_shoulder.json.
   The two small circling crosses: project/data/models/holy_ward.json.
   Everything in detail: project/DATA_GUIDE.md, "v51 additions".
+
+New in v52, Heavy Hands:
+  Old saves load as they are. Both co-op players need v52.
+  The two blows of the heavy crosses: "blows" in project/data/items/holy_cross.json (sunfire_cross, bulwark_cross), with project/data/animations/cross_chop.json and cross_sweep.json. How slow they are: "attackSpeed" in the same files.
+  The cross that strikes on its way back: "flyWidth", "flyKb" and "dazeTime" in project/data/skills/sanctuary.json; its skills: project/data/skilltree/mv_sanct_home.json and mv_sanct_daze.json.
+  Everything in detail: project/DATA_GUIDE.md, "v52 additions".

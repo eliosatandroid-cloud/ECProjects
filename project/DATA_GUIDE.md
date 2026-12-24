@@ -568,3 +568,9 @@ Each file has three parts:
 * **Sanctuary's timing** (`data/skills/sanctuary.json`): `cast` (1.05) is how long she stays put, `delay` (0.77) when the cross strikes the ground, `invuln` (0.9) how long nothing can hurt her. The strike in `data/animations/cross_plant.json` lies at .64 of its `duration` (1.2 s): 0.64 x 1.2 = 0.77. Change them together.
 * **Catching the cross**: `data/animations/cross_catch.json` (into the hands) and `cross_shoulder.json` (onto the back). Track `root` is the lean: a positive third number leans back; keep it at 30 or less, above that the whole body turns with the hips.
 * **The small crosses** round a Sanctuary: model `data/models/holy_ward.json` (`tools/gen_crosses.py`), drawn in `crossActors` of `js/holyfx.js`. Without the model none are shown.
+
+## v52 additions
+
+* **Blows of a heavy weapon**: an item may have `"blows"` (the three heavy crosses do; written by `BLOWS` in `tools/gen_nun_class.py`). Each basic attack picks one of them at random: `anim`, `time` (seconds; shorter when the attack recharges faster), `at` (0..1: when it lands, keep it in step with the animation), and optionally `arc`, `range`, `damage`, `kb` (the last three multiply), `kind` (`chop` or `sweep`: what it looks like when it lands).
+* **How slow a heavy cross is**: `attackSpeed` with `"mode": "less"` in the item's `stats` (0.34, 0.36, 0.38).
+* **The flying cross** (`data/skills/sanctuary.json`): it deals the damage of one ordinary blow with that cross. `flyWidth` (metres to each side), `flyKb` (push), `dazeTime` (stun of Blinding Return). Skills: `homecoming` (damage), `wake` (width), `daze` (chance to stun).
