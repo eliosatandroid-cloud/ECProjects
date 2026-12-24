@@ -7,14 +7,14 @@
    "name": "shaftSide",
    "pos": [
     0,
-    0.665,
+    0.38,
     0
    ],
    "shape": "box",
    "color": "#5a1f1c",
    "size": [
     0.074,
-    1.01,
+    1.58,
     0.124
    ]
   },
@@ -22,14 +22,14 @@
    "name": "shaftFace",
    "pos": [
     0,
-    0.665,
+    0.38,
     0
    ],
    "shape": "box",
    "color": "#d99a52",
    "size": [
     0.094,
-    1.01,
+    1.58,
     0.0992
    ]
   },
@@ -37,14 +37,14 @@
    "name": "shaftTop",
    "pos": [
     0,
-    0.665,
+    0.38,
     0
    ],
    "shape": "box",
    "color": "#f7e3bd",
    "size": [
     0.108,
-    1.01,
+    1.58,
     0.0694
    ]
   },
@@ -52,14 +52,14 @@
    "name": "shaftLine",
    "pos": [
     0,
-    0.665,
+    0.38,
     0
    ],
    "shape": "box",
    "color": "#e0a03c",
    "size": [
     0.112,
-    0.808,
+    1.264,
     0.007
    ]
   },
@@ -139,161 +139,6 @@
    ]
   },
   {
-   "name": "grip",
-   "shape": "loft",
-   "color": "#5a1f1c",
-   "rings": [
-    [
-     -0.36,
-     0.03,
-     0.03
-    ],
-    [
-     -0.02,
-     0.026,
-     0.027
-    ],
-    [
-     0.17,
-     0.033,
-     0.036
-    ]
-   ],
-   "detail": 8,
-   "facet": true
-  },
-  {
-   "name": "gripRing0",
-   "shape": "loft",
-   "color": "#e0a03c",
-   "rings": [
-    [
-     -0.13,
-     0.031,
-     0.032
-    ],
-    [
-     -0.112,
-     0.034,
-     0.035
-    ],
-    [
-     -0.096,
-     0.031,
-     0.032
-    ]
-   ],
-   "detail": 8,
-   "facet": true
-  },
-  {
-   "name": "gripRing1",
-   "shape": "loft",
-   "color": "#e0a03c",
-   "rings": [
-    [
-     0.05,
-     0.031,
-     0.032
-    ],
-    [
-     0.068,
-     0.034,
-     0.035
-    ],
-    [
-     0.084,
-     0.031,
-     0.032
-    ]
-   ],
-   "detail": 8,
-   "facet": true
-  },
-  {
-   "name": "gripRing2",
-   "shape": "loft",
-   "color": "#e0a03c",
-   "rings": [
-    [
-     -0.3,
-     0.031,
-     0.032
-    ],
-    [
-     -0.282,
-     0.034,
-     0.035
-    ],
-    [
-     -0.266,
-     0.031,
-     0.032
-    ]
-   ],
-   "detail": 8,
-   "facet": true
-  },
-  {
-   "name": "collar",
-   "pos": [
-    0,
-    0.165,
-    0
-   ],
-   "shape": "box",
-   "color": "#e0a03c",
-   "size": [
-    0.126,
-    0.05,
-    0.1488
-   ]
-  },
-  {
-   "name": "collarB",
-   "pos": [
-    0,
-    0.13,
-    0
-   ],
-   "shape": "box",
-   "color": "#a5601f",
-   "size": [
-    0.094,
-    0.034,
-    0.1066
-   ]
-  },
-  {
-   "name": "foot",
-   "shape": "loft",
-   "color": "#a5601f",
-   "rings": [
-    [
-     -0.46,
-     0.004,
-     0.004
-    ],
-    [
-     -0.39,
-     0.04,
-     0.044
-    ],
-    [
-     -0.34,
-     0.046,
-     0.05
-    ],
-    [
-     -0.315,
-     0.032,
-     0.034
-    ]
-   ],
-   "detail": 8,
-   "facet": true
-  },
-  {
    "name": "topA",
    "pos": [
     0,
@@ -359,6 +204,83 @@
    "pos": [
     0,
     1.188,
+    0.0893
+   ],
+   "shape": "octa",
+   "color": "#e0a03c",
+   "radius": 0.034,
+   "scale": [
+    1.1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": "footA",
+   "pos": [
+    0,
+    -0.385,
+    0
+   ],
+   "shape": "box",
+   "color": "#a5601f",
+   "size": [
+    0.12,
+    0.05,
+    0.1389
+   ]
+  },
+  {
+   "name": "footB",
+   "pos": [
+    0,
+    -0.428,
+    0
+   ],
+   "shape": "box",
+   "color": "#e0a03c",
+   "size": [
+    0.136,
+    0.052,
+    0.1761
+   ]
+  },
+  {
+   "name": "footC",
+   "pos": [
+    0,
+    -0.466,
+    0
+   ],
+   "shape": "box",
+   "color": "#a5601f",
+   "size": [
+    0.11,
+    0.034,
+    0.1389
+   ]
+  },
+  {
+   "name": "footDa",
+   "pos": [
+    0,
+    -0.428,
+    -0.0893
+   ],
+   "shape": "octa",
+   "color": "#e0a03c",
+   "radius": 0.034,
+   "scale": [
+    1.1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": "footDb",
+   "pos": [
+    0,
+    -0.428,
     0.0893
    ],
    "shape": "octa",
@@ -588,6 +510,69 @@
    ]
   },
   {
+   "name": "markLowA",
+   "pos": [
+    -0.058,
+    -0.08,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    {
+     "name": "markLowAV",
+     "pos": [
+      0,
+      -0.0102,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.034,
+     "scale": [
+      0.5,
+      2,
+      0.38
+     ]
+    },
+    {
+     "name": "markLowAH",
+     "pos": [
+      0,
+      0.0136,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.034,
+     "scale": [
+      0.5,
+      0.38,
+      1.35
+     ]
+    },
+    {
+     "name": "markLowAM",
+     "pos": [
+      0,
+      0.0136,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.0153,
+     "scale": [
+      1.3,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "name": "markTopA",
    "pos": [
     -0.058,
@@ -705,6 +690,69 @@
      "shape": "octa",
      "color": "#e0a03c",
      "radius": 0.0189,
+     "scale": [
+      1.3,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "markLowB",
+   "pos": [
+    0.058,
+    -0.08,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    {
+     "name": "markLowBV",
+     "pos": [
+      0,
+      -0.0102,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.034,
+     "scale": [
+      0.5,
+      2,
+      0.38
+     ]
+    },
+    {
+     "name": "markLowBH",
+     "pos": [
+      0,
+      0.0136,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.034,
+     "scale": [
+      0.5,
+      0.38,
+      1.35
+     ]
+    },
+    {
+     "name": "markLowBM",
+     "pos": [
+      0,
+      0.0136,
+      0
+     ],
+     "shape": "octa",
+     "color": "#e0a03c",
+     "radius": 0.0153,
      "scale": [
       1.3,
       1,

@@ -151,7 +151,7 @@ export class Scene {
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
     { const H = w.heights; if (H) { const lo = -w.half - 6, step = 0.5, n = Math.ceil((w.half + 6) * 2 / step), px = new Uint8Array(n * n); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) px[b * n + a] = Math.round(H.y(lo + a * step, lo + b * step) / H.top * 255); this.r.setHeights(px, n, lo, step, H.top); } else this.r.setHeights(null); } // v47
-    this.crosses = new Map(); this.whiteFires = []; // v49
+    this.crosses = new Map(); this.whiteFires = []; this.gusts = []; // v49, v50
     if (this.reachMesh) this.reachMesh.key = ''; // (another map: made anew)
     this.chunks = this.buildGround(w);
     const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
@@ -1187,7 +1187,7 @@ export class Scene {
       const hv = this.heroViewFor(P), h = P.hero;
       if (P.pid !== w.me && !this.inView(h.x, h.z, 120)) continue;
       this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
-      actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
+      actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && !(hv.act && hv.act.anim.id === 'cross_plant') && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
     }
     for (const v of this.folk || []) if (this.inView(v.x, v.z, 120)) { this.poseActor(v, v.x, v.z, v.face, v.scale); actors.push({ root: v.model.root, flash: null }); }
     for (const p of this.pets || []) if (this.inView(p.x, p.z, 60)) { this.posePet(p, m); actors.push({ root: p.model.root, flash: null }); } // v38: cats, dogs, hens, ducks
@@ -1341,8 +1341,7 @@ export class Scene {
       mat4.compose(m, s.x, 0.18, s.z, 0, -s.face, 0, s.range, 1, s.range);
       r.draw(g, m, s.color, { glow: 1, alpha: 0.5 * (1 - k) });
     }
-    this.drawGuards(m); this.drawWind(m); this.drawSpins(m);
-    this.drawSanctuary(m); // v49
+    this.drawGuards(m); this.drawWind(m); this.drawSpins(m); this.drawGusts(m);
     for (const q of this.teles) { // boss slam warning: a red disc that fills in
       const k = q.t / q.dur;
       mat4.compose(m, q.x, 0.16, q.z, 0, 0, 0, q.r, 1, q.r);

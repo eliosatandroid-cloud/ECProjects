@@ -8,8 +8,8 @@
   "model": "item_bulwark_cross",
   "grip": {
     "pos": [
-      0,
-      0,
+      -0.2,
+      -0.06,
       0
     ],
     "rot": [

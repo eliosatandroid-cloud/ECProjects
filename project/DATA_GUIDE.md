@@ -555,3 +555,16 @@ Each file has three parts:
 * **Other new skill types**: `healnova` (Healing Light), `cleanse` (Purify), `whitefire` (White Fire). The rules are in `js/holy.js`, the pictures in `js/holyfx.js`.
 * **Six skills**: `js/ring.js` is the ring of buttons, `SKILL_SLOTS` in `js/world.js` how many a hero may use. Keys `skill1`-`skill6` in the settings.
 * **Models**: `tools/gen_nun.py` (the Nun), `tools/gen_crosses.py` (the crosses); the class, its skills, items and tree: `tools/gen_nun_class.py`.
+
+## v50 additions
+
+* **Sanctuary and mana**: `regenSlow` (0.6) in `data/skills/sanctuary.json` is how much slower mana comes back while the cross stands, `regenSlowLeast` (0.3) the least that Steady Breath (`data/skilltree/mv_sanct_breath.json`) can bring it down to.
+* **Moving air** (`js/holyfx.js`): `breathe(x, z, r, color, dur)` sends wisps outwards, `whirl(x, z, r, color, dur)` winds air up round a spot, `gust(kind, x, z, {...})` is one layer of either. The wisps are kind 3 of the "veil" shader in `js/gl/renderer.js`.
+* **Holding a heavy cross**: `"cross2"` in `data/motion.json` (`carry`: where it is held at rest and the two points for the hands, `grip2`: the left hand in a blow), `"grip"` in the item's file for the right hand.
+* **Models**: a face may have `wing=True` in `tools/paint_faces.py` (a fine line at the nose, a soft wing outside).
+
+## v51 additions
+
+* **Sanctuary's timing** (`data/skills/sanctuary.json`): `cast` (1.05) is how long she stays put, `delay` (0.77) when the cross strikes the ground, `invuln` (0.9) how long nothing can hurt her. The strike in `data/animations/cross_plant.json` lies at .64 of its `duration` (1.2 s): 0.64 x 1.2 = 0.77. Change them together.
+* **Catching the cross**: `data/animations/cross_catch.json` (into the hands) and `cross_shoulder.json` (onto the back). Track `root` is the lean: a positive third number leans back; keep it at 30 or less, above that the whole body turns with the hips.
+* **The small crosses** round a Sanctuary: model `data/models/holy_ward.json` (`tools/gen_crosses.py`), drawn in `crossActors` of `js/holyfx.js`. Without the model none are shown.

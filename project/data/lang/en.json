@@ -1317,7 +1317,7 @@
   "skills.rending_roar.name": "Rending Roar",
   "skills.rending_roar.description": "Roar and whirl round once with your claws out: every monster near you is struck once, stunned for 1.5 s and wounded.",
   "skills.sanctuary.name": "Sanctuary",
-  "skills.sanctuary.description": "Your dodge (Nun, with a two-handed holy cross in your hands or on your back). Plunge the cross into the ground: once a second it heals friends, mends towers and strikes monsters within 4.2 m for seismic and arcane damage, pushing them back a little. It drains 6 mana a second, and your mana does not come back meanwhile. Press again to call the cross back (it comes by itself when your mana runs out): you stand still until it is in your hands. Taken from your hands, it leaves you unarmed until then.",
+  "skills.sanctuary.description": "Your dodge (Nun, with a two-handed holy cross in your hands or on your back). Heave the cross up and ram it into the ground (about a second; nothing can hurt you until it stands): once a second it heals friends, mends towers and strikes monsters within 4.2 m for seismic and arcane damage, pushing them back a little. It drains 6 mana a second, and your mana comes back 60% slower meanwhile. Press again to call the cross back (it comes by itself when your mana runs out): you stand still until it is in your hands. Taken from your hands, it leaves you unarmed until then.",
   "skills.shield_charge.name": "Shield Charge",
   "skills.shield_charge.description": "Your dodge (Warrior, needs a shield). Charge forward behind your shield, shoving everything in the way aside, then slam the ground: a shockwave hurls nearby monsters away. Unhurt while charging.",
   "skills.shield_swing.name": "Shield Swing",
@@ -3612,6 +3612,8 @@
   "skilltree.mv_sanct.description": "Your dodge button (always known; needs a two-handed holy cross in your hands or on your back, else a plain sidestep). +10% damage of the pulses per point. Each point: the Sanctuary costs and drains 5% more mana.",
   "skilltree.mv_sanct_area.name": "Hallowed Ground",
   "skilltree.mv_sanct_area.description": "The pulses reach 6% further per point. Each point: the Sanctuary costs and drains 5% more mana.",
+  "skilltree.mv_sanct_breath.name": "Steady Breath",
+  "skilltree.mv_sanct_breath.description": "While the cross stands, your mana regeneration is slowed by 2% less per point: from 60% down to 30% (up to 15 points).",
   "skilltree.mv_sanct_cd.name": "Quick Recovery",
   "skilltree.mv_sanct_cd.description": "Recharges 5% faster per point once the cross is back (shrinks more and more slowly). Each point: the Sanctuary costs and drains 3% more mana.",
   "skilltree.mv_sanct_drain.name": "Quiet Prayer",
@@ -4494,7 +4496,7 @@
   "On the Mesa, a tower at the very edge can shoot down at the plain; further back, the edge is in its way. The Seismic Tower throws over it.",
   "Six skills fit on the ring beside the dodge button. Swipe along it to turn to the other three; it goes round for ever, in both directions.",
   "Monsters can land critical hits on you, and an elemental one leaves a burn, a chill or worse for a few seconds. Purify washes it off, and a Bulwark Cross halves their chances.",
-  "While the Nun's cross stands in the ground, her mana runs down and does not come back. Press the dodge button again to call the cross home early."
+  "While the Nun's cross stands in the ground, her mana runs down and comes back 60% slower. Press the dodge button again to call the cross home early."
  ],
  "changed": {}
 }

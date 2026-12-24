@@ -37,7 +37,7 @@ class Face:
         a, b = s.at(0, y0)[1], s.at(0, y1)[1]; s.defs.append(f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="0" y1="{a:.1f}" x2="0" y2="{b:.1f}">' + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + '</linearGradient>'); return f'url(#{name})'
 def mix(a, b, t): return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}' for i in (1, 3, 5))
 
-def paint(name, skin, iris, lash='#241a1c', brow='#4d3a37', dy=0, tall=1.0, wide=1.0, iw=18.5, chin=-98.5, mouth=-65, nose=-34, brows='soft', browdy=0, blush=.42, warm='#e79a86', glint=1.0, shadow=None, old=False, hair=.5):
+def paint(name, skin, iris, lash='#241a1c', brow='#4d3a37', dy=0, tall=1.0, wide=1.0, iw=18.5, chin=-98.5, mouth=-65, nose=-34, brows='soft', browdy=0, blush=.42, warm='#e79a86', glint=1.0, shadow=None, old=False, hair=.5, wing=False):
     """dy: how much lower the eyes are than the Warrior's; tall, wide, iw: size of the eyes and of the iris; iris: (dark, middle, light)."""
     F = Face(chin); shadow = shadow or mix(skin, '#b9705c', .45); red = mix(skin, '#a34a3e', .62); dark, mid, light = iris
     for k, part in enumerate(('open', 'closed')):
@@ -56,6 +56,7 @@ def paint(name, skin, iris, lash='#241a1c', brow='#4d3a37', dy=0, tall=1.0, wide
             n = q + s; T = lambda P: [[o * (54.5 + (p[0] - 54.5) * wide), 6 + (p[1] - 6) * tall + dy, *p[2:]] for p in P]  # the Warrior's eye, moved and stretched
             # brows
             if brows == 'soft': F.line('brow' + n, [[o * a, b + browdy] for a, b in ((25, 46.5), (33, 50.8), (43, 54), (55, 55.2), (67, 53.6), (79, 49))], brow, [1.2, 4.2, 5.3, 4.9, 3.3, .6], .92)
+            elif brows == 'gentle': F.line('brow' + n, [[o * a, b + browdy] for a, b in ((27, 54.5), (36, 56.5), (47, 57), (58, 55.3), (69, 51), (79, 44.5))], brow, [.8, 2.9, 3.7, 3.4, 2.3, .5], .9)  # v50: the inner ends lifted: a kind look, also from above
             elif brows == 'firm': F.line('brow' + n, [[o * a, b + browdy] for a, b in ((24, 45), (32, 50), (45, 55), (58, 59), (70, 61.5), (80, 61))], brow, [2.4, 4.6, 5.0, 4.4, 3.0, .6], .95)
             elif brows == 'thin': F.line('brow' + n, [[o * a, b + browdy] for a, b in ((30, 50), (40, 53), (52, 56), (64, 58), (74, 57))], brow, [1.0, 2.3, 2.6, 2.0, .5], .95)
             else: # bushy
@@ -73,7 +74,8 @@ def paint(name, skin, iris, lash='#241a1c', brow='#4d3a37', dy=0, tall=1.0, wide
             F.fill('irisLight' + n, lower, F.shade('il' + n, Y(0), Y(-19), ((0, mix(mid, light, .35)), (.4, light), (1, mix(light, '#ffffff', .16)))), .92, 'eye' + n); F.blob('pupil' + n, o * c, Y(-.5), 8.0, 9.4 * tall, mix(dark, '#000000', .16), 1, False, 'eye' + n)
             if glint: F.blob('glint' + n, o * c - 11.5, Y(12), 5.4, 3.3, '#ffffff', glint, False); F.blob('glintB' + n, o * c + 9.5, Y(12.5), 2.9, 2.5, '#ffffff', .72 * glint, False); F.blob('glintC' + n, o * c + 11, Y(-8.5), 2.6, 1.6, '#ffffff', .4 * glint, False)
             # the lashes: one heavy wedge over the eye, pointed outwards, with a spike below
-            F.fill('lash' + n, T([[29.5, 5, 1], [30.5, 14], [34.5, 22], [42, 29], [52, 32.5], [64, 33], [75, 30.5], [80.5, 28.4], [87, 28.8, 1], [87.5, 23], [97.5, 10.5, 1], [89, 0], [79.5, -11.5, 1], [82.5, -3], [84, 6], [82, 13.5], [75.5, 19.5, 1], [66, 22.6], [55, 23.2], [45, 21.4], [37.5, 16.5], [33, 9.5]]), lash)
+            if wing: F.fill('lash' + n, T([[32.5, 5.5, 1], [35, 14], [41.5, 22.5], [51.5, 27.6], [63, 28.6], [74, 26.6], [83, 22], [90, 18.8], [99, 18.6, 1], [93.5, 11], [88.5, 3.5], [84.5, -4.5, 1], [85, 5], [82.5, 12.5], [75.5, 18], [65.5, 21], [54.5, 20.8], [44.5, 16.6], [37.5, 11]]), lash)  # v50: a fine line at the nose, a soft wing outside
+            else: F.fill('lash' + n, T([[29.5, 5, 1], [30.5, 14], [34.5, 22], [42, 29], [52, 32.5], [64, 33], [75, 30.5], [80.5, 28.4], [87, 28.8, 1], [87.5, 23], [97.5, 10.5, 1], [89, 0], [79.5, -11.5, 1], [82.5, -3], [84, 6], [82, 13.5], [75.5, 19.5, 1], [66, 22.6], [55, 23.2], [45, 21.4], [37.5, 16.5], [33, 9.5]]), lash)
             F.line('lashSoft' + n, T([[40, 24.5], [52, 28], [66, 28]]), mix(lash, light, .3), 2.2, .55); F.line('crease' + n, T([[27.5, 21], [31, 28.5], [38, 34.5], [48, 38], [57, 38.8]]), red, [.4, 1.6, 2.0, 1.5, .3], .72); F.line('under' + n, T([[44, -22.6], [55, -24.6], [68, -22.8]]), red, 1.1, .4)
         F.out.append('</g>')
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512">\n<!-- {name}: left half = eyes open, right half = eyes closed. Made by tools/paint_faces.py -->\n<defs>' + '\n'.join(F.defs) + '</defs>\n' + '\n'.join(F.out) + '\n</svg>\n'
@@ -91,7 +93,7 @@ FACES = {
     'engineer': dict(skin='#fbdcc8', iris=('#2e1d1a', '#6a4034', '#b98a72'), lash='#231819', brow='#4a332c', brows='firm', dy=-7, browdy=-13, tall=1.08, wide=1.06, iw=19.5, mouth=-72, nose=-40, chin=-106, blush=.26, hair=.36),
     'merc_bard': dict(skin='#fbdcc8', iris=('#2a2120', '#574a47', '#a59389'), lash='#231819', brow='#4b352e', brows='soft', dy=-8, browdy=-13, tall=1.06, wide=1.05, iw=19.5, hair=.36, mouth=-73, nose=-39, chin=-107, blush=.26),
     'merc_archer': dict(skin='#fbdcc8', iris=('#301c18', '#70422f', '#c98a68'), lash='#231819', brow='#45302a', brows='firm', dy=-10, browdy=-15, tall=1.05, wide=1.05, iw=19.5, mouth=-75, nose=-42, chin=-109, blush=.24),
-    'nun': dict(skin='#fcdfd0', iris=('#292530', '#5b5268', '#ab9fbd'), lash='#241b20', brow='#a98a55', brows='thin', dy=-11, browdy=-10, mouth=-76.5, nose=-45, chin=-109, blush=.5, hair=.36),  # v49
+    'nun': dict(skin='#fde1d3', iris=('#2d2836', '#625874', '#b3a7c8'), lash='#241b20', brow='#b08f5c', brows='thin', dy=-11, browdy=-10, mouth=-76.5, nose=-45, chin=-109, blush=.62, warm='#f0a094', hair=.28),  # v49, v51
     'merc_cleric': dict(skin='#fbdcca', iris=('#2f1d1b', '#6d4238', '#c39480'), lash='#241719', brow='#55392f', brows='thin', dy=-11, browdy=-10, mouth=-77, nose=-45, chin=-109, blush=.5),
 }
 if __name__ == '__main__':

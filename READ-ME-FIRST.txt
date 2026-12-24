@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v49
+Heroes, Towers, Monsters (HTM) v51
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -237,3 +237,16 @@ New in v49, The Nun:
   Holy skills: project/data/skills/healing_light.json, purify.json, white_fire.json.
   Critical hits of monsters on heroes: "monsterCrit" in project/data/game.json ("heroes": false switches them off), what they leave behind: "heroAilments".
   Everything in detail: project/DATA_GUIDE.md, "v49 additions".
+
+New in v50, Wind and Light:
+  Old saves load as they are. Both co-op players need v50.
+  The Nun's face, hair and shoes: project/tools/gen_nun.py and project/tools/paint_faces.py. The crosses: project/tools/gen_crosses.py.
+  Mana during Sanctuary: "regenSlow" (0.6 = 60% slower) and "regenSlowLeast" (0.3) in project/data/skills/sanctuary.json; the new skill: project/data/skilltree/mv_sanct_breath.json.
+  Everything in detail: project/DATA_GUIDE.md, "v50 additions".
+
+New in v51, Weight of the Cross:
+  Old saves load as they are. Both co-op players need v51.
+  The Nun's head, feet and shoes: project/tools/gen_nun.py and project/tools/paint_faces.py.
+  Sanctuary: "cast", "delay" and "invuln" in project/data/skills/sanctuary.json go together with project/data/animations/cross_plant.json; the catch: cross_catch.json and cross_shoulder.json.
+  The two small circling crosses: project/data/models/holy_ward.json.
+  Everything in detail: project/DATA_GUIDE.md, "v51 additions".

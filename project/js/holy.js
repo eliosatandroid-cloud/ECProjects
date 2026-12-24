@@ -105,7 +105,7 @@ export const holyMethods = {
 
   /** The holy cross goes into the ground. While it stands there it heals, mends and strikes once a second, and drinks her mana. */
   sanctuary(P, sk) {
-    const h = P.hero, back = !!(P.backSk && P.backSk.has(sk.id)), st = P.stats; h.cd.dash = 0.6; h.act = { skill: sk.id, t: 0, dur: 0.62, slow: 0.95 }; h.invuln = Math.max(h.invuln, sk.invuln || 0.45);
+    const h = P.hero, back = !!(P.backSk && P.backSk.has(sk.id)), st = P.stats; h.cd.dash = sk.cast || 0.6; h.act = { skill: sk.id, t: 0, dur: sk.cast || 0.62, slow: 0.95 }; h.invuln = Math.max(h.invuln, sk.invuln || 0.45);
     h.cross = { mode: 'plant', back, x: h.x, z: h.z, tick: 0, st, until: 0 };
     this.pending.push({ t: this.t + (sk.delay || 0.3), fn: () => {
       const C = h.cross; if (!C || C.mode !== 'plant') return; if (h.dead) { h.cross = null; return; }
@@ -118,6 +118,9 @@ export const holyMethods = {
   crossItem(P, back) { const eq = P.fullEquip || P.equip || {}; return (back ? eq.quiver : eq.mainHand) || null; },
   crossReach(P, sk) { const st = (P.hero.cross && P.hero.cross.st) || P.stats; return sk.radius * (1 + this.skillMod(P, sk, 'area') + mastery(st, sk).area); },
   crossDrain(P, sk) { return sk.drain * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost) * factor(this.skillMod(P, sk, 'drain')); },
+
+  /** v50: how much of her mana regeneration is left while the cross stands: 60% slower, Steady Breath brings that down to 30% ("regenSlow", "regenSlowLeast"). */
+  crossRegen(P) { const sk = this.data.skills[P.moveSkill] || {}, s = sk.regenSlow || 0; return 1 - Math.max(Math.min(s, sk.regenSlowLeast || 0), s - this.skillMod(P, sk, 'breath')); },
 
   /** Her hands without the cross (on: false), and with it again. She fights with bare hands meanwhile, and what the cross gave her is gone with it. */
   armed(P, on, back) {
@@ -161,8 +164,8 @@ export const holyMethods = {
     this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
   },
   crossHome(P, sk) {
-    const h = P.hero; h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
-    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z });
+    const h = P.hero, back = !!(h.cross && h.cross.back); h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
+    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back });
   },
   /** She fell, or the battle is over: the cross is simply hers again. */
   dropCross(P) { const h = P.hero; if (!h.cross) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true); this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, lost: true }); },

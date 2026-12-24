@@ -848,7 +848,7 @@ export class World {
     const mcap = this.manaCap(P); h.reserve = h.maxMana - mcap; h.auraId = P.auraId; h.auraId2 = P.auraId2;
     if (h.renew) { if (h.renew.until > this.t) h.hp = Math.min(h.maxHp, h.hp + h.renew.hps * dt); else h.renew = null; } // v49: Lingering Light
     this.updateAil(P, dt);
-    if (h.mana < mcap && !(h.cross && h.cross.mode === 'up')) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * dt);
+    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * (h.cross && h.cross.mode === 'up' ? this.crossRegen(P) : 1) * dt);
     if (h.mana > mcap) h.mana = mcap; // an aura's reserve
     if (h.auraOn) { h.mana -= this.auraCost(P).drain * dt; if (h.mana <= 0.05) { h.mana = 0; this.setAura(P, false); this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('Out of mana: the aura fades') }); } }
     const afx = P.auraFx || {};

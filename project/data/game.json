@@ -528,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.49.0",
+  "version": "0.51.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +627,27 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.51.0",
+      "title": "Weight of the Cross",
+      "notes": [
+        "The Nun's round, healthy face, her fringe and clear eyes from before are back, now with smooth, fuller hair beside her cheeks. Her golden hair behind stays, and no hair pokes through the veil any more.",
+        "New feet and heels: slim ankles, a wider ball of the foot and shoes that run to a clear point, with a larger golden cross on the toe.",
+        "Sanctuary shows how heavy the cross is: she heaves it up slowly, holds it high for a moment and rams it into the ground. The whole cast takes about a second (it was half that), and nothing can hurt her until the cross stands.",
+        "When the cross flies back, its weight throws her upper body back a little as she catches it (or as it lands on her back).",
+        "Two small see-through crosses, upright and turning, circle the edge of the ground that Sanctuary guards."
+      ]
+    },
+    {
+      "version": "0.50.0",
+      "title": "Wind and Light",
+      "notes": [
+        "The Nun has been modelled anew after her picture: a softer face with violet eyes, a parted fringe and long locks that frame it, golden hair that falls down her back in waves and swings, pointed court shoes with slim high heels, and white stripes on her veil.",
+        "Holy crosses are whole crosses now, without a handle. The heavy ones are held by the long lower beam, like a log under the arm, when she stands, swings and slams.",
+        "Holy light moves like wind: Sanctuary, Healing Light, Purify and White Fire send out streams of air, wisps and sparks instead of flat rings, and a slow wind goes round the ground that Sanctuary guards.",
+        "During Sanctuary the Nun's mana comes back 60% slower (until now it did not come back at all). The new skill Steady Breath brings that down to 30%."
+      ]
+    },
     {
       "version": "0.49.0",
       "title": "The Nun",

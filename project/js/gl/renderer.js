@@ -162,7 +162,19 @@ uniform float u_t;
 uniform vec4 u_c;    // colour, how much of it shows
 uniform vec2 u_x;    // guard: white (0..1), hit (0..1); wind: how far on (0..1), seed
 float h1(float n) { return fract(sin(n * 91.345) * 4758.5453); }
+float wn(float a, float y, float p) { // soft noise that closes round the circle: a = 0..p round it
+  vec2 i = floor(vec2(a, y)), f = vec2(a, y) - i; f = f * f * (3.0 - 2.0 * f); float x0 = mod(i.x, p), x1 = mod(i.x + 1.0, p), y1 = i.y + 1.0;
+  return mix(mix(h1(x0 + i.y * 57.0), h1(x1 + i.y * 57.0), f.x), mix(h1(x0 + y1 * 57.0), h1(x1 + y1 * 57.0), f.x), f.y);
+}
 void main() {
+  if (u_k.x > 2.5) { // v50: a breath of air: wisps and fine threads that stream outwards on a slight curve and thin out in front, with no hard edge anywhere
+    float q = v_q.y, sd = floor(u_x.y), a = fract(v_q.x * 0.5 + 0.5 + q * 0.13 + u_x.y * 0.37), run = q * 2.6 - u_t * 1.5 + sd;
+    float big = wn(a * 9.0, run * 0.8, 9.0) * 0.62 + wn(a * 21.0, run * 1.7, 21.0) * 0.38, wisp = smoothstep(0.44, 0.78, big);
+    float th = a * 34.0 + wn(a * 7.0, run * 0.6, 7.0) * 2.4, id = mod(floor(th), 34.0), l = fract(q * (0.8 + 0.5 * h1(id)) - u_t * (0.7 + 0.5 * h1(id + 5.0)) + h1(id + 9.0));
+    float thread = (1.0 - smoothstep(0.02, 0.05 + 0.1 * l, abs(fract(th) - 0.5) * (0.35 + 0.65 * q))) * smoothstep(0.35, 0.8, l) * (1.0 - smoothstep(0.93, 1.0, l)) * step(0.45, h1(id + 3.0));
+    float front = 0.72 + 0.28 * wn(a * 13.0, sd + u_t * 0.8, 13.0), feather = 1.0 - smoothstep(front - 0.34, front, q), hollow = smoothstep(u_x.x - 0.25, u_x.x + 0.4, q);
+    gl_FragColor = vec4(mix(u_c.rgb, vec3(1.0), clamp(thread * 0.9 + wisp * 0.3, 0.0, 1.0)), clamp(wisp * 0.5 + thread * 0.85, 0.0, 1.0) * feather * hollow * u_c.a); return;
+  }
   if (u_k.x < 0.5) {
     vec2 q = vec2(v_q.x, v_q.y * 2.0 - 1.0); float w = u_k.y; // even borders: across, one unit is the half angle
     vec2 d = vec2((1.0 - abs(q.x)) * w, (1.0 - abs(q.y)) * 0.85); float c = 0.34, m = min(d.x, d.y);

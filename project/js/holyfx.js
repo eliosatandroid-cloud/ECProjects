@@ -8,9 +8,33 @@ import { $t, $n } from './lang.js';
 
 const TAU = Math.PI * 2;
 const AIL = { burn: [$n('Burning'), '#ff9a4a', [1, 0.55, 0.15]], poison: [$n('Poisoned'), '#9be564', [0.5, 1, 0.3]], chill: [$n('Chilled'), '#a9dcff', [0.75, 0.93, 1]], shock: [$n('Shocked'), '#fff08a', [1, 1, 0.6]], weak: [$n('Weakened'), '#d9b8ff', [0.8, 0.6, 1]] };
+const WARD = [0.24, 0.2, 0.08]; // the glow of the small crosses round a Sanctuary
 const EFFECTS = new Set(['crossPlant', 'crossPulse', 'crossFly', 'crossHome', 'holyNova', 'whiteFire', 'ail', 'purified', 'unjam']);
 
 export const holyFxMethods = {
+  /** v50: moving air. kind 'breath': wisps that stream outwards and thin out; 'whirl': air that winds up round a spot. r0, r1: its size from .. to; bowl: how high the outside is lifted; wait: seconds until it starts. */
+  gust(kind, x, z, o) { const L = this.gusts || (this.gusts = []); if (L.length < 40) L.push({ kind, x, z, y: 0.12, r0: 0.4, r1: 4, dur: 0.9, bowl: 0.1, a: 0.8, color: [1, 1, 1], inner: 0.05, speed: 1, glow: 0.3, seed: Math.random() * 90, ...o, t: -(o.wait || 0) }); },
+  /** Air that rushes out from a spot, in layers: along the ground, knee high, and a lighter one above; feathers of light fly along. */
+  breathe(x, z, r, color, dur = 0.9, k = 1, pale = [1, 1, 1]) {
+    this.gust('breath', x, z, { r1: r * 1.12, dur, color, a: 0.95 * k }); this.gust('breath', x, z, { r1: r * 1.02, dur: dur * 1.05, y: 0.3, bowl: 0.55, color: pale, a: 0.6 * k, wait: 0.06 }); if (this.gfx.particles > 0.6) this.gust('breath', x, z, { r1: r * 0.84, dur: dur * 1.1, y: 0.55, bowl: 1.1, color, a: 0.42 * k, wait: 0.12 });
+    const n = Math.round(r * 5 * Math.max(0.3, this.gfx.particles)); for (let i = 0; i < n; i++) { const b = Math.random() * TAU, c = Math.cos(b), q = Math.sin(b), sp = (r / dur) * (0.55 + Math.random() * 0.5), d = 0.3 + Math.random() * r * 0.25; this.emit(x + c * d, 0.25 + Math.random() * 0.7, z + q * d, c * sp - q * sp * 0.35, 0.5 + Math.random() * 1.1, q * sp + c * sp * 0.35, dur * (0.55 + Math.random() * 0.4), 0.07 + Math.random() * 0.07, i % 3 ? pale : color, -0.4); }
+  },
+  /** Air that winds up round someone or something. */
+  whirl(x, z, r, color, dur = 0.7, k = 1, o = {}) { this.gust('whirl', x, z, { r0: r * 0.55, r1: r, dur, bowl: 1.9 / Math.max(0.4, r), inner: 0.45, color, a: 0.55 * k, speed: 1.6, ...o }); this.gust('whirl', x, z, { r0: r * 0.4, r1: r * 0.78, dur: dur * 1.1, y: 0.7, bowl: 1.8 / Math.max(0.4, r), inner: 0.5, color: [1, 1, 1], a: 0.34 * k, speed: 1.9, wait: 0.05, ...o }); },
+  drawGusts(m) {
+    const L = this.gusts, r = this.r, dt = this.dt || 0.016; let n = 0;
+    for (const q of L || []) {
+      q.t += dt; if (q.t <= 0) continue; const k = Math.min(1, q.t / q.dur), e = 1 - (1 - k) * (1 - k), R = q.r0 + (q.r1 - q.r0) * e; if (q.pid !== undefined) { const h = this.heroOf(q.pid); if (h) { q.x = h.x; q.z = h.z; } }
+      if (!this.inView(q.x, q.z, 260)) continue; const br = q.kind === 'breath', fade = Math.min(1, k * 7) * (1 - k * k) * (br ? 1 : 1 - k * 0.4);
+      mat4.compose(m, q.x, q.y, q.z, 0, 0, 0, R, 1, R); r.drawVeil(m, { kind: br ? 3 : 2, half: 0, bowl: q.bowl, inner: q.inner, t: q.t * q.speed + (br ? 0 : q.seed), color: q.color, a: q.a * fade, glow: q.glow, x: br ? [k * k * 0.75 - 0.2, q.seed] : [0, q.seed] }); n++;
+    }
+    for (const C of (this.crosses || new Map()).values()) { // round a cross that stands: air winds up along the beam, and a slow wind goes round the ground it guards
+      if (C.fly || !this.inView(C.x, C.z, 300)) continue; const k = Math.min(1, C.t * 2), t = this.time, g = 0.55 + 0.45 * C.glow, T = (kind, y, R, bowl, inner, sp, col, a, x0) => { mat4.compose(m, C.x, y, C.z, 0, 0, 0, R, 1, R); r.drawVeil(m, { kind, half: 0, bowl, inner, t: (t * sp) % 97, color: col, a: a * k, glow: 0.25, x: [x0, 3] }); n++; };
+      T(2, 0.15, 0.95, 1.7, 0.4, 0.75, [1, 0.94, 0.74], 0.42 * g, 0); T(2, 0.12, C.r, 0.16, 0.74, 0.16, [1, 0.96, 0.82], 0.5 * g, 0); if (this.gfx.particles > 0.6) T(3, 0.1, C.r * 1.02, 0.06, 0.05, 0.34, [1, 0.95, 0.8], 0.24, 0);
+    }
+    if (n) r.useMain(); if (L && L.length) this.gusts = L.filter((q) => q.t < q.dur);
+  },
+
   /** One of these events? Shows it and says so. On a guest's screen they also keep its picture of the world right. */
   holyEvent(e, other) {
     if (!EFFECTS.has(e.k)) return false; const w = this.world, P = e.pid && w.players.get(e.pid), h = P && P.hero, guest = w.remote;
@@ -19,33 +43,33 @@ export const holyFxMethods = {
         if (guest && h) { h.cross = { mode: 'up', x: e.x, z: e.z, back: e.back }; w.armed(P, false, e.back); h.drawnUntil = 0; }
         const it = this.data.items[e.item], v = this.heroViewFor(P); (this.crosses || (this.crosses = new Map())).set(e.pid, { x: e.x, z: e.z, face: e.face, r: e.r, model: it ? this.lib.build(it.model) : null, t: 0, fly: false, spin: 0, glow: 1, back: e.back });
         this.bareHands(P, v, e.back); const c = [1, 0.9, 0.6];
-        this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.8, color: c, t: 0, dur: 0.35, a: 0.9, solid: true }); this.burst(e.x, 0.3, e.z, [0.8, 0.72, 0.55], 22, 4.5, 0.55, 0.2); this.cloud(e.x, 0.15, e.z, 7, 0.4, { speed: 2.2, r0: 0.16, r1: 0.45, dur: 0.8, c0: [1, 0.97, 0.88], c1: [0.85, 0.8, 0.75], from: 0.25 });
-        Sfx.play('thunder', { x: e.x, z: e.z, vol: 0.4 }); this.shake = Math.max(this.shake, other ? 0.1 : 0.28); break;
+        this.breathe(e.x, e.z, 2.6, c, 0.6); this.burst(e.x, 0.3, e.z, [0.8, 0.72, 0.55], 16, 4.5, 0.55, 0.2); this.cloud(e.x, 0.15, e.z, 4, 0.4, { speed: 2.6, r0: 0.1, r1: 0.24, dur: 0.8, c0: [1, 0.97, 0.88], c1: [0.85, 0.8, 0.75], from: 0.25 });
+        Sfx.play('thunder', { x: e.x, z: e.z, vol: 0.45 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.9 }); this.shake = Math.max(this.shake, other ? 0.12 : 0.36); break;
       }
       case 'crossPulse': {
         const C = this.crosses && this.crosses.get(e.pid); if (C) { C.glow = 1; C.r = e.r; } const c = hexToRgb(e.color || '#ffe9a8');
-        for (let i = 0; i < 2; i++) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: e.r * (1 - i * 0.16), color: i ? [0.86, 0.72, 1] : c, t: -i * 0.08, dur: 0.6, a: i ? 0.55 : 0.8, solid: true });
+        this.breathe(e.x, e.z, e.r, c, 0.95, 0.9, [0.97, 0.95, 1]); this.whirl(e.x, e.z, 1.1, c, 0.8, 0.8);
         const n = Math.round(10 * Math.max(0.3, this.gfx.particles)); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.3, u = e.r * (0.35 + Math.random() * 0.6); this.emit(e.x + Math.cos(a) * u, 0.15, e.z + Math.sin(a) * u, 0, 1.3 + Math.random(), 0, 0.8, 0.12, c, 0); }
         Sfx.play('heal', { x: e.x, z: e.z, vol: 0.28 }); break;
       }
       case 'crossFly': { if (guest && h && h.cross) { h.cross.mode = 'fly'; h.cross.speed = e.speed; } const C = this.crosses && this.crosses.get(e.pid); if (C) C.fly = true; this.recallPose(P); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); this.burst(e.x, 1, e.z, [1, 0.92, 0.7], 14, 3, 0.5, 0.15); break; }
       case 'crossHome': {
-        if (guest && h) { h.cross = null; w.armed(P, true); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; }
-        if (!e.lost) { this.rings.push({ x: e.x, z: e.z, r0: 1.4, r1: 0.4, color: [1, 0.92, 0.7], t: 0, dur: 0.25, a: 0.8, follow: e.pid }); this.burst(e.x, 1.2, e.z, [1, 0.92, 0.7], 10, 2.4, 0.4, 0.13); Sfx.play('clang', { x: e.x, z: e.z, vol: 0.4 }); } break;
+        if (guest && h) { h.cross = null; w.armed(P, true); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; const a = this.data.animations[e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: a.duration, chain: true }; } // v51: its weight throws her back a little
+        if (!e.lost) { this.puff(e.x, 0.12, e.z, { vx: 0, vz: 0, vy: 0.3, r0: 0.12, r1: 0.3, dur: 0.5, c0: [1, 0.97, 0.88], c1: [0.85, 0.8, 0.75], from: 0.2 }); this.whirl(e.x, e.z, 1.2, [1, 0.94, 0.76], 0.55, 1, { pid: e.pid }); this.burst(e.x, 1.2, e.z, [1, 0.92, 0.7], 10, 2.4, 0.4, 0.13); Sfx.play('clang', { x: e.x, z: e.z, vol: 0.4 }); } break;
       }
       case 'holyNova': {
-        const c = hexToRgb(e.color), heal = e.kind === 'heal'; for (let i = 0; i < 3; i++) this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: e.r * (1 - i * 0.14), color: i === 1 ? [1, 1, 0.95] : c, t: -i * 0.07, dur: 0.55, a: 0.8, solid: true });
+        const c = hexToRgb(e.color), heal = e.kind === 'heal'; this.breathe(e.x, e.z, e.r, c, heal ? 1.1 : 0.9, 1, heal ? [1, 1, 0.92] : [0.94, 0.99, 1]); this.whirl(e.x, e.z, 1.5, c, heal ? 1 : 0.8);
         const n = Math.round(26 * Math.max(0.3, this.gfx.particles)); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = e.r * Math.sqrt(Math.random()); this.emit(e.x + Math.cos(a) * u, 0.2, e.z + Math.sin(a) * u, 0, heal ? 1.6 + Math.random() : 2.2 + Math.random() * 1.5, 0, 0.9, heal ? 0.15 : 0.11, i % 3 ? c : [1, 1, 1], 0); }
         this.burst(e.x, 1.6, e.z, c, 16, 3.4, 0.6, 0.16, -1); Sfx.play(heal ? 'heal' : 'ice', { x: e.x, z: e.z, vol: heal ? 0.7 : 0.45 }); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.35 }); break;
       }
       case 'whiteFire': {
-        (this.whiteFires || (this.whiteFires = [])).push({ x: e.x, z: e.z, r: e.r, t: 0, dur: e.dur, acc: 0 }); this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: e.r, color: [1, 0.97, 0.86], t: 0, dur: e.dur * 1.15, a: 0.95, solid: true }, { x: e.x, z: e.z, r0: 0.2, r1: e.r * 0.86, color: [1, 0.72, 0.35], t: -0.05, dur: e.dur * 1.2, a: 0.7, solid: true });
+        (this.whiteFires || (this.whiteFires = [])).push({ x: e.x, z: e.z, r: e.r, t: 0, dur: e.dur, acc: 0 }); this.breathe(e.x, e.z, e.r, [1, 0.8, 0.46], e.dur * 1.9, 1, [1, 0.98, 0.9]); this.gust('breath', e.x, e.z, { r1: e.r * 1.1, dur: e.dur * 1.7, y: 0.2, bowl: 0.8, color: [1, 0.96, 0.84], a: 0.9, speed: 1.6 }); this.whirl(e.x, e.z, 1.2, [1, 0.9, 0.66], 0.6);
         this.burst(e.x, 0.3, e.z, [1, 0.95, 0.8], 24, 5, 0.5, 0.2); Sfx.play('fire', { x: e.x, z: e.z, vol: 0.8 }); Sfx.play('thunder', { x: e.x, z: e.z, vol: 0.4 }); this.shake = Math.max(this.shake, other ? 0.12 : 0.34); break;
       }
       case 'ail': { if (guest && h) { const L = h.ail || (h.ail = {}); L[e.s] = { until: w.t + e.dur, amt: e.amt, dps: 0 }; } const A = AIL[e.s]; if (A) { this.burst(e.x, 1.1, e.z, A[2], 8, 2, 0.4, 0.13); if (!other) this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: $t(A[0]), color: A[1], age: 0, life: 1, size: 13, dx: 0 }); } break; }
       case 'purified': {
         if (guest && h) { h.ail = null; h.rootUntil = 0; if (e.dur > 0) h.pure = w.t + e.dur; if (e.swift > 0) h.swift = { until: w.t + e.st, amt: e.swift }; } if (h) h.pureView = w.t + e.dur;
-        this.rings.push({ x: e.x, z: e.z, r0: 0.9, r1: 0.5, color: [0.75, 0.92, 1], t: 0, dur: 0.5, a: 0.8, follow: e.pid }); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; this.emit(e.x + Math.cos(a) * 0.5, 0.2, e.z + Math.sin(a) * 0.5, 0, 2.4, 0, 0.7, 0.11, [0.85, 0.97, 1], 0); } break;
+        this.whirl(e.x, e.z, 0.95, [0.78, 0.93, 1], 0.9, 1.1, { pid: e.pid }); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; this.emit(e.x + Math.cos(a) * 0.5, 0.2, e.z + Math.sin(a) * 0.5, 0, 2.4, 0, 0.7, 0.11, [0.85, 0.97, 1], 0); } break;
       }
       case 'unjam': { const t = w.towers.get(e.id); if (t) this.burst(t.x, 2.2, t.z, [0.8, 0.95, 1], 10, 2, 0.6, 0.13, 1); const v = this.towerViews.get(e.id); if (v) v.jamT = 0; break; }
       default:
@@ -75,11 +99,12 @@ export const holyFxMethods = {
       if (w.remote && R.mode === 'fly') { const dx = P.hero.x - R.x, dz = P.hero.z - R.z, d = Math.hypot(dx, dz), s = (R.speed || 16) * dt; if (d > s + 0.3) { R.x += (dx / d) * s; R.z += (dz / d) * s; } }
       C.x = R.x; C.z = R.z; C.fly = R.mode === 'fly';
       if (C.fly) { C.spin += dt * 15; for (let i = 0; i < 2; i++) this.emit(C.x + (Math.random() - 0.5) * 0.5, 1 + Math.random() * 0.7, C.z + (Math.random() - 0.5) * 0.5, 0, 0.2, 0, 0.5, 0.16, i ? [1, 0.92, 0.68] : [0.86, 0.74, 1], 0); }
-      else if (Math.random() < dt * 10 * this.gfx.particles) { const a = Math.random() * TAU, u = Math.random() * 0.5; this.emit(C.x + Math.cos(a) * u, 0.2 + Math.random() * 1.6, C.z + Math.sin(a) * u, 0, 0.9, 0, 0.8, 0.1, [1, 0.93, 0.7], 0); }
+      else if (C.r && Math.random() < dt * 9 * this.gfx.particles) { const a = this.time * 0.55 + (Math.random() < 0.5 ? Math.PI : 0); this.emit(C.x + Math.cos(a) * C.r, 0.4 + Math.random() * 0.8, C.z + Math.sin(a) * C.r, 0, 0.25, 0, 0.9, 0.08, [1, 0.94, 0.72], 0); } // (light that the small crosses leave behind)
+      if (!C.fly && Math.random() < dt * 10 * this.gfx.particles) { const a = Math.random() * TAU, u = Math.random() * 0.5; this.emit(C.x + Math.cos(a) * u, 0.2 + Math.random() * 1.6, C.z + Math.sin(a) * u, 0, 0.9, 0, 0.8, 0.1, [1, 0.93, 0.7], 0); }
     }
     for (const q of this.whiteFires || []) { // flames run outwards with the ring
-      q.t += dt; q.acc += dt * 460 * Math.max(0.35, this.gfx.particles); const u = Math.min(1, q.t / q.dur), rr = q.r * u;
-      while (q.acc > 1) { q.acc -= 1; if (u >= 1) continue; const a = Math.random() * TAU, d = rr * (0.92 + Math.random() * 0.1), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, white = Math.random() < 0.65; this.emit(x, 0.15, z, Math.cos(a) * 1.4, 2 + Math.random() * 2.2, Math.sin(a) * 1.4, 0.45, white ? 0.24 : 0.18, white ? [1, 0.98, 0.9] : [1, 0.66, 0.24], 1); if (Math.random() < 0.3) this.puff(x, 0.2, z, { vx: Math.cos(a) * 1.2, vz: Math.sin(a) * 1.2, vy: 1.7, r0: 0.24, r1: 0.5, dur: 0.55, c0: [1, 0.98, 0.9], c1: [0.95, 0.72, 0.5], hot0: 0.6, from: 0.3 }); }
+      q.t += dt; q.acc += dt * 340 * Math.max(0.35, this.gfx.particles); const u = Math.min(1, q.t / q.dur), rr = q.r * u;
+      while (q.acc > 1) { q.acc -= 1; if (u >= 1) continue; const a = Math.random() * TAU, d = rr * (0.92 + Math.random() * 0.1), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, white = Math.random() < 0.45; this.emit(x, 0.15, z, Math.cos(a) * 1.4, 2.2 + Math.random() * 3, Math.sin(a) * 1.4, 0.5, white ? 0.19 : 0.23, white ? [1, 0.98, 0.9] : [1, 0.62, 0.2], 1); if (Math.random() < 0.05) this.puff(x, 0.2, z, { vx: Math.cos(a) * 1.6, vz: Math.sin(a) * 1.6, vy: 2.4, r0: 0.1, r1: 0.2, dur: 0.4, c0: [1, 0.99, 0.93], c1: [1, 0.84, 0.55], hot0: 0.8, from: 0.15 }); }
     }
     if (this.whiteFires) this.whiteFires = this.whiteFires.filter((q) => q.t < q.dur + 0.1);
   },
@@ -88,15 +113,14 @@ export const holyFxMethods = {
   crossActors(actors) {
     for (const [pid, C] of this.crosses || []) {
       if (!C.model || !this.inView(C.x, C.z, 160)) continue; const m = this._cm || (this._cm = mat4.create()), y = this.gy(C.x, C.z), root = C.model.root, sink = Math.min(1, C.t / 0.08);
+      const W = this.data.models.holy_ward && (C.ward || (C.ward = [this.lib.build('holy_ward'), this.lib.build('holy_ward')])); C.wardK = Math.max(0, Math.min(1, (C.wardK || 0) + (C.fly ? -0.06 : 0.03)));
+      if (W && C.wardK > 0) for (let i = 0; i < 2; i++) { // v51: two see-through crosses walk round the edge of the ground it guards, each turning about itself
+        const a = this.time * 0.55 + i * Math.PI, x = C.x + Math.cos(a) * C.r, z = C.z + Math.sin(a) * C.r, k = C.wardK * (2 - C.wardK), w = W[i].root; mat4.compose(m, x, this.gy(x, z) + 0.84 + Math.sin(this.time * 1.7 + i * 2) * 0.09, z, 0, this.time * 1.5 + i, 0, k, k, k); updateWorld(w, m);
+        actors.push({ root: w, flash: WARD, glow: 0, ghost: true, blob: 0.01, x, z });
+      }
       if (C.fly) { const h = this.world.players.get(pid).hero, a = Math.atan2(h.z - C.z, h.x - C.x); mat4.compose(m, C.x, y + 1.35 + (this.gy(h.x, h.z) - y) * 0.5, C.z, 0, -a, -Math.PI / 2 - 0.15 + Math.sin(C.spin) * 0.12, 1, 1, 1); root.rot[1] = C.spin; root.pos[1] = -0.75; } // it flies head first, turning about its long beam
       else { root.rot[1] = 0; root.pos[1] = 0; mat4.compose(m, C.x, y + 0.2 + (1 - sink) * 0.8, C.z, 0.06, -C.face, -0.05, 1, 1, 1); }
       updateWorld(root, m); const g = C.glow * 0.22; actors.push({ root, flash: g > 0.01 ? [g, g * 0.9, g * 0.55] : null, glow: 0 });
-    }
-  },
-  /** The ground it guards: a faint circle of light. */
-  drawSanctuary(m) {
-    for (const C of (this.crosses || new Map()).values()) {
-      if (C.fly || !this.inView(C.x, C.z, 300)) continue; const k = Math.min(1, C.t * 3), rr = C.r * k; mat4.compose(m, C.x, 0.13, C.z, 0, this.time * 0.2, 0, rr, 1, rr); this.r.draw(this.disc, m, [1, 0.9, 0.6], { glow: 1, alpha: 0.05 + 0.07 * C.glow }); this.r.draw(this.thinRing, m, [1, 0.92, 0.66], { glow: 1, alpha: 0.35 + 0.3 * C.glow, solidBlend: true });
     }
   },
 };
