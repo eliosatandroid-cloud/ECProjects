@@ -1,0 +1,23 @@
+{
+  "id": "bare_hands",
+  "name": "Bare Hands",
+  "icon": "art/icons/skills/bare_hands.svg",
+  "type": "melee",
+  "damage": 8,
+  "damageType": "physical",
+  "cooldown": 0.55,
+  "range": 1.35,
+  "arc": 90,
+  "knockback": 0.25,
+  "color": "#ffe2cc",
+  "anim": [
+    "palm_strike"
+  ],
+  "sound": "swing",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A slap with the open hand, while your weapon is elsewhere. Weak, but it costs no mana.",
+  "mana": 0,
+  "attack": true,
+  "school": "attack"
+}

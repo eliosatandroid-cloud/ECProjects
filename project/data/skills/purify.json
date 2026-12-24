@@ -1,0 +1,30 @@
+{
+  "id": "purify",
+  "name": "Purify",
+  "icon": "art/icons/skills/purify.svg",
+  "type": "cleanse",
+  "radius": 6,
+  "cooldown": 12,
+  "mana": 16,
+  "swiftTime": 4,
+  "weakTime": 4,
+  "color": "#bfe8ff",
+  "weapon": [
+    "holy"
+  ],
+  "anim": [
+    "cross_raise",
+    "cast_summon"
+  ],
+  "sound": "heal",
+  "active": true,
+  "school": "spell",
+  "tags": [
+    "Spell",
+    "Holy",
+    "Area",
+    "Nova",
+    "Duration"
+  ],
+  "description": "A nova of clear light (6 m) washes every ailment off heroes: burns, poison, chill, shock, weakness and roots. Jammed towers work again (needs a holy weapon)."
+}

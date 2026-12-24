@@ -545,3 +545,13 @@ Each file has three parts:
 * **Slopes** of a `"plateau"`: `slopeWide` is the narrowest width in tiles, `slopeLong` the usual length in tiles, `slopeWander` how much they wind (0 = straight and even, 1 = natural). Every run draws its own; a slope that comes out too narrow for a big boss is drawn again with less of a bend.
 * **Class bonus** `"leastCrit": 0.2` (was `dualCrit`): no hit of this class has less chance to crit, whatever its weapons, the monster's resistance or the hero's items.
 * **Ribbons**: a part with `"anim": "sway"` and `"hangLoose": true` swings freely all round, comes to rest straight down, and its end slides over the floor. `"hangSpring"`: below 1 = slower. A moving part must not sit inside a group that is turned (`"rot"`): it keeps only its own turn.
+
+## v49 additions
+
+* **Holy crosses**: items of `"kind": "cross"`. A skill's `"weapon"` list may ask for `"holy"` (any cross), `"cross"` or `"twoHandHoly"` (a heavy one). Heavy crosses go into the Back slot too; `"backGrip"` places them there (default in `js/gl/model.js`). Their slowness is a stat with `"mode": "less"`: it multiplies, so other attack speed cannot cancel it out.
+* **`critGuard`** (stat): 0.5 = monsters land critical hits on this hero half as often. `monsterCrit.heroes: false` in `data/game.json` switches critical hits on heroes off, `heroMultiplier` is their strength, `heroAilments` what elemental ones leave behind.
+* **Class bonus** `"immune": ["poison"]`: damage and ailments of these types do nothing to this class.
+* **Sanctuary** (`data/skills/sanctuary.json`, type `sanctuary`): `pulse` seconds between two pulses (no skill changes it), `healShare` + `healFlat`, `mend` (share of a tower's health), `damage` (seismic) and `arcane` (as much again as arcane), `kb`, `drain` (mana a second), `flySpeed` (metres a second), `cooldown` (from the moment the cross is home).
+* **Other new skill types**: `healnova` (Healing Light), `cleanse` (Purify), `whitefire` (White Fire). The rules are in `js/holy.js`, the pictures in `js/holyfx.js`.
+* **Six skills**: `js/ring.js` is the ring of buttons, `SKILL_SLOTS` in `js/world.js` how many a hero may use. Keys `skill1`-`skill6` in the settings.
+* **Models**: `tools/gen_nun.py` (the Nun), `tools/gen_crosses.py` (the crosses); the class, its skills, items and tree: `tools/gen_nun_class.py`.

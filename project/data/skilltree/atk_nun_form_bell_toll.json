@@ -1,0 +1,25 @@
+{
+  "id": "atk_nun_form_bell_toll",
+  "branch": "attack",
+  "name": "Bell Toll",
+  "icon": "art/icons/skills/bell_toll.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New form of your basic attack (with a holy cross): It rings through the ground: all its damage is seismic. Crits quake. Once learned, choose it with \"Use this attack\".",
+  "maxPoints": 1,
+  "requires": [
+    "atk_nun_impact"
+  ],
+  "classes": [
+    "nun"
+  ],
+  "unlockAttack": "bell_toll"
+}

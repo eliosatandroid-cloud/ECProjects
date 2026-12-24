@@ -1,0 +1,25 @@
+{
+  "id": "atk_nun_form_censer_swing",
+  "branch": "attack",
+  "name": "Censer Swing",
+  "icon": "art/icons/skills/censer_swing.svg",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New form of your basic attack (with a holy cross): A swing wrapped in the fire of a censer. Crits set monsters on fire. Once learned, choose it with \"Use this attack\".",
+  "maxPoints": 1,
+  "requires": [
+    "atk_nun_more"
+  ],
+  "classes": [
+    "nun"
+  ],
+  "unlockAttack": "censer_swing"
+}

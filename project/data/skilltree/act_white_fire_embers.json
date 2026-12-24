@@ -1,0 +1,33 @@
+{
+  "id": "act_white_fire_embers",
+  "branch": "white_fire",
+  "name": "Hallowed Embers",
+  "icon": "art/icons/set/volcano.svg",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_embers",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_white_fire_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "The ground burns white for 3 s and deals 4% of the ring's damage a second as fire damage per point (up to 15 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_white_fire_echo"
+  ],
+  "tab": "active"
+}

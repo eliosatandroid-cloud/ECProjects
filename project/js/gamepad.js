@@ -64,10 +64,8 @@ export class Gamepads {
     }
     if (hit(BTN.A)) { if (g.world && g.world.village && g.nearStation()) g.interact(); else inp.dashQueued = true; } // in the village, A talks to whoever you stand next to
     inp.padBlock = now[BTN.RS] || Math.hypot(p.axes[2] || 0, p.axes[3] || 0) > 0.5; // v43
-    if (hit(BTN.X)) inp.skillQueued[0] = true;
-    if (hit(BTN.Y)) inp.skillQueued[1] = true;
-    if (hit(BTN.B)) inp.skillQueued[2] = true;
-    if (hit(BTN.RB)) inp.skillQueued[3] = true;
+    { const at = ui.ring.page() * 3; if (hit(BTN.X)) inp.skillQueued[at] = true; if (hit(BTN.Y)) inp.skillQueued[at + 1] = true; if (hit(BTN.B)) inp.skillQueued[at + 2] = true; } // the three on the ring (v49)
+    if (hit(BTN.RB)) ui.ring.turn(1);
     if (hit(BTN.LB)) inp.auraQueued = true;
     if (hit(BTN.LT)) inp.potionQueued[0] = true;
     if (hit(BTN.RT)) inp.potionQueued[1] = true;

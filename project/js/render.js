@@ -10,6 +10,7 @@ import * as Sfx from './sfx.js';
 import { FxLayer } from './fx.js';
 import { highGround } from './heights.js';
 import { smokeMethods } from './smoke.js';
+import { holyFxMethods } from './holyfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
 
@@ -150,6 +151,7 @@ export class Scene {
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
     { const H = w.heights; if (H) { const lo = -w.half - 6, step = 0.5, n = Math.ceil((w.half + 6) * 2 / step), px = new Uint8Array(n * n); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) px[b * n + a] = Math.round(H.y(lo + a * step, lo + b * step) / H.top * 255); this.r.setHeights(px, n, lo, step, H.top); } else this.r.setHeights(null); } // v47
+    this.crosses = new Map(); this.whiteFires = []; // v49
     if (this.reachMesh) this.reachMesh.key = ''; // (another map: made anew)
     this.chunks = this.buildGround(w);
     const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
@@ -227,13 +229,14 @@ export class Scene {
 
   /** v36, v42: a shield or bow carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
   drawBack(P, v, sk, hold) {
+    if (v.bare) return; // (v49: the cross is not there)
     if (!P.backSk || !sk || !P.backSk.has(sk.id)) { if (v.drawn > 0 && sk && !sk.active && !sk.movement) this.putBack(P, v); return; } // (a normal attack: back to the weapon in hand)
-    const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], bow = it && it.kind === 'bow', use = bow ? { mainHand: eq.quiver } : { ...eq, offHand: eq.quiver };
+    const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], bow = it && (it.kind === 'bow' || it.kind === 'cross'), use = bow ? { mainHand: eq.quiver } : { ...eq, offHand: eq.quiver };
     if (!(v.drawn > 0)) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'mainHand', D.items[use.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[use.offHand] || null); v.eqInfo = equipInfo(D, use); }
     v.drawn = hold;
   }
   putBack(P, v) {
-    const eq = P.equip || {}, D = this.data; v.drawn = 0;
+    if (v.bare) return; const eq = P.equip || {}, D = this.data; v.drawn = 0;
     for (const k of ['mainHand', 'offHand', 'quiver']) this.lib.attachItem(v.model, k, D.items[eq[k]] || null); v.eqInfo = equipInfo(D, eq);
   }
 
@@ -418,7 +421,7 @@ export class Scene {
     for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
       const up = HG ? w.heights.y(w.tx(i), w.tx(j)) : 0; { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7 || c === 8 || (HG && w.heights.slopeAt(w.tx(i), w.tx(j)))) continue; }
-      const x0 = -h + i * T, z0 = -h + j * T, col = (up ? HG.topCol(x0 + T / 2, z0 + T / 2) : colorAt(x0 + T / 2, z0 + T / 2, 0.5)).map((v) => v * 0.93);
+      const x0 = -h + i * T, z0 = -h + j * T, col = (up ? HG.topCol(x0 + T / 2, z0 + T / 2) : colorAt(x0 + T / 2, z0 + T / 2, 0.5)).map((v) => v * (up ? 0.965 : 0.93)); // (v49: fainter on the bare rock of high ground)
       const L = [[x0 + gl, z0 + gl], [x0 + T - gl, z0 + gl], [x0 + T - gl, z0 + T - gl], [x0 + gl, z0 + T - gl]], q = [...L, [x0 + T / 2, z0 + T / 2]].map((p) => firm(p[0], p[1]));
       if (Math.max(...q) < -0.25) { mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, up + 0.012, col); continue; }
       for (const [ax, az] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { // (v41: at a shore or a cliff the checker follows the line)
@@ -514,7 +517,7 @@ export class Scene {
   }
 
   updateParticles(dt) {
-    this.updatePuffs(dt);
+    this.updatePuffs(dt); this.updateHoly(dt);
     this.fx.update(dt);
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
@@ -563,6 +566,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
+      if (this.holyEvent(e, other)) continue; // v49
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
         case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? $t('Defending the base') : $t('Following'), color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
@@ -601,7 +605,7 @@ export class Scene {
           if (hv) hv.flash = 0.15;
           if (!other) { this.hurt = 0.45; this.shake = Math.max(this.shake, 0.18); }
           Sfx.play('hit', { x: e.x, z: e.z, vol: other ? 0.4 : 0.8 });
-          if (this.gfx.damageNumbers) this.floaters.push({ x: e.x, y: 2.1, z: e.z, text: String(e.d), color: '#ff6b6b', age: 0, life: 0.9, size: 17, dx: (Math.random() - 0.5) * 20 });
+          if (this.gfx.damageNumbers) this.floaters.push({ x: e.x, y: 2.1, z: e.z, text: e.crit ? `${e.d}!` : String(e.d), color: e.crit ? '#ff3b3b' : '#ff6b6b', age: 0, life: e.crit ? 1.1 : 0.9, size: e.crit ? 22 : 17, dx: (Math.random() - 0.5) * 20 });
           break;
         }
         case 'cavernHit': {
@@ -666,7 +670,7 @@ export class Scene {
         }
         case 'fizzle': this.burst(e.x, 1.2, e.z, [0.85, 0.7, 1], 14, 2.4, 0.45, 0.14); this.floaters.push({ x: e.x, y: 2.8, z: e.z, text: $t('Interrupted!'), color: '#d7b8ff', age: 0, life: 1, size: 14, dx: 0 }); break;
         case 'skillNo': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: say(e.text), color: '#ffb07a', age: 0, life: 1.2, size: 13, dx: 0 }); break;
-        case 'heal': Sfx.play('heal', { x: e.x, z: e.z, vol: 0.3 }); this.rings.push({ x: e.x, z: e.z, r0: 0.5, r1: e.r, color: [0.45, 1, 0.6], t: 0, dur: 0.9, a: 0.55 }); break;
+        case 'heal': if (e.quiet) { if (e.v > 0 && this.gfx.damageNumbers !== false) this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `+${e.v}`, color: '#7dffa4', age: 0, life: 0.8, size: 13, dx: (Math.random() - 0.5) * 14 }); break; } Sfx.play('heal', { x: e.x, z: e.z, vol: 0.3 }); this.rings.push({ x: e.x, z: e.z, r0: 0.5, r1: e.r, color: [0.45, 1, 0.6], t: 0, dur: 0.9, a: 0.55 }); break;
         case 'healT': if (this.gfx.damageNumbers !== false && e.v > 0) this.floaters.push({ x: e.x, y: 2.4, z: e.z, text: `+${e.v}`, color: '#7dffa4', age: 0, life: 0.9, size: 12, dx: 0 }); break;
         case 'potion': this.floaters.push({ x: e.x, y: 2.6, z: e.z, text: `+${e.v} ${e.kind === 'hp' ? '❤' : '🔷'}`, color: e.kind === 'hp' ? '#ff8a8a' : '#8fb0ff', age: 0, life: 1.2, size: 15, dx: 0 }); break;
         case 'noMana': if (e.pid === w.me) this.floaters.push({ x: e.x, y: 2.9, z: e.z, text: $t('No mana: weak attacks'), color: '#8fb0ff', age: 0, life: 1.4, size: 13, dx: 0 }); break;
@@ -709,7 +713,7 @@ export class Scene {
         case 'stun': this.burst(e.x, 1.8, e.z, [1, 0.95, 0.5], 6, 1.5, 0.5, 0.12, 0); break;
         case 'block': { // v43: up goes the guard (the pose is held until 'blockEnd')
           const P = w.players.get(e.pid), hv = P && this.heroViewFor(P); if (!hv) break; if (hv.drawn > 0) this.putBack(P, hv);
-          const mk = (hv.eqInfo || {}).mainKind, kind = e.kind !== 'two' ? e.kind : mk === 'instrument' ? 'lute' : mk === 'sword' || mk === 'hammer' ? 'two' : 'staff', a = data.animations[`guard_${kind}`]; if (a) hv.act = { anim: a, t: 0, dur: 0.5, hold: true };
+          const mk = (hv.eqInfo || {}).mainKind, kind = e.kind !== 'two' ? e.kind : mk === 'instrument' ? 'lute' : mk === 'sword' || mk === 'hammer' || mk === 'cross' ? 'two' : 'staff', a = data.animations[`guard_${kind}`]; if (a) hv.act = { anim: a, t: 0, dur: 0.5, hold: true };
           if (w.remote) P.hero.block = { at: w.t, until: w.t + e.time, kind: e.kind, arc: e.arc, slow: e.slow, perfect: e.perfect };
           hv.guard = { arc: e.arc, t0: this.time, perfect: e.perfect, time: e.time, hit: 0 }; Sfx.play('swing', { x: e.x, z: e.z, vol: 0.35 }); break;
         }
@@ -1208,6 +1212,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? null : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
+    this.crossActors(actors); // v49
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1337,6 +1342,7 @@ export class Scene {
       r.draw(g, m, s.color, { glow: 1, alpha: 0.5 * (1 - k) });
     }
     this.drawGuards(m); this.drawWind(m); this.drawSpins(m);
+    this.drawSanctuary(m); // v49
     for (const q of this.teles) { // boss slam warning: a red disc that fills in
       const k = q.t / q.dur;
       mat4.compose(m, q.x, 0.16, q.z, 0, 0, 0, q.r, 1, q.r);
@@ -1651,4 +1657,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods);

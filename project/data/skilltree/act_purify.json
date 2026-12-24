@@ -1,0 +1,20 @@
+{
+  "id": "act_purify",
+  "branch": "purify",
+  "name": "Purify",
+  "icon": "art/icons/skills/purify.svg",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Purify: a nova of clear light (6 m) washes every ailment off heroes: burns, poison, chill, shock, weakness and roots. Jammed towers work again (needs a holy weapon).",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "purify"
+}

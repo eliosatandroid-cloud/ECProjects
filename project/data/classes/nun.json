@@ -1,0 +1,28 @@
+{
+  "id": "nun",
+  "order": 9,
+  "name": "Nun",
+  "title": "Cross and prayer",
+  "model": "hero_nun",
+  "description": "Heals, cleanses and strikes with holy spells. Her Sanctuary plants the heavy cross in the ground, where it heals friends, mends towers and beats back monsters.",
+  "basic": "holy_smite",
+  "items": {
+    "mainHand": "holy_cross"
+  },
+  "stats": {
+    "maxHp": 155,
+    "hpRegen": 2.4,
+    "moveSpeed": 5.4,
+    "armour": 4,
+    "maxMana": 95,
+    "manaRegen": 5
+  },
+  "bonus": {
+    "name": "Pure Heart",
+    "icon": "art/icons/set/venom_drop.svg",
+    "text": "Immune to poison: poison damage and poison ailments do nothing to you.",
+    "immune": [
+      "poison"
+    ]
+  }
+}

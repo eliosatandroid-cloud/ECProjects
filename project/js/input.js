@@ -7,7 +7,7 @@ export class Input {
     this.stickEl = stickEl;
     this.keys = new Set();
     this.dashQueued = false;
-    this.skillQueued = [false, false, false, false];
+    this.skillQueued = [false, false, false, false, false, false];
     this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.blockBtn = this.blockMouse = this.padBlock = false; // v43: held to block: the button, the right mouse button, a controller's right stick
     this.stick = null; // { id, x0, y0, dx, dy }
     this.taps = []; // { x, y, button }
@@ -19,7 +19,7 @@ export class Input {
     this.onPinch = () => {};
     this.enabled = false;
     this.touch = false;
-    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f' }; // set from Settings
+    this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f' }; // set from Settings
     this.capture = null; // Settings: the next key press is a new binding
     this.buildMode = false; // while building, a short tap anywhere (also on the joystick side) is a tap; a drag still moves
 
@@ -32,10 +32,7 @@ export class Input {
       this.keys.add(k);
       const km = this.keymap;
       if (k === km.dash) { this.dashQueued = true; e.preventDefault(); }
-      if (k === km.skill1) this.skillQueued[0] = true;
-      if (k === km.skill2) this.skillQueued[1] = true;
-      if (k === km.skill3) this.skillQueued[2] = true;
-      if (k === km.skill4) this.skillQueued[3] = true;
+      for (let i = 0; i < 6; i++) if (k === km['skill' + (i + 1)]) this.skillQueued[i] = true; // (v49: six)
       if (k === km.potionHp) this.potionQueued[0] = true;
       if (k === km.potionMana) this.potionQueued[1] = true;
       if (k === km.aura) this.auraQueued = true;
@@ -143,6 +140,6 @@ export class Input {
   blocking() { return this.blockBtn || this.blockMouse || this.padBlock || this.keys.has(this.keymap.block || 'f'); }
 
   takeTaps() { const t = this.taps; this.taps = []; return t; }
-  reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false];
+  reset() { this.keys.clear(); this.stick = null; this.taps = []; this.dashQueued = false; this.skillQueued = [false, false, false, false, false, false];
     this.potionQueued = [false, false]; this.auraQueued = false; this.stanceQueued = false; this.blockBtn = this.blockMouse = this.padBlock = false; this.showStick(); }
 }

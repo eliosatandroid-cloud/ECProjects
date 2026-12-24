@@ -1,0 +1,169 @@
+/* v49: the Nun, holy crosses and the holy skills; and the ailments that a monster's critical hit leaves on a hero.
+ * Mixed into World.prototype (js/world.js). Numbers live in data/skills/{sanctuary,healing_light,purify,white_fire}.json, data/skilltree/*.json
+ * and data/game.json ("monsterCrit", "heroAilments"). */
+import { hitExtras, mastery, typeDamageStat } from './dmg.js';
+import { factor, heroStats, critOf } from './profile.js';
+
+export const AILMENTS = ['burn', 'poison', 'chill', 'shock', 'weak'];
+
+export const holyMethods = {
+  /* ------------------------------------------------------------- monsters' critical hits and what they leave behind */
+
+  /** A monster's blow on a hero: is it a critical one? by: the monster (or its chance). Holding a Bulwark Cross makes them rarer ("critGuard"). */
+  foeCrit(P, by) {
+    const C = this.G.monsterCrit || {}; if (!by || C.heroes === false) return 1; const c = (typeof by === 'number' ? by : by.crit || 0) * Math.max(0, 1 - (P.stats.critGuard || 0));
+    return c > 0 && Math.random() < c ? C.heroMultiplier || 1.5 : 1;
+  },
+  /** Nothing of this kind touches this hero (the Nun and poison). */
+  immuneTo(P, type) { return (this.bonusOf(P).immune || []).includes(type); },
+  /** A critical hit of some element leaves an ailment on a hero, unless he is cleansed (Purify) or immune. d: the damage it did. */
+  ailHero(P, type, d) {
+    const h = P.hero, A = (this.G.heroAilments || {})[type]; if (!A || h.dead || h.pure > this.t || this.immuneTo(P, type)) return;
+    const L = h.ail || (h.ail = {}), o = L[A.kind], on = o && o.until > this.t ? o : null, n = { until: this.t + (A.time || 3) };
+    if (A.share) n.dps = Math.max(on ? on.dps : 0, (d * A.share) / (A.time || 3)); if (A.amount) n.amt = Math.max(on ? on.amt : 0, A.amount);
+    L[A.kind] = n; this.emit({ k: 'ail', pid: P.pid, x: h.x, z: h.z, s: A.kind, dur: A.time || 3, amt: n.amt || 0 });
+  },
+  ailing(h, kind) { const o = h.ail && h.ail[kind]; return o && o.until > this.t ? o : null; },
+  ailAmt(h, kind) { const o = this.ailing(h, kind); return o ? o.amt || 0 : 0; },
+  /** Burns and poison work on. They never take the last bit of health. */
+  updateAil(P, dt) {
+    const h = P.hero; if (!h.ail) return;
+    for (const k of ['burn', 'poison']) { const o = this.ailing(h, k); if (o && h.hp > 1) { h.hp = Math.max(1, h.hp - o.dps * dt); h.lastHurt = this.t; } }
+  },
+  /** Everything bad falls off a hero. Returns how many things did. pure: seconds in which nothing new sticks. */
+  cleanseHero(P, pure = 0) {
+    const h = P.hero; let n = 0; if (h.rootUntil > this.t) { h.rootUntil = 0; n++; } for (const k of AILMENTS) if (this.ailing(h, k)) n++; h.ail = null; if (pure > 0) h.pure = Math.max(h.pure || 0, this.t + pure); return n;
+  },
+
+  /* ------------------------------------------------------------- healing */
+
+  /** Give health to everyone on our side near a spot: heroes, mercenaries and minions (share of their health + flat). fn(target, amount healed, amount over) for more. */
+  healAround(x, z, r, share, flat, fn) {
+    for (const Q of this.players.values()) {
+      const o = Q.hero; if (o.dead || Math.hypot(o.x - x, o.z - z) > r + (o.r || 0.4)) continue;
+      const v = o.maxHp * share + flat, got = Math.min(v, o.maxHp - o.hp); o.hp += got; if (got > 0.5) this.emit({ k: 'heal', pid: Q.pid, x: o.x, z: o.z, v: Math.round(got), quiet: true }); if (fn) fn(o, got, v - got, Q);
+    }
+    for (const m of this.minions.values()) { if (m.down || m.decoy || !(m.maxHp > 0) || Math.hypot(m.x - x, m.z - z) > r + (m.r || 0.4)) continue; const v = m.maxHp * share + flat, got = Math.min(v, m.maxHp - m.hp); m.hp += got; if (got > 0.5 && m.merc) this.emit({ k: 'heal', pid: m.owner, x: m.x, z: m.z, v: Math.round(got), quiet: true }); }
+  },
+  mendAround(x, z, r, share) {
+    if (!(share > 0)) return; for (const t of this.towers.values()) { if (Math.hypot(t.x - x, t.z - z) > r + 0.6 || t.hp >= t.maxHp - 0.5) continue; const v = Math.min(t.maxHp - t.hp, t.maxHp * share); t.hp += v; this.emit({ k: 'healT', id: t.id, x: t.x, z: t.z, v: Math.round(v) }); }
+  },
+
+  /** Healing Light: a warm nova that heals everyone it reaches. */
+  healingLight(P, sk, area) {
+    const h = P.hero, st = P.stats, M = mastery(st, sk), mod = (k) => this.skillMod(P, sk, k), r = sk.radius * area, pw = (1 + mod('heal') + M.dmg) * (1 + 0.03 * (h.level - 1)), x = h.x, z = h.z;
+    this.emit({ k: 'holyNova', pid: P.pid, x, z, r, color: sk.color, kind: 'heal' });
+    this.pending.push({ t: this.t + 0.18, fn: () => {
+      const linger = mod('linger'), over = mod('over');
+      this.healAround(x, z, r, sk.share * pw, sk.flat * pw, (o, got, rest) => {
+        if (linger > 0) o.renew = { until: this.t + (sk.lingerTime || 5), hps: (o.maxHp * sk.share + sk.flat) * pw * linger / (sk.lingerTime || 5) };
+        if (over > 0 && rest > 0) { o.shield = Math.max(o.shield || 0, Math.min(o.maxHp * (sk.shieldMax || 0.3), rest * over)); o.shieldUntil = this.t + (sk.shieldTime || 8); }
+      });
+      this.mendAround(x, z, r, mod('stone') * (1 + M.dmg));
+      const burn = mod('burn'); if (burn > 0) { // Burning Light: it hurts what is not ours
+        const hit = this.holyHit(P, sk, burn, 'arcane', 0.3); for (const e of [...this.enemiesNear(x, z, r)]) if (Math.hypot(e.x - x, e.z - z) < r + e.r) this.damageEnemy(e, hit, x, z);
+      }
+    } });
+  },
+
+  /** Purify: every ailment, root and jam falls off; with Grace nothing new sticks for a moment. */
+  purifyNova(P, sk, area) {
+    const h = P.hero, M = mastery(P.stats, sk), mod = (k) => this.skillMod(P, sk, k), r = sk.radius * area, x = h.x, z = h.z, pure = mod('grace') * (1 + (M.ail || 0)), relief = mod('relief'), swift = mod('swift');
+    this.emit({ k: 'holyNova', pid: P.pid, x, z, r, color: sk.color, kind: 'pure' });
+    for (const Q of this.players.values()) {
+      const o = Q.hero; if (o.dead || Math.hypot(o.x - x, o.z - z) > r + (o.r || 0.4)) continue; const n = this.cleanseHero(Q, pure);
+      if (n && relief > 0) { const v = Math.min(o.maxHp - o.hp, o.maxHp * relief * Math.min(3, n)); o.hp += v; if (v > 0.5) this.emit({ k: 'heal', pid: Q.pid, x: o.x, z: o.z, v: Math.round(v), quiet: true }); }
+      if (swift > 0) o.swift = { until: this.t + (sk.swiftTime || 4), amt: swift };
+      this.emit({ k: 'purified', pid: Q.pid, x: o.x, z: o.z, n, dur: pure, swift: swift > 0 ? swift : 0, st: sk.swiftTime || 4 });
+    }
+    for (const t of this.towers.values()) if (Math.hypot(t.x - x, t.z - z) <= r + 0.6) { if (t.jam) { t.jam = null; this.emit({ k: 'unjam', id: t.id }); } if (pure > 0) t.pure = this.t + pure; }
+    const dispel = mod('dispel'); if (dispel > 0) for (const e of this.enemiesNear(x, z, r)) if (Math.hypot(e.x - x, e.z - z) < r + e.r) { if (this.t < e.wardUntil) { e.wardUntil = 0; this.emit({ k: 'foeWard', id: e.id, time: 0, color: sk.color }); } if (this.enemies.has(e.id)) { e.weakAmt = Math.max(this.t < e.weakUntil ? e.weakAmt : 0, Math.min(0.5, dispel)); e.weakUntil = Math.max(e.weakUntil, this.t + (sk.weakTime || 4)); } }
+  },
+
+  /** A blow made of light: damage, its type and who dealt it, with this hero's bonuses of the moment. */
+  holyHit(P, sk, dmg, ty, kb, st = P.stats) {
+    const M = mastery(st, sk);
+    return { mainShare: 1, dmg: dmg * (this.heroDamageMult(P, sk) / (P.stats.attackDamage || 1)) * (1 + M.dmg) * (st[typeDamageStat(ty)] || 1), type: ty, crit: critOf(st, (sk.critChance || 0) + (st.critChance || 0) + M.crit + this.skillMod(P, sk, 'crit')), critMul: 1.5 + (st.critDamage || 0) + M.critDmg + this.skillMod(P, sk, 'critDamage'), kb: kb || 0, src: 'hero', pid: P.pid, skill: sk.id, attack: false, extra: [], ce: hitExtras(st, ty).ce };
+  },
+
+  /** White Fire: the cross comes down, and a ring of white fire bursts out of the ground: it strikes everything it passes, once. */
+  whiteFire(P, sk, hit, area) {
+    const mod = (k) => this.skillMod(P, sk, k), r = sk.radius * area, dur = sk.ringTime || 0.35, rings = 1 + this.rollCount(mod('echo')), h = P.hero, blind = mod('blind'), embers = mod('embers');
+    h.act.dur = Math.max(h.act.dur, 0.72); h.act.slow = 0.85;
+    const burst = (share) => {
+      if (h.dead) return; const x = h.x + Math.cos(h.face) * (sk.ahead || 0.7), z = h.z + Math.sin(h.face) * (sk.ahead || 0.7), seen = new Set(), n = 6, h2 = share === 1 ? hit : { ...hit, dmg: hit.dmg * share };
+      this.emit({ k: 'whiteFire', pid: P.pid, x, z, r, dur, color: sk.color });
+      for (let i = 0; i < n; i++) this.pending.push({ t: this.t + (i / n) * dur, fn: () => {
+        const far = ((i + 1) / n) * r; for (const e of [...this.enemiesNear(x, z, far)]) if (!seen.has(e.id) && Math.hypot(e.x - x, e.z - z) < far + e.r) { seen.add(e.id); this.damageEnemy(e, h2, x, z); if (blind > 0 && this.enemies.has(e.id) && Math.random() < blind) this.stunEnemy(e, sk.blindTime || 0.8); }
+      } });
+      if (embers > 0) this.pending.push({ t: this.t + dur, fn: () => { this.grounds.push({ x, z, r: r * 0.85, t: 0, dur: sk.emberTime || 3, dps: hit.dmg * embers, type: 'fire', kind: 'fire', tick: 0, src: 'hero', pid: P.pid, crit: 0, critMul: 1.5, ce: null }); } });
+    };
+    for (let i = 0; i < rings; i++) this.pending.push({ t: this.t + (sk.delay || 0.3) + i * 0.45, fn: () => burst(i ? 0.6 : 1) });
+  },
+
+  /* ------------------------------------------------------------- Sanctuary (the Nun's dodge) */
+
+  /** The holy cross goes into the ground. While it stands there it heals, mends and strikes once a second, and drinks her mana. */
+  sanctuary(P, sk) {
+    const h = P.hero, back = !!(P.backSk && P.backSk.has(sk.id)), st = P.stats; h.cd.dash = 0.6; h.act = { skill: sk.id, t: 0, dur: 0.62, slow: 0.95 }; h.invuln = Math.max(h.invuln, sk.invuln || 0.45);
+    h.cross = { mode: 'plant', back, x: h.x, z: h.z, tick: 0, st, until: 0 };
+    this.pending.push({ t: this.t + (sk.delay || 0.3), fn: () => {
+      const C = h.cross; if (!C || C.mode !== 'plant') return; if (h.dead) { h.cross = null; return; }
+      let x = h.x + Math.cos(h.face) * (sk.ahead || 0.95), z = h.z + Math.sin(h.face) * (sk.ahead || 0.95); if (!this.inGrid(this.tileOf(x), this.tileOf(z)) || this.solid(this.tileOf(x), this.tileOf(z)) || !this.sameLevel(x, z, h.x, h.z)) { x = h.x; z = h.z; }
+      Object.assign(C, { mode: 'up', x, z, face: h.face, tick: sk.pulse || 1, at: this.t }); this.armed(P, false, back); h.drawnUntil = 0;
+      this.emit({ k: 'crossPlant', pid: P.pid, x, z, face: h.face, back, r: this.crossReach(P, sk), item: this.crossItem(P, back) });
+    } });
+  },
+  /** Which cross it is (the item's id), for the picture of it. */
+  crossItem(P, back) { const eq = P.fullEquip || P.equip || {}; return (back ? eq.quiver : eq.mainHand) || null; },
+  crossReach(P, sk) { const st = (P.hero.cross && P.hero.cross.st) || P.stats; return sk.radius * (1 + this.skillMod(P, sk, 'area') + mastery(st, sk).area); },
+  crossDrain(P, sk) { return sk.drain * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost) * factor(this.skillMod(P, sk, 'drain')); },
+
+  /** Her hands without the cross (on: false), and with it again. She fights with bare hands meanwhile, and what the cross gave her is gone with it. */
+  armed(P, on, back) {
+    if (on) { P.bareProfile = null; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
+    if (P.bareProfile) return; const inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }; delete eq[back ? 'quiver' : 'mainHand'];
+    P.bareProfile = { ...P.profile, inventory: { ...inv, equip: eq } }; if (back) return; // (one from her back: her hands keep what they hold)
+    const S = heroStats(this.data, P.bareProfile, P.classId); for (const k of ['maxHp', 'maxMana', 'cavernHp', 'cavernRegen', 'pickupRadius']) S[k] = P.stats[k]; // (health, mana and the camp stay as they are)
+    P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.stats = S; P.equip = { ...P.equip }; delete P.equip.mainHand; if (this.data.skills.bare_hands && !this.remote) P.attack = 'bare_hands';
+  },
+  /** What this hero holds right now, for "needs a ..." (see weaponNeed). */
+  gearOf(P) { return P.bareProfile || P.profile; },
+
+  /** Every step while the cross is away. Returns true when she must stand still (the cross is flying back to her). */
+  updateCross(P, dt, input) {
+    const h = P.hero, C = h.cross; if (!C) return false; const sk = this.data.skills[P.moveSkill]; if (!sk || sk.type !== 'sanctuary') { h.cross = null; this.armed(P, true); return false; }
+    if (C.mode === 'plant') return false;
+    if (C.mode === 'up') {
+      h.mana -= this.crossDrain(P, sk) * dt; C.tick += dt;
+      if (C.tick >= (sk.pulse || 1)) { C.tick -= sk.pulse || 1; this.crossPulse(P, sk, C); }
+      const asked = input && input.dash && !(h.cd.dash > 0); if (input && asked) input.dash = false;
+      if (h.mana <= 0.05 || asked) { h.mana = Math.max(0, h.mana); this.recallCross(P, sk); return true; }
+      return false;
+    }
+    // flying home, straight and at one speed
+    const dx = h.x - C.x, dz = h.z - C.z, d = Math.hypot(dx, dz), step = (sk.flySpeed || 16) * dt; h.act = h.act || { skill: 'recall', t: 0, dur: 9, slow: 1 }; if (d > 0.1) h.face = Math.atan2(-dz, -dx);
+    if (C.hit) for (const e of [...this.enemiesNear(C.x, C.z, 1.2)]) if (!C.hit.seen.has(e.id) && Math.hypot(e.x - C.x, e.z - C.z) < 1.1 + e.r) { C.hit.seen.add(e.id); this.damageEnemy(e, C.hit.hit, C.x, C.z); }
+    if (d <= step + 0.35) { this.crossHome(P, sk); return false; }
+    C.x += (dx / d) * step; C.z += (dz / d) * step; return true;
+  },
+  crossPulse(P, sk, C) {
+    const mod = (k) => this.skillMod(P, sk, k), M = mastery(C.st, sk), r = this.crossReach(P, sk), lv = 1 + 0.03 * (P.hero.level - 1), pw = (1 + mod('heal') + M.dmg) * lv;
+    this.emit({ k: 'crossPulse', pid: P.pid, x: C.x, z: C.z, r, color: sk.color });
+    const shelter = mod('shelter'); this.healAround(C.x, C.z, r, sk.healShare * pw, sk.healFlat * pw, shelter > 0 ? (o) => { o.shelter = { until: this.t + (sk.pulse || 1) + 0.3, amt: Math.min(0.5, shelter) }; } : null);
+    this.mendAround(C.x, C.z, r, sk.mend * pw * (1 + mod('mend')));
+    const hit = this.holyHit(P, sk, sk.damage * (1 + mod('damage')), 'seismic', sk.kb * (1 + mod('kb')), C.st); hit.extra = [{ type: 'arcane', share: (sk.arcane || 1) * (C.st.arcaneDamage || 1) / (C.st.seismicDamage || 1) }];
+    for (const e of [...this.enemiesNear(C.x, C.z, r)]) if (Math.hypot(e.x - C.x, e.z - C.z) < r + e.r) this.damageEnemy(e, hit, C.x, C.z);
+  },
+  recallCross(P, sk) {
+    const h = P.hero, C = h.cross; C.mode = 'fly'; C.fx = C.x; C.fz = C.z; this.endBlock(P); h.act = { skill: 'recall', t: 0, dur: 9, slow: 1 };
+    const back = this.skillMod(P, sk, 'homecoming'); C.hit = back > 0 ? { hit: this.holyHit(P, sk, sk.damage * back, 'arcane', 0.6, C.st), seen: new Set() } : null;
+    this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
+  },
+  crossHome(P, sk) {
+    const h = P.hero; h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
+    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z });
+  },
+  /** She fell, or the battle is over: the cross is simply hers again. */
+  dropCross(P) { const h = P.hero; if (!h.cross) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true); this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, lost: true }); },
+};

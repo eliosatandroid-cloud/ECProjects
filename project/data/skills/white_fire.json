@@ -1,0 +1,43 @@
+{
+  "id": "white_fire",
+  "name": "White Fire",
+  "icon": "art/icons/skills/white_fire.svg",
+  "type": "whitefire",
+  "damage": 30,
+  "damageType": "arcane",
+  "also": {
+    "type": "fire",
+    "share": 0.8
+  },
+  "radius": 4.4,
+  "range": 3.6,
+  "ringTime": 0.35,
+  "delay": 0.3,
+  "ahead": 0.7,
+  "blindTime": 0.8,
+  "emberTime": 3,
+  "cooldown": 8,
+  "mana": 18,
+  "knockback": 0.6,
+  "color": "#fff4d8",
+  "weapon": [
+    "twoHandHoly"
+  ],
+  "anim": [
+    "slam"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.6,
+  "active": true,
+  "school": "attack",
+  "tags": [
+    "Attack",
+    "Melee",
+    "Holy",
+    "Area",
+    "Fire",
+    "Arcane"
+  ],
+  "description": "Slam the heavy cross into the ground (needs a two-handed holy cross): a ring of white fire bursts out 4.4 m to every side and strikes everything it passes for arcane and fire damage."
+}

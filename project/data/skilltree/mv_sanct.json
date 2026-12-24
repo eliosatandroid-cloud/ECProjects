@@ -1,0 +1,33 @@
+{
+  "id": "mv_sanct",
+  "branch": "sanctuary",
+  "name": "Sanctuary",
+  "icon": "art/icons/skills/sanctuary.svg",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_damage",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Your dodge button (always known; needs a two-handed holy cross in your hands or on your back, else a plain sidestep). +10% damage of the pulses per point. Each point: the Sanctuary costs and drains 5% more mana.",
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

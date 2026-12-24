@@ -1,10 +1,11 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
+import { SkillRing } from './ring.js';
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
-import { WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
+import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
@@ -22,8 +23,8 @@ const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) 
 /** Single words the game looks up by itself (v45): kinds of damage, effects, gear and the tags of skills. */
 export const WORDS = [$n('physical'), $n('fire'), $n('cold'), $n('poison'), $n('arcane'), $n('lightning'), $n('seismic'), $n('Physical'), $n('Fire'), $n('Cold'), $n('Poison'), $n('Arcane'), $n('Lightning'), $n('Seismic'),
   $n('stun'), $n('burn'), $n('chill'), $n('shock'), $n('disrupt'), $n('weaken'), $n('quake'), $n('cavern'), $n('sword'), $n('dagger'), $n('claw'), $n('mace'), $n('hammer'), $n('bow'), $n('staff'), $n('wand'), $n('doll'), $n('torch'), $n('tome'), $n('shield'), $n('instrument'), $n('quiver'),
-  $n('Area'), $n('Shield'), $n('Curse'), $n('Song'), $n('Minion'), $n('Projectile'), $n('Nova'), $n('Melee'), $n('Hammer'), $n('Spell'), $n('Freeze'), $n('Defence'), $n('Chill'), $n('Towers'), $n('Multi-hit'), $n('Summon'), $n('Claw'), $n('Wound'), $n('Duration'), $n('Bow'), $n('Buff'), $n('Roar'), $n('Movement'), $n('Dodge'), $n('Stun'), $n('Attack')];
-const STAT_NAMES = { lightRadius: $n('Light radius'), maxHp: $n('Health'), hpRegen: $n('Health regen /s'), moveSpeed: $n('Move speed'), armour: $n('Armour'), damage: $n('Damage'), attackSpeed: $n('Basic attack speed'), critChance: $n('Crit chance (all)'), critDamage: $n('Crit damage'), maxMana: $n('Mana'), manaRegen: $n('Mana regen /s'), manaOnHit: $n('Mana per attack hit'), manaOnKill: $n('Mana per kill'), manaCost: $n('Basic attack mana cost ×'), attackManaCost: $n('Extra mana per basic attack'), attackDamage: $n('Basic attack damage'), attackRange: $n('Basic attack range'), attackPower: $n('Damage of attacks'), attackCrit: $n('Crit chance of attacks'), attackCritDamage: $n('Crit damage of attacks'), attackArea: $n('Area of attacks'), attackCooldown: $n('Recharge time of attacks'), attackCost: $n('Mana cost of attacks'), basicCrit: $n('Basic attack crit chance'), spellDamage: $n('Spell damage'), spellCrit: $n('Spell crit chance'), spellCritDamage: $n('Spell crit damage'), spellArea: $n('Spell area'), spellCooldown: $n('Spell recharge time'), spellCost: $n('Spell mana cost'), clawSkill: $n('Damage of claw skills'), woundDuration: $n('Wounded duration'), woundPower: $n('Crit chance against wounded'), woundDamage: $n('Damage to wounded'), dodge: $n('Dodge'), dashDistance: $n('Dash distance'), cooldown: $n('Dash cooldown'), pickupRadius: $n('Pick-up radius'), goldFind: $n('Gold find'), stoneFind: $n('Stone find'), gemFind: $n('Gem find'), xpGain: $n('Experience'), startGold: $n('Starting gold'), cavernHp: $n('Cavern health'), cavernRegen: $n('Cavern regen /s') };
+  $n('Area'), $n('Shield'), $n('Curse'), $n('Song'), $n('Minion'), $n('Projectile'), $n('Nova'), $n('Melee'), $n('Hammer'), $n('Spell'), $n('Freeze'), $n('Defence'), $n('Chill'), $n('Towers'), $n('Multi-hit'), $n('Summon'), $n('Claw'), $n('Wound'), $n('Duration'), $n('Bow'), $n('Buff'), $n('Roar'), $n('Movement'), $n('Dodge'), $n('Stun'), $n('Attack'), $n('Holy'), $n('Heal'), $n('cross')];
+const STAT_NAMES = { lightRadius: $n('Light radius'), maxHp: $n('Health'), hpRegen: $n('Health regen /s'), moveSpeed: $n('Move speed'), armour: $n('Armour'), critGuard: $n('less chance for monsters to crit you'), damage: $n('Damage'), attackSpeed: $n('Basic attack speed'), critChance: $n('Crit chance (all)'), critDamage: $n('Crit damage'), maxMana: $n('Mana'), manaRegen: $n('Mana regen /s'), manaOnHit: $n('Mana per attack hit'), manaOnKill: $n('Mana per kill'), manaCost: $n('Basic attack mana cost ×'), attackManaCost: $n('Extra mana per basic attack'), attackDamage: $n('Basic attack damage'), attackRange: $n('Basic attack range'), attackPower: $n('Damage of attacks'), attackCrit: $n('Crit chance of attacks'), attackCritDamage: $n('Crit damage of attacks'), attackArea: $n('Area of attacks'), attackCooldown: $n('Recharge time of attacks'), attackCost: $n('Mana cost of attacks'), basicCrit: $n('Basic attack crit chance'), spellDamage: $n('Spell damage'), spellCrit: $n('Spell crit chance'), spellCritDamage: $n('Spell crit damage'), spellArea: $n('Spell area'), spellCooldown: $n('Spell recharge time'), spellCost: $n('Spell mana cost'), clawSkill: $n('Damage of claw skills'), woundDuration: $n('Wounded duration'), woundPower: $n('Crit chance against wounded'), woundDamage: $n('Damage to wounded'), dodge: $n('Dodge'), dashDistance: $n('Dash distance'), cooldown: $n('Dash cooldown'), pickupRadius: $n('Pick-up radius'), goldFind: $n('Gold find'), stoneFind: $n('Stone find'), gemFind: $n('Gem find'), xpGain: $n('Experience'), startGold: $n('Starting gold'), cavernHp: $n('Cavern health'), cavernRegen: $n('Cavern regen /s') };
 
 const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
@@ -114,7 +115,7 @@ export class UI {
     $('build-btn').addEventListener('click', () => this.game.toggleBuild());
     $('repair-btn').addEventListener('click', () => this.game.repairAll());
     $('np-go').addEventListener('click', () => this.finishNewPlayer());
-    for (const b of [$('skill-1'), $('skill-2'), $('skill-3')]) b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.skillQueued[+b.dataset.skill] = true; });
+    this.ring = new SkillRing(document.querySelector('.actions'), (i) => { this.game.input.skillQueued[i] = true; }, () => { const w = this.game.world; return !!w && ((w.P && w.P.actives) || []).length > 3; }); // v49
     $('lv-pill').addEventListener('click', (e) => { e.stopPropagation(); const w = this.game.world; const ch = w && w.myLevelChoice(); if (ch) this.openLevelUp(w, ch); });
     $('aura-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.auraQueued = true; });
     $('stance-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.input.stanceQueued = true; });
@@ -459,8 +460,8 @@ export class UI {
     const summary = Object.entries(STAT_NAMES).map(([k, n0]) => { const n = $t(n0);
       let v = st[k]; if (v === undefined || MASTERY_STAT.test(k)) return ''; // (the masteries have their own lines below)
       const isMul = ['damage', 'attackSpeed', 'cooldown', 'attackDamage', 'attackRange', 'dashDistance', 'manaCost', 'goldFind', 'stoneFind', 'gemFind', 'xpGain'].includes(k);
-      if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge'].includes(k) && !v) return '';
-      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(this.critShown(st, v) * 100).toFixed(1)}%` : k === 'dodge' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
+      if (['manaOnHit', 'manaOnKill', 'attackManaCost', 'dodge', 'critGuard'].includes(k) && !v) return '';
+      v = isMul ? `${Math.round(v * 100)}%` : k === 'critChance' ? `${(this.critShown(st, v) * 100).toFixed(1)}%` : k === 'dodge' || k === 'critGuard' ? `${(v * 100).toFixed(1)}%` : k === 'critDamage' ? `+${Math.round(v * 100)}%` : Number.isInteger(v) ? v : v.toFixed(1);
       return `<span>${n}</span><span>${v}</span>`;
     }).join('') + (() => { // element damage, crit effects and added damage, only where the tree changed them
       let o = '';
@@ -498,7 +499,7 @@ export class UI {
 
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
-    const D = this.data, PCT = new Set(['critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave', 'damage', 'attackDamage', 'attackSpeed', 'attackRange', 'lightRadius', 'flaskSize', 'minionDamage', 'minionLife', ...TYPES.map((t) => t + 'Damage')]);
+    const D = this.data, PCT = new Set(['critGuard', 'critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave', 'damage', 'attackDamage', 'attackSpeed', 'attackRange', 'lightRadius', 'flaskSize', 'minionDamage', 'minionLife', ...TYPES.map((t) => t + 'Damage')]);
     const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$|^(convert|gain)[A-Z]|CritPower$|^(armourPierce|pierce)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
@@ -591,10 +592,10 @@ export class UI {
     const pb = pick && D.items[pick.base];
     if (pb) {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
-      const tags = new Set([pb.kind]); if (pb.kind === 'mace') tags.add('hammer'); if (['sword', 'dagger', 'claw', 'mace', 'hammer'].includes(pb.kind)) { tags.add('melee'); if (!pb.twoHanded) tags.add('oneHandMelee'); } if (pb.twoHanded && pb.attack) tags.add('twoHanded');
+      const tags = pb.attack ? weaponTags(pb) : new Set([pb.kind]);
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
       info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">${$t('Lets you use: {0}', esc(skills.join(', ')))}</div>` : '') + `<div class="muted">${$t('Sells for 🪙{0} at the merchant.', sellPrice(D, pick))}</div>` +
-        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${['shield', 'bow'].includes(pb.kind) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
+        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${onTheBack(pb) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
     }
     // the mercenary: a drawer that slides out of the right side
     const md = M && D.mercenaries[M.type];
@@ -826,7 +827,7 @@ export class UI {
         const n = b.root, rk = P.hero[n.id] || 0, c = canLearn(D, P, 'hero', n), gem = D.materials[n.cost.gem] || {};
         const cls = ['node', 'root', rk >= maxOf(n) ? 'max' : rk > 0 ? 'has' : '', c.ok ? 'can' : 'avail'].join(' ');
         const slot = slots.indexOf(b.id), need = active ? weaponNeed(D, P, P.classId, D.skills[b.id]) : '';
-        const extra = active && b.kind === 'move' ? `<div class="slotno">${$t('Dodge button')}</div>${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}` : active && b.kind === 'aura' ? `${this.auraOnes().includes(b.id) ? `<div class="slotno">${$t('Aura ✓')}</div>` : `<div class="slotno muted">${$t('Aura')}</div>`}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${slot < 3 ? $t('Button {0}', slot + 1) : $t('Key {0}', slot + 1)}</div>` : ''}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : '';
+        const extra = active && b.kind === 'move' ? `<div class="slotno">${$t('Dodge button')}</div>${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}` : active && b.kind === 'aura' ? `${this.auraOnes().includes(b.id) ? `<div class="slotno">${$t('Aura ✓')}</div>` : `<div class="slotno muted">${$t('Aura')}</div>`}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : active ? `${slot >= 0 ? `<div class="slotno">${$t('Button {0}', slot + 1)}</div>` : ''}${need ? `<div class="need">🔒 ${esc(needShort(need))}</div>` : ''}<div class="order-btns"><button data-mv="-1" title="${$t('Move up')}">▲</button><button data-mv="1" title="${$t('Move down')}">▼</button></div>` : '';
         return `<div class="branch${b.id === this.heroBranch ? ' on' : ''}" data-branch="${b.id}"><div class="${cls}">${iconHtml(n.icon || b.icon)}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}</span></div><div class="bname">${esc(b.name)}<small>${b.spent ? `${b.spent} pt${b.spent > 1 ? 's' : ''}` : ''}</small></div>${extra}</div>`;
       }).join('');
       col.querySelectorAll('[data-branch]').forEach((el) => el.addEventListener('click', (e) => {
@@ -915,7 +916,7 @@ export class UI {
             `<div class="weapon-need${why ? '' : ' ok'}">${need.length ? $t('Needs: {0}{1}', esc(orList(need)), why ? (' ' + $t('(not held: change it in the Inventory)')) : ' ✔') : $t('Needs no weapon')}</div>` +
             (grantedSkills(D, P).includes(sk.id) && !P.hero['act_' + sk.id] ? `<div class="using-tag">${$t('Granted by your {0}: no need to learn it (learn it to upgrade it)', esc((Object.values(D.items).find((it) => it.grantSkill === sk.id) || {}).name || $t('item')))}</div>` : '') +
             (n.gateTri ? `<div class="muted">${$t('Summoning points spent: {0} · next point needs {1}', summonPoints(D, P, n.id), n.gateTri * ((P.hero[n.id] || 0) + 1) * ((P.hero[n.id] || 0) + 2) / 2)}</div>` : '') +
-            (slot >= 0 ? `<div class="using-tag">${slot < 3 ? $t('On button {0}', slot + 1) : $t('On key {0}', slot + 1)}</div>` : '') + this.assignHtml(sk, why) + '</div>';
+            (slot >= 0 ? `<div class="using-tag">${$t('On button {0}', slot + 1)}</div>` : '') + this.assignHtml(sk, why) + '</div>';
         }
       }
       if (formId && D.skills[formId]) {
@@ -947,7 +948,7 @@ export class UI {
     if (at && n) at.addEventListener('click', () => { const id = n.branch; let L = this.auraOnes(), had = L.includes(id); L = had ? L.filter((x) => x !== id) : [...L, id].slice(-this.auraMax()); P.aura = L[0] || null; P.aura2 = L[1] || null; P.auraOn = !!P.aura; saveProfile(P); this.toast(L.length > 1 ? andList(L.map((x) => D.skills[x].name)) : P.aura ? $t('{0} is your aura', D.skills[P.aura].name) : $t('No aura'), P.aura ? $t('It starts on in battle; the aura button turns it off and on') : '', 1.8); this.renderTree(treeKey); });
     info.querySelectorAll('[data-assign]').forEach((b) => b.addEventListener('click', () => {
       const id = n.branch, k = +b.dataset.assign, L = assignSkill(D, P, P.classId, id, k); if (!L) return;
-      this.saveSkillOrder(L); this.toast(`${D.skills[id].name}: ${k < 3 ? `button ${k + 1}` : `key ${k + 1}`}`, '', 1.4); this.game.sfx('click');
+      this.saveSkillOrder(L); this.toast(`${D.skills[id].name}: ${$t('Button {0}', k + 1)}`, '', 1.4); this.game.sfx('click');
     }));
     const ua = info.querySelector('#use-attack');
     if (ua) ua.addEventListener('click', () => {
@@ -978,12 +979,12 @@ export class UI {
     }
   }
 
-  /** v40: "put this skill on button 1 / 2 / 3 / key 4": each button shows what it holds now; the two skills change places. */
+  /** v40: "put this skill on button 1-6": each button shows what it holds now; the two skills change places. */
   assignHtml(sk, why) {
     const D = this.data, P = this.P; if (!learnedActives(D, P).includes(sk.id)) return `<div class="muted">${$t('Learn it to put it on a button.')}</div>`;
     if (why) return `<div class="muted">${$t('You can put it on a button once you hold the weapon.')}</div>`;
-    const A = heroActives(D, P, P.classId), keys = P.settings.keys || {}, kn = (k) => String(keys['skill' + (k + 1)] || k + 1).toUpperCase();
-    return `<div class="assign"><b>${$t('Put it on')}</b><div class="assign-row">${[0, 1, 2, 3].map((k) => { const at = D.skills[A[k]], me = A[k] === sk.id; return `<button class="assign-btn${me ? ' on' : ''}" data-assign="${k}"${me || k >= A.length ? ' disabled' : ''} title="${at ? esc(at.name) : $t('Learn more skills first')}"><span class="a-ic">${at ? iconHtml(at.icon, '★') : ''}</span><small>${me ? '✔ ' : ''}${k < 3 ? $t('Button {0}', k + 1) : $t('Key {0}', kn(3))}</small></button>`; }).join('')}</div>${A.length > 1 ? `<div class="muted">${$t('The skill that is there now takes its place.')}</div>` : ''}</div>`;
+    const A = heroActives(D, P, P.classId);
+    return `<div class="assign"><b>${$t('Put it on')}</b><div class="assign-row">${[0, 1, 2, 3, 4, 5].map((k) => { const at = D.skills[A[k]], me = A[k] === sk.id; return `<button class="assign-btn${me ? ' on' : ''}" data-assign="${k}"${me || k >= A.length ? ' disabled' : ''} title="${at ? esc(at.name) : $t('Learn more skills first')}"><span class="a-ic">${at ? iconHtml(at.icon, '★') : ''}</span><small>${me ? '✔ ' : ''}${$t('Button {0}', k + 1)}</small></button>`; }).join('')}</div>${A.length > 1 ? `<div class="muted">${$t('The skill that is there now takes its place.')}</div>` : ''}</div>`;
   }
 
   /** Active skills: the player's own order (the buttons in a skill's description, or ▲ ▼), saved per class. The top learned ones go on the buttons. */
@@ -1121,7 +1122,7 @@ export class UI {
       html += `<div class="set-row keys"><label>${$t('Keyboard')}<small>${$t('Click a key, then press the new one. Arrow keys always move too. Touch: thumb stick on the left, buttons on the right.')}</small></label><div class="keygrid">${KEY_ACTIONS.map(([k, n]) => `<span>${$t(n)}</span><button class="btn keybtn" data-key="${k}">${keyName(S.keys[k])}</button>`).join('')}</div></div>`;
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
       html += `<div class="set-row keys"><label>${$t('Controller buttons')}<small>${pads.length ? $t('Connected: {0}', esc(pads[0].id.replace(/\(.*\)/, '').trim())) : $t('No controller found yet: connect one and press any button.')}</small></label><div class="keygrid pad-map">${[
-        [$t('Left stick'), $t('Move')], [$t('A / Cross'), $t('Dodge')], [$t('X / Square'), $t('Skill 1')], [$t('Y / Triangle'), $t('Skill 2')], [$t('B / Circle'), $t('Skill 3')], [$t('RB / R1'), $t('Skill 4')], [$t('LB / L1'), $t('Aura on / off')],
+        [$t('Left stick'), $t('Move')], [$t('A / Cross'), $t('Dodge')], [$t('X / Square'), $t('Skill 1')], [$t('Y / Triangle'), $t('Skill 2')], [$t('B / Circle'), $t('Skill 3')], [$t('RB / R1'), $t('Turn the skill ring')], [$t('LB / L1'), $t('Aura on / off')],
         [$t('LT / L2'), $t('Health potion')], [$t('RT / R2'), $t('Mana potion')], [$t('D-pad ← →'), $t('Turn the view')], [$t('D-pad ↑'), $t('Next wave')], [$t('D-pad ↓'), $t('Repair all')], [$t('Back / Select'), $t('Build mode (A builds in front of you, LB / RB pick the tower, B leaves)')],
         [$t('Start / Options'), $t('Pause')], [$t('In menus'), $t('Stick or D-pad moves, A presses, B goes back')]].map(([b, a]) => `<span>${a}</span><b class="padkey">${b}</b>`).join('')}</div></div>`;
     }
@@ -1403,7 +1404,9 @@ export class UI {
   hudStart(w) {
     $('hud').classList.remove('hidden');
     const D = this.data;
-    for (let i = 0; i < 3; i++) {
+    this.ring.reset(); const known = (w.P.actives || []).length; document.querySelector('.ring-dots').classList.toggle('hidden', known <= 3);
+    if (known > 3 && !this.P.settings.ringTold && !w.village) { this.P.settings.ringTold = true; saveProfile(this.P); setTimeout(() => this.toast($t('Six skills'), document.body.classList.contains('touch') ? $t('Swipe the skill buttons: they turn like a ring and show the next three.') : $t('Keys 1-6, or roll the mouse wheel over the skill buttons to turn the ring.'), 5), 3500); }
+    for (let i = 0; i < 6; i++) {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
       setIcon(b.querySelector('.ic'), s ? s.icon || '★' : pic('lock'));
@@ -1422,7 +1425,7 @@ export class UI {
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
     $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v'); $('stance-btn').querySelector('.key').textContent = kn(K.stance || 'g');
-        $('skill-1').querySelector('.key').textContent = kn(K.skill1); $('skill-2').querySelector('.key').textContent = kn(K.skill2); $('skill-3').querySelector('.key').textContent = kn(K.skill3);
+        for (let i = 1; i <= 6; i++) { const b = $('skill-' + i); b.querySelector('.key').textContent = kn(K['skill' + i]); b.dataset.over = ''; delete b.dataset.keyTxt; }
     this.hintTimer = 12;
     this.hudT = 0;
   }
@@ -1517,16 +1520,18 @@ export class UI {
     if (this.hintTimer > 0) { this.hintTimer -= dt; if (this.hintTimer <= 0) $('build-hint').style.opacity = 0; }
     const h = w.hero, D = this.data;
     // cooldowns every frame
-    for (let i = 0; i < 3; i++) { // active skills: recharge, mana, weapon
+    this.ring.frame(dt); const go = [false, false];
+    for (let i = 0; i < 6; i++) { // active skills: recharge, mana, weapon
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
       if (!s) continue;
       const f = this.recharge(b, id, h.cd[id] || 0);
       const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null; // (v44: a Mage may cast it early, for more mana)
-      b.classList.toggle('ready', f === 0 && h.mana >= need); b.classList.toggle('early', early && h.mana >= need);
+      if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need); b.classList.toggle('early', early && h.mana >= need);
       b.classList.toggle('nomana', h.mana < need);
       { const k = b.querySelector('.key'), t = early ? `🔷${Math.ceil(cost)}` : null; if (k && b.dataset.over !== (t || '')) { if (b.dataset.keyTxt === undefined || !b.dataset.over) b.dataset.keyTxt = k.textContent; k.textContent = t || b.dataset.keyTxt; b.dataset.over = t || ''; } }
-      if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.P.profile, w.P.classId, s));
+      if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.gearOf(w.P), w.P.classId, s));
     }
+    [...document.querySelector('.ring-dots').children].forEach((d, k) => { if (d.go !== go[k]) { d.go = go[k]; d.classList.toggle('go', go[k]); } }); // (something is ready on the other side)
     { // potions: the flask fills as it refills; the shade from the top is the 5 s between drinks
       const P = w.P, cdMax = ((D.game.potions || {}).cooldown) || 5;
       for (const [id, kind] of [['pot-hp', 'hp'], ['pot-mana', 'mana']]) {
@@ -1566,6 +1571,7 @@ export class UI {
       this.recharge($('dash-btn'), 'dash', h.cd.dash || 0);
       const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => [].concat(x.movement || []).includes(w.P.classId));
       if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
+      const away = !!(h.cross && h.cross.mode !== 'fly'); if (this.crossAway !== away) { this.crossAway = away; $('dash-btn').classList.toggle('away', away); } // v49: the cross is out: press again to call it back
     }
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
     $('hud-hp-txt').textContent = h.dead && w.coop ? $t('Back in {0}s', Math.ceil(h.respawn || 0)) : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;

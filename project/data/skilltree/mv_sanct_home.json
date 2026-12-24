@@ -1,0 +1,36 @@
+{
+  "id": "mv_sanct_home",
+  "branch": "sanctuary",
+  "name": "Homecoming",
+  "icon": "art/icons/set/fast.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_homecoming",
+      "mode": "add",
+      "perPoint": 0.25
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "On its way back the cross strikes everything it passes for 25% of a pulse's damage per point, as arcane damage. Each point: the Sanctuary costs and drains 4% more mana.",
+  "requires": [
+    "mv_sanct_push"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

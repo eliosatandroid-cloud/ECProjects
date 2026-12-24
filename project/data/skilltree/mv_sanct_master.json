@@ -1,0 +1,48 @@
+{
+  "id": "mv_sanct_master",
+  "branch": "sanctuary",
+  "name": "Cathedral",
+  "icon": "art/icons/set/crown.svg",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_damage",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_sanctuary_heal",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_sanctuary_cooldown",
+      "mode": "add",
+      "perPoint": -0.02
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "+6% damage and healing of the pulses and 2% faster recharge per point. Each point: the Sanctuary costs and drains 5% more mana.",
+  "requires": [
+    "mv_sanct_shelter",
+    "mv_sanct_drain",
+    "mv_sanct_home"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

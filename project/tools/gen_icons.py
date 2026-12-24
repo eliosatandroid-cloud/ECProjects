@@ -196,6 +196,19 @@ sk('summon_golem', 'seismic', G(golem, 0, 0, .9)); sk('summon_skeleton', 'arcane
 HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><!-- gen_icons -->'
 def tidy(s): return re.sub(r'(\d)\.(\d*?)0+(?=[^\d])', lambda m: m[1] + ('.' + m[2] if m[2] else ''), s)
 wrap = lambda s: f'<g stroke="{INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">{s}</g>'
+# v49: the Nun and the holy skills
+BG['holy'] = ('#e0b04a', '#5c3a1a')
+def crossI(a='#f6f2ea', b='#c9c2d6', gem='#5aa8ff', g=GO):  # the heavy cross: white stone, gold at the ends, a blue stone in the middle
+    return P('M27 5H37V18H52V28H37V60H27V28H12V18H27Z', a) + P('M33 5H37V18H52V28H37V60H33Z', b, 0, .6) + ''.join(P(d, g, 2) for d in ('M25 2H39V9H25Z', 'M9 16H17V30H9Z', 'M47 16H55V30H47Z', 'M25.500 52H38.500L36 62H28Z')) + P('M32 15L39 23L32 31L25 23Z', gem, 2.200) + P('M32 18L35.500 23H28.500Z', WH, 0, .7)
+smallCross = lambda c=WH: P('M28 12H36V26H50V34H36V54H28V34H14V26H28Z', c, 0)
+plus = lambda c='#8dffa8': P('M26 10H38V26H54V38H38V54H26V38H10V26H26Z', c)
+LI = '#fff3c4'
+sk('holy_smite', 'holy', slashM(LI, k=.95), G(crossI(), 5, 3, .8, 42)); sk('radiant_smite', 'arcane', rays('#e8d0ff', 12, 0, .42, 16), G(crossI('#f8f0ff', '#cdb2ff', '#c890ff'), 0, 0, .84, 20)); sk('censer_swing', 'fire', arc(32, 34, 27, 170, 330, FI2, 6, .7), G(flame(), -13, 13, .56, -14), G(crossI('#fff0d8', '#f0b878', '#ff9a3c'), 5, 0, .8, 36))
+sk('bell_toll', 'seismic', arc(32, 34, 27, 200, 340, '#ffe0a0', 4, .8), arc(32, 34, 27, 20, 160, '#ffe0a0', 4, .4), P('M32 8C36 8 38 11 38 14C47 17 49 26 50 38L56 48H8L14 38C15 26 17 17 26 14C26 11 28 8 32 8Z', GO), P('M40 17C46 22 47 30 47 40L51 46H42Z', GO2, 0, .8), C(32, 52, 5, GO2), G(smallCross('#8a5a1a'), 0, 1, .4))
+sk('bare_hands', 'physical', streak(ph, .5), G(S['hand'], 4, 0, .86)); sk('sanctuary', 'holy', rays(LI, 14, 0, .5, 14), E(32, 53, 27, 8, 'none', w=3, stroke=LI), E(32, 53, 17, 5, 'none', w=2.6, stroke='#e0c8ff'), G(crossI(), 0, -4, .86)); sk('healing_light', 'holy', rays('#eaffd0', 12, 8, .5, 14), C(32, 32, 25, 'none', w=3.4, stroke='#c8ffb0', o=.8), G(plus(), 0, 0, .64))
+sk('purify', 'cold', C(32, 32, 26, 'none', w=3.4, stroke='#e0f6ff', o=.8), rays('#e0f6ff', 12, 0, .35, 16), G(drop('#dff6ff', WH), 0, 1, .72), G(smallCross('#58a8e0'), 0, 7, .42), G(star(32, 32, 20, 6, 4, WH), 18, -17, .36), G(star(32, 32, 20, 6, 4, WH), -18, -12, .28))
+sk('white_fire', 'fire', *[G(flame('#ffe9b8', '#ffffff', FI2), 24 * math.cos(math.radians(q)), 9 + 13 * math.sin(math.radians(q)), .4) for q in (200, 340, 160, 20)], G(crossI(), 0, -6, .84), *[G(flame('#ffe9b8', '#ffffff', FI2), 24 * math.cos(math.radians(q)), 11 + 13 * math.sin(math.radians(q)), .46) for q in (130, 90, 50)])
+
 def tile(el, s):
     a, b = BG[el]
     return f'{HEAD}<defs><radialGradient id="b" cx=".5" cy=".38" r=".75"><stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></radialGradient></defs><rect width="64" height="64" fill="url(#b)"/>' + G(wrap(s), 0, 0, .9) + '</svg>\n'

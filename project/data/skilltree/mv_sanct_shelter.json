@@ -1,0 +1,37 @@
+{
+  "id": "mv_sanct_shelter",
+  "branch": "sanctuary",
+  "name": "Shelter",
+  "icon": "art/icons/set/shield.svg",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_shelter",
+      "mode": "add",
+      "perPoint": 0.015
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Heroes beside the cross take 1.5% less damage per point (up to 15 points). Each point: the Sanctuary costs and drains 5% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_sanct_mend"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

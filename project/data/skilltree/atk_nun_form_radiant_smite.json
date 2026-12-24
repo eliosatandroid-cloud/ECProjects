@@ -1,0 +1,25 @@
+{
+  "id": "atk_nun_form_radiant_smite",
+  "branch": "attack",
+  "name": "Radiant Smite",
+  "icon": "art/icons/skills/radiant_smite.svg",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "New form of your basic attack (with a holy cross): All its damage is arcane. Crits disrupt. Once learned, choose it with \"Use this attack\".",
+  "maxPoints": 1,
+  "requires": [
+    "atk_nun_thrift"
+  ],
+  "classes": [
+    "nun"
+  ],
+  "unlockAttack": "radiant_smite"
+}

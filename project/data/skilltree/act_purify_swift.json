@@ -1,0 +1,33 @@
+{
+  "id": "act_purify_swift",
+  "branch": "purify",
+  "name": "Light Steps",
+  "icon": "art/icons/set/boot.svg",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_purify_swift",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_purify_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Everyone it reaches walks 2% faster per point for 4 s (up to 15 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_purify_3"
+  ],
+  "tab": "active"
+}

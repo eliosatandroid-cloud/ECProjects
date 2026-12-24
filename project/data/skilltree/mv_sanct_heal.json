@@ -1,0 +1,36 @@
+{
+  "id": "mv_sanct_heal",
+  "branch": "sanctuary",
+  "name": "Loving Hands",
+  "icon": "art/icons/set/heart.svg",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_heal",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "The pulses heal friends and mend towers 10% more per point. Each point: the Sanctuary costs and drains 5% more mana.",
+  "requires": [
+    "mv_sanct"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

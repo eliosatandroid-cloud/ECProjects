@@ -1,0 +1,37 @@
+{
+  "id": "mv_sanct_push",
+  "branch": "sanctuary",
+  "name": "Unshaken",
+  "icon": "art/icons/set/fist.svg",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_kb",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "The pulses push monsters back 12% harder per point (up to 15 points). Each point: the Sanctuary costs and drains 3% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_sanct_area"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

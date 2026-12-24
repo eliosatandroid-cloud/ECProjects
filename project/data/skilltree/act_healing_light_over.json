@@ -1,0 +1,33 @@
+{
+  "id": "act_healing_light_over",
+  "branch": "healing_light",
+  "name": "Overflowing Grace",
+  "icon": "art/icons/set/shield_gold.svg",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_over",
+      "mode": "add",
+      "perPoint": 0.08
+    },
+    {
+      "stat": "skill_healing_light_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Healing beyond full health becomes a shield for 8 s: 8% of it per point, up to 30% of your health (up to 12 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 12,
+  "requires": [
+    "act_healing_light_linger"
+  ],
+  "tab": "active"
+}

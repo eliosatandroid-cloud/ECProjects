@@ -137,7 +137,7 @@ export function highGround(w, S, shade) {
   const slopeCol = (x, z, s) => { const u = H.along(s, x, z), v = s.alongX ? z : x, e = -H.beside(s, x, z) + (noise(x * 0.45 + 9, z * 0.45) - 0.5) * 1.6, rut = Math.abs(Math.abs(v - H.middle(s, u)) - 0.75), c = mix(path, mix(tA, tB, noise(x * 0.4, z * 0.4)), clamp(0.9 - e * 0.55, 0, 0.8)); const st = 1 - 0.09 * clamp(1 - rut * 2.4, 0, 1); return mix(mix(c, S.colour(x, z), clamp((u - 0.78 + 0.25 * noise(x * 0.6, z * 0.6)) * 3, 0, 0.8)), topCol(x, z), clamp(1.05 - u * 3.2 + (noise(x * 0.5 + 3, z * 0.5) - 0.5) * 0.7 * clamp(u * 12, 0, 1), 0, 1)).map((q) => q * st * (0.95 + 0.1 * noise(x * 1.3, z * 1.3))); };
   const brink = [], flank = new Map(H.slopes.map((s) => [s, [[], []]]));
   const level = (R, m, mx, mz) => { // a piece of ground beside the slopes: the top, the plain, or the edge between them
-    const f = R.map((q) => H.edge(q[0], q[1])), P = R.map((q) => [q[0], q[1]]); if (Math.max(...f) <= 0) { m.poly(P, top, topCol(mx, mz)); return; } if (Math.min(...f) >= 0) { m.poly(P, 0, S.colour(mx, mz)); return; }
+    const f = R.map((q) => H.edge(q[0], q[1])), P = R.map((q) => [q[0], q[1]]); if (Math.max(...f) <= 0) { m.poly(P, top, P.map((p) => topCol(p[0], p[1]))); return; } // (v49: the colours flow into each other) if (Math.min(...f) >= 0) { m.poly(P, 0, S.colour(mx, mz)); return; }
     const cut = cutPoly(R.map((q, i) => [q[0], q[1], f[i]])); if (cut.a.length > 2) m.poly(cut.a, top, cut.a.map((p) => topCol(p[0], p[1]))); if (cut.b.length > 2) m.poly(cut.b, 0, S.colour(mx, mz)); for (const q of cut.cut) brink.push(q);
   };
   const lay = (R, m, s, mx, mz) => { // a piece of slope

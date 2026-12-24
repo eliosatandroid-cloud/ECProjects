@@ -4,6 +4,7 @@
 import { NET_VERSION, RoomHost, joinRoom, directInvite, directReply } from './net.js';
 import { KIND, Changes, packRows, packMain, unpack, addSample, sampleAt } from './netpack.js';
 import { $t, $x, say, toEnglish } from './lang.js';
+import { weaponNeed } from './profile.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -90,7 +91,7 @@ export class HostSession {
         if (!P) break;
         const prev = P.input || {}, news = !(m.q <= L.inQ); // the two lanes can overtake each other: only the newest movement counts
         if (news) { L.inQ = m.q; L.ack = m.ts >>> 0; L.ackAt = performance.now(); }
-        P.input = { mx: news ? +m.mx || 0 : prev.mx || 0, mz: news ? +m.mz || 0 : prev.mz || 0, autoAttack: news ? m.aa !== false : prev.autoAttack !== false, block: news ? !!m.bl : !!prev.block, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au, stance: !!prev.stance || !!m.st };
+        P.input = { mx: news ? +m.mx || 0 : prev.mx || 0, mz: news ? +m.mz || 0 : prev.mz || 0, autoAttack: news ? m.aa !== false : prev.autoAttack !== false, block: news ? !!m.bl : !!prev.block, dash: prev.dash || !!m.dash, skill: [0, 1, 2, 3, 4, 5].map((i) => (prev.skill && prev.skill[i]) || !!(m.sk && m.sk[i])), potion: [0, 1].map((i) => (prev.potion && prev.potion[i]) || !!(m.pt && m.pt[i])), aura: !!prev.aura || !!m.au, stance: !!prev.stance || !!m.st };
         break;
       }
       case 'lp': { if (this.inGame && w && !w.over) w.pickLevel(w.players.get(pid), +m.c); break; }
@@ -147,7 +148,7 @@ export class HostSession {
   afterUpdate(dt, events) {
     const w = this.game.world;
     if (!w || !this.inGame) return;
-    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false]; P.input.potion = [false, false]; P.input.aura = false; }
+    for (const P of w.players.values()) if (P.pid !== w.me && P.input) { P.input.dash = false; P.input.skill = [false, false, false, false, false, false]; P.input.potion = [false, false]; P.input.aura = false; }
     const evs = events.filter((e) => e.k !== 'buffEnd');
     if (evs.length) { const out = evs.map((e) => { const o = {}; for (const [k, v] of Object.entries(e)) o[k] = typeof v === 'number' ? r2(v) : toEnglish(v); return o; }); for (const L of this.links.values()) if (L.ev) L.ev.push(...out); }
     const rate = (this.game.data.game.coop && this.game.data.game.coop.snapshotRate) || 20;
@@ -328,7 +329,7 @@ export class ClientSession {
     if (!one && this.stay <= 0 && !(mx || mz) && this.inT > -0.2) return;
     this.stay--; this.inT = 0.05; this.lastIn = key;
     const m = { t: 'in', q: ++this.inQ, ts: Math.round(performance.now()), mx, mz, aa: inp.autoAttack, bl: inp.block ? 1 : 0 };
-    if (one) this.link.send({ ...m, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0, st: inp.stance ? 1 : 0 });
+    if (one) this.link.send({ ...m, dash: inp.dash ? 1 : 0, sk: [0, 1, 2, 3, 4, 5].map((i) => (inp.skill[i] ? 1 : 0)), pt: [0, 1].map((i) => (inp.potion && inp.potion[i] ? 1 : 0)), au: inp.aura ? 1 : 0, st: inp.stance ? 1 : 0 });
     else this.link.sendFast(JSON.stringify(m));
   }
 
@@ -468,15 +469,18 @@ export class ClientSession {
     const h = w.hero, P = w.P;
     if (h.dead) { h.moving = false; return; }
     if (h.pdash > 0) { h.pdash -= dt; w.moveCircle(h, h.pdx * dt, h.pdz * dt, false); return; }
+    if (h.cross && h.cross.mode === 'fly') { h.moving = false; return; } // v49: she waits for her cross
     const ml = Math.hypot(inp.mx, inp.mz);
     h.moving = ml > 0.05;
     if (h.moving) {
-      const sp = P.stats.moveSpeed * Math.min(1, ml) * w.backSlow(h);
+      const sp = P.stats.moveSpeed * Math.min(1, ml) * w.backSlow(h) * (1 - w.ailAmt(h, 'chill')) * (h.swift && h.swift.until > w.t ? 1 + h.swift.amt : 1);
       w.moveCircle(h, (inp.mx / ml) * sp * dt, (inp.mz / ml) * sp * dt, false);
       if (!h.block) h.face = Math.atan2(inp.mz, inp.mx);
     }
     if (h.block) w.guardTurn(h, dt);
-    if (inp.dash && !(h.cd.dash > 0)) {
+    const mv = this.game.data.skills[P.moveSkill], stays = h.cross || (mv && (mv.type === 'sanctuary' || mv.type === 'beastrage') && h.mana >= w.skillCost(P, mv) && !weaponNeed(this.game.data, P.profile, P.classId, mv)); // (v49: a dodge that stays on the spot)
+    if (inp.dash && stays) { if (!(h.cd.dash > 0)) h.cd.dash = 0.4; }
+    else if (inp.dash && !(h.cd.dash > 0)) {
       const sk = this.game.data.skills.dash || { distance: 5, duration: 0.2 };
       let dx = inp.mx, dz = inp.mz;
       if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }

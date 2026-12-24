@@ -1,0 +1,36 @@
+{
+  "id": "mv_sanct_cd",
+  "branch": "sanctuary",
+  "name": "Quick Recovery",
+  "icon": "art/icons/set/clock.svg",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_cooldown",
+      "mode": "add",
+      "perPoint": -0.05
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Recharges 5% faster per point once the cross is back (shrinks more and more slowly). Each point: the Sanctuary costs and drains 3% more mana.",
+  "requires": [
+    "mv_sanct"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

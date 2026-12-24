@@ -104,7 +104,8 @@ export class ItemIcons {
         const model = this.lib.build(it.model), r = this.r;
         // fit the model: measure its world-space height, then frame it
         const face = it.kind === 'shield'; // (v45: shields show their front, not their edge)
-        mat4.compose(this.m, 0, 0, 0, 0, Math.PI * (face ? -0.38 : 0.25), it.slot === 'mainHand' || (it.offHand && !face) ? -0.6 : 0, 1, 1, 1);
+        const flat = it.kind === 'cross'; // (v49: a cross shows its broad side)
+        mat4.compose(this.m, 0, 0, 0, flat ? 0.6 : 0, Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), flat ? 0 : it.slot === 'mainHand' || (it.offHand && !face) ? -0.6 : 0, 1, 1, 1);
         updateWorld(model.root, this.m);
         const H = Math.max(0.35, model.height || 1);
         r.camY = H * (face ? 0.02 : 0.45); r.yaw = Math.PI / 4;

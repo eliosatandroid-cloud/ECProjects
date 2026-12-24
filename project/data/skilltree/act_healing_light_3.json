@@ -1,0 +1,28 @@
+{
+  "id": "act_healing_light_3",
+  "branch": "healing_light",
+  "name": "Wide Reach",
+  "icon": "art/icons/set/range.svg",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_area",
+      "mode": "add",
+      "perPoint": 0.07
+    }
+  ],
+  "description": "The nova reaches 7% further per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_healing_light"
+  ],
+  "tab": "active"
+}

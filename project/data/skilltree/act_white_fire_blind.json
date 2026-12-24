@@ -1,0 +1,33 @@
+{
+  "id": "act_white_fire_blind",
+  "branch": "white_fire",
+  "name": "Blinding Light",
+  "icon": "art/icons/set/stun.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_blind",
+      "mode": "add",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "skill_white_fire_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "+4% chance per point that the ring stuns what it strikes for 0.8 s (up to 15 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_white_fire_ailment"
+  ],
+  "tab": "active"
+}

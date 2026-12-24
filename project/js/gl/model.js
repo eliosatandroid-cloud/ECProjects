@@ -286,7 +286,7 @@ export class ModelLibrary {
     const im = this.build(base.model);
     im.root.isHeld = true;
     // v19: a shield in the Back slot hangs flat across the back ("backGrip" in the item, else a default)
-    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : slot === 'quiver' && base.kind === 'bow' ? base.backGrip || { pos: [-0.1, 0.02, -0.1], rot: [-35, 90, 0] } : base.grip; // v42: a bow slung across it
+    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : slot === 'quiver' && base.kind === 'bow' ? base.backGrip || { pos: [-0.1, 0.02, -0.1], rot: [-35, 90, 0] } : slot === 'quiver' && base.kind === 'cross' ? base.backGrip || { pos: [-0.07, -0.63, -0.22], rot: [30, 0, 0] } : base.grip; // v42: a bow slung across it; v49: a heavy cross, a little tilted
     im.root.pos = g.pos.slice();
     im.root.rot = g.rot.map((d) => d * deg);
     im.root.gripRot = im.root.rot.slice(); im.root.gripPos = im.root.pos.slice(); im.root.carry = base.carry || null; im.root.sparks = (im.spec && im.spec.emitters) || null; // (carry: this item's own numbers for "carry" in motion.json)

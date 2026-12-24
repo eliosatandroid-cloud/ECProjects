@@ -1,0 +1,26 @@
+{
+  "id": "holy_smite",
+  "name": "Holy Smite",
+  "icon": "art/icons/skills/holy_smite.svg",
+  "type": "melee",
+  "damage": 18,
+  "damageType": "physical",
+  "cooldown": 0.74,
+  "range": 2.1,
+  "arc": 125,
+  "knockback": 0.6,
+  "color": "#ffe9b0",
+  "anim": [
+    "swing_dual",
+    "cross_swing",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A swing with a holy cross. Both Attack Mastery and Spell Mastery help it.",
+  "mana": 1.8,
+  "attack": true,
+  "school": "both",
+  "like": "slash"
+}

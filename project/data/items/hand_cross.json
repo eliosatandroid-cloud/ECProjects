@@ -1,0 +1,42 @@
+{
+  "id": "hand_cross",
+  "name": "Pilgrim's Cross",
+  "icon": "✝",
+  "kind": "cross",
+  "slot": "mainHand",
+  "twoHanded": false,
+  "model": "item_hand_cross",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "offHand": true,
+  "attack": "holy_smite",
+  "stats": [
+    {
+      "stat": "gainPhysicalArcane",
+      "mode": "add",
+      "value": 0.12
+    },
+    {
+      "stat": "spellDamage",
+      "mode": "add",
+      "value": 0.08
+    },
+    {
+      "stat": "manaRegen",
+      "mode": "add",
+      "value": 0.4
+    }
+  ],
+  "description": "A small cross for one hand. It counts as holy for spells, but it is too light for Sanctuary or White Fire.",
+  "minDropLevel": 3
+}

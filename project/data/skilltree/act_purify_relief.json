@@ -1,0 +1,33 @@
+{
+  "id": "act_purify_relief",
+  "branch": "purify",
+  "name": "Relief",
+  "icon": "art/icons/set/heart_green.svg",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_purify_relief",
+      "mode": "add",
+      "perPoint": 0.01
+    },
+    {
+      "stat": "skill_purify_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Every ailment it takes away also gives back 1% of your health per point, for three ailments at most (up to 15 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_purify_grace"
+  ],
+  "tab": "active"
+}

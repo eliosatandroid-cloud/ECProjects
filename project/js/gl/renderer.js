@@ -675,7 +675,7 @@ export class Renderer {
 
   /** The heights of the map: px: n x n dots (0..255 = 0..top metres) from (lo, lo), `step` metres apart; null: flat. They stay on texture unit 4. */
   setHeights(px, n, lo, step, top) {
-    const gl = this.gl, had = !!this.hgt; this.hgt = null;
+    const gl = this.gl, had = !!this.hgt; this.hgt = null; this.hill = px ? top : 0;
     if (!px || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) { if (had) { const S = this.comic ? this.fx : this.classic || this.flat; this.main = S.main; this.shadow = S.shadow; this.shadowI = S.shadowI; this.lastGeo = null; } return; }
     gl.activeTexture(gl.TEXTURE4);
     if (!this.hgtTex) this.hgtTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.hgtTex); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);

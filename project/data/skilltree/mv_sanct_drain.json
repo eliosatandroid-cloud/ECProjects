@@ -1,0 +1,31 @@
+{
+  "id": "mv_sanct_drain",
+  "branch": "sanctuary",
+  "name": "Quiet Prayer",
+  "icon": "art/icons/set/meditate.svg",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_drain",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The cross drains 5% less mana per point (shrinks more and more slowly).",
+  "requires": [
+    "mv_sanct_cd"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

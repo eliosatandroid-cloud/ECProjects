@@ -1,0 +1,33 @@
+{
+  "id": "act_purify_grace",
+  "branch": "purify",
+  "name": "State of Grace",
+  "icon": "art/icons/set/medic.svg",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "sapphire",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_purify_grace",
+      "mode": "add",
+      "perPoint": 0.3
+    },
+    {
+      "stat": "skill_purify_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "No ailment sticks to the heroes and towers it reached for 0.3 s more per point (up to 20 points). Each point: the skill costs 3% more mana.",
+  "maxPoints": 20,
+  "requires": [
+    "act_purify"
+  ],
+  "tab": "active"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "act_white_fire_3",
+  "branch": "white_fire",
+  "name": "Wide Ring",
+  "icon": "art/icons/set/range.svg",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_area",
+      "mode": "add",
+      "perPoint": 0.07
+    }
+  ],
+  "description": "The ring runs 7% further per point.",
+  "maxPoints": 15,
+  "requires": [
+    "act_white_fire"
+  ],
+  "tab": "active"
+}

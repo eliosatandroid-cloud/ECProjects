@@ -1,0 +1,61 @@
+{
+  "id": "holy_cross",
+  "name": "Heavy Holy Cross",
+  "icon": "✝",
+  "kind": "cross",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_holy_cross",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "holy_smite",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.3
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "less",
+      "value": 0.25
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.12
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 20
+    },
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.15
+    },
+    {
+      "stat": "gainPhysicalArcane",
+      "mode": "add",
+      "value": 0.15
+    },
+    {
+      "stat": "maxMana",
+      "mode": "add",
+      "value": 10
+    }
+  ],
+  "description": "A great cross of white stone, bound in gold: slow to swing, but every blow brings a little seismic and arcane damage with it. Two hands; it can also be carried on the back.",
+  "minDropLevel": 2
+}

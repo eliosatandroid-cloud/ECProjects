@@ -55,8 +55,10 @@ void cutAway(){
     if (al > 0.8 && length(q - u_eye*al) < u_cut[i].w*(1.0+rag)) discard;
   }
 }
+uniform float u_hill; // v49: the height of the high ground: flat rock up there is ground too (painted, and without ink lines)
+bool level(float y) { return y < 0.06 || abs(y - u_hill) < 0.06; }
 vec3 paintIt(vec3 b, float ny, float w){
-  if (ny > 0.98 && v_lp.y < 0.06) { // the ground: big soft patches of warmer and cooler colour, then small dry-brush flecks
+  if (ny > 0.98 && level(v_lp.y)) { // the ground: big soft patches of warmer and cooler colour, then small dry-brush flecks
     float a = fbm(v_lp.xz*0.17+11.0), c = texture2D(u_noise,(v_lp.xz*vec2(5.5,1.6)+3.0)*0.015625+0.5).g;
     b = mix(b, b*vec3(1.24,1.12,0.84), smoothstep(0.53,0.555,a)*0.7);
     b = mix(b, b*vec3(0.80,0.92,1.06), smoothstep(0.445,0.42,a)*0.7);
@@ -94,7 +96,7 @@ ${LAMPS}void main() {
   if (u_comic > 0.5) { base = paintIt(base, n.y, w); lit = base * ((amb*mix(vec3(0.78,0.78,1.06),vec3(1.0),d) + u_sun * d * 1.12) * clouds(v_wp.xz) + lamps(v_wp.xz, n, v_wp.y)); }
   else lit = base * (amb + u_sun * d);
   float g = max(u_glow, v_col.a);
-  gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && ((n.y > 0.98 && v_lp.y < 0.06) || v_col.a < -0.1) && u_alpha > 0.99) ? 0.0 : u_alpha);
+  gl_FragColor = vec4(mix(lit, base, g) + u_flash, (u_comic > 0.5 && ((n.y > 0.98 && level(v_lp.y)) || v_col.a < -0.1) && u_alpha > 0.99) ? 0.0 : u_alpha);
 }`;
 const VS_MAIN_I = `
 attribute vec3 a_pos;
@@ -384,7 +386,7 @@ export const comicMethods = {
     const gl = this.gl;
     if (!this.comic) return;
     const V = this.view; gl.uniform3f(u.u_eye, V[2], V[6], V[10]);
-    gl.uniform1f(u.u_cutN, cut ? this.cutN || 0 : 0);
+    gl.uniform1f(u.u_cutN, cut ? this.cutN || 0 : 0); if (u.u_hill) gl.uniform1f(u.u_hill, this.hill || 0);
     if (this.cutData) gl.uniform4fv(u['u_cut[0]'], this.cutData);
   },
 

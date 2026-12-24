@@ -1,0 +1,35 @@
+{
+  "id": "atk_nun_reach",
+  "branch": "attack",
+  "name": "Long Beam",
+  "icon": "art/icons/set/range.svg",
+  "pos": [
+    1,
+    1
+  ],
+  "cost": {
+    "gem": "topaz",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "perPoint": 0.04
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "perPoint": 6
+    }
+  ],
+  "description": "+4% basic attack range per point and +6° wider swings.",
+  "maxPoints": 15,
+  "requires": [
+    "atk_nun_root"
+  ],
+  "classes": [
+    "nun"
+  ]
+}

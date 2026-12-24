@@ -12,9 +12,11 @@ import { heightMethods, CLIFF } from './heights.js';
 import { blockMethods } from './block.js';
 import { perkMethods } from './perks.js';
 import { foeMethods } from './foes.js';
+import { holyMethods } from './holy.js';
 import { $x } from './lang.js';
 
 const TAU = Math.PI * 2;
+const SKILL_SLOTS = 6; // (v49)
 const FROM_ABOVE = new Set(['rain', 'cloud', 'hex']); // skills that come down on the spot: the height tells more on their reach (heights.js: carry)
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -788,6 +790,7 @@ export class World {
   heroDamageMult(P, skill) {
     const lv = (this.G.hero && this.G.hero.perLevel) || {};
     let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1)) * this.auraMult(P, 'damage') * this.wrathOf(P.hero, 'damage');
+    if (P.hero.ail) m *= 1 - this.ailAmt(P.hero, 'weak'); // v49
     return m * (P.stats.attackDamage || 1);
   }
 
@@ -824,6 +827,7 @@ export class World {
     const h = P.hero, st = P.stats, data = this.data;
     if (h.rage && (h.dead || h.rage.until <= this.t)) this.endRage(P); // v29: she shrinks back
     if (h.dead) {
+      this.dropCross(P); h.ail = null;
       if (this.coop) { // co-op: back at the cavern after a while
         h.respawn -= dt;
         if (h.respawn <= 0) {
@@ -842,7 +846,9 @@ export class World {
     const regen = st.hpRegen + (this.t - h.lastHurt > (H.outOfCombatAfter || 4) ? H.regenOutOfCombat || 0 : 0); // catch your breath between fights
     if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + regen * dt);
     const mcap = this.manaCap(P); h.reserve = h.maxMana - mcap; h.auraId = P.auraId; h.auraId2 = P.auraId2;
-    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * dt);
+    if (h.renew) { if (h.renew.until > this.t) h.hp = Math.min(h.maxHp, h.hp + h.renew.hps * dt); else h.renew = null; } // v49: Lingering Light
+    this.updateAil(P, dt);
+    if (h.mana < mcap && !(h.cross && h.cross.mode === 'up')) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * dt);
     if (h.mana > mcap) h.mana = mcap; // an aura's reserve
     if (h.auraOn) { h.mana -= this.auraCost(P).drain * dt; if (h.mana <= 0.05) { h.mana = 0; this.setAura(P, false); this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('Out of mana: the aura fades') }); } }
     const afx = P.auraFx || {};
@@ -859,12 +865,13 @@ export class World {
       if (h.dashT <= 0) { h.dashStrike = null; if (h.dashEnd) { const f = h.dashEnd; h.dashEnd = null; f(); } }
       return;
     }
+    if (h.cross && this.updateCross(P, dt, input)) { h.moving = false; this.updateFlasks(P, dt); if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind); return; } // v49: she waits for her cross
     const mx = input ? input.mx || 0 : 0, mz = input ? input.mz || 0 : 0;
     const ml = Math.hypot(mx, mz);
     h.moving = ml > 0.05;
     const slow = this.t < (h.rootUntil || 0) ? 0 : (h.act && h.act.slow ? 1 - h.act.slow : 1) * this.backSlow(h); // (v39: held by roots)
     if (h.moving) {
-      const sp = st.moveSpeed * slow * Math.min(1, ml) * (1 + ((P.auraFx || {}).moveSpeed || 0));
+      const sp = st.moveSpeed * slow * Math.min(1, ml) * (1 + ((P.auraFx || {}).moveSpeed || 0)) * (1 - this.ailAmt(h, 'chill')) * (h.swift && h.swift.until > this.t ? 1 + h.swift.amt : 1);
       this.moveCircle(h, (mx / ml) * sp * dt, (mz / ml) * sp * dt, false);
       if (!h.act && !h.block) h.face = Math.atan2(mz, mx);
     }
@@ -874,13 +881,13 @@ export class World {
     this.updateFlasks(P, dt);
     if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind);
 
-    // active skills (buttons 1-2, keys 1-4): need mana, and some need a weapon
-    for (let s = 0; s < 4; s++) {
+    // active skills (six of them: three buttons on a ring, keys 1-6): need mana, and some need a weapon
+    for (let s = 0; s < SKILL_SLOTS; s++) {
       if (!(input && input.skill && input.skill[s])) continue;
       const sk = data.skills[(P.actives || [])[s]];
       if (!sk) continue;
       const cost = this.castCost(P, sk), early = h.cd[sk.id] > 0; if (cost === null || (early && this.t < (h.castAt || {})[sk.id] + 0.35)) continue; // (v44: a Mage can cast before the recharge is over; not by a double tap)
-      const why = weaponNeed(data, P.profile, P.classId, sk);
+      const why = weaponNeed(data, this.gearOf(P), P.classId, sk);
       if (why) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: why }); continue; }
       if (h.mana < cost) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: early ? $x('Still recharging: {0} mana to cast it now', Math.ceil(cost)) : $x('Not enough mana') }); continue; }
       h.mana -= cost; this.endBlock(P); (h.castAt || (h.castAt = {}))[sk.id] = this.t; if (early) this.emit({ k: 'overcast', pid: P.pid, x: h.x, z: h.z });
@@ -1385,12 +1392,12 @@ export class World {
 
   /** v42: a shield or bow comes off the back into the hands. */
   drawBack(h) { if (!(h.drawnUntil > this.t)) h.drawnAt = this.t; h.drawnUntil = this.t + (((this.G.hero || {}).back || {}).time || 1.5); }
-  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1); } // (v43: and while blocking)
+  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
 
   /** The dodge: the class's own skill (Shield Charge, Power of Earth, Escape, Spinning Dance, Blast), or a plain sidestep
    *  when the hero lacks the gear for it or the mana. */
   heroDodge(P, input) {
-    const h = P.hero, data = this.data, sk = data.skills[P.moveSkill];
+    const h = P.hero, data = this.data, sk = data.skills[P.moveSkill]; if (h.cross) return;
     let dx = input.mx || 0, dz = input.mz || 0;
     if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
     const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
@@ -1402,6 +1409,7 @@ export class World {
     const mod = (k) => this.skillMod(P, sk, k), st = P.stats, M = mastery(st, sk);
     if (P.backSk && P.backSk.has(sk.id)) this.drawBack(h);
     if (sk.type === 'beastrage') return this.beastRage(P, sk, M);
+    if (sk.type === 'sanctuary') { this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound }); return this.sanctuary(P, sk); } // v49 (Nun)
     h.cd.dash = sk.cooldown * factor(mod('cooldown'));
     h.face = Math.atan2(dz, dx);
     const ty = sk.damageType || 'physical';
@@ -1707,6 +1715,9 @@ export class World {
       }
       case 'roar': this.roarBuff(P, sk, area); break;
       case 'wave': this.slamWave(P, sk, hit, area, face); break; // v37
+      case 'whitefire': this.whiteFire(P, sk, hit, area); break; // v49
+      case 'healnova': this.healingLight(P, sk, area); break;
+      case 'cleanse': this.purifyNova(P, sk, area); break;
       case 'counter': this.counterWave(P, sk, hit, area, face); break; // v43
       case 'overdrive': this.overdrive(P, sk, area); break; // v37
       case 'buff': {
@@ -1810,16 +1821,19 @@ export class World {
 
   xpNeeded(P = this.P) { const X = (this.G.hero && this.G.hero.xp) || { base: 18, growth: 1.22 }; return X.base * Math.pow(X.growth, P.hero.level - 1); }
 
-  damageHero(P, amount, type, x, z) {
+  /** by (v49): the monster that did it (its critical hits hurt more and leave ailments), or its crit chance. */
+  damageHero(P, amount, type, x, z, by) {
     const h = P.hero;
     if (h.dead || h.invuln > 0 || h.dashT > 0) return;
+    if (this.immuneTo(P, type)) { if (!(h.immuneAt > this.t - 1.2)) { h.immuneAt = this.t; this.emit({ k: 'immune', pid: P.pid, x: h.x, z: h.z }); } return; }
     const guard = this.inGuard(h, x, z) ? h.block : null; if (guard && this.guardHit(P, amount, x, z)) return; // v43: a perfect block
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // after a dodge skill: guard and dodge
     const dodge = Math.min(mb && mb.dodge ? 0.6 : (this.G.hero && this.G.hero.maxDodge) || 0.5, (P.stats.dodge || 0) + (mb ? mb.dodge : 0));
     if (dodge > 0 && Math.random() < dodge) { this.emit({ k: 'dodge', pid: P.pid, x: h.x, z: h.z }); return; }
     const k = (this.G.armour && this.G.armour.k) || 50;
     const arm = Math.max(0, (P.stats.armour || 0) + ((P.auraFx || {}).armour || 0));
-    let d = amount * (1 - arm / (arm + k)) * ((this.G.hero && this.G.hero.damageTaken) || 1);
+    const crit = this.foeCrit(P, by); let d = amount * crit * (1 + this.ailAmt(h, 'shock')) * (1 - arm / (arm + k)) * ((this.G.hero && this.G.hero.damageTaken) || 1);
+    if (h.shelter && h.shelter.until > this.t) d *= 1 - h.shelter.amt; // v49: beside the holy cross
     if (guard) { d = d * (1 - guard.less) - guard.flat; if (d <= 0) return; }
     if (h.resistUntil > this.t) d *= 1 - Math.min(((this.G.potions || {}).resistMax) || 0.5, h.resistAmt === undefined ? P.stats.hpPotionResist || 0 : h.resistAmt); // Stoneflesh
     if (h.shield > 0) { const a = Math.min(h.shield, d); h.shield -= a; d -= a; } // Iron Tonic shield soaks it first
@@ -1829,7 +1843,7 @@ export class World {
     if (fl > 0) d = Math.max(d * 0.1, d - fl); // a flat cut never takes more than nine tenths of a hit
     if (P.lm && P.lm.dmgTaken) d *= P.lm.dmgTaken; // level-up choices
     h.hp -= d; h.lastHurt = this.t; if (d > 0 && h.hp > 0) this.hurtWrath(P); // (v44: Beastmaster)
-    this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type });
+    this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type, crit: crit > 1 }); if (crit > 1 && d > 0) this.ailHero(P, type, d);
     if (h.hp <= 0) {
       h.hp = 0; h.dead = true; if (h.block) { h.block = null; h.cd.block = this.blockRules().cooldown || 5; this.emit({ k: 'blockEnd', pid: P.pid }); }
       const C = this.G.coop || {};
@@ -2132,14 +2146,14 @@ export class World {
     if (this.t < e.disruptUntil) return; // disrupted while winding up: the skill fizzles
     const S = e.slam || e.def.slam, ty = S.type || 'physical', r = S.radius * (e.scale / (e.def.scale || 1)), dmg = ((e.def.attack && e.def.attack.damage) || 20) * (S.damage || 1.5) * e.dmgM * this.weakMult(e);
     this.emit({ k: 'slam', x: e.x, z: e.z, r, color: S.color, type: ty });
-    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r && this.sameLevel(h.x, h.z, e.x, e.z)) this.damageHero(P, dmg, ty, e.x, e.z); }
+    for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - e.x, h.z - e.z) < r + h.r && this.sameLevel(h.x, h.z, e.x, e.z)) this.damageHero(P, dmg, ty, e.x, e.z, e); }
     for (const t of [...this.towers.values()]) if (Math.hypot(t.x - e.x, t.z - e.z) < r + 0.8 && this.sameLevel(t.x, t.z, e.x, e.z)) this.damageTower(t, dmg, ty, e);
     for (const m of [...this.minions.values()]) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < r + m.r && this.sameLevel(m.x, m.z, e.x, e.z)) this.damageMinion(m, dmg, ty);
     for (const c of this.caverns) if (this.distTo(e.x, e.z, { kind: 'cavern', c }) < r) this.damageCavern(dmg, c);
   }
 
   hitFriendly(tg, dmg, type, x, z, attacker, ranged) {
-    if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z); }
+    if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z, attacker); }
     else if (tg.kind === 'minion') { const m = this.minions.get(tg.id); if (m) this.damageMinion(m, dmg, type); }
     else if (tg.kind === 'cavern') this.damageCavern(dmg, tg.c || this.nearCavern(x, z));
     else { const t = this.towers.get(tg.id); if (t) this.damageTower(t, dmg, type, attacker, ranged); }
@@ -3072,7 +3086,7 @@ export class World {
     const shooter = p.shooter && this.enemies.get(p.shooter);
     if (p.explode) {
       this.emit({ k: 'boom', x: p.x, z: p.z, r: p.explode, color: p.color, small: true });
-      for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < p.explode + h.r) this.damageHero(P, p.dmg, p.type, p.x, p.z); }
+      for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < p.explode + h.r) this.damageHero(P, p.dmg, p.type, p.x, p.z, shooter); }
       if (tg.kind !== 'hero') this.hitFriendly(tg, p.dmg, p.type, p.x, p.z, shooter, true);
       return;
     }
@@ -3139,4 +3153,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods);

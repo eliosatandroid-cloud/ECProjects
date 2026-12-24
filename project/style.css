@@ -223,11 +223,15 @@ body.touch .key { display: none; }
 .act.recharged { animation: recharged 0.45s ease-out; }
 @keyframes recharged { 0% { box-shadow: 0 0 0 0 rgba(255, 236, 170, 0.95), 0 0 22px 8px rgba(255, 220, 120, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(255, 236, 170, 0), 0 0 22px 8px rgba(255, 220, 120, 0); } }
 .act.dash { width: 78px; height: 78px; right: 0; bottom: 0; }
+.act.dash.away { border-color: #ffe9a8; animation: away 1s ease-in-out infinite; } @keyframes away { 0%, 100% { box-shadow: 0 0 6px 1px rgba(255, 233, 168, 0.45); } 50% { box-shadow: 0 0 18px 6px rgba(255, 233, 168, 0.85); } }
 .act.skill { width: 62px; height: 62px; }
-/* v12: three skills in an arc round the dodge button; attack and aura sit further left on the bottom row */
-#skill-1 { right: 92px; bottom: 6px; width: 58px; height: 58px; }
-#skill-2 { right: 70px; bottom: 70px; width: 58px; height: 58px; }
-#skill-3 { right: 6px; bottom: 92px; width: 58px; height: 58px; }
+/* v12: three skills in an arc round the dodge button; attack and aura sit further left on the bottom row. v49: six on a ring that turns (js/ring.js sets their places) */
+.act.skill[data-skill] { width: 58px; height: 58px; opacity: var(--ring, 1); touch-action: none; }
+.act.skill[data-skill].away { visibility: hidden; pointer-events: none; }
+.ring-dots { position: absolute; right: 127px; bottom: 127px; display: flex; gap: 5px; padding: 8px; pointer-events: auto; cursor: pointer; transform: rotate(45deg); }
+.ring-dots.hidden { display: none; }
+.ring-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(230, 236, 255, 0.35); border: 1px solid rgba(0, 0, 0, 0.5); }
+.ring-dots i.on { background: var(--gold); } .ring-dots i.go:not(.on) { background: #bfe8ff; box-shadow: 0 0 6px #7fc3ff; }
 #attack-ind { right: 160px; bottom: 0; width: 46px; height: 46px; }
 .act.aura-act { right: 212px; bottom: 0; width: 44px; height: 44px; flex-direction: column; background: radial-gradient(circle, rgba(255, 220, 140, 0.22), rgba(20, 24, 33, 0.85)); }
 .act.aura-act .ic { font-size: 18px; }
@@ -241,11 +245,11 @@ body.touch .key { display: none; }
 .act.aura-act.on { border-color: var(--aura, #ffd56a); box-shadow: 0 0 14px var(--aura, #ffd56a); animation: auraPulse 2s ease-in-out infinite; }
 .act.aura-act.off .ic { opacity: 0.45; } .act.aura-act.none { display: none; }
 #attack-ind .ic { font-size: 18px; }
-.act.skill.locked { opacity: 0.35; }
+.act.skill.locked { opacity: calc(0.35 * var(--ring, 1)); }
 .act.skill.nomana { border-color: #6a5a8a; }
-.act.skill.noweapon { opacity: 0.45; border-style: dashed; }
+.act.skill.noweapon { opacity: calc(0.45 * var(--ring, 1)); border-style: dashed; }
 #attack-ind .ic { font-size: 20px; }
-.act.locked { opacity: 0.35; }
+.act.locked:not(.skill) { opacity: 0.35; }
 .act.ready { border-color: var(--gold); }
 .act:active { transform: scale(0.94); }
 .hint { position: absolute; bottom: calc(60px + var(--safe-b)); left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.75); font-size: 13px; text-shadow: 0 1px 4px #000; transition: opacity 0.6s; }
@@ -344,6 +348,7 @@ body.panel-open .side-btns { right: calc(min(330px, 46vw) + 18px + var(--safe-r)
 .keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr) minmax(70px, 90px)); gap: 6px 10px; align-items: center; font-size: 13px; }
 .keybtn.warn { background: linear-gradient(#d9773a, #a8501f); }
 @media (max-height: 430px) { .side { width: 60px; min-height: 50px; } .side .ic { font-size: 18px; } .preview-box { height: 110px; } .class-layout .preview-box.big { min-height: 200px; } }
+@media (max-height: 380px) { .side-btns { top: calc(56px + var(--safe-t)); gap: 6px; } } /* v49: clear of the ring of skills */
 .screen { z-index: 12; }
 body.playing .screen.show { background: rgba(14, 16, 22, 0.9); }
 body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
@@ -411,6 +416,7 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .minimap-tab { position: absolute; inset: auto; left: auto; bottom: auto; top: calc(52px + var(--safe-t)); right: calc(70px + var(--safe-r)); width: 44px; height: 44px; padding: 0; border-radius: 12px; background: rgba(10, 12, 18, 0.55); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 20px; cursor: pointer; touch-action: none; }
 .minimap-tab.hidden { display: none; }
 @media (max-height: 520px) { .minimap { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); width: 92px; height: 92px; } .minimap.big { width: 190px; height: 190px; } .minimap.over { top: 0; right: 0; width: 100%; height: 100%; } .minimap-tab { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); } }
+@media (max-height: 380px) { .minimap { right: calc(76px + var(--safe-r)); } }
 .learn-row { display: flex; gap: 6px; }
 .learn-row .btn { flex: 1; }
 @media (max-height: 520px), (max-width: 700px) { .node { width: 54px; height: 54px; margin: -27px 0 0 -27px; font-size: 21px; } }
@@ -753,7 +759,7 @@ body.village .vprompt.hidden { display: none; }
 .act .ic.pic ~ .key, .act .ic.pic ~ .amt { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }   .act.skill .ic.pic ~ .key, .act.dash .ic.pic ~ .key { margin-top: auto; margin-bottom: 2px; font-weight: 800; }
 .act .ic .ic-img { width: 30px; height: 30px; } .side .ic .ic-img { width: 28px; height: 28px; } .pot .ic .ic-img { width: 26px; height: 26px; }
 .tower-opt .ti .ic-img { width: 30px; height: 30px; } .lv-card .t .ic-img { width: 26px; height: 26px; }
-.assign { margin-top: 8px; } .assign-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 5px 0; }
+.assign { margin-top: 8px; } .assign-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 5px 0; }
 .assign-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; min-height: 58px; border-radius: 10px; border: 2px solid #55607c; background: #262b38; color: #e9e4d8; cursor: pointer; font: inherit; touch-action: manipulation; }
 .assign-btn:hover:not(:disabled) { border-color: var(--gold); } .assign-btn:active:not(:disabled) { transform: scale(0.96); }
 .assign-btn .a-ic { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #14171f; font-size: 18px; } .assign-btn .a-ic .ic-img { width: 100%; height: 100%; border-radius: 50%; }

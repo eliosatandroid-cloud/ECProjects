@@ -1,0 +1,33 @@
+{
+  "id": "healing_light",
+  "name": "Healing Light",
+  "icon": "art/icons/skills/healing_light.svg",
+  "type": "healnova",
+  "radius": 5.5,
+  "share": 0.1,
+  "flat": 16,
+  "cooldown": 11,
+  "mana": 24,
+  "lingerTime": 5,
+  "shieldMax": 0.3,
+  "shieldTime": 8,
+  "color": "#ffe9a0",
+  "weapon": [
+    "holy"
+  ],
+  "anim": [
+    "cross_raise",
+    "cast_summon"
+  ],
+  "sound": "heal",
+  "active": true,
+  "school": "spell",
+  "tags": [
+    "Spell",
+    "Holy",
+    "Heal",
+    "Area",
+    "Nova"
+  ],
+  "description": "A nova of warm light (5.5 m) heals you, your friends and your mercenaries for 10% of their health + 16 (needs a holy weapon)."
+}

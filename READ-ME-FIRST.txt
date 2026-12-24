@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v48
+Heroes, Towers, Monsters (HTM) v49
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -229,3 +229,11 @@ New in v48, The Long Climb:
   Height rules (reach of blows and blasts, range of shots uphill and downhill): "height" in project/data/game.json.
   Harlequin, lowest crit chance: "leastCrit" in project/data/classes/harlequin.json.
   Everything in detail: project/DATA_GUIDE.md, "v48 additions".
+
+New in v49, The Nun:
+  Old saves load as they are; skills on buttons 1 to 4 stay where they were. Both co-op players need v49.
+  The Nun: project/data/classes/nun.json. Her dodge: "Sanctuary" in project/data/skills/sanctuary.json (healing, damage, "drain" = mana a second, "flySpeed" of the returning cross).
+  Holy crosses: project/data/items/holy_cross.json, sunfire_cross.json, bulwark_cross.json, hand_cross.json.
+  Holy skills: project/data/skills/healing_light.json, purify.json, white_fire.json.
+  Critical hits of monsters on heroes: "monsterCrit" in project/data/game.json ("heroes": false switches them off), what they leave behind: "heroAilments".
+  Everything in detail: project/DATA_GUIDE.md, "v49 additions".

@@ -1,0 +1,20 @@
+{
+  "id": "act_healing_light",
+  "branch": "healing_light",
+  "name": "Healing Light",
+  "icon": "art/icons/skills/healing_light.svg",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn Healing Light: a nova of warm light (5.5 m) heals you, your friends and your mercenaries for 10% of their health + 16 (needs a holy weapon).",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "healing_light"
+}

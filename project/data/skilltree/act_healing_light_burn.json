@@ -1,0 +1,32 @@
+{
+  "id": "act_healing_light_burn",
+  "branch": "healing_light",
+  "name": "Burning Light",
+  "icon": "art/icons/set/spark.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_burn",
+      "mode": "add",
+      "perPoint": 9
+    },
+    {
+      "stat": "skill_healing_light_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "The light hurts monsters: 9 arcane damage per point, raised by your spell and arcane bonuses. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_healing_light_stone"
+  ],
+  "tab": "active"
+}

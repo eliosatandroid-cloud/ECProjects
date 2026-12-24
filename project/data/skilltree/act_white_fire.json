@@ -1,0 +1,20 @@
+{
+  "id": "act_white_fire",
+  "branch": "white_fire",
+  "name": "White Fire",
+  "icon": "art/icons/skills/white_fire.svg",
+  "pos": [
+    1,
+    0
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 3,
+    "growth": 1.35
+  },
+  "effects": [],
+  "description": "Learn White Fire: slam the heavy cross into the ground (needs a two-handed holy cross). A ring of white fire bursts out 4.4 m to every side and strikes everything it passes for arcane and fire damage.",
+  "maxPoints": 1,
+  "tab": "active",
+  "unlockActive": "white_fire"
+}

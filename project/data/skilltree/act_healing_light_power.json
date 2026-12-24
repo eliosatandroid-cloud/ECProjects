@@ -1,0 +1,32 @@
+{
+  "id": "act_healing_light_power",
+  "branch": "healing_light",
+  "name": "Mercy",
+  "icon": "art/icons/set/heart.svg",
+  "pos": [
+    0,
+    1
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_heal",
+      "mode": "add",
+      "perPoint": 0.1
+    },
+    {
+      "stat": "skill_healing_light_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "+10% healing per point. Each point: the skill costs 3% more mana.",
+  "requires": [
+    "act_healing_light"
+  ],
+  "tab": "active"
+}

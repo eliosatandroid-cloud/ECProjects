@@ -1,0 +1,28 @@
+{
+  "id": "act_white_fire_ailment",
+  "branch": "white_fire",
+  "name": "Searing Light",
+  "icon": "art/icons/set/flame.svg",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_ailment",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "Critical hits of the ring burn and disrupt 10% harder per point (up to 10 points).",
+  "maxPoints": 10,
+  "requires": [
+    "act_white_fire_3"
+  ],
+  "tab": "active"
+}

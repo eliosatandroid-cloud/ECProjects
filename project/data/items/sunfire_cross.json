@@ -1,0 +1,66 @@
+{
+  "id": "sunfire_cross",
+  "name": "Sunfire Cross",
+  "icon": "✝",
+  "kind": "cross",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_sunfire_cross",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "holy_smite",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.28
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "less",
+      "value": 0.27
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.12
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 20
+    },
+    {
+      "stat": "gainPhysicalFire",
+      "mode": "add",
+      "value": 0.45
+    },
+    {
+      "stat": "fireDamage",
+      "mode": "add",
+      "value": 0.15
+    },
+    {
+      "stat": "fireCritPower",
+      "mode": "add",
+      "value": 0.2
+    },
+    {
+      "stat": "manaCost",
+      "mode": "mult",
+      "value": 0.1
+    }
+  ],
+  "description": "A flame burns where its arms meet: a lot of extra fire damage, stronger fire spells and longer burning. Two hands; it can also be carried on the back.",
+  "minDropLevel": 9
+}

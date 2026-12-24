@@ -15,6 +15,8 @@
   "sword": { "arm": [10, 6, -14], "elbow": 58, "swing": 0.4, "tilt": 8 },
   "sword2": { "arm": [12, 4, -20], "elbow": 40, "swing": 0.4, "tilt": 20, "grip2": [0, -0.24, 0], "carry": { "at": [0.3, -0.37, 0.01], "tilt": [-12, 20, 90] } },
   "hammer2": { "arm": [12, 4, -20], "elbow": 40, "swing": 0.4, "tilt": 20, "grip2": [0, -0.26, 0], "carry": { "at": [0.28, -0.36, 0.02], "tilt": [-16, 18, 90] } },
+  "cross2": { "arm": [12, 4, -20], "elbow": 40, "swing": 0.4, "tilt": 20, "grip2": [0, -0.24, 0], "carry": { "at": [0.27, -0.42, 0.08], "tilt": [35, -10, 8] } },
+  "cross": { "arm": [10, 7, -12], "elbow": 66, "swing": 0.4, "tilt": 10 },
   "mace": { "arm": [10, 6, -14], "elbow": 62, "swing": 0.4, "tilt": 12 },
   "hammer": { "arm": [10, 7, -12], "elbow": 66, "swing": 0.4, "tilt": 14 },
   "dagger": { "arm": [12, 10, 4], "elbow": 74, "swing": 0.5 },

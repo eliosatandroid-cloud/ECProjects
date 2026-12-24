@@ -1,0 +1,33 @@
+{
+  "id": "act_healing_light_stone",
+  "branch": "healing_light",
+  "name": "Mending Stone",
+  "icon": "art/icons/set/tower.svg",
+  "pos": [
+    2,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_stone",
+      "mode": "add",
+      "perPoint": 0.012
+    },
+    {
+      "stat": "skill_healing_light_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Towers in the light get 1.2% of their health back per point (up to 15 points). Each point: the skill costs 3% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_healing_light_3"
+  ],
+  "tab": "active"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "sanctuary",
+  "name": "Sanctuary",
+  "icon": "art/icons/skills/sanctuary.svg",
+  "type": "sanctuary",
+  "movement": "nun",
+  "weapon": [
+    "twoHandHoly"
+  ],
+  "damageType": "seismic",
+  "color": "#ffe9a8",
+  "sound": "thud",
+  "anim": [
+    "cross_plant"
+  ],
+  "damage": 13,
+  "arcane": 1,
+  "kb": 0.35,
+  "radius": 4.2,
+  "pulse": 1,
+  "healShare": 0.02,
+  "healFlat": 3,
+  "mend": 0.012,
+  "drain": 6,
+  "mana": 10,
+  "cooldown": 7,
+  "delay": 0.3,
+  "ahead": 0.95,
+  "flySpeed": 16,
+  "invuln": 0.45,
+  "school": "spell",
+  "tags": [
+    "Spell",
+    "Dodge",
+    "Holy",
+    "Area",
+    "Heal",
+    "Seismic",
+    "Arcane",
+    "Towers"
+  ],
+  "description": "Your dodge (Nun, with a two-handed holy cross in your hands or on your back). Plunge the cross into the ground: once a second it heals friends, mends towers and strikes monsters within 4.2 m for seismic and arcane damage, pushing them back a little. It drains 6 mana a second, and your mana does not come back meanwhile. Press again to call the cross back (it comes by itself when your mana runs out): you stand still until it is in your hands. Taken from your hands, it leaves you unarmed until then."
+}

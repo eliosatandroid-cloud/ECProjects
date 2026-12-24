@@ -480,7 +480,7 @@ class Game {
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
       inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, block: this.input.blocking(), autoAttack: this.profile.settings.autoAttack };
-      this.input.dashQueued = false; this.input.skillQueued = [false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false; this.input.stanceQueued = false;
+      this.input.dashQueued = false; const used = this.input.skillQueued.indexOf(true); if (used >= 0) this.ui.ring.show(used); this.input.skillQueued = [false, false, false, false, false, false]; this.input.potionQueued = [false, false]; this.input.auraQueued = false; this.input.stanceQueued = false;
     }
     let ev, gdt = dt;
     if (this.mode === 'client') {

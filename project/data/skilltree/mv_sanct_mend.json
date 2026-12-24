@@ -1,0 +1,36 @@
+{
+  "id": "mv_sanct_mend",
+  "branch": "sanctuary",
+  "name": "Mason's Blessing",
+  "icon": "art/icons/set/tower.svg",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_mend",
+      "mode": "add",
+      "perPoint": 0.12
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "The pulses mend towers 12% more per point. Each point: the Sanctuary costs and drains 4% more mana.",
+  "requires": [
+    "mv_sanct_heal"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

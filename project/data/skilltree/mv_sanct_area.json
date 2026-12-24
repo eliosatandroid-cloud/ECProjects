@@ -1,0 +1,37 @@
+{
+  "id": "mv_sanct_area",
+  "branch": "sanctuary",
+  "name": "Hallowed Ground",
+  "icon": "art/icons/set/range.svg",
+  "pos": [
+    2,
+    1
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_area",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "The pulses reach 6% further per point. Each point: the Sanctuary costs and drains 5% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "mv_sanct"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "act_white_fire_focus",
+  "branch": "white_fire",
+  "name": "Focus",
+  "icon": "art/icons/set/mana.svg",
+  "pos": [
+    1,
+    2
+  ],
+  "cost": {
+    "gem": "amethyst",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_mana",
+      "mode": "add",
+      "perPoint": -0.05
+    }
+  ],
+  "description": "The skill costs 5% less mana per point (shrinks more and more slowly).",
+  "requires": [
+    "act_white_fire_haste"
+  ],
+  "tab": "active"
+}

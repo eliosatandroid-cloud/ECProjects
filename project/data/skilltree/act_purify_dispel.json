@@ -1,0 +1,33 @@
+{
+  "id": "act_purify_dispel",
+  "branch": "purify",
+  "name": "Rebuke",
+  "icon": "art/icons/set/eye.svg",
+  "pos": [
+    1,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_purify_dispel",
+      "mode": "add",
+      "perPoint": 0.02
+    },
+    {
+      "stat": "skill_purify_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Monsters in the light lose their wards and deal 2% less damage per point for 4 s (up to 15 points). Each point: the skill costs 3% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_purify_focus"
+  ],
+  "tab": "active"
+}

@@ -125,10 +125,10 @@ export const foeMethods = {
       case 'mend': for (const q of this.foesNear(e, S.radius || 5)) { const v = Math.min(q.maxHp - q.hp, q.maxHp * (S.heal || 0.15) * (q.boss ? 0.3 : 1)); if (v > 0) { q.hp += v; this.emit({ k: 'foeMend', id: q.id, x: q.x, z: q.z }); } } this.emit({ k: 'nova', x: e.x, z: e.z, r: S.radius || 5, color: col }); break;
       case 'ward': for (const q of this.foesNear(e, S.radius || 5)) { q.wardUntil = this.t + (S.time || 4); q.wardAmt = S.less || 0.4; this.emit({ k: 'foeWard', id: q.id, time: S.time || 4, color: col }); } this.emit({ k: 'nova', x: e.x, z: e.z, r: S.radius || 5, color: col }); break;
       case 'jam': {
-        const L = S.one ? [this.towers.get(at.id)].filter(Boolean) : [...this.towers.values()].filter((t) => inR(t, e, (S.radius || 6) + 0.8)); for (const t of L) { t.jam = { until: this.t + (S.time || 3), amt: S.slow || 0.5 }; if (S.damage) this.damageTower(t, this.foeDamage(e, S), ty, e, true); }
+        const L = S.one ? [this.towers.get(at.id)].filter(Boolean) : [...this.towers.values()].filter((t) => inR(t, e, (S.radius || 6) + 0.8)); for (const t of L) { if (!(t.pure > this.t)) t.jam = { until: this.t + (S.time || 3), amt: S.slow || 0.5 }; if (S.damage) this.damageTower(t, this.foeDamage(e, S), ty, e, true); }
         this.emit({ k: 'foeJam', ids: L.map((t) => t.id), time: S.time || 3, color: col }); if (S.one && L[0]) this.emit({ k: 'zap', pts: [[e.x, 1.6 * (e.scale || 1), e.z], [L[0].x, 1.8, L[0].z]], color: col }); else this.emit({ k: 'nova', x: e.x, z: e.z, r: S.radius || 6, color: col }); break;
       }
-      case 'root': { const P = this.players.get(at.pid), h = P && P.hero; if (!h || h.dead || h.invuln > 0 || !inR(h, e, (S.range || 7) + 2)) break; h.rootUntil = this.t + (S.time || 1.4); this.damageHero(P, this.foeDamage(e, S), ty, e.x, e.z); this.emit({ k: 'foeRoot', pid: P.pid, x: h.x, z: h.z, time: S.time || 1.4, color: col }); break; }
+      case 'root': { const P = this.players.get(at.pid), h = P && P.hero; if (!h || h.dead || h.invuln > 0 || !inR(h, e, (S.range || 7) + 2)) break; const held = !(h.pure > this.t) && !this.immuneTo(P, ty); if (held) h.rootUntil = this.t + (S.time || 1.4); this.damageHero(P, this.foeDamage(e, S), ty, e.x, e.z, e); if (!held) break; this.emit({ k: 'foeRoot', pid: P.pid, x: h.x, z: h.z, time: S.time || 1.4, color: col }); break; }
       default: break;
     }
   },
@@ -136,7 +136,7 @@ export const foeMethods = {
   /** A monster's blast hurts everything on the players' side. */
   foeBlast(x, z, r, dmg, type, e, quiet) {
     if (this.over) return; if (!quiet) this.emit({ k: 'boom', x, z, r, color: (this.G.damageColors || {})[type] || '#ffb070', small: true }); const at = { x, z };
-    for (const P of this.players.values()) if (!P.hero.dead && inR(P.hero, at, r + P.hero.r) && this.sameLevel(x, z, P.hero.x, P.hero.z)) this.damageHero(P, dmg, type, x, z);
+    for (const P of this.players.values()) if (!P.hero.dead && inR(P.hero, at, r + P.hero.r) && this.sameLevel(x, z, P.hero.x, P.hero.z)) this.damageHero(P, dmg, type, x, z, e);
     for (const t of [...this.towers.values()]) if (inR(t, at, r + 0.8) && this.sameLevel(x, z, t.x, t.z)) this.damageTower(t, dmg, type, e, true);
     for (const m of [...this.minions.values()]) if (!m.down && inR(m, at, r + m.r) && this.sameLevel(x, z, m.x, m.z)) this.damageMinion(m, dmg, type);
     for (const c of this.caverns) if (this.distTo(x, z, { kind: 'cavern', c }) < r) this.damageCavern(dmg, c);

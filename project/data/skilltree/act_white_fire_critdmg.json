@@ -1,0 +1,28 @@
+{
+  "id": "act_white_fire_critdmg",
+  "branch": "white_fire",
+  "name": "Judgement",
+  "icon": "art/icons/set/impact.svg",
+  "pos": [
+    0,
+    3
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_white_fire_critDamage",
+      "mode": "add",
+      "perPoint": 0.1
+    }
+  ],
+  "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+  "maxPoints": 10,
+  "requires": [
+    "act_white_fire_crit"
+  ],
+  "tab": "active"
+}

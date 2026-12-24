@@ -1,0 +1,66 @@
+{
+  "id": "bulwark_cross",
+  "name": "Bulwark Cross",
+  "icon": "✝",
+  "kind": "cross",
+  "slot": "mainHand",
+  "twoHanded": true,
+  "model": "item_bulwark_cross",
+  "grip": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      -90
+    ]
+  },
+  "attack": "holy_smite",
+  "stats": [
+    {
+      "stat": "attackDamage",
+      "mode": "mult",
+      "value": 0.15
+    },
+    {
+      "stat": "attackSpeed",
+      "mode": "less",
+      "value": 0.3
+    },
+    {
+      "stat": "attackRange",
+      "mode": "mult",
+      "value": 0.12
+    },
+    {
+      "stat": "attackArc",
+      "mode": "add",
+      "value": 20
+    },
+    {
+      "stat": "critGuard",
+      "mode": "add",
+      "value": 0.5
+    },
+    {
+      "stat": "armour",
+      "mode": "add",
+      "value": 10
+    },
+    {
+      "stat": "maxHp",
+      "mode": "add",
+      "value": 25
+    },
+    {
+      "stat": "gainPhysicalSeismic",
+      "mode": "add",
+      "value": 0.1
+    }
+  ],
+  "description": "As much a shield as a weapon: while you hold it, monsters are only half as likely to land a critical hit on you. Armour and health on top. Two hands; it can also be carried on the back.",
+  "minDropLevel": 7
+}

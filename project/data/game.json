@@ -260,13 +260,43 @@
     "gemChance": 0.06
   },
   "monsterCrit": {
-    "_readme": "Monsters' blows on towers can be critical hits. Towers resist with crit resistance (tower trees): it makes crits rarer and softer.",
+    "_readme": "Monsters' blows can be critical hits. Towers resist with crit resistance (tower trees): it makes crits rarer and softer. v49: heroes can be hit critically too (\"heroes\": false = never), for heroMultiplier times the damage; an elemental crit leaves an ailment (\"heroAilments\"). A Bulwark Cross makes them rarer.",
     "chance": 0.05,
     "perWave": 0.002,
     "max": 0.3,
     "multiplier": 1.6,
     "elite": 0.08,
-    "boss": 0.1
+    "boss": 0.1,
+    "heroes": true,
+    "heroMultiplier": 1.4
+  },
+  "heroAilments": {
+    "_readme": "v49: what a monster's critical hit leaves on a hero, by its damage type. burn, poison: share of the hit's damage again over the time (never the last bit of health). chill: slower on your feet; shock: more damage taken; weak: less damage dealt. Purify takes them away.",
+    "fire": {
+      "kind": "burn",
+      "time": 3,
+      "share": 0.3
+    },
+    "poison": {
+      "kind": "poison",
+      "time": 4,
+      "share": 0.35
+    },
+    "cold": {
+      "kind": "chill",
+      "time": 2,
+      "amount": 0.25
+    },
+    "lightning": {
+      "kind": "shock",
+      "time": 3,
+      "amount": 0.12
+    },
+    "arcane": {
+      "kind": "weak",
+      "time": 3,
+      "amount": 0.12
+    }
   },
   "damageTypes": {
     "_readme": "The seven damage types. gem: the precious material that matches the type (enchanted monsters of the type drop it, its skills and tree nodes cost it). armour: whether monster armour reduces it. dot: seconds the damage is spread over (poison). crit: what a critical hit of this type does. Its strength scales with the crit's damage compared to the target's maximum health: below critEffects.min nothing happens, at critEffects.full or more the full effect (\"max\").",
@@ -498,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.48.0",
+  "version": "0.49.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -597,6 +627,19 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.49.0",
+      "title": "The Nun",
+      "notes": [
+        "A new hero: the Nun. She heals, cleanses and strikes with holy spells, fights with a great cross of white stone, and poison does nothing to her. Her veil, her two stoles and her long sheer sleeves swing with every step.",
+        "Her dodge is Sanctuary: she plunges the cross into the ground, and once a second it heals friends, mends towers and beats back monsters with seismic and arcane damage. It drinks her mana as long as it stands, and she fights with bare hands meanwhile. Dodge again, or an empty mana bar, calls it home: it flies straight back while she stands still. Carried on her back, the cross leaves her hands free to go on fighting.",
+        "Holy weapons for everybody: the Heavy Holy Cross, the Sunfire Cross (fire), the Bulwark Cross (monsters crit you half as often) and the one-handed Pilgrim's Cross. The heavy ones are slow, need two hands and can be carried on the back.",
+        "Three holy skills: Healing Light (a nova that heals), Purify (washes off every ailment, and later keeps new ones away for a while) and White Fire (slam a heavy cross: a ring of white fire).",
+        "Six active skills at once. On a phone, swipe the skill buttons: they turn like a ring, for ever in both directions. Keys 1 to 6 on a keyboard, the mouse wheel over the buttons, RB on a gamepad. The skill page has six places to put them.",
+        "Monsters can now land critical hits on heroes too: rarely, for 40% more, and an elemental one leaves a short ailment behind (burn, poison, chill, shock or weakness).",
+        "The ground on top of the Mesa no longer looks like a chessboard."
+      ]
+    },
     {
       "version": "0.48.0",
       "title": "The Long Climb",
@@ -1167,7 +1210,8 @@
       "bard": "Minstrel",
       "summoner": "Necromancer",
       "beastmaster": "Beastmaster",
-      "engineer": "Machinist"
+      "engineer": "Machinist",
+      "nun": "Sister"
     },
     "singles": {
       "physical": "Steel",
@@ -2355,6 +2399,10 @@
       "seismicDamage": {
         "gem": "onyx",
         "perLevel": 0.05
+      },
+      "critGuard": {
+        "gem": "diamond",
+        "perLevel": 0.03
       }
     },
     "merchant": {

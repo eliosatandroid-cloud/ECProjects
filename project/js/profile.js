@@ -16,9 +16,9 @@ export const DEFAULT_SETTINGS = {
   damageNumbers: true, slowInMenus: true, autoAttack: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },
 };
-export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['map', $n('Map: small / big / see-through')], ['pause', $n('Pause')]];
+export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['skill5', $n('Active skill 5')], ['skill6', $n('Active skill 6')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['map', $n('Map: small / big / see-through')], ['pause', $n('Pause')]];
 
 /** A node's point limit: none unless the file sets "maxPoints" (skill unlocks are 1). */
 export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : Infinity);
@@ -293,7 +293,7 @@ export function doRefund(data, profile, treeKey, plan) {
 export const HERO_DEFAULTS = { ...HERO_TYPE_DEFAULTS, maxHp: 100, hpRegen: 1, moveSpeed: 5.5, lightRadius: 1, armour: 0, damage: 1, attackSpeed: 1, critChance: 0, critDamage: 0, cooldown: 1,
   maxMana: 50, manaRegen: 3, manaOnHit: 0, manaOnKill: 0, manaCost: 1, attackManaCost: 0, attackDamage: 1, attackRange: 1, attackArc: 0, extraHits: 0, extraProj: 0, pierce: 0, splash: 0, dodge: 0, dashDistance: 1, lifeLeech: 0, lifeOnKill: 0, armourPierce: 0, armourPierceFlat: 0,
   basicCrit: 0, attackPower: 0, attackCrit: 0, attackCritDamage: 0, attackArea: 0, attackCooldown: 0, attackCost: 0, attackAilment: 0, spellArea: 0, spellDamage: 0, spellCost: 0, spellCooldown: 0, spellCrit: 0, spellCritDamage: 0, ailmentDuration: 0,
-  clawSkill: 0, woundDuration: 0, woundPower: 0, woundDamage: 0, // claws and Wounded (v29)
+  critGuard: 0, clawSkill: 0, woundDuration: 0, woundPower: 0, woundDamage: 0, // claws and Wounded (v29)
   furyBurning: 0, furyLowHp: 0, bloodlust: 0, furyDuration: 0, critIgnite: 0, execute: 0, burnKillHeal: 0, // Fury (v14)
   minionDamage: 1, minionLife: 1, minionRate: 1, minionSpeed: 1, minionLeech: 0, minionCap: 0, // minions (v12)
   hpFlask: 40, manaFlask: 30, flaskSize: 1, flaskRefill: 1, flaskSave: 0, hpPotionShield: 0, hpPotionResist: 0, hpPotionDuration: 0, manaPotionBuff: 0, manaPotionPower: 0, manaPotionDuration: 0, pickupRadius: 2.5, goldFind: 1, stoneFind: 1, gemFind: 1, xpGain: 1, startGold: 0, cavernHp: 1500, cavernRegen: 0 };
@@ -405,14 +405,15 @@ export function ensureInventory(data, profile) {
 //   mods: its modifiers (data/modifiers: each belongs to a gem and has a strength per gem level); boost: gem levels put into the item's own (inherited) bonuses.
 //   Level 1 costs 1 gem, level 2 two more, level 3 three more ... An item has at most "maxPerGem" modifiers of one gem.
 //   All its gem levels of a kind are its need: a hero who has spent fewer gems of that kind in the hero tree gets only that share of them.
-const MELEE = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'axe'];
+const MELEE = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'axe', 'cross'];
 /** The tags a base item has for modifiers: its kind and slot, weapon / melee / ranged / spell, armour, offhand. */
 export function itemTags(b) {
   const t = new Set([b.kind, b.slot]);
   if (b.attack) t.add('weapon');
   if (MELEE.includes(b.kind)) t.add('melee');
   if (['bow', 'quiver'].includes(b.kind)) t.add('ranged');
-  if (['staff', 'wand', 'instrument', 'tome', 'doll'].includes(b.kind)) t.add('spell');
+  if (['staff', 'wand', 'instrument', 'tome', 'doll', 'cross'].includes(b.kind)) t.add('spell'); // (a holy cross is both: a melee weapon and a spell caster's)
+  if (b.kind === 'cross') t.add('holy');
   if (['staff', 'wand'].includes(b.kind)) t.add('ranged');
   if (b.slot === 'offHand') t.add('offhand');
   if (b.armourPiece) t.add('armour');
@@ -599,15 +600,15 @@ export function heroEquipItems(data, profile, classId) {
 /** The slots an item can go into. */
 export function slotsFor(data, base) {
   const b = data.items[base]; if (!b) return [];
-  return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand) || (id === 'quiver' && ['shield', 'bow'].includes(b.kind))).map((s) => s[0]);
+  return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand) || (id === 'quiver' && onTheBack(b))).map((s) => s[0]);
 }
 
 /** v19, v42: a shield or a bow carried on the back (the "Back" slot, where quivers go) gives no bonus, but its skills work: the hero draws it for them,
  *  and walks slower ("back" in game.json) until it is put away again. */
-export function onBack(data, profile, classId) { const it = data.items[heroEquip(data, profile, classId).quiver]; return it && ['shield', 'bow'].includes(it.kind) ? it.kind : null; }
+export function onBack(data, profile, classId) { const it = data.items[heroEquip(data, profile, classId).quiver]; return onTheBack(it) ? it.kind : null; }
 /** Does this skill need what is on the back (nothing in the hands will do)? */
 export function fromBack(data, profile, classId, sk) {
-  const need = (sk && sk.weapon) || [], k = need.length ? onBack(data, profile, classId) : null; if (!k || !need.includes(k)) return false;
+  const need = (sk && sk.weapon) || [], it = need.length ? data.items[heroEquip(data, profile, classId).quiver] : null; if (!onTheBack(it) || !crossTags(it).some((t) => need.includes(t))) return false;
   const held = heldTags(data, profile, classId, true); return !need.some((t) => held.has(t));
 }
 
@@ -750,19 +751,26 @@ export function discardItem(data, profile, uid) {
 }
 
 /** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
-export const WEAPON_TAGS = { doll: $n('voodoo doll'), shield: $n('shield'), melee: $n('melee weapon'), oneHandMelee: $n('one-handed melee weapon'), twoHanded: $n('two-handed weapon'), twoHandMelee: $n('two-handed melee weapon'), bow: $n('bow'), staff: $n('staff'), wand: $n('wand'), instrument: $n('instrument'), claw: $n('claw weapon'), dagger: $n('dagger'), sword: $n('sword'), mace: $n('mace'), hammer: $n('hammer') };
-const MELEE_KINDS = ['sword', 'dagger', 'claw', 'mace', 'hammer'];
+export const WEAPON_TAGS = { doll: $n('voodoo doll'), shield: $n('shield'), melee: $n('melee weapon'), oneHandMelee: $n('one-handed melee weapon'), twoHanded: $n('two-handed weapon'), twoHandMelee: $n('two-handed melee weapon'), bow: $n('bow'), staff: $n('staff'), wand: $n('wand'), instrument: $n('instrument'), claw: $n('claw weapon'), dagger: $n('dagger'), sword: $n('sword'), mace: $n('mace'), hammer: $n('hammer'), cross: $n('holy cross'), holy: $n('holy weapon'), twoHandHoly: $n('two-handed holy cross') };
+const MELEE_KINDS = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'cross'];
+/** v49: what a holy cross counts as. */
+const crossTags = (it) => (it.kind !== 'cross' ? [it.kind] : it.twoHanded ? ['cross', 'holy', 'twoHandHoly'] : ['cross', 'holy']);
+/** Everything a weapon counts as in the hands (for "needs a ..."). */
+export function weaponTags(it) {
+  const out = new Set(crossTags(it)); if (it.kind === 'mace') out.add('hammer'); // v37: maces and the morning star work for hammer skills
+  if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
+  if (it.twoHanded) out.add('twoHanded'); return out;
+}
+/** May this item be carried on the back? Shields, bows and (v49) the heavy crosses. */
+export const onTheBack = (it) => !!it && (it.kind === 'shield' || it.kind === 'bow' || (it.kind === 'cross' && !!it.twoHanded));
 export function heldTags(data, profile, classId, hands) {
   const eq = heroEquip(data, profile, classId), out = new Set();
   for (const slot of ['mainHand', 'offHand']) {
     const it = data.items[eq[slot]]; if (!it || !it.attack) continue;
-    out.add(it.kind);
-    if (it.kind === 'mace') out.add('hammer'); // v37: maces and the morning star work for hammer skills
-    if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
-    if (it.twoHanded) out.add('twoHanded');
+    for (const k of weaponTags(it)) out.add(k);
   }
   const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
-  const back = data.items[eq.quiver]; if (!hands && back && ['shield', 'bow'].includes(back.kind)) out.add(back.kind); // v19, v42: one on the back works too
+  const back = data.items[eq.quiver]; if (!hands && onTheBack(back)) for (const k of crossTags(back)) out.add(k); // v19, v42: one on the back works too
   if (off && off.kind === 'doll') out.add('doll'); // a voodoo doll (v12)
   return out;
 }
@@ -816,13 +824,13 @@ export function activeOrder(data, profile, classId) {
   const rest = all.filter((id) => !mine.includes(id)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || own.has(b) - own.has(a) || a.localeCompare(b));
   return mine.length ? [...mine, ...rest] : rest;
 }
-/** The skills on the buttons: the top learned skills of the list (buttons 1 and 2; keys 3 and 4 for the next two). */
+/** The skills on the buttons: the top learned skills of the list. Six since v49: 1-3 and 4-6 take turns on the ring of buttons, keys 1-6 on a keyboard. */
 export function heroActives(data, profile, classId) {
   const learned = new Set(learnedActives(data, profile));
-  return activeOrder(data, profile, classId).filter((id) => learned.has(id) && !weaponNeed(data, profile, classId, data.skills[id])).slice(0, 4); // skills that need a weapon you do not hold are skipped
+  return activeOrder(data, profile, classId).filter((id) => learned.has(id) && !weaponNeed(data, profile, classId, data.skills[id])).slice(0, 6); // (v49: six) skills that need a weapon you do not hold are skipped
 }
 
-/** v40: put a learned skill on button k (0..3): it changes places with the one that is there. Returns the new order, or null. */
+/** v40: put a learned skill on button k (0..5): it changes places with the one that is there. Returns the new order, or null. */
 export function assignSkill(data, profile, classId, id, k) {
   const L = activeOrder(data, profile, classId), A = heroActives(data, profile, classId), at = A[k], i = L.indexOf(id), j = L.indexOf(at); if (!at || at === id || i < 0 || j < 0) return null;
   [L[i], L[j]] = [L[j], L[i]]; return L;

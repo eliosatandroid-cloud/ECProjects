@@ -1,0 +1,33 @@
+{
+  "id": "act_healing_light_linger",
+  "branch": "healing_light",
+  "name": "Lingering Light",
+  "icon": "art/icons/set/sun.svg",
+  "pos": [
+    0,
+    2
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 1,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_healing_light_linger",
+      "mode": "add",
+      "perPoint": 0.06
+    },
+    {
+      "stat": "skill_healing_light_mana",
+      "mode": "add",
+      "perPoint": 0.02
+    }
+  ],
+  "description": "Everyone healed goes on healing for 5 s: 6% of the heal more per point (up to 15 points). Each point: the skill costs 2% more mana.",
+  "maxPoints": 15,
+  "requires": [
+    "act_healing_light_power"
+  ],
+  "tab": "active"
+}

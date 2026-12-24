@@ -1,0 +1,26 @@
+{
+  "id": "bell_toll",
+  "name": "Bell Toll",
+  "icon": "art/icons/skills/bell_toll.svg",
+  "type": "melee",
+  "damage": 21,
+  "damageType": "seismic",
+  "cooldown": 0.88,
+  "range": 2.1,
+  "arc": 125,
+  "knockback": 0.6,
+  "color": "#e0c080",
+  "anim": [
+    "swing_dual",
+    "cross_swing",
+    "hammer_blow"
+  ],
+  "sound": "thud",
+  "critChance": 0.05,
+  "critMultiplier": 1.5,
+  "description": "A blow that rings through the ground like a great bell. All its damage is seismic; crits quake.",
+  "mana": 2.6,
+  "attack": true,
+  "school": "both",
+  "form": "holy_smite"
+}
