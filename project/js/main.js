@@ -1,6 +1,6 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems } from './profile.js';
+import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems, shopNight } from './profile.js';
 import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
@@ -138,11 +138,10 @@ class Game {
   /** Open a station's screen over the village (the village waits underneath). */
   interact(st = this.nearStation()) {
     if (!st || this.state !== 'play') return;
-    const screen = { board: 'regions', shop: 'shop', wizard: 'wizard', tavern: 'tavern', stash: 'hero' }[st.id];
+    const screen = { board: 'regions', shop: 'shop', wizard: 'wizard', tavern: 'tavern', stash: 'stash' }[st.id];
     if (!screen) return;
     this.state = 'vmenu';
     this.input.reset(); this.input.enabled = false;
-    if (st.id === 'stash') this.ui.heroTab = 'inv';
     this.ui.show(screen);
     this.sfx('click');
   }
@@ -191,7 +190,7 @@ class Game {
     this.state = 'play';
     Music.play(r.music || null);
     document.body.classList.toggle('village', !!r.village); this.ui.updateMercButtons();
-    if (r.village) this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, $t('Walk to the 📜 mission board to pick a battle · 💰 merchant · 🔮 wizard · 🍺 tavern'), 4);
+    if (r.village) this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, $t('Walk to the 📜 mission board to pick a battle · 💰 shop · 🎒 stash · 🔮 wizard · 🍺 tavern'), 4);
     else this.ui.toast(this.world.night ? $t('{0}: night', r.name) : r.name, `${$t('Difficulty {0} · first wave in {1}s — build towers!{2}', o.difficulty, Math.ceil(this.world.waveState.timer), o.coop ? ` ${$t('· {0} players', o.players.length)}` : '')}`, 4);
     this.goFullscreen();
   }
@@ -306,6 +305,7 @@ class Game {
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
     if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0)) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas
+    if (o.region !== 'village') o.newSecret = shopNight(this.data, P, o); // v54: a day passes at home: the shopkeeper finds something new
     P.homeNight = !!o.night; P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
     saveProfile(P);
     let unlocked = '';

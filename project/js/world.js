@@ -1113,28 +1113,30 @@ export class World {
         const how = shot ? 'straight' : FROM_ABOVE.has(s.sk.type) ? 'high' : undefined, t1 = tg && Math.hypot(tg.x - m.x, tg.z - m.z) <= reach * this.carryTo(m, tg, how) && (!shot || this.minionSees(m, tg)) ? tg : shot ? this.enemyInSight(m.x, m.z, reach) : this.nearestEnemy(m.x, m.z, reach, undefined, how); // its own target, or the nearest in the skill's range
         if (!t1) { s.cd = 0.25; continue; }
         const px = this.mercProxy(m, P);
-        this.heroUse(px, s.sk, { x: t1.x, z: t1.z }, true);
+        const n0 = this.events.length; this.heroUse(px, s.sk, { x: t1.x, z: t1.z }, true); const rain = s.sk.type === 'rain' && this.events.slice(n0).find((q) => q.k === 'mark');
         s.cd = px.hero.cd[s.sk.id] || s.sk.cooldown || 8;
         m.face = px.hero.face; m.act = 0.35;
+        this.emit({ k: 'mercFx', id: m.id, pid: m.owner, s: s.key, emp: s.empowered ? 1 : 0, x: m.x, z: m.z, tx: t1.x, tz: t1.z, face: m.face, r: rain ? rain.r : 0, dur: s.sk.duration || 0 }); // v54: for the eye (js/mercfx.js)
       } else if (s.kind === 'heal') {
         const sp = s.spec, pw = 1 + (st[`mskill_${s.key}_power`] || 0) + ((s.stats || {}).power || 0), range = (sp.range || 10) * (1 + (st[`mskill_${s.key}_area`] || 0));
         const hurt = [];
         for (const Q of this.players.values()) { const o = Q.hero; if (!o.dead && Math.hypot(o.x - m.x, o.z - m.z) < range && o.hp < o.maxHp * 0.92) hurt.push(o); }
         for (const o of this.minions.values()) if (o.merc && !o.down && o.hp < o.maxHp * 0.92 && Math.hypot(o.x - m.x, o.z - m.z) < range) hurt.push(o);
         if (!hurt.length) { s.cd = 0.5; continue; }
-        hurt.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+        hurt.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp); const to = [];
         for (const o of s.empowered ? hurt : hurt.slice(0, 1)) { // Sanctuary: everyone at once
           const v = (o.maxHp * (sp.share || 0.12) + (sp.flat || 8)) * pw;
           o.hp = Math.min(o.maxHp, o.hp + v);
-          this.emit({ k: 'heal', pid: o.pid || m.owner, x: o.x, z: o.z, v: Math.round(v) });
+          this.emit({ k: 'heal', pid: o.pid || m.owner, x: o.x, z: o.z, v: Math.round(v), quiet: true }); to.push([o.x, o.z, this.players.has(o.pid) && !o.merc ? o.pid : 0]);
         }
+        this.emit({ k: 'mercFx', id: m.id, pid: m.owner, s: s.key, emp: s.empowered ? 1 : 0, x: m.x, z: m.z, face: m.face, r: range, to });
         this.emit({ k: 'minionAtk', id: m.id, face: m.face, ranged: true });
         s.cd = cdOf(sp.cooldown || 6);
       } else if (s.kind === 'bless') {
         if (!tg) continue; // only when there is a fight
         const sp = s.spec, dur = (sp.duration || 8) * (1 + ((s.stats || {}).duration || 0));
         m.bless = { sk: this.data.skills[sp.bless], until: this.t + dur, power: 0.9 * (1 + (st[`mskill_${s.key}_power`] || 0) + ((s.stats || {}).power || 0)), r: 9 * (1 + (st[`mskill_${s.key}_area`] || 0)) };
-        this.emit({ k: 'buff', pid: m.owner, x: m.x, z: m.z, name: s.name, color: '#9fe0ff', dur });
+        this.emit({ k: 'mercFx', id: m.id, pid: m.owner, s: s.key, emp: s.empowered ? 1 : 0, x: m.x, z: m.z, face: m.face, r: m.bless.r, dur });
         this.emit({ k: 'minionAtk', id: m.id, face: m.face, ranged: true });
         s.cd = cdOf(sp.cooldown || 16);
       }
@@ -1686,7 +1688,7 @@ export class World {
         for (let i = 0; i < cnt; i++) {
           const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * rad, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
           this.pending.push({ t: this.t + 0.3 + (i / cnt) * sk.duration, fn: () => {
-            this.emit({ k: 'drop', x, z, color: sk.color, model: 'proj_arrow' });
+            this.emit({ k: 'drop', x, z, color: sk.color, model: sk.model || 'proj_arrow' });
             for (const e of this.enemiesNear(x, z, sk.hitRadius)) if (Math.hypot(e.x - x, e.z - z) < sk.hitRadius + e.r) this.damageEnemy(e, hit, x, z);
           } });
         }

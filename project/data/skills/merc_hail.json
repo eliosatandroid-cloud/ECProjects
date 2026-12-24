@@ -3,6 +3,7 @@
  "name": "Hailstorm",
  "icon": "art/icons/skills/merc_hail.svg",
  "type": "rain",
+ "model": "proj_hailstone",
  "damage": 11,
  "count": 12,
  "radius": 3,

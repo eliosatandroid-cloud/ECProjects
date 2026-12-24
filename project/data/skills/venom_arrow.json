@@ -11,7 +11,7 @@
  "radius": 0.25,
  "color": "#9be564",
  "size": 0.15,
- "model": "proj_arrow",
+ "model": "proj_venom_arrow",
  "anim": [
   "draw_bow"
  ],

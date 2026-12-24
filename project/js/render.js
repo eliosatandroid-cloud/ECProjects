@@ -11,6 +11,7 @@ import { FxLayer } from './fx.js';
 import { highGround } from './heights.js';
 import { smokeMethods } from './smoke.js';
 import { holyFxMethods } from './holyfx.js';
+import { mercFxMethods } from './mercfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
 
@@ -151,7 +152,7 @@ export class Scene {
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
     { const H = w.heights; if (H) { const lo = -w.half - 6, step = 0.5, n = Math.ceil((w.half + 6) * 2 / step), px = new Uint8Array(n * n); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) px[b * n + a] = Math.round(H.y(lo + a * step, lo + b * step) / H.top * 255); this.r.setHeights(px, n, lo, step, H.top); } else this.r.setHeights(null); } // v47
-    this.crosses = new Map(); this.whiteFires = []; this.gusts = []; // v49, v50
+    this.crosses = new Map(); this.whiteFires = []; this.gusts = []; this.mercShots = new Map(); this.mercStorms = []; this.blessed = new Map(); // v49, v50, v54
     if (this.reachMesh) this.reachMesh.key = ''; // (another map: made anew)
     this.chunks = this.buildGround(w);
     const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
@@ -518,7 +519,7 @@ export class Scene {
   }
 
   updateParticles(dt) {
-    this.updatePuffs(dt); this.updateHoly(dt);
+    this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt);
     this.fx.update(dt);
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
@@ -568,6 +569,7 @@ export class Scene {
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
       if (this.holyEvent(e, other)) continue; // v49
+      if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
         case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? $t('Defending the base') : $t('Following'), color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
@@ -875,7 +877,7 @@ export class Scene {
     keepIf(this.rings, (q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
     keepIf(this.teles, (q) => q.t < q.dur);
-    for (const f of this.falls) { f.t += dt; if (f.t >= f.dur && !f.landed) { f.landed = true; this.burst(f.x, 0.2, f.z, f.color, 4, 2, 0.3, 0.12); } }
+    for (const f of this.falls) { f.t += dt; if (f.t >= f.dur && !f.landed) { f.landed = true; if (f.up) continue; const ice = f.model === 'proj_hailstone'; this.burst(f.x, 0.2, f.z, f.color, ice ? 9 : 4, ice ? 3.4 : 2, ice ? 0.4 : 0.3, ice ? 0.15 : 0.12); if (ice && Math.random() < 0.5) this.gust('breath', f.x, f.z, { r1: 0.9, dur: 0.4, color: f.color, a: 0.7 }); if (f.dust) this.puff(f.x, 0.1, f.z, { vy: 0.4, r0: 0.05, r1: 0.16, dur: 0.45, c0: [0.92, 0.88, 0.78], c1: [0.7, 0.64, 0.52], from: 0.2 }); } }
     keepIf(this.falls, (f) => f.t < f.dur + 0.4);
     for (const f of this.floaters) f.age += dt;
     keepIf(this.floaters, (f) => f.age < f.life);
@@ -1255,7 +1257,7 @@ export class Scene {
         const im = this.model(p.model);
         const ang = p.kind === 'lob' ? Math.atan2(p.ez - p.sz, p.ex - p.sx) : Math.atan2(p.vz, p.vx);
         const s = p.scale || 1, sp = p.spin || [0, 0, 0];
-        const y = p.y + (p.bob ? Math.sin(p.t * p.bob.speed) * p.bob.height : 0);
+        const y = p.y + (p.bob ? Math.sin(p.t * p.bob.speed) * p.bob.height : 0) - ((this.data.models[p.model] || {}).low || 0);
         mat4.compose(m, p.x, y, p.z, 0, -ang, 0, s, s, s);
         im.root.rot = p.kind === 'lob' ? [p.t * 9, 0, p.t * 7] : [sp[0] * deg * p.t, sp[1] * deg * p.t, sp[2] * deg * p.t];
         updateWorld(im.root, m);
@@ -1269,7 +1271,7 @@ export class Scene {
     for (const f of this.falls) {
       if (f.t > f.dur || f.t < 0) continue;
       const im = this.model(f.model || 'proj_arrow'), k = f.t / f.dur;
-      mat4.compose(m, f.x, 6 * (1 - k) + 0.3 + this.gy(f.x, f.z), f.z, 0, 0, -Math.PI / 2, 1, 1, 1);
+      if (f.up) { const dx = f.tx - f.x, dz = f.tz - f.z; mat4.compose(m, f.x + dx * k, 1.3 + 8 * k + this.gy(f.x, f.z), f.z + dz * k, 0, -Math.atan2(dz, dx), Math.atan2(8, Math.hypot(dx, dz)), 1, 1, 1); } else mat4.compose(m, f.x, 6 * (1 - k) + 0.3 + this.gy(f.x, f.z), f.z, 0, f.x * 7, -Math.PI / 2, 1, 1, 1); // (v54: up: the volley leaves the bow)
       updateWorld(im.root, m);
       this.drawTree(im.root, false);
     }
@@ -1658,4 +1660,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods);

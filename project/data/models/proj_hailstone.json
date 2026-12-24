@@ -1,0 +1,40 @@
+{
+ "id": "proj_hailstone",
+ "note": "A lump of ice (v54).",
+ "parts": [
+  {
+   "name": "core",
+   "shape": "ico",
+   "color": "#d6f1ff",
+   "radius": 0.19,
+   "detail": 0,
+   "glow": 0.25
+  },
+  {
+   "name": "side",
+   "pos": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "shape": "ico",
+   "color": "#ffffff",
+   "radius": 0.12,
+   "detail": 0,
+   "glow": 0.3
+  },
+  {
+   "name": "low",
+   "pos": [
+    -0.09,
+    -0.07,
+    -0.05
+   ],
+   "shape": "ico",
+   "color": "#93cdf0",
+   "radius": 0.13,
+   "detail": 0,
+   "glow": 0.2
+  }
+ ]
+}

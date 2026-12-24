@@ -36,7 +36,7 @@
     "damageType": "arcane",
     "range": 8.5,
     "rate": 1,
-    "proj": "proj_magic_bolt",
+    "proj": "proj_holy_bolt",
     "projSpeed": 15
   },
   "names": [

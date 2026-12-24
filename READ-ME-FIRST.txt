@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v53
+Heroes, Towers, Monsters (HTM) v54
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -262,3 +262,10 @@ New in v53, Home at Night:
   The round village: project/tools/gen_village.py writes project/data/regions/village.json. Its new buildings, palisade and gates: the end of project/tools/gen_props.py.
   How long the Nun is held while she catches her cross: "catchTime" (1.5 seconds) in project/data/skills/sanctuary.json.
   Everything in detail: project/DATA_GUIDE.md, "v53 additions".
+
+New in v54, The Shopkeeper's Secret:
+  Old saves load as they are (heroes keep everything they own). Both co-op players need v54.
+  Shop prices and the secret item: "merchant" in project/data/game.json. An item with "noShop": true is not sold.
+  The shared stash lies in the browser beside the saves. It goes along when you export (Settings > Saved game).
+  Shape of the great crosses: project/tools/gen_crosses.py. How mercenaries' skills look: project/js/mercfx.js.
+  Everything in detail: project/DATA_GUIDE.md, "v54 additions".

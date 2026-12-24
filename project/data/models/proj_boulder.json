@@ -1,0 +1,91 @@
+{
+ "id": "proj_boulder",
+ "note": "A boulder that rolls through a line of monsters (v54).",
+ "parts": [
+  {
+   "name": "rock",
+   "shape": "ico",
+   "color": "#8d8374",
+   "radius": 0.52,
+   "detail": 1,
+   "scale": [
+    1,
+    0.94,
+    1.08
+   ]
+  },
+  {
+   "name": "lump0",
+   "pos": [
+    0.26,
+    0.24,
+    0.18
+   ],
+   "shape": "ico",
+   "color": "#a89d8a",
+   "radius": 0.27,
+   "detail": 0
+  },
+  {
+   "name": "lump1",
+   "pos": [
+    -0.28,
+    0.16,
+    -0.26
+   ],
+   "shape": "ico",
+   "color": "#746a5d",
+   "radius": 0.28,
+   "detail": 0
+  },
+  {
+   "name": "lump2",
+   "pos": [
+    0.1,
+    -0.32,
+    -0.22
+   ],
+   "shape": "ico",
+   "color": "#9a8f7e",
+   "radius": 0.26,
+   "detail": 0
+  },
+  {
+   "name": "lump3",
+   "pos": [
+    -0.2,
+    -0.24,
+    0.3
+   ],
+   "shape": "ico",
+   "color": "#7f7567",
+   "radius": 0.26,
+   "detail": 0
+  },
+  {
+   "name": "lump4",
+   "pos": [
+    -0.08,
+    0.42,
+    0.1
+   ],
+   "shape": "ico",
+   "color": "#80954e",
+   "radius": 0.19,
+   "detail": 0
+  },
+  {
+   "name": "lump5",
+   "pos": [
+    0.34,
+    -0.12,
+    -0.3
+   ],
+   "shape": "ico",
+   "color": "#6f8645",
+   "radius": 0.17,
+   "detail": 0
+  }
+ ],
+ "low": 0.58
+}

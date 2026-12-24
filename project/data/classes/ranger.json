@@ -7,7 +7,7 @@
   "description": "Quick and deadly at range. Picks off whatever slips past the towers.",
   "basic": "arrow_shot",
   "items": {
-    "mainHand": "bow",
+    "mainHand": "short_bow",
     "quiver": "quiver"
   },
   "stats": {

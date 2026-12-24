@@ -57,7 +57,7 @@ put('town_signpost', 2.2, 5.6, rot=30)
 # ------------------------------------------------------------------ left: the tavern, your house, the wizard behind them
 station('tavern', -20.6, 7.8, (-12.4, 3)); put('torch', -15.4, 6.4); put('town_barrels', -23.8, 3.8, r=.7, rot=10); put('town_crates', -17.4, 12, r=.7, rot=60)
 for m, u, v, to in (('merc_cleric_town', -14, 7.6, (-11, 3)), ('merc_archer_town', -15.2, 8.8, (-11, 4)), ('merc_bard_town', -17.8, 2.4, (-13, 0))): put(m, u, v, to, r=.35); T[-1]['blocks'] = False
-put('house_slate', -26.6, -3, (-21, -7.4), 2.1); station('stash', -21.2, -5.6, (-14, -4)); put('town_garden', -25.6, -8, r=1.2, rot=turn(-25.6, -8, -20, -8) + 90); put('town_woodpile', -27.4, .8, r=.6, rot=60); put('town_doghouse', -22.6, -1, (-18, -2.4), .45)
+put('house_slate', -26.6, -3, (-21, -7.4), 2.1); station('stash', -21.2, -5.6, (-14, -4), stationName='Shared Stash'); put('town_garden', -25.6, -8, r=1.2, rot=turn(-25.6, -8, -20, -8) + 90); put('town_woodpile', -27.4, .8, r=.6, rot=60); put('town_doghouse', -22.6, -1, (-18, -2.4), .45)
 put('wizard_hut', -12.6, 23.8, (-13, 16), 2.3); station('wizard', -10.6, 18.6, (-12, 10))
 for m, u, v, r, s in (('crystal_violet', -16.4, 21.6, .5, .8), ('crystal_violet', -8.4, 24.2, .5, .65), ('standing_stone', -16.6, 25.4, .5, 1), ('mushroom_giant', -7.8, 21.4, .6, .8)): put(m, u, v, r=r, scale=s)
 put('mushrooms_red', -9.6, 20.6); put('mushrooms_brown', -14.8, 19.8)
@@ -65,7 +65,7 @@ put('mushrooms_red', -9.6, 20.6); put('mushrooms_brown', -14.8, 19.8)
 put('town_windmill', -1.6, 20.6, (-1.4, 8), 2.0); put('hay_bale', 2, 19, r=.5, rot=20); put('town_cart', -5.4, 17.6, r=1.1, rot=30)
 put('town_foundry', 10.4, 15.4, (9.6, 4), 3.1); put('town_smithy', 15.6, 11.2, (12, 5), 2.2); put('town_crates', 5.6, 13, r=.7, rot=100); put('town_woodpile', 14.4, 18.4, r=.6)
 # ------------------------------------------------------------------ right: the market, the barn and its fields
-station('shop', 21.4, 8.2, (17, 2), stationRadius=4.4); put('npc_old_man', 17.6, 8.8, (14, 2), .35); T[-1]['blocks'] = False; put('town_stall_fruit', 24.6, 4.4, (19, 1), 1.0); put('town_stall_cloth', 26, 8.8, (20, 4), 1.0); put('town_barrels', 23.2, 10.6, r=.6, rot=20); put('town_crates', 27.4, 5.4, r=.6, rot=40)
+station('shop', 21.4, 8.2, (17, 2), stationRadius=4.4, stationName='Shopkeeper'); put('npc_old_man', 17.6, 8.8, (14, 2), .35); T[-1]['blocks'] = False; put('town_stall_fruit', 24.6, 4.4, (19, 1), 1.0); put('town_stall_cloth', 26, 8.8, (20, 4), 1.0); put('town_barrels', 23.2, 10.6, r=.6, rot=20); put('town_crates', 27.4, 5.4, r=.6, rot=40)
 put('town_barn', 17.6, 21, (19, 12), 2.4)
 for m, u, v in (('crops_wheat', 24.6, 15.4), ('crops_corn', 8.4, 24.8), ('crops_cabbage', 3.6, 25.8)): put(m, u, v, r=2.0, footprint=[2, 2])
 put('scarecrow', 6, 21.8, (4, 14), .3); put('haystack', 13.2, 24.4, r=.8); put('hay_bale', 21.6, 17.6, r=.5, rot=80, scale=.9)

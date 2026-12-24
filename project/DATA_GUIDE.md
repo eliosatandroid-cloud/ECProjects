@@ -582,3 +582,12 @@ Each file has three parts:
 * **Night in the village**: `"night"` in the region file, as for battles. A placed thing may have `"night": "other_model"`: what stands there after dark. `*_lit` and `*_dark` models are the houses with and without light (written by the same tool). `homeNight` in the save remembers how the last battle was.
 * **Catching the cross**: `catchTime` (1.5) in `data/skills/sanctuary.json`: seconds in which she can do nothing else; the animations `cross_catch` and `cross_shoulder` are stretched to it. The burst of air is `catchBoom` in `js/holyfx.js`.
 * **Notice of wave 10**: setting `portalNotice`.
+
+## v54 additions
+
+* **The shopkeeper** (`items.merchant` in `data/game.json`): he sells every item in `data/items`, plain; `"noShop": true` in an item's file keeps one out. Price: `base` + `perLevel` x (`minDropLevel` ^ `levelPower`), `perGem` more for each gem in it; `sellShare` is what he pays. `secret`: the item of the day: `wave` (which boss a mission must beat for a new day), `tiers` ([how often, times the best difficulty played]: more means more gems), `perGem` (its price for a gem), `vary` (how far the price may be off), `keepShare`, `keepMin` (the fee for keeping it), `keepMax` (how many at once).
+* **The shared stash**: `stashPut`, `stashTake` in `js/profile.js`; 120 places (`STASH_SIZE`), kept in the browser beside the saves and written into exported save files.
+* **New heroes** get what `items` in `data/classes/*.json` says, and nothing else.
+* **The weapon on her back** during Sanctuary: `backArm` in `js/holy.js`, setting `backArm`. Anything that has an attack and may be carried on the back works.
+* **The shape of the great crosses**: `CY` (height of the crossing), `arm` (half the span) and `w` (breadth) in `heavy()` of `tools/gen_crosses.py`. Reach and damage are in the items and skills.
+* **How mercenaries' skills look**: `js/mercfx.js`; the rules report each use as the event `mercFx`. `SONGS`: colour and sparks of every song, `TRAILS`: what flying things leave behind, by model. The models (ice and venom arrows, hailstone, boulder, holy bolt) are written by `tools/gen_shots.py`; `"low"` in a model file draws it that much lower than it flies. A skill of type `rain` may have a `"model"` for what falls.

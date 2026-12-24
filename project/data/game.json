@@ -528,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.53.0",
+  "version": "0.54.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +627,18 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.54.0",
+      "title": "The Shopkeeper's Secret",
+      "notes": [
+        "The shopkeeper in Haven sells every piece of gear there is, completely plain, at any time. After every mission that gets past wave 10 he also has one secret item. He does not say what it is, but the better it is, the more it costs. For a small fee he keeps it for you until you can pay for it.",
+        "The chest in Haven is a shared stash: what one hero puts in, every other hero on this device can take out. It holds 120 items and goes along when you export your saves.",
+        "New heroes start with their own gear only. The Ranger's is a short bow and a quiver.",
+        "While the Nun's great cross stands in the ground, she fights with the weapon on her back, such as a bow. Settings, Gameplay turns this off.",
+        "The great crosses have a new shape: the crossing sits lower, and the arms are longer and broader. They strike as far as before.",
+        "Mercenaries' skills look much better: arrows of ice and venom, volleys that fly up before they come down, hail that is hail, a boulder that rolls, light that goes over to whoever is healed, wind round those who are hasted, and a colour of its own for every song."
+      ]
+    },
     {
       "version": "0.53.0",
       "title": "Home at Night",
@@ -2448,13 +2460,40 @@
       }
     },
     "merchant": {
-      "_readme": "Stock: `stock` items, refreshed after every battle (or for refreshCost gold), with gems for the highest difficulty you have played (at least minDifficulty). Prices: buy = base + perPoint x (1 + gems in it); sell gives `sellShare` of that.",
-      "stock": 8,
-      "base": 40,
-      "perPoint": 30,
-      "minDifficulty": 5,
+      "_readme": "v54: the shopkeeper sells every piece of gear, completely plain (\"noShop\": true in an item's file keeps it out). Price: base + perLevel x (minDropLevel of the item) ^ levelPower, + perGem for every gem in it; selling gives sellShare of that. secret: one unknown item a day; a day passes when a mission got past the boss of wave `wave`. tiers: [how often, times the best difficulty played (at least minDifficulty)]: more difficulty, more gems. levelUp: up to so many item levels more. perGem: its price for a gem. vary: how far the price may be off. keepShare, keepMin: the fee for putting it aside, keepMax: how many at once.",
+      "base": 45,
+      "perLevel": 15,
+      "levelPower": 1.4,
+      "perGem": 30,
       "sellShare": 0.3,
-      "refreshCost": 25
+      "secret": {
+        "wave": 10,
+        "minDifficulty": 8,
+        "tiers": [
+          [
+            40,
+            1
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            20,
+            3.5
+          ],
+          [
+            10,
+            6
+          ]
+        ],
+        "levelUp": 3,
+        "perGem": 45,
+        "vary": 0.1,
+        "keepShare": 0.05,
+        "keepMin": 5,
+        "keepMax": 3
+      }
     }
   },
   "tavern": {

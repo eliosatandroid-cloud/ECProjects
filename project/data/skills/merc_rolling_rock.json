@@ -11,7 +11,7 @@
  "radius": 0.55,
  "size": 0.5,
  "color": "#a08a6a",
- "model": "proj_rock",
+ "model": "proj_boulder",
  "spin": [
   0,
   0,

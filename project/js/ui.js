@@ -2,7 +2,7 @@
 import { SkillRing } from './ring.js';
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
-import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, merchantStock, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS } from './profile.js';
+import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS, plainStock, shopToday, keepPrice, keepSecret, buySecret, stashItems, stashPut, stashTake, STASH_SIZE, itemName } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
 import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
@@ -156,7 +156,8 @@ export class UI {
     if (id === 'saves') this.renderSaves();
     if (id === 'coop') this.renderCoop();
     if (id === 'lobby') this.renderLobby();
-    if (id === 'shop') this.renderShop();
+    if (id === 'shop') { this.shopSel = null; this.renderShop(); }
+    if (id === 'stash') { this.stashSel = null; this.renderStash(); }
     if (id === 'wizard') this.renderWizard();
     if (id === 'tavern') this.renderTavern();
     if (id === 'mercs') this.renderMercTree();
@@ -594,7 +595,7 @@ export class UI {
       const on = Object.entries(eq).find(([, u]) => u === pick.uid), mw = mercWears(P, pick.uid);
       const tags = pb.attack ? weaponTags(pb) : new Set([pb.kind]);
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
-      info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">${$t('Lets you use: {0}', esc(skills.join(', ')))}</div>` : '') + `<div class="muted">${$t('Sells for 🪙{0} at the merchant.', sellPrice(D, pick))}</div>` +
+      info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">${$t('Lets you use: {0}', esc(skills.join(', ')))}</div>` : '') + `<div class="muted">${$t('Sells for 🪙{0} at the shop.', sellPrice(D, pick))}</div>` +
         `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${onTheBack(pb) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
     }
     // the mercenary: a drawer that slides out of the right side
@@ -1065,6 +1066,7 @@ export class UI {
       gameplay: [$t('Gameplay'), [
         ['_lang', `🌐 ${$t('Language')}`, 'lang'],
         ['autoAttack', $t('Auto attack'), 'check', '', $t('The hero attacks the nearest enemy in reach by itself.')],
+        ['backArm', $t('Nun: fight with the weapon on her back'), 'check', '', $t('While her great cross stands in the ground, she takes the bow (or another weapon) from her back for her attacks. Off: bare hands.')],
         ['slowInMenus', $t('Slow time in the tower panel'), 'check', '', $t('Solo: the game slows down while the build / upgrade panel is open.')],
         ['menuSpeed', $t('Game speed in the tower panel'), 'select', [[0.1, $t('Almost stopped')], [0.25, $t('Quarter')], [0.5, $t('Half')]]],
         ['levelUpPause', $t('Pause for level-up choices'), 'check', '', $t('Solo: the game waits while the roguelike level-up grid is open.')],
@@ -1214,7 +1216,7 @@ export class UI {
       const r = addSaves(g, replace, this.P);
       if (!r) { msg($t('There is no room for it in this browser. Nothing was changed.'), true); return; }
       if (r.reload) { location.reload(); return; }
-      this.show('saves'); this.toast($t('Heroes added: {0}', r.added), r.same ? $t('{0} were here already, exactly the same.', r.same) : '', 4);
+      this.show('saves'); this.toast($t('Heroes added: {0}', r.added), r.same ? $t('{0} were here already, exactly the same.', r.same) : r.stash ? $t('Items for the stash: {0}', r.stash) : '', 4);
     };
     $('sv-add').addEventListener('click', () => go(!here));
     if ($('sv-over')) $('sv-over').addEventListener('click', () => { if (confirm($t('Delete all heroes on this device ({0}) and load those of the save ({1}) instead? This cannot be undone.', here, g.heroes.length))) go(true); });
@@ -1229,36 +1231,56 @@ export class UI {
   }
   wornBy(uid) { const P = this.P, inv = ensureInventory(this.data, P); return Object.values(inv.equip).includes(uid) ? 'you' : mercWears(P, uid) ? 'merc' : ''; }
 
+  /** v54: small buttons that show only one sort of gear. key: where the choice is kept (this[key]). */
+  sortTabs(key) { return `<div class="trade-tabs" data-sorts="${key}">${[['', $t('All')], ['weapon', $t('Weapons')], ['off', $t('Off hand, back')], ['armour', $t('Armour')], ['jewel', $t('Rings, charms')]].map(([k, n]) => `<button class="btn tiny${(this[key] || '') === k ? ' on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>`; }
+  sorted(items, key) { const k = this[key], D = this.data; return !k ? items : items.filter((it) => { const s = (D.items[it.base] || {}).slot; return (s === 'mainHand' ? 'weapon' : s === 'offHand' || s === 'quiver' ? 'off' : s === 'ring' || s === 'charm' ? 'jewel' : 'armour') === k; }); }
+  wireSorts(root, again) { root.querySelectorAll('[data-sort]').forEach((el) => el.addEventListener('click', () => { this[el.parentElement.dataset.sorts] = el.dataset.sort; again(); })); }
+
+  /** v54: the shopkeeper: every piece of gear, plain, and one secret item a day that he keeps for a small fee. */
   renderShop() {
-    const D = this.data, P = this.P, inv = ensureInventory(D, P), stock = merchantStock(D, P), S = (D.game.items || {}).merchant || {};
-    this.refreshWallets();
-    const sel = this.shopSel || null;
-    const pick = sel && (sel.side === 'buy' ? stock.find((x) => x.uid === sel.uid) : inv.bag.find((x) => x.uid === sel.uid));
-    let info = `<div class="muted">${$t('Tap an item to see it. The merchant sells new things after every battle, and buys anything you are not wearing. Gold comes from what you have left at the end of a battle.')}</div>`;
-    if (pick) {
-      if (sel.side === 'buy') { const pr = buyPrice(D, pick), can = (P.gold || 0) >= pr; info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${can ? '' : ' disabled'}>${$t('Buy for 🪙{0}', pr)}</button></div>${can ? '' : `<div class="muted">${$t('Not enough gold.')}</div>`}`); }
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), T = shopToday(D, P), stock = plainStock(D), gold = P.gold || 0;
+    this.refreshWallets(); const top = document.querySelector('#shop-body .trade-col'), keep = top ? top.scrollTop : 0;
+    const sel = this.shopSel || null, secrets = [T.secret && { ...T.secret, today: true }, ...T.kept].filter(Boolean), dear = $t('Not enough gold.');
+    const pick = sel && (sel.side === 'buy' ? stock.find((x) => x.uid === sel.uid) : sel.side === 'sell' ? inv.bag.find((x) => x.uid === sel.uid) : null), sec = sel && sel.side === 'secret' && secrets.find((x) => x.item.uid === sel.uid);
+    let info = `<div class="muted">${$t('Tap an item to see it. The shopkeeper sells every piece of gear, completely plain, and buys anything you are not wearing. After every mission that gets past wave 10 he has a new secret item: he does not say what it is, but the better it is, the more it costs.')}</div>`;
+    if (sec) {
+      const p = sec.price, fee = keepPrice(D, p), say1 = p < 160 ? $t('"Nothing grand. But useful, I would say."') : p < 340 ? $t('"A decent piece, this one. You will not be sorry."') : p < 700 ? $t('"I had to look twice when they brought it to me."') : $t('"Not so loud! I have never had anything like it in this shop."');
+      info = `<div class="secret-card"><div class="big">🎁</div><h3>${sec.today ? $t('Today\'s secret item') : $t('Put aside for you')}</h3><p>${say1}</p><div class="learn-row"><button class="btn primary" id="shop-secret"${gold >= p ? '' : ' disabled'}>${$t('Buy for 🪙{0}', p)}</button>${sec.today ? `<button class="btn" id="shop-keep"${gold >= fee ? '' : ' disabled'}>${$t('Keep it for me: 🪙{0}', fee)}</button>` : ''}</div>${gold >= p ? '' : `<div class="muted">${dear}</div>`}<div class="muted">${sec.today ? $t('It is gone after your next mission past wave 10. For the small fee he puts it under the counter until you buy it, at the same price.') : $t('It stays here until you buy it, however long it takes.')}</div></div>`;
+    } else if (pick) {
+      if (sel.side === 'buy') { const pr = buyPrice(D, pick); info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${gold >= pr ? '' : ' disabled'}>${$t('Buy for 🪙{0}', pr)}</button></div>${gold >= pr ? '' : `<div class="muted">${dear}</div>`}`); }
       else { const worn = this.wornBy(pick.uid); info = this.itemCardHtml(pick, worn ? `<div class="muted">${$t('Worn by {0}: take it off first to sell it.', worn === 'you' ? $t('you') : $t('your mercenary'))}</div>` : `<div class="learn-row"><button class="btn" id="shop-sell">${$t('Sell for 🪙{0}', sellPrice(D, pick))}</button></div>`); }
     }
-    $('shop-body').innerHTML = `<div class="trade-col"><h3>${$t('For sale')}</h3><div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(stock, sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div><button class="btn ghost tiny" id="shop-refresh">${$t('New stock now: 🪙{0}', S.refreshCost || 25)}</button>` +
+    $('shop-body').innerHTML = `<div class="trade-col"><h3>${$t('Secret item of the day')}</h3><div class="trade-grid" id="shop-secrets">${secrets.map((x) => `<div class="trade-item secret${x.today ? '' : ' kept'}${sec && sec.item.uid === x.item.uid ? ' sel' : ''}" data-tuid="${x.item.uid}"><span class="ic">🎁</span><small>${x.today ? $t('Secret item') : $t('Kept for you')}</small><span class="price">🪙${x.price}</span></div>`).join('')}</div>${T.secret ? '' : `<div class="muted">${$t('Today\'s item is taken. He finds a new one after your next mission past wave 10.')}</div>`}` +
+      `<h3>${$t('Plain gear')}</h3>${this.sortTabs('shopSort')}<div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(this.sorted(stock, 'shopSort'), sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div>` +
       `<h3>${$t('Your bag ({0} / {1})', inv.bag.length, BAG_SIZE)}</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
-    $('shop-buy-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'buy', uid: el.dataset.tuid }; this.renderShop(); }));
-    $('shop-sell-grid').querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side: 'sell', uid: el.dataset.tuid }; this.renderShop(); }));
-    const bb = $('shop-buy'); if (bb) bb.addEventListener('click', () => {
-      const pr = buyPrice(D, pick); if ((P.gold || 0) < pr) return;
-      const it = JSON.parse(JSON.stringify(pick));
-      if (!bagAdd(D, P, it)) { this.toast($t('Your bag is full'), $t('Sell or throw something away first'), 1.8); return; }
-      P.gold -= pr; P.shop.items = P.shop.items.filter((x) => x.uid !== pick.uid);
-      saveProfile(P); this.shopSel = { side: 'sell', uid: it.uid }; this.game.sfx('coin'); this.toast($t('Bought {0}', it.name), `−🪙${pr}`, 1.4); this.renderShop();
+    const again = () => this.renderShop(), full = () => this.toast($t('Your bag is full'), $t('Sell something, or put it in the stash'), 1.8); document.querySelector('#shop-body .trade-col').scrollTop = keep;
+    for (const [id, side] of [['shop-secrets', 'secret'], ['shop-buy-grid', 'buy'], ['shop-sell-grid', 'sell']]) $(id).querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side, uid: el.dataset.tuid }; again(); }));
+    this.wireSorts($('shop-body'), again);
+    const on = (id, fn) => { if ($(id)) $(id).addEventListener('click', fn); };
+    on('shop-buy', () => {
+      const pr = buyPrice(D, pick), it = rollItem(D, 1, { base: pick.base, plain: true }); if ((P.gold || 0) < pr) return; if (!bagAdd(D, P, it)) { full(); return; }
+      P.gold -= pr; saveProfile(P); this.shopSel = { side: 'sell', uid: it.uid }; this.game.sfx('coin'); this.toast($t('Bought {0}', it.name), `−🪙${pr}`, 1.4); again();
     });
-    const bs = $('shop-sell'); if (bs) bs.addEventListener('click', () => {
+    on('shop-secret', () => { const p = sec.price, r = buySecret(D, P, sec.item.uid); if (!r.item) { this.toast(r.why, '', 1.8); return; } this.shopSel = { side: 'sell', uid: r.item.uid }; this.game.sfx('levelup'); this.toast($t('It is: {0}!', r.item.name), `${rarityOf(D, r.item.rarity).label} · −🪙${p}`, 3.2); again(); });
+    on('shop-keep', () => { const why = keepSecret(D, P); if (why) { this.toast(why, '', 1.8); return; } this.game.sfx('coin'); this.toast($t('Put aside for you'), '', 1.6); again(); });
+    on('shop-sell', () => {
       const pr = sellPrice(D, pick);
       inv.bag = inv.bag.filter((x) => x.uid !== pick.uid); P.gold = (P.gold || 0) + pr;
-      saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast($t('Sold {0}', pick.name || pick.base), `+🪙${pr}`, 1.4); this.renderShop();
+      saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast($t('Sold {0}', pick.name || pick.base), `+🪙${pr}`, 1.4); again();
     });
-    $('shop-refresh').addEventListener('click', () => {
-      const c = S.refreshCost || 25; if ((P.gold || 0) < c) { this.toast($t('Not enough gold'), '', 1.4); return; }
-      P.gold -= c; merchantStock(D, P, true); saveProfile(P); this.shopSel = null; this.renderShop();
-    });
+  }
+
+  /** v54: the shared stash: what lies in it, every hero on this device can take. */
+  renderStash() {
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), L = stashItems().filter((x) => D.items[x.base]), box = $('stash-body'), cols = box.querySelectorAll('.trade-col'), keep = [...cols].map((c) => c.scrollTop);
+    for (const it of L) it.name = itemName(D, it); const sel = this.stashSel, from = sel && sel.side === 'stash', pick = sel && (from ? L : inv.bag).find((x) => x.uid === sel.uid), worn = pick && !from && this.wornBy(pick.uid);
+    const info = pick ? this.itemCardHtml(pick, `${from && pick.by ? `<div class="muted">${$t('Put in by {0}.', esc(pick.by))}</div>` : ''}${worn ? `<div class="muted">${$t('Worn by {0}: take it off first.', worn === 'you' ? $t('you') : $t('your mercenary'))}</div>` : `<div class="learn-row"><button class="btn primary" id="stash-move">${from ? $t('Take it') : $t('Put it in the stash')}</button></div>`}`)
+      : `<div class="muted">${$t('What you put in here, every hero on this device can take out again. Tap an item to see it; tap it twice to move it at once.')}</div>`;
+    box.innerHTML = `<div class="trade-col"><h3>${$t('Shared stash ({0} / {1})', L.length, STASH_SIZE)}</h3>${this.sortTabs('stashSort')}<div class="trade-grid" id="stash-grid">${this.tradeGrid(this.sorted(L, 'stashSort'), from ? sel.uid : null)}</div></div><div class="trade-col"><h3>${$t('Your bag ({0} / {1})', inv.bag.length, BAG_SIZE)}</h3><div class="trade-grid" id="stash-bag">${this.tradeGrid(inv.bag, sel && !from ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : ''), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
+    box.querySelectorAll('.trade-col').forEach((c, i) => { c.scrollTop = keep[i] || 0; }); const by = new Map(L.map((x) => [x.uid, x.by])); $('stash-grid').querySelectorAll('[data-tuid]').forEach((el) => { const w = by.get(el.dataset.tuid); if (w) { const q = document.createElement('span'); q.className = 'by'; q.textContent = w; el.append(q); } });
+    const move = (side, uid) => { const why = side === 'stash' ? stashTake(D, P, uid) : stashPut(D, P, uid); this.game.sfx(why ? 'warning' : 'click'); if (why) this.toast(why, '', 1.8); else this.stashSel = null; this.renderStash(); };
+    for (const [id, side] of [['stash-grid', 'stash'], ['stash-bag', 'bag']]) $(id).querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { const uid = el.dataset.tuid, t = performance.now(), twice = this.stashTap && this.stashTap.uid === uid && t - this.stashTap.t < 380; this.stashTap = { uid, t }; if (twice) { this.stashTap = null; move(side, uid); return; } this.stashSel = { side, uid }; this.renderStash(); }));
+    this.wireSorts(box, () => this.renderStash()); if ($('stash-move')) $('stash-move').addEventListener('click', () => move(sel.side, sel.uid)); $('stash-gear').onclick = () => { this.heroTab = 'inv'; this.show('hero'); };
   }
 
   /** v42: the wizard sets gems into items: new modifiers, more levels for them and for the item's own bonuses; and takes them off again. */
@@ -1765,6 +1787,7 @@ export class UI {
       (over.per && Object.keys(over.per).length > 1 ? `<span>${$t('Team')}</span><span>${Object.values(over.per).map((q) => $t('{0} (level {1})', esc(q.name), q.level)).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
     $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ` <span class="warn">${$t('(bag full: some were lost)')}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    if (over.newSecret && D.regions.village) $('over-gems').innerHTML += `<span class="gem">🎁 ${$t('The shopkeeper has a new secret item')}</span>`;
     $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? $t('🏠 Back to the village') : $t('Main menu');
     $('over').classList.remove('hidden');
   }

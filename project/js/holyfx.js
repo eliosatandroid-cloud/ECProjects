@@ -40,7 +40,7 @@ export const holyFxMethods = {
     if (!EFFECTS.has(e.k)) return false; const w = this.world, P = e.pid && w.players.get(e.pid), h = P && P.hero, guest = w.remote;
     switch (e.k) {
       case 'crossPlant': {
-        if (guest && h) { h.cross = { mode: 'up', x: e.x, z: e.z, back: e.back }; w.armed(P, false, e.back); h.drawnUntil = 0; }
+        if (guest && h) { h.cross = { mode: 'up', x: e.x, z: e.z, back: e.back }; w.armed(P, false, e.back, !!e.arm); h.drawnUntil = 0; }
         const it = this.data.items[e.item], v = this.heroViewFor(P); (this.crosses || (this.crosses = new Map())).set(e.pid, { x: e.x, z: e.z, face: e.face, r: e.r, model: it ? this.lib.build(it.model) : null, t: 0, fly: false, spin: 0, glow: 1, back: e.back });
         this.bareHands(P, v, e.back); const c = [1, 0.9, 0.6];
         this.breathe(e.x, e.z, 2.6, c, 0.6); this.burst(e.x, 0.3, e.z, [0.8, 0.72, 0.55], 16, 4.5, 0.55, 0.2); this.cloud(e.x, 0.15, e.z, 4, 0.4, { speed: 2.6, r0: 0.1, r1: 0.24, dur: 0.8, c0: [1, 0.97, 0.88], c1: [0.85, 0.8, 0.75], from: 0.25 });
@@ -105,7 +105,7 @@ export const holyFxMethods = {
   /** Her hands (or her back) without the cross. */
   bareHands(P, v, back) {
     const eq = P.equip || {}, D = this.data; v.bare = back ? 'back' : 'hands'; v.drawn = 0;
-    this.lib.attachItem(v.model, 'mainHand', back ? D.items[eq.mainHand] || null : null); this.lib.attachItem(v.model, 'offHand', D.items[eq.offHand] || null); this.lib.attachItem(v.model, 'quiver', back ? null : D.items[eq.quiver] || null); v.eqInfo = equipInfo(D, { mainHand: back ? eq.mainHand : null, offHand: eq.offHand });
+    this.lib.attachItem(v.model, 'mainHand', D.items[eq.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[eq.offHand] || null); this.lib.attachItem(v.model, 'quiver', back ? null : D.items[eq.quiver] || null); v.eqInfo = equipInfo(D, { mainHand: eq.mainHand || null, offHand: eq.offHand }); // (v54: eq.mainHand: what came from her back)
   },
   /** An arm stretched out towards the cross, until it is there. */
   recallPose(P) { const v = P && this.heroViewFor(P), a = this.data.animations.cross_recall; if (v && a) v.act = { anim: a, t: 0, dur: 0.5, hold: true, recall: true }; },

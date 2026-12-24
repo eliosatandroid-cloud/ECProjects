@@ -1,0 +1,168 @@
+{
+ "id": "proj_frost_arrow",
+ "note": "An arrow with a head of ice (v54).",
+ "parts": [
+  {
+   "name": "shaft",
+   "shape": "cylinder",
+   "color": "#7fa9c4",
+   "radiusTop": 0.02,
+   "radiusBottom": 0.02,
+   "height": 0.85,
+   "detail": 6,
+   "rot": [
+    0,
+    0,
+    -90
+   ]
+  },
+  {
+   "name": "fletchA",
+   "pos": [
+    -0.33,
+    0.045,
+    0
+   ],
+   "shape": "box",
+   "color": "#f2fbff",
+   "size": [
+    0.2,
+    0.09,
+    0.01
+   ]
+  },
+  {
+   "name": "fletchB",
+   "pos": [
+    -0.33,
+    -0.045,
+    0
+   ],
+   "shape": "box",
+   "color": "#f2fbff",
+   "size": [
+    0.2,
+    0.09,
+    0.01
+   ]
+  },
+  {
+   "name": "fletchC",
+   "pos": [
+    -0.33,
+    0,
+    0.045
+   ],
+   "shape": "box",
+   "color": "#a9defa",
+   "size": [
+    0.2,
+    0.01,
+    0.09
+   ]
+  },
+  {
+   "name": "fletchD",
+   "pos": [
+    -0.33,
+    0,
+    -0.045
+   ],
+   "shape": "box",
+   "color": "#a9defa",
+   "size": [
+    0.2,
+    0.01,
+    0.09
+   ]
+  },
+  {
+   "name": "head",
+   "pos": [
+    0.5,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#e9fbff",
+   "radius": 1,
+   "scale": [
+    0.24,
+    0.085,
+    0.085
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "glow": 0.55
+  },
+  {
+   "name": "ice1",
+   "pos": [
+    0.34,
+    0.05,
+    0.02
+   ],
+   "shape": "octa",
+   "color": "#8fdcff",
+   "radius": 1,
+   "scale": [
+    0.13,
+    0.04,
+    0.04
+   ],
+   "rot": [
+    0,
+    0,
+    139.3987
+   ],
+   "glow": 0.6
+  },
+  {
+   "name": "ice2",
+   "pos": [
+    0.34,
+    -0.05,
+    0.03
+   ],
+   "shape": "octa",
+   "color": "#8fdcff",
+   "radius": 1,
+   "scale": [
+    0.13,
+    0.04,
+    0.04
+   ],
+   "rot": [
+    0,
+    0,
+    -139.3987
+   ],
+   "glow": 0.6
+  },
+  {
+   "name": "ice3",
+   "pos": [
+    0.32,
+    0,
+    -0.06
+   ],
+   "shape": "octa",
+   "color": "#c9f2ff",
+   "radius": 1,
+   "scale": [
+    0.12,
+    0.04,
+    0.04
+   ],
+   "rot": [
+    -60,
+    0,
+    165.9638
+   ],
+   "glow": 0.6
+  }
+ ]
+}

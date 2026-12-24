@@ -2,7 +2,7 @@
  * Mixed into World.prototype (js/world.js). Numbers live in data/skills/{sanctuary,healing_light,purify,white_fire}.json, data/skilltree/*.json
  * and data/game.json ("monsterCrit", "heroAilments"). */
 import { hitExtras, mastery, typeDamageStat } from './dmg.js';
-import { factor, heroStats, critOf } from './profile.js';
+import { factor, heroStats, heroAttack, onTheBack, critOf } from './profile.js';
 
 export const AILMENTS = ['burn', 'poison', 'chill', 'shock', 'weak'];
 
@@ -111,7 +111,7 @@ export const holyMethods = {
       const C = h.cross; if (!C || C.mode !== 'plant') return; if (h.dead) { h.cross = null; return; }
       let x = h.x + Math.cos(h.face) * (sk.ahead || 0.95), z = h.z + Math.sin(h.face) * (sk.ahead || 0.95); if (!this.inGrid(this.tileOf(x), this.tileOf(z)) || this.solid(this.tileOf(x), this.tileOf(z)) || !this.sameLevel(x, z, h.x, h.z)) { x = h.x; z = h.z; }
       Object.assign(C, { mode: 'up', x, z, face: h.face, tick: sk.pulse || 1, at: this.t }); this.armed(P, false, back); h.drawnUntil = 0;
-      this.emit({ k: 'crossPlant', pid: P.pid, x, z, face: h.face, back, r: this.crossReach(P, sk), item: this.crossItem(P, back) });
+      this.emit({ k: 'crossPlant', pid: P.pid, x, z, face: h.face, back, arm: P.bareArm, r: this.crossReach(P, sk), item: this.crossItem(P, back) });
     } });
   },
   /** Which cross it is (the item's id), for the picture of it. */
@@ -123,13 +123,16 @@ export const holyMethods = {
   crossRegen(P) { const sk = this.data.skills[P.moveSkill] || {}, s = sk.regenSlow || 0; return 1 - Math.max(Math.min(s, sk.regenSlowLeast || 0), s - this.skillMod(P, sk, 'breath')); },
 
   /** Her hands without the cross (on: false), and with it again. She fights with bare hands meanwhile, and what the cross gave her is gone with it. */
-  armed(P, on, back) {
-    if (on) { P.bareProfile = null; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
-    if (P.bareProfile) return; const inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }; delete eq[back ? 'quiver' : 'mainHand'];
+  armed(P, on, back, arm = this.backArm(P, back)) {
+    if (on) { P.bareProfile = null; P.bareArm = false; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; P.backSk = P.fullBackSk; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
+    if (P.bareProfile) return; const inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }; delete eq[back ? 'quiver' : 'mainHand']; P.bareArm = !!arm; if (arm) { eq.mainHand = eq.quiver; delete eq.quiver; } // (v54: what she carries on her back comes into her hands)
     P.bareProfile = { ...P.profile, inventory: { ...inv, equip: eq } }; if (back) return; // (one from her back: her hands keep what they hold)
     const S = heroStats(this.data, P.bareProfile, P.classId); for (const k of ['maxHp', 'maxMana', 'cavernHp', 'cavernRegen', 'pickupRadius']) S[k] = P.stats[k]; // (health, mana and the camp stay as they are)
-    P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.stats = S; P.equip = { ...P.equip }; delete P.equip.mainHand; if (this.data.skills.bare_hands && !this.remote) P.attack = 'bare_hands';
+    P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.stats = S; P.equip = { ...P.equip }; delete P.equip.mainHand; P.fullBackSk = P.backSk;
+    if (arm) { P.equip.mainHand = P.equip.quiver; delete P.equip.quiver; P.backSk = new Set(); if (!this.remote) P.attack = heroAttack(this.data, P.bareProfile, P.classId); } else if (this.data.skills.bare_hands && !this.remote) P.attack = 'bare_hands';
   },
+  /** v54: is there a weapon on her back that she can fight with while the great cross stands? A setting (Gameplay) can turn that off; a guest's comes with its profile. */
+  backArm(P, back) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.equip || {}).quiver]; return !back && on !== false && onTheBack(it) && !!it.attack; },
   /** What this hero holds right now, for "needs a ..." (see weaponNeed). */
   gearOf(P) { return P.bareProfile || P.profile; },
 

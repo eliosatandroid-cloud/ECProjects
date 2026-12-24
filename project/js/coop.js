@@ -10,10 +10,10 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, aura2: P.aura2 || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, aura2: P.aura2 || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, backArm: (P.settings || {}).backArm !== false, free: { hero: 0, towers: 0 } }; }
 
 /** Events that are only for show: the first to go when a connection is choked. */
-const COSMETIC = new Set(['hit', 'shot', 'boom', 'swing', 'zap', 'matk', 'minionAtk', 'spikes', 'puff', 'status', 'drop', 'mark', 'streak', 'fizzle', 'towerHit']);
+const COSMETIC = new Set(['hit', 'shot', 'boom', 'swing', 'zap', 'matk', 'minionAtk', 'spikes', 'puff', 'status', 'drop', 'mark', 'streak', 'fizzle', 'towerHit', 'mercFx']);
 
 /* ================================================================ host */
 
@@ -199,7 +199,7 @@ export class HostSession {
     { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? toEnglish(ws.cur.pattern) : '', nx: ws.next ? { w: ws.next.wave, p: toEnglish(ws.next.pattern), b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
     put('bf', w.buff ? { n: toEnglish(w.buff.name), c: w.buff.color, u: r2(w.buff.until) } : null);
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? [h.aura, h.aura2].filter(Boolean).join() : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
-    put('mi', [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), Math.round(m.maxHp), m.decoy ? 1 : 0, m.classId || 0, m.r, m.name || 0, m.singing ? r1(m.songR || 9) : 0]), [...w.minions.values()].map((m) => [m.id, Math.round(m.maxHp), m.singing ? 1 : 0, r1(m.songR || 0)]));
+    put('mi', [...w.minions.values()].map((m) => [m.id, m.owner, m.kind, r2(m.x), r2(m.z), Math.round(m.maxHp), m.decoy ? 1 : 0, m.classId || 0, m.r, m.name || 0, m.singing ? r1(m.songR || 9) : 0, m.singing || 0]), [...w.minions.values()].map((m) => [m.id, Math.round(m.maxHp), m.singing || 0, r1(m.songR || 0)]));
     put('me', { g: Math.floor(P.run.gold), st: P.run.stones, gm: P.run.gems, k: P.run.kills, ac: P.attack, au: [P.auraId, P.auraId2].filter(Boolean).join() || 0, mm: Math.round(P.hero.maxMana), lc: P.lvChoice || null, lt: P.lvTaken || [] });
     put('tc', Object.fromEntries([...w.players.values()].filter((Q) => Q.towerCards).map((Q) => [Q.pid, Q.towerCards]))); // v37: level-up cards for towers (everyone's: a guest works out every tower himself)
     { // recharge times count down over there too: news only when one starts, jumps or ends early
@@ -354,7 +354,7 @@ export class ClientSession {
     }
     if (r.mi) {
       const keep = new Map();
-      for (const [id, owner, kind, x, z, maxHp, decoy, cls, rr, nm, song] of r.mi) { const m = w.minions.get(id) || { id, x, z, face: 0, hp: maxHp, sm: [] }; Object.assign(m, { owner, kind, maxHp, decoy: !!decoy, classId: cls || null, r: rr || 0.4, name: nm || null, merc: String(kind).startsWith('merc:'), singing: song ? 'song' : '', songR: song || 0 }); keep.set(id, m); }
+      for (const [id, owner, kind, x, z, maxHp, decoy, cls, rr, nm, song, keys] of r.mi) { const m = w.minions.get(id) || { id, x, z, face: 0, hp: maxHp, sm: [] }; Object.assign(m, { owner, kind, maxHp, decoy: !!decoy, classId: cls || null, r: rr || 0.4, name: nm || null, merc: String(kind).startsWith('merc:'), singing: song ? keys || 'song' : '', songR: song || 0 }); keep.set(id, m); }
       w.minions = keep;
     }
     if (r.me) { const R = w.run, m = r.me; R.gold = m.g; R.stones = m.st; R.gems = m.gm || {}; R.kills = m.k; if (m.ac) w.P.attack = m.ac; { const [a1, a2] = m.au ? String(m.au).split(',') : []; w.hero.auraId = a1 || null; w.hero.auraId2 = a2 || null; } w.hero.maxMana = m.mm; w.lvMe = m.lc || null; w.lvTakenMe = m.lt || []; }

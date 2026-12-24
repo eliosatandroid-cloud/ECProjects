@@ -78,6 +78,51 @@
       "width": 0.1,
       "spread": 0.28,
       "embers": 1
+    },
+    "proj_frost_arrow": {
+      "color": "#bfeeff",
+      "alpha": 0.65,
+      "every": 0.03,
+      "length": [
+        0.7,
+        2.6
+      ],
+      "life": [
+        0.14,
+        0.34
+      ],
+      "width": 0.055,
+      "spread": 0.2
+    },
+    "proj_venom_arrow": {
+      "color": "#c9ff8a",
+      "alpha": 0.6,
+      "every": 0.03,
+      "length": [
+        0.7,
+        2.6
+      ],
+      "life": [
+        0.14,
+        0.34
+      ],
+      "width": 0.055,
+      "spread": 0.2
+    },
+    "proj_holy_bolt": {
+      "color": "#ffe6a0",
+      "alpha": 0.5,
+      "every": 0.05,
+      "length": [
+        0.5,
+        1.4
+      ],
+      "life": [
+        0.12,
+        0.24
+      ],
+      "width": 0.05,
+      "spread": 0.12
     }
   },
   "heal": {

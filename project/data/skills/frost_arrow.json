@@ -11,7 +11,7 @@
  "radius": 0.25,
  "color": "#9fe3ff",
  "size": 0.15,
- "model": "proj_arrow",
+ "model": "proj_frost_arrow",
  "anim": [
   "draw_bow"
  ],

@@ -597,6 +597,11 @@ body.village .vprompt.hidden { display: none; }
 .trade-item small { font-size: 10px; text-align: center; line-height: 1.05; } .trade-item .price { position: absolute; bottom: 2px; right: 4px; font-size: 10px; color: #ffd56a; font-weight: 700; }
 .trade-item.sel { outline: 2px solid #fff; } .trade-item.eq { opacity: 0.45; }
 .trade-info { width: min(320px, 36vw); background: rgba(16, 19, 28, 0.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow: auto; }
+.trade-tabs { display: flex; flex-wrap: wrap; gap: 5px; } .trade-tabs .btn.on { border-color: var(--gold); background: rgba(240, 184, 78, 0.22); }
+.trade-item.secret { background: radial-gradient(circle at 50% 42%, rgba(150, 96, 230, 0.55), rgba(24, 14, 44, 0.9) 72%); border-color: #b98cff; box-shadow: 0 0 12px rgba(160, 110, 255, 0.35); }
+.trade-item.secret .ic { font-size: 30px; } .trade-item.secret.kept { border-style: dashed; box-shadow: none; } .secret-card { text-align: center; } .secret-card .big { font-size: 52px; line-height: 1.2; } .secret-card p { font-style: italic; color: #e6d9ff; }
+.trade-item .by { position: absolute; top: 2px; left: 4px; right: 4px; font-size: 9px; color: #a9d4ff; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.secret-card .learn-row { margin-bottom: 8px; }
 .trade-info .inv-pic { height: 90px; display: flex; justify-content: center; } .trade-info .inv-pic img { height: 100%; }
 .merc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .merc-card { background: rgba(16, 19, 28, 0.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }

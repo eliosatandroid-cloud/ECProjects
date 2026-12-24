@@ -13,7 +13,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },
@@ -78,7 +78,7 @@ export function peekSave(id) { const p = ls.get(SAVE_PREFIX + id); return p && t
 export function heroSaves(p) {
   saveProfile(p); const S = saveList(), heroes = [];
   for (const e of S.list) { const d = e.id === p.saveId ? p : peekSave(e.id); if (d && d.name) heroes.push({ id: e.id, name: d.name, classId: d.classId, created: e.created, last: e.last, data: { ...d, settings: undefined } }); }
-  return { current: S.current, heroes, settings: p.settings };
+  return { current: S.current, heroes, settings: p.settings, stash: stashItems() }; // (v54: the shared stash goes with them)
 }
 /**
  * v46: puts the heroes of a save file on this device. replace: they take the place of everything here, settings too; else they come beside the
@@ -101,8 +101,11 @@ export function addSaves(g, replace, p) {
   if (!ls.set(SAVES_KEY, { current, list })) { for (const w of wrote) ls.del(SAVE_PREFIX + w); return null; }
   for (const e of gone) ls.del(SAVE_PREFIX + e.id);
   if (replace && g.settings && typeof g.settings === 'object') ls.set(SETTINGS_KEY, g.settings);
+  let stash = 0; if (Array.isArray(g.stash)) { // v54: the stash: takes the place of the one here, or what is not in it yet comes to it (a file from before v54 has none: nothing changes)
+    const here = replace ? [] : stashItems(), more = g.stash.filter((x) => x && x.base && x.uid && !here.some((y) => y.uid === x.uid)).slice(0, STASH_SIZE - here.length); if ((replace || more.length) && ls.set(STASH_KEY, { items: [...here, ...more] })) stash = more.length;
+  }
   if (gone.length) locked = true;
-  return { added: fresh.length, same, reload: gone.length > 0 };
+  return { added: fresh.length, same, stash, reload: gone.length > 0 };
 }
 
 export function loadProfile() {
@@ -376,7 +379,7 @@ export const EQUIP_SLOTS = [['mainHand', $n('Main hand'), ['mainHand']], ['offHa
   ['ring1', $n('Ring'), ['ring']], ['ring2', $n('Ring'), ['ring']], ['charm1', $n('Charm'), ['charm']], ['charm2', $n('Charm'), ['charm']], ['charm3', $n('Charm'), ['charm']]];
 export const BAG_SIZE = 40;
 
-/** Make sure the save has an inventory: the class's starting gear (equipped) and one plain weapon of every kind to try. */
+/** Make sure the save has an inventory: the class's starting gear, equipped (v54: and nothing else; the shopkeeper sells the rest). */
 export function ensureInventory(data, profile) {
   if (profile.inventory && Array.isArray(profile.inventory.bag)) {
     const inv = profile.inventory; // v7 -> v8: rings and charms got numbered slots
@@ -394,8 +397,6 @@ export function ensureInventory(data, profile) {
   const inv = { bag: [], equip: {}, next: 1, gems: 1 };
   const add = (base) => { const uid = 'i' + inv.next++; inv.bag.push({ uid, base }); return uid; };
   for (const [slot, base] of Object.entries((cls && cls.items) || {})) if (data.items[base]) inv.equip[slot] = add(base);
-  const have = new Set(Object.values((cls && cls.items) || {}));
-  for (const it of Object.values(data.items)) if (it.attack && (it.minDropLevel || 1) <= 1 && !have.has(it.id)) add(it.id);
   profile.inventory = inv;
   return inv;
 }
@@ -464,7 +465,7 @@ export function itemName(data, it) {
   return $t('{0} {1} {2}', pre, b ? b.name : it.base, suf).replace(/ +/g, ' ').trim(); // (languages may put them in another order)
 }
 /** v45: the names of the hero's items in the language chosen now (they are kept with the item). */
-export function renameItems(data, p) { for (const it of [...((p.inventory || {}).bag || []), ...((p.shop || {}).items || (p.shop || {}).stock || [])]) if (it && data.items[it.base]) it.name = itemName(data, it); }
+export function renameItems(data, p) { for (const it of [...((p.inventory || {}).bag || []), ...((p.shop || {}).kept || []).map((x) => x.item), ((p.shop || {}).secret || {}).item]) if (it && data.items[it.base]) it.name = itemName(data, it); }
 /** Its name and colour again, after a change. */
 export function refreshItem(data, it) {
   const n = Object.values(itemLevels(data, it)).reduce((a, b) => a + b, 0); it.rarity = rarityKeys(data)[0];
@@ -546,27 +547,70 @@ export function purify(data, P, it, gem, what = 'mods') {
 }
 /** The highest difficulty the hero has got anywhere on (what the merchant stocks for). */
 export function bestDifficulty(profile) { let d = 1; for (const [k, w] of Object.entries(profile.best || {})) if (w > 0) d = Math.max(d, +k.split(':')[1] || 1); return d; }
-/** How valuable an item is (shop prices): 1, and 1 for every gem in it. */
-export function itemPoints(data, it) { return 1 + itemGems(data, it); }
-export function buyPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.round((S.base ?? 40) + (S.perPoint ?? 30) * itemPoints(data, it)); }
-export function sellPrice(data, it) { const S = (data.game.items || {}).merchant || {}; return Math.max(1, Math.round(buyPrice(data, it) * (S.sellShare ?? 0.3))); }
+/* ------------------------------------------------- the shopkeeper (v54): all plain gear, always, and one secret item a day */
+
+const shopRules = (data) => (data.game.items || {}).merchant || {};
+/** What a thing costs: by the wave its kind is first found at, and more for every gem in it. */
+export function buyPrice(data, it, perGem) { const S = shopRules(data), b = data.items[it.base] || {}; return Math.round((S.base ?? 45) + (S.perLevel ?? 15) * Math.pow(b.minDropLevel || 1, S.levelPower ?? 1.4) + (perGem ?? S.perGem ?? 30) * itemGems(data, it)); }
+export function sellPrice(data, it) { return Math.max(1, Math.round(buyPrice(data, it) * (shopRules(data).sellShare ?? 0.3))); }
+/** Every piece of gear, completely plain, cheapest first ("noShop": true in the item's file keeps one out). Always the same list. */
+export function plainStock(data) {
+  return Object.values(data.items).filter((b) => b.slot && !b.noShop).map((b) => refreshItem(data, { uid: 'p_' + b.id, base: b.id, ilvl: 1, mods: [] })).sort((x, y) => buyPrice(data, x) - buyPrice(data, y));
+}
+/** The day at home: it changes after every mission that got past the wave 10 boss ("secret.wave"). Returns true when it did. */
+export function shopNight(data, profile, over) { if (!((over.bossWave || 0) >= ((shopRules(data).secret || {}).wave || 10))) return false; profile.shopDay = (profile.shopDay || 0) + 1; return true; }
+/** The shop as it is today: { day, secret: { item, price } or null when it is sold, kept: [{ item, price }] put aside for the hero }. */
+export function shopToday(data, profile) {
+  const day = profile.shopDay || 0, old = profile.shop, S = shopRules(data).secret || {}, R = Math.random;
+  if (old && old.day === day && Array.isArray(old.kept)) return old;
+  const T = S.tiers || [[1, 1]], sum = T.reduce((a, t) => a + t[0], 0); let u = R() * sum, k = 0; while (k < T.length - 1 && (u -= T[k][0]) > 0) k++; // how good it is: [how often, difficulty times this]
+  const lvl = Math.max(1, Math.round(((profile.totals || {}).bestWave || 1) / 3 + 1)) + Math.floor(R() * ((S.levelUp ?? 3) + 1)), item = rollItem(data, lvl, { difficulty: Math.max(S.minDifficulty || 8, bestDifficulty(profile)) * T[k][1] });
+  item.uid = 'secret' + day; const v = S.vary ?? 0.1, price = Math.max(5, Math.round((buyPrice(data, item, S.perGem ?? 45) * (1 - v + R() * 2 * v)) / 5) * 5); // (nearly what it is worth: the price is the only hint)
+  profile.shop = { day, secret: { item, price }, kept: (old && Array.isArray(old.kept) && old.kept) || [] };
+  return profile.shop;
+}
+/** What it costs to have the secret item put aside. */
+export function keepPrice(data, price) { const S = shopRules(data).secret || {}; return Math.max(S.keepMin ?? 5, Math.round(price * (S.keepShare ?? 0.05))); }
+/** Put today's secret item aside for a small fee. Returns '' or why not. */
+export function keepSecret(data, profile) {
+  const T = shopToday(data, profile), c = T.secret && keepPrice(data, T.secret.price); if (!T.secret) return $x('It is sold');
+  if (T.kept.length >= ((shopRules(data).secret || {}).keepMax || 3)) return $x('He has no room for more under the counter'); if ((profile.gold || 0) < c) return $x('Not enough gold.');
+  profile.gold -= c; T.kept.push(T.secret); T.secret = null; saveProfile(profile); return '';
+}
+/** Buy a secret item: today's (uid of it) or one that was put aside. Returns { item } or { why }. */
+export function buySecret(data, profile, uid) {
+  const T = shopToday(data, profile), s = T.secret && T.secret.item.uid === uid ? T.secret : T.kept.find((x) => x.item.uid === uid); if (!s) return { why: $x('It is sold') };
+  if ((profile.gold || 0) < s.price) return { why: $x('Not enough gold.') }; const item = JSON.parse(JSON.stringify(s.item)); if (!bagAdd(data, profile, item)) return { why: $x('Your bag is full') };
+  profile.gold -= s.price; if (s === T.secret) T.secret = null; else T.kept = T.kept.filter((x) => x !== s); saveProfile(profile); return { item };
+}
+
+/* ------------------------------------------------- the shared stash (v54): one chest for every hero on this device */
+
+const STASH_KEY = 'towerdefense.stash'; // { items: [item, with "by": who put it in] }
+export const STASH_SIZE = 120;
+/** Read from the browser every time: another tab, or another hero, may have been at it. */
+export function stashItems() { const S = ls.get(STASH_KEY); return S && Array.isArray(S.items) ? S.items.filter((x) => x && x.base && x.uid) : []; }
+const stashUid = () => 'x' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+/** From the bag into the stash. Returns '' or why not. */
+export function stashPut(data, profile, uid) {
+  const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), L = stashItems(); if (!it) return $x('Unknown item');
+  if (Object.values(inv.equip).includes(uid) || mercWears(profile, uid)) return $x('Take it off first'); if (L.length >= STASH_SIZE) return $x('The stash is full');
+  if (!ls.set(STASH_KEY, { items: [...L, { ...it, uid: stashUid(), by: profile.name || '' }] })) return $x('The browser has no room to keep it');
+  inv.bag = inv.bag.filter((x) => x.uid !== uid); saveProfile(profile); return '';
+}
+/** From the stash into the bag. Returns '' or why not. */
+export function stashTake(data, profile, uid) {
+  const L = stashItems(), it = L.find((x) => x.uid === uid); if (!it) return $x('Another hero has taken it'); const inv = ensureInventory(data, profile);
+  if (inv.bag.length >= BAG_SIZE) return $x('Your bag is full'); const own = { ...it }; delete own.by; refreshItem(data, own); if (!ls.set(STASH_KEY, { items: L.filter((x) => x.uid !== uid) })) return $x('The browser has no room to keep it');
+  bagAdd(data, profile, own); saveProfile(profile); return '';
+}
+
 /** Put a rolled item into the bag (it gets an id). False when the bag is full. */
 export function bagAdd(data, profile, it) {
   const inv = ensureInventory(data, profile);
   if (inv.bag.length >= BAG_SIZE) return false;
   it.uid = 'i' + inv.next++; inv.bag.push(it); return true;
 }
-/** The merchant's stock: rolled for the hero's level of play, refreshed after every battle. */
-export function merchantStock(data, profile, force) {
-  const S = (data.game.items || {}).merchant || {}, runs = (profile.totals || {}).runs || 0;
-  if (!force && profile.shop && profile.shop.runs === runs && Array.isArray(profile.shop.items)) return profile.shop.items;
-  const lvl = Math.max(1, Math.round(((profile.totals || {}).bestWave || 1) / 3 + 1));
-  const items = [];
-  for (let k = 0; k < (S.stock || 8); k++) { const it = rollItem(data, lvl + Math.floor(Math.random() * 2), { difficulty: Math.max(S.minDifficulty || 5, bestDifficulty(profile)) }); if (it) { it.uid = 's' + k + '_' + Date.now().toString(36); items.push(it); } }
-  profile.shop = { runs, items };
-  return items;
-}
-
 /** Room left in the bag. Items found in a run go here (a full bag loses them). */
 export function addItems(data, profile, bases, level = 1, difficulty = 1) {
   const inv = ensureInventory(data, profile), got = [], lost = [];
