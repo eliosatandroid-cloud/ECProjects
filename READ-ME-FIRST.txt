@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v55
+Heroes, Towers, Monsters (HTM) v58.2
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -276,3 +276,37 @@ New in v55, A Place for Everything:
   Sizes, the bag's size and the number of tabs: "items" > "bag" in project/data/game.json. "size" in an item's own file changes just that one.
   Both co-op players need v55.
   Everything in detail: project/DATA_GUIDE.md, "v55 additions".
+
+New in v56, Cold Steel:
+  A second look for the menus and battle panels. Settings > Display > Menu style: Original or Cold Steel. It changes at once.
+  Only looks: rules, saves and co-op are the same as in v55. New file: project/themes.css (written by project/tools/gen_themes.py).
+  Letters: Pirata One, SIL Open Font License (project/tools/fonts).
+  To make Cold Steel the one new players see first: "theme" in DEFAULT_SETTINGS in project/js/profile.js, then build.
+  Everything in detail: project/DATA_GUIDE.md, "v56 additions".
+
+New in v57, Say Cheese:
+  Camera: nearer, and it tilts (two fingers up or down; mouse wheel pressed, or Shift and the wheel; keys T and Y).
+  Photo mode: C, or Pause > Photo mode. The shutter saves a clean PNG, 2560 pixels wide.
+  Gear can be changed during a battle: I, or the backpack above the health potion. New gear shows at once, in the village too.
+  Fixed: the Nun's blows with a second great cross from her back did not hit while the first stood in the ground.
+  Cold Steel has its own icons: project/art/icons/steel (drawn by project/tools/gen_icons_steel.py). The original look keeps the old ones.
+  Both co-op players need v57.
+  Everything in detail: project/DATA_GUIDE.md, "v57 additions".
+
+New in v58, Empty Hands:
+  A new hero, the Monk, with Qi-Burst on his dodge button, and five unarmed skills for every hero with empty hands.
+  Cold Steel is the menu style everybody starts with now. Saves from before change to it once; the look from before is
+  called Vibrant: Settings > Display > Menu style.
+  Two plain bodies for the Model editor: project/data/models/base_male.json and base_female.json. They are not in the game.
+  To change the head: start.bat (or ./start.sh), http://localhost:8080/editor/model-editor.html in Chrome or Edge,
+  Open game folder (the "project" folder), choose base_male, click the head, "Shape it row by row", Save.
+  Both co-op players need v58.
+  Everything in detail: project/DATA_GUIDE.md, "v58 additions".
+
+New in v58.1:
+  The two base bodies were refitted to the concept picture. The game itself is the same as v58.
+  Model editor: "hide" beside a part puts it out of sight while you work (the hair, for example).
+  If you have already changed base_male.json or base_female.json, keep your copy before you replace the project folder.
+
+New in v58.2:
+  Base bodies: shorter necks (most of all on the woman), a straight upper back, the head above the shoulders. The shorts now stay whole when a leg swings. The game itself is the same as v58.

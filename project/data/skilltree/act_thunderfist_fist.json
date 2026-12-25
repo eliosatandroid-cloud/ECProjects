@@ -1,0 +1,33 @@
+{
+ "id": "act_thunderfist_fist",
+ "branch": "thunderfist",
+ "name": "Iron Fist",
+ "icon": "art/icons/set/fist.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_fist",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_thunderfist_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "What the fist itself meets takes 10% more damage per point. Each point: the skill costs 2% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "act_thunderfist_crit"
+ ],
+ "tab": "active"
+}

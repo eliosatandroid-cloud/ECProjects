@@ -365,7 +365,7 @@ export class ModelLibrary {
       for (let v = 0; v + 2 < g.count; v += 3) {
         for (let k = 0; k < 3; k++) { const o = (v + k) * 3, x = g.pos[o], y = g.pos[o + 1], z = g.pos[o + 2]; T[k * 3] = a * x + d * y + q * z + w[12]; T[k * 3 + 1] = b * x + e * y + h * z + w[13]; T[k * 3 + 2] = c * x + f * y + i * z + w[14]; }
         const ux = T[3] - T[0], uy = T[4] - T[1], uz = T[5] - T[2], vx = T[6] - T[0], vy = T[7] - T[1], vz = T[8] - T[2], fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx, l = Math.hypot(fx, fy, fz);
-        if (l < 1e-12 || fy / l < -0.82) continue; // (the view is 35.26 degrees above the ground: cos = 0.8165)
+        if (l < 1e-12 || fy / l < -0.98) continue; // (seen by nobody: the camera never goes lower than 12 degrees)
         if (solids.some((S) => { if (S.n === n) return false; const m = S.inv; for (let k = 0; k < 9; k += 3) { const x = T[k], y = T[k + 1], z = T[k + 2]; if (!S.f(m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14])) return false; } return true; })) continue;
         for (let k = 0; k < 9; k++) G.pos.push(T[k]);
         for (let k = 0; k < 3; k++) {

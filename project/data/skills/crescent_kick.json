@@ -1,0 +1,36 @@
+{
+ "id": "crescent_kick",
+ "name": "Crescent Kick",
+ "icon": "art/icons/skills/crescent_kick.svg",
+ "type": "crescent",
+ "damage": 17,
+ "damageType": "physical",
+ "cooldown": 3.2,
+ "mana": 9,
+ "range": 2.9,
+ "arc": 200,
+ "delay": 0.2,
+ "cast": 0.5,
+ "knockback": 2,
+ "stun": 0.9,
+ "color": "#ffd0a0",
+ "anim": [
+  "crescent_kick"
+ ],
+ "sound": "swing",
+ "critChance": 0.08,
+ "weapon": [
+  "unarmed"
+ ],
+ "active": true,
+ "school": "attack",
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Unarmed",
+  "Melee",
+  "Area",
+  "Stun"
+ ],
+ "description": "A wide kick (needs empty hands) that sweeps half a circle, 2.9 m wide. It always stuns what it hits for 0.9 s and throws it back."
+}

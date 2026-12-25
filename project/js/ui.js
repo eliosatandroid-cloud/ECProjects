@@ -26,6 +26,8 @@ const sorted = (obj) => Object.values(obj).filter((t) => !t.hidden).sort((a, b) 
 export const WORDS = [$n('physical'), $n('fire'), $n('cold'), $n('poison'), $n('arcane'), $n('lightning'), $n('seismic'), $n('Physical'), $n('Fire'), $n('Cold'), $n('Poison'), $n('Arcane'), $n('Lightning'), $n('Seismic'),
   $n('stun'), $n('burn'), $n('chill'), $n('shock'), $n('disrupt'), $n('weaken'), $n('quake'), $n('cavern'), $n('sword'), $n('dagger'), $n('claw'), $n('mace'), $n('hammer'), $n('bow'), $n('staff'), $n('wand'), $n('doll'), $n('torch'), $n('tome'), $n('shield'), $n('instrument'), $n('quiver'),
   $n('Area'), $n('Shield'), $n('Curse'), $n('Song'), $n('Minion'), $n('Projectile'), $n('Nova'), $n('Melee'), $n('Hammer'), $n('Spell'), $n('Freeze'), $n('Defence'), $n('Chill'), $n('Towers'), $n('Multi-hit'), $n('Summon'), $n('Claw'), $n('Wound'), $n('Duration'), $n('Bow'), $n('Buff'), $n('Roar'), $n('Movement'), $n('Dodge'), $n('Stun'), $n('Attack'), $n('Holy'), $n('Heal'), $n('cross')];
+/** v56: how the menus look: the name in themes.css (tools/gen_themes.py); 'original' (shown as Vibrant) is style.css alone. */
+export const THEMES = [['steel', $n('Cold Steel')], ['original', $n('Vibrant')]];
 const STAT_NAMES = { lightRadius: $n('Light radius'), maxHp: $n('Health'), hpRegen: $n('Health regen /s'), moveSpeed: $n('Move speed'), armour: $n('Armour'), critGuard: $n('less chance for monsters to crit you'), damage: $n('Damage'), attackSpeed: $n('Basic attack speed'), critChance: $n('Crit chance (all)'), critDamage: $n('Crit damage'), maxMana: $n('Mana'), manaRegen: $n('Mana regen /s'), manaOnHit: $n('Mana per attack hit'), manaOnKill: $n('Mana per kill'), manaCost: $n('Basic attack mana cost ×'), attackManaCost: $n('Extra mana per basic attack'), attackDamage: $n('Basic attack damage'), attackRange: $n('Basic attack range'), attackPower: $n('Damage of attacks'), attackCrit: $n('Crit chance of attacks'), attackCritDamage: $n('Crit damage of attacks'), attackArea: $n('Area of attacks'), attackCooldown: $n('Recharge time of attacks'), attackCost: $n('Mana cost of attacks'), basicCrit: $n('Basic attack crit chance'), spellDamage: $n('Spell damage'), spellCrit: $n('Spell crit chance'), spellCritDamage: $n('Spell crit damage'), spellArea: $n('Spell area'), spellCooldown: $n('Spell recharge time'), spellCost: $n('Spell mana cost'), clawSkill: $n('Damage of claw skills'), woundDuration: $n('Wounded duration'), woundPower: $n('Crit chance against wounded'), woundDamage: $n('Damage to wounded'), dodge: $n('Dodge'), dashDistance: $n('Dash distance'), cooldown: $n('Dash cooldown'), pickupRadius: $n('Pick-up radius'), goldFind: $n('Gold find'), stoneFind: $n('Stone find'), gemFind: $n('Gem find'), xpGain: $n('Experience'), startGold: $n('Starting gold'), cavernHp: $n('Cavern health'), cavernRegen: $n('Cavern regen /s') };
 
 const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
@@ -96,6 +98,8 @@ export class UI {
     $('hero-tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; this.heroTab = t.dataset.tab; this.renderHero(); });
     $('resume-btn').addEventListener('click', () => this.game.resume());
     $('pause-settings').addEventListener('click', () => { this.settingsReturn = 'pause'; $('pause').classList.add('hidden'); this.show('settings'); });
+    $('pause-bag').addEventListener('click', () => this.game.openBag()); $('pause-photo').addEventListener('click', () => this.game.openPhoto()); // v57
+    $('bag-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); }); $('bag-btn').addEventListener('click', () => this.game.openBag());
     $('quit-btn').addEventListener('click', () => this.game.quitRun());
     $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false, !!this.game.lastRun.night); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
@@ -144,6 +148,7 @@ export class UI {
   }
 
   show(id) {
+    if (id === 'title' && this.game.bag) { this.game.closeBag(); return; } // (v57)
     if (id === 'title' && this.game.state === 'vmenu') { this.game.backToVillage(); return; } // a Back button over the village goes back to the village (v13)
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     document.body.classList.toggle('menu-open', !!id); // a menu over a paused run hides the HUD
@@ -427,11 +432,11 @@ export class UI {
   /* ------------------------------------------------------------ hero */
 
   renderHero() {
-    this.refreshWallets();
+    this.refreshWallets(); $('hero').querySelector('h2').textContent = !this.game.bag ? $t('Hero') : this.game.mode === 'solo' ? $t('Inventory') : `${$t('Inventory')} · ${$t('Co-op: the game goes on!')}`;
     document.querySelectorAll('#hero-tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === this.heroTab));
     $('hero-class').classList.toggle('hidden', this.heroTab !== 'class');
     $('hero-tree').classList.toggle('hidden', this.heroTab !== 'tree' && this.heroTab !== 'active');
-    $('hero-inv').classList.toggle('hidden', this.heroTab !== 'inv');
+    $('hero-inv').classList.toggle('hidden', this.heroTab !== 'inv'); this.game.syncGear();
     if (this.heroTab === 'class') this.renderClasses();
     else if (this.heroTab === 'inv') this.renderInventory();
     else { if (this.lastHeroTreeTab !== this.heroTab) { this.lastHeroTreeTab = this.heroTab; this.selHeroNode = null; this.heroBranch = null; } this.renderTree('hero'); }
@@ -618,6 +623,7 @@ export class UI {
     $('merc-tab').addEventListener('click', () => { this.mercOpen = !this.mercOpen; $('merc-drawer').classList.toggle('open', this.mercOpen); if (this.mercOpen && md) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); });
     this.fitGrid('inv-bag', keepScroll); this.wireInventory(inv);
     this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
+    this.game.syncGear(); // v57: the hero in the village or on the battlefield wears it at once
     if (this.mercOpen && md) setTimeout(() => { if ($('merc-preview')) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); }, 0);
   }
 
@@ -1031,6 +1037,7 @@ export class UI {
         ['healthBars', $t('Monster health bars'), 'check', '', $t('Bars over hurt monsters.')],
       ]],
       display: [$t('Display'), [
+        ['theme', `🎨 ${$t('Menu style')}`, 'select', THEMES.map(([k, n]) => [k, $t(n)])],
         ['look', $t('Graphics'), 'select', [['comic', $t('Comic')], ['light', $t('Comic light (faster)')], ['classic', $t('Classic (fastest)')]], $t('Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.')],
         ['effects', $t('Effects'), 'select', [['basic', $t('Basic')], ['full', $t('Full')]], $t('Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.')],
         ['lines', $t('Comic outlines'), 'select', [['off', $t('Off')], ['soft', $t('Soft')], ['normal', $t('Normal')], ['bold', $t('Bold')]]],
@@ -1056,6 +1063,7 @@ export class UI {
       controls: [$t('Controls'), [
         ['gamepad', $t('Controller'), 'check', '', $t('Use a connected game controller (Xbox, PlayStation, Switch Pro and most others).')],
         ['padRumble', $t('Controller vibration'), 'check', '', $t('A short rumble when your hero is hit (where the browser supports it).')],
+        ['tilt', $t('Tilt the camera'), 'check', '', $t('Two fingers up or down (apart or together: zoom). Mouse: hold the wheel and move, or Shift and the wheel. Keys: see below.')],
         ['padDeadzone', $t('Stick dead zone'), 'select', [[0.1, $t('Small')], [0.2, $t('Normal')], [0.3, $t('Large')]]],
       ]],
       saves: [`💾 ${$t('Saved game')}`, []],
@@ -1366,11 +1374,9 @@ export class UI {
 
   /* ------------------------------------------------------------ HUD */
 
-  hudStart(w) {
-    $('hud').classList.remove('hidden');
-    const D = this.data;
-    this.ring.reset(); const known = (w.P.actives || []).length; document.querySelector('.ring-dots').classList.toggle('hidden', known <= 3);
-    if (known > 3 && !this.P.settings.ringTold && !w.village) { this.P.settings.ringTold = true; saveProfile(this.P); setTimeout(() => this.toast($t('Six skills'), document.body.classList.contains('touch') ? $t('Swipe the skill buttons: they turn like a ring and show the next three.') : $t('Keys 1-6, or roll the mouse wheel over the skill buttons to turn the ring.'), 5), 3500); }
+  /** The skill buttons and the attack: when a battle starts, and when other gear is put on (v57). */
+  hudSkills(w) {
+    const D = this.data; document.querySelector('.ring-dots').classList.toggle('hidden', (w.P.actives || []).length <= 3); this.lastAura = null; this.lastMove = null; this.hudT = 0;
     for (let i = 0; i < 6; i++) {
       const b = $(`skill-${i + 1}`), s = D.skills[(w.P.actives || [])[i]];
       b.classList.toggle('locked', !s);
@@ -1380,6 +1386,13 @@ export class UI {
     const atk = D.skills[w.P.attack];
     const can = this.canBlock = w.P.stats && w.P.stats.canBlock > 0; $('attack-ind').classList.toggle('can-block', !!can); this.lastAtk = null; this.lastAtkCost = null; // v43: with Block learned the button is for blocking
     $('attack-ind').title = can ? $t('Block: hold it') : atk ? $t('{0} (automatic): {1}', atk.name, atk.description) : '';
+  }
+
+  hudStart(w) {
+    $('hud').classList.remove('hidden');
+    this.ring.reset(); const known = (w.P.actives || []).length; document.querySelector('.ring-dots').classList.toggle('hidden', known <= 3);
+    if (known > 3 && !this.P.settings.ringTold && !w.village) { this.P.settings.ringTold = true; saveProfile(this.P); setTimeout(() => this.toast($t('Six skills'), document.body.classList.contains('touch') ? $t('Swipe the skill buttons: they turn like a ring and show the next three.') : $t('Keys 1-6, or roll the mouse wheel over the skill buttons to turn the ring.'), 5), 3500); }
+    this.hudSkills(w);
     this.closePanel();
     $('build-hint').style.opacity = 1;
     $('hud-name').textContent = this.P.name || '';
@@ -1389,7 +1402,7 @@ export class UI {
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
     $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
-    $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v'); $('stance-btn').querySelector('.key').textContent = kn(K.stance || 'g');
+    $('bag-btn').querySelector('.key').textContent = kn(K.bag); $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v'); $('stance-btn').querySelector('.key').textContent = kn(K.stance || 'g');
         for (let i = 1; i <= 6; i++) { const b = $('skill-' + i); b.querySelector('.key').textContent = kn(K['skill' + i]); b.dataset.over = ''; delete b.dataset.keyTxt; }
     this.hintTimer = 12;
     this.hudT = 0;

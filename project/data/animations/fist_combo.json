@@ -1,0 +1,107 @@
+{
+ "id": "fist_combo",
+ "name": "Flowing Fists",
+ "description": "v58: the three blows that follow each other (\"combo\"). Its own movement is only used where combos are not.",
+ "duration": 0.45,
+ "combo": [
+  "fist_right",
+  "palm_left",
+  "kick_low"
+ ],
+ "tracks": {
+  "armR": [
+   {
+    "t": 0,
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "t": 0.3,
+    "rot": [
+     0,
+     14,
+     88
+    ]
+   },
+   {
+    "t": 0.6,
+    "rot": [
+     0,
+     12,
+     80
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "elbowR": [
+   {
+    "t": 0,
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   {
+    "t": 0.3,
+    "rot": [
+     0,
+     0,
+     4
+    ]
+   },
+   {
+    "t": 0.6,
+    "rot": [
+     0,
+     0,
+     20
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   }
+  ],
+  "root": [
+   {
+    "t": 0,
+    "rot": [
+     0,
+     -20,
+     0
+    ]
+   },
+   {
+    "t": 0.3,
+    "rot": [
+     0,
+     26,
+     -8
+    ]
+   },
+   {
+    "t": 1,
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ }
+}

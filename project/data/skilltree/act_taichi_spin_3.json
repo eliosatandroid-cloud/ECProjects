@@ -1,0 +1,28 @@
+{
+ "id": "act_taichi_spin_3",
+ "branch": "taichi_spin",
+ "name": "Wide Circle",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_taichi_spin_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The circle grows 6% per point.",
+ "maxPoints": 15,
+ "requires": [
+  "act_taichi_spin"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,41 @@
+{
+ "id": "monk",
+ "order": 10,
+ "name": "Monk",
+ "title": "Empty hands",
+ "model": "hero_monk",
+ "description": "Fights with fists, palms and kicks, best with nothing in his hands. Qi-Burst floods him with energy: his mana streams back and his quick skills follow each other without a pause.",
+ "basic": "flowing_fists",
+ "items": {},
+ "stats": {
+  "maxHp": 175,
+  "hpRegen": 2.4,
+  "moveSpeed": 5.9,
+  "armour": 5,
+  "critChance": 0.03,
+  "maxMana": 80,
+  "manaRegen": 4.6
+ },
+ "bonus": {
+  "name": "Empty Hands",
+  "icon": "art/icons/set/fist.svg",
+  "text": "With nothing in your hands: 30% more damage, 10% faster basic attacks and 8 armour.",
+  "unarmed": [
+   {
+    "stat": "damage",
+    "mode": "mult",
+    "value": 0.3
+   },
+   {
+    "stat": "attackSpeed",
+    "mode": "mult",
+    "value": 0.1
+   },
+   {
+    "stat": "armour",
+    "mode": "add",
+    "value": 8
+   }
+  ]
+ }
+}

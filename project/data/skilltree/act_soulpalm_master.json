@@ -1,0 +1,34 @@
+{
+ "id": "act_soulpalm_master",
+ "branch": "soulpalm",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_soulpalm_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_soulpalm_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_soulpalm_critdmg",
+  "act_soulpalm_echo",
+  "act_soulpalm_pierce"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,28 @@
+{
+ "id": "act_crescent_kick_rhythm",
+ "branch": "crescent_kick",
+ "name": "Rhythm",
+ "icon": "art/icons/set/drum.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_crescent_kick_rhythm",
+   "mode": "add",
+   "perPoint": 0.015
+  }
+ ],
+ "description": "Every monster it hits takes 0.015 s off the recharge of your other skills per point, for four monsters at most (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_crescent_kick_focus"
+ ],
+ "tab": "active"
+}

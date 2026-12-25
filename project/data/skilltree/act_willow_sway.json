@@ -1,0 +1,20 @@
+{
+ "id": "act_willow_sway",
+ "branch": "willow_sway",
+ "name": "Willow Sway",
+ "icon": "art/icons/skills/willow_sway.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Willow Sway: lean back (needs empty hands): for 0.75 s nothing hurts you, and a monster whose blow would have hit you gets the answer at once: a lunge and a strong strike that always wounds.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "willow_sway"
+}

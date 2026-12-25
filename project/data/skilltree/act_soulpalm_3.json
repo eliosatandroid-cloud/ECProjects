@@ -1,0 +1,28 @@
+{
+ "id": "act_soulpalm_3",
+ "branch": "soulpalm",
+ "name": "Long Arm",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_soulpalm_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The palm reaches 6% further per point, and its arc grows a little wider.",
+ "maxPoints": 15,
+ "requires": [
+  "act_soulpalm"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "act_thunderfist_chain",
+ "branch": "thunderfist",
+ "name": "Leaping Spark",
+ "icon": "art/icons/set/chain.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_chain",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_thunderfist_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+10% chance per point that the lightning leaps on from each monster to another, half as strong. Each point: the skill costs 2% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "act_thunderfist_ailment"
+ ],
+ "tab": "active"
+}

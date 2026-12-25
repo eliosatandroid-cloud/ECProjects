@@ -1,0 +1,29 @@
+{
+ "id": "qi_burst",
+ "name": "Qi-Burst",
+ "icon": "art/icons/skills/qi_burst.svg",
+ "type": "qiburst",
+ "movement": "monk",
+ "color": "#ffe27a",
+ "sound": "summon",
+ "anim": [
+  "qi_gather"
+ ],
+ "duration": 10,
+ "cooldown": 22,
+ "longerCooldown": 0.6,
+ "mana": 0,
+ "regen": 1,
+ "haste": 1,
+ "cast": 0.8,
+ "delay": 0.42,
+ "invuln": 0.6,
+ "school": "both",
+ "tags": [
+  "Attack",
+  "Spell",
+  "Dodge",
+  "Duration"
+ ],
+ "description": "Your dodge (Monk). He puts his hands together and shines: for 10 seconds his mana comes back twice as fast and his skills recharge twice as fast. Nothing can hurt him while he gathers it (0.6 s)."
+}

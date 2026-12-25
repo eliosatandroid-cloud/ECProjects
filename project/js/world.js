@@ -1,6 +1,6 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { heroStats, heroAttack, heroActives, heroEquip, weaponNeed, onBack, fromBack, towerTreeMods, factor, learnedAuras, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
+import { weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
@@ -13,6 +13,8 @@ import { blockMethods } from './block.js';
 import { perkMethods } from './perks.js';
 import { foeMethods } from './foes.js';
 import { holyMethods } from './holy.js';
+import { gearMethods } from './gear.js';
+import { monkMethods } from './monk.js';
 import { $x } from './lang.js';
 
 const TAU = Math.PI * 2;
@@ -400,17 +402,8 @@ export class World {
     const HS = this.region.heroStart, c = HS ? { x: HS[0] * this.half, z: HS[1] * this.half, face: 0, half: 0 } : this.cavern, off = c.half + 1.2;
     let n = 0;
     for (const P of this.players.values()) {
-      const st = heroStats(this.data, P.profile, P.classId);
-      P.stats = st;
-      P.equip = heroEquip(this.data, P.profile, P.classId); // what the hero holds (the inventory)
-      P.onBack = onBack(this.data, P.profile, P.classId); // v42: a shield or bow on the back, drawn for its skills
-      P.backSk = new Set(P.onBack ? Object.values(this.data.skills).filter((s) => fromBack(this.data, P.profile, P.classId, s)).map((s) => s.id) : []);
-      P.actives = heroActives(this.data, P.profile, P.classId); // active skills on buttons 1-2 (keys 1-4)
-      P.skills = P.actives;
-      P.attack = heroAttack(this.data, P.profile, P.classId);
-      P.moveSkill = (Object.values(this.data.skills).find((s) => [].concat(s.movement || []).includes(P.classId)) || {}).id || null; // the class's dodge skill
-      { const known = learnedAuras(this.data, P.profile), L = [P.profile.aura, P.profile.aura2].filter((au, i, A) => au && A.indexOf(au) === i && this.data.skills[au] && known.includes(au) && !weaponNeed(this.data, P.profile, P.classId, this.data.skills[au])), two = this.bonusOf(P).auras > 1; P.auraId = (two ? L[0] : L.find((au) => au === P.profile.aura)) || null; P.auraId2 = (two && L[1]) || null; } // (v44: a Bard sings two) // the aura picked in the tree
-      P.auraFx = {}; // the weapon's attack, or the form picked in the Basic Attack branch
+      this.fitHero(P); const st = P.stats; // js/gear.js (v57: and again when gear is changed on the way)
+      P.auraFx = {};
       const a = c.face + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.55; // side by side in front of the cavern
       P.hero = {
         pid: P.pid, x: c.x + Math.cos(a) * off, z: c.z + Math.sin(a) * off, face: c.face, r: 0.4,
@@ -828,7 +821,7 @@ export class World {
     const h = P.hero, st = P.stats, data = this.data;
     if (h.rage && (h.dead || h.rage.until <= this.t)) this.endRage(P); // v29: she shrinks back
     if (h.dead) {
-      this.dropCross(P); h.ail = null;
+      this.dropCross(P); h.ail = null; h.qi = h.sway = null;
       if (this.coop) { // co-op: back at the cavern after a while
         h.respawn -= dt;
         if (h.respawn <= 0) {
@@ -841,7 +834,8 @@ export class World {
       return;
     }
     h.invuln = Math.max(0, h.invuln - dt);
-    for (const k of Object.keys(h.cd)) h.cd[k] = Math.max(0, h.cd[k] - dt);
+    const qi = this.qiOf(h); // v58 (Monk)
+    for (const k of Object.keys(h.cd)) h.cd[k] = Math.max(0, h.cd[k] - dt * this.qiPace(qi, k));
     // regen
     const H = this.G.hero || {};
     const regen = st.hpRegen + (this.t - h.lastHurt > (H.outOfCombatAfter || 4) ? H.regenOutOfCombat || 0 : 0); // catch your breath between fights
@@ -849,7 +843,7 @@ export class World {
     const mcap = this.manaCap(P); h.reserve = h.maxMana - mcap; h.auraId = P.auraId; h.auraId2 = P.auraId2;
     if (h.renew) { if (h.renew.until > this.t) h.hp = Math.min(h.maxHp, h.hp + h.renew.hps * dt); else h.renew = null; } // v49: Lingering Light
     this.updateAil(P, dt);
-    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * (h.cross && h.cross.mode === 'up' ? this.crossRegen(P) : 1) * dt);
+    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * (h.cross && h.cross.mode === 'up' ? this.crossRegen(P) : 1) * (qi ? 1 + qi.regen : 1) * dt);
     if (h.mana > mcap) h.mana = mcap; // an aura's reserve
     if (h.auraOn) { h.mana -= this.auraCost(P).drain * dt; if (h.mana <= 0.05) { h.mana = 0; this.setAura(P, false); this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('Out of mana: the aura fades') }); } }
     const afx = P.auraFx || {};
@@ -1414,6 +1408,7 @@ export class World {
     if (P.backSk && P.backSk.has(sk.id)) this.drawBack(h);
     if (sk.type === 'beastrage') return this.beastRage(P, sk, M);
     if (sk.type === 'sanctuary') { this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound }); return this.sanctuary(P, sk); } // v49 (Nun)
+    if (sk.type === 'qiburst') { this.emit({ k: 'heroAtk', pid: P.pid, skill: sk.id, face: h.face, x: h.x, z: h.z, sound: sk.sound }); return this.qiBurst(P, sk); } // v58 (Monk)
     h.cd.dash = sk.cooldown * factor(mod('cooldown'));
     h.face = Math.atan2(dz, dx);
     const ty = sk.damageType || 'physical';
@@ -1587,7 +1582,7 @@ export class World {
     const pb = h.pbuff && h.pbuff.until > this.t ? h.pbuff : null; // a battle buff from the mana potion
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
     const rg = h.rage && h.rage.until > this.t ? h.rage : null; // v29: Beast Rage: bigger, stronger, slower
-    const as = st.attackSpeed * this.wrathOf(h, 'attackSpeed') * (rg ? 1 + rg.as : 1) * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
+    const as = st.attackSpeed * this.wrathOf(h, 'attackSpeed') * (rg ? 1 + rg.as : 1) * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.qiOf(h) ? 1 + h.qi.as : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
     const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) / (rg ? 1 + rg.as : 1) : (sk.cooldown / as) * factor(M.cd);
     if (isSkill) { h.cd[sk.id] = cd; if (P.backSk && P.backSk.has(sk.id)) this.drawBack(h); } else { h.cd.attack = cd; h.drawnUntil = 0; } // v42: a normal attack: back to the weapon in hand
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
@@ -1637,6 +1632,7 @@ export class World {
       if (ap || ov) { const ce = hit.ce || {}; hit.ce = { ...ce, eff: (ce.eff || 0) + ov, pow: { ...(ce.pow || {}), [ty]: ((ce.pow || {})[ty] || 0) + ap } }; }
       if (vir) { hit.dotMul = 1 + vir; hit.dotFast = 1 + vir * 0.625; }
     }
+    this.qiHit(P, sk, hit, st); // v58
     const vsWound = (sk.vsWounded || 0) + (isSkill ? this.skillMod(P, sk, 'tear') : 0); // Tearing Claws: more damage to wounded monsters
     if (sk.roar && sk.type === 'melee') this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r: sk.range * area, color: sk.color });
     const range = (BW ? BW.range || 1 : 1) * (isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1));
@@ -1646,6 +1642,7 @@ export class World {
       case 'melee': {
         const pulses = (sk.pulses || 1) + (isSkill ? this.rollCount(more) : weak ? 0 : this.rollCount(st.extraHits || 0));
         const arc = Math.min(360, ((BW && BW.arc) || sk.arc || 120) + (isSkill ? 0 : st.attackArc || 0)), splash = isSkill || weak ? 0 : (st.splash || 0) * aArea;
+        const worn = P.equip;
         for (let p = 0; p < pulses; p++) {
           const fire = () => {
             this.emit({ k: 'swing', pid: P.pid, x: h.x, z: h.z, face: h.face, range, arc, color: sk.color, ring: sk.hitEffect === 'ring', skill: sk.id, type: ty, ...(BW ? { heavy: BW.kind || 'swing', sound: sk.sound } : {}) });
@@ -1664,7 +1661,7 @@ export class World {
             // Shockwave: each struck monster bursts around itself (half damage)
             if (splash > 0) for (const e of struck) { const x = e.x, z = e.z; this.emit({ k: 'boom', x, z, r: splash, color: sk.color }); for (const q of this.enemiesNear(x, z, splash)) if (q !== e && Math.hypot(q.x - x, q.z - z) < splash + q.r) this.damageEnemy(q, { ...hit, dmg: hit.dmg * 0.5, kb: 0 }, x, z, { noFx: true }); }
           };
-          if (BW) this.pending.push({ t: this.t + BW.land + p * 0.15, fn: () => { if (!h.dead && !h.cross) fire(); } }); // (not if the cross has left her hands meanwhile)
+          if (BW) this.pending.push({ t: this.t + BW.land + p * 0.15, fn: () => { if (!h.dead && P.equip === worn && !(h.cross && h.cross.mode !== 'up')) fire(); } }); // (not if the weapon has left her hands meanwhile; v57: a second great cross from her back strikes while the first one stands)
           else if (p === 0) fire(); else this.pending.push({ t: this.t + p * (sk.pulseGap || 0.15), fn: fire });
         }
         break;
@@ -1723,6 +1720,11 @@ export class World {
       case 'roar': this.roarBuff(P, sk, area); break;
       case 'wave': this.slamWave(P, sk, hit, area, face); break; // v37
       case 'whitefire': this.whiteFire(P, sk, hit, area); break; // v49
+      case 'thunderfist': this.thunderfist(P, sk, hit, area, face); break; // v58: unarmed
+      case 'soulpalm': this.soulpalm(P, sk, hit, area, face); break;
+      case 'crescent': this.crescentKick(P, sk, hit, area, face); break;
+      case 'taichi': this.taichiSpin(P, sk, hit, area); break;
+      case 'sway': this.willowSway(P, sk, hit); break;
       case 'healnova': this.healingLight(P, sk, area); break;
       case 'cleanse': this.purifyNova(P, sk, area); break;
       case 'counter': this.counterWave(P, sk, hit, area, face); break; // v43
@@ -1783,7 +1785,7 @@ export class World {
     P.lm = P.lm || { dmgTaken: 1 };
     for (const id of ids) {
       const o = this.levelCard(id); if (!o) continue;
-      for (const e of o.stats || []) { if (!(e.stat in st)) st[e.stat] = 0; if (e.mode === 'mult') st[e.stat] *= factor(e.value); else st[e.stat] += e.value; }
+      this.cardStats(st, o);
       if (o.hero && o.hero.dmgTaken) P.lm.dmgTaken *= o.hero.dmgTaken;
       if (o.tower) this.addTowerCard(P, o.tower); // v37: the middle row strengthens this player's towers
       // curses and rewards add up (two +20% health cards give +40%), each total kept within game.json "levelUp.caps"
@@ -1828,10 +1830,11 @@ export class World {
 
   xpNeeded(P = this.P) { const X = (this.G.hero && this.G.hero.xp) || { base: 18, growth: 1.22 }; return X.base * Math.pow(X.growth, P.hero.level - 1); }
 
-  /** by (v49): the monster that did it (its critical hits hurt more and leave ailments), or its crit chance. */
-  damageHero(P, amount, type, x, z, by) {
+  /** by (v49): the monster that did it (its critical hits hurt more and leave ailments), or its crit chance. shot (v58): it came flying. */
+  damageHero(P, amount, type, x, z, by, shot) {
     const h = P.hero;
     if (h.dead || h.invuln > 0 || h.dashT > 0) return;
+    if (this.swaying(h)) { this.swayHit(P, by, shot); return; } // v58
     if (this.immuneTo(P, type)) { if (!(h.immuneAt > this.t - 1.2)) { h.immuneAt = this.t; this.emit({ k: 'immune', pid: P.pid, x: h.x, z: h.z }); } return; }
     const guard = this.inGuard(h, x, z) ? h.block : null; if (guard && this.guardHit(P, amount, x, z)) return; // v43: a perfect block
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // after a dodge skill: guard and dodge
@@ -2160,7 +2163,7 @@ export class World {
   }
 
   hitFriendly(tg, dmg, type, x, z, attacker, ranged) {
-    if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z, attacker); }
+    if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z, attacker, ranged); }
     else if (tg.kind === 'minion') { const m = this.minions.get(tg.id); if (m) this.damageMinion(m, dmg, type); }
     else if (tg.kind === 'cavern') this.damageCavern(dmg, tg.c || this.nearCavern(x, z));
     else { const t = this.towers.get(tg.id); if (t) this.damageTower(t, dmg, type, attacker, ranged); }
@@ -2227,6 +2230,7 @@ export class World {
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1);
     if (!opts.noCrit && hit.src === 'hero' && hit.pid && !hit.merc) { const C = this.players.get(hit.pid); cc = Math.max(critOf(C && C.stats, cc), this.leastCrit(hit.pid)); } // v47: Gambler's Charm; the Harlequin's own least (v44) comes after everything (v48)
+    if (hit.sureCrit) cc += 1; // v58: Taichi Spin: always a crit, and the crit chance is the chance of a double one
     // difficulty: resists being crit (v17); wounded monsters are crit more often (v29)
     const crit = Math.floor(cc) + (Math.random() < cc % 1 ? 1 : 0);
     let base = hit.dmg * (1 + ((hit.critMul || 1.5) - 1) * crit);
@@ -3093,7 +3097,7 @@ export class World {
     const shooter = p.shooter && this.enemies.get(p.shooter);
     if (p.explode) {
       this.emit({ k: 'boom', x: p.x, z: p.z, r: p.explode, color: p.color, small: true });
-      for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < p.explode + h.r) this.damageHero(P, p.dmg, p.type, p.x, p.z, shooter); }
+      for (const P of this.players.values()) { const h = P.hero; if (!h.dead && Math.hypot(h.x - p.x, h.z - p.z) < p.explode + h.r) this.damageHero(P, p.dmg, p.type, p.x, p.z, shooter, true); }
       if (tg.kind !== 'hero') this.hitFriendly(tg, p.dmg, p.type, p.x, p.z, shooter, true);
       return;
     }
@@ -3160,4 +3164,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods);

@@ -1,0 +1,33 @@
+{
+ "id": "act_crescent_kick_stun",
+ "branch": "crescent_kick",
+ "name": "Ringing Ears",
+ "icon": "art/icons/set/stun.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_crescent_kick_stun",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "skill_crescent_kick_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The stun lasts 5% longer per point (up to 15 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 15,
+ "requires": [
+  "act_crescent_kick_crush"
+ ],
+ "tab": "active"
+}

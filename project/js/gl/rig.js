@@ -165,9 +165,9 @@ const ARM0 = { arm: [6, 0, 0], elbow: 14, swing: 1 };
 /** Numbers used where data/motion.json says nothing. */
 const REST = { stand: {}, breathe: {}, walk: {}, main: {}, off: {} };
 
-/** 0: feet planted, only the waist turns. 1: a spin (the whole body turns round, still on its feet). 2: a dive (tilted as a whole). */
+/** 0: feet planted, only the waist turns. 1: a spin (the whole body turns round, still on its feet). 2: a dive (tilted as a whole), or a kick ("free": true, v58: the legs go where their tracks say). */
 function wholeBody(anim, fresh) {
-  if (anim._whole === undefined || fresh) Object.defineProperty(anim, '_whole', { value: (anim.tracks.root || []).reduce((v, k) => Math.max(v, Math.abs(k.rot[2]) > 30 ? 2 : Math.abs(k.rot[1]) > 90 ? 1 : 0), 0), configurable: true });
+  if (anim._whole === undefined || fresh) Object.defineProperty(anim, '_whole', { value: anim.free ? 2 : (anim.tracks.root || []).reduce((v, k) => Math.max(v, Math.abs(k.rot[2]) > 30 ? 2 : Math.abs(k.rot[1]) > 90 ? 1 : 0), 0), configurable: true });
   return anim._whole;
 }
 
@@ -212,6 +212,7 @@ function stanceOf(R, M) {
   R.sMain = pick(M.main, R.main);
   R.sOff = R.off ? pick(M.off, R.off) : R.sMain.free || M.off.none || ARM0;
   const g = (M.gaits && M.gaits[R.gait]) || {}; R.gaitStand = { ...M.stand, ...g.stand }; R.gaitWalk = { ...M.walk, ...g.walk }; // v35: a way of walking of its own ("rig": { "gait": "prowl" } in the model)
+  if (g.main && !R.main && !R.off) { R.sMain = g.main; R.sOff = g.off || g.main; } // v58: empty hands on guard
   R.motion = M;
 }
 

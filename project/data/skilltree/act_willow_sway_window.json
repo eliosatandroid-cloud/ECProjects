@@ -1,0 +1,33 @@
+{
+ "id": "act_willow_sway_window",
+ "branch": "willow_sway",
+ "name": "Long Breath",
+ "icon": "art/icons/set/hourglass.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_window",
+   "mode": "add",
+   "perPoint": 0.04
+  },
+  {
+   "stat": "skill_willow_sway_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "You sway 4% longer per point (up to 15 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 15,
+ "requires": [
+  "act_willow_sway"
+ ],
+ "tab": "active"
+}

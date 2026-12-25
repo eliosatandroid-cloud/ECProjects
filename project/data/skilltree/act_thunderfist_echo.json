@@ -1,0 +1,33 @@
+{
+ "id": "act_thunderfist_echo",
+ "branch": "thunderfist",
+ "name": "Rolling Thunder",
+ "icon": "art/icons/set/storm.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_echo",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "skill_thunderfist_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+8% chance per point of a second punch right after the first, 60% as strong (over 100%: always, and the rest is a chance of a third). Each point: the skill costs 3% more mana.",
+ "maxPoints": 25,
+ "requires": [
+  "act_thunderfist_focus"
+ ],
+ "tab": "active"
+}

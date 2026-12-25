@@ -1,0 +1,28 @@
+{
+ "id": "act_crescent_kick_crush",
+ "branch": "crescent_kick",
+ "name": "Crush",
+ "icon": "art/icons/set/impact.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_crescent_kick_crush",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% damage per point to monsters that were already stunned or frozen (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_crescent_kick_power"
+ ],
+ "tab": "active"
+}

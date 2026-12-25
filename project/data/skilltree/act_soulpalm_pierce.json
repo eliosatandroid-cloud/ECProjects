@@ -1,0 +1,28 @@
+{
+ "id": "act_soulpalm_pierce",
+ "branch": "soulpalm",
+ "name": "Through the Shell",
+ "icon": "art/icons/set/shatter.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_soulpalm_pierce",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The palm ignores 4% of the monster's armour per point (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_soulpalm_seal"
+ ],
+ "tab": "active"
+}

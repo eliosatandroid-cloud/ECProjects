@@ -1,0 +1,31 @@
+{
+ "id": "mv_qi_element",
+ "branch": "qi_burst",
+ "name": "Changing Winds",
+ "icon": "art/icons/set/swirl.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_element",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Every burst carries a random element: your hits deal 3% of their damage more as that type per point (fire, cold, lightning, poison, arcane or seismic).",
+ "requires": [
+  "mv_qi_haste"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

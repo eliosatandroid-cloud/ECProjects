@@ -6,13 +6,15 @@ import { World } from './world.js';
 import { Scene } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
+import { PhotoMode } from './photo.js';
+import { gearSig } from './gear.js';
 import { Preview, ItemIcons } from './preview.js';
 import { Minimap } from './minimap.js';
 import { Gamepads } from './gamepad.js';
 import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import * as Music from './music.js';
-import { iconText } from './icon.js';
+import { iconText, setIconStyle } from './icon.js';
 import { $t, $x, useLang, andList, tips } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +41,8 @@ class Game {
     this.pads = new Gamepads(this); // controllers (v12)
     this.input.onKey = (k, e) => this.key(k, e);
     this.input.onWheel = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
+    this.input.onTilt = (d) => { if (this.state === 'play' && this.profile.settings.tilt !== false) this.scene.tiltBy(d * 1.9); }; // v57
+    this.photo = new PhotoMode(this); this.bag = false; // bag: the inventory is open over a battle (v57)
     this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     await step(0.8); this.preview = new Preview(this.data);
     this.itemIcons = new ItemIcons(this.data);
@@ -90,6 +94,7 @@ class Game {
     const got = this.scene.setLook(S.look || 'comic', S.effects === 'full', S.lines, S.brightness); // v21
     if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast($t('Comic graphics are not available'), $t('This device lacks a feature they need, so Classic is used.'), 4); }
     this.input.keymap = S.keys;
+    document.documentElement.dataset.theme = S.theme || 'steel'; setIconStyle(S.theme); this.scene.signs = S.theme === 'steel' ? '"htm-emblems", ' : ''; // v56: themes.css; v57: and its pictures
     document.documentElement.style.setProperty('--hud-scale', S.hudScale || 1); // bigger or smaller battle buttons (v12)
     this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
   }
@@ -150,8 +155,28 @@ class Game {
     this.state = 'vmenu'; this.input.reset(); this.input.enabled = false;
     this.ui.show(screen);
   }
+  /** v57: gear (or the trees) changed while a world stands ready: the hero there wears it at once. */
+  syncGear() {
+    const w = this.world, P = w && w.P; if (!P || !P.hero || w.over || this.state === 'menu' || !P.sig || P.sig === gearSig(this.data, P.profile, P.classId)) return;
+    w.regear(P); this.scene.redress(P); this.ui.hudSkills(w); if (this.session && this.session.inGame) this.session.gear(P);
+  }
+  /** v57: the inventory during a battle (solo: the battle waits; co-op: it goes on). In the village: the hero's page. */
+  openBag() {
+    const w = this.world; if (this.bag || !w || w.over || (this.state !== 'play' && this.state !== 'paused') || this.ui.lvOpen || this.ui.popOpen) return;
+    $('pause').classList.add('hidden'); this.ui.heroTab = 'inv'; this.ui.invSel = null; if (w.village) { this.state = 'play'; this.openVillageScreen('hero'); return; }
+    this.ui.closePanel(); this.bag = true; this.state = 'paused'; this.input.reset(); document.body.classList.add('bag'); this.ui.show('hero'); this.sfx('click');
+  }
+  closeBag() {
+    if (!this.bag) return; this.syncGear(); this.bag = false; document.body.classList.remove('bag'); this.ui.show(null); if (this.world && !this.world.over) { this.state = 'play'; this.input.enabled = true; } this.last = performance.now();
+  }
+  /** v57: js/photo.js. */
+  openPhoto() {
+    const w = this.world; if (!w || w.over || this.bag || (this.state !== 'play' && this.state !== 'paused')) return;
+    this.ui.closePanel(); if (this.ui.lvOpen) this.ui.closeLevelUp(false); this.state = 'paused'; this.input.reset(); $('pause').classList.add('hidden'); this.photo.open();
+  }
+
   backToVillage() {
-    if (this.state !== 'vmenu') return;
+    if (this.state !== 'vmenu') return; this.syncGear();
     this.ui.show(null);
     this.ui.hudStart(this.world);
     this.state = 'play'; this.input.enabled = true; this.last = performance.now();
@@ -286,7 +311,7 @@ class Game {
   }
 
   finishRun() {
-    const w = this.world, o = w.over, P = this.profile;
+    const w = this.world, o = w.over, P = this.profile; if (this.bag) this.closeBag(); this.photo.close();
     this.state = 'over';
     this.input.enabled = false; this.input.reset();
     this.ui.closePanel();
@@ -345,6 +370,9 @@ class Game {
   }
 
   key(k, e) {
+    if (this.photo.on) return this.photo.key(k);
+    if (this.bag) { if (k === 'escape' || k === this.profile.settings.keys.bag) this.closeBag(); return true; }
+    if (this.state === 'vmenu' && k === this.profile.settings.keys.bag && this.ui.screen === 'hero') { this.backToVillage(); return true; }
     if (this.state === 'play' && this.world && this.world.village && (k === 'f' || k === 'enter')) { this.interact(); return true; }
     if (this.state === 'play' && this.ui.popOpen && (k === 'escape' || k === 'enter' || k === ' ')) { this.ui.closePortals(); return true; }
     if (this.state === 'play' && this.ui.lvOpen) {
@@ -359,6 +387,8 @@ class Game {
       else if (k === K.build) this.toggleBuild();
       else if (k === K.repair) this.repairAll();
       else if (k === (K.map || 'm') || (k === 'tab' && !Object.values(K).includes('tab'))) { this.minimap.cycle(); return true; } // (v53: Tab as well)
+      else if (k === K.bag) this.openBag();
+      else if (k === K.photo) this.openPhoto();
       else if (k === 'escape' && this.ui.panelSel) this.ui.closePanel();
       else if (k === K.pause || k === 'escape') this.pause();
       else if (k === '+' || k === '=') this.scene.zoomBy(1 / 1.1);
@@ -471,12 +501,13 @@ class Game {
       return;
     }
     const coopPaused = this.state === 'paused' && this.mode !== 'solo'; // co-op never stops: the menu is just on top
-    if (this.state !== 'play' && !coopPaused) { sc.frame(0); return; }
+    this.photo.update(dt);
+    if (this.state !== 'play' && !coopPaused) { sc.realDt = dt; sc.frame(0); return; }
     const w = this.world;
     this.autoQuality(dt);
     let inp = { mx: 0, mz: 0, dash: false, skill: [false, false, false, false], autoAttack: this.profile.settings.autoAttack };
     if (!coopPaused) {
-      this.handleTaps();
+      this.handleTaps(); { const q = this.input.keys, K = this.profile.settings.keys, d = (q.has(K.tiltHigh) ? 1 : 0) - (q.has(K.tiltLow) ? 1 : 0); if (d) sc.tiltBy(d * dt * 0.9); } // v57
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
       inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, block: this.input.blocking(), autoAttack: this.profile.settings.autoAttack };
@@ -535,7 +566,7 @@ class Game {
     this.ui.hudUpdate(w, dt);
     if (w.village) this.ui.villagePrompt(this.nearStation());
     this.ui.levelUpdate(w);
-    if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.ui.show(null); this.finishRun(); }
+    if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.photo.close(); if (this.bag) this.closeBag(); this.ui.show(null); this.finishRun(); }
   }
 }
 

@@ -1,0 +1,34 @@
+{
+ "id": "act_thunderfist_master",
+ "branch": "thunderfist",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_thunderfist_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_thunderfist_fist",
+  "act_thunderfist_echo",
+  "act_thunderfist_chain"
+ ],
+ "tab": "active"
+}

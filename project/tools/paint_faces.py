@@ -91,6 +91,7 @@ FACES = {
     'harlequin': dict(skin='#fbdccd', iris=('#3c1023', '#80203f', '#f0607c'), lash='#25100f', brow='#a94c60', dy=-10.5, browdy=-9.5, mouth=-76, nose=-44, chin=-109, blush=.55, warm='#ee8f86', hair=.42),
     # v37: the Engineer and the three mercenaries
     'engineer': dict(skin='#fbdcc8', iris=('#2e1d1a', '#6a4034', '#b98a72'), lash='#231819', brow='#4a332c', brows='firm', dy=-7, browdy=-13, tall=1.08, wide=1.06, iw=19.5, mouth=-72, nose=-40, chin=-106, blush=.26, hair=.36),
+    'monk': dict(skin='#fadac6', iris=('#231a1c', '#56403f', '#a88c86'), lash='#1f1719', brow='#3b2e30', brows='firm', dy=-7, browdy=-11.5, tall=.9, wide=1.02, iw=18, mouth=-75, nose=-42, chin=-112, blush=.08, hair=.36),  # v58
     'merc_bard': dict(skin='#fbdcc8', iris=('#2a2120', '#574a47', '#a59389'), lash='#231819', brow='#4b352e', brows='soft', dy=-8, browdy=-13, tall=1.06, wide=1.05, iw=19.5, hair=.36, mouth=-73, nose=-39, chin=-107, blush=.26),
     'merc_archer': dict(skin='#fbdcc8', iris=('#301c18', '#70422f', '#c98a68'), lash='#231819', brow='#45302a', brows='firm', dy=-10, browdy=-15, tall=1.05, wide=1.05, iw=19.5, mouth=-75, nose=-42, chin=-109, blush=.24),
     'nun': dict(skin='#fde1d3', iris=('#2d2836', '#625874', '#b3a7c8'), lash='#241b20', brow='#b08f5c', brows='thin', dy=-11, browdy=-10, mouth=-76.5, nose=-45, chin=-109, blush=.62, warm='#f0a094', hair=.28),  # v49, v51

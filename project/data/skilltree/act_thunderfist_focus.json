@@ -1,0 +1,27 @@
+{
+ "id": "act_thunderfist_focus",
+ "branch": "thunderfist",
+ "name": "Focus",
+ "icon": "art/icons/set/mana.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_mana",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The skill costs 5% less mana per point (shrinks more and more slowly).",
+ "requires": [
+  "act_thunderfist_haste"
+ ],
+ "tab": "active"
+}

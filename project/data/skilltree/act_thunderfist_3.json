@@ -1,0 +1,28 @@
+{
+ "id": "act_thunderfist_3",
+ "branch": "thunderfist",
+ "name": "Long Shock",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The shock runs 6% further per point, and grows a little wider.",
+ "maxPoints": 15,
+ "requires": [
+  "act_thunderfist"
+ ],
+ "tab": "active"
+}

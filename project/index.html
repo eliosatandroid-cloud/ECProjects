@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="steel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -14,6 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -204,6 +205,7 @@
   <div class="team hidden" id="hud-team"></div>
   <button class="minimap-tab hidden" id="minimap-tab" title="Map (tap: small, big, see-through)"><span class="ic" data-pic="pin"></span></button>
   <div class="potions">
+    <button class="pot bag" id="bag-btn" title="Inventory (I)"><span class="ic" data-pic="backpack"></span><small class="key">I</small></button>
     <button class="pot hp" id="pot-hp" title="Health potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="heart"></span><b class="amt"></b><i class="cd"></i><small class="key">Z</small></button>
     <button class="pot mana" id="pot-mana" title="Mana potion: gives what the flask holds (best when full)"><i class="fill"></i><span class="ic" data-pic="mana"></span><b class="amt"></b><i class="cd"></i><small class="key">X</small></button>
   </div>
@@ -240,8 +242,24 @@
   <div id="pause-info" class="muted"></div>
   <button class="btn big primary" id="resume-btn">Resume</button>
   <button class="btn big" id="pause-settings">Settings</button>
+  <div class="row2 pause-row"><button class="btn" id="pause-bag">🎒 Inventory</button><button class="btn" id="pause-photo">📷 Photo mode</button></div>
   <button class="btn big danger" id="quit-btn">End run (keep gems)</button>
 </div></div>
+
+<!-- photo mode (v57) -->
+<div id="photo" class="hidden">
+  <div class="ph-pad" id="ph-pad"></div>
+  <div class="ph-top"><button class="btn" id="ph-exit">✕ Done</button><button class="btn" id="ph-reset">Reset view</button><button class="btn" id="ph-face">👁 Look at me</button><button class="btn" id="ph-trees">See through trees</button></div>
+  <div class="ph-bars">
+    <label><span>Zoom</span><input type="range" id="ph-zoom" min="0" max="100" step="0.5"><b id="ph-zoom-v"></b></label>
+    <label><span>Tilt</span><input type="range" id="ph-tilt" min="12" max="86" step="0.5"><b id="ph-tilt-v"></b></label>
+    <label><span>Turn</span><input type="range" id="ph-yaw" min="0" max="360" step="1"><b id="ph-yaw-v"></b></label>
+  </div>
+  <button class="ph-shot" id="ph-shot" title="Take a picture"><i></i></button>
+  <div class="ph-hint"><b id="ph-how"></b><span id="ph-note"></span></div>
+  <div class="ph-flash" id="ph-flash"></div>
+  <div class="ph-card hidden" id="ph-card"><img id="ph-img" alt=""><div class="ph-side"><div class="muted" id="ph-said"></div><button class="btn primary" id="ph-save">⬇ Save again</button><button class="btn" id="ph-share">Share</button><button class="btn" id="ph-again">📷 Another picture</button></div></div>
+</div>
 
 <!-- game over -->
 <div id="portals" class="modal hidden"><div class="modal-box portals-box">

@@ -1,0 +1,32 @@
+{
+ "id": "mv_qi_haste",
+ "branch": "qi_burst",
+ "name": "Flowing Qi",
+ "icon": "art/icons/set/fast.svg",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_haste",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Your skills recharge 5% faster still per point during the burst (from twice as fast).",
+ "maxPoints": 30,
+ "requires": [
+  "mv_qi"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

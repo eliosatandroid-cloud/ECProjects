@@ -1,0 +1,35 @@
+{
+ "id": "taichi_spin",
+ "name": "Taichi Spin",
+ "icon": "art/icons/skills/taichi_spin.svg",
+ "type": "taichi",
+ "damage": 18,
+ "damageType": "physical",
+ "cooldown": 3.4,
+ "mana": 11,
+ "range": 2.8,
+ "arc": 360,
+ "delay": 0.24,
+ "cast": 0.62,
+ "knockback": 2.8,
+ "calmTime": 2.5,
+ "color": "#e8f4ff",
+ "anim": [
+  "taichi_spin"
+ ],
+ "sound": "swing",
+ "critChance": 0.05,
+ "weapon": [
+  "unarmed"
+ ],
+ "active": true,
+ "school": "attack",
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Unarmed",
+  "Melee",
+  "Area"
+ ],
+ "description": "Turn on the spot with open arms (needs empty hands): everything within 2.8 m is flung away. It always lands a critical hit; your critical chance is the chance of a double one."
+}

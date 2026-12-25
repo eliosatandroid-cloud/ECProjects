@@ -1,0 +1,33 @@
+{
+ "id": "act_willow_sway_flow",
+ "branch": "willow_sway",
+ "name": "Flowing Water",
+ "icon": "art/icons/set/water.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_flow",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_willow_sway_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+10% chance per point to answer one more monster in the same sway (over 100%: always, and the rest is a chance of a third). Each point: the skill costs 3% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "act_willow_sway_focus"
+ ],
+ "tab": "active"
+}

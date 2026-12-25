@@ -1,0 +1,28 @@
+{
+ "id": "act_taichi_spin_push",
+ "branch": "taichi_spin",
+ "name": "Four Ounces",
+ "icon": "art/icons/set/fast.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_taichi_spin_push",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "Monsters are flung 8% further per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_taichi_spin_3"
+ ],
+ "tab": "active"
+}

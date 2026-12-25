@@ -3,7 +3,7 @@
 // treasure caches (✦; one that holds a gem: a jewel in the gem's colour), gates about to spawn, the village's stations, and the part of the map on screen.
 // Tap it: small -> bigger -> a see-through map over the whole screen -> small (v47; also on a key, see "map" in profile.js).
 
-import { isImageIcon, PICS } from './icon.js';
+import { isImageIcon, iconSrc } from './icon.js';
 import { saveProfile } from './profile.js';
 
 const ROCK = 1, SIZES = ['', 'big', 'over'];
@@ -55,7 +55,7 @@ export class Minimap {
 
   /** A picture for the canvas (or null while it loads). */
   pic(src) {
-    let q = this.pics.get(src); if (!q) { q = new Image(); q.src = PICS[src] || src; this.pics.set(src, q); }
+    const at = iconSrc(src); let q = this.pics.get(at); if (!q) { q = new Image(); q.src = at; this.pics.set(at, q); }
     return q.complete && q.naturalWidth !== 0 ? q : null;
   }
 

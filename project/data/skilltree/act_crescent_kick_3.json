@@ -1,0 +1,28 @@
+{
+ "id": "act_crescent_kick_3",
+ "branch": "crescent_kick",
+ "name": "High Kick",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_crescent_kick_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The kick reaches 6% further per point.",
+ "maxPoints": 15,
+ "requires": [
+  "act_crescent_kick"
+ ],
+ "tab": "active"
+}

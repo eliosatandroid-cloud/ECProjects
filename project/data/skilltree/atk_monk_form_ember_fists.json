@@ -1,0 +1,25 @@
+{
+ "id": "atk_monk_form_ember_fists",
+ "branch": "attack",
+ "name": "Ember Fists",
+ "icon": "art/icons/skills/ember_fists.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack (with empty hands): All its damage is fire. Crits set monsters on fire. Once learned, choose it with \"Use this attack\".",
+ "maxPoints": 1,
+ "requires": [
+  "atk_monk_more"
+ ],
+ "classes": [
+  "monk"
+ ],
+ "unlockAttack": "ember_fists"
+}

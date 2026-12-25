@@ -2,6 +2,7 @@ Pictures for the game.
 
 icons/skills/   one picture per skill, named after it: fireball.svg, slam.svg, ... (a full square; round corners are added by the game)
 icons/set/      loose symbols (transparent background) used by the passives, towers, buttons ...: flame.svg, crown.svg, clock.svg, ...
+icons/steel/    the same names again for the Cold Steel menu style (v57); one that is missing shows the picture from set/ or skills/
 textures/       wrapped on 3D model parts.     In a model part:  "texture": "art/textures/bricks.svg", "texScale": 1, "texStrength": 1
 faces/          the heroes' faces (v34).    In a head part:   "shape": "head", "texture": "art/faces/warrior.svg", "wrap": "face"
 

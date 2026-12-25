@@ -1,0 +1,29 @@
+{
+ "id": "atk_monk_thrift",
+ "branch": "attack",
+ "name": "Economy of Motion",
+ "icon": "art/icons/set/mana.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "manaCost",
+   "mode": "mult",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "Your basic attack costs 3% less mana per point (shrinks more and more slowly).",
+ "requires": [
+  "atk_monk_reach"
+ ],
+ "classes": [
+  "monk"
+ ]
+}

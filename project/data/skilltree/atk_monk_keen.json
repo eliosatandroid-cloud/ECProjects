@@ -1,0 +1,35 @@
+{
+ "id": "atk_monk_keen",
+ "branch": "attack",
+ "name": "Pressure Points",
+ "icon": "art/icons/set/target.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "basicCrit",
+   "mode": "add",
+   "perPoint": 0.012
+  },
+  {
+   "stat": "attackManaCost",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+1.2% crit chance for your basic attack per point. Each point: your basic attack costs +0.05 mana.",
+ "maxPoints": 25,
+ "requires": [
+  "atk_monk_root"
+ ],
+ "classes": [
+  "monk"
+ ]
+}

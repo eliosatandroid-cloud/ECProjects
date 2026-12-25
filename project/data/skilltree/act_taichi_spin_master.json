@@ -1,0 +1,34 @@
+{
+ "id": "act_taichi_spin_master",
+ "branch": "taichi_spin",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_taichi_spin_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_taichi_spin_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_taichi_spin_double",
+  "act_taichi_spin_echo",
+  "act_taichi_spin_calm"
+ ],
+ "tab": "active"
+}

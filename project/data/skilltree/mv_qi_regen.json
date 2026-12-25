@@ -1,0 +1,31 @@
+{
+ "id": "mv_qi_regen",
+ "branch": "qi_burst",
+ "name": "Deep Well",
+ "icon": "art/icons/set/drop.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_regen",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Mana comes back 10% faster still per point during the burst.",
+ "requires": [
+  "mv_qi_duration"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

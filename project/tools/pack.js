@@ -35,7 +35,7 @@ async function main() {
   if (terser) js = (await terser.minify(js, { compress: { passes: 2 }, mangle: true, ecma: 2020 })).code;
 
   let html = read('index.html');
-  html = html.replace(/<link rel="stylesheet" href="style.css">/, () => `<style>${read('style.css').replace(/\s*\n\s*/g, '\n')}</style>`);
+  html = html.replace(/<link rel="stylesheet" href="(style|themes)\.css">/g, (m, f) => `<style>${read(f + '.css').replace(/\s*\n\s*/g, '\n')}</style>`);
   html = html.replace('<script type="module" src="js/main.js"></script>', () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);
   const gz = zlib.gzipSync(Buffer.from(html), { level: 9 });
   const version = crypto.createHash('sha1').update(gz).digest('hex').slice(0, 8);
@@ -46,7 +46,7 @@ async function main() {
   const parts = [];
   for (let i = 0, n = 0; i < gz.length; i += CHUNK, n++) { const name = `pack/${version}-${n}.bin`; fs.writeFileSync(path.join(OUT, name), gz.subarray(i, i + CHUNK)); parts.push(name); }
 
-  const page = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#14171f"><meta name="apple-mobile-web-app-capable" content="yes"><title>Heroes, Towers, Monsters</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+  const page = `<!DOCTYPE html><html lang="en" data-theme="steel"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#14171f"><meta name="apple-mobile-web-app-capable" content="yes"><title>Heroes, Towers, Monsters</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <style>${loader.css}</style></head>
 <body>${loader.body('icons/logo-128.png')}<script>
 (async () => {

@@ -1,0 +1,23 @@
+{
+ "id": "flowing_fists",
+ "name": "Flowing Fists",
+ "icon": "art/icons/skills/flowing_fists.svg",
+ "type": "melee",
+ "damage": 11.5,
+ "damageType": "physical",
+ "cooldown": 0.38,
+ "range": 1.85,
+ "arc": 105,
+ "knockback": 0.2,
+ "color": "#ffe6c4",
+ "anim": [
+  "fist_combo"
+ ],
+ "sound": "swing",
+ "critChance": 0.07,
+ "critMultiplier": 1.6,
+ "description": "A punch, an open palm and a low kick that follow each other without a pause.",
+ "mana": 1,
+ "attack": true,
+ "school": "attack"
+}

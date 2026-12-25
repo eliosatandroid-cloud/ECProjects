@@ -2,6 +2,7 @@ import { Renderer } from '../js/gl/renderer.js';
 import { ModelLibrary, updateWorld, animate } from '../js/gl/model.js';
 import { hang, unhang } from '../js/gl/hang.js';
 import { mat4 } from '../js/gl/math.js';
+import { HEAD } from '../js/gl/geometry.js';
 
 import { drawHint, sayHint, wholePart } from './gizmo.js';
 import { source, autoLoad, rebuildBundle, gameFolder, folderError, readArt } from './common.js';
@@ -37,6 +38,7 @@ const SHAPE_FIELDS = {
 /** Rows of numbers: key, column names, columns that may be left out (what they are then), a starter. */
 const LISTS = {
   loft: { key: 'rings', title: 'Rings', cols: ['height', 'front', 'side', 'shift X', 'shift Z', 'back'], need: 3, def: (r) => [0, 0, 0, 0, 0, r[1]], start: [[-0.25, 0.1, 0.1], [0, 0.15, 0.15], [0.25, 0.1, 0.1]], note: 'Each row is one ring of the body: its height, then how far it reaches to the front, to the sides and to the back.' },
+  head: { key: 'rings', title: 'Shape of the head', cols: ['height', 'front', 'back', 'middle', 'half width'], need: 5, def: () => [0, 0.1, -0.12, 0, 0.09], start: HEAD, own: true, note: 'v58: each row is one slice of the head, chin first, crown last: its height, how far it reaches to the front and to the back (below 0), where it is widest, and half its width there. Heights below 0.01 are stretched to the chin above.' },
   ribbon: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width'], need: 3, def: () => [0, 0, 0, 0.1], start: [[0, 0.2, 0, 0.15], [0, 0, 0, 0.15], [0, -0.2, 0, 0.1]], note: 'The strip of cloth or hair runs through these points.' },
   lock: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width', 'thick'], def: (r) => [0, 0, 0, 0.06, (r[3] === undefined ? 0.06 : r[3]) * 0.4], start: [[0, 0.2, 0, 0.1, 0.04], [0.02, 0, 0, 0.08, 0.035], [0, -0.2, 0, 0.004, 0.004]], note: 'A chunk of hair runs through these points. Width and thickness near 0 on the last row make a pointed tip.' },
   patch: { key: 'points', title: 'Points', cols: ['side', 'height', 'width'], def: () => [0, 0, 0], start: [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], note: 'A flat detail on the face (eyes, mouth). Without widths the points are an outline; with widths they are a line. Give every row a width, or none.' },
@@ -49,6 +51,7 @@ const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height',
 const st = {
   models: {},          // id -> spec
   dirty: new Set(),    // ids changed since the last save
+  hid: new Set(),      // "model/part" put out of sight
   cur: null,           // current model id
   sel: [],             // selected part, as a path of indices ([] = none)
   undo: [], redo: [], last: '',
@@ -106,11 +109,14 @@ function initGL() {
   resize();
 }
 
+/** Parts put out of sight with the eye in the tree, to get at what is under them. Never saved. */
+const isHid = (p) => st.hid.has(`${st.cur}/${p.name}`);
 function rebuild() {
   const spec = st.models[st.cur];
   lib.setData(st.models, '', st.motion || undefined);
   model = spec ? lib.build(spec, { rig: st.anim !== 'none' }) : null; // "Pose: still" shows the model exactly as its file has it; every other pose has knees and elbows (each node knows its part: node.part)
   if (model) for (const slot of ['mainHand', 'offHand']) lib.attachItem(model, slot, st.items[st.eq[slot]] || null);
+  if (model && st.hid.size) { const go = (n) => { if (n.part && isHid(n.part)) { n.mesh = null; n.children = []; } else n.children.forEach(go); }; go(model.root); }
 }
 
 function frameModel() {
@@ -255,6 +261,8 @@ function renderTree() {
     d.innerHTML = '<span class="nm"></span><span class="sh"></span>';
     d.firstChild.textContent = p.name || '(unnamed)';
     d.lastChild.textContent = (p.shape || 'group') + (p.anim ? ' · ' + p.anim : '');
+    const eye = el('button', { className: 'eye' + (isHid(p) ? ' off' : ''), textContent: isHid(p) ? 'show' : 'hide', title: 'Put this part out of sight while you work (the file stays as it is)' }); d.append(eye);
+    eye.onclick = (e) => { e.stopPropagation(); const k = `${st.cur}/${p.name}`; if (st.hid.has(k)) st.hid.delete(k); else st.hid.add(k); rebuild(); renderTree(); };
     d.onclick = () => { st.sel = pp; renderTree(); renderPane(); };
     d.onmouseenter = () => { st.over = p; }; d.onmouseleave = () => { if (st.over === p) st.over = null; };
     box.append(d);
@@ -362,7 +370,7 @@ function renderPart(pane) {
       p.shape = shape.value;
       for (const [k, n, d] of SHAPE_FIELDS[p.shape]) p[k] = Array.isArray(d) ? d.slice() : d;
       if (p.shape === 'cylinder') { p.radiusTop = 0.2; p.radiusBottom = 0.2; p.height = 1; }
-      if (LISTS[p.shape]) p[LISTS[p.shape].key] = clone(LISTS[p.shape].start);
+      if (LISTS[p.shape] && !LISTS[p.shape].own) p[LISTS[p.shape].key] = clone(LISTS[p.shape].start);
       if (p.color === undefined) p.color = '#9aa4b5';
     }
     commit(); // refreshAll rebuilds the pane
@@ -387,7 +395,8 @@ function renderPart(pane) {
     }
     const fd = el('input', { type: 'checkbox', checked: !!p.fade }); fd.onchange = () => { if (fd.checked) p.fade = '#c23028'; else { delete p.fade; delete p.fadeAt; delete p.fadeGlow; } commit(); }; gs.append(...field('Fade', fd)); // v32: runs into a second colour towards its lower end
     if (p.fade) { const c = el('input', { type: 'color', value: p.fade }); c.oninput = () => { p.fade = c.value; commit(); }; gs.append(...field('Fades to', c), ...field('From / to (0 top, 1 end)', numRow(p, 'fadeAt', 2, [0, 1], 0.05)), ...field('End shines (0..1)', numRow(p, 'fadeGlow', 1, 0, 0.05))); }
-    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Shape'), gs, LISTS[p.shape] ? listTable(p, LISTS[p.shape]) : null));
+    pane.append(el('div', { className: 'fieldset' }, el('b', {}, 'Shape'), gs, LISTS[p.shape] ? (LISTS[p.shape].own && !p[LISTS[p.shape].key] ? el('button', { textContent: 'Shape it row by row', title: 'Gives this head its own rows of numbers, starting from the shape all heroes share', onclick: () => { p[LISTS[p.shape].key] = clone(LISTS[p.shape].start); commit(); } }) : listTable(p, LISTS[p.shape])) : null));
+    if (LISTS[p.shape] && LISTS[p.shape].own && p[LISTS[p.shape].key]) pane.append(el('button', { className: 'small', textContent: 'Back to the shared shape', onclick: () => { delete p[LISTS[p.shape].key]; commit(); } })); // v58
   }
 
   const gt = el('div', { className: 'grid2' });

@@ -1,0 +1,32 @@
+{
+ "id": "mv_qi_as",
+ "branch": "qi_burst",
+ "name": "Racing Heart",
+ "icon": "art/icons/set/heart.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_as",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% basic attack speed per point during the burst (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "mv_qi_cd"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

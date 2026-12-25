@@ -1,0 +1,32 @@
+{
+ "id": "mv_qi_critdmg",
+ "branch": "qi_burst",
+ "name": "Overflow",
+ "icon": "art/icons/set/spark.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_critDamage",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+5% critical strike damage per point during the burst.",
+ "maxPoints": 25,
+ "requires": [
+  "mv_qi_element"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

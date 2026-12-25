@@ -1,0 +1,32 @@
+{
+ "id": "mv_qi_spell",
+ "branch": "qi_burst",
+ "name": "Clear Mind",
+ "icon": "art/icons/set/eye.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_spellCrit",
+   "mode": "add",
+   "perPoint": 0.015
+  }
+ ],
+ "description": "+1.5% critical chance for spells per point during the burst (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "mv_qi_regen"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

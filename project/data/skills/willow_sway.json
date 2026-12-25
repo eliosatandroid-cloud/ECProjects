@@ -1,0 +1,34 @@
+{
+ "id": "willow_sway",
+ "name": "Willow Sway",
+ "icon": "art/icons/skills/willow_sway.svg",
+ "type": "sway",
+ "damage": 46,
+ "damageType": "physical",
+ "cooldown": 3,
+ "mana": 6,
+ "range": 6,
+ "reach": 6,
+ "window": 0.75,
+ "knockback": 0.5,
+ "color": "#a6ffd6",
+ "anim": [
+  "willow_sway"
+ ],
+ "sound": "dash",
+ "critChance": 0.12,
+ "weapon": [
+  "unarmed"
+ ],
+ "active": true,
+ "school": "attack",
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Unarmed",
+  "Melee",
+  "Movement",
+  "Wound"
+ ],
+ "description": "Lean back like a willow (needs empty hands): for 0.75 s nothing hurts you. If a blow (not a shot) would have hit you, you lunge at the monster that struck and hit it with high physical damage that always wounds."
+}

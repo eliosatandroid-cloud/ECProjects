@@ -1,0 +1,28 @@
+{
+ "id": "act_willow_sway_quick",
+ "branch": "willow_sway",
+ "name": "Light Feet",
+ "icon": "art/icons/set/boot.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_quick",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "Every answer takes 0.08 s off this skill's recharge per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_willow_sway_wound"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,20 @@
+{
+ "id": "act_taichi_spin",
+ "branch": "taichi_spin",
+ "name": "Taichi Spin",
+ "icon": "art/icons/skills/taichi_spin.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Taichi Spin: a turn on the spot (needs empty hands) that always lands a critical hit and flings everything within 2.8 m away.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "taichi_spin"
+}

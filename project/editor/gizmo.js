@@ -13,13 +13,13 @@ const SAY = {
   arc: 'The part of the ring that is drawn: 0 = front, 90 = right', side: 'The direction of the width', bend: 'Bend: how much the cloth is cupped', across: 'Pieces across the width', lift: 'Lift: how far it floats above the face; higher ones cover lower ones',
   anim: 'Animation: how this part moves by itself', color: 'Colour of this part', glow: 'Glow: how much it ignores light and shadow', alpha: 'Opacity: 1 = solid, lower = see-through', sway: 'Sway: how far it trails behind when walking', blockRot: 'Rotation while guarding', swing: 'Swing when attacking',
 };
-const COL = {
+const COL = { head: ['height', 'front', 'back', 'where it is widest', 'half its width'],
   loft: ['height of this ring', 'reach to the front', 'reach to both sides', 'shifts the ring forward / back', 'shifts the ring right / left', 'reach to the back'],
   ribbon: ['moves this point forward / back', 'moves this point up / down', 'moves this point right / left', 'width here'], tube: ['moves this point forward / back', 'moves this point up / down', 'moves this point right / left', 'thickness of the cord here'],
   lock: ['moves this point forward / back', 'moves this point up / down', 'moves this point right / left', 'width of the lock here', 'thickness of the lock here'], patch: ['moves this point sideways on the face', 'moves this point up / down on the face', 'width of the line here'],
 };
 export function sayHint(p, h) {
-  if (h.row !== undefined) { const what = p.shape === 'loft' ? 'Ring' : 'Point'; return `${what} ${h.row + 1}${h.col === undefined || h.col === null ? '' : ': ' + (COL[p.shape] || [])[h.col]}`; }
+  if (h.row !== undefined) { const what = p.shape === 'loft' ? 'Ring' : p.shape === 'head' ? 'Slice' : 'Point'; return `${what} ${h.row + 1}${h.col === undefined || h.col === null ? '' : ': ' + (COL[p.shape] || [])[h.col]}`; }
   const s = SAY[h.key] || 'This part'; return h.i === null || h.i === undefined || !['pos', 'offset', 'rot', 'scale', 'size', 'radii', 'side', 'blockRot'].includes(h.key) ? s : `${AX[h.i].n}. ${s}`;
 }
 /** true when the whole part should light up. */
@@ -48,7 +48,13 @@ export function drawHint(x, W, H, vp, p, J, U, S, h) {
   const org = [J[12], J[13], J[14]], N = AX.map((a) => a.n);
 
   if (h.row !== undefined) { // a row of the rings / points table
-    const rows = p.rings && p.shape === 'loft' ? p.rings : p.points || [], r = rows[h.row]; if (!r) return;
+    const rows = p.rings && (p.shape === 'loft' || p.shape === 'head') ? p.rings : p.points || [], r = rows[h.row]; if (!r) return;
+    if (p.shape === 'head') { // v58: one slice of the head
+      const z = num(p.size, 1), y = (r[0] < 0.01 ? 0.01 + (r[0] - 0.01) * ((0.01 - num(p.chin, -0.1)) / 0.1085) : r[0]) * z, w = r[4] * num(p.wide, 1) * z, at = (a) => { const c = Math.cos(a); return pt(S, [(c > 0 ? r[3] + (r[1] - r[3]) * c : r[3] + (r[3] - r[2]) * c) * z, y, w * Math.sin(a)]); };
+      line(Array.from({ length: 41 }, (_, k) => at((k / 40) * Math.PI * 2)), HOT, 3); const c = pt(S, [r[3] * z, y, 0]); dot(c, '#ffffff', 3.5);
+      if (h.col === 0) { const u = unit(dir(S, E3[1])); arrow(add(c, u, -L0 * 0.6), add(c, u, L0 * 0.6), AX[1].c, 'height', true); } if (h.col === 1) arrow(c, pt(S, [r[1] * z, y, 0]), AX[0].c, 'front'); if (h.col === 2) arrow(c, pt(S, [r[2] * z, y, 0]), AX[0].c, 'back');
+      if (h.col === 3) { const u = unit(dir(S, E3[0])); arrow(add(c, u, -L0 * 0.6), add(c, u, L0 * 0.6), AX[0].c, 'middle', true); } if (h.col === 4) arrow(pt(S, [r[3] * z, y, -w]), pt(S, [r[3] * z, y, w]), AX[2].c, 'width', true); return;
+    }
     if (p.shape === 'loft') {
       const f = r[1], sd = r[2], ox = num(r[3], 0), oz = num(r[4], 0), b = num(r[5], f), at = (a) => { const c = Math.cos(a); return pt(S, [ox + (c > 0 ? f : b) * c, r[0], oz + sd * Math.sin(a)]); };
       const a0 = p.arc ? p.arc[0] * DEG : 0, a1 = p.arc ? p.arc[1] * DEG : Math.PI * 2; line(Array.from({ length: 41 }, (_, k) => at(a0 + ((a1 - a0) * k) / 40)), HOT, 3);

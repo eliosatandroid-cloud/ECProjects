@@ -1,0 +1,20 @@
+{
+ "id": "act_crescent_kick",
+ "branch": "crescent_kick",
+ "name": "Crescent Kick",
+ "icon": "art/icons/skills/crescent_kick.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Crescent Kick: a wide kick (needs empty hands) that always stuns what it hits for 0.9 s and throws it back.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "crescent_kick"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "act_taichi_spin_critdmg",
+ "branch": "taichi_spin",
+ "name": "Yielding Force",
+ "icon": "art/icons/set/impact.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_taichi_spin_critDamage",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "skill_taichi_spin_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+8% critical strike damage for this skill per point (up to 15 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 15,
+ "requires": [
+  "act_taichi_spin_power"
+ ],
+ "tab": "active"
+}

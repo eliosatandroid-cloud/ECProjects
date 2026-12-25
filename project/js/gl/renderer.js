@@ -319,6 +319,9 @@ export class InstanceBatch {
   get count() { let n = 0; for (const g of this.order) n += g.n; return n; }
 }
 
+/** The classic height of the camera: 35.26 degrees (v57: it can be tilted). */
+export const CLASSIC = Math.asin(1 / Math.sqrt(3));
+
 export class Renderer {
   constructor(canvas, options = {}) {
     const opts = { antialias: true, stencil: true, alpha: !!options.alpha, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.preserve };
@@ -342,6 +345,7 @@ export class Renderer {
     this.cam = { x: 0, z: 0 };
     this.camY = 0;
     this.yaw = Math.PI / 4;
+    this.tilt = CLASSIC; // how high the camera stands (v57); slope: how steeply the line of sight falls
     this.width = 1;
     this.height = 1;
     this.cssW = 1;
@@ -474,10 +478,9 @@ export class Renderer {
   updateCamera() {
     const aspect = this.cssW / this.cssH;
     const hh = this.zoom, hw = this.zoom * aspect;
-    const D = 60;
-    const k = D / Math.sqrt(3);
-    const hk = k * Math.SQRT2, a = this.yaw; // yaw: the camera turns around the target (PI/4 = the classic view from +X+Z)
-    const eye = [this.cam.x + hk * Math.sin(a), this.camY + k, this.cam.z + hk * Math.cos(a)];
+    const T = this.tilt, a = this.yaw; this.slope = Math.tan(T); // yaw: the camera turns around the target (PI/4 = the classic view from +X+Z)
+    const D = Math.max(60, Math.min(120, hh / this.slope + 15)), hk = D * Math.cos(T); // (a flat view sees far: the camera steps back, so that nothing in front is cut off)
+    const eye = [this.cam.x + hk * Math.sin(a), this.camY + D * Math.sin(T), this.cam.z + hk * Math.cos(a)];
     mat4.lookAt(this.view, eye, [this.cam.x, this.camY, this.cam.z], [0, 1, 0]);
     mat4.ortho(this.proj, -hw, hw, -hh, hh, 1, 200);
     mat4.multiply(this.viewProj, this.proj, this.view);

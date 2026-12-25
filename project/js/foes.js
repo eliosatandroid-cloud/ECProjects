@@ -128,7 +128,7 @@ export const foeMethods = {
         const L = S.one ? [this.towers.get(at.id)].filter(Boolean) : [...this.towers.values()].filter((t) => inR(t, e, (S.radius || 6) + 0.8)); for (const t of L) { if (!(t.pure > this.t)) t.jam = { until: this.t + (S.time || 3), amt: S.slow || 0.5 }; if (S.damage) this.damageTower(t, this.foeDamage(e, S), ty, e, true); }
         this.emit({ k: 'foeJam', ids: L.map((t) => t.id), time: S.time || 3, color: col }); if (S.one && L[0]) this.emit({ k: 'zap', pts: [[e.x, 1.6 * (e.scale || 1), e.z], [L[0].x, 1.8, L[0].z]], color: col }); else this.emit({ k: 'nova', x: e.x, z: e.z, r: S.radius || 6, color: col }); break;
       }
-      case 'root': { const P = this.players.get(at.pid), h = P && P.hero; if (!h || h.dead || h.invuln > 0 || !inR(h, e, (S.range || 7) + 2)) break; const held = !(h.pure > this.t) && !this.immuneTo(P, ty); if (held) h.rootUntil = this.t + (S.time || 1.4); this.damageHero(P, this.foeDamage(e, S), ty, e.x, e.z, e); if (!held) break; this.emit({ k: 'foeRoot', pid: P.pid, x: h.x, z: h.z, time: S.time || 1.4, color: col }); break; }
+      case 'root': { const P = this.players.get(at.pid), h = P && P.hero; if (!h || h.dead || h.invuln > 0 || !inR(h, e, (S.range || 7) + 2)) break; const held = !this.swaying(h) && !(h.pure > this.t) && !this.immuneTo(P, ty); if (held) h.rootUntil = this.t + (S.time || 1.4); this.damageHero(P, this.foeDamage(e, S), ty, e.x, e.z, e); if (!held) break; this.emit({ k: 'foeRoot', pid: P.pid, x: h.x, z: h.z, time: S.time || 1.4, color: col }); break; }
       default: break;
     }
   },

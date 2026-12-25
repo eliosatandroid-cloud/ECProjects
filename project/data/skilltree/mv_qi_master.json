@@ -1,0 +1,43 @@
+{
+ "id": "mv_qi_master",
+ "branch": "qi_burst",
+ "name": "Golden Body",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_regen",
+   "mode": "add",
+   "perPoint": 0.04
+  },
+  {
+   "stat": "skill_qi_burst_haste",
+   "mode": "add",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "skill_qi_burst_element",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "4% faster mana, 2% faster recharge and 1% more damage as the random element per point during the burst.",
+ "requires": [
+  "mv_qi_spell",
+  "mv_qi_critdmg",
+  "mv_qi_attack"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

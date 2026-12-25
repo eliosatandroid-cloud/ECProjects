@@ -1,0 +1,28 @@
+{
+ "id": "mv_qi",
+ "branch": "qi_burst",
+ "name": "Qi-Burst",
+ "icon": "art/icons/skills/qi_burst.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_regen",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "Your dodge button (always known). Mana comes back 6% faster still per point during the burst (from twice as fast).",
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

@@ -597,3 +597,28 @@ Each file has three parts:
 * **The bag with squares** (`items.bag` in `data/game.json`): `columns` x `rows` is the size of the bag and of every stash tab, `stashTabs` how many tabs the stash has, `waiting` how many things may lie beside a full bag (what is found beyond that is sold). `sizes`: [columns, rows] by slot; `twoHanded` goes before `mainHand`. `"size": [2, 4]` in an item's own file goes before both. After a change every bag lays itself out again: things keep their place where they can.
 * **Where it is**: `js/bag.js` is only the arithmetic (places, tidying, swapping), `js/profile.js` keeps bag and stash with it, `js/bagui.js` draws them and does the dragging. None of it runs during a battle. In a save an item has `x`, `y` (its top left square), `over` when it waits beside the bag, and `t` (the tab) in the stash.
 * **Pictures**: `tall()` in `js/preview.js` draws an item once to fill its squares.
+
+## v56 additions
+
+* **Menu styles** (setting `theme`, `themes.css`): written by `python3 tools/gen_themes.py`, then `node tools/build.js`. `original` is `style.css` alone. In `style.css` a colour that a style may change reads `var(--name, today's colour)`; a style gives `--name` another value, so changing the original means changing the second part.
+* **A new style**: another entry in `T` in `tools/gen_themes.py` (colours, tile, frame, line under the title, crest, letters), its name in `THEMES` in `js/ui.js`, and the Cantonese name in `data/lang/yue.json`. To make it the one new players see first: `theme` in `DEFAULT_SETTINGS` in `js/profile.js`.
+* **Letters**: Pirata One (`tools/fonts`, SIL Open Font License) is packed into `themes.css`. It has Latin letters only; Chinese keeps its own.
+
+## v57 additions
+
+* **The camera** (`camera` in `data/game.json`): `minZoom` and `maxZoom` (half the height of the picture in metres: smaller is nearer), `minTilt` and `maxTilt` in degrees above the ground (35.26 is the classic view, where it rests). Setting `tilt`, keys `tiltLow`, `tiltHigh`.
+* **Photo mode**: `js/photo.js`; its limits are `LIM` and `WIDE` (the picture's longer side in pixels) at the top. The scene draws from `scene.photo` instead of following the hero while it is open.
+* **Gear during a battle**: `js/gear.js`. `fitHero` works out everything that hangs on what a hero wears and has learned; `regear` does it again on the way. In co-op a player's new gear goes to everybody (message `gear`). Key `bag`.
+* **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
+* **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
+
+## v58 additions
+
+* **The Monk**: class, attacks, skills and trees are written by `tools/gen_monk_class.py`, his model by `tools/gen_monk.py`, his movements by `tools/gen_monk_anims.py`. The rules are in `js/monk.js`, the pictures in `js/monkfx.js`. After a change: the tool, then `node tools/build.js`.
+* **Empty hands**: `"weapon": ["unarmed"]` in a skill: nothing in the main hand and the off hand (what hangs on the back does not count). `"unarmed"` in a class's `bonus`: a list of stats it has only then.
+* **Qi-Burst** (`data/skills/qi_burst.json`, type `qiburst`): `duration`, `cooldown`, `regen` and `haste` (1 = twice as fast), `longerCooldown` (how much of a longer burst goes into the recharge). Branch stats: `regen`, `haste`, `duration`, `cooldown`, `element`, `as`, `spellCrit`, `attackCrit`, `critDamage`.
+* **Unarmed skills**: types `thunderfist` (`range`, `width`, `fist` and `fistBonus`: how near the fist itself strikes, and how much harder), `soulpalm` (`arc`, `sealTime`), `crescent` (`stun`, `knockback`), `taichi` (always a critical hit), `sway` (`window`: seconds, `reach`: how far he lunges). `delay` is when the blow lands, `cast` how long he is busy.
+* **Animations**: `"free": true`: the legs go where their tracks say (kicks). **Stances**: a gait in `data/motion.json` may have `main` and `off`: how empty hands are held (`martial`).
+* **Menu style**: `theme` in `DEFAULT_SETTINGS` (`js/profile.js`) is `steel` now; `original` is shown as Vibrant.
+* **Base bodies**: `data/models/base_male.json`, `base_female.json` (written by `tools/gen_base.py`, which replaces changes made to them). `"editorOnly": true` keeps a model out of the game. v58.1: refitted to the concept picture; the hair is a part of its own (`hair`, and `hairLong` on the woman). **hide** beside a part in the Model editor puts it out of sight while you work; the file stays as it is.
+* **The shape of a head** (Model editor, part `headShape`): the sliders, or "Shape it row by row": `rings` = rows of height, front, back, middle, half width. Without it a head has the shape all heroes share (`HEAD` in `js/gl/geometry.js`; `tools/paint_faces.py` has a copy).

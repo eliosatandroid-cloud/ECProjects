@@ -14,12 +14,12 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, theme: 'steel', themeV: 58, tilt: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
-  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p' },
+  keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p', bag: 'i', photo: 'c', tiltLow: 't', tiltHigh: 'y' },
 };
-export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['skill5', $n('Active skill 5')], ['skill6', $n('Active skill 6')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['map', $n('Map: small / big / see-through')], ['pause', $n('Pause')]];
+export const KEY_ACTIONS = [['up', $n('Move up')], ['down', $n('Move down')], ['left', $n('Move left')], ['right', $n('Move right')], ['dash', $n('Dodge (class skill)')], ['skill1', $n('Active skill 1')], ['skill2', $n('Active skill 2')], ['skill3', $n('Active skill 3')], ['skill4', $n('Active skill 4')], ['skill5', $n('Active skill 5')], ['skill6', $n('Active skill 6')], ['potionHp', $n('Health potion')], ['potionMana', $n('Mana potion')], ['aura', $n('Aura on / off')], ['stance', $n('Mercenary: follow / defend')], ['block', $n('Block (hold; also the right mouse button)')], ['rotLeft', $n('Rotate view left')], ['rotRight', $n('Rotate view right')], ['build', $n('Build mode')], ['repair', $n('Repair all')], ['nextWave', $n('Call next wave')], ['map', $n('Map: small / big / see-through')], ['pause', $n('Pause')], ['bag', $n('Inventory')], ['photo', $n('Photo mode')], ['tiltLow', $n('Lower the camera (hold)')], ['tiltHigh', $n('Raise the camera (hold)')]];
 
 /** A node's point limit: none unless the file sets "maxPoints" (skill unlocks are 1). */
 export const maxOf = (node) => (node && node.maxPoints > 0 ? node.maxPoints : Infinity);
@@ -119,10 +119,12 @@ export function loadProfile() {
   if (!p && memory && memory.saveId === S.current) p = memory;
   const base = newProfile();
   const shared = ls.get(SETTINGS_KEY) || (p && p.settings) || {};
+  if (!(shared.themeV >= 58) && shared.theme === 'original') delete shared.theme; // v58: Cold Steel is the default now; saves from before get it once (Vibrant can be picked again)
   if (!(shared.lookV >= 23) && shared.look === 'classic') delete shared.look; // v23: Comic is the default now; saves from before get it once (Classic can be picked again)
   const settings = { ...DEFAULT_SETTINGS, ...shared, keys: { ...DEFAULT_SETTINGS.keys, ...((shared && shared.keys) || {}) } };
   if (settings.keys.pause === 'escape' && !Object.values(settings.keys).includes('p')) settings.keys.pause = 'p'; // v36: P pauses (Esc always does as well)
   if (!((shared && shared.keys) || {}).block && Object.entries(settings.keys).some(([k, v]) => k !== 'block' && v === settings.keys.block)) settings.keys.block = ['c', 'h', 'k', 'l', 'y', 'u'].find((c) => !Object.values(settings.keys).includes(c)) || ''; // v43: F was taken already
+  for (const n of ['bag', 'photo', 'tiltLow', 'tiltHigh']) if (!(n in ((shared && shared.keys) || {})) && Object.entries(settings.keys).some(([k, v]) => k !== n && v === settings.keys[n])) settings.keys[n] = ''; // v57: a key that already does something else keeps doing that
   if (!p || typeof p !== 'object') return { ...base, saveId: S.current, settings };
   return migrate({ ...base, ...p, saveId: S.current, version: p.version || 1, free: { ...base.free, ...(p.free || {}) }, settings, totals: { ...base.totals, ...(p.totals || {}) } });
 }
@@ -328,6 +330,7 @@ export function heroStats(data, profile, classId) {
   const base = { ...HERO_DEFAULTS, pickupRadius: (g.hero && g.hero.pickupRadius) || 2.5, cavernHp: (g.cavern && g.cavern.hp) || 1500, startGold: g.startGold || 0, ...(cls ? cls.stats : {}) };
   const acc = { base, add: {}, mult: {}, less: {} };
   for (const e of ((cls && cls.bonus) || {}).stats || []) apply(acc, e.stat, e.mode, e.value); // v44: what only this class has
+  if (cls && cls.bonus && cls.bonus.unarmed && emptyHands(data, profile, classId)) for (const e of cls.bonus.unarmed) apply(acc, e.stat, e.mode, e.value); // v58: the Monk
   const spent = spentGems(data, profile), whole = {}; // v42
   for (const [slot, it] of Object.entries(heroEquipItems(data, profile, classId))) {
     if (slot === 'quiver' && data.items[it.base] && data.items[it.base].kind !== 'quiver') continue; // v42: a shield or bow on the back gives nothing until it is in the hands
@@ -850,7 +853,7 @@ export function discardItem(data, profile, uid) {
 }
 
 /** Weapon tags held (for active skills that need a weapon): the kinds, plus melee, oneHandMelee and twoHanded. */
-export const WEAPON_TAGS = { doll: $n('voodoo doll'), shield: $n('shield'), melee: $n('melee weapon'), oneHandMelee: $n('one-handed melee weapon'), twoHanded: $n('two-handed weapon'), twoHandMelee: $n('two-handed melee weapon'), bow: $n('bow'), staff: $n('staff'), wand: $n('wand'), instrument: $n('instrument'), claw: $n('claw weapon'), dagger: $n('dagger'), sword: $n('sword'), mace: $n('mace'), hammer: $n('hammer'), cross: $n('holy cross'), holy: $n('holy weapon'), twoHandHoly: $n('two-handed holy cross') };
+export const WEAPON_TAGS = { unarmed: $n('empty hands'), doll: $n('voodoo doll'), shield: $n('shield'), melee: $n('melee weapon'), oneHandMelee: $n('one-handed melee weapon'), twoHanded: $n('two-handed weapon'), twoHandMelee: $n('two-handed melee weapon'), bow: $n('bow'), staff: $n('staff'), wand: $n('wand'), instrument: $n('instrument'), claw: $n('claw weapon'), dagger: $n('dagger'), sword: $n('sword'), mace: $n('mace'), hammer: $n('hammer'), cross: $n('holy cross'), holy: $n('holy weapon'), twoHandHoly: $n('two-handed holy cross') };
 const MELEE_KINDS = ['sword', 'dagger', 'claw', 'mace', 'hammer', 'cross'];
 /** v49: what a holy cross counts as. */
 const crossTags = (it) => (it.kind !== 'cross' ? [it.kind] : it.twoHanded ? ['cross', 'holy', 'twoHandHoly'] : ['cross', 'holy']);
@@ -862,6 +865,8 @@ export function weaponTags(it) {
 }
 /** May this item be carried on the back? Shields, bows and (v49) the heavy crosses. */
 export const onTheBack = (it) => !!it && (it.kind === 'shield' || it.kind === 'bow' || (it.kind === 'cross' && !!it.twoHanded));
+/** v58: nothing in either hand? */
+export const emptyHands = (data, profile, classId) => { const eq = heroEquip(data, profile, classId); return !data.items[eq.mainHand] && !data.items[eq.offHand]; };
 export function heldTags(data, profile, classId, hands) {
   const eq = heroEquip(data, profile, classId), out = new Set();
   for (const slot of ['mainHand', 'offHand']) {
@@ -871,6 +876,7 @@ export function heldTags(data, profile, classId, hands) {
   const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
   const back = data.items[eq.quiver]; if (!hands && onTheBack(back)) for (const k of crossTags(back)) out.add(k); // v19, v42: one on the back works too
   if (off && off.kind === 'doll') out.add('doll'); // a voodoo doll (v12)
+  if (!data.items[eq.mainHand] && !off) out.add('unarmed'); // v58: nothing in the hands (what hangs on the back does not count)
   return out;
 }
 
@@ -881,6 +887,7 @@ export function weaponNeed(data, profile, classId, sk) {
   const held = heldTags(data, profile, classId);
   const bad = not.find((k) => held.has(k)); if (bad) return $x('Not with a {0}', WEAPON_TAGS[bad] || bad);
   if (!need.length) return '';
+  if (need.length === 1 && need[0] === 'unarmed') return held.has('unarmed') ? '' : $x('Needs empty hands');
   return need.some((k) => held.has(k)) ? '' : $x('Needs a {0}', need.map((k) => WEAPON_TAGS[k] || k));
 }
 

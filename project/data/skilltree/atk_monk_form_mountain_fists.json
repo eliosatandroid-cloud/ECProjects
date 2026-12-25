@@ -1,0 +1,25 @@
+{
+ "id": "atk_monk_form_mountain_fists",
+ "branch": "attack",
+ "name": "Mountain Fists",
+ "icon": "art/icons/skills/mountain_fists.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "New form of your basic attack (with empty hands): Slower and heavier: all its damage is seismic. Crits quake. Once learned, choose it with \"Use this attack\".",
+ "maxPoints": 1,
+ "requires": [
+  "atk_monk_impact"
+ ],
+ "classes": [
+  "monk"
+ ],
+ "unlockAttack": "mountain_fists"
+}

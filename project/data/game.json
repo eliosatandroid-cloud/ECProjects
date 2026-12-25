@@ -66,9 +66,11 @@
   },
   "camera": {
     "zoom": 9.5,
-    "minZoom": 6,
+    "minZoom": 2.4,
     "maxZoom": 17,
-    "rotateTime": 0.3
+    "rotateTime": 0.3,
+    "minTilt": 20,
+    "maxTilt": 75
   },
   "hero": {
     "pickupRadius": 2.6,
@@ -528,7 +530,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.55.0",
+  "version": "0.58.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +629,38 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.58.0",
+      "title": "Empty Hands",
+      "notes": [
+        "A new hero: the Monk. He fights with fists, palms and kicks, and he is at his best with nothing in his hands: 30% more damage, faster blows and more armour.",
+        "Qi-Burst, his dodge button: he puts his hands together and shines. For 10 seconds his mana comes back twice as fast and his skills recharge twice as fast. Its tree adds more of both, a longer burst, a random element on every hit, critical chance and critical damage.",
+        "Five unarmed skills that every hero can learn and use with empty hands, each ready again after about 3 seconds: Thunderfist, Soulpalm, Crescent Kick, Taichi Spin and Willow Sway.",
+        "Willow Sway: lean back and nothing hurts you for a moment. A monster whose blow would have hit you gets the answer at once, and it always wounds.",
+        "Cold Steel is the look of the menus from now on. The look from before is called Vibrant: Settings, Menu style.",
+        "Model editor: a head can now be shaped row by row, and there are two plain bodies to work on, base_male and base_female."
+      ]
+    },
+    {
+      "version": "0.57.0",
+      "title": "Say Cheese",
+      "notes": [
+        "The camera comes much nearer now, and it tilts: two fingers up or down on a phone, the pressed mouse wheel (or Shift and the wheel) on a computer, or hold T and Y. The two arrow buttons still turn the view.",
+        "Photo mode: press C, or Pause and then Photo mode. The game stands still while you turn, tilt, move and zoom the camera, and the shutter saves a large, clean picture with no buttons or numbers on it. Look at me makes your hero face the camera.",
+        "Change your gear during a battle: press I, or tap the backpack above the health potion. On your own the battle waits for you; in co-op it goes on. Your health and mana keep the same share, and your level-up cards stay.",
+        "New gear shows on your hero in the village at once, and so does your mercenary's.",
+        "Fixed: a Nun who fights with a second great cross from her back while the first stands in the ground now really hits.",
+        "Cold Steel has its own pictures: more than 300 new signs for skills, towers, passives and buttons, with thin, sharp edges. The original look keeps the old ones."
+      ]
+    },
+    {
+      "version": "0.56.0",
+      "title": "Cold Steel",
+      "notes": [
+        "The menus and battle panels can wear a second look now: Cold Steel, with blades on the corners, dark iron, a skull over the windows and old lettering. Red is kept for the things you press.",
+        "Choose it under Settings, Display, Menu style. It changes at once, even during a battle. The original look stays as it was, and is still what you see until you change it."
+      ]
+    },
     {
       "version": "0.55.0",
       "title": "A Place for Everything",
@@ -1276,7 +1310,8 @@
       "summoner": "Necromancer",
       "beastmaster": "Beastmaster",
       "engineer": "Machinist",
-      "nun": "Sister"
+      "nun": "Sister",
+      "monk": "Fist"
     },
     "singles": {
       "physical": "Steel",

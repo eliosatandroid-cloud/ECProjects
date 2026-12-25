@@ -1,0 +1,33 @@
+{
+ "id": "act_taichi_spin_calm",
+ "branch": "taichi_spin",
+ "name": "Still Centre",
+ "icon": "art/icons/set/meditate.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_taichi_spin_calm",
+   "mode": "add",
+   "perPoint": 0.015
+  },
+  {
+   "stat": "skill_taichi_spin_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "You take 1.5% less damage per point for 2.5 s after the turn (up to 20 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "act_taichi_spin_push"
+ ],
+ "tab": "active"
+}

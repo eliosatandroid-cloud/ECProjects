@@ -1,0 +1,28 @@
+{
+ "id": "act_willow_sway_wound",
+ "branch": "willow_sway",
+ "name": "Deep Wound",
+ "icon": "art/icons/set/blood.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_wound",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "The wound lasts 10% longer per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_willow_sway_window"
+ ],
+ "tab": "active"
+}

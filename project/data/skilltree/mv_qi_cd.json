@@ -1,0 +1,31 @@
+{
+ "id": "mv_qi_cd",
+ "branch": "qi_burst",
+ "name": "Quick Recovery",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "Qi-Burst recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "mv_qi"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

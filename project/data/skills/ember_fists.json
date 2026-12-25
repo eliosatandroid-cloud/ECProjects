@@ -1,0 +1,24 @@
+{
+ "id": "ember_fists",
+ "name": "Ember Fists",
+ "icon": "art/icons/skills/ember_fists.svg",
+ "type": "melee",
+ "damage": 11.5,
+ "damageType": "fire",
+ "cooldown": 0.38,
+ "range": 1.85,
+ "arc": 105,
+ "knockback": 0.2,
+ "color": "#ff9a50",
+ "anim": [
+  "fist_combo"
+ ],
+ "sound": "swing",
+ "critChance": 0.07,
+ "critMultiplier": 1.6,
+ "description": "His fists glow with heat: all their damage is fire. Crits set monsters on fire.",
+ "mana": 1.4,
+ "attack": true,
+ "school": "attack",
+ "form": "flowing_fists"
+}

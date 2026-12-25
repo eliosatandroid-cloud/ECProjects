@@ -1,0 +1,32 @@
+{
+ "id": "act_willow_sway_power",
+ "branch": "willow_sway",
+ "name": "Heavy Answer",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_willow_sway_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "The answer deals 10% more damage per point. Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_willow_sway"
+ ],
+ "tab": "active"
+}

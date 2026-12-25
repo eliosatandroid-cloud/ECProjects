@@ -1,0 +1,33 @@
+{
+ "id": "act_willow_sway_mend",
+ "branch": "willow_sway",
+ "name": "Unharmed",
+ "icon": "art/icons/set/heart_green.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_willow_sway_mend",
+   "mode": "add",
+   "perPoint": 0.004
+  },
+  {
+   "stat": "skill_willow_sway_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Every answer gives back 0.4% of your health per point (up to 15 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 15,
+ "requires": [
+  "act_willow_sway_crit"
+ ],
+ "tab": "active"
+}

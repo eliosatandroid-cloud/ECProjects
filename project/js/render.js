@@ -1,5 +1,5 @@
 // Draws the world with the small WebGL renderer: ground, props, cavern, towers, hero, monsters, effects, and a 2D overlay.
-import { Renderer, InstanceBatch } from './gl/renderer.js';
+import { Renderer, InstanceBatch, CLASSIC } from './gl/renderer.js';
 import { ModelLibrary, updateWorld, flatten, updateFlat, animate, blink } from './gl/model.js';
 import { hang } from './gl/hang.js';
 import { Lights } from './lights.js';
@@ -11,6 +11,7 @@ import { FxLayer } from './fx.js';
 import { highGround } from './heights.js';
 import { smokeMethods } from './smoke.js';
 import { holyFxMethods } from './holyfx.js';
+import { monkFxMethods } from './monkfx.js';
 import { mercFxMethods } from './mercfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
@@ -78,7 +79,7 @@ export class Scene {
     this.puffs = []; this.cutBuf = new Float32Array(32);
     this.lib = new ModelLibrary(this.r); this.lib.merge = true;
     this.gfx = { renderScale: 1, shadows: true, particles: 1, damageNumbers: true, showGrid: true };
-    this.zoom = 9.5; this.yaw = Math.PI / 4; this.yawTarget = this.yaw;
+    this.zoom = 9.5; this.tilt = CLASSIC; this.photo = null; /* v57: js/photo.js holds the camera */ this.yaw = Math.PI / 4; this.yawTarget = this.yaw;
     this.cam = { x: 0, z: 0 };
     this.time = 0; this.shake = 0; this.hurt = 0;
     this.enemyViews = new Map(); this.towerViews = new Map(); this.modelCache = new Map(); this.minionViews = new Map();
@@ -226,6 +227,12 @@ export class Scene {
     v.eqInfo = equipInfo(this.data, eq);
     this.heroViews.set(P.pid, v);
     return v;
+  }
+
+  /** v57: other gear: the figure is put together anew (it stands and does what it did). */
+  redress(P) {
+    const v = P && this.heroViews.get(P.pid); if (!v) return; const eq = P.equip || {}, m = this.lib.build(P.cls.model); v.bare = null; v.drawn = 0; this.crosses.delete(P.pid);
+    for (const [slot, id] of Object.entries(eq)) this.lib.attachItem(m, slot, this.data.items[id] || null); v.model = m; v.eqInfo = equipInfo(this.data, eq);
   }
 
   /** v36, v42: a shield or bow carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
@@ -490,6 +497,17 @@ export class Scene {
 
   rotate(dir) { this.yawTarget += dir * (Math.PI / 2); }
   zoomBy(f) { const C = (this.data.game && this.data.game.camera) || {}; this.zoom = clamp(this.zoom * f, C.minZoom || 6, C.maxZoom || 17); }
+  /** v57: the camera higher (+) or lower, in radians; it rests a little at the classic height. */
+  tiltBy(d) { const C = (this.data.game && this.data.game.camera) || {}, deg1 = Math.PI / 180; this.tiltRaw = clamp((this.tiltRaw === undefined ? this.tilt : this.tiltRaw) + d, (C.minTilt || 20) * deg1, (C.maxTilt || 75) * deg1); this.tilt = Math.abs(this.tiltRaw - CLASSIC) < 0.045 ? CLASSIC : this.tiltRaw; }
+
+  /** v57: a clean picture of what the camera sees: `wide` pixels along its longer side. */
+  snapshot(wide) {
+    const r = this.r, gl = r.gl, W = r.cssW, H = r.cssH, was = [r.width / r.cssW], max = Math.min(wide, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    return new Promise((ok) => {
+      const back = () => { r.resize(W, H, was[0]); this.frame(0); };
+      try { r.resize(W, H, Math.max(was[0], max / Math.max(W, H))); this.frame(0); r.canvas.toBlob((b) => { ok(b); }, 'image/png'); back(); } catch (e) { back(); ok(null); }
+    });
+  }
   /** Screen directions on the ground for the current view: up (away from the viewer) and right. */
   axes() { const a = this.r.yaw; return { up: [-Math.sin(a), -Math.cos(a)], right: [Math.cos(a), -Math.sin(a)] }; }
 
@@ -519,7 +537,7 @@ export class Scene {
   }
 
   updateParticles(dt) {
-    this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt);
+    this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt);
     this.fx.update(dt);
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
@@ -568,7 +586,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other)) continue; // v49
+      if (this.holyEvent(e, other) || this.monkEvent(e, other)) continue; // v49, v58
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -888,6 +906,7 @@ export class Scene {
     // views follow the simulation
     this.syncViews(dt);
 
+    if (this.photo) { const F = this.photo; this.r.tilt = F.tilt; this.r.yaw = F.yaw; this.r.camY = F.y; this.r.setCamera(F.x, F.z, F.zoom); this.lights.update(dt); this.render(dt); this.drawOverlay(); this.r.yaw = this.yawTarget; return; } // v57
     // camera: follow the hero, turn smoothly
     const k = 1 - Math.exp(-dt * 6);
     // building: slide the view so the hero sits in the middle of the free space left of the build panel
@@ -904,7 +923,8 @@ export class Scene {
     const rt = (this.data.game.camera && this.data.game.camera.rotateTime) || 0.3;
     this.r.yaw += (this.yawTarget - this.r.yaw) * Math.min(1, dt / (rt * 0.35));
     if (Math.abs(this.yawTarget - this.r.yaw) < 1e-3) this.r.yaw = this.yawTarget;
-    { const y = this.gy(w.hero.x, w.hero.z); this.r.camY += (y - this.r.camY) * (1 - Math.exp(-dt * 5)); }
+    { const y = this.gy(w.hero.x, w.hero.z) + (this.menu ? 0 : clamp((6 - this.zoom) / 3, 0, 1) * 0.9); this.r.camY += (y - this.r.camY) * (1 - Math.exp(-dt * 5)); } // (v57: near by, it looks at the hero, not at the feet)
+    this.r.tilt = this.menu ? CLASSIC : this.r.tilt + (this.tilt - this.r.tilt) * Math.min(1, (this.realDt || dt) * 14); if (Math.abs(this.r.tilt - this.tilt) < 1e-3) this.r.tilt = this.menu ? CLASSIC : this.tilt;
     const sh = this.shake * 0.5;
     this.r.setCamera(this.cam.x + (Math.random() - 0.5) * sh, this.cam.z + (Math.random() - 0.5) * sh, this.zoom);
     this.lights.update(dt);
@@ -1025,7 +1045,7 @@ export class Scene {
   /** v47: is somebody at this spot hidden from the viewer by high ground? */
   behindHill(x, z) {
     const H = this.world.heights, a = this.r.yaw, dx = Math.sin(a), dz = Math.cos(a), y = H.y(x, z) + 0.9; if (y > H.top) return false;
-    for (let s = 0.5, n = H.top / 0.7; s < n; s += 0.5) if (H.y(x + dx * s, z + dz * s) > y + s * 0.7071) return true; return false; // (the view goes down at 35 degrees)
+    for (let s = 0.5, n = H.top / this.r.slope; s < n; s += 0.5) if (H.y(x + dx * s, z + dz * s) > y + s * this.r.slope) return true; return false; // (slope: how steeply the view goes down)
   }
   /** v48: the box round the part of a model that stands higher than a man's chest (null: nothing of it can hide anybody). */
   tallBox(ref) {
@@ -1036,10 +1056,10 @@ export class Scene {
   /** v48: is a monster out of sight behind high ground, a house, a tree or a big rock? (Then its health bar is not shown either. Looked up 5 times a second.) */
   outOfSight(v) {
     if (v.hideT > this.time) return v.hidden; v.hideT = this.time + 0.2; const up = Math.max(0.9, (v.model.height || 1.6) * v.scale * 0.75) + (v.fly ? v.fly.height : 0), a = this.r.yaw, dx = Math.sin(a), dz = Math.cos(a), y = this.gy(v.x, v.z) + up;
-    if (this.world.heights) { const H = this.world.heights; for (let s = 0.5, n = (H.top - y) / 0.7071; s < n; s += 0.5) if (H.y(v.x + dx * s, v.z + dz * s) > y + s * 0.7071) return (v.hidden = true); }
+    if (this.world.heights) { const H = this.world.heights; for (let s = 0.5, n = (H.top - y) / this.r.slope; s < n; s += 0.5) if (H.y(v.x + dx * s, v.z + dz * s) > y + s * this.r.slope) return (v.hidden = true); }
     for (const q of this.tall) {
       const ex = q.x - v.x, ez = q.z - v.z; if (ex * ex + ez * ez > 100) continue; const m = q.m, B = q.B, k = 1 / (q.s * q.s); // the line of sight, seen from the prop: is it inside the box somewhere?
-      const ox = -(ex * m[0] + ez * m[2]) * k, oz = -(ex * m[8] + ez * m[10]) * k, ux = (dx * m[0] + dz * m[2]) * k, uz = (dx * m[8] + dz * m[10]) * k; let t0 = 0.3, t1 = (B.h * q.s * 0.92 + q.y - y) / 0.7071;
+      const ox = -(ex * m[0] + ez * m[2]) * k, oz = -(ex * m[8] + ez * m[10]) * k, ux = (dx * m[0] + dz * m[2]) * k, uz = (dx * m[8] + dz * m[10]) * k; let t0 = 0.3, t1 = (B.h * q.s * 0.92 + q.y - y) / this.r.slope;
       for (const [o, u, lo, hi] of [[ox, ux, B.x0, B.x1], [oz, uz, B.z0, B.z1]]) { const c = (lo + hi) / 2, h = (hi - lo) * 0.42; if (Math.abs(u) < 1e-6) { if (Math.abs(o - c) > h) t1 = -1; continue; } const a0 = (c - h - o) / u, a1 = (c + h - o) / u; t0 = Math.max(t0, Math.min(a0, a1)); t1 = Math.min(t1, Math.max(a0, a1)); }
       if (t1 > t0) return (v.hidden = true);
     }
@@ -1160,7 +1180,7 @@ export class Scene {
     const ground = () => { for (const ch of vis) if (ch.ground) r.draw(ch.ground, null, [1, 1, 1]); };
     if (!r.comic) ground();
     if (this.wallGeo) r.draw(this.wallGeo, null, [1, 1, 1]);
-    if (r.comic) r.cut(true);
+    if (r.comic) r.cut(!this.photo || this.photo.open);
     for (const ch of vis) if (ch.props) r.draw(ch.props, null, [1, 1, 1]);
     if (r.comic) { r.cut(false); ground(); } // v22: the painted ground is the dearest thing to draw, so it comes after what hides it
     const m = this._m || (this._m = mat4.create());
@@ -1190,8 +1210,9 @@ export class Scene {
     for (const P of w.players.values()) {
       const hv = this.heroViewFor(P), h = P.hero;
       if (P.pid !== w.me && !this.inView(h.x, h.z, 120)) continue;
-      this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
-      actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !h.dead && !(hv.act && hv.act.anim.id === 'cross_plant') && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : null });
+      if (hv.lookAt && this.photo && !h.dead) { const act = hv.act, mv = hv.move; hv.act = null; hv.move = 0; this.poseActor(hv, h.x, h.z, Math.PI / 2 - this.photo.yaw, hv.grow || 1); hv.act = act; hv.move = mv; } // (v57: she stops and looks at the camera)
+      else this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
+      actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !this.photo && !h.dead && !(hv.act && hv.act.anim.id === 'cross_plant') && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : this.qiGlow(hv) });
     }
     for (const v of this.folk || []) if (this.inView(v.x, v.z, 120)) { this.poseActor(v, v.x, v.z, v.face, v.scale); actors.push({ root: v.model.root, flash: null }); }
     for (const p of this.pets || []) if (this.inView(p.x, p.z, 60)) { this.posePet(p, m); actors.push({ root: p.model.root, flash: null }); } // v38: cats, dogs, hens, ducks
@@ -1245,7 +1266,7 @@ export class Scene {
     if (this.batching) (this.batch || (this.batch = new InstanceBatch())).reset();
     for (const q of this.cavViews) if (q.geo) this.solidDraw(q.geo, null, [1, 1, 1], q.flash > 0 ? { flash: [0.5, 0.15, 0.1], glow: 0, alpha: 1 } : null);
     for (const q of statics) this.solidDraw(q.geo, q.m, [1, 1, 1], q.flash ? { flash: q.flash, glow: 0, alpha: 1 } : null);
-    if (this.batching && r.comic) { r.cut(true); r.flushMain(this.batch); r.cut(false); this.batch.reset(); } // Comic: towers and the campsite open up too
+    if (this.batching && r.comic) { r.cut(!this.photo || this.photo.open); r.flushMain(this.batch); r.cut(false); this.batch.reset(); } // Comic: towers and the campsite open up too
     if (w.heights) this.drawHidden(w);
     for (const a of actors) if (a.ghost) continue; else if (a.meshes) this.drawMonster(a.meshes, a.flash); else this.drawTree(a.root, false, a.flash || a.glow ? { flash: a.flash || [0, 0, 0], glow: a.glow || 0 } : null);
     const ga = this.ghostActors && this.ghostActors !== actors ? this.ghostActors : (this.ghostActors = []); ga.length = 0; for (const a of actors) if (a.ghost) ga.push(a);
@@ -1359,12 +1380,12 @@ export class Scene {
       r.draw(this.disc, m, col, { glow: 1, alpha: 0.22 * fade });
     }
     for (const z of this.zaps) {
-      const k = z.t / z.dur, a = (1 - k) * (k < 0.5 || Math.floor(z.t * 40) % 2 ? 1 : 0.4);
+      if (z.t < 0) continue; const k = z.t / z.dur, a = (1 - k) * (k < 0.5 || Math.floor(z.t * 40) % 2 ? 1 : 0.4);
       for (const [ax, ay, az, bx, by, bz] of z.segs) {
         const dx = bx - ax, dy = by - ay, dz = bz - az, hl = Math.hypot(dx, dz), len = Math.hypot(hl, dy);
-        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.07, 0.07);
+        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.07 * (z.w || 1), 0.07 * (z.w || 1));
         r.draw(this.cube, m, z.color, { glow: 1, alpha: 0.9 * a });
-        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.2, 0.2);
+        mat4.compose(m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, hl), len, 0.2 * (z.w || 1), 0.2 * (z.w || 1));
         r.draw(this.cube, m, z.color, { glow: 1, alpha: 0.25 * a });
       }
     }
@@ -1549,9 +1570,9 @@ export class Scene {
   drawOverlay() {
     const ctx = this.ctx, r = this.r, w = this.world, h = w.hero;
     ctx.clearRect(0, 0, r.cssW, r.cssH);
-    if (this.menu) return; // the menus show the map without bars and numbers
+    if (this.menu || this.photo) return; // the menus (and a photo) show the map without bars and numbers
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    const font = (px, wt = 700) => `${wt} ${px}px system-ui, "Segoe UI", sans-serif`;
+    const font = (px, wt = 700) => `${wt} ${px}px ${this.signs || ''}system-ui, "Segoe UI", sans-serif`;
     // monsters
     for (const v of this.enemyViews.values()) {
       const e = v.e;
@@ -1660,4 +1681,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods);

@@ -1,0 +1,32 @@
+{
+ "id": "act_soulpalm_power",
+ "branch": "soulpalm",
+ "name": "Empower",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_soulpalm_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_soulpalm_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_soulpalm"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "mv_qi_duration",
+ "branch": "qi_burst",
+ "name": "Long Breath",
+ "icon": "art/icons/set/hourglass.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_qi_burst_duration",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The burst lasts 6% longer per point; its recharge grows by 3.6% (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "mv_qi"
+ ],
+ "tab": "active",
+ "classes": [
+  "monk"
+ ],
+ "movement": true
+}

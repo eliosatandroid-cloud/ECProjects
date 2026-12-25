@@ -1,0 +1,20 @@
+{
+ "id": "act_thunderfist",
+ "branch": "thunderfist",
+ "name": "Thunderfist",
+ "icon": "art/icons/skills/thunderfist.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Thunderfist: a strong punch straight ahead (needs empty hands) that sends a lightning shock 6.5 m through everything in a line.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "thunderfist"
+}

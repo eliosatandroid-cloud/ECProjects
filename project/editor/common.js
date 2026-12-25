@@ -238,7 +238,7 @@ export async function rebuildBundle() {
   const files = await readDir(source.data, '', {});
   source.files = files;
   const keys = Object.keys(files).filter((k) => files[k] !== null).sort();
-  const ordered = {}; for (const k of keys) ordered[k] = files[k];
+  const ordered = {}; for (const k of keys) if (!files[k].editorOnly) ordered[k] = files[k]; // (v58: the base bodies stay out of the game)
   const own = JSON.parse(JSON.stringify(ordered)); await inlineArt(own); // (a copy: the editors keep the paths)
   const bundle = JSON.stringify(own);
   const put = async (dir, name, text) => { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(text); await w.close(); };

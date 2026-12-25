@@ -1,0 +1,28 @@
+{
+ "id": "act_thunderfist_ailment",
+ "branch": "thunderfist",
+ "name": "Overcharge",
+ "icon": "art/icons/set/bolt.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_thunderfist_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Critical hits shock 10% harder per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_thunderfist_3"
+ ],
+ "tab": "active"
+}

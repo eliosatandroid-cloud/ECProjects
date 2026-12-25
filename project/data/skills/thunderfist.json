@@ -1,0 +1,39 @@
+{
+ "id": "thunderfist",
+ "name": "Thunderfist",
+ "icon": "art/icons/skills/thunderfist.svg",
+ "type": "thunderfist",
+ "damage": 21,
+ "damageType": "lightning",
+ "cooldown": 3,
+ "mana": 9,
+ "range": 6.5,
+ "width": 1.4,
+ "fist": 1.9,
+ "fistBonus": 0.5,
+ "waveTime": 0.16,
+ "delay": 0.17,
+ "cast": 0.5,
+ "knockback": 0.9,
+ "leap": 4.5,
+ "color": "#ffe95c",
+ "anim": [
+  "thunder_punch"
+ ],
+ "sound": "swing",
+ "critChance": 0.08,
+ "weapon": [
+  "unarmed"
+ ],
+ "active": true,
+ "school": "attack",
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Unarmed",
+  "Melee",
+  "Lightning",
+  "Area"
+ ],
+ "description": "A strong punch straight ahead (needs empty hands). A lightning shock leaps from the fist and runs 6.5 m through everything in a line; whatever the fist itself meets takes 50% more."
+}

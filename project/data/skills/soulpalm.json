@@ -1,0 +1,35 @@
+{
+ "id": "soulpalm",
+ "name": "Soulpalm",
+ "icon": "art/icons/skills/soulpalm.svg",
+ "type": "soulpalm",
+ "damage": 36,
+ "damageType": "arcane",
+ "cooldown": 3,
+ "mana": 10,
+ "range": 2.5,
+ "arc": 75,
+ "delay": 0.22,
+ "cast": 0.55,
+ "knockback": 0.7,
+ "sealTime": 4,
+ "color": "#c79bff",
+ "anim": [
+  "soul_palm"
+ ],
+ "sound": "swing",
+ "critChance": 0.08,
+ "weapon": [
+  "unarmed"
+ ],
+ "active": true,
+ "school": "attack",
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Unarmed",
+  "Melee",
+  "Arcane"
+ ],
+ "description": "A powerful palm strike (needs empty hands): strong arcane damage to everything in a small arc, 2.5 m before you."
+}

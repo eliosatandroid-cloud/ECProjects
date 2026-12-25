@@ -1,0 +1,20 @@
+{
+ "id": "act_soulpalm",
+ "branch": "soulpalm",
+ "name": "Soulpalm",
+ "icon": "art/icons/skills/soulpalm.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Soulpalm: a powerful palm strike (needs empty hands): strong arcane damage in a small arc, 2.5 m before you.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "soulpalm"
+}

@@ -1,0 +1,28 @@
+{
+ "id": "act_crescent_kick_push",
+ "branch": "crescent_kick",
+ "name": "Sweeping Force",
+ "icon": "art/icons/set/fast.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_crescent_kick_push",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "Monsters fly back 8% further per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_crescent_kick_arc"
+ ],
+ "tab": "active"
+}

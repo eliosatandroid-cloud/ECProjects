@@ -1,0 +1,28 @@
+{
+ "id": "act_soulpalm_sip",
+ "branch": "soulpalm",
+ "name": "Borrowed Breath",
+ "icon": "art/icons/set/drop.svg",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_soulpalm_sip",
+   "mode": "add",
+   "perPoint": 0.15
+  }
+ ],
+ "description": "Every monster it strikes gives back 0.15 mana per point, for five monsters at most (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_soulpalm_critdmg"
+ ],
+ "tab": "active"
+}

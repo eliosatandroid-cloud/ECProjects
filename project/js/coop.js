@@ -101,6 +101,7 @@ export class HostSession {
         if (err) L.link.send({ t: 'err', m: toEnglish(err) });
         break;
       }
+      case 'gear': { const P = w && w.players.get(pid); if (this.inGame && P && m.profile && !w.over) { L.profile = P.profile = m.profile; this.gear(P, pid); w.regear(P); this.game.scene.redress(P); } break; }
       case 'leave': this.dropPlayer(pid, 'left'); break;
       default: break;
     }
@@ -125,6 +126,9 @@ export class HostSession {
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }
+
+  /** v57: somebody changed gear: tell the others (not the one who did). */
+  gear(P, from) { const m = { t: 'gear', pid: P.pid, profile: from ? P.profile : publicProfile(P.profile) }; for (const L of this.links.values()) if (L.pid !== from) L.link.send(m); }
 
   broadcastLobby() { const s = this.lobbyState(); for (const L of this.links.values()) L.link.send(s); this.onChange(); }
   allReady() { return [...this.links.values()].every((L) => L.ready); }
@@ -288,6 +292,7 @@ export class ClientSession {
       case 'bye': this.byeWhy = m.why; break;
       case 'start': this.start(m); break;
       case 'r': if (this.inGame) this.applyFacts(m); break;
+      case 'gear': { const w = G.world, P = this.inGame && w && w.players.get(m.pid); if (P && m.pid !== w.me) { P.profile = m.profile; w.regear(P); G.scene.redress(P); } break; } // v57
       case 'err': G.ui.toast(m.m, '', 1.2); G.sfx('warning'); break;
       case 'over': if (this.inGame) { this.inGame = false; G.world.over = { ...m.over, reason: m.over.reason === 'quit' ? 'host' : m.over.reason, why: m.over.reason === 'quit' ? $t('The host ended the game.') : '', gems: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].gems) || {}, items: (m.over.per && m.over.per[this.pid] && m.over.per[this.pid].items) || [] }; } break;
       default: break;
@@ -306,6 +311,8 @@ export class ClientSession {
   // send the hero as it is now first: gems, items and skills may have changed since joining (an earlier run in this session) (v14 fix)
   setReady(v) { this.ready = v; if (this.link) { if (v) this.sendMe(); this.link.send({ t: 'ready', ready: v }); } this.onChange(); }
   sendMe() { const P = this.game.profile; if (this.link) this.link.send({ t: 'me', classId: P.classId, profile: publicProfile(P), name: P.name }); }
+
+  gear(P) { if (this.link) this.link.send({ t: 'gear', profile: publicProfile(P.profile) }); } // v57
 
   start(m) {
     const G = this.game;
@@ -450,7 +457,7 @@ export class ClientSession {
     for (const e of w.enemies.values()) step(e);
     for (const m of w.minions.values()) step(m);
     for (const P of w.players.values()) if (P.pid !== w.me) step(P.hero);
-    { const ws = w.waveState; if (ws.timer > 0) ws.timer = Math.max(0, ws.timer - dt); const cd = w.hero.cd; for (const q in cd) if (cd[q] > 0) cd[q] = Math.max(0, cd[q] - dt); for (const P of w.players.values()) if (P.hero.respawn > 0) P.hero.respawn = Math.max(0, P.hero.respawn - dt); }
+    { const ws = w.waveState; if (ws.timer > 0) ws.timer = Math.max(0, ws.timer - dt); const cd = w.hero.cd; const qi = w.qiOf(w.hero); for (const q in cd) if (cd[q] > 0) cd[q] = Math.max(0, cd[q] - dt * w.qiPace(qi, q)); for (const P of w.players.values()) if (P.hero.respawn > 0) P.hero.respawn = Math.max(0, P.hero.respawn - dt); }
     for (const p of w.projs) {
       p.t += dt; if (w.heights && p.hb === undefined) { p.wire = true; w.aimShot(p); } // v47
       if (p.kind === 'lob') { const q = Math.min(1, p.t / p.dur); p.x = p.sx + (p.ex - p.sx) * q; p.z = p.sz + (p.ez - p.sz) * q; p.y = p.sy * (1 - q) + 0.2 * q + p.arc * 4 * q * (1 - q) + (w.heights ? p.hb + (p.ht - p.hb) * q : 0); }
@@ -478,7 +485,7 @@ export class ClientSession {
       if (!h.block) h.face = Math.atan2(inp.mz, inp.mx);
     }
     if (h.block) w.guardTurn(h, dt);
-    const mv = this.game.data.skills[P.moveSkill], stays = h.cross || (mv && (mv.type === 'sanctuary' || mv.type === 'beastrage') && h.mana >= w.skillCost(P, mv) && !weaponNeed(this.game.data, P.profile, P.classId, mv)); // (v49: a dodge that stays on the spot)
+    const mv = this.game.data.skills[P.moveSkill], stays = h.cross || (mv && (mv.type === 'sanctuary' || mv.type === 'beastrage' || mv.type === 'qiburst') && h.mana >= w.skillCost(P, mv) && !weaponNeed(this.game.data, P.profile, P.classId, mv)); // (v49: a dodge that stays on the spot)
     if (inp.dash && stays) { if (!(h.cd.dash > 0)) h.cd.dash = 0.4; }
     else if (inp.dash && !(h.cd.dash > 0)) {
       const sk = this.game.data.skills.dash || { distance: 5, duration: 0.2 };

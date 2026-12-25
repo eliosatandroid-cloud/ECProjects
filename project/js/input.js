@@ -17,6 +17,7 @@ export class Input {
     this.onKey = () => {};
     this.onWheel = () => {};
     this.onPinch = () => {};
+    this.onTilt = () => {}; // v57: the share of the screen's height that two fingers (or the mouse with its wheel pressed) moved down
     this.enabled = false;
     this.touch = false;
     this.keymap = { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f' }; // set from Settings
@@ -43,7 +44,7 @@ export class Input {
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => { this.keys.clear(); this.blockBtn = this.blockMouse = false; this.stick = null; this.showStick(); });
 
-    canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.onWheel(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (e.shiftKey) { this.onTilt((e.deltaY || e.deltaX) > 0 ? -0.05 : 0.05); return; } this.onWheel(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     window.addEventListener('pointermove', (e) => this.move(e));
@@ -53,6 +54,7 @@ export class Input {
 
   down(e) {
     if (e.pointerType === 'touch') this.touch = true;
+    if (e.pointerType === 'mouse' && e.button === 1) e.preventDefault();
     const p = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), type: e.pointerType, button: e.button, stick: false };
     this.pointers.set(e.pointerId, p); if (e.pointerType === 'mouse' && e.button === 2 && !this.buildMode) this.blockMouse = true;
     try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -65,13 +67,14 @@ export class Input {
       }
     }
     const touches = [...this.pointers.values()].filter((q) => !q.stick && !q.maybeStick && q.type !== 'mouse');
-    if (touches.length === 2) this.pinch = { d: Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y) };
+    if (touches.length === 2) this.pinch = { d: Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y), y: (touches[0].y + touches[1].y) / 2, dy: 0, dd: 0 };
   }
 
   move(e) {
     if (e.pointerType === 'mouse') this.hoverPos = { x: e.clientX, y: e.clientY };
     const p = this.pointers.get(e.pointerId);
     if (!p) return;
+    if (p.button === 1 && p.type === 'mouse') { this.onTilt((e.clientY - p.y) / window.innerHeight); p.moved = true; }
     p.x = e.clientX; p.y = e.clientY;
     // building: a finger on the joystick side becomes the joystick only once it drags
     if (p.maybeStick && !this.stick && Math.hypot(p.x - p.x0, p.y - p.y0) > 14) {
@@ -94,8 +97,10 @@ export class Input {
       const touches = [...this.pointers.values()].filter((q) => !q.stick && q.type !== 'mouse');
       if (touches.length === 2) {
         const d = Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y);
-        if (this.pinch.d > 0) this.onPinch(this.pinch.d / d);
-        this.pinch.d = d;
+        const Q = this.pinch, y = (touches[0].y + touches[1].y) / 2; Q.dy += y - Q.y; Q.dd += d - Q.d; Q.y0 = Q.y; Q.y = y;
+        if (!Q.is && Math.max(Math.abs(Q.dy), Math.abs(Q.dd) * 0.7) > 12) Q.is = Math.abs(Q.dy) > Math.abs(Q.dd) * 0.7 ? 'tilt' : 'zoom'; // v57: both fingers up or down: tilt; apart or together: zoom
+        if (Q.is === 'tilt') this.onTilt((y - Q.y0) / window.innerHeight); else if (Q.d > 0) this.onPinch(Q.d / d);
+        Q.d = d;
         for (const q of touches) q.moved = true;
       }
     }
