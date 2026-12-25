@@ -1,0 +1,27 @@
+{
+ "id": "act_fire_ring_heat",
+ "branch": "fire_ring",
+ "name": "Rising Heat",
+ "icon": "art/icons/set/candle.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_heat",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "Every second it burns makes the ring 1% hotter per point, for 10 seconds at most.",
+ "requires": [
+  "act_fire_ring_focus"
+ ],
+ "tab": "active"
+}

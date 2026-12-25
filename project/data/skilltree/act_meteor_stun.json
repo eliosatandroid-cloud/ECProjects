@@ -1,0 +1,28 @@
+{
+ "id": "act_meteor_stun",
+ "branch": "meteor",
+ "name": "Stunning Impact",
+ "icon": "art/icons/set/stun.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_meteor_stun",
+   "mode": "add",
+   "perPoint": 0.12
+  }
+ ],
+ "description": "The impact stuns 12% longer per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_meteor_3"
+ ],
+ "tab": "active"
+}

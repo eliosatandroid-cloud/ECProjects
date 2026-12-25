@@ -1,0 +1,34 @@
+{
+ "id": "act_fire_ring_master",
+ "branch": "fire_ring",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_fire_ring_area",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "+6% skill damage and 1% more reach per point.",
+ "requires": [
+  "act_fire_ring_critdmg",
+  "act_fire_ring_burst",
+  "act_fire_ring_push"
+ ],
+ "tab": "active"
+}

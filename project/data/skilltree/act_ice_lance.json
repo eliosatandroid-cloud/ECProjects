@@ -1,0 +1,20 @@
+{
+ "id": "act_ice_lance",
+ "branch": "ice_lance",
+ "name": "Ice Lance",
+ "icon": "art/icons/skills/ice_lance.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Ice Lance: a long lance of ice that goes through every monster in a line, for cold and physical damage.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "ice_lance"
+}

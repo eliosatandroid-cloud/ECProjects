@@ -1,0 +1,34 @@
+{
+ "id": "act_meteor_master",
+ "branch": "meteor",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_meteor_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_meteor_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_meteor_critdmg",
+  "act_meteor_shower",
+  "act_meteor_crater"
+ ],
+ "tab": "active"
+}

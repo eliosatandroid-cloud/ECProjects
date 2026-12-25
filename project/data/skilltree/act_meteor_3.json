@@ -1,0 +1,28 @@
+{
+ "id": "act_meteor_3",
+ "branch": "meteor",
+ "name": "Bigger Rock",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_meteor_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The blow reaches 6% further per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_meteor"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "act_hurl_weapon_power",
+ "branch": "hurl_weapon",
+ "name": "Empower",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_hurl_weapon_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+10% skill damage per point. Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_hurl_weapon"
+ ],
+ "tab": "active"
+}

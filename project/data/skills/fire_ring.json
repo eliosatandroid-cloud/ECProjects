@@ -1,0 +1,31 @@
+{
+ "id": "fire_ring",
+ "name": "Ring of Fire",
+ "icon": "art/icons/skills/fire_ring.svg",
+ "type": "firering",
+ "active": true,
+ "color": "#ff8a3c",
+ "anim": [
+  "arms_open"
+ ],
+ "sound": "fire",
+ "description": "A ring of fire goes with you and burns every monster within 3.4 m, twice a second. It drains 9 mana a second until you use the skill again, or until your mana runs out.",
+ "damage": 9,
+ "damageType": "fire",
+ "cooldown": 1.5,
+ "mana": 8,
+ "drain": 9,
+ "radius": 3.4,
+ "beat": 0.5,
+ "heatTime": 10,
+ "knockback": 0,
+ "weapon": [],
+ "school": "spell",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Spell",
+  "Area",
+  "Fire"
+ ]
+}

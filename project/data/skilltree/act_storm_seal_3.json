@@ -1,0 +1,28 @@
+{
+ "id": "act_storm_seal_3",
+ "branch": "storm_seal",
+ "name": "Wide Seal",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_area",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The seal reaches 6% further per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_storm_seal"
+ ],
+ "tab": "active"
+}

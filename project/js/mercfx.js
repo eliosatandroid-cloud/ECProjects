@@ -9,6 +9,7 @@ const SONGS = { might: ['#ffb070', 'spark'], flames: ['#ff7a3a', 'ember'], frost
 /** What flying things leave behind: [colour, second colour, how many a second, size, seconds, gravity]. */
 const TRAILS = {
   proj_frost_arrow: [[0.66, 0.9, 1], WHITE, 55, 0.12, 0.5, -1.2], proj_venom_arrow: [[0.55, 0.95, 0.25], [0.8, 1, 0.5], 45, 0.12, 0.45, -4.5], proj_fire_arrow: [[1, 0.55, 0.16], [1, 0.86, 0.4], 60, 0.13, 0.4, 1.5],
+  proj_ice_lance: [[0.62, 0.88, 1], WHITE, 90, 0.17, 0.5, -0.8],
   proj_holy_bolt: [[1, 0.86, 0.45], [1, 0.98, 0.85], 42, 0.11, 0.45, 0.4], proj_boulder: [[0.55, 0.47, 0.36], [0.72, 0.64, 0.5], 34, 0.13, 0.5, -7],
 };
 

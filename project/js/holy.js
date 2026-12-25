@@ -177,9 +177,29 @@ export const holyMethods = {
     this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
   },
   crossHome(P, sk) {
-    const h = P.hero, back = !!(h.cross && h.cross.back); h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
-    const time = sk.catchTime || 0; h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
-    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, face: h.face, time });
+    const h = P.hero, C = h.cross, back = !!(C && C.back), hold = C && C.mode === 'fly' ? this.flingHit(P, sk, C, Math.hypot(C.fx - h.x, C.fz - h.z)) : null; h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
+    const time = sk.catchTime || 0, fling = this.flingCross(P, sk, hold); h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
+    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, face: h.face, time, ...(fling ? { fling } : {}) });
+  },
+  /** v61: Wheel of Judgement: how hard she flings the cross round. The way it came is measured once, when it arrives (it flies at one speed, so a longer way is also a longer flight). */
+  flingHit(P, sk, C, away) {
+    const F = sk.fling, n = this.skillMod(P, sk, 'fling'); if (!F || !(n > 0)) return null;
+    const it = this.data.items[this.crossItem(P, C.back)] || {}, id = C.back ? it.attack : P.fullAttack || P.attack, bs = this.data.skills[id] || this.data.skills.holy_smite, st = C.st, far = Math.min(F.most, away), M = mastery(st, sk);
+    const hit = this.holyHit(P, bs, bs.damage * (st.attackDamage || 1) * F.damage * (1 + F.perPoint * (n - 1)) * (1 + F.perMetre * far) * (1 + M.dmg), 'physical', F.kb, st); hit.crit += st.basicCrit || 0; hit.attack = true; hit.skill = sk.id;
+    hit.extra = [...hitExtras(st, 'physical').extra, { type: 'seismic', share: F.seismic * (st.seismicDamage || 1) / (st.physicalDamage || 1) }]; hit.far = far / F.most; return hit;
+  },
+  /** ... and the fling itself: once round, starting before her and turning to her left. Everything near is struck when the cross comes past it. */
+  flingCross(P, sk, hit) {
+    if (!hit) return null; const h = P.hero, F = sk.fling, x = h.x, z = h.z, full = Math.PI * 2;
+    this.pending.push({ t: this.t + F.at, fn: () => {
+      if (h.dead) return;
+      for (const e of [...this.enemiesNear(x, z, F.radius + 0.6)]) {
+        const d = Math.hypot(e.x - x, e.z - z); if (d > F.radius + 0.6 + e.r || (this.heights && !this.sameLevel(x, z, e.x, e.z))) continue;
+        const v = (((h.face - Math.atan2(e.z - z, e.x - x)) % full) + full) % full / full, u = 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3); // (the turn starts and ends softly: when is it at this angle?)
+        this.pending.push({ t: this.t + u * F.spin, fn: () => { if (!h.dead && this.enemies.has(e.id) && Math.hypot(e.x - x, e.z - z) < F.radius + 0.6 + e.r) this.damageEnemy(e, hit, x, z); } });
+      }
+    } });
+    return { at: F.at, spin: F.spin, r: F.radius, far: Math.round(hit.far * 100) / 100 };
   },
   /** She fell, or the battle is over: the cross is simply hers again. */
   dropCross(P) { const h = P.hero; if (!h.cross) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true); this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, lost: true }); },

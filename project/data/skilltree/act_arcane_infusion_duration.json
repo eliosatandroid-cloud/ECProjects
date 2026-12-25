@@ -1,0 +1,32 @@
+{
+ "id": "act_arcane_infusion_duration",
+ "branch": "arcane_infusion",
+ "name": "Lasting Infusion",
+ "icon": "art/icons/set/hourglass.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_duration",
+   "mode": "add",
+   "perPoint": 0.07
+  },
+  {
+   "stat": "skill_arcane_infusion_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The infusion lasts 7% longer per point. Once it lasts longer than the skill needs to recharge, you can keep it up for ever. Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_arcane_infusion"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "act_storm_seal_duration",
+ "branch": "storm_seal",
+ "name": "Lasting Seal",
+ "icon": "art/icons/set/hourglass.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_duration",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_storm_seal_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The seal burns 6% longer per point. Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_storm_seal_3"
+ ],
+ "tab": "active"
+}

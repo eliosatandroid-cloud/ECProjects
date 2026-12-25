@@ -1,0 +1,35 @@
+{
+ "id": "storm_seal",
+ "name": "Storm Seal",
+ "icon": "art/icons/skills/storm_seal.svg",
+ "type": "stormseal",
+ "active": true,
+ "color": "#ffee7a",
+ "anim": [
+  "seal_press"
+ ],
+ "sound": "summon",
+ "description": "Press a seal of lightning into the ground under your feet. For 6 s it calls two bolts every 0.7 s down on monsters within 5.5 m. It only starts to recharge when the seal has gone out.",
+ "damage": 20,
+ "damageType": "lightning",
+ "cooldown": 6,
+ "mana": 20,
+ "radius": 5.5,
+ "duration": 6,
+ "beat": 0.7,
+ "count": 2,
+ "leap": 3.5,
+ "delay": 0.42,
+ "cast": 0.7,
+ "knockback": 0.1,
+ "weapon": [],
+ "school": "spell",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Spell",
+  "Area",
+  "Duration",
+  "Lightning"
+ ]
+}

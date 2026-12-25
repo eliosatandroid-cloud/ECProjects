@@ -1,0 +1,32 @@
+{
+ "id": "act_arcane_infusion_power",
+ "branch": "arcane_infusion",
+ "name": "Deep Infusion",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_share",
+   "mode": "add",
+   "perPoint": 0.025
+  },
+  {
+   "stat": "skill_arcane_infusion_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Infused blows deal 2.5% more of their damage as arcane damage per point. Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_arcane_infusion"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,28 @@
+{
+ "id": "act_wild_swing_surge",
+ "branch": "wild_swing",
+ "name": "Wild Luck",
+ "icon": "art/icons/set/clover.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_surge",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point that the random elements of a swing count double (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_wild_swing_focus"
+ ],
+ "tab": "active"
+}

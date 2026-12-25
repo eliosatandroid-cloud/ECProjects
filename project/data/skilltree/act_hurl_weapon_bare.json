@@ -1,0 +1,28 @@
+{
+ "id": "act_hurl_weapon_bare",
+ "branch": "hurl_weapon",
+ "name": "Unburdened",
+ "icon": "art/icons/set/boot.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_bare",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "You walk 2% faster per point while your weapon lies somewhere (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_hurl_weapon_focus"
+ ],
+ "tab": "active"
+}

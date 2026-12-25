@@ -1,0 +1,28 @@
+{
+ "id": "act_mana_shield_cost",
+ "branch": "mana_shield",
+ "name": "Clear Thought",
+ "icon": "art/icons/set/mana.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_cost",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Skills you use behind the shield cost 3% less mana per point (shrinks more and more slowly; up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_mana_shield_haste"
+ ],
+ "tab": "active"
+}

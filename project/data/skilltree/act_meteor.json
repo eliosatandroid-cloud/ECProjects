@@ -1,0 +1,20 @@
+{
+ "id": "act_meteor",
+ "branch": "meteor",
+ "name": "Meteor",
+ "icon": "art/icons/skills/meteor.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Meteor: a burning rock from the sky that strikes for fire, seismic and physical damage.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "meteor"
+}

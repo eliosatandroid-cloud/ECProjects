@@ -1,0 +1,28 @@
+{
+ "id": "act_ice_lance_3",
+ "branch": "ice_lance",
+ "name": "Long Lance",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_ice_lance_reach",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The lance flies 6% further and grows 6% wider per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_ice_lance"
+ ],
+ "tab": "active"
+}

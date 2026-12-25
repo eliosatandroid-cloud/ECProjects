@@ -32,7 +32,7 @@ T['steel']=dict(name='Cold Steel',font='pirata',fs=1.22,ls='.03em',r='2px',glow=
     'gold3': '#666a72', 'title': '#eee8df', 'text2': '#c9ccd2', 'pan': '32, 35, 41',
     'pan3': '50, 55, 64', 'deep': '15, 17, 20', 'goldrgb': '214, 190, 130', 'cell': '#30353d',
     'edge': '#626b79', 'has': '#47292a', 'b1': '#525a67', 'b2': '#292e36',
-    'p1': '#b8241f', 'p2': '#620d10', 'ptext': '#ffe9cb', 'pedge': '#ea6a55',
+    'p1': '#b8241f', 'p2': '#620d10', 'ptext': '#ffe9cb', 'pedge': '#ea6a55', 'mark': '#ff6a52',
     'hp1': '#8e1414', 'hp2': '#e0392c', 'g1': 'rgba(92, 102, 118, 0.5)', 'g2': 'rgba(37, 41, 49, 0.82)',
     'tgold': 'var(--gold)', 'tgold2': 'var(--gold2)'},
  tex=tile('iron',(214,226,245),.10),
@@ -61,7 +61,10 @@ for t,q in T.items():
 {P(FRAME)} {{ border: 1px solid transparent; border-image: var(--frame) 30 / 27px / 0px stretch; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), inset 0 0 34px 6px rgba(0, 0, 0, 0.42); }}
 {P(SMALL)} {{ border: 1px solid transparent; border-image: var(--frame) 30 / 17px / 2px stretch; border-radius: {q["r"]}; }}
 {P('.class-card.sel, .save-card.cur, .merc-card.mine, .tower-opt.sel, .side.on')} {{ box-shadow: 0 0 0 1px var(--pedge), 0 0 16px rgba(var(--glow), 0.6), inset 0 0 22px rgba(var(--glow), 0.28); }}
-{P('.btn, .tab, .slot, .trade-item, .node, .gi, .tower-opt, .corner, .pause, .set-row, .lv-card, .bi-item, .squares, .vs-btn, .vs-track, .vs-thumb, .preview-box, .minimap, .minimap-tab, .merc-tab, .pull-tab, .res .r, .wallet .gem, .set-tabs')} {{ border-radius: {q["r"]}; }}
+{P('.tower-opt.sel, .bg-cell.sel')} {{ outline: 3px solid var(--mark); outline-offset: -2px; background-color: rgba(var(--glow), 0.2); box-shadow: 0 0 14px 1px rgba(var(--glow), 0.8), inset 0 0 26px rgba(var(--glow), 0.42); }}
+{P('.tower-opt.sel .tn')} {{ color: #fff; text-shadow: 0 0 8px rgba(var(--glow), 0.9); }}
+{P('.bg-cell')} {{ background-color: rgba(10, 13, 18, 0.55); }} {P('.bg-top')} {{ border-bottom-color: var(--edge); }}
+{P('.btn, .tab, .slot, .trade-item, .node, .gi, .tower-opt, .bg-cell, .corner, .pause, .set-row, .lv-card, .bi-item, .squares, .vs-btn, .vs-track, .vs-thumb, .preview-box, .minimap, .minimap-tab, .merc-tab, .pull-tab, .res .r, .wallet .gem, .set-tabs')} {{ border-radius: {q["r"]}; }}
 {P('.btn')} {{ background: linear-gradient(var(--b1), var(--b2)); border-color: var(--edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 6px rgba(0, 0, 0, 0.35), 0 2px 0 rgba(0, 0, 0, 0.5); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); }}
 {P('.btn.primary, .up-row .btn.gold, .row2 .btn.gold')} {{ background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), linear-gradient(var(--p1), var(--p2)); color: var(--ptext); border-color: var(--pedge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 7px rgba(0, 0, 0, 0.4), 0 0 12px rgba(var(--glow), 0.45); }}
 {P('.btn.primary.coop')} {{ background: linear-gradient(var(--b1), var(--b2)); color: var(--title); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }}

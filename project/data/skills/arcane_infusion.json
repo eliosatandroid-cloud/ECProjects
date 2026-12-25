@@ -1,0 +1,30 @@
+{
+ "id": "arcane_infusion",
+ "name": "Arcane Infusion",
+ "icon": "art/icons/skills/arcane_infusion.svg",
+ "type": "infuse",
+ "active": true,
+ "color": "#c79bff",
+ "anim": [
+  "infuse"
+ ],
+ "sound": "cast",
+ "description": "Fill your weapon with arcane magic for 12 s: your basic attack and your attack skills deal 25% more damage as arcane damage. Used again while it lasts, it starts anew.",
+ "cooldown": 22,
+ "mana": 20,
+ "duration": 12,
+ "share": 0.25,
+ "burstRadius": 1.7,
+ "burstShare": 0.5,
+ "weaponNot": [
+  "unarmed"
+ ],
+ "weapon": [],
+ "school": "spell",
+ "tags": [
+  "Spell",
+  "Buff",
+  "Duration",
+  "Arcane"
+ ]
+}

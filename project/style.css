@@ -249,6 +249,7 @@ body.touch .key { display: none; }
 #attack-ind .ic { font-size: 18px; }
 .act.skill.locked { opacity: calc(0.35 * var(--ring, 1)); }
 .act.skill.nomana { border-color: #6a5a8a; }
+.act.skill.working { border-color: var(--work); box-shadow: 0 0 14px 3px var(--work), inset 0 0 12px var(--work); } .act.skill.call { animation: away 1s ease-in-out infinite; } /* v62 */
 .act.skill.noweapon { opacity: calc(0.45 * var(--ring, 1)); border-style: dashed; }
 #attack-ind .ic { font-size: 20px; }
 .act.locked:not(.skill) { opacity: 0.35; }
@@ -334,8 +335,8 @@ body.panel-open .side-btns { right: calc(min(330px, 46vw) + 18px + var(--safe-r)
 .bg-wrap { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; }
 .bg-box { flex: 1 1 auto; min-width: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; padding: 2px; touch-action: pan-y; } .bg-box::-webkit-scrollbar { display: none; }
 .bg-cell { position: relative; aspect-ratio: 1.1; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: radial-gradient(ellipse at 50% 78%, rgba(var(--goldrgb, 255, 207, 90), 0.14), rgba(var(--deep, 10, 12, 18), 0.55)); cursor: pointer; display: grid; place-items: center; font-size: 30px; }
-.bg-cell img { position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; pointer-events: none; } .bg-cell .ic-img { position: static; width: 34px; height: 34px; }
-.bg-cell.poor img { opacity: 0.6; filter: grayscale(0.55); }
+.bg-cell canvas { position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); pointer-events: none; }
+.bg-cell.poor canvas { opacity: 0.42; }
 .bg-cell.sel { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: -2px; background: radial-gradient(ellipse at 50% 60%, rgba(var(--goldrgb, 255, 207, 90), 0.42), rgba(var(--goldrgb, 255, 207, 90), 0.1)); }
 .row2 { display: flex; gap: 6px; }
 .row2 .btn { flex: 1; font-size: 13px; padding: 6px 8px; }

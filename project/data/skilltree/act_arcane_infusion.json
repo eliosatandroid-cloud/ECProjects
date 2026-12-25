@@ -1,0 +1,20 @@
+{
+ "id": "act_arcane_infusion",
+ "branch": "arcane_infusion",
+ "name": "Arcane Infusion",
+ "icon": "art/icons/skills/arcane_infusion.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Arcane Infusion: fill your weapon with arcane magic for 12 s: your basic attack and attack skills deal 25% more damage as arcane damage.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "arcane_infusion"
+}

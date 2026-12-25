@@ -1,0 +1,33 @@
+{
+ "id": "act_meteor_shower",
+ "branch": "meteor",
+ "name": "Meteor Shower",
+ "icon": "art/icons/set/meteor.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_meteor_shower",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "skill_meteor_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+8% chance per point that a smaller rock follows and lands close by, half as strong (over 100%: always, and the rest is a chance of another; up to 30 points). Each point: the skill costs 3% more mana.",
+ "maxPoints": 30,
+ "requires": [
+  "act_meteor_focus"
+ ],
+ "tab": "active"
+}

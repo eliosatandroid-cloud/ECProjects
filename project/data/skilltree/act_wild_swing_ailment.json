@@ -1,0 +1,33 @@
+{
+ "id": "act_wild_swing_ailment",
+ "branch": "wild_swing",
+ "name": "Raw Force",
+ "icon": "art/icons/set/impact.svg",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_wild_swing_overwhelm",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "What the critical hits of the swing leave behind is stronger: 10% for the blow itself and 5% for every element per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_wild_swing_critdmg"
+ ],
+ "tab": "active"
+}

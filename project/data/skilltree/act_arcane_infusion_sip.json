@@ -1,0 +1,28 @@
+{
+ "id": "act_arcane_infusion_sip",
+ "branch": "arcane_infusion",
+ "name": "Drinking Blade",
+ "icon": "art/icons/set/fountain.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_sip",
+   "mode": "add",
+   "perPoint": 0.15
+  }
+ ],
+ "description": "Every monster struck by an infused blow gives you 0.15 mana per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_arcane_infusion_duration"
+ ],
+ "tab": "active"
+}

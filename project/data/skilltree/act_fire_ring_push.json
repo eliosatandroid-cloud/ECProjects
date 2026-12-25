@@ -1,0 +1,28 @@
+{
+ "id": "act_fire_ring_push",
+ "branch": "fire_ring",
+ "name": "Wall of Heat",
+ "icon": "art/icons/set/wind.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_slow",
+   "mode": "add",
+   "perPoint": 0.025
+  }
+ ],
+ "description": "Monsters in the ring walk 2.5% slower per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_fire_ring_ailment"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "act_arcane_infusion_haste",
+ "branch": "arcane_infusion",
+ "name": "Haste",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_arcane_infusion"
+ ],
+ "tab": "active"
+}

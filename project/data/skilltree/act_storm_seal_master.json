@@ -1,0 +1,34 @@
+{
+ "id": "act_storm_seal_master",
+ "branch": "storm_seal",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_storm_seal_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_storm_seal_critdmg",
+  "act_storm_seal_count",
+  "act_storm_seal_leap"
+ ],
+ "tab": "active"
+}

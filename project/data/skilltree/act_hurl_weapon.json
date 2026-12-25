@@ -1,0 +1,20 @@
+{
+ "id": "act_hurl_weapon",
+ "branch": "hurl_weapon",
+ "name": "Hurl Weapon",
+ "icon": "art/icons/skills/hurl_weapon.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Hurl Weapon: throw your weapon through everything in a line; the ground shakes where it lands. Walk to it to pick it up.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "hurl_weapon"
+}

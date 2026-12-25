@@ -1,0 +1,27 @@
+{
+ "id": "act_mana_shield_dmg",
+ "branch": "mana_shield",
+ "name": "Sheltered Mind",
+ "icon": "art/icons/set/brain.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_dmg",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Skills you use behind the shield deal 3% more damage per point.",
+ "requires": [
+  "act_mana_shield_power"
+ ],
+ "tab": "active"
+}

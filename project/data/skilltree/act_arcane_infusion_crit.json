@@ -1,0 +1,28 @@
+{
+ "id": "act_arcane_infusion_crit",
+ "branch": "arcane_infusion",
+ "name": "Keen Magic",
+ "icon": "art/icons/set/target.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_crit",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "+1% critical strike chance for infused blows per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_arcane_infusion_power"
+ ],
+ "tab": "active"
+}

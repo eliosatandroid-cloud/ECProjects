@@ -1,0 +1,28 @@
+{
+ "id": "act_storm_seal_critdmg",
+ "branch": "storm_seal",
+ "name": "Judgement",
+ "icon": "art/icons/set/impact.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_critDamage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_storm_seal_crit"
+ ],
+ "tab": "active"
+}

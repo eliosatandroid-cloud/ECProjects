@@ -1,0 +1,28 @@
+{
+ "id": "act_hurl_weapon_stun",
+ "branch": "hurl_weapon",
+ "name": "Aftershock",
+ "icon": "art/icons/set/stun.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_stun",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+5% chance per point that the landing stuns what it strikes for 0.8 s (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_hurl_weapon_land"
+ ],
+ "tab": "active"
+}

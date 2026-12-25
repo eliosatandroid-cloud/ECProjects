@@ -1,0 +1,34 @@
+{
+ "id": "act_mana_shield_master",
+ "branch": "mana_shield",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_per",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "skill_mana_shield_dmg",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Every mana takes 0.05 more damage, and skills used behind the shield deal 2% more damage per point.",
+ "requires": [
+  "act_mana_shield_crit",
+  "act_mana_shield_nova",
+  "act_mana_shield_calm"
+ ],
+ "tab": "active"
+}

@@ -30,7 +30,7 @@ export const gearMethods = {
   /** Gear was changed: everything anew, keeping the share of health and mana, the level-up cards, the level and what is recharging. */
   regear(P) {
     const h = P.hero; if (!h) return; const lv = (this.G.hero && this.G.hero.perLevel) || {}, hp = h.maxHp ? h.hp / h.maxHp : 1, mn = h.maxMana ? h.mana / h.maxMana : 1, was = P.mercSig, sang = h.auraOn;
-    this.dropCross(P); if (h.block) this.endBlock(P); P.bareProfile = P.fullStats = P.fullEquip = P.fullAttack = null; P.bareArm = false; h.drawnUntil = 0;
+    this.dropCross(P); this.endSpells(P, true); if (h.block) this.endBlock(P); P.bareProfile = P.fullStats = P.fullEquip = P.fullAttack = null; P.bareArm = false; h.drawnUntil = 0;
     this.fitHero(P); h.backFree = (this.bonusOf(P).noPenalty || []).includes(P.onBack);
     for (const id of P.lvTaken || []) this.cardStats(P.stats, this.levelCard(id));
     if (this.remote) return; // (co-op: the host says how much health and mana there is, and leads the mercenaries)

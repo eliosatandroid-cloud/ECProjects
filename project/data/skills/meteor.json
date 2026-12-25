@@ -1,0 +1,52 @@
+{
+ "id": "meteor",
+ "name": "Meteor",
+ "icon": "art/icons/skills/meteor.svg",
+ "type": "meteor",
+ "active": true,
+ "color": "#ff7a30",
+ "anim": [
+  "cast_summon"
+ ],
+ "sound": "summon",
+ "description": "Call a burning rock from the sky. About a second later it strikes where you aimed: fire, seismic and physical damage to everything within 2.8 m, a short stun, and the crater burns for 3 s.",
+ "damage": 58,
+ "damageType": "fire",
+ "also": [
+  {
+   "type": "seismic",
+   "share": 0.6
+  },
+  {
+   "type": "physical",
+   "share": 0.5
+  }
+ ],
+ "cooldown": 11,
+ "mana": 30,
+ "range": 12,
+ "radius": 2.8,
+ "delay": 1.15,
+ "stun": 0.5,
+ "knockback": 0.9,
+ "crater": {
+  "time": 3,
+  "dps": 0.18
+ },
+ "weapon": [
+  "staff",
+  "wand",
+  "holy"
+ ],
+ "school": "spell",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Spell",
+  "Area",
+  "Fire",
+  "Seismic",
+  "Physical",
+  "Stun"
+ ]
+}

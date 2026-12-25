@@ -22,7 +22,7 @@ export class Preview {
   show(host, kind, id, equip) {
     if (!host) return;
     if (this.canvas.parentNode !== host) host.appendChild(this.canvas);
-    this.host = host;
+    this.host = host; if (this.cells) { this.cells = null; this.cw = this.ch = 0; }
     const key = kind + ':' + id + (equip ? ':' + JSON.stringify(equip) : '');
     if (key !== this.key) {
       this.key = key; this.kind = kind; this.t = 0;
@@ -46,9 +46,40 @@ export class Preview {
     if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame((t) => this.frame(t)); }
   }
 
+  /** v62: many towers at once, each turning slowly on a small canvas of its own (the grid of the building panel). list: [[canvas, tower id]]. They are all
+   *  drawn on the one WebGL canvas, one after the other, and copied; only those in sight, 30 times a second. */
+  grid(list) {
+    this.hide(); this.cells = list.map(([cv, id]) => ({ cv, g: cv.getContext('2d'), id })); this.gridT = 0; this.drawGrid(true);
+    if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame((t) => this.frame(t)); }
+  }
+  drawGrid(all) {
+    const c0 = this.cells[0], box = c0 && c0.cv.closest('.bg-box'); if (!box || !box.offsetParent) { this.cells = null; this.cw = this.ch = 0; return false; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(24, Math.round(c0.cv.clientWidth * dpr)), H = Math.max(24, Math.round(c0.cv.clientHeight * dpr)), N = Math.min(400, Math.round(H * 1.5)), top = box.scrollTop, end = top + box.clientHeight, r = this.r;
+    if (this.cw !== N || this.ch !== -1) { this.cw = N; this.ch = -1; r.resize(N, N, 1); } r.yaw = Math.PI / 4; this.kits = this.kits || new Map();
+    for (const c of this.cells) {
+      const y = c.cv.parentNode.offsetTop; if (!all && (y > end || y + c.cv.clientHeight < top)) continue; let K = this.kits.get(c.id); if (!K) this.kits.set(c.id, K = this.measure(c.id));
+      if (c.cv.width !== W || c.cv.height !== H) { c.cv.width = W; c.cv.height = H; } this.drawTower(K, -this.t * 0.6 + Math.PI / 4);
+      const s = Math.min((W * 0.84) / (K.wide * N), (H * 0.78) / ((K.low - K.high) * N)); c.g.clearRect(0, 0, W, H); c.g.drawImage(this.canvas, 0, 0, N, N, W / 2 - (N * s) / 2, H * 0.9 - K.low * N * s, N * s, N * s);
+    }
+    return true;
+  }
+  drawTower(K, yaw) {
+    const m = K.model, r = this.r; r.camY = K.H * 0.45; r.setCamera(0, 0, K.H * 1.05); if (m.sockets && m.sockets.turret) m.sockets.turret.rot[1] = -this.t * 0.8; mat4.compose(this.m, 0, 0, 0, 0, yaw, 0, 1, 1, 1); updateWorld(m.root, this.m); r.begin();
+    const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const q of n.children) walk(q); }; walk(m.root);
+  }
+  /** How much of the picture a tower fills while it turns (shares of it): how wide, its highest and its lowest point. */
+  measure(id) {
+    const t = this.data.towers[id], model = this.lib.build(t ? t.model : null), K = { model, H: Math.max(0.35, model.height || 1), wide: 0.1, high: 1, low: 0 }, n = 64, cv = this.small || (this.small = Object.assign(document.createElement('canvas'), { width: n, height: n })), g = cv.getContext('2d', { willReadFrequently: true });
+    for (let k = 0; k < 4; k++) { this.drawTower(K, (k * Math.PI) / 8); g.clearRect(0, 0, n, n); g.drawImage(this.canvas, 0, 0, n, n); const px = g.getImageData(0, 0, n, n).data; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (px[(y * n + x) * 4 + 3] > 24) { K.wide = Math.max(K.wide, Math.abs((x + 0.5) / n - 0.5) * 2); K.high = Math.min(K.high, y / n); K.low = Math.max(K.low, (y + 1) / n); } }
+    return K;
+  }
+
   hide() { if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas); this.host = null; }
 
   frame(now) {
+    if (this.cells) {
+      requestAnimationFrame((t) => this.frame(t)); const d = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.t += d; this.gridT += d; if (this.gridT > (this.gridGap || 0.03)) { this.gridT = 0; const t0 = performance.now(); this.drawGrid(); this.gridGap = Math.max(0.03, Math.min(0.2, (performance.now() - t0) * 0.004)); } return; // (a slow device turns them in bigger steps: a quarter of the time at most)
+    }
     if (!this.host || !this.canvas.isConnected || !this.host.offsetParent) { this.running = false; return; }
     requestAnimationFrame((t) => this.frame(t));
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.t += dt;
@@ -122,20 +153,26 @@ export class ItemIcons {
 
   /** v55: the same for the bag, w x h squares: the thing stands upright and fills its squares. Drawn big once, cut out and shrunk. */
   tall(id, w, h) {
-    const key = id + ':' + w + 'x' + h; if (this.cache.has(key)) return this.cache.get(key); const it = this.data.items[id], N = 256, Q = 64; let url = null;
-    if (this.r && it && it.model) {
-      try {
-        const model = this.lib.build(it.model), r = this.r, face = it.kind === 'shield', flat = it.kind === 'cross', long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
-        this.big = this.big || Object.assign(document.createElement('canvas'), { width: N, height: N }); this.cut = this.cut || document.createElement('canvas');
-        r.resize(N, N, 1); r.setLight({ sky: [0.52, 0.55, 0.62], bounce: [0.3, 0.28, 0.25], sun: [0.72, 0.68, 0.58], dir: [-0.5, 0.85, 0.45], shadow: 0 }); mat4.compose(this.m, 0, 0, 0, 0, Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, 1, 1, 1); updateWorld(model.root, this.m);
-        const H = Math.max(0.35, model.height || 1); r.camY = H * (face ? 0.02 : 0.4); r.yaw = Math.PI / 4; r.setCamera(0, 0, H * 1.05); r.begin();
-        const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); }; walk(model.root);
-        const g = this.big.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, N, N); g.drawImage(this.canvas, 0, 0, N, N); const px = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1;
-        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        if (x1 >= x0) { const c = this.cut, bw = x1 - x0 + 1, bh = y1 - y0 + 1; c.width = w * Q; c.height = h * Q; const s = Math.min((c.width * 0.86) / bw, (c.height * 0.9) / bh), g2 = c.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(this.big, x0, y0, bw, bh, (c.width - bw * s) / 2, (c.height - bh * s) / 2, bw * s, bh * s); url = c.toDataURL('image/png'); }
-      } catch (e) { url = null; }
-      this.r.resize(112, 112, 1); this.r.setLight(this.light);
+    const key = id + ':' + w + 'x' + h; if (this.cache.has(key)) return this.cache.get(key); const it = this.data.items[id]; let url = null;
+    if (it && it.model) {
+      const face = it.kind === 'shield', flat = it.kind === 'cross', long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
+      url = this.cutOut(it.model, { yaw: Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), roll: long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, camY: face ? 0.02 : 0.4, w: w * 64, h: h * 64 });
     }
     this.cache.set(key, url); return url;
+  }
+  /** Any model as a picture of w x h pixels that it fills. */
+  cutOut(ref, o) {
+    const N = 256; let url = null; if (!this.r) return url;
+    try {
+      const model = this.lib.build(ref), r = this.r;
+      this.big = this.big || Object.assign(document.createElement('canvas'), { width: N, height: N }); this.cut = this.cut || document.createElement('canvas');
+      r.resize(N, N, 1); r.setLight({ sky: [0.52, 0.55, 0.62], bounce: [0.3, 0.28, 0.25], sun: [0.72, 0.68, 0.58], dir: [-0.5, 0.85, 0.45], shadow: 0 }); mat4.compose(this.m, 0, 0, 0, 0, o.yaw, o.roll, 1, 1, 1); updateWorld(model.root, this.m);
+      const H = Math.max(0.35, model.height || 1); r.camY = H * o.camY; r.yaw = Math.PI / 4; r.setCamera(0, 0, H * 1.05); r.begin();
+      const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); }; walk(model.root);
+      const g = this.big.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, N, N); g.drawImage(this.canvas, 0, 0, N, N); const px = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= x0) { const c = this.cut, bw = x1 - x0 + 1, bh = y1 - y0 + 1; c.width = o.w; c.height = o.h; const s = Math.min((c.width * 0.86) / bw, (c.height * 0.9) / bh), g2 = c.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(this.big, x0, y0, bw, bh, (c.width - bw * s) / 2, (c.height - bh * s) / 2, bw * s, bh * s); url = c.toDataURL('image/png'); }
+    } catch (e) { url = null; }
+    this.r.resize(112, 112, 1); this.r.setLight(this.light); return url;
   }
 }

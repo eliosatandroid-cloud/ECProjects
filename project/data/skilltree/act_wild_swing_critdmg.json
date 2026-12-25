@@ -1,0 +1,28 @@
+{
+ "id": "act_wild_swing_critdmg",
+ "branch": "wild_swing",
+ "name": "Judgement",
+ "icon": "art/icons/set/impact.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_critDamage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "+10% critical strike damage for this skill per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_wild_swing_crit"
+ ],
+ "tab": "active"
+}

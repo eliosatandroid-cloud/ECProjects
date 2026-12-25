@@ -1,0 +1,28 @@
+{
+ "id": "act_hurl_weapon_crit",
+ "branch": "hurl_weapon",
+ "name": "Precision",
+ "icon": "art/icons/set/target.svg",
+ "pos": [
+  0,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_crit",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% critical strike chance for this skill per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_hurl_weapon_power"
+ ],
+ "tab": "active"
+}

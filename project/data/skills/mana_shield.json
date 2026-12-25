@@ -1,0 +1,26 @@
+{
+ "id": "mana_shield",
+ "name": "Mana Shield",
+ "icon": "art/icons/skills/mana_shield.svg",
+ "type": "manashield",
+ "active": true,
+ "color": "#7fb0ff",
+ "anim": [
+  "arms_open"
+ ],
+ "sound": "summon",
+ "description": "For 10 s your mana takes the damage instead of your health: 1 mana for every 1.5 damage. Your mana does not come back by itself meanwhile. Use it again to end it early; it breaks when your mana runs out.",
+ "cooldown": 18,
+ "mana": 8,
+ "duration": 10,
+ "perMana": 1.5,
+ "novaRadius": 4,
+ "weapon": [],
+ "school": "spell",
+ "tags": [
+  "Spell",
+  "Buff",
+  "Duration",
+  "Arcane"
+ ]
+}

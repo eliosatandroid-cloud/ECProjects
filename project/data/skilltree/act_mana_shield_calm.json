@@ -1,0 +1,28 @@
+{
+ "id": "act_mana_shield_calm",
+ "branch": "mana_shield",
+ "name": "Afterglow",
+ "icon": "art/icons/set/meditate.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_calm",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "When the shield runs out by itself, 4% of your missing mana comes back per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_mana_shield_quick"
+ ],
+ "tab": "active"
+}

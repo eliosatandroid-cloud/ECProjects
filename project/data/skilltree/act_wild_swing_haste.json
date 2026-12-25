@@ -1,0 +1,27 @@
+{
+ "id": "act_wild_swing_haste",
+ "branch": "wild_swing",
+ "name": "Haste",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_wild_swing"
+ ],
+ "tab": "active"
+}

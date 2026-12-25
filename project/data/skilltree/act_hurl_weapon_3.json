@@ -1,0 +1,28 @@
+{
+ "id": "act_hurl_weapon_3",
+ "branch": "hurl_weapon",
+ "name": "Long Throw",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_reach",
+   "mode": "add",
+   "perPoint": 0.07
+  }
+ ],
+ "description": "The weapon flies 7% further per point (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_hurl_weapon"
+ ],
+ "tab": "active"
+}

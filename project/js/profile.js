@@ -14,7 +14,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, theme: 'steel', themeV: 58, tilt: true, steps: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, theme: 'steel', themeV: 58, tilt: true, steps: true, buildGrid: false, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p', bag: 'i', photo: 'c', tiltLow: 't', tiltHigh: 'y', camReset: 'h' },
@@ -220,6 +220,8 @@ export function nodeCost(node, rank) {
   return Math.max(1, Math.round((c.base || 1) * Math.pow(c.growth || 1, rank)));
 }
 
+/** v61: points in the same branch of the hero's tree, without this node's own. */
+export function branchSpent(table, ranks, node) { let v = 0; for (const [id, r] of Object.entries(ranks || {})) { const n = table[id]; if (n && n.branch === node.branch && id !== node.id && r > 0) v += r; } return v; }
 /** treeKey: 'hero' | 'towers'. Returns { ok, reason, cost, gem }. */
 export function canLearn(data, profile, treeKey, node) {
   const ranks = profile[treeKey] || {};
@@ -232,6 +234,7 @@ export function canLearn(data, profile, treeKey, node) {
     if (have < need) return { ok: false, reason: $x('Opens at {0} points in the {1} tree ({2}/{3})', need, towerName(data, node.tree), have, need), cost, gem, gate: true };
   }
   for (const r of node.requires || []) if (!(ranks[r] > 0)) return { ok: false, reason: $x('Needs {0}', table[r] ? table[r].name : r), cost, gem };
+  if (node.gateBranch) { const have = branchSpent(table, ranks, node); if (have < node.gateBranch) return { ok: false, reason: $x('Opens at {0} points in this branch ({1}/{2})', node.gateBranch, have, node.gateBranch), cost, gem, gate: true }; } // v61: a node that opens late in its own tree
   if (node.gateTri) { // Legion / Endless Horde: each point needs ever more summoning points already spent
     const need = node.gateTri * (rank + 1) * (rank + 2) / 2, have = summonPoints(data, profile, node.id);
     if (have < need) return { ok: false, reason: $x('Needs {0} points spent on summoning ({1} so far)', need, have), cost, gem, gate: true };
@@ -279,6 +282,7 @@ export function refundPlan(data, profile, treeKey, node, onlyOne = false) {
       const n = table[id]; if (!n || !(rk > 0)) continue;
       let hang = (n.requires || []).some((r) => !(ranks[r] > 0));
       if (!hang && treeKey === 'towers' && n.evolution) { let p = 0; for (const [k, v] of Object.entries(ranks)) { const m = table[k]; if (m && m.tree === n.tree && !m.evolution) p += v; } hang = p < evolutionGate(data); }
+      if (!hang && n.gateBranch) hang = branchSpent(table, ranks, n) < n.gateBranch;
       if (hang) { take(n, 0); changed = true; }
     }
   }

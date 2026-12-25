@@ -1,0 +1,28 @@
+{
+ "id": "act_arcane_infusion_swift",
+ "branch": "arcane_infusion",
+ "name": "Weightless",
+ "icon": "art/icons/set/fast.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_as",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "Your basic attack is 1% faster per point while your weapon is infused (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_arcane_infusion_sip"
+ ],
+ "tab": "active"
+}

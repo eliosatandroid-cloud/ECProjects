@@ -1,0 +1,20 @@
+{
+ "id": "act_storm_seal",
+ "branch": "storm_seal",
+ "name": "Storm Seal",
+ "icon": "art/icons/skills/storm_seal.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Storm Seal: a seal under your feet that calls lightning down on the monsters near it for 6 s.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "storm_seal"
+}

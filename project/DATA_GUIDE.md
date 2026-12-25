@@ -612,11 +612,19 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v62 additions
+
+* **Eight skills**, written by `tools/gen_spells.py` (skills, trees, movements, models); the rules are in `js/spells.js`, the pictures in `js/spellfx.js`. New skill types:
+  * `stormseal` (`duration`, `beat`: seconds between two calls, `count`: bolts each time, `leap`: how far Forked Bolts jump), `firering` (`drain`: mana a second, `beat`, `heatTime`: seconds that count for Rising Heat and Backdraft), `meteor` (`delay`, `crater`: `time`, `dps` as a share of the blow), `infuse` (`share`, `burstRadius`, `burstShare`), `manashield` (`perMana`: damage one mana takes, `novaRadius`), `hurl` (`range`, `speed`, `width`, `landRadius`, `land` and `back`: the landing and the way home as shares of the throw, `pick`: how near you must come, `recall`: the branch and the points it takes to call the weapon back), `wildswing` (`wild`: least and most of the random element).
+  * `storm_seal`, `fire_ring` and `hurl_weapon` start to recharge only when they are over: `World.skillOn(hero, skill)` says whether one is at work, `spellPress` what its button does then.
+* `"also"` in a skill (a second damage type) may be a list. `"slow"` works for projectiles, too.
+* **Which weapons can be thrown**: `weapon` in `data/skills/hurl_weapon.json`. While a weapon is away the hero is treated as with the Nun's planted cross (`armed` in `js/holy.js`).
+
 ## v61 additions
 
 * `"gateBranch": 20` works in `data/skilltree` too: the node opens once 20 points are spent in the same branch (its own do not count). A refund that drops the branch below that takes the node along.
 * **Wheel of Judgement** (`mv_sanct_fling`): numbers under `"fling"` in `data/skills/sanctuary.json`: `at` and `spin` (seconds: when the turn starts, how long it takes), `radius`, `damage` (times one blow with the cross), `seismic` (share on top), `perPoint`, `perMetre`, `most` (metres that count), `kb`. The movements are `cross_fling` and `cross_fling_back`; both turn from .148 to .593 of their length, change them together with `at` and `spin`.
-* The building panel as a grid: setting `buildGrid`; `buildGridHtml` in `js/ui.js`, pictures from `ItemIcons.tower()` in `js/preview.js`, looks under `.bg-` in `style.css`. A new tower in `data/towers` shows up by itself.
+* The building panel as a grid: setting `buildGrid`; `buildGridHtml` in `js/ui.js`, the turning models from `Preview.grid()` in `js/preview.js` (v62), looks under `.bg-` in `style.css`. A new tower in `data/towers` shows up by itself.
 * Cold Steel: `mark` in `tools/gen_themes.py` is the outline of the tower that is picked.
 
 ## v60 additions

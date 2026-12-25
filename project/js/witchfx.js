@@ -42,11 +42,7 @@ export const witchFxMethods = {
         this.gust('breath', e.x + c * e.r * 0.5, e.z + s * e.r * 0.5, { r1: e.r * 0.75, dur: 0.7, color: ICE, a: 0.8, wait: e.dur }); Sfx.play('ice', { ...at, vol: 0.55 * vol }); shake(0.08); break;
       }
       case 'witch_storm': { act('witch_storm'); this.whirl(e.x, e.z, 1.1, SKY, 0.6, 1); this.gust('whirl', e.x, e.z, { r0: 0.9, r1: 1.2, y: 3.2, dur: 0.9, bowl: 0.2, inner: 0.3, color: [0.72, 0.74, 0.86], a: 0.55, speed: 1.8 }); for (let i = 0; i < 12 * k; i++) { const a = R() * TAU; this.emit(e.x + Math.cos(a) * 0.3, 1.9, e.z + Math.sin(a) * 0.3, (R() - 0.5) * 4, 2 + R() * 3, (R() - 0.5) * 4, 0.25, 0.09, i % 2 ? SKY : WHITE, 0); } Sfx.play('zap', { ...at, vol: 0.3 * vol }); break; }
-      case 'witch_bolt': {
-        if (!this.inView(e.x, e.z, 300)) break; const bolt = (j, col, w, t) => { let x = e.x + (R() - 0.5) * 1.6, z = e.z + (R() - 0.5) * 1.2, y = 9; const segs = []; for (let i = 1; i <= 9; i++) { const f = i / 9, nx = e.x + (x - e.x) * (1 - f) * 0.9 + (i < 9 ? (R() - 0.5) * j : 0), nz = e.z + (z - e.z) * (1 - f) * 0.9 + (i < 9 ? (R() - 0.5) * j : 0), ny = 9 * (1 - f) + 0.1; segs.push([x, y, z, nx, ny, nz]); x = nx; y = ny; z = nz; } this.zaps.push({ segs, color: col, t: -t, dur: 0.3, w }); };
-        bolt(0.7, [1, 0.96, 0.7], 0.7, 0); bolt(1, [1, 0.8, 0.2], 0.55, 0.03); this.burst(e.x, 0.3, e.z, SKY, Math.round(14 * k), 5, 0.35, 0.13, -4); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.3, color: SKY, t: 0, dur: 0.28, a: 0.9 }); this.gust('breath', e.x, e.z, { r1: 1.5, dur: 0.4, color: [1, 1, 0.85], a: 0.8 });
-        if (this.lights.on) this.lights.flash(e.x, e.z, 6, SKY, 0.3, 1.2); Sfx.play('thunder', { ...at, vol: 0.38 * vol }); shake(0.1); break;
-      }
+      case 'witch_bolt': this.skyBolt(e, vol, 0.1); break; // (js/spellfx.js)
       case 'witch_spear': {
         act('witch_thrust', 1); W.spear = { from: now, hit: now + e.t0, until: now + e.dur, len: e.len, face: e.face, struck: false }; this.holdHand(v, true); for (let i = 0; i < 22 * k; i++) { const a = R() * TAU, u = 0.5 + R() * 0.7; this.emit(e.x - s * -0.4 + Math.cos(a) * u, 1 + (R() - 0.5) * 0.9, e.z + c * 0.4 + Math.sin(a) * u, -Math.cos(a) * 3, 0, -Math.sin(a) * 3, 0.22, 0.11, i % 3 ? LIGHT : WHITE, 0); }
         Sfx.play('cast', { ...at, vol: 0.35 * vol }); break;

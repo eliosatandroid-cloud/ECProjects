@@ -1,0 +1,28 @@
+{
+ "id": "act_mana_shield_crit",
+ "branch": "mana_shield",
+ "name": "Cold Eye",
+ "icon": "art/icons/set/eye.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_sharp",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "+1% critical strike chance per point for skills you use behind the shield (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_mana_shield_dmg"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,46 @@
+{
+ "id": "ice_lance",
+ "name": "Ice Lance",
+ "icon": "art/icons/skills/ice_lance.svg",
+ "type": "projectile",
+ "active": true,
+ "color": "#a6e6ff",
+ "anim": [
+  "cast_thrust"
+ ],
+ "sound": "ice",
+ "description": "A long lance of ice flies 14 m straight ahead and goes through every monster in its way, for cold and physical damage. Whatever it touches is chilled.",
+ "damage": 28,
+ "damageType": "cold",
+ "also": {
+  "type": "physical",
+  "share": 0.6
+ },
+ "cooldown": 3.2,
+ "mana": 12,
+ "range": 14,
+ "speed": 21,
+ "radius": 0.5,
+ "size": 0.3,
+ "model": "proj_ice_lance",
+ "pierce": 99,
+ "knockback": 0.35,
+ "slow": {
+  "amount": 0.35,
+  "duration": 2
+ },
+ "weapon": [
+  "staff",
+  "wand"
+ ],
+ "school": "spell",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Spell",
+  "Projectile",
+  "Cold",
+  "Physical",
+  "Chill"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "id": "act_fire_ring_power",
+ "branch": "fire_ring",
+ "name": "Empower",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_fire_ring_mana",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "+10% skill damage per point. Each point: the ring costs and drains 4% more mana.",
+ "requires": [
+  "act_fire_ring"
+ ],
+ "tab": "active"
+}

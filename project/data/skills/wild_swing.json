@@ -1,0 +1,39 @@
+{
+ "id": "wild_swing",
+ "name": "Wild Swing",
+ "icon": "art/icons/skills/wild_swing.svg",
+ "type": "wildswing",
+ "active": true,
+ "color": "#ffcf8a",
+ "anim": [
+  "wild_swing"
+ ],
+ "sound": "swing_heavy",
+ "description": "Raise the weapon high behind you, then bring it straight down, 2.8 m before you: heavy physical damage, and 40% to 100% of it once more as a random element, another one with every swing.",
+ "damage": 38,
+ "damageType": "physical",
+ "cooldown": 4.5,
+ "mana": 11,
+ "range": 2.8,
+ "arc": 85,
+ "wild": [
+  0.4,
+  1
+ ],
+ "delay": 0.46,
+ "cast": 0.82,
+ "knockback": 0.8,
+ "weapon": [
+  "melee",
+  "staff"
+ ],
+ "school": "attack",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Melee",
+  "Area",
+  "Physical"
+ ]
+}

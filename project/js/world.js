@@ -16,11 +16,12 @@ import { holyMethods } from './holy.js';
 import { gearMethods } from './gear.js';
 import { monkMethods } from './monk.js';
 import { witchMethods } from './witch.js';
+import { spellMethods, shieldCost } from './spells.js';
 import { $x } from './lang.js';
 
 const TAU = Math.PI * 2;
 const SKILL_SLOTS = 6; // (v49)
-const FROM_ABOVE = new Set(['rain', 'cloud', 'hex']); // skills that come down on the spot: the height tells more on their reach (heights.js: carry)
+const FROM_ABOVE = new Set(['rain', 'cloud', 'hex', 'meteor']); // skills that come down on the spot: the height tells more on their reach (heights.js: carry)
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
@@ -822,7 +823,7 @@ export class World {
     const h = P.hero, st = P.stats, data = this.data;
     if (h.rage && (h.dead || h.rage.until <= this.t)) this.endRage(P); // v29: she shrinks back
     if (h.dead) {
-      this.dropCross(P); h.ail = null; h.qi = h.sway = null;
+      this.dropCross(P); this.endSpells(P); h.ail = null; h.qi = h.sway = null;
       if (this.coop) { // co-op: back at the cavern after a while
         h.respawn -= dt;
         if (h.respawn <= 0) {
@@ -844,7 +845,7 @@ export class World {
     const mcap = this.manaCap(P); h.reserve = h.maxMana - mcap; h.auraId = P.auraId; h.auraId2 = P.auraId2;
     if (h.renew) { if (h.renew.until > this.t) h.hp = Math.min(h.maxHp, h.hp + h.renew.hps * dt); else h.renew = null; } // v49: Lingering Light
     this.updateAil(P, dt);
-    if (h.mana < mcap) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * (h.cross && h.cross.mode === 'up' ? this.crossRegen(P) : 1) * (qi ? 1 + qi.regen : 1) * dt);
+    if (h.mana < mcap && !this.shieldOf(P)) h.mana = Math.min(mcap, h.mana + this.manaRegen(P) * (h.cross && h.cross.mode === 'up' ? this.crossRegen(P) : 1) * (qi ? 1 + qi.regen : 1) * dt);
     if (h.mana > mcap) h.mana = mcap; // an aura's reserve
     if (h.auraOn) { h.mana -= this.auraCost(P).drain * dt; if (h.mana <= 0.05) { h.mana = 0; this.setAura(P, false); this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('Out of mana: the aura fades') }); } }
     const afx = P.auraFx || {};
@@ -852,6 +853,7 @@ export class World {
     if (input && input.aura) { input.aura = false; this.setAura(P, !h.auraOn); } // used up at once: a frame can run the world twice
     if (input && input.stance) { input.stance = false; P.mercStance = P.mercStance === 'defend' ? 'follow' : 'defend'; this.emit({ k: 'stance', pid: P.pid, v: P.mercStance }); }
     if (h.act) { h.act.t += dt; if (h.act.t >= h.act.dur) h.act = null; }
+    this.updateSpells(P, dt); // v62
 
     // dash
     if (h.dashT > 0) {
@@ -882,7 +884,7 @@ export class World {
     for (let s = 0; s < SKILL_SLOTS; s++) {
       if (!(input && input.skill && input.skill[s])) continue;
       const sk = data.skills[(P.actives || [])[s]];
-      if (!sk) continue;
+      if (!sk || this.spellPress(P, sk)) continue; // (v62: one that is at work already: put out, called back)
       const cost = this.castCost(P, sk), early = h.cd[sk.id] > 0; if (cost === null || (early && this.t < (h.castAt || {})[sk.id] + 0.35)) continue; // (v44: a Mage can cast before the recharge is over; not by a double tap)
       const why = weaponNeed(data, this.gearOf(P), P.classId, sk);
       if (why) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: why }); continue; }
@@ -1396,7 +1398,7 @@ export class World {
 
   /** v42: a shield or bow comes off the back into the hands. */
   drawBack(h) { if (!(h.drawnUntil > this.t)) h.drawnAt = this.t; h.drawnUntil = this.t + (((this.G.hero || {}).back || {}).time || 1.5); }
-  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
+  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1) * (h.flung && h.flung.pace ? h.flung.pace : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
 
   /** The dodge: the class's own skill (Shield Charge, Power of Earth, Escape, Spinning Dance, Blast), or a plain sidestep
    *  when the hero lacks the gear for it or the mana. */
@@ -1405,7 +1407,7 @@ export class World {
     let dx = input.mx || 0, dz = input.mz || 0;
     if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
     const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    let why = sk ? weaponNeed(data, P.profile, P.classId, sk) : 'none';
+    let why = sk ? (h.flung && sk.type === 'sanctuary' ? $x('Not while your weapon is away') : weaponNeed(data, this.gearOf(P), P.classId, sk)) : 'none';
     const cost = sk ? this.skillCost(P, sk) : 0;
     if (!why && h.mana < cost) why = $x('Not enough mana');
     if (why) { if (sk && !(h.noDodgeAt > this.t - 4)) { h.noDodgeAt = this.t; this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('{0}: sidestep', why) }); } return this.heroDash(P, { mx: dx, mz: dz }); }
@@ -1573,7 +1575,7 @@ export class World {
   /** A per-skill bonus from the active skill tree (skill_<id>_<what>, all "add"). */
   skillMod(P, sk, what) { return (P.stats && P.stats[`skill_${sk.id}_${what}`]) || 0; }
   /** Mana an active skill costs: its own cost; Focus makes it cheaper, damage points a little dearer. */
-  skillCost(P, sk) { return Math.max(0, (sk.mana || 0) * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost)); }
+  skillCost(P, sk) { return Math.max(0, (sk.mana || 0) * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost)) * shieldCost(this.shieldOf(P)); }
 
   /** The hero's attack towards aim ({x, z} or null: the nearest enemy, else straight ahead). Costs mana; with too little, a weak free attack. */
   heroUse(P, sk, aim, isSkill = false) {
@@ -1588,8 +1590,9 @@ export class World {
     const pb = h.pbuff && h.pbuff.until > this.t ? h.pbuff : null; // a battle buff from the mana potion
     const mb = h.mbuff && h.mbuff.until > this.t ? h.mbuff : null; // Spinning Dance
     const rg = h.rage && h.rage.until > this.t ? h.rage : null; // v29: Beast Rage: bigger, stronger, slower
-    const as = st.attackSpeed * this.wrathOf(h, 'attackSpeed') * (rg ? 1 + rg.as : 1) * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.qiOf(h) ? 1 + h.qi.as : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
-    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) / (rg ? 1 + rg.as : 1) : (sk.cooldown / as) * factor(M.cd);
+    const as = st.attackSpeed * this.wrathOf(h, 'attackSpeed') * (rg ? 1 + rg.as : 1) * (this.buff ? 1 + (this.buff.attackSpeed || 0) : 1) * (pb && pb.stat === 'attackSpeed' ? 1 + pb.value : 1) * (mb ? 1 + (mb.as || 0) : 1) * (this.qiOf(h) ? 1 + h.qi.as : 1) * (h.infuse && h.infuse.until > this.t ? 1 + h.infuse.as : 1) * (this.auraMult ? this.auraMult(P, 'attackSpeed') : 1);
+    const ms = isSkill ? this.shieldOf(P) : null; // v62: behind a Mana Shield
+    const cd = isSkill ? sk.cooldown * (st.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + M.cd) * (ms ? factor(-ms.quick) : 1) / (rg ? 1 + rg.as : 1) : (sk.cooldown / as) * factor(M.cd);
     if (isSkill) { h.cd[sk.id] = cd; if (P.backSk && P.backSk.has(sk.id)) this.drawBack(h); } else { h.cd.attack = cd; h.drawnUntil = 0; } // v42: a normal attack: back to the weapon in hand
     h.act = { skill: sk.id, t: 0, dur: Math.min(0.5, Math.max(0.18, (isSkill ? 0.6 : cd) * 0.8)), slow: isSkill ? 0.5 : 0.2 };
     if (sk.roar) { h.act.dur = 0.7; h.act.slow = 0.8; }
@@ -1600,7 +1603,7 @@ export class World {
     const ty = sk.damageType || 'physical', hx = hitExtras(st, ty);
     const area = isSkill ? 1 + this.skillMod(P, sk, 'area') + M.area + (rg ? rg.area : 0) : 1, more = isSkill ? this.skillMod(P, sk, 'count') : 0;
     const aArea = isSkill ? 1 : 1 + M.area + (rg ? rg.area : 0); // the basic attack's reach and blasts
-    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1) // + the tree's bonus for this damage type
+    const dm = (isSkill ? this.heroDamageMult(P, sk) / (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'damage') + M.dmg) * (ms ? 1 + ms.dmg : 1) : this.heroDamageMult(P, sk) * (1 + M.dmg)) * (st[typeDamageStat(ty)] || 1) // + the tree's bonus for this damage type
       * (rg ? 1 + rg.dmg : 1) * (isSkill && st.clawSkill && (sk.weapon || []).includes('claw') ? 1 + st.clawSkill : 1); // v29: Beast Rage; claws make claw skills stronger
     const wk = weak ? (H.weakAttack === undefined ? 0.4 : H.weakAttack) : 1;
     let base = (sk.damage || 0) * dm * (BW ? BW.damage || 1 : 1);
@@ -1620,7 +1623,7 @@ export class World {
       if (c > 0) { mainShare -= c0; extra.push({ type: t, share: c * (st[typeDamageStat(t)] || 1) / (st[typeDamageStat(ty)] || 1) }); }
     }
     if (pb && pb.stat === 'elemental') extra.push({ type: pb.el, share: pb.value });
-    if (sk.also) extra.push({ type: sk.also.type, share: sk.also.share * (st[typeDamageStat(sk.also.type)] || 1) / (st[typeDamageStat(ty)] || 1) }); // v37: a skill of two damage types (Slam)
+    for (const q of sk.also ? [].concat(sk.also) : []) extra.push({ type: q.type, share: q.share * (st[typeDamageStat(q.type)] || 1) / (st[typeDamageStat(ty)] || 1) }); // v37: a skill of two damage types (Slam)
     const hit = { mainShare, pierceArm: st.armourPierce || 0, pierceFlat: st.armourPierceFlat || 0, dmg: base * wk, type: ty, crit: weak ? 0 : (sk.critChance || 0) + st.critChance + (pb && pb.stat === 'critChance' ? pb.value : 0) + (mb ? mb.crit || 0 : 0), critMul: (sk.critMultiplier || 1.5) + st.critDamage, kb: sk.knockback || 0, src: 'hero', pid: P.pid, skill: sk.id, extra, ce: hx.ce, attack: schoolOf(sk) === 'attack' };
     if (!isSkill && !weak) hit.crit += (st.basicCrit || 0) + M.crit; // the Basic Attack branch's crit passives: the basic attack only
     if (!isSkill) hit.critMul += M.critDmg;
@@ -1639,6 +1642,8 @@ export class World {
       if (vir) { hit.dotMul = 1 + vir; hit.dotFast = 1 + vir * 0.625; }
     }
     this.qiHit(P, sk, hit, st); // v58
+    if (ms) hit.crit += ms.crit; if (!weak) this.infuseHit(P, sk, hit, st, isSkill); // v62
+    if (isSkill) { const ap = this.skillMod(P, sk, 'pierceArm'); if (ap) hit.pierceArm = Math.min(1, hit.pierceArm + ap); if (sk.slow && sk.type === 'projectile') hit.chill = { amt: sk.slow.amount, dur: slowDur }; }
     const vsWound = (sk.vsWounded || 0) + (isSkill ? this.skillMod(P, sk, 'tear') : 0); // Tearing Claws: more damage to wounded monsters
     if (sk.roar && sk.type === 'melee') this.emit({ k: 'roar', pid: P.pid, x: h.x, z: h.z, r: sk.range * area, color: sk.color });
     const range = (BW ? BW.range || 1 : 1) * (isSkill ? (sk.range || 2) * (sk.type === 'melee' ? area : 1) : (sk.range || 2) * (st.attackRange || 1) * (sk.type === 'melee' ? aArea : 1));
@@ -1674,12 +1679,13 @@ export class World {
       }
       case 'projectile': {
         const n = (sk.amount || 1) + (isSkill ? this.rollCount(more) : weak ? 0 : this.rollCount(st.extraProj || 0));
+        const reach = 1 + (isSkill ? this.skillMod(P, sk, 'reach') : 0), splinter = isSkill ? this.skillMod(P, sk, 'splinter') : 0; // v62: Ice Lance
         const spread = (Math.max(sk.spread || 0, n > 1 ? 10 * (n - 1) : 0) * Math.PI) / 180;
         const ex = isSkill ? (sk.explode ? { r: sk.explode.radius * area, mul: sk.explode.damage } : null)
           : sk.explode ? { r: (sk.explode.radius + (weak ? 0 : st.splash || 0)) * aArea, mul: sk.explode.damage } : (!weak && st.splash > 0 ? { r: st.splash * aArea, mul: 0.5 } : null);
         for (let i = 0; i < n; i++) {
           const a = face + (n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0);
-          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: range, r: sk.radius || 0.3, hit, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: ex, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: (sk.pierce || 0) + (isSkill || weak ? 0 : this.rollCount(st.pierce || 0)), hitSet: new Set(), id: this.nextId++, t: 0 });
+          this.projs.push({ owner: 'hero', pid: P.pid, x: h.x + Math.cos(a) * 0.6, z: h.z + Math.sin(a) * 0.6, y: 1.1, vx: Math.cos(a) * sk.speed, vz: Math.sin(a) * sk.speed, left: range * reach, r: (sk.radius || 0.3) * reach, hit, splinter, scale: reach > 1 ? 1 + (reach - 1) * 0.6 : 1, model: sk.model, color: sk.color, size: sk.size || 0.2, spin: sk.spin, bob: sk.bob, explode: ex, ground: sk.ground ? { ...sk.ground, dps: sk.ground.dps * hit.dmg } : null, pierce: (sk.pierce || 0) + (isSkill || weak ? 0 : this.rollCount(st.pierce || 0)), hitSet: new Set(), id: this.nextId++, t: 0 });
         }
         break;
       }
@@ -1732,6 +1738,13 @@ export class World {
       case 'taichi': this.taichiSpin(P, sk, hit, area); break;
       case 'sway': this.willowSway(P, sk, hit); break;
       case 'witch': this.witchSpell(P, sk, hit, area, face); break; // v60: the BattleWitch's spells
+      case 'stormseal': this.stormSeal(P, sk, hit, area); break; // v62
+      case 'firering': this.fireRing(P, sk, hit, area); break;
+      case 'meteor': this.meteor(P, sk, hit, area, tx, tz); break;
+      case 'infuse': this.infuseWeapon(P, sk); break;
+      case 'manashield': this.manaShield(P, sk); break;
+      case 'hurl': this.hurlWeapon(P, sk, hit, area, face); break;
+      case 'wildswing': this.wildSwing(P, sk, hit, area, face); break;
       case 'healnova': this.healingLight(P, sk, area); break;
       case 'cleanse': this.purifyNova(P, sk, area); break;
       case 'counter': this.counterWave(P, sk, hit, area, face); break; // v43
@@ -1788,11 +1801,11 @@ export class World {
   /** Take one column of the grid: its three cards apply for the rest of the run. */
   pickLevel(P, col) {
     if (!P || !P.lvChoice || !(col >= 0 && col < 3)) return false;
-    const ids = P.lvChoice[col].filter(Boolean), st = P.stats, h = P.hero, lv = (this.G.hero && this.G.hero.perLevel) || {};
+    const ids = P.lvChoice[col].filter(Boolean), st = P.fullStats || P.stats, h = P.hero, lv = (this.G.hero && this.G.hero.perLevel) || {};
     P.lm = P.lm || { dmgTaken: 1 };
     for (const id of ids) {
       const o = this.levelCard(id); if (!o) continue;
-      this.cardStats(st, o);
+      this.cardStats(st, o); if (st !== P.stats) this.cardStats(P.stats, o); // (v62: a card picked while the weapon is away counts for both hands: with it and without)
       if (o.hero && o.hero.dmgTaken) P.lm.dmgTaken *= o.hero.dmgTaken;
       if (o.tower) this.addTowerCard(P, o.tower); // v37: the middle row strengthens this player's towers
       // curses and rewards add up (two +20% health cards give +40%), each total kept within game.json "levelUp.caps"
@@ -1859,6 +1872,7 @@ export class World {
     if (wd && type === wd.type) d *= 1 - wd.share;
     if (fl > 0) d = Math.max(d * 0.1, d - fl); // a flat cut never takes more than nine tenths of a hit
     if (P.lm && P.lm.dmgTaken) d *= P.lm.dmgTaken; // level-up choices
+    if (h.ms) { d = this.shieldTakes(P, d); if (!(d > 0)) return; } // v62: Mana Shield
     h.hp -= d; h.lastHurt = this.t; if (d > 0 && h.hp > 0) this.hurtWrath(P); // (v44: Beastmaster)
     this.emit({ k: 'hurt', pid: P.pid, x: h.x, z: h.z, d: Math.round(d), type, crit: crit > 1 }); if (crit > 1 && d > 0) this.ailHero(P, type, d);
     if (h.hp <= 0) {
@@ -2289,6 +2303,7 @@ export class World {
     }
     // evolution effects carried by tower hits
     if (hit.mark && Math.random() < hit.mark.chance) { e.markUntil = this.t + hit.mark.dur; e.markAmp = Math.max(this.t < e.markUntil ? e.markAmp : 0, hit.mark.amp); this.emit({ k: 'marked', id: e.id, x: e.x, z: e.z }); }
+    if (hit.chill) this.slowEnemy(e, hit.chill.amt, hit.chill.dur); if (hit.infuse && !opts.dot && !opts.noFx) this.infuseLands(e, hit); // v62
     if (hit.shred) e.shred = Math.min(e.armour + 40, e.shred + hit.shred);
     if (hit.combust) { e.burnedBy = hit.combust; e.pyreUntil = this.t + 1.5; } // Pyre: dies within a moment -> bursts
     if (crit && FP && !opts.dot && total > 0 && FP.stats.critIgnite && Math.random() < FP.stats.critIgnite) { // Ignition
@@ -3115,7 +3130,7 @@ export class World {
 
   friendlyProjHit(p, e) {
     this.damageEnemy(e, p.hit, p.x - p.vx * 0.02, p.z - p.vz * 0.02);
-    if (p.explode) this.explode(p, e.x, e.z, e.id);
+    if (p.explode) this.explode(p, e.x, e.z, e.id); if (p.splinter > 0) this.iceSplinters(p, e);
     // arrows: split in two, or bounce on to another enemy
     if (p.owner === 'tower') {
       const nSplit = p.child ? 0 : this.rollCount(p.split || 0); // over 100%: more pairs
@@ -3171,4 +3186,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods);

@@ -1,0 +1,33 @@
+{
+ "id": "act_ice_lance_ailment",
+ "branch": "ice_lance",
+ "name": "Biting Cold",
+ "icon": "art/icons/set/flake.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_ice_lance_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_ice_lance_chill",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "Critical hits of the lance chill 10% harder per point, and every chill lasts 6% longer (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_ice_lance_3"
+ ],
+ "tab": "active"
+}

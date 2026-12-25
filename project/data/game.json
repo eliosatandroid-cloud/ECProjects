@@ -530,7 +530,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.61.0",
+  "version": "0.62.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -629,6 +629,18 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.62.0",
+      "title": "Six Spells and a Thrown Sword",
+      "notes": [
+        "Six new spells: Ice Lance, Storm Seal, Ring of Fire, Meteor, Arcane Infusion and Mana Shield. Each has a tree of its own under Hero > Active skills.",
+        "Two new attacks: Hurl Weapon (throw your weapon and walk to it to pick it up, or call it back with 20 points in Spell Mastery) and Wild Swing (a heavy blow from high up with a random element).",
+        "The tavern opens on a phone again: the tap no longer goes on to the button behind it (the same for the shop, the wizard and the others).",
+        "Building panel as a grid: the towers turn slowly, and they are a little smaller.",
+        "A level-up card picked while the Nun's cross is away is no longer lost when it comes back.",
+        "Co-op: both players need this version."
+      ]
+    },
     {
       "version": "0.61.0",
       "title": "Wheel of Judgement",

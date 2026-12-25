@@ -1,0 +1,34 @@
+{
+ "id": "act_hurl_weapon_master",
+ "branch": "hurl_weapon",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_hurl_weapon_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_hurl_weapon_critdmg",
+  "act_hurl_weapon_bare",
+  "act_hurl_weapon_stun"
+ ],
+ "tab": "active"
+}

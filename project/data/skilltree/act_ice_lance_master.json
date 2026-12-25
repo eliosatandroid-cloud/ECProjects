@@ -1,0 +1,34 @@
+{
+ "id": "act_ice_lance_master",
+ "branch": "ice_lance",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_ice_lance_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_ice_lance_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_ice_lance_critdmg",
+  "act_ice_lance_splinter",
+  "act_ice_lance_arm"
+ ],
+ "tab": "active"
+}

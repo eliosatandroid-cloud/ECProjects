@@ -109,7 +109,8 @@ export class UI {
     $('v-hero').addEventListener('click', () => this.game.openVillageScreen('hero'));
     $('v-towers').addEventListener('click', () => this.game.openVillageScreen('towers'));
     $('v-merc').addEventListener('click', () => this.game.openVillageScreen('mercs'));
-    $('vprompt').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.interact(); });
+    // v62: it opens when the finger goes up, not down: else the end of the same tap lands on whatever button of the new screen is there (the tavern's "Skills"). A second finger makes no click of its own.
+    $('vprompt').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); }); $('vprompt').addEventListener('click', () => this.game.interact()); $('vprompt').addEventListener('pointerup', (e) => { if (!e.isPrimary) this.game.interact(); });
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
     $('rot-right').addEventListener('click', () => this.game.rotate(1)); $('cam-reset').addEventListener('click', () => this.game.scene.resetView());
     $('next-wave').addEventListener('click', () => this.game.callEarly());
@@ -1029,6 +1030,7 @@ export class UI {
         ['autoAttack', $t('Auto attack'), 'check', '', $t('The hero attacks the nearest enemy in reach by itself.')],
         ['backArm', $t('Nun: fight with the weapon on her back'), 'check', '', $t('While her great cross stands in the ground, she takes the bow (or another weapon) from her back for her attacks. Off: bare hands.')],
         ['slowInMenus', $t('Slow time in the tower panel'), 'check', '', $t('Solo: the game slows down while the build / upgrade panel is open.')],
+        ['buildGrid', $t('Building panel as a grid'), 'check', '', $t('Shows only the models of the towers, side by side, with the name and the price of the one you picked on top. Off: a list with descriptions.')],
         ['menuSpeed', $t('Game speed in the tower panel'), 'select', [[0.1, $t('Almost stopped')], [0.25, $t('Quarter')], [0.5, $t('Half')]]],
         ['levelUpPause', $t('Pause for level-up choices'), 'check', '', $t('Solo: the game waits while the roguelike level-up grid is open.')],
         ['northArrow', $t('North marker on the field'), 'check', '', $t('A small N at the edge of the screen pointing north, like the wave markers.')],
@@ -1502,13 +1504,14 @@ export class UI {
     this.ring.frame(dt); const go = [false, false];
     for (let i = 0; i < 6; i++) { // active skills: recharge, mana, weapon
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
-      if (!s) continue;
+      if (!s) continue; const on = w.skillOn(h, s); // v62: it is at work (a seal, a ring, a shield; the weapon is out)
+      if (b.on !== !!on) { b.on = !!on; b.classList.toggle('working', b.on); if (on) b.style.setProperty('--work', s.color || '#ffd56a'); } if (s.type === 'hurl' && this.hudT <= 0) b.classList.toggle('call', !!on && on.mode === 'down' && w.recallPoints(w.P, s) >= s.recall.points);
       const f = this.recharge(b, id, h.cd[id] || 0);
       const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null; // (v44: a Mage may cast it early, for more mana)
-      if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need); b.classList.toggle('early', early && h.mana >= need);
+      if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need && !on); b.classList.toggle('early', early && h.mana >= need);
       b.classList.toggle('nomana', h.mana < need);
       { const k = b.querySelector('.key'), t = early ? `🔷${Math.ceil(cost)}` : null; if (k && b.dataset.over !== (t || '')) { if (b.dataset.keyTxt === undefined || !b.dataset.over) b.dataset.keyTxt = k.textContent; k.textContent = t || b.dataset.keyTxt; b.dataset.over = t || ''; } }
-      if (this.hudT <= 0) b.classList.toggle('noweapon', !!weaponNeed(D, w.gearOf(w.P), w.P.classId, s));
+      if (this.hudT <= 0) b.classList.toggle('noweapon', !on && !!weaponNeed(D, w.gearOf(w.P), w.P.classId, s));
     }
     [...document.querySelector('.ring-dots').children].forEach((d, k) => { if (d.go !== go[k]) { d.go = go[k]; d.classList.toggle('go', go[k]); } }); // (something is ready on the other side)
     { // potions: the flask fills as it refills; the shade from the top is the 5 s between drinks
@@ -1596,7 +1599,7 @@ export class UI {
 
   /* ------------------------------------------------------------ build / tower panel */
 
-  openPanel(sel) { this.panelSel = sel; this.panelKey = ''; this.renderPanel(); $('panel').classList.remove('hidden'); $('build-hint').style.opacity = 0; $('build-btn').classList.toggle('on', !!sel.build); document.body.classList.add('panel-open'); }
+  openPanel(sel) { this.panelSel = sel; this.panelKey = ''; $('panel').classList.remove('hidden'); this.renderPanel(); $('build-hint').style.opacity = 0; $('build-btn').classList.toggle('on', !!sel.build); document.body.classList.add('panel-open'); }
   closePanel() { const was = this.panelSel; this.panelSel = null; this.panelKey = ''; $('panel').classList.add('hidden'); $('build-btn').classList.remove('on'); document.body.classList.remove('panel-open'); this.game.panelClosed(was); }
 
   renderPanel() {
@@ -1606,13 +1609,16 @@ export class UI {
     let html = '';
     if (s.build) {
       const sel = this.game.buildMode && this.game.buildMode.type;
-      html += `<h3>${$t('🔨 Build')}<button class="btn round x" data-act="close">✕</button></h3>`;
-      html += `<div class="preview-box" id="build-preview"></div>`;
-      for (const t of sorted(D.towers)) {
-        const cost = w.buildCost(t);
-        html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
+      if (this.P.settings.buildGrid) html = this.buildGridHtml(w, sel);
+      else {
+        html += `<h3>${$t('🔨 Build')}<button class="btn round x" data-act="close">✕</button></h3>`;
+        html += `<div class="preview-box" id="build-preview"></div>`;
+        for (const t of sorted(D.towers)) {
+          const cost = w.buildCost(t);
+          html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
+        }
+        html += `<div class="muted">${sel ? $t('Tap free tiles to place {0}s. Tap 🔨 Build again (or ✕) to stop.', esc(D.towers[sel].name)) : $t('Pick a tower, then tap free tiles to place it.')}</div>`;
       }
-      html += `<div class="muted">${sel ? $t('Tap free tiles to place {0}s. Tap 🔨 Build again (or ✕) to stop.', esc(D.towers[sel].name)) : $t('Pick a tower, then tap free tiles to place it.')}</div>`;
     } else if (s.towerId) {
       const t = w.towers.get(s.towerId);
       if (!t) { this.closePanel(); return; }
@@ -1680,11 +1686,21 @@ export class UI {
       else html += `<div class="muted">${$t('Only {0} can upgrade or sell it.', esc(t.ownerName || $t('its owner')))}</div>`;
     }
     if (html !== this.panelKey) {
+      const top = $('bg-box') ? $('bg-box').scrollTop : 0, grid = !!s.build && !!this.P.settings.buildGrid; $('panel').classList.toggle('grid', grid);
       $('panel').innerHTML = html; this.panelKey = html;
-      if (s.build) { const sel = this.game.buildMode && this.game.buildMode.type; this.game.preview.show($('build-preview'), 'tower', sel || sorted(D.towers)[0].id); }
+      if (grid) { const box = $('bg-box'); this.scrollbar(box, $('bg-bar')); box.scrollTop = top; const on = box.querySelector('.sel'); if (on && this.gridAt !== on.dataset.k) { this.gridAt = on.dataset.k; on.scrollIntoView({ block: 'nearest' }); } this.game.preview.grid([...box.querySelectorAll('.bg-cell')].map((c) => [c.firstElementChild, c.dataset.k])); }
+      else if (s.build) { const sel = this.game.buildMode && this.game.buildMode.type; this.game.preview.show($('build-preview'), 'tower', sel || sorted(D.towers)[0].id); }
     }
     const t = s.towerId && w.towers.get(s.towerId);
     if (t) { const a = $('p-hp'), b = $('p-hptxt'); if (a) a.style.width = `${(t.hp / t.maxHp) * 100}%`; if (b) b.textContent = `${Math.ceil(Math.min(t.hp, t.maxHp))}/${Math.ceil(t.maxHp)}`; }
+  }
+
+  /** v61: the building panel as a grid (Settings > Gameplay): only the towers' models; the bar on top names the one that is picked and what it costs. */
+  buildGridHtml(w, sel) {
+    const D = this.data, gold = w.run.gold, L = sorted(D.towers), cur = D.towers[sel] || L[0], c0 = w.buildCost(cur);
+    const cell = (t) => { const poor = gold < w.buildCost(t); return `<button class="bg-cell${t.id === sel ? ' sel' : ''}${poor ? ' poor' : ''}" data-act="pick" data-k="${t.id}"${poor ? ' data-poor="1"' : ''} title="${esc(t.name)}" aria-label="${esc(t.name)}, ${w.buildCost(t)}"><canvas></canvas></button>`; };
+    return `<div class="bg-top"><span class="bg-name">${esc(cur.name)}</span><span class="tc${gold < c0 ? ' poor' : ''}">🪙 ${c0}</span><button class="btn round x" data-act="close" aria-label="${$t('Close')}">✕</button></div>`
+      + `<div class="bg-wrap"><div class="bg-box" id="bg-box">${L.map(cell).join('')}</div><div class="vscroll" id="bg-bar"><button class="vs-btn up" tabindex="-1">▲</button><div class="vs-track"><div class="vs-thumb"></div></div><button class="vs-btn down" tabindex="-1">▼</button></div></div>`;
   }
 
   panelClick(e) {

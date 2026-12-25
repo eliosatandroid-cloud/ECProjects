@@ -1,0 +1,27 @@
+{
+ "id": "act_mana_shield_nova",
+ "branch": "mana_shield",
+ "name": "Shattering",
+ "icon": "art/icons/set/shatter.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_nova",
+   "mode": "add",
+   "perPoint": 0.15
+  }
+ ],
+ "description": "When the shield ends or breaks, it bursts 4 m wide: 15% per point of the damage it took, as arcane damage (raised by your spell damage).",
+ "requires": [
+  "act_mana_shield_cost"
+ ],
+ "tab": "active"
+}

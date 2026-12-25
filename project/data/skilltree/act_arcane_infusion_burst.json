@@ -1,0 +1,33 @@
+{
+ "id": "act_arcane_infusion_burst",
+ "branch": "arcane_infusion",
+ "name": "Arcane Overflow",
+ "icon": "art/icons/set/spark.svg",
+ "pos": [
+  0,
+  3
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_burst",
+   "mode": "add",
+   "perPoint": 0.03
+  },
+  {
+   "stat": "skill_arcane_infusion_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+3% chance per point that an infused blow bursts 1.7 m wide and deals half its damage as arcane damage to every other monster there (up to 20 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 20,
+ "requires": [
+  "act_arcane_infusion_crit"
+ ],
+ "tab": "active"
+}

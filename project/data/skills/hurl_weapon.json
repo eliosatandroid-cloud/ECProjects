@@ -1,0 +1,47 @@
+{
+ "id": "hurl_weapon",
+ "name": "Hurl Weapon",
+ "icon": "art/icons/skills/hurl_weapon.svg",
+ "type": "hurl",
+ "active": true,
+ "color": "#ffd9a0",
+ "anim": [
+  "hurl"
+ ],
+ "sound": "swing_heavy",
+ "description": "Throw your weapon 7 m (not a bow). It strikes everything on its way for heavy physical damage and shakes the ground where it lands (seismic, 2.4 m). It stays there until you walk to it; meanwhile you fight with what is left. With 20 points in Spell Mastery, use the skill again to call it back: it strikes on its way home, too.",
+ "damage": 36,
+ "damageType": "physical",
+ "cooldown": 2.5,
+ "mana": 10,
+ "range": 7,
+ "speed": 19,
+ "width": 1,
+ "landRadius": 2.4,
+ "land": 1,
+ "back": 0.8,
+ "pick": 1.4,
+ "recall": {
+  "branch": "spellcasting",
+  "points": 20
+ },
+ "delay": 0.26,
+ "cast": 0.55,
+ "knockback": 0.6,
+ "weapon": [
+  "melee",
+  "staff",
+  "wand",
+  "instrument"
+ ],
+ "school": "attack",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Projectile",
+  "Physical",
+  "Seismic",
+  "Area"
+ ]
+}

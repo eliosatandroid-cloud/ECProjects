@@ -54,7 +54,7 @@ export const holyFxMethods = {
       }
       case 'crossFly': { if (guest && h && h.cross) { h.cross.mode = 'fly'; h.cross.speed = e.speed; } const C = this.crosses && this.crosses.get(e.pid); if (C) C.fly = true; this.recallPose(P); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); this.burst(e.x, 1, e.z, [1, 0.92, 0.7], 14, 3, 0.5, 0.15); break; }
       case 'crossHome': {
-        if (guest && h) { h.cross = null; w.armed(P, true); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; const a = this.data.animations[e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; } // v51: its weight throws her back a little
+        if (guest && h) { h.cross = null; w.armed(P, true); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; const F = !e.lost && !P.hero.dead && e.fling, a = this.data.animations[F ? (e.back ? 'cross_fling_back' : 'cross_fling') : e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; if (F) { if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], 1.2); v.fling = { from: this.time + F.at, until: this.time + F.at + F.spin, r: F.r, far: F.far, face: e.face || 0, other }; } } // v51: its weight throws her back a little
         if (!e.lost) this.catchBoom(e, other); break;
       }
       case 'holyNova': {
@@ -89,6 +89,24 @@ export const holyFxMethods = {
     Sfx.play('clang', { x, z, vol: 0.5 }); Sfx.play('thunder', { x, z, vol: 0.32 }); Sfx.play('dash', { x, z, vol: 0.6 });
   },
 
+  /** v61: Wheel of Judgement: the cross goes round with her: a ring of torn air, stones out of the ground, light behind the head of the cross. */
+  updateFlings(dt) {
+    for (const [pid, v] of this.heroViews) {
+      const F = v.fling; if (!F || this.time < F.from) continue; const h = this.heroOf(pid); if (!h || h.dead) { v.fling = null; continue; }
+      const k = Math.max(0.35, this.gfx.particles), x = h.x, z = h.z, gold = [1, 0.92, 0.66], white = [1, 1, 1], stone = [0.62, 0.52, 0.4], big = 1 + F.far * 0.6, vol = F.other ? 0.5 : 1;
+      if (!F.on) {
+        F.on = true; F.n = 0; this.gust('whirl', x, z, { r0: F.r * 0.55, r1: F.r * 1.08, dur: F.until - F.from + 0.25, y: 0.7, bowl: 0.12, inner: 0.35, color: gold, a: 0.75 * big, speed: 2.6 }); this.gust('whirl', x, z, { r0: F.r * 0.4, r1: F.r, dur: F.until - F.from + 0.2, y: 0.12, bowl: 0.05, inner: 0.3, color: [0.86, 0.76, 0.6], a: 0.6 * big, speed: 1.9 });
+        Sfx.play('swing_heavy', { x, z, vol: 0.9 * vol }); Sfx.play('dash', { x, z, vol: 0.5 * vol });
+      }
+      const u = Math.min(1, (this.time - F.from) / (F.until - F.from)), a = F.face - TAU * u * u * (3 - 2 * u), c = Math.cos(a), s = Math.sin(a), sp = 7 * u * (1 - u) * 4; // (the head of the cross, and how fast it goes)
+      for (let i = 0; i < 90 * dt * k * big + 0.5; i++) { const d = F.r * (0.62 + Math.random() * 0.36), g = Math.random() * 0.3; this.emit(x + Math.cos(a + g) * d, 0.7 + Math.random() * 0.8, z + Math.sin(a + g) * d, s * sp + c * 1.5, Math.random() * 0.8, -c * sp + s * 1.5, 0.22 + Math.random() * 0.2, 0.11 + Math.random() * 0.09, i % 3 ? gold : white, 0); }
+      while (F.n < 8 && u >= (F.n + 0.5) / 8) { // stones jump where it passes
+        F.n++; const d = F.r * 0.85, px = x + c * d, pz = z + s * d; this.burst(px, 0.15, pz, stone, Math.round(6 * k * big), 4.2 * big, 0.5, 0.16); this.waves.push({ x, z, face: a, r: F.r + 0.2, arc: 1.1, dur: 0.34, t: 0, seed: F.n * 5, color: F.n & 1 ? [1, 0.86, 0.5] : [0.9, 0.72, 0.46] }); if (F.n % 2) this.puff(px, 0.12, pz, { vx: c * 1.5, vz: s * 1.5, vy: 0.5, r0: 0.1, r1: 0.32 * big, dur: 0.6, c0: [0.94, 0.88, 0.76], c1: [0.68, 0.6, 0.48], from: 0.2 }); this.shake = Math.max(this.shake, F.other ? 0.04 : 0.1 * big);
+      }
+      if (u >= 1) { v.fling = null; this.rings.push({ x, z, r0: 0.6, r1: F.r * 1.1, color: gold, t: 0, dur: 0.35, a: 0.8 }); Sfx.play('thud', { x, z, vol: 0.8 * vol }); Sfx.play('thunder', { x, z, vol: 0.25 * vol * big }); }
+    }
+  },
+
   /** v52: a blow with a great cross lands. "chop": into the ground in front of her; else a wide swing that drives the air before it. */
   heavyLands(e, other) {
     const c = Math.cos(e.face), s = Math.sin(e.face), col = hexToRgb(e.color || '#ffe9b0'), k = Math.max(0.35, this.gfx.particles);
@@ -112,7 +130,7 @@ export const holyFxMethods = {
 
   /** Every frame. */
   updateHoly(dt) {
-    const w = this.world;
+    const w = this.world; this.updateFlings(dt);
     for (const P of w.players.values()) {
       const h = P.hero; if (h.dead) continue; const k = this.gfx.particles;
       if (h.ail) for (const s in h.ail) if (h.ail[s] && h.ail[s].until > w.t && AIL[s] && Math.random() < dt * (s === 'burn' ? 12 : 7) * k) this.emit(h.x + (Math.random() - 0.5) * 0.6, 0.4 + Math.random() * 1.1, h.z + (Math.random() - 0.5) * 0.6, 0, s === 'burn' ? 1.4 : s === 'chill' ? -0.3 : 0.5, 0, 0.5, 0.12, AIL[s][2], s === 'burn' ? 1 : 0);

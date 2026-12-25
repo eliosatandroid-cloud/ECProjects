@@ -1,0 +1,20 @@
+{
+ "id": "act_fire_ring",
+ "branch": "fire_ring",
+ "name": "Ring of Fire",
+ "icon": "art/icons/skills/fire_ring.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Ring of Fire: a ring of fire that goes with you, burns every monster near you and drains your mana until you put it out.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "fire_ring"
+}

@@ -1,0 +1,34 @@
+{
+ "id": "act_arcane_infusion_master",
+ "branch": "arcane_infusion",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_arcane_infusion_share",
+   "mode": "add",
+   "perPoint": 0.015
+  },
+  {
+   "stat": "skill_arcane_infusion_duration",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Infused blows deal 1.5% more of their damage as arcane damage, and the infusion lasts 3% longer per point.",
+ "requires": [
+  "act_arcane_infusion_burst",
+  "act_arcane_infusion_focus",
+  "act_arcane_infusion_swift"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "act_wild_swing_two",
+ "branch": "wild_swing",
+ "name": "Twofold Chaos",
+ "icon": "art/icons/set/twin.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_two",
+   "mode": "add",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "skill_wild_swing_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+5% chance per point that a second element joins in (over 100%: always, and the rest is a chance of a third; up to 30 points). Each point: the skill costs 3% more mana.",
+ "maxPoints": 30,
+ "requires": [
+  "act_wild_swing_wild"
+ ],
+ "tab": "active"
+}

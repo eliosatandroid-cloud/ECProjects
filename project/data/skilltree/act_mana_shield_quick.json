@@ -1,0 +1,28 @@
+{
+ "id": "act_mana_shield_quick",
+ "branch": "mana_shield",
+ "name": "Quick Mind",
+ "icon": "art/icons/set/fast.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_quick",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Skills you use behind the shield recharge 3% faster per point (shrinks more and more slowly; up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_mana_shield_duration"
+ ],
+ "tab": "active"
+}

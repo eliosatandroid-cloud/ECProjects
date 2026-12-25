@@ -1,0 +1,27 @@
+{
+ "id": "act_storm_seal_haste",
+ "branch": "storm_seal",
+ "name": "Haste",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_cooldown",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The skill recharges 5% faster per point (shrinks more and more slowly).",
+ "requires": [
+  "act_storm_seal"
+ ],
+ "tab": "active"
+}

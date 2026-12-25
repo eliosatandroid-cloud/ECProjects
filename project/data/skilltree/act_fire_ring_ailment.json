@@ -1,0 +1,28 @@
+{
+ "id": "act_fire_ring_ailment",
+ "branch": "fire_ring",
+ "name": "Searing Flames",
+ "icon": "art/icons/set/flame.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Critical hits of the ring burn 10% harder per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_fire_ring_3"
+ ],
+ "tab": "active"
+}

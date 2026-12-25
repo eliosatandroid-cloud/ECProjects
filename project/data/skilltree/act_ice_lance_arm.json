@@ -1,0 +1,28 @@
+{
+ "id": "act_ice_lance_arm",
+ "branch": "ice_lance",
+ "name": "Armour Piercer",
+ "icon": "art/icons/set/spear.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_ice_lance_pierceArm",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The lance ignores 4% of a monster's armour per point (up to 15 points).",
+ "maxPoints": 15,
+ "requires": [
+  "act_ice_lance_ailment"
+ ],
+ "tab": "active"
+}

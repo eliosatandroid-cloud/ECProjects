@@ -1,0 +1,32 @@
+{
+ "id": "act_storm_seal_count",
+ "branch": "storm_seal",
+ "name": "Crowded Sky",
+ "icon": "art/icons/set/storm.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_count",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_storm_seal_mana",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+10% chance per point of one more bolt at every beat (over 100%: always, and the rest is a chance of another). Each point: the skill costs 3% more mana.",
+ "requires": [
+  "act_storm_seal_focus"
+ ],
+ "tab": "active"
+}

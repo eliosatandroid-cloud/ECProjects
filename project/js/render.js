@@ -13,6 +13,7 @@ import { smokeMethods } from './smoke.js';
 import { holyFxMethods } from './holyfx.js';
 import { monkFxMethods } from './monkfx.js';
 import { witchFxMethods } from './witchfx.js';
+import { spellFxMethods } from './spellfx.js';
 import { mercFxMethods } from './mercfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
@@ -545,7 +546,7 @@ export class Scene {
 
   updateParticles(dt) {
     this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
-    this.fx.update(dt);
+    this.fx.update(dt); this.updateSpellFx(dt); // (v62: after the fx layer, which draws its circles anew every frame)
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -593,7 +594,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other)) continue; // v49, v58
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other)) continue; // v49, v58, v62
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -1029,7 +1030,7 @@ export class Scene {
       hv.x = h.x; hv.z = h.z;
       hv.face += angDiff(h.face, hv.face) * Math.min(1, dt * 18);
       hv.move += (clamp(sp / 4, 0, 1) * (h.dashT > 0 || h.pdash > 0 ? 0 : 1) - hv.move) * Math.min(1, dt * 10);
-      { const n = Math.floor(hv.walk / Math.PI); hv.walk += Math.min(sp, 8) * dt * STRIDE; if (Math.floor(hv.walk / Math.PI) !== n && hv.move > 0.35 && !h.dead) this.footfall(hv, h.x, h.z, P.pid === w.me ? 0.5 : 0.3); }
+      { const n = Math.floor(hv.walk / Math.PI); hv.walk += Math.min(sp, 8) * dt * STRIDE; if (Math.floor(hv.walk / Math.PI) !== n && hv.move > 0.35 && !h.dead) this.footfall(hv, h.x, h.z, P.pid === w.me ? 0.36 : 0.2); }
       if (hv.act) { hv.act.t += dt / hv.act.dur; if (hv.act.hold && hv.act.t > 0.5) hv.act.t = 0.5; if (hv.act.t >= 1) hv.act = null; }
       if (hv.wrath > this.time && Math.random() < dt * 26) this.emit(hv.x + (Math.random() - 0.5) * 0.8, 0.3 + Math.random() * 1.2, hv.z + (Math.random() - 0.5) * 0.8, 0, 1.6, 0, 0.5, 0.14, [1, 0.32, 0.18], 0); // v44: Wounded Beast
       if (hv.guard) hv.guard.hit = Math.max(0, hv.guard.hit - dt * 5);
@@ -1251,7 +1252,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); // v49
+    this.crossActors(actors); this.spellActors(actors); // v49, v62
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1442,7 +1443,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
-    this.drawWitchFx(m); // v60: the BattleWitch's shields, spear, ice and silk
+    this.drawWitchFx(m); this.drawSpellFx(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1696,4 +1697,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods);

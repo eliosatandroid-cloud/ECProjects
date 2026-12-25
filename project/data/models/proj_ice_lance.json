@@ -1,0 +1,243 @@
+{
+ "id": "proj_ice_lance",
+ "note": "Ice Lance (v62): a long, faceted lance of ice with a crown of shards behind the point.",
+ "parts": [
+  {
+   "name": "body",
+   "shape": "octa",
+   "color": "#8fd6fb",
+   "radius": 1,
+   "scale": [
+    1.25,
+    0.17,
+    0.17
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "glow": 0.35
+  },
+  {
+   "name": "core",
+   "pos": [
+    0.24,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#ffffff",
+   "radius": 1,
+   "scale": [
+    1.1,
+    0.1,
+    0.1
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "glow": 0.9
+  },
+  {
+   "name": "head",
+   "pos": [
+    0.8,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#d6f4ff",
+   "radius": 1,
+   "scale": [
+    0.56,
+    0.25,
+    0.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "crown0",
+   "pos": [
+    0.24,
+    0.2,
+    0
+   ],
+   "shape": "octa",
+   "color": "#c9f1ff",
+   "radius": 1,
+   "scale": [
+    0.42,
+    0.075,
+    0.075
+   ],
+   "rot": [
+    0,
+    0,
+    28
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "crown1",
+   "pos": [
+    0.24,
+    0,
+    0.2
+   ],
+   "shape": "octa",
+   "color": "#7fd2ff",
+   "radius": 1,
+   "scale": [
+    0.42,
+    0.075,
+    0.075
+   ],
+   "rot": [
+    0,
+    -28,
+    0
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "crown2",
+   "pos": [
+    0.24,
+    -0.2,
+    0
+   ],
+   "shape": "octa",
+   "color": "#c9f1ff",
+   "radius": 1,
+   "scale": [
+    0.42,
+    0.075,
+    0.075
+   ],
+   "rot": [
+    0,
+    0,
+    -28
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "crown3",
+   "pos": [
+    0.24,
+    0,
+    -0.2
+   ],
+   "shape": "octa",
+   "color": "#7fd2ff",
+   "radius": 1,
+   "scale": [
+    0.42,
+    0.075,
+    0.075
+   ],
+   "rot": [
+    0,
+    28,
+    0
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "tail0",
+   "pos": [
+    -0.62,
+    0.077,
+    0.077
+   ],
+   "shape": "octa",
+   "color": "#8fd9ff",
+   "radius": 1,
+   "scale": [
+    0.36,
+    0.06,
+    0.06
+   ],
+   "rot": [
+    0,
+    -12.6,
+    12.6
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "tail1",
+   "pos": [
+    -0.62,
+    -0.077,
+    0.077
+   ],
+   "shape": "octa",
+   "color": "#8fd9ff",
+   "radius": 1,
+   "scale": [
+    0.36,
+    0.06,
+    0.06
+   ],
+   "rot": [
+    0,
+    -12.6,
+    -12.6
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "tail2",
+   "pos": [
+    -0.62,
+    -0.077,
+    -0.077
+   ],
+   "shape": "octa",
+   "color": "#8fd9ff",
+   "radius": 1,
+   "scale": [
+    0.36,
+    0.06,
+    0.06
+   ],
+   "rot": [
+    0,
+    12.6,
+    -12.6
+   ],
+   "glow": 0.5
+  },
+  {
+   "name": "tail3",
+   "pos": [
+    -0.62,
+    0.077,
+    -0.077
+   ],
+   "shape": "octa",
+   "color": "#8fd9ff",
+   "radius": 1,
+   "scale": [
+    0.36,
+    0.06,
+    0.06
+   ],
+   "rot": [
+    0,
+    12.6,
+    12.6
+   ],
+   "glow": 0.5
+  }
+ ]
+}

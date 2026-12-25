@@ -1,0 +1,20 @@
+{
+ "id": "act_wild_swing",
+ "branch": "wild_swing",
+ "name": "Wild Swing",
+ "icon": "art/icons/skills/wild_swing.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Wild Swing: raise the weapon high behind you and bring it straight down: heavy physical damage, and a random element on top.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "wild_swing"
+}

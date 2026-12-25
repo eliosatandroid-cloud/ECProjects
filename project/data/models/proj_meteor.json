@@ -1,0 +1,130 @@
+{
+ "id": "proj_meteor",
+ "note": "Meteor (v62): a black rock with glowing cracks and a burning face.",
+ "parts": [
+  {
+   "name": "rock",
+   "shape": "ico",
+   "color": "#3a2a26",
+   "radius": 0.62,
+   "detail": 1,
+   "scale": [
+    1,
+    0.92,
+    1.06
+   ]
+  },
+  {
+   "name": "heart",
+   "pos": [
+    0.07,
+    -0.05,
+    0.03
+   ],
+   "shape": "ico",
+   "color": "#ff8a2a",
+   "radius": 0.6,
+   "detail": 0,
+   "glow": 1
+  },
+  {
+   "name": "lump1",
+   "pos": [
+    0.3,
+    0.24,
+    0.22
+   ],
+   "shape": "ico",
+   "color": "#4c3730",
+   "radius": 0.3,
+   "detail": 0
+  },
+  {
+   "name": "lump2",
+   "pos": [
+    -0.32,
+    0.2,
+    -0.28
+   ],
+   "shape": "ico",
+   "color": "#2e211f",
+   "radius": 0.34,
+   "detail": 0
+  },
+  {
+   "name": "lump3",
+   "pos": [
+    0.12,
+    -0.36,
+    -0.26
+   ],
+   "shape": "ico",
+   "color": "#57402f",
+   "radius": 0.3,
+   "detail": 0
+  },
+  {
+   "name": "lump4",
+   "pos": [
+    -0.24,
+    -0.26,
+    0.34
+   ],
+   "shape": "ico",
+   "color": "#2e211f",
+   "radius": 0.3,
+   "detail": 0
+  },
+  {
+   "name": "lump5",
+   "pos": [
+    -0.1,
+    0.42,
+    0.1
+   ],
+   "shape": "ico",
+   "color": "#463029",
+   "radius": 0.28,
+   "detail": 0
+  },
+  {
+   "name": "hot1",
+   "pos": [
+    0.46,
+    -0.1,
+    -0.12
+   ],
+   "shape": "ico",
+   "color": "#ffd257",
+   "radius": 0.2,
+   "detail": 0,
+   "glow": 1
+  },
+  {
+   "name": "hot2",
+   "pos": [
+    0.3,
+    -0.34,
+    0.24
+   ],
+   "shape": "ico",
+   "color": "#ffb03a",
+   "radius": 0.18,
+   "detail": 0,
+   "glow": 1
+  },
+  {
+   "name": "hot3",
+   "pos": [
+    -0.02,
+    -0.02,
+    -0.52
+   ],
+   "shape": "ico",
+   "color": "#ff6a1e",
+   "radius": 0.2,
+   "detail": 0,
+   "glow": 1
+  }
+ ]
+}

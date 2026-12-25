@@ -1,0 +1,32 @@
+{
+ "id": "act_meteor_crater",
+ "branch": "meteor",
+ "name": "Burning Crater",
+ "icon": "art/icons/set/volcano.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_meteor_crater",
+   "mode": "add",
+   "perPoint": 0.12
+  },
+  {
+   "stat": "skill_meteor_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The crater burns 12% hotter per point and 4% longer. Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_meteor_stun"
+ ],
+ "tab": "active"
+}

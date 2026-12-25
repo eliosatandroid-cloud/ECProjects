@@ -1,0 +1,28 @@
+{
+ "id": "act_storm_seal_ailment",
+ "branch": "storm_seal",
+ "name": "Shocking Bolts",
+ "icon": "art/icons/set/bolt.svg",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_ailment",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Critical hits of the bolts shock 10% harder per point (up to 10 points).",
+ "maxPoints": 10,
+ "requires": [
+  "act_storm_seal_critdmg"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "act_storm_seal_leap",
+ "branch": "storm_seal",
+ "name": "Forked Bolts",
+ "icon": "art/icons/set/fork.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_storm_seal_leap",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "skill_storm_seal_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+8% chance per point that a bolt jumps on to another monster within 3.5 m, half as strong (over 100%: more jumps; up to 25 points). Each point: the skill costs 2% more mana.",
+ "maxPoints": 25,
+ "requires": [
+  "act_storm_seal_duration"
+ ],
+ "tab": "active"
+}

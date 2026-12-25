@@ -1,0 +1,20 @@
+{
+ "id": "act_mana_shield",
+ "branch": "mana_shield",
+ "name": "Mana Shield",
+ "icon": "art/icons/skills/mana_shield.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Mana Shield: for 10 s your mana takes the damage instead of your health, but it does not come back by itself meanwhile.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "mana_shield"
+}

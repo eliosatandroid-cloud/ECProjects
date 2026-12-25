@@ -1,0 +1,27 @@
+{
+ "id": "act_fire_ring_burst",
+ "branch": "fire_ring",
+ "name": "Backdraft",
+ "icon": "art/icons/set/volcano.svg",
+ "pos": [
+  1,
+  3
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_burst",
+   "mode": "add",
+   "perPoint": 0.5
+  }
+ ],
+ "description": "When the ring goes out it bursts and strikes every monster in it once more: half a beat of its fire per point, and up to three times as much the longer it has burnt (10 s for the most).",
+ "requires": [
+  "act_fire_ring_heat"
+ ],
+ "tab": "active"
+}

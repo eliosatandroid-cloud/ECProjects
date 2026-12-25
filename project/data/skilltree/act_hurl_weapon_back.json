@@ -1,0 +1,32 @@
+{
+ "id": "act_hurl_weapon_back",
+ "branch": "hurl_weapon",
+ "name": "Homeward Edge",
+ "icon": "art/icons/set/cycle.svg",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_hurl_weapon_back",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_hurl_weapon_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Called back, the weapon strikes 10% harder per point on its way home (calling it back needs 20 points in Spell Mastery). Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_hurl_weapon_critdmg"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "act_wild_swing_wild",
+ "branch": "wild_swing",
+ "name": "Untamed",
+ "icon": "art/icons/set/rage.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_wild_swing_wild",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_wild_swing_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "The random element deals 6% of the blow more per point. Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_wild_swing_3"
+ ],
+ "tab": "active"
+}

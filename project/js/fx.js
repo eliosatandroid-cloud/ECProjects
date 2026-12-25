@@ -265,7 +265,7 @@ export class FxLayer {
   draw() {
     if (!this.on || !this.prog) return;
     const r = this.s.r, V = r.view, gl = r.gl, X = [V[0], V[4], V[8]], Y = [V[1], V[5], V[9]], E = [V[2], V[6], V[10]]; this.n = 0;
-    for (const [x, z, s, c] of this.circles || []) this.flat({ x, y: 0.09, z, c, s: S.circle, seed: 0, add: 0.5, rot: this.at * 0.5 }, s, 0.8, 0);
+    for (const [x, z, s, c, a = 0.8] of this.circles || []) this.flat({ x, y: 0.09, z, c, s: S.circle, seed: 0, add: 0.5, rot: this.at * 0.5 }, s, a, 0);
     for (const o of this.L) if (o.mode === 'flat' && o.t > 0) { const k = o.t / o.dur, s = o.s1 === undefined ? o.s0 * (o.slow ? Math.min(1, 0.55 + o.t * 4) : 1) : o.s0 + (o.s1 - o.s0) * (1 - (1 - k) * (1 - k)); this.flat(o, s, o.a * (o.slow ? Math.min(1, (1 - k) * 2.2) : o.hold ? Math.min(1, (1 - k) * 2) : 1 - k), k); }
     for (const o of this.L) {
       if (o.t <= 0 || o.mode === 'flat') continue;

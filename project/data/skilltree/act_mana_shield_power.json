@@ -1,0 +1,27 @@
+{
+ "id": "act_mana_shield_power",
+ "branch": "mana_shield",
+ "name": "Dense Shield",
+ "icon": "art/icons/set/shield.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_mana_shield_per",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Every mana takes 0.1 more damage per point.",
+ "requires": [
+  "act_mana_shield"
+ ],
+ "tab": "active"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "act_fire_ring_focus",
+ "branch": "fire_ring",
+ "name": "Slow Burn",
+ "icon": "art/icons/set/mana.svg",
+ "pos": [
+  1,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_fire_ring_mana",
+   "mode": "add",
+   "perPoint": -0.05
+  }
+ ],
+ "description": "The ring costs and drains 5% less mana per point (shrinks more and more slowly).",
+ "requires": [
+  "act_fire_ring"
+ ],
+ "tab": "active"
+}

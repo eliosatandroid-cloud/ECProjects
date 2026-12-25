@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v61
+Heroes, Towers, Monsters (HTM) v62
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -339,3 +339,10 @@ New in v61, Wheel of Judgement:
   Cold Steel: a bright outline round the tower you picked. Quieter footsteps, heavier heels.
   Both co-op players need v61.
   Everything in detail: project/DATA_GUIDE.md, "v61 additions".
+
+New in v62, Six Spells and a Thrown Sword:
+  Six spells (Hero > Active skills): Ice Lance, Storm Seal, Ring of Fire, Meteor, Arcane Infusion, Mana Shield.
+  Two attacks: Hurl Weapon (walk to it to pick it up, or call it back with 20 points in Spell Mastery) and Wild Swing.
+  The tavern opens on a phone from every spot. In the grid of the building panel the towers turn slowly and are smaller.
+  Both co-op players need v62.
+  Everything in detail: project/DATA_GUIDE.md, "v62 additions".
