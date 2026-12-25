@@ -1,0 +1,27 @@
+{
+ "id": "gasworks_2",
+ "tree": "gasworks",
+ "name": "Wide Clouds",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The clouds are 4% wider per point.",
+ "requires": [
+  "gasworks_1"
+ ],
+ "branch": "gasworks_1"
+}

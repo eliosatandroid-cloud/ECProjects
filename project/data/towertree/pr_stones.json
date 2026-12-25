@@ -1,0 +1,29 @@
+{
+ "id": "pr_stones",
+ "tree": "prestige",
+ "name": "Cut Stones",
+ "icon": "art/icons/set/gem.svg",
+ "pos": [
+  10,
+  2
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "specialCost",
+   "mode": "mult",
+   "perPoint": -0.04
+  }
+ ],
+ "description": "Energy stone upgrades of this tower cost 4% less per point.",
+ "requires": [
+  "pr_tools"
+ ],
+ "maxPoints": 20,
+ "branch": "pr_thrift",
+ "thrift": true
+}

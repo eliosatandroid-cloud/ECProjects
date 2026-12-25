@@ -1,0 +1,27 @@
+{
+ "id": "plague_catapult_2",
+ "tree": "plague_catapult",
+ "name": "Heavy Bodies",
+ "icon": "art/icons/set/skull.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "aoe",
+   "mode": "mult",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The blow and the puddle reach 4% further per point.",
+ "requires": [
+  "plague_catapult_1"
+ ],
+ "branch": "plague_catapult_1"
+}

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/hourglass.svg",
  "color": "#a8c8ff",
  "model": "tower_hourglass_spire",
- "cost": 540,
+ "cost": 135,
  "hp": 680,
  "description": "A dome in which time runs slowly for monsters and their shots, but not for you.",
  "attack": {

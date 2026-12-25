@@ -2,6 +2,7 @@
   "id": "sanctuary",
   "name": "Sanctuary",
   "icon": "art/icons/skills/sanctuary.svg",
+ "awayIcon": "art/icons/set/cycle.svg",
   "type": "sanctuary",
   "movement": "nun",
   "weapon": [
@@ -27,7 +28,7 @@
   "mana": 10,
   "cooldown": 7,
   "delay": 0.77,
-  "cast": 1.05,
+  "cast": 1.2,
   "ahead": 0.95,
   "flySpeed": 16,
   "flyWidth": 1.1,

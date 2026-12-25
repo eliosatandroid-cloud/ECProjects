@@ -1,0 +1,27 @@
+{
+ "id": "pr_mend",
+ "tree": "prestige",
+ "name": "Self-Mending",
+ "icon": "art/icons/set/heart.svg",
+ "pos": [
+  8,
+  2
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "regen",
+   "mode": "add",
+   "perPoint": 0.004
+  }
+ ],
+ "description": "Mends itself by another 0.4% of its health a second out of combat, per point.",
+ "requires": [
+  "pr_stone"
+ ],
+ "branch": "pr_frame"
+}

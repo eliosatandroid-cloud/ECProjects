@@ -1,0 +1,27 @@
+{
+ "id": "shatterfrost_2",
+ "tree": "shatterfrost",
+ "name": "Sharp Splinters",
+ "icon": "art/icons/set/icicle.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_share",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The splinters are 6% stronger per point.",
+ "requires": [
+  "shatterfrost_1"
+ ],
+ "branch": "shatterfrost_1"
+}

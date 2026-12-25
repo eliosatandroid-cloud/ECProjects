@@ -1,0 +1,27 @@
+{
+ "id": "cinder_gate_2",
+ "tree": "cinder_gate",
+ "name": "Big Embers",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "aoe",
+   "mode": "mult",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The balls are bigger: 4% more area per point.",
+ "requires": [
+  "cinder_gate_1"
+ ],
+ "branch": "cinder_gate_1"
+}

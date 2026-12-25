@@ -1,0 +1,30 @@
+{
+ "id": "pr_last",
+ "tree": "prestige",
+ "name": "Last Word",
+ "icon": "art/icons/set/tomb.svg",
+ "pos": [
+  5,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "execute",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% damage to monsters under 35% health per point.",
+ "requires": [
+  "pr_sight",
+  "pr_edge"
+ ],
+ "branch": "pr_works",
+ "needs": "damage",
+ "ownGem": true
+}

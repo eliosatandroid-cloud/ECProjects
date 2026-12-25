@@ -9,7 +9,7 @@
  "icon": "art/icons/set/volcano.svg",
  "color": "#ff8a3c",
  "model": "tower_cinder_gate",
- "cost": 560,
+ "cost": 140,
  "hp": 800,
  "description": "The tower opens and lets a ball of fire roll out. It rolls over everyone in its way and leaves a burning trail.",
  "attack": {

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/bubbles.svg",
  "color": "#c8d84a",
  "model": "tower_gasworks",
- "cost": 580,
+ "cost": 145,
  "hp": 720,
  "description": "Fills a wide spot with gas that slowly weakens monsters. Any fire that hits a monster in it, also your own, blows the whole cloud up.",
  "attack": {

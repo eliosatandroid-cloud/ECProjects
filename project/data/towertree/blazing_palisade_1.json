@@ -1,0 +1,24 @@
+{
+ "id": "blazing_palisade_1",
+ "tree": "blazing_palisade",
+ "name": "Thick Tar",
+ "icon": "art/icons/set/flame.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_burn",
+   "mode": "add",
+   "perPoint": 0.3
+  }
+ ],
+ "description": "It burns 0.3 s longer per point.",
+ "branch": "blazing_palisade_1"
+}

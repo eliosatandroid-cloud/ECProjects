@@ -140,7 +140,7 @@
 <!-- towers: passive trees -->
 <div id="towers" class="screen">
   <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Towers</h2><div class="wallet small" id="towers-wallet"></div><div class="tabs" id="tower-tabs"></div></div>
-  <div class="pane tree-pane" id="towers-tree"><div class="branch-col" id="tower-branches"></div><div class="tree-view" id="tower-tree-view"></div><div class="bg-box pr-box hidden" id="prestige-box"></div><div class="node-info" id="tower-node-info"></div></div>
+  <div class="pane tree-pane" id="towers-tree"><div class="tree-stage"><div class="tree-slide"><div class="branch-col" id="tower-branches"></div><div class="tree-view" id="tower-tree-view"></div></div><div class="bg-box pr-box hidden" id="prestige-box"></div><button class="pull-tab" id="pr-pull"></button></div><div class="node-info" id="tower-node-info"></div></div>
 </div>
 
 <!-- the mercenary's skill tree (v16) -->
@@ -269,6 +269,7 @@
   <label class="portals-never"><input type="checkbox" id="portals-never"><span>Don't show this again</span></label>
   <button class="btn big primary" id="portals-ok">Got it</button>
 </div></div>
+<div id="stones" class="modal hidden"><div class="modal-box stones-box" id="stones-body"></div></div>
 <div id="over" class="modal hidden"><div class="modal-box">
   <h2 id="over-title">The cavern has fallen</h2>
   <div class="over-stats" id="over-stats"></div>

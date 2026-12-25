@@ -1,0 +1,28 @@
+{
+ "id": "hourglass_spire_2",
+ "tree": "hourglass_spire",
+ "name": "Borrowed Time",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "auraRate",
+   "mode": "add",
+   "perPoint": 0.015
+  }
+ ],
+ "description": "Towers in the dome fire 1.5% faster per point.",
+ "requires": [
+  "hourglass_spire_1"
+ ],
+ "maxPoints": 20,
+ "branch": "hourglass_spire_1"
+}

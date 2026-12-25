@@ -1,0 +1,24 @@
+{
+ "id": "rockfall_bastion_1",
+ "tree": "rockfall_bastion",
+ "name": "Quick Loaders",
+ "icon": "art/icons/set/crate.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "rate",
+   "mode": "mult",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "It loads its rocks 5% faster per point.",
+ "branch": "rockfall_bastion_1"
+}

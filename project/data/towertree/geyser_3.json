@@ -1,0 +1,27 @@
+{
+ "id": "geyser_3",
+ "tree": "geyser",
+ "name": "Wide Vents",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Fire and frost break out over a 4% wider spot per point.",
+ "requires": [
+  "geyser_1"
+ ],
+ "branch": "geyser_1"
+}

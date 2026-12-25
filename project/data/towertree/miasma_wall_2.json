@@ -1,0 +1,27 @@
+{
+ "id": "miasma_wall_2",
+ "tree": "miasma_wall",
+ "name": "Heavy Air",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "The cloud stays 0.2 s longer per point.",
+ "requires": [
+  "miasma_wall_1"
+ ],
+ "branch": "miasma_wall_1"
+}

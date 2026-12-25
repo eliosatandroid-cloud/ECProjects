@@ -1,0 +1,27 @@
+{
+ "id": "dynamo_shrine_3",
+ "tree": "dynamo_shrine",
+ "name": "Deep Cells",
+ "icon": "art/icons/set/battery.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.25
+  }
+ ],
+ "description": "The charge lasts 0.25 s longer per point.",
+ "requires": [
+  "dynamo_shrine_1"
+ ],
+ "branch": "dynamo_shrine_1"
+}

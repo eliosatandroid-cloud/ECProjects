@@ -9,7 +9,7 @@
  "icon": "art/icons/set/thorn.svg",
  "color": "#8fd04a",
  "model": "tower_snaring",
- "cost": 480,
+ "cost": 120,
  "hp": 700,
  "description": "Thorny vines run out, latch onto three monsters near it, hold them in place and keep them poisoned. For a moment after, a monster shakes off every hold.",
  "attack": {

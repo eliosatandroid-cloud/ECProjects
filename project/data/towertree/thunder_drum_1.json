@@ -1,0 +1,25 @@
+{
+ "id": "thunder_drum_1",
+ "tree": "thunder_drum",
+ "name": "Heavy Beat",
+ "icon": "art/icons/set/drum.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "stunChance",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% chance to stun per point.",
+ "maxPoints": 25,
+ "branch": "thunder_drum_1"
+}

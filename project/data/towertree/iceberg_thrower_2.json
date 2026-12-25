@@ -1,0 +1,27 @@
+{
+ "id": "iceberg_thrower_2",
+ "tree": "iceberg_thrower",
+ "name": "Slow Thaw",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.8
+  }
+ ],
+ "description": "The blocks stay 0.8 s longer per point.",
+ "requires": [
+  "iceberg_thrower_1"
+ ],
+ "branch": "iceberg_thrower_1"
+}

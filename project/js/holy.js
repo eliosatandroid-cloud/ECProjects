@@ -105,40 +105,47 @@ export const holyMethods = {
 
   /** The holy cross goes into the ground. While it stands there it heals, mends and strikes once a second, and drinks her mana. */
   sanctuary(P, sk) {
-    const h = P.hero, back = !!(P.backSk && P.backSk.has(sk.id)), st = P.stats; h.cd.dash = sk.cast || 0.6; h.act = { skill: sk.id, t: 0, dur: sk.cast || 0.62, slow: 0.95 }; h.invuln = Math.max(h.invuln, sk.invuln || 0.45);
-    h.cross = { mode: 'plant', back, x: h.x, z: h.z, tick: 0, st, until: 0 };
+    const h = P.hero, slot = this.slotNow(P, sk), st = P.stats, item = this.crossItem(P, slot), atk = P.backSk && P.backSk.has(sk.id) ? (this.data.items[item] || {}).attack : P.attack; h.cd.dash = sk.cast || 0.6; h.act = { skill: sk.id, t: 0, dur: sk.cast || 0.62, slow: 0.95 }; h.invuln = Math.max(h.invuln, sk.invuln || 0.45);
+    h.cross = { mode: 'plant', slot, atk, x: h.x, z: h.z, tick: 0, st, busy: this.t + (sk.cast || 0.62) }; this.endBlock(P);
     this.pending.push({ t: this.t + (sk.delay || 0.3), fn: () => {
       const C = h.cross; if (!C || C.mode !== 'plant') return; if (h.dead) { h.cross = null; return; }
       let x = h.x + Math.cos(h.face) * (sk.ahead || 0.95), z = h.z + Math.sin(h.face) * (sk.ahead || 0.95); if (!this.inGrid(this.tileOf(x), this.tileOf(z)) || this.solid(this.tileOf(x), this.tileOf(z)) || !this.sameLevel(x, z, h.x, h.z)) { x = h.x; z = h.z; }
-      Object.assign(C, { mode: 'up', x, z, face: h.face, tick: sk.pulse || 1, at: this.t }); this.armed(P, false, back); h.drawnUntil = 0;
-      this.emit({ k: 'crossPlant', pid: P.pid, x, z, face: h.face, back, arm: P.bareArm, r: this.crossReach(P, sk), item: this.crossItem(P, back) });
+      Object.assign(C, { mode: 'up', x, z, face: h.face, tick: sk.pulse || 1, at: this.t }); this.armed(P, false, slot); h.drawnUntil = 0;
+      this.emit({ k: 'crossPlant', pid: P.pid, x, z, face: h.face, slot, r: this.crossReach(P, sk), item });
     } });
   },
   /** Which cross it is (the item's id), for the picture of it. */
-  crossItem(P, back) { const eq = P.fullEquip || P.equip || {}; return (back ? eq.quiver : eq.mainHand) || null; },
+  crossItem(P, slot) { return (P.fullEquip || P.equip || {})[slot] || null; },
   crossReach(P, sk) { const st = (P.hero.cross && P.hero.cross.st) || P.stats; return sk.radius * (1 + this.skillMod(P, sk, 'area') + mastery(st, sk).area); },
   crossDrain(P, sk) { return sk.drain * factor(this.skillMod(P, sk, 'mana') + mastery(P.stats, sk).cost) * factor(this.skillMod(P, sk, 'drain')); },
 
   /** v50: how much of her mana regeneration is left while the cross stands: 60% slower, Steady Breath brings that down to 30% ("regenSlow", "regenSlowLeast"). */
   crossRegen(P) { const sk = this.data.skills[P.moveSkill] || {}, s = sk.regenSlow || 0; return 1 - Math.max(Math.min(s, sk.regenSlowLeast || 0), s - this.skillMod(P, sk, 'breath')); },
 
-  /** Her hands without the cross (on: false), and with it again. She fights with bare hands meanwhile, and what the cross gave her is gone with it. */
-  armed(P, on, back, arm = this.backArm(P, back)) {
-    if (on) { P.bareProfile = null; P.bareArm = false; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; P.backSk = P.fullBackSk; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
-    if (P.bareProfile) return; const inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }; delete eq[back ? 'quiver' : 'mainHand']; P.bareArm = !!arm; if (arm) { eq.mainHand = eq.quiver; delete eq.quiver; } // (v54: what she carries on her back comes into her hands)
-    P.bareProfile = { ...P.profile, inventory: { ...inv, equip: eq } }; if (back) return; // (one from her back: her hands keep what they hold)
-    const S = heroStats(this.data, P.bareProfile, P.classId); for (const k of ['maxHp', 'maxMana', 'cavernHp', 'cavernRegen', 'pickupRadius']) S[k] = P.stats[k]; // (health, mana and the camp stay as they are)
-    P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.stats = S; P.equip = { ...P.equip }; delete P.equip.mainHand; P.fullBackSk = P.backSk;
-    if (arm) { P.equip.mainHand = P.equip.quiver; delete P.equip.quiver; P.backSk = new Set(); if (!this.remote) P.attack = heroAttack(this.data, P.bareProfile, P.classId); } else if (this.data.skills.bare_hands && !this.remote) P.attack = 'bare_hands';
+  /** v49, v64: a weapon leaves the hero (on: false; it stands in the ground, or was thrown) or comes home. slot: where it belongs, "mainHand" or "quiver" (the back). Both can be out at once. */
+  armed(P, on, slot) { const O = P.out || (P.out = {}); if (on) delete O[slot]; else O[slot] = true; this.handsNow(P); },
+  /** What the hands hold while something is out, and the numbers that go with it: what hangs on the back comes into empty hands (v54), else the other hand or bare hands fight. */
+  handsNow(P) {
+    const O = P.out || {}, D = this.data;
+    if (!O.mainHand && !O.quiver) { P.out = P.bareProfile = null; P.bareArm = false; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; P.backSk = P.fullBackSk; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
+    if (!P.fullStats) { P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.fullBackSk = P.backSk; }
+    const F = P.fullEquip || {}, inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }, hold = { ...F }, arm = !!O.mainHand && !O.quiver && this.backArm(P);
+    for (const k of ['mainHand', 'quiver']) if (O[k]) { delete eq[k]; delete hold[k]; } if (arm) for (const q of [eq, hold]) { q.mainHand = q.quiver; delete q.quiver; }
+    P.bareArm = arm; P.bareProfile = { ...P.profile, inventory: { ...inv, equip: eq } }; P.equip = hold; P.backSk = O.quiver || arm ? new Set() : P.fullBackSk;
+    if (!O.mainHand) { P.stats = P.fullStats; if (!this.remote) P.attack = P.fullAttack; return; } // (one from the back: the hands keep what they hold)
+    const S = heroStats(D, P.bareProfile, P.classId); for (const id of P.lvTaken || []) this.cardStats(S, this.levelCard(id)); for (const k of ['maxHp', 'maxMana', 'cavernHp', 'cavernRegen', 'pickupRadius']) S[k] = P.fullStats[k]; // (health, mana and the camp stay as they are)
+    P.stats = S; if (this.remote) return; const off = D.items[hold.offHand]; P.attack = arm || (off && off.attack) || !D.skills.bare_hands ? heroAttack(D, P.bareProfile, P.classId) : 'bare_hands';
   },
-  /** v54: is there a weapon on her back that she can fight with while the great cross stands? A setting (Gameplay) can turn that off; a guest's comes with its profile. */
-  backArm(P, back) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.equip || {}).quiver]; return !back && on !== false && onTheBack(it) && !!it.attack; },
+  /** v54: is there a weapon on the back that can fight while the other one is out? A setting (Gameplay) can turn that off; a guest's comes with its profile. */
+  backArm(P) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.fullEquip || P.equip || {}).quiver]; return on !== false && onTheBack(it) && !!it.attack; },
+  /** Where the weapon belongs that this skill uses now: on the back, or in the hands (which may hold the one from the back). */
+  slotNow(P, sk) { return (P.backSk && P.backSk.has(sk.id)) || P.bareArm ? 'quiver' : 'mainHand'; },
   /** What this hero holds right now, for "needs a ..." (see weaponNeed). */
   gearOf(P) { return P.bareProfile || P.profile; },
 
   /** Every step while the cross is away. Returns true when she must stand still (the cross is flying back to her). */
   updateCross(P, dt, input) {
-    const h = P.hero, C = h.cross; if (!C) return false; const sk = this.data.skills[P.moveSkill]; if (!sk || sk.type !== 'sanctuary') { h.cross = null; this.armed(P, true); return false; }
+    const h = P.hero, C = h.cross; if (!C) return false; const sk = this.data.skills[P.moveSkill]; if (!sk || sk.type !== 'sanctuary') { h.cross = null; this.armed(P, true, C.slot); return false; }
     if (C.mode === 'plant') return false;
     if (C.mode === 'up') {
       h.mana -= this.crossDrain(P, sk) * dt; C.tick += dt;
@@ -163,7 +170,7 @@ export const holyMethods = {
   },
   /** v52: what the flying cross does to everything in its way: the damage of one blow with it (her attack with it, its damage type and all that the cross adds); Homecoming makes it more. */
   flightHit(P, sk, C) {
-    const it = this.data.items[this.crossItem(P, C.back)] || {}, id = C.back ? it.attack : P.fullAttack || P.attack, bs = this.data.skills[id] || this.data.skills[it.attack] || this.data.skills.holy_smite, st = C.st, ty = bs.damageType || 'physical';
+    const it = this.data.items[this.crossItem(P, C.slot)] || {}, bs = this.data.skills[C.atk] || this.data.skills[it.attack] || this.data.skills.holy_smite, st = C.st, ty = bs.damageType || 'physical';
     const hit = this.holyHit(P, bs, bs.damage * (st.attackDamage || 1) * (1 + this.skillMod(P, sk, 'homecoming')), ty, sk.flyKb || 0.8, st); hit.crit += st.basicCrit || 0; hit.extra = hitExtras(st, ty).extra; hit.attack = true; hit.skill = sk.id; return hit;
   },
   /** v52: a great cross has ways of its own to strike (the item's "blows"), picked at random: { anim, time: how long, at: when it lands (0..1 of it), arc, range, damage, kb, kind }. */
@@ -171,20 +178,22 @@ export const holyMethods = {
     const it = this.data.items[(P.equip || {}).mainHand], L = it && it.blows; if (!L || !L.length || P.merc) return null;
     const b = L[Math.floor(Math.random() * L.length)], time = Math.min(b.time || 0.9, cd * 0.94); return { ...b, time, land: time * (b.at || 0.5) };
   },
+  /** v64: is she still heaving the cross into the ground? No other skill and no blow until it is done. */
+  planting(P) { const C = P.hero.cross; return !!C && (C.mode === 'plant' || (C.mode === 'up' && C.busy > this.t)); },
   recallCross(P, sk) {
     const h = P.hero, C = h.cross; C.mode = 'fly'; C.fx = C.x; C.fz = C.z; this.endBlock(P); h.act = { skill: 'recall', t: 0, dur: 9, slow: 1 };
     C.hit = { hit: this.flightHit(P, sk, C), seen: new Set(), w: (sk.flyWidth || 1.1) * (1 + this.skillMod(P, sk, 'wake')), stun: this.skillMod(P, sk, 'daze') };
     this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
   },
   crossHome(P, sk) {
-    const h = P.hero, C = h.cross, back = !!(C && C.back), hold = C && C.mode === 'fly' ? this.flingHit(P, sk, C, Math.hypot(C.fx - h.x, C.fz - h.z)) : null; h.cross = null; h.act = null; this.armed(P, true); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
+    const h = P.hero, C = h.cross, back = C.slot === 'quiver' && !(P.out && P.out.mainHand), hold = C && C.mode === 'fly' ? this.flingHit(P, sk, C, Math.hypot(C.fx - h.x, C.fz - h.z)) : null; h.cross = null; h.act = null; this.armed(P, true, C.slot); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
     const time = sk.catchTime || 0, fling = this.flingCross(P, sk, hold); h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
-    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, face: h.face, time, ...(fling ? { fling } : {}) });
+    this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, slot: C.slot, face: h.face, time, ...(fling ? { fling } : {}) });
   },
   /** v61: Wheel of Judgement: how hard she flings the cross round. The way it came is measured once, when it arrives (it flies at one speed, so a longer way is also a longer flight). */
   flingHit(P, sk, C, away) {
     const F = sk.fling, n = this.skillMod(P, sk, 'fling'); if (!F || !(n > 0)) return null;
-    const it = this.data.items[this.crossItem(P, C.back)] || {}, id = C.back ? it.attack : P.fullAttack || P.attack, bs = this.data.skills[id] || this.data.skills.holy_smite, st = C.st, far = Math.min(F.most, away), M = mastery(st, sk);
+    const bs = this.data.skills[C.atk] || this.data.skills.holy_smite, st = C.st, far = Math.min(F.most, away), M = mastery(st, sk);
     const hit = this.holyHit(P, bs, bs.damage * (st.attackDamage || 1) * F.damage * (1 + F.perPoint * (n - 1)) * (1 + F.perMetre * far) * (1 + M.dmg), 'physical', F.kb, st); hit.crit += st.basicCrit || 0; hit.attack = true; hit.skill = sk.id;
     hit.extra = [...hitExtras(st, 'physical').extra, { type: 'seismic', share: F.seismic * (st.seismicDamage || 1) / (st.physicalDamage || 1) }]; hit.far = far / F.most; return hit;
   },
@@ -202,5 +211,5 @@ export const holyMethods = {
     return { at: F.at, spin: F.spin, r: F.radius, far: Math.round(hit.far * 100) / 100 };
   },
   /** She fell, or the battle is over: the cross is simply hers again. */
-  dropCross(P) { const h = P.hero; if (!h.cross) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true); this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, lost: true }); },
+  dropCross(P) { const h = P.hero, C = h.cross; if (!C) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true, C.slot); this.emit({ k: 'crossHome', pid: P.pid, slot: C.slot, x: h.x, z: h.z, lost: true }); },
 };

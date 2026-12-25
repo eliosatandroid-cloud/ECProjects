@@ -9,7 +9,7 @@
  "icon": "art/icons/set/chain.svg",
  "color": "#d0a0ff",
  "model": "tower_overload_spire",
- "cost": 660,
+ "cost": 165,
  "hp": 680,
  "description": "A weak bolt links one monster after another for 2 s. Then all of them blow up: the more are linked, the stronger the blast.",
  "attack": {

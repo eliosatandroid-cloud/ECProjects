@@ -1,0 +1,28 @@
+{
+ "id": "blazing_palisade_3",
+ "tree": "blazing_palisade",
+ "name": "Leaping Flames",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_r",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "The fire reaches 0.05 m further per point.",
+ "requires": [
+  "blazing_palisade_1"
+ ],
+ "maxPoints": 25,
+ "branch": "blazing_palisade_1"
+}

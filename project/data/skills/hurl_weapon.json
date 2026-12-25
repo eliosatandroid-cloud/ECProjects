@@ -2,6 +2,7 @@
  "id": "hurl_weapon",
  "name": "Hurl Weapon",
  "icon": "art/icons/skills/hurl_weapon.svg",
+ "awayIcon": "art/icons/set/cycle.svg",
  "type": "hurl",
  "active": true,
  "color": "#ffd9a0",

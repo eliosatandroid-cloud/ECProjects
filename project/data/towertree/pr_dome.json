@@ -1,0 +1,34 @@
+{
+ "id": "pr_dome",
+ "tree": "prestige",
+ "name": "Crowning Glory",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  5,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "heal",
+   "mode": "mult",
+   "perPoint": 0.04
+  },
+  {
+   "stat": "range",
+   "mode": "mult",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Capstone. +4% power and +2% range per point.",
+ "requires": [
+  "pr_sight"
+ ],
+ "branch": "pr_works",
+ "needs": "power",
+ "ownGem": true
+}

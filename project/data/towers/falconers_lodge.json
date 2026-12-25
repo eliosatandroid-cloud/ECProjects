@@ -9,7 +9,7 @@
  "icon": "art/icons/set/bird.svg",
  "color": "#e8d6a0",
  "model": "tower_falconers_lodge",
- "cost": 560,
+ "cost": 140,
  "hp": 700,
  "description": "A falcon hunts for you. It finishes off monsters that are nearly dead, brings your gold and gems (gold is worth 25% more), and carries a small heal to a wounded hero.",
  "attack": {

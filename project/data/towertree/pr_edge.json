@@ -1,0 +1,34 @@
+{
+ "id": "pr_edge",
+ "tree": "prestige",
+ "name": "Honed Edge",
+ "icon": "art/icons/set/needle.svg",
+ "pos": [
+  6,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "perPoint": 0.02
+  },
+  {
+   "stat": "critDamage",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "+2% crit chance and +0.04× crit multiplier per point.",
+ "requires": [
+  "pr_works"
+ ],
+ "branch": "pr_works",
+ "needs": "damage",
+ "ownGem": true
+}

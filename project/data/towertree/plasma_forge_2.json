@@ -1,0 +1,28 @@
+{
+ "id": "plasma_forge_2",
+ "tree": "plasma_forge",
+ "name": "Calm Core",
+ "icon": "art/icons/set/infinity.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_life",
+   "mode": "add",
+   "perPoint": 0.3
+  }
+ ],
+ "description": "The ball lives 0.3 s longer per point.",
+ "requires": [
+  "plasma_forge_1"
+ ],
+ "maxPoints": 25,
+ "branch": "plasma_forge_1"
+}

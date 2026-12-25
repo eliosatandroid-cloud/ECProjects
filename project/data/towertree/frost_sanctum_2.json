@@ -1,0 +1,28 @@
+{
+ "id": "frost_sanctum_2",
+ "tree": "frost_sanctum",
+ "name": "Early Winter",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_again",
+   "mode": "add",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "A tower can be saved again 3% sooner per point.",
+ "requires": [
+  "frost_sanctum_1"
+ ],
+ "maxPoints": 18,
+ "branch": "frost_sanctum_1"
+}

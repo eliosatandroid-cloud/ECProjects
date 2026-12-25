@@ -1,0 +1,27 @@
+{
+ "id": "veil_wall_2",
+ "tree": "veil_wall",
+ "name": "Woven Light",
+ "icon": "art/icons/set/web.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "hp",
+   "mode": "mult",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% health per point.",
+ "requires": [
+  "veil_wall_1"
+ ],
+ "branch": "veil_wall_1"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "aegis_shrine_2",
+ "tree": "aegis_shrine",
+ "name": "Long Prayer",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.3
+  }
+ ],
+ "description": "The shields stay 0.3 s longer per point.",
+ "requires": [
+  "aegis_shrine_1"
+ ],
+ "branch": "aegis_shrine_1"
+}

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/drum.svg",
  "color": "#f0d060",
  "model": "tower_thunder_drum",
- "cost": 600,
+ "cost": 150,
  "hp": 780,
  "description": "Beats a steady rhythm of shock rings that stun some of the monsters. On every fourth beat, lightning strikes everyone who is stunned.",
  "attack": {

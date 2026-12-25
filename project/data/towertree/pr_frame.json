@@ -1,0 +1,24 @@
+{
+ "id": "pr_frame",
+ "tree": "prestige",
+ "name": "Deep Foundations",
+ "icon": "art/icons/set/column.svg",
+ "pos": [
+  8,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "hp",
+   "mode": "mult",
+   "perPoint": 0.09
+  }
+ ],
+ "description": "+9% health per point.",
+ "branch": "pr_frame"
+}

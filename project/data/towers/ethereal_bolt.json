@@ -9,7 +9,7 @@
  "icon": "art/icons/set/ghost.svg",
  "color": "#c9a2ff",
  "model": "tower_ethereal_bolt",
- "cost": 520,
+ "cost": 130,
  "hp": 660,
  "description": "Shoots see-through arrows of arcane light. They fly through monsters, rocks and cliffs, and grow 8% stronger with every monster they pass.",
  "attack": {

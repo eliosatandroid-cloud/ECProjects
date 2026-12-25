@@ -1,0 +1,27 @@
+{
+ "id": "blightbolt_3",
+ "tree": "blightbolt",
+ "name": "Slow Healing",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "Monsters stay weakened 0.2 s longer per point.",
+ "requires": [
+  "blightbolt_1"
+ ],
+ "branch": "blightbolt_1"
+}

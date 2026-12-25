@@ -1,0 +1,25 @@
+{
+ "id": "ethereal_bolt_1",
+ "tree": "ethereal_bolt",
+ "name": "Hungry Light",
+ "icon": "art/icons/set/spark.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_grow",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "The arrow grows another 1% with every monster it passes, per point.",
+ "maxPoints": 20,
+ "branch": "ethereal_bolt_1"
+}

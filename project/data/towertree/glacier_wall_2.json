@@ -1,0 +1,28 @@
+{
+ "id": "glacier_wall_2",
+ "tree": "glacier_wall",
+ "name": "Snowmelt",
+ "icon": "art/icons/set/sprout.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_regrow",
+   "mode": "add",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "It grows back 3% sooner per point.",
+ "requires": [
+  "glacier_wall_1"
+ ],
+ "maxPoints": 15,
+ "branch": "glacier_wall_1"
+}

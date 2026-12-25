@@ -1,0 +1,29 @@
+{
+ "id": "pr_tools",
+ "tree": "prestige",
+ "name": "Borrowed Tools",
+ "icon": "art/icons/set/wrench.svg",
+ "pos": [
+  10,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.3
+ },
+ "effects": [
+  {
+   "stat": "upgradeCostCut",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "Gold upgrades of this tower cost 3% less per point (up to 90% at 30 points).",
+ "requires": [
+  "pr_thrift"
+ ],
+ "maxPoints": 30,
+ "branch": "pr_thrift",
+ "thrift": true
+}

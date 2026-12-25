@@ -1,0 +1,25 @@
+{
+ "id": "ramshot_1",
+ "tree": "ramshot",
+ "name": "Heavy Heads",
+ "icon": "art/icons/set/hammer.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_push",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Monsters are thrown 4% further per point.",
+ "maxPoints": 25,
+ "branch": "ramshot_1"
+}

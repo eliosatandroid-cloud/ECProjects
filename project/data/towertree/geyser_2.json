@@ -1,0 +1,33 @@
+{
+ "id": "geyser_2",
+ "tree": "geyser",
+ "name": "Dense Steam",
+ "icon": "art/icons/set/cloud.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.2
+  },
+  {
+   "stat": "p_miss",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "The steam stays 0.2 s longer, and monsters in it miss 1% more often, per point.",
+ "requires": [
+  "geyser_1"
+ ],
+ "maxPoints": 25,
+ "branch": "geyser_1"
+}

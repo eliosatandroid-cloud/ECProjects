@@ -612,6 +612,15 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v64 additions
+
+* **Map stones**: items `data/items/stone_*.json` with `"mapStone"`, written by `tools/gen_mapstones.py` (names, numbers, texts, models). What they can do: `rest` (time between waves, times this), `heroHp` (more monster health for every hero in play), `boss` (extra bosses: one stone every 5th wave, two every 3rd, three every 2nd, four every wave), `shooters` (only monsters whose attack is a `projectile`), `shy` (monsters ignore heroes and mercenaries; a taunt still works), `gem` (chance of an extra random gem from every monster), `most` (how many can work at once; left out: no limit), `weight` (how often it drops, 1 if left out). The rules are in `js/mapstones.js`. Every boss of a wave drops one for each player. In co-op the host's stones are used, for everybody.
+* **Extra bosses** are monsters with `boss` and `extra`: they come out of an area the player has cleared, drop a gem but no items, have a small health bar, and do not count as the wave's boss.
+* **Trees of the prestige towers**: `tools/gen_prestige_trees.py` writes them. `data/towertree/<tower>_<n>.json`: what only this tower can learn; effects `p_<name>` and `m_<name>` raise its own numbers (`attack.p`), like its energy stone upgrades do. `data/towertree/pr_*.json` (`"tree": "prestige"`): written once, copied for every prestige tower that can use them (`needs`: `damage`, `power`, `range` or `rate`) by `js/prestigetree.js` when the game starts; the copies are called `<tower>-<name>`.
+* **Price of a prestige tower**: both parents' prices as this player pays them, together, times `towers.prestige.price` in `data/game.json` (1). Every point in its own tree makes it dearer: `towers.prestige.creep` (`build` 0.02, `upgrade` 0.01), except nodes with `"thrift": true`. The `cost` in a prestige tower's own file is only shown in the editor.
+* `World.armed(P, on, slot)`: a weapon that is out has a slot, `mainHand` or `quiver` (the back). Both can be out at once; `P.out` says which.
+* `"awayIcon"` in a skill: the picture on its button while the weapon (or the cross) is out.
+
 ## v63 additions
 
 * **Prestige towers**: `data/towers/*.json` with `"prestige": [parent, parent]`. Unlocked by gems spent in both parents' trees: `towers.prestige.gems` in `data/game.json` (50). `towers.prestige.share` (0.5) is how much of each parent's tree counts for it; the All towers tree counts in full.

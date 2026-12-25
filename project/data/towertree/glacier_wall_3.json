@@ -1,0 +1,28 @@
+{
+ "id": "glacier_wall_3",
+ "tree": "glacier_wall",
+ "name": "Old Glacier",
+ "icon": "art/icons/set/mountain.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_back",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "It grows back with 2% more health per point.",
+ "requires": [
+  "glacier_wall_1"
+ ],
+ "maxPoints": 25,
+ "branch": "glacier_wall_1"
+}

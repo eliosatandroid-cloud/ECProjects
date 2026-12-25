@@ -1,0 +1,27 @@
+{
+ "id": "rockfall_bastion_2",
+ "tree": "rockfall_bastion",
+ "name": "Wide Fall",
+ "icon": "art/icons/set/rock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The rocks strike a 4% wider spot per point.",
+ "requires": [
+  "rockfall_bastion_1"
+ ],
+ "branch": "rockfall_bastion_1"
+}

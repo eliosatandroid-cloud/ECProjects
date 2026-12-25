@@ -1,0 +1,24 @@
+{
+ "id": "plasma_forge_1",
+ "tree": "plasma_forge",
+ "name": "Many Tongues",
+ "icon": "art/icons/set/trident.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_arcs",
+   "mode": "add",
+   "perPoint": 0.15
+  }
+ ],
+ "description": "The ball strikes another 0.15 monsters at a time per point (a fraction is a chance of one more).",
+ "branch": "plasma_forge_1"
+}

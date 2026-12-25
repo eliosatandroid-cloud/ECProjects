@@ -1,0 +1,25 @@
+{
+ "id": "hailstorm_1",
+ "tree": "hailstorm",
+ "name": "Dark Clouds",
+ "icon": "art/icons/set/hail.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "The storm lasts 0.2 s longer per point.",
+ "maxPoints": 25,
+ "branch": "hailstorm_1"
+}

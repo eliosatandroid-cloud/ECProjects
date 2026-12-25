@@ -1,0 +1,27 @@
+{
+ "id": "gravity_well_3",
+ "tree": "gravity_well",
+ "name": "Wide Pull",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "It lifts monsters from 4% further around per point.",
+ "requires": [
+  "gravity_well_1"
+ ],
+ "branch": "gravity_well_1"
+}

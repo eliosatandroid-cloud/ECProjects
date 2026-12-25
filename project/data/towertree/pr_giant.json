@@ -1,0 +1,29 @@
+{
+ "id": "pr_giant",
+ "tree": "prestige",
+ "name": "Giant's Bane",
+ "icon": "art/icons/set/golem.svg",
+ "pos": [
+  6,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "eliteDamage",
+   "mode": "add",
+   "perPoint": 0.07
+  }
+ ],
+ "description": "+7% damage to elites and bosses per point.",
+ "requires": [
+  "pr_edge"
+ ],
+ "branch": "pr_works",
+ "needs": "damage",
+ "ownGem": true
+}

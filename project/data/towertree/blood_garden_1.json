@@ -1,0 +1,24 @@
+{
+ "id": "blood_garden_1",
+ "tree": "blood_garden",
+ "name": "Red Roses",
+ "icon": "art/icons/set/leaf.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_share",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "5% more health from the poison per point.",
+ "branch": "blood_garden_1"
+}

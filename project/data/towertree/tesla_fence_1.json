@@ -1,0 +1,25 @@
+{
+ "id": "tesla_fence_1",
+ "tree": "tesla_fence",
+ "name": "Copper Wire",
+ "icon": "art/icons/set/ribbon.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_link",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "It joins posts that stand 0.2 m further apart, per point.",
+ "maxPoints": 25,
+ "branch": "tesla_fence_1"
+}

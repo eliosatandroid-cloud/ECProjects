@@ -1,7 +1,7 @@
 /* v62: six spells (Ice Lance, Storm Seal, Ring of Fire, Meteor, Arcane Infusion, Mana Shield) and two attacks (Hurl Weapon, Wild Swing).
  * Mixed into World.prototype (js/world.js). Numbers live in data/skills/*.json and data/skilltree/*.json (written by tools/gen_spells.py);
  * the pictures are in js/spellfx.js. What goes on for a while stands in the hero: h.seal, h.ring, h.infuse, h.ms (the shield), h.flung (the weapon that is out). */
-import { factor, branchSpent, heroAttack } from './profile.js';
+import { factor, branchSpent } from './profile.js';
 import { TYPES, typeDamageStat, schoolOf } from './dmg.js';
 import { $x } from './lang.js';
 
@@ -15,7 +15,6 @@ export const spellMethods = {
   /** The button of a skill that is already at work: put it out, call the weapon back, or nothing. True: that was all. */
   spellPress(P, sk) {
     const h = P.hero, on = this.skillOn(h, sk), no = (text) => { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text }); return true; };
-    if (sk.type === 'hurl' && !on && h.cross) return no($x('Not while the cross is away'));
     if (!on || sk.type === 'infuse' || this.t < ((h.castAt || {})[sk.id] || -9) + 0.35) return !!on && sk.type !== 'infuse'; // (not by a double tap)
     if (sk.type === 'firering') this.endRing(P); else if (sk.type === 'manashield') this.endShield(P, 'off');
     else if (sk.type === 'hurl' && on.mode === 'down') {
@@ -142,13 +141,13 @@ export const spellMethods = {
   hurlWeapon(P, sk, hit, area, face) {
     const h = P.hero, mod = (k) => this.skillMod(P, sk, k), st = P.stats, cd = h.cd[sk.id], c = Math.cos(face), s = Math.sin(face); h.act.dur = sk.cast; h.act.slow = 0.85; h.cd.attack = Math.max(h.cd.attack || 0, sk.cast);
     this.pending.push({ t: this.t + sk.delay, fn: () => {
-      if (h.dead || h.flung || h.cross) return; const back = !!(P.backSk && P.backSk.has(sk.id)), item = this.crossItem(P, back); if (!item) return;
+      if (h.dead || h.flung) return; if (this.planting(P)) { h.cd[sk.id] = 0; return; } const slot = this.slotNow(P, sk), item = this.crossItem(P, slot); if (!item || (P.out && P.out[slot])) return; // (v64: one cross may stand in the ground meanwhile)
       const far = sk.range * (1 + mod('reach')); let d = 0; // (it flies until a wall stops it, and comes down where somebody can walk to: not on a tower)
       for (let u = 0.25; u <= far; u += 0.25) { const x = h.x + c * u, z = h.z + s * u, i = this.tileOf(x), j = this.tileOf(z), v = this.cellAt(i, j); if (v < 0 || (this.solid(i, j) && v !== 3) || (this.heights && !this.sameLevel(h.x, h.z, x, z))) break; if (v !== 3) d = u; }
-      this.armed(P, false, back); h.drawnUntil = 0; if (!back && !P.bareArm) { const off = this.data.items[(P.equip || {}).offHand]; if (off && off.attack && !this.remote) P.attack = heroAttack(this.data, P.bareProfile, P.classId); } // (what the other hand holds still strikes)
+      this.armed(P, false, slot); h.drawnUntil = 0; // (what the other hand holds, or the back, still strikes)
       h.cd[sk.id] = 0; const seis = (st.seismicDamage || 1) / (st[typeDamageStat(hit.type)] || 1);
-      h.flung = { id: sk.id, mode: 'fly', back, item, x: h.x, z: h.z, face, left: d, cd, hit, seen: new Set(), at: this.t, pace: 1 + mod('bare'), land: { ...hit, type: 'seismic', mainShare: 1, extra: [], infuse: null, dmg: hit.dmg * sk.land * (1 + mod('land')) * seis, kb: 0.9 }, r: sk.landRadius * area, stun: mod('stun'), home: sk.back * (1 + mod('back')) };
-      this.emit({ k: 'hurl', pid: P.pid, x: h.x, z: h.z, face, d, speed: sk.speed, item, back: back ? 1 : 0, arm: P.bareArm ? 1 : 0, pace: h.flung.pace, color: sk.color });
+      h.flung = { id: sk.id, mode: 'fly', slot, item, x: h.x, z: h.z, face, left: d, cd, hit, seen: new Set(), at: this.t, pace: 1 + mod('bare'), land: { ...hit, type: 'seismic', mainShare: 1, extra: [], infuse: null, dmg: hit.dmg * sk.land * (1 + mod('land')) * seis, kb: 0.9 }, r: sk.landRadius * area, stun: mod('stun'), home: sk.back * (1 + mod('back')) };
+      this.emit({ k: 'hurl', pid: P.pid, x: h.x, z: h.z, face, d, speed: sk.speed, item, slot, pace: h.flung.pace, color: sk.color });
     } });
   },
   /** Everything the flying weapon touches is struck once each way. */
@@ -165,9 +164,9 @@ export const spellMethods = {
     }
   },
   recallWeapon(P, sk) { const h = P.hero, F = h.flung; F.mode = 'back'; F.seen = new Set(); F.homeHit = { ...F.hit, dmg: F.hit.dmg * F.home }; this.emit({ k: 'hurlBack', pid: P.pid, x: F.x, z: F.z, speed: sk.speed * 1.15 }); },
-  weaponHome(P, sk) { const h = P.hero, F = h.flung; h.flung = null; this.armed(P, true); h.cd[sk.id] = F.cd; h.cd.attack = Math.max(h.cd.attack || 0, 0.25); this.emit({ k: 'hurlHome', pid: P.pid, x: h.x, z: h.z, called: F.mode === 'back' ? 1 : 0 }); },
+  weaponHome(P, sk) { const h = P.hero, F = h.flung; h.flung = null; this.armed(P, true, F.slot); h.cd[sk.id] = F.cd; h.cd.attack = Math.max(h.cd.attack || 0, 0.25); this.emit({ k: 'hurlHome', pid: P.pid, slot: F.slot, x: h.x, z: h.z, called: F.mode === 'back' ? 1 : 0 }); },
   /** The weapon is simply his again (he fell, or changed his gear). */
-  dropFlung(P) { const h = P.hero; if (!h.flung) return; h.flung = null; this.armed(P, true); this.emit({ k: 'hurlHome', pid: P.pid, x: h.x, z: h.z, lost: 1 }); },
+  dropFlung(P) { const h = P.hero, F = h.flung; if (!F) return; h.flung = null; this.armed(P, true, F.slot); this.emit({ k: 'hurlHome', pid: P.pid, slot: F.slot, x: h.x, z: h.z, lost: 1 }); },
 
   /* ------------------------------------------------------------- Wild Swing */
   wildSwing(P, sk, hit, area, face) {

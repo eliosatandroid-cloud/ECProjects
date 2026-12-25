@@ -1,0 +1,27 @@
+{
+ "id": "ramshot_2",
+ "tree": "ramshot",
+ "name": "Spiked Gate",
+ "icon": "art/icons/set/thorn.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "reflect",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "4% of the damage of melee blows goes back to whoever struck it, per point.",
+ "requires": [
+  "ramshot_1"
+ ],
+ "branch": "ramshot_1"
+}

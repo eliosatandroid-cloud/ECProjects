@@ -1,0 +1,25 @@
+{
+ "id": "blightbolt_1",
+ "tree": "blightbolt",
+ "name": "Open Jaws",
+ "icon": "art/icons/set/fork.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_arc",
+   "mode": "add",
+   "perPoint": 3
+  }
+ ],
+ "description": "The burst is 3 degrees wider per point.",
+ "maxPoints": 25,
+ "branch": "blightbolt_1"
+}

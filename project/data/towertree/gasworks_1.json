@@ -1,0 +1,30 @@
+{
+ "id": "gasworks_1",
+ "tree": "gasworks",
+ "name": "Bitter Gas",
+ "icon": "art/icons/set/shroom.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_weak",
+   "mode": "add",
+   "perPoint": 0.08
+  },
+  {
+   "stat": "p_max",
+   "mode": "add",
+   "perPoint": 0.005
+  }
+ ],
+ "description": "The gas weakens 8% faster, and 0.5% more at most, per point.",
+ "maxPoints": 30,
+ "branch": "gasworks_1"
+}

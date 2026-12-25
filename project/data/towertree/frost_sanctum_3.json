@@ -1,0 +1,28 @@
+{
+ "id": "frost_sanctum_3",
+ "tree": "frost_sanctum",
+ "name": "Thick Ice",
+ "icon": "art/icons/set/frozen.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_ice",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "The ice protects 0.1 s longer per point.",
+ "requires": [
+  "frost_sanctum_1"
+ ],
+ "maxPoints": 20,
+ "branch": "frost_sanctum_1"
+}

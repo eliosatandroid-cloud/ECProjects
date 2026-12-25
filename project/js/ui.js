@@ -16,7 +16,9 @@ import { cleanCode, qrSvg, scanQR } from './net.js';
 import { $t, $n, say, notesOf, orList, andList, langList, langCode, saveLang } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
-import { addSaves, buildList, treeGems, prestigeNeed, prestigeOpen } from './profile.js';
+import { addSaves, buildList, treeGems, prestigeNeed, prestigeOpen, towerPrice } from './profile.js';
+import { towerNumbers } from './world.js';
+import { stonesIn, stoneSum } from './mapstones.js';
 import { makeSave, openSave, cleanPassword } from './savefile.js'; // v46
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
@@ -91,7 +93,7 @@ export class UI {
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
     $('diff-max').addEventListener('click', () => stepDiff('top'));
-    $('start-btn').addEventListener('click', () => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike === true, this.nightOn()));
+    $('start-btn').addEventListener('click', () => this.askStones((L) => this.game.startRun(this.regionSel, this.diff, this.enchFor(this.P.settings.extraEnch, this.diff), this.P.settings.roguelike === true, this.nightOn(), L)));
     $('night-tog').addEventListener('change', (e) => { this.P.last = { ...(this.P.last || {}), night: e.target.checked }; saveProfile(this.P); this.renderRegions(); this.game.previewRegion(this.regionSel, this.nightOn()); });
     $('portals-ok').addEventListener('click', () => this.closePortals());
     $('rogue-tog').addEventListener('change', (e) => { this.P.settings.roguelike = e.target.checked; saveProfile(this.P); this.renderRegionFoot(); });
@@ -101,7 +103,7 @@ export class UI {
     $('pause-bag').addEventListener('click', () => this.game.openBag()); $('pause-photo').addEventListener('click', () => this.game.openPhoto()); // v57
     $('bag-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); }); $('bag-btn').addEventListener('click', () => this.game.openBag());
     $('quit-btn').addEventListener('click', () => this.game.quitRun());
-    $('again-btn').addEventListener('click', () => { $('over').classList.add('hidden'); if (this.game.mode !== 'solo') this.game.toMenu(true); else this.game.startRun(this.game.lastRun.region, this.game.lastRun.difficulty, this.game.lastRun.extraEnch, this.game.lastRun.rogue !== false, !!this.game.lastRun.night); });
+    $('again-btn').addEventListener('click', () => { const R = this.game.lastRun; if (this.game.mode !== 'solo') { $('over').classList.add('hidden'); this.game.toMenu(true); } else this.askStones((L) => { $('over').classList.add('hidden'); this.game.startRun(R.region, R.difficulty, R.extraEnch, R.rogue !== false, !!R.night, L); }); });
     $('menu-btn').addEventListener('click', () => { $('over').classList.add('hidden'); this.game.toMenu(false); });
     $('pause-btn').addEventListener('click', () => this.game.pause());
     $('village-btn').addEventListener('click', () => this.game.enterVillage());
@@ -557,7 +559,7 @@ export class UI {
     const mods = (it.mods || []).map((m) => { const g = (D.modifiers[m.id] || {}).gem; return `<div>${this.gemIcon(g)} ${this.modText(m)} <small>${$t('lv {0}{1}', m.lv, part(g))}</small></div>`; }).join('');
     const need = Object.entries(L).map(([g, n]) => `<span class="nd${F[g] < 1 ? ' low' : ''}" title="${esc($t('{0} {1} levels in this item, {2} {3} gems spent', n, this.gemName(g), spent[g] || 0, this.gemName(g)))}">${this.gemIcon(g)}${n}${F[g] < 1 ? ` <small>(${spent[g] || 0}: ${Math.round(F[g] * 100)}%)</small>` : ''}</span>`).join('');
     const low = Object.keys(L).filter((g) => F[g] < 1);
-    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? (' ' + $t('· two-handed')) : ''} · ▦ ${sizeOf(D, it.base).join('×')}</div><div class="desc">${esc(b.description || '')}</div>` +
+    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${b.mapStone ? $t('Map stone') : `${esc(R.label)} · ${esc([...new Set(slotNames)].join(' / '))}`}${b.twoHanded ? (' ' + $t('· two-handed')) : ''} · ▦ ${sizeOf(D, it.base).join('×')}</div><div class="desc">${esc(b.description || '')}</div>` +
       (own ? `<div class="mods base">${own}</div>` : '') + (mods ? `<div class="mods gemmed">${mods}</div>` : '') +
       (need ? `<div class="needs"><b>${$t('Needs')}</b> ${need}</div>${low.length ? `<div class="muted low">${$t('Spend more {0} in your hero tree: until then those gem levels work only in part.', esc(low.map((g) => this.gemName(g)).join(', ')))}</div>` : ''}` : '') +
       (atk ? `<div class="desc">${$t('Attack:')} <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc($t(atk.damageType || 'physical'))})</div>` : '') +
@@ -600,7 +602,7 @@ export class UI {
       const tags = pb.attack ? weaponTags(pb) : new Set([pb.kind]);
       const skills = Object.values(D.skills).filter((k) => k.active && (k.weapon || []).some((t) => tags.has(t))).map((k) => k.name);
       info = this.itemCardHtml(pick, (skills.length ? `<div class="muted">${$t('Lets you use: {0}', esc(skills.join(', ')))}</div>` : '') + `<div class="muted">${$t('Sells for 🪙{0} at the shop.', sellPrice(D, pick))}</div>` +
-        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${onTheBack(pb) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
+        `<div class="learn-row">${on ? `<button class="btn" id="inv-unequip">${$t('Take off')}</button>` : mw ? `<button class="btn" id="inv-munequip">${$t('Take it off the mercenary')}</button>` : pb.mapStone ? `<span class="muted">${$t('You are asked for it when you start a battle. It changes that battle, then it is gone.')}</span><button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>` : `<button class="btn primary" id="inv-equip">${$t('Equip')}</button>${onTheBack(pb) ? `<button class="btn" id="inv-back">${$t('On the back')}</button>` : ''}${M ? `<button class="btn" id="inv-mequip">${$t('Give to mercenary')}</button>` : ''}<button class="btn danger" id="inv-trash" title="${$t('Throw it away')}">🗑</button>`}</div>`);
     }
     // the mercenary: a drawer that slides out of the right side
     const md = M && D.mercenaries[M.type];
@@ -704,12 +706,38 @@ export class UI {
     pane.classList.toggle('index-open', !!this.indexOpen[paneId]);
   }
 
-  renderTowers() {
+/* ---- v64: map stones */
+
+  /** Before a battle: with map stones in the bag, ask. go(picked) starts it; picked: the stones to use (their uids), or null. */
+  askStones(go) {
+    const D = this.data, L = stonesIn(D, this.P); if (!L.length) { go(null); return; }
+    const box = $('stones'), pick = new Set(), done = (L2) => { box.classList.add('hidden'); go(L2); }, close = () => box.classList.add('hidden'), most = (b) => b.mapStone.most || Infinity, on = (id) => [...pick].filter((u) => L.find((q) => q.it.uid === u).base.id === id).length;
+    const ask = () => {
+      $('stones-body').innerHTML = `<h2>${$t('Map stones')}</h2><div class="stones-ask"><div class="stones-fan">${[...new Set(L.map((q) => q.base.id))].map((id) => `<img src="${this.game.itemIcons.tall(id, 1, 1) || ''}" alt="">`).join('')}</div><p>${$t('You carry {0} map stones. Do you want to put some into this battle?', L.length)}</p></div><div class="stones-btns"><button class="btn big" id="st-pick">${$t('Add map stones')}</button><button class="btn big primary" id="st-go">${$t('Go to battle ▶')}</button></div><button class="btn ghost small" id="st-no">${$t('‹ Back')}</button>`;
+      $('st-pick').onclick = () => { this.game.sfx('click'); list(); }; $('st-go').onclick = () => done(null); $('st-no').onclick = close;
+    };
+    const list = () => {
+      const old = $('stones-list'), top = old ? old.scrollTop : 0, kinds = [...new Set(L.map((q) => q.base.id))].map((id) => L.filter((q) => q.base.id === id)).sort((a, b) => a[0].base.name.localeCompare(b[0].base.name));
+      $('stones-body').innerHTML = `<h2>${$t('Map stones')}</h2><div class="stones-row"><div class="bag-wrap"><div class="stones-list" id="stones-list">${kinds.map((K) => { const b = K[0].base, n = on(b.id), full = n >= most(b); return `<div class="st-kind" style="--sc:${b.mapStone.color || '#fff'}"><div class="st-text"><b>${esc(b.name)}</b> <small>${n}/${Math.min(K.length, most(b))}</small><div>${esc(b.description)}</div></div><div class="st-set">${K.map((q) => `<button class="st-one${pick.has(q.it.uid) ? ' on' : ''}"${full && !pick.has(q.it.uid) ? ' disabled' : ''} data-u="${q.it.uid}" aria-label="${esc(b.name)}"><img src="${this.game.itemIcons.tall(b.id, 1, 1) || ''}" alt="" draggable="false"></button>`).join('')}</div></div>`; }).join('')}</div><div class="vscroll" id="stones-list-scroll"><button class="vs-btn up" aria-label="${$t('Scroll up')}">▲</button><div class="vs-track"><i class="vs-thumb"></i></div><button class="vs-btn down" aria-label="${$t('Scroll down')}">▼</button></div></div><div class="stones-sum"><b>${$t('In this battle')}</b>${this.stoneLines([...pick].map((u) => L.find((q) => q.it.uid === u).base.id)).map((x) => `<div>${esc(x)}</div>`).join('') || `<div class="muted">${$t('Tap a stone to put it in, tap it again to take it back. They are used up when the battle starts.')}</div>`}</div></div><div class="stones-btns"><button class="btn" id="st-back">${$t('‹ Back')}</button><button class="btn big primary" id="st-go">${$t('Go to battle ▶')}</button></div>`;
+      $('stones-list').scrollTop = top; this.scrollbar($('stones-list'), $('stones-list-scroll')); $('stones-list').querySelectorAll('.st-one').forEach((b) => { b.onclick = () => { const u = b.dataset.u; if (pick.has(u)) pick.delete(u); else pick.add(u); this.game.sfx(pick.has(u) ? 'build' : 'click'); list(); }; });
+      $('st-back').onclick = ask; $('st-go').onclick = () => done(pick.size ? [...pick] : null);
+    };
+    ask(); box.classList.remove('hidden');
+  }
+  /** What a set of stones does together, line by line. */
+  stoneLines(ids) {
+    const S = stoneSum(this.data, ids), L = []; if (S.rest < 1) L.push($t('{0}% less time between waves', Math.round((1 - S.rest) * 100))); if (S.heroHp) L.push($t('Monsters have {0}% more health for every hero', Math.round(S.heroHp * 100)));
+    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
+  }
+  stoneNames(ids) { const n = {}; for (const id of ids) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => `${(this.data.items[id] || {}).name}${k > 1 ? ` ×${k}` : ''}`).join(', '); }
+
+    renderTowers() {
     this.refreshWallets();
     const tabs = [{ id: 'all', name: $t('All towers') }, ...sorted(this.data.towers).filter((t) => !t.prestige).map((t) => ({ id: t.id, name: t.name.replace(' Tower', '').replace(/(.)塔$/, '$1'), icon: t.icon })), { id: 'prestige', name: $t('Prestige'), icon: 'art/icons/set/crown.svg' }];
     $('tower-tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === this.towerTab ? ' active' : ''}" data-tab="${t.id}">${t.icon ? iconHtml(t.icon, '') + ' ' : ''}${esc(t.name)}</button>`).join('');
     $('tower-tabs').querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; if (b.dataset.tab === 'all') this.towerEvo = false; this.renderTowers(); }));
-    const pr = this.towerTab === 'prestige'; $('prestige-box').classList.toggle('hidden', !pr); $('towers-tree').classList.toggle('prestige', pr); if (pr) { this.renderPrestige(); return; }
+    { const row = $('tower-tabs'), on = row.querySelector('.active'); if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; } // v64: the row can be pushed sideways
+    const pr = this.towerTab === 'prestige'; $('prestige-box').classList.toggle('hidden', !pr); $('towers-tree').classList.toggle('prestige', pr); if (pr) { this.renderPrestige(); return; } $('towers-tree').classList.remove('tree-open');
     this.renderTree('towers');
   }
 
@@ -717,7 +745,7 @@ export class UI {
 
   /** A number of a prestige tower's "show" list as text. S: its worked-out numbers (none: as in its file). */
   prestigeValue(def, q, S) {
-    const A = def.attack || def.power || {}, dmg = S ? S.damage : A.damage || 0, v = (q.key === '@damage' ? dmg : S ? S.p[q.key] : (A.p || {})[q.key]) * (S && q.by === 'power' ? S.power : S && q.by === 'aoe' ? S.aoe : 1), n = (x, k = 1) => String(Number(x.toFixed(k)));
+    const A = def.attack || def.power || {}, dmg = S ? S.damage : A.damage || 0, v = Math.min(q.most || Infinity, (q.key === '@damage' ? dmg : S ? S.p[q.key] : (A.p || {})[q.key]) * (S && q.by === 'power' ? S.power : S && q.by === 'aoe' ? S.aoe : 1)), n = (x, k = 1) => String(Number(x.toFixed(k)));
     switch (q.unit) { case '%': return `${n(v * 100, 0)}%`; case '%.': return `${n(v * 100, 1)}%`; case '+%': return `+${n(v * 100, 0)}%`; case '%/s': return `${n(v * dmg)}/s`; case '*': return n(v * dmg, 0); case 'x': return `×${n(v)}`; case '°': return `${n(v, 0)}°`; case 's': case 'm': return `${n(v)} ${q.unit}`; default: return n(v); }
   }
   /** Its rows for a table: what everybody has, then its own. */
@@ -728,23 +756,35 @@ export class UI {
     const range = S ? (A.type === 'nova' ? S.radius : S.range) : A.range; if (range) rows.push([$t('Range'), `${range.toFixed(1)} m`]);
     for (const q of def.show || []) rows.push([esc(q.name), this.prestigeValue(def, q, S)]); return rows;
   }
-  /** The 36 of them side by side, the open ones bright; beside them what the picked one does and what it still asks for. */
+  /** The 36 of them side by side, the open ones bright. A tap opens the tower's own tree over them (v64); the tab at its side puts it away and brings it back. */
   renderPrestige() {
-    const D = this.data, P = this.P, L = sorted(D.towers).filter((t) => t.prestige), need = prestigeNeed(D), have = {}, box = $('prestige-box'); for (const t of sorted(D.towers)) if (!t.prestige) have[t.id] = treeGems(D, P, t.id);
+    const D = this.data, P = this.P, L = sorted(D.towers).filter((t) => t.prestige), need = prestigeNeed(D), have = {}, box = $('prestige-box'); for (const t of sorted(D.towers)) if (!t.prestige) have[t.id] = treeGems(D, P, t.id); this.prGems = have;
     const cur = D.towers[this.prestigeSel] || L.find((t) => prestigeOpen(D, P, t)) || L[0], bar = (id) => `<i style="width:${Math.min(100, (have[id] / need) * 100)}%;background:${D.towers[id].color}"></i>`; this.prestigeSel = cur.id;
-    const top = box.scrollTop; box.innerHTML = L.map((t) => `<button class="bg-cell${t.id === cur.id ? ' sel' : ''}${prestigeOpen(D, P, t) ? '' : ' poor'}" data-k="${t.id}" aria-label="${esc(t.name)}"><canvas></canvas><span class="pr-bars">${t.prestige.map(bar).join('')}</span><span class="pr-name">${prestigeOpen(D, P, t) ? '' : '🔒 '}${esc(t.name)}</span></button>`).join(''); box.scrollTop = top;
-    box.querySelectorAll('.bg-cell').forEach((b) => b.addEventListener('click', () => { this.prestigeSel = b.dataset.k; box.querySelectorAll('.bg-cell').forEach((q) => q.classList.toggle('sel', q === b)); this.prestigeInfo(have, need); this.game.sfx('click'); }));
-    this.prestigeInfo(have, need); this.game.preview.grid([...box.querySelectorAll('.bg-cell')].map((c) => [c.firstElementChild, c.dataset.k]));
+    const top = box.scrollTop; box.innerHTML = L.map((t) => `<button class="bg-cell${t.id === cur.id ? ' sel' : ''}${prestigeOpen(D, P, t) ? '' : ' poor'}" data-k="${t.id}" aria-label="${esc(t.name)}"><canvas></canvas><span class="pr-pts"></span><span class="pr-bars">${t.prestige.map(bar).join('')}</span><span class="pr-name">${prestigeOpen(D, P, t) ? '' : '🔒 '}${esc(t.name)}</span></button>`).join(''); box.scrollTop = top;
+    box.querySelectorAll('.bg-cell').forEach((b) => b.addEventListener('click', () => { if (this.prestigeSel !== b.dataset.k) this.selTowerNode = null; this.prestigeSel = b.dataset.k; box.querySelectorAll('.bg-cell').forEach((q) => q.classList.toggle('sel', q === b)); this.game.sfx('click'); this.prestigeTree(true); }));
+    $('pr-pull').onclick = () => { this.game.sfx('click'); this.prestigeTree(!this.prOpen); }; this.prestigeTree(!!this.prOpen);
   }
-  prestigeInfo(have, need) {
-    const D = this.data, t = D.towers[this.prestigeSel], open = prestigeOpen(D, this.P, t), info = $('tower-node-info');
-    info.innerHTML = `<h3>${iconHtml(t.icon, '')} ${esc(t.name)}</h3><div class="desc">${esc(t.description)}</div><div class="pr-need"><b>${open ? $t('✓ Unlocked: it stands in the building panel, after the other towers.') : $t('🔒 Spend {0} gems in each of these two tower trees:', need)}</b>${t.prestige.map((id) => `<button class="pr-parent" data-tab="${id}"><span>${iconHtml(D.towers[id].icon, '')} ${esc(D.towers[id].name)}</span><span class="pr-track"><i style="width:${Math.min(100, (have[id] / need) * 100)}%;background:${D.towers[id].color}"></i></span><span>${Math.min(have[id], 9999)}/${need}</span></button>`).join('')}</div><div class="tstats">${[[$t('Price'), `🪙 ${t.cost}`], [$t('Health'), String(t.hp)], ...this.prestigeRows(t)].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><div class="muted">${$t('It learns from both trees: half of the points you have in each count for it, and all of the points in “All towers”.')}</div><div class="tower-base"><b>${$t('Energy stone upgrades (during a run):')}</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
-    info.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; this.towerEvo = false; this.renderTowers(); }));
+  /** Slides the picked tower's tree in, or back to the side. */
+  prestigeTree(open) {
+    this.prOpen = open; $('towers-tree').classList.toggle('tree-open', open); $('pr-pull').innerHTML = `<span>›</span><b>${open ? $t('Close') : $t('Skill tree')}</b>`;
+    if (open) { this.renderTree('towers'); return; }
+    const info = $('tower-node-info'); info.innerHTML = this.prestigeHtml(this.data.towers[this.prestigeSel]); this.wirePrestige(info);
+    const cells = [...$('prestige-box').querySelectorAll('.bg-cell')]; for (const c of cells) c.querySelector('.pr-pts').textContent = primaryPoints(this.data, this.P, c.dataset.k) || ''; this.game.preview.grid(cells.map((c) => [c.firstElementChild, c.dataset.k]));
   }
+  wirePrestige(info) { info.querySelectorAll('.pr-parent').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; this.towerEvo = false; this.renderTowers(); })); }
+  /** What a prestige tower does and costs for this player now, and what it still asks for. short: beside a node of its tree. */
+  prestigeHtml(t, short) {
+    const D = this.data, P = this.P, need = prestigeNeed(D), have = this.prGems, open = prestigeOpen(D, P, t), w = towerNumbers(D, P, t.id), price = towerPrice(D, P, t), of = t.prestige.map((id) => towerPrice(D, P, D.towers[id])), more = Math.round((price / Math.max(1, of[0] + of[1]) - 1) * 100);
+    return `<h3>${iconHtml(t.icon, '')} ${esc(t.name)}</h3>${short ? '' : `<div class="desc">${esc(t.description)}</div>`}${short && open ? '' : `<div class="pr-need"><b>${open ? $t('✓ Unlocked: it stands in the building panel, after the other towers.') : $t('🔒 Spend {0} gems in each of these two tower trees:', need)}</b>${t.prestige.map((id) => `<button class="pr-parent" data-tab="${id}"><span>${iconHtml(D.towers[id].icon, '')} ${esc(D.towers[id].name)}</span><span class="pr-track"><i style="width:${Math.min(100, (have[id] / need) * 100)}%;background:${D.towers[id].color}"></i></span><span>${Math.min(have[id], 9999)}/${need}</span></button>`).join('')}</div>`}` +
+      `<div class="tstats">${[[$t('Price'), `🪙 ${price} <small>(${of.join(' + ')}${more ? ` ${more > 0 ? '+' : '−'}${Math.abs(more)}%` : ''})</small>`], [$t('Health'), String(Math.round(w.maxHp))], ...this.prestigeRows(t, w.S)].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><div class="muted">${$t('It costs as much as both its parents together, and every point in its own tree makes it dearer.')}</div>` +
+      (short ? `<div class="desc">${esc(t.description)}</div>` : '') + `<div class="muted">${$t('It learns from both trees: half of the points you have in each count for it, and all of the points in “All towers”.')}</div><div class="tower-base"><b>${$t('Energy stone upgrades (during a run):')}</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
+  }
+  /** Whose tree the towers page shows: the tab, or the picked prestige tower. */
+  get treeOf() { return this.towerTab === 'prestige' ? this.prestigeSel : this.towerTab; }
 
   /** Over a tower's tree: switch between its primary tree and its evolution tree. */
   evoSwitchHtml() {
-    const D = this.data, id = this.towerTab;
+    const D = this.data, id = this.treeOf, pt = this.towerTab === 'prestige' && D.towers[id]; if (pt) return `<div class="tree-switch pr-title">${iconHtml(pt.icon, '')} <b>${esc(pt.name)}</b> <small>🪙 ${towerPrice(D, this.P, pt)}</small></div>`;
     if (id === 'all' || !Object.values(D.towertree).some((n) => n.tree === id && n.evolution)) return '';
     const need = evolutionGate(D), have = primaryPoints(D, this.P, id), open = have >= need, evo = evolutionPoints(D, this.P, id);
     return `<div class="tree-switch"><button class="tab${this.towerEvo ? '' : ' active'}" data-evo="0">${$t('Primary')} <small>${$t('{0} pts', have)}</small></button><button class="tab evo${this.towerEvo ? ' active' : ''}${open ? '' : ' shut'}" data-evo="1">${$t('⚡ Evolution')} <small>${open ? $t('{0} pts', evo) : `🔒 ${have}/${need}`}</small></button></div>` +
@@ -780,13 +820,13 @@ export class UI {
       nodes = br ? br.nodes : [];
     } else {
       // towers (v9): like the hero trees, each root heads a branch; the roots sit in a column and picking one opens its branch
-      const all = Object.values(table).filter((n) => n.tree === this.towerTab && !!n.evolution === !!this.towerEvo);
+      const all = Object.values(table).filter((n) => n.tree === this.treeOf && !!n.evolution === !!this.towerEvo);
       const ids = [...new Set(all.map((n) => n.branch || n.id))];
       branches = ids.map((id) => {
         const bn = all.filter((n) => (n.branch || n.id) === id), root = table[id] && bn.includes(table[id]) ? table[id] : bn[0];
         return { id, name: root.name, icon: root.icon, root, nodes: bn, spent: bn.reduce((a, n) => a + (P.towers[n.id] || 0), 0) };
       }).sort((a, b) => (a.root.pos[1] - b.root.pos[1]) || (a.root.pos[0] - b.root.pos[0]));
-      const bk = `${this.towerTab}:${this.towerEvo}`;
+      const bk = `${this.treeOf}:${this.towerEvo}`;
       if (this.towerBranchKey !== bk || !branches.some((b) => b.id === this.towerBranch)) { this.towerBranchKey = bk; this.towerBranch = branches[0] && branches[0].id; }
       const br = branches.find((b) => b.id === this.towerBranch);
       nodes = br ? br.nodes : [];
@@ -870,7 +910,7 @@ export class UI {
       html += `<div class="${cls}" data-node="${n.id}" style="left:${px(n) * GX + 35}px;top:${py(n) * GY + 35}px" title="${esc(n.name)}">${iconHtml(n.icon, '•')}<span class="gemdot" style="background:${gem.color || '#fff'}"></span><span class="pts">${using ? $t('in use') : `${rk}${maxOf(n) < Infinity ? '/' + n.maxPoints : ''}`}</span></div>`;
     }
     html += '</div></div>';
-    const vkey = treeKey === 'hero' ? `${this.heroTab}:${this.heroBranch}` : `${this.towerTab}:${this.towerEvo}:${this.towerBranch || ''}`;
+    const vkey = treeKey === 'hero' ? `${this.heroTab}:${this.heroBranch}` : `${this.treeOf}:${this.towerEvo}:${this.towerBranch || ''}`;
     view.innerHTML = html;
     if (view.dataset.vkey !== vkey) { view.dataset.vkey = vkey; view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); setTimeout(() => view.classList.remove('enter'), 300); }
     view.querySelectorAll('.node').forEach((el) => el.addEventListener('click', () => { this[selKey] = el.dataset.node; this.renderTree(treeKey); }));
@@ -923,7 +963,9 @@ export class UI {
         (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">${$t('Learn')}</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(say(c.reason))}</div>`) +
         ((n.requires || []).length ? `<div class="muted">${$t('Requires: {0}', n.requires.map((r) => esc((table[r] || {}).name || r)).join(', '))}</div>` : '');
     } else ih = `<div class="muted">${$t('Tap a node to see what it does. Gems come from enchanted monsters (glowing, tougher, more common on higher difficulty and later waves): each drops the gem of its element. A wave with no enchanted monster gives everyone one random gem instead. Gems are kept forever.')}</div>`;
-    if (treeKey === 'towers' && this.towerTab !== 'all') ih += this.towerInfoHtml(D.towers[this.towerTab]);
+    const pt = treeKey === 'towers' && this.towerTab === 'prestige' ? D.towers[this.treeOf] : null; // v64
+    if (pt) { const e = (k) => ((n && n.effects) || []).find((x) => x.stat === k), a = e('buildCostPct'), b = e('upgradeCostPct'); if (a) ih += `<div class="muted">${$t('Each point also makes this tower {0}% dearer to build and {1}% dearer to upgrade.', +(a.perPoint * 100).toFixed(1), +(((b || {}).perPoint || 0) * 100).toFixed(1))}</div>`; }
+    else if (treeKey === 'towers' && this.towerTab !== 'all') ih += this.towerInfoHtml(D.towers[this.towerTab]);
     // v12: refund only this node (and what hangs on it), for gold
     let rPlans = null;
     if (n && (ranks[n.id] || 0) > 0) {
@@ -936,7 +978,7 @@ export class UI {
         (ranks[n.id] > 1 ? `<button class="btn ghost tiny" id="refund-one"${have < one.gold ? ' disabled' : ''}>${$t('1 point: back {0} for 🪙{1}', gemTxt(one), one.gold)}</button>` : '') +
         `<button class="btn ghost tiny" id="refund-all"${have < all.gold ? ' disabled' : ''}>${$t('{0}: back {1} for 🪙{2}', ranks[n.id] > 1 ? $t('All {0} points', ranks[n.id]) : $t('This skill'), gemTxt(all), all.gold)}</button></div></div>`;
     }
-    info.innerHTML = ih;
+    info.innerHTML = pt ? (prestigeOpen(D, P, pt) ? ih + '<hr>' + this.prestigeHtml(pt, true) : this.prestigeHtml(pt, true) + '<hr>' + ih) : ih; if (pt) this.wirePrestige(info);
     const at = info.querySelector('#aura-toggle');
     if (at && n) at.addEventListener('click', () => { const id = n.branch; let L = this.auraOnes(), had = L.includes(id); L = had ? L.filter((x) => x !== id) : [...L, id].slice(-this.auraMax()); P.aura = L[0] || null; P.aura2 = L[1] || null; P.auraOn = !!P.aura; saveProfile(P); this.toast(L.length > 1 ? andList(L.map((x) => D.skills[x].name)) : P.aura ? $t('{0} is your aura', D.skills[P.aura].name) : $t('No aura'), P.aura ? $t('It starts on in battle; the aura button turns it off and on') : '', 1.8); this.renderTree(treeKey); });
     info.querySelectorAll('[data-assign]').forEach((b) => b.addEventListener('click', () => {
@@ -959,7 +1001,7 @@ export class UI {
     });
     const l5 = info.querySelector('#learn5-btn');
     if (l5) l5.addEventListener('click', () => { let k = 0; while (k < 5 && canLearn(D, P, treeKey, n).ok && !canLearn(D, P, treeKey, n).free && learn(D, P, treeKey, n)) k++; this.refreshWallets(); this.renderTree(treeKey); this.game.sfx('levelup'); });
-    if (treeKey === 'towers' && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
+    if (treeKey === 'towers' && !pt && this.towerTab !== 'all') this.game.preview.show($('tw-preview'), 'tower', this.towerTab);
     for (const [bid, key] of [['refund-one', 'one'], ['refund-all', 'all']]) {
       const b = info.querySelector('#' + bid); if (!b || !rPlans) continue;
       b.addEventListener('click', () => {
@@ -1269,7 +1311,7 @@ export class UI {
   /** v42: the wizard sets gems into items: new modifiers, more levels for them and for the item's own bonuses; and takes them off again. */
   renderWizard() {
     const D = this.data, P = this.P, inv = ensureInventory(D, P), kinds = gemKinds(D); this.refreshWallets();
-    const rank = (it) => ({ you: 0, merc: 1 })[this.wornBy(it.uid)] ?? 2, items = inv.bag.slice().sort((a, b) => rank(a) - rank(b));
+    const rank = (it) => ({ you: 0, merc: 1 })[this.wornBy(it.uid)] ?? 2, items = inv.bag.filter((x) => !(D.items[x.base] || {}).mapStone).sort((a, b) => rank(a) - rank(b)); // (nothing can be set in a map stone)
     const it = items.find((x) => x.uid === this.wizSel) || items[0], keep = $('wiz-grid') ? $('wiz-grid').scrollTop : 0, keep2 = $('wiz-gem') ? $('wiz-gem').scrollTop : 0;
     if (!it) { $('wizard-body').innerHTML = `<div class="wiz-note"><div class="big">🔮</div><p>${$t('"Bring me something to work on, my friend."')}</p></div>`; return; }
     this.wizSel = it.uid; const L = itemLevels(D, it), spent = this.gemsFor(it), has = (g) => (P.gems || {})[g] || 0;
@@ -1535,7 +1577,7 @@ export class UI {
     for (let i = 0; i < 6; i++) { // active skills: recharge, mana, weapon
       const id = (w.P.actives || [])[i], s = id && D.skills[id], b = $(`skill-${i + 1}`);
       if (!s) continue; const on = w.skillOn(h, s); // v62: it is at work (a seal, a ring, a shield; the weapon is out)
-      if (b.on !== !!on) { b.on = !!on; b.classList.toggle('working', b.on); if (on) b.style.setProperty('--work', s.color || '#ffd56a'); } if (s.type === 'hurl' && this.hudT <= 0) b.classList.toggle('call', !!on && on.mode === 'down' && w.recallPoints(w.P, s) >= s.recall.points);
+      if (b.on !== !!on || b.of !== id) { b.on = !!on; b.of = id; b.classList.toggle('working', b.on); if (on) b.style.setProperty('--work', s.color || '#ffd56a'); if (s.awayIcon) setIcon(b.querySelector('.ic'), on ? s.awayIcon : s.icon); } if (s.type === 'hurl' && this.hudT <= 0) b.classList.toggle('call', !!on && on.mode === 'down' && w.recallPoints(w.P, s) >= s.recall.points);
       const f = this.recharge(b, id, h.cd[id] || 0);
       const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null; // (v44: a Mage may cast it early, for more mana)
       if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need && !on); b.classList.toggle('early', early && h.mana >= need);
@@ -1583,7 +1625,7 @@ export class UI {
       this.recharge($('dash-btn'), 'dash', h.cd.dash || 0);
       const ms = D.skills[w.P.moveSkill] || Object.values(D.skills).find((x) => [].concat(x.movement || []).includes(w.P.classId));
       if (ms && this.lastMove !== ms.id) { this.lastMove = ms.id; setIcon($('dash-btn').querySelector('.ic'), ms.icon || '≫'); $('dash-btn').title = ms.name; }
-      const away = !!(h.cross && h.cross.mode !== 'fly'); if (this.crossAway !== away) { this.crossAway = away; $('dash-btn').classList.toggle('away', away); } // v49: the cross is out: press again to call it back
+      const away = !!(h.cross && h.cross.mode !== 'fly'); if (this.crossAway !== away) { this.crossAway = away; $('dash-btn').classList.toggle('away', away); if (ms) setIcon($('dash-btn').querySelector('.ic'), away ? ms.awayIcon || ms.icon : ms.icon); } // v49: the cross is out: press again to call it back
     }
     $('hud-hp').style.width = `${(h.hp / h.maxHp) * 100}%`;
     $('hud-hp-txt').textContent = h.dead && w.coop ? $t('Back in {0}s', Math.ceil(h.respawn || 0)) : `${Math.ceil(Math.min(h.hp, h.maxHp))} / ${Math.ceil(h.maxHp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}🛡` : ''}`;
@@ -1931,7 +1973,7 @@ export class UI {
   startCoop() {
     const S = this.game.session;
     if (!S || S.role !== 'host' || !S.allReady()) return;
-    S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue === true, this.coopNightOn());
+    this.askStones((L) => { if (this.game.session === S) S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue === true, this.coopNightOn(), L); });
   }
 }
 

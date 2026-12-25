@@ -155,7 +155,7 @@ export class ItemIcons {
   tall(id, w, h) {
     const key = id + ':' + w + 'x' + h; if (this.cache.has(key)) return this.cache.get(key); const it = this.data.items[id]; let url = null;
     if (it && it.model) {
-      const face = it.kind === 'shield', flat = it.kind === 'cross', long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
+      const face = it.kind === 'shield', flat = it.kind === 'cross' || !!it.mapStone, long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
       url = this.cutOut(it.model, { yaw: Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), roll: long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, camY: face ? 0.02 : 0.4, w: w * 64, h: h * 64 });
     }
     this.cache.set(key, url); return url;

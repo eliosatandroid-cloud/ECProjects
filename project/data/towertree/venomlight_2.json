@@ -1,0 +1,28 @@
+{
+ "id": "venomlight_2",
+ "tree": "venomlight",
+ "name": "Wasting Light",
+ "icon": "art/icons/set/wilt.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_weak",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "Monsters in the light hit for 1% less per point.",
+ "requires": [
+  "venomlight_1"
+ ],
+ "maxPoints": 25,
+ "branch": "venomlight_1"
+}

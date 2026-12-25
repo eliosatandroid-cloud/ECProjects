@@ -1,0 +1,29 @@
+{
+ "id": "falconers_lodge_4",
+ "tree": "falconers_lodge",
+ "name": "Herbs in the Beak",
+ "icon": "art/icons/set/heart_green.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 3,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_heal",
+   "mode": "add",
+   "perPoint": 0.005
+  }
+ ],
+ "description": "The heal it carries is 0.5% of health bigger per point.",
+ "requires": [
+  "falconers_lodge_2",
+  "falconers_lodge_3"
+ ],
+ "maxPoints": 20,
+ "branch": "falconers_lodge_1"
+}

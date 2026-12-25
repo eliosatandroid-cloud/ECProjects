@@ -1,0 +1,24 @@
+{
+ "id": "aegis_shrine_1",
+ "tree": "aegis_shrine",
+ "name": "Strong Prayer",
+ "icon": "art/icons/set/shield_gold.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_shield",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "The shields are 5% stronger per point.",
+ "branch": "aegis_shrine_1"
+}

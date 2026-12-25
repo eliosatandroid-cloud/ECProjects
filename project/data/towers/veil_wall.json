@@ -9,7 +9,7 @@
  "icon": "art/icons/set/mirror.svg",
  "color": "#c0a8ff",
  "model": "tower_veil_wall",
- "cost": 300,
+ "cost": 100,
  "hp": 1300,
  "walkable": true,
  "description": "A wall of light that anyone can walk through, but monster shots cannot. It wears down with every shot it stops.",

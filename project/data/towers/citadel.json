@@ -9,7 +9,7 @@
  "icon": "art/icons/set/tower.svg",
  "color": "#d8f0c0",
  "model": "tower_citadel",
- "cost": 440,
+ "cost": 110,
  "hp": 2200,
  "wall": true,
  "description": "All walls joined to it, side by side or corner to corner, share one pool of health and mend each other, also in battle. They only fall together.",

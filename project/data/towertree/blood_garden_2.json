@@ -1,0 +1,28 @@
+{
+ "id": "blood_garden_2",
+ "tree": "blood_garden",
+ "name": "Poisoned Thorns",
+ "icon": "art/icons/set/thorn.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_rot",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Poison damage of any kind is 2% stronger in its range per point.",
+ "requires": [
+  "blood_garden_1"
+ ],
+ "maxPoints": 25,
+ "branch": "blood_garden_1"
+}

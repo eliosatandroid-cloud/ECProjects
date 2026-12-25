@@ -3,6 +3,7 @@
 import { hexToRgb, mat4 } from './gl/math.js';
 import { updateWorld } from './gl/model.js';
 import * as Sfx from './sfx.js';
+import { iconSrc } from './icon.js';
 import { $t } from './lang.js';
 
 const TAU = Math.PI * 2, R = Math.random, WHITE = [1, 1, 1], SKY = [1, 0.94, 0.5], VIOLET = [0.72, 0.42, 1], PALE = [0.9, 0.8, 1], BLUE = [0.42, 0.66, 1], FIRE = [1, 0.5, 0.14], EMBER = [1, 0.82, 0.36], STONE = [0.6, 0.5, 0.4], GOLD = [1, 0.86, 0.5];
@@ -55,7 +56,7 @@ export const spellFxMethods = {
       }
       case 'shieldHit': { const M = v && v.manaShield; if (M) M.hit = 1; if (this.gfx.damageNumbers && e.d > 0) this.floaters.push({ x, y: 2.2, z, text: String(e.d), color: '#8fb6ff', age: 0, life: 0.8, size: 14, dx: (R() - 0.5) * 24 }); for (let i = 0; i < 5 * k; i++) { const a = R() * TAU; this.emit(x + Math.cos(a) * 0.9, 0.5 + R(), z + Math.sin(a) * 0.9, Math.cos(a) * 2, 1, Math.sin(a) * 2, 0.25, 0.1, BLUE, -3); } if (!(this.shieldNoise > now)) { this.shieldNoise = now + 0.14; snd('hit_ice', 0.3); } break; }
       case 'hurl': {
-        if (guest) { h.flung = { mode: 'fly', pace: e.pace }; w.armed(P, false, !!e.back, !!e.arm); h.drawnUntil = 0; } if (v) this.bareHands(P, v, !!e.back); const it = this.data.items[e.item], m = it ? this.lib.build(it.model) : null;
+        if (guest) { h.flung = { mode: 'fly', pace: e.pace }; w.armed(P, false, e.slot); h.drawnUntil = 0; } if (v) this.dressHands(P, v); const it = this.data.items[e.item], m = it ? this.lib.build(it.model) : null;
         S.flung.set(e.pid, { model: m, tall: m ? Math.max(0.5, Math.min(2.2, m.height || 1)) : 1, x, z, face: e.face, left: e.d, speed: e.speed, mode: 'fly', t: 0, spin: 0, col, other }); this.lines.push({ x, z, face: e.face, len: e.d, w: 0.8, color: col, t: 0, dur: 0.35 });
         const c = Math.cos(e.face), s = Math.sin(e.face); this.gust('breath', x + c, z + s, { r1: 1.8, dur: 0.35, y: 0.9, color: WHITE, a: 0.9 }); snd('dash', 0.8); shake(0.08); break;
       }
@@ -65,7 +66,7 @@ export const spellFxMethods = {
       }
       case 'hurlBack': { if (guest && h.flung) h.flung.mode = 'back'; const F = S.flung.get(e.pid); if (F) Object.assign(F, { mode: 'back', speed: e.speed, t: 0 }); this.recallPose(P); this.burst(x, 0.4, z, VIOLET, Math.round(16 * k), 3.4, 0.5, 0.15); snd('summon', 0.5); snd('dash', 0.5); break; }
       case 'hurlHome': {
-        if (guest) { h.flung = null; w.armed(P, true); } S.flung.delete(e.pid); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; } if (e.lost) break; const c = e.called ? VIOLET : GOLD;
+        if (guest) { h.flung = null; w.armed(P, true, e.slot); } S.flung.delete(e.pid); if (v) { this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; } if (e.lost) break; const c = e.called ? VIOLET : GOLD;
         ring(0.2, 1.3, c, 0.28); this.burst(x, 1.1, z, c, Math.round(12 * k), 3, 0.35, 0.13); snd('clang', e.called ? 0.45 : 0.3); if (e.called) { snd('thud', 0.4); shake(0.1); } break;
       }
       case 'wildSwing': {
@@ -91,6 +92,17 @@ export const spellFxMethods = {
     const bolt = (j, col, w, t) => { let x = e.x + (R() - 0.5) * 1.6, z = e.z + (R() - 0.5) * 1.2, y = 9; const segs = []; for (let i = 1; i <= 9; i++) { const f = i / 9, nx = e.x + (x - e.x) * (1 - f) * 0.9 + (i < 9 ? (R() - 0.5) * j : 0), nz = e.z + (z - e.z) * (1 - f) * 0.9 + (i < 9 ? (R() - 0.5) * j : 0), ny = 9 * (1 - f) + 0.1; segs.push([x, y, z, nx, ny, nz]); x = nx; y = ny; z = nz; } this.zaps.push({ segs, color: col, t: -t, dur: 0.3, w }); };
     bolt(0.7, [1, 0.96, 0.7], 0.7, 0); bolt(1, [1, 0.8, 0.2], 0.55, 0.03); this.burst(e.x, 0.3, e.z, SKY, Math.round(14 * k), 5, 0.35, 0.13, -4); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.3, color: SKY, t: 0, dur: 0.28, a: 0.9 }); this.gust('breath', e.x, e.z, { r1: 1.5, dur: 0.4, color: [1, 1, 0.85], a: 0.8 });
     if (this.lights.on) this.lights.flash(e.x, e.z, 6, SKY, 0.3, 1.2); Sfx.play('thunder', { ...at, vol: 0.38 * vol }); this.shake = Math.max(this.shake, shake * vol);
+  },
+
+  /** v64: where the thrown weapon is: its skill's picture on the same oval as the north sign; once the weapon itself is well in view, the picture floats over it. */
+  flungPointer(ctx) {
+    const w = this.world, h = w.hero, S = this.spellV, F = h && !h.dead && S && S.w === w && S.flung.get(w.me); if (!F) return;
+    const r = this.r, sk = Object.values(this.data.skills).find((q) => q.type === 'hurl'), src = iconSrc(sk.icon); let im = this.flungPic; if (!im || im.of !== src) { im = this.flungPic = new Image(); im.of = src; im.src = src; }
+    const [hx, hy] = this.prj(h.x, 0, h.z), [wx, wy] = this.prj(F.x, F.tall, F.z), rx = r.cssW / 2 - 90, ry = r.cssH / 2 - 95, dx = (wx - r.cssW / 2) / rx, dy = (wy - r.cssH / 2) / ry, near = Math.hypot(dx, dy) < 0.86;
+    let a = Math.atan2(wy - hy, wx - hx), x = r.cssW / 2 + Math.cos(a) * rx, y = r.cssH / 2 + Math.sin(a) * ry; if (near) { a = Math.PI / 2; x = wx; y = wy - 30 + Math.sin(this.time * 4) * 3; }
+    ctx.save(); ctx.globalAlpha = near ? 0.85 : 0.95; ctx.translate(x, y); ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(15, -6); ctx.lineTo(15, 6); ctx.closePath(); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fillStyle = 'rgba(12,14,22,0.8)'; ctx.fill(); ctx.save(); ctx.clip(); try { if (im.complete && im.naturalWidth !== 0) ctx.drawImage(im, -15, -15, 30, 30); } catch (err) { /* (the ring alone) */ } ctx.restore();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#ffd98a'; ctx.stroke(); ctx.restore();
   },
 
   /** What stands, burns, falls and lies about: made anew with every world. */

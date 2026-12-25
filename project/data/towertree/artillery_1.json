@@ -1,0 +1,24 @@
+{
+ "id": "artillery_1",
+ "tree": "artillery",
+ "name": "Full Quivers",
+ "icon": "art/icons/set/arrows.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_waves",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "+0.2 waves of arrows per point (a fraction is a chance of one more).",
+ "branch": "artillery_1"
+}

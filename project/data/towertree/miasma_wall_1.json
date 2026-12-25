@@ -1,0 +1,24 @@
+{
+ "id": "miasma_wall_1",
+ "tree": "miasma_wall",
+ "name": "Old Cellar",
+ "icon": "art/icons/set/toxic.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The cloud is 4% wider per point.",
+ "branch": "miasma_wall_1"
+}

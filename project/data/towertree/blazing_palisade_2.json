@@ -1,0 +1,28 @@
+{
+ "id": "blazing_palisade_2",
+ "tree": "blazing_palisade",
+ "name": "Oil Pipes",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_wait",
+   "mode": "add",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "It is ready again 3% sooner per point.",
+ "requires": [
+  "blazing_palisade_1"
+ ],
+ "maxPoints": 15,
+ "branch": "blazing_palisade_1"
+}

@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v63
+Heroes, Towers, Monsters (HTM) v64
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -354,3 +354,12 @@ New in v63, Prestige Towers:
   Their numbers: project/tools/gen_prestige.py, or the Data editor.
   Both co-op players need v63.
   Everything in detail: project/DATA_GUIDE.md, "v63 additions".
+
+New in v64, Map Stones:
+  Bosses always drop a map stone. After Start, the game asks whether you want to put stones into the battle.
+  Each prestige tower has a skill tree of its own (Towers > Prestige, tap a tower; the Close tab slides it away).
+  A prestige tower now costs as much as both its parents together. To make all of them dearer or cheaper:
+  project/data/game.json, "towers" > "prestige" > "price" (1 = the sum, 2 = twice that), then node tools/build.js.
+  Fixed: Sanctuary and Hurl Weapon with two heavy crosses; no attacks while the cross goes into the ground.
+  Both co-op players need v64.
+  Everything in detail: project/DATA_GUIDE.md, "v64 additions".

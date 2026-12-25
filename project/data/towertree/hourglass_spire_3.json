@@ -1,0 +1,27 @@
+{
+ "id": "hourglass_spire_3",
+ "tree": "hourglass_spire",
+ "name": "Great Dome",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "range",
+   "mode": "mult",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% range per point.",
+ "requires": [
+  "hourglass_spire_1"
+ ],
+ "branch": "hourglass_spire_1"
+}

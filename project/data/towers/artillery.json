@@ -9,7 +9,7 @@
  "icon": "art/icons/set/arrows.svg",
  "color": "#ffa04a",
  "model": "tower_artillery",
- "cost": 500,
+ "cost": 125,
  "hp": 700,
  "description": "Sends volleys of burning arrows high into the air. They rain down over a wide spot in five waves. It cannot hit what stands close to it.",
  "attack": {

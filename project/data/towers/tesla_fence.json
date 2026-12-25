@@ -9,7 +9,7 @@
  "icon": "art/icons/set/plug.svg",
  "color": "#fff080",
  "model": "tower_tesla_fence",
- "cost": 340,
+ "cost": 105,
  "hp": 1300,
  "wall": true,
  "description": "Two of these posts near each other are joined by an arc of lightning. Whoever crosses it is struck and stunned for a moment. Build at least two, at most 6 m apart.",

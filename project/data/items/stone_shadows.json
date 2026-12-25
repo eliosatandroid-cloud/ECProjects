@@ -1,0 +1,21 @@
+{
+ "id": "stone_shadows",
+ "name": "Stone of Shadows",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_shadows",
+ "mapStone": {
+  "shy": true,
+  "gem": 0.001,
+  "most": 1,
+  "color": "#7fc8ff"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "Monsters pay no attention to heroes and mercenaries: they go straight for what you defend, and for the towers in their way. Every monster has a 0.1% chance of an extra random gem. Only one of these can work at a time."
+}

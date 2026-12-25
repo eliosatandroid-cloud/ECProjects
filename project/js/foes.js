@@ -23,8 +23,8 @@ export const foeMethods = {
   foeAim(e, range, prefer, kind) { // kind: how the height tells (heights.js: carry)
     const far = kind && this.heights ? (q, d) => d / this.carryTo(e, q, kind) : (q, d) => d;
     const L = { hero: null, tower: null, cavern: null }, D = { hero: range, tower: range, cavern: range };
-    for (const P of this.players.values()) { const h = P.hero, d = far(h, Math.hypot(h.x - e.x, h.z - e.z)); if (!h.dead && d < D.hero) { D.hero = d; L.hero = { kind: 'hero', pid: P.pid, x: h.x, z: h.z }; } }
-    for (const m of this.minions.values()) { const d = far(m, Math.hypot(m.x - e.x, m.z - e.z)); if (!m.down && d < D.hero) { D.hero = d; L.hero = { kind: 'minion', id: m.id, x: m.x, z: m.z }; } }
+    const shy = this.stoneFx.shy; if (!shy) for (const P of this.players.values()) { const h = P.hero, d = far(h, Math.hypot(h.x - e.x, h.z - e.z)); if (!h.dead && d < D.hero) { D.hero = d; L.hero = { kind: 'hero', pid: P.pid, x: h.x, z: h.z }; } }
+    for (const m of this.minions.values()) { const d = far(m, Math.hypot(m.x - e.x, m.z - e.z)); if (!m.down && (!shy || m.taunt) && d < D.hero) { D.hero = d; L.hero = { kind: 'minion', id: m.id, x: m.x, z: m.z }; } }
     for (const t of this.towers.values()) { const d = far(t, Math.hypot(t.x - e.x, t.z - e.z)); if (d < D.tower) { D.tower = d; L.tower = { kind: 'tower', id: t.id, x: t.x, z: t.z }; } }
     const c = this.nearCavern(e.x, e.z); { const d = far(c, Math.hypot(c.x - e.x, c.z - e.z) - c.half); if (d < D.cavern) { D.cavern = d; L.cavern = { kind: 'cavern', c, x: c.x, z: c.z }; } }
     if (prefer && L[prefer]) return L[prefer]; let b = null; for (const k of ['hero', 'tower', 'cavern']) if (L[k] && (!b || D[k] < D[b])) b = k; return b && L[b];

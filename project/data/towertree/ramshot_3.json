@@ -1,0 +1,27 @@
+{
+ "id": "ramshot_3",
+ "tree": "ramshot",
+ "name": "Oak Beams",
+ "icon": "art/icons/set/logs.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "hp",
+   "mode": "mult",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "+8% health per point.",
+ "requires": [
+  "ramshot_1"
+ ],
+ "branch": "ramshot_1"
+}

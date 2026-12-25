@@ -9,7 +9,7 @@
  "icon": "art/icons/set/bolt.svg",
  "color": "#ffe45a",
  "model": "tower_lightning_rods",
- "cost": 540,
+ "cost": 135,
  "hp": 660,
  "description": "Its arrows stay in the ground for 7 s, and lightning runs between those that stand near each other. Whoever is between them is struck twice a second.",
  "attack": {

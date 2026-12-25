@@ -1,0 +1,28 @@
+{
+ "id": "blightbolt_2",
+ "tree": "blightbolt",
+ "name": "Numbing Venom",
+ "icon": "art/icons/set/wilt.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_weak",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "Monsters are weakened by another 1% per point.",
+ "requires": [
+  "blightbolt_1"
+ ],
+ "maxPoints": 25,
+ "branch": "blightbolt_1"
+}

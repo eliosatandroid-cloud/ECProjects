@@ -1,0 +1,25 @@
+{
+ "id": "acid_rain_1",
+ "tree": "acid_rain",
+ "name": "Endless Rain",
+ "icon": "art/icons/set/rain.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.25
+  }
+ ],
+ "description": "The rain falls 0.25 s longer per point.",
+ "maxPoints": 25,
+ "branch": "acid_rain_1"
+}

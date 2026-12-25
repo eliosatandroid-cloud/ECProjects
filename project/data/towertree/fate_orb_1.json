@@ -1,0 +1,24 @@
+{
+ "id": "fate_orb_1",
+ "tree": "fate_orb",
+ "name": "Generous Fate",
+ "icon": "art/icons/set/clover.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_gift",
+   "mode": "add",
+   "perPoint": 0.07
+  }
+ ],
+ "description": "The gifts are 7% bigger per point.",
+ "branch": "fate_orb_1"
+}

@@ -1,0 +1,28 @@
+{
+ "id": "overload_spire_3",
+ "tree": "overload_spire",
+ "name": "Loose Links",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_reach",
+   "mode": "add",
+   "perPoint": 0.12
+  }
+ ],
+ "description": "The link jumps 0.12 m further per point.",
+ "requires": [
+  "overload_spire_1"
+ ],
+ "maxPoints": 25,
+ "branch": "overload_spire_1"
+}

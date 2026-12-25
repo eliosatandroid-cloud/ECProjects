@@ -1,0 +1,128 @@
+{
+ "id": "item_stone_haste",
+ "note": "v64: a map stone (tools/gen_mapstones.py).",
+ "parts": [
+  {
+   "name": "slab",
+   "shape": "cylinder",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.3,
+   "radiusBottom": 0.33,
+   "height": 0.1,
+   "detail": 7,
+   "color": "#a5978a"
+  },
+  {
+   "name": "rim",
+   "shape": "cylinder",
+   "pos": [
+    -0.03,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.34,
+   "radiusBottom": 0.33,
+   "height": 0.06,
+   "detail": 7,
+   "color": "#4a4650"
+  },
+  {
+   "name": "sign0",
+   "pos": [
+    0.055,
+    0.35,
+    0.09
+   ],
+   "color": "#ffb347",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.04,
+    0.17
+   ],
+   "rot": [
+    -42,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign1",
+   "pos": [
+    0.055,
+    0.25,
+    0.09
+   ],
+   "color": "#ffb347",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.04,
+    0.17
+   ],
+   "rot": [
+    42,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign2",
+   "pos": [
+    0.055,
+    0.35,
+    -0.07
+   ],
+   "color": "#ffb347",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.04,
+    0.17
+   ],
+   "rot": [
+    -42,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign3",
+   "pos": [
+    0.055,
+    0.25,
+    -0.07
+   ],
+   "color": "#ffb347",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.04,
+    0.17
+   ],
+   "rot": [
+    42,
+    0,
+    0
+   ]
+  }
+ ]
+}

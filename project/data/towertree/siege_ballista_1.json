@@ -1,0 +1,25 @@
+{
+ "id": "siege_ballista_1",
+ "tree": "siege_ballista",
+ "name": "Iron Barbs",
+ "icon": "art/icons/set/hook.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_hold",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "The pinned monster is held 0.1 s longer per point.",
+ "maxPoints": 20,
+ "branch": "siege_ballista_1"
+}

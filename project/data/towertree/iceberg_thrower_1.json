@@ -1,0 +1,24 @@
+{
+ "id": "iceberg_thrower_1",
+ "tree": "iceberg_thrower",
+ "name": "Blue Ice",
+ "icon": "art/icons/set/ice.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_tough",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "The blocks are 10% tougher per point.",
+ "branch": "iceberg_thrower_1"
+}

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/skull.svg",
  "color": "#a8c86a",
  "model": "tower_plague_catapult",
- "cost": 540,
+ "cost": 135,
  "hp": 780,
  "description": "Throws the bodies of the monsters that live here. Where one lands the ground shakes, and a puddle of poison is left behind.",
  "attack": {

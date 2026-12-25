@@ -1,0 +1,28 @@
+{
+ "id": "thunder_drum_3",
+ "tree": "thunder_drum",
+ "name": "Ringing Ears",
+ "icon": "art/icons/set/stun.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "stunDuration",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "It stuns 0.05 s longer per point.",
+ "requires": [
+  "thunder_drum_1"
+ ],
+ "maxPoints": 20,
+ "branch": "thunder_drum_1"
+}

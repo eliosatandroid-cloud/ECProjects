@@ -1,0 +1,25 @@
+{
+ "id": "frost_sanctum_1",
+ "tree": "frost_sanctum",
+ "name": "Gentle Thaw",
+ "icon": "art/icons/set/heart.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_back",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Saved towers come back with 2% more health per point (90% at most).",
+ "maxPoints": 20,
+ "branch": "frost_sanctum_1"
+}

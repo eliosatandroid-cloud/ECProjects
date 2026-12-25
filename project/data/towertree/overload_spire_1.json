@@ -1,0 +1,24 @@
+{
+ "id": "overload_spire_1",
+ "tree": "overload_spire",
+ "name": "Longer Chain",
+ "icon": "art/icons/set/chain.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_links",
+   "mode": "add",
+   "perPoint": 0.25
+  }
+ ],
+ "description": "Another 0.25 monsters can be linked per point (a fraction is a chance of one more).",
+ "branch": "overload_spire_1"
+}

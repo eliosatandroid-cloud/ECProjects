@@ -9,7 +9,7 @@
  "icon": "art/icons/set/fountain.svg",
  "color": "#c8f0ff",
  "model": "tower_geyser",
- "cost": 520,
+ "cost": 130,
  "hp": 700,
  "description": "Fire and frost break out of the ground in turns. A monster that has felt both bursts into steam, and those who stand in the steam miss half of their blows.",
  "attack": {

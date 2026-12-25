@@ -1,0 +1,27 @@
+{
+ "id": "lightning_rods_3",
+ "tree": "lightning_rods",
+ "name": "Double Nock",
+ "icon": "art/icons/set/twin.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "extraProjChance",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point to shoot another rod at another monster.",
+ "requires": [
+  "lightning_rods_1"
+ ],
+ "branch": "lightning_rods_1"
+}

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/swirl.svg",
  "color": "#ff9af0",
  "model": "tower_plasma_forge",
- "cost": 640,
+ "cost": 160,
  "hp": 700,
  "description": "Lets out a slow ball of plasma that drifts towards the monsters and strikes three of those near it, twice a second. Then it bursts.",
  "attack": {

@@ -1,0 +1,27 @@
+{
+ "id": "iceberg_thrower_3",
+ "tree": "iceberg_thrower",
+ "name": "Bigger Bergs",
+ "icon": "art/icons/set/mountain.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "aoe",
+   "mode": "mult",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Where a block lands it strikes a 4% wider spot per point.",
+ "requires": [
+  "iceberg_thrower_1"
+ ],
+ "branch": "iceberg_thrower_1"
+}

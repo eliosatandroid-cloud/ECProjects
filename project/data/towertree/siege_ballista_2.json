@@ -1,0 +1,27 @@
+{
+ "id": "siege_ballista_2",
+ "tree": "siege_ballista",
+ "name": "Ground Breaker",
+ "icon": "art/icons/set/quake.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_land",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "The shock at the end of the bolt is 10% stronger per point.",
+ "requires": [
+  "siege_ballista_1"
+ ],
+ "branch": "siege_ballista_1"
+}

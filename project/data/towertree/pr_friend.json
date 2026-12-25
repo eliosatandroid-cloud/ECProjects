@@ -1,0 +1,28 @@
+{
+ "id": "pr_friend",
+ "tree": "prestige",
+ "name": "Old Friends",
+ "icon": "art/icons/set/people.svg",
+ "pos": [
+  11,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.3
+ },
+ "effects": [
+  {
+   "stat": "buildCostFlat",
+   "mode": "add",
+   "perPoint": -2
+  }
+ ],
+ "description": "This tower costs 2 gold less to build per point (no limit).",
+ "requires": [
+  "pr_thrift"
+ ],
+ "branch": "pr_thrift",
+ "thrift": true
+}

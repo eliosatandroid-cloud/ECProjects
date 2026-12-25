@@ -9,7 +9,7 @@
  "icon": "art/icons/set/rock.svg",
  "color": "#b8a88e",
  "model": "tower_rockfall_bastion",
- "cost": 340,
+ "cost": 85,
  "hp": 1700,
  "wall": true,
  "description": "A wall with a load of rocks on top. It drops them on whoever stands next to it, then needs a while to load again.",

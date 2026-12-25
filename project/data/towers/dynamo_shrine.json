@@ -9,7 +9,7 @@
  "icon": "art/icons/set/battery.svg",
  "color": "#e8ff9a",
  "model": "tower_dynamo_shrine",
- "cost": 700,
+ "cost": 175,
  "hp": 740,
  "description": "Again and again it charges a random tower near it: for 7 s that tower hits 35% harder and shoots 35% faster.",
  "attack": {

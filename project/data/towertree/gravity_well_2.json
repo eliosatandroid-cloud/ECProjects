@@ -1,0 +1,28 @@
+{
+ "id": "gravity_well_2",
+ "tree": "gravity_well",
+ "name": "Weightless",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_time",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Monsters hang in the air 0.05 s longer per point.",
+ "requires": [
+  "gravity_well_1"
+ ],
+ "maxPoints": 20,
+ "branch": "gravity_well_1"
+}

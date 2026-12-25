@@ -1,0 +1,20 @@
+{
+ "id": "stone_haste",
+ "name": "Restless Stone",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_haste",
+ "mapStone": {
+  "rest": 0.8,
+  "gem": 0.001,
+  "color": "#ffb347"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "The time between waves is 20% shorter. Every monster has a 0.1% chance of an extra random gem. Any number of these can work at once."
+}

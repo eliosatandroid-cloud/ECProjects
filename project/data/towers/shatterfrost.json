@@ -9,7 +9,7 @@
  "icon": "art/icons/set/shatter.svg",
  "color": "#a6e6ff",
  "model": "tower_shatterfrost",
- "cost": 420,
+ "cost": 105,
  "hp": 640,
  "description": "Shoots a big shard of ice. It breaks on its target, and three splinters fly on at the monsters nearby. All of them chill.",
  "attack": {

@@ -1,0 +1,28 @@
+{
+ "id": "ethereal_bolt_2",
+ "tree": "ethereal_bolt",
+ "name": "Out of Nowhere",
+ "icon": "art/icons/set/ghost.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "armourPierce",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "3% of monster armour is ignored per point.",
+ "requires": [
+  "ethereal_bolt_1"
+ ],
+ "maxPoints": 20,
+ "branch": "ethereal_bolt_1"
+}

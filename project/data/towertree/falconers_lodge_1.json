@@ -1,0 +1,24 @@
+{
+ "id": "falconers_lodge_1",
+ "tree": "falconers_lodge",
+ "name": "Young Falcons",
+ "icon": "art/icons/set/bird.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_birds",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% chance per point that another falcon flies along.",
+ "branch": "falconers_lodge_1"
+}

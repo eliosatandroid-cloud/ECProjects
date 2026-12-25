@@ -9,7 +9,7 @@
  "icon": "art/icons/set/candle.svg",
  "color": "#ffb060",
  "model": "tower_eternal_hearth",
- "cost": 660,
+ "cost": 165,
  "hp": 760,
  "description": "Heroes and mercenaries near it carry fire on their weapons: 25% more damage as fire. It lights a wide area at night, and fallen mercenaries near it get up twice as fast.",
  "attack": {

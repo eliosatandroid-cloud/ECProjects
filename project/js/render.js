@@ -234,20 +234,19 @@ export class Scene {
 
   /** v57: other gear: the figure is put together anew (it stands and does what it did). */
   redress(P) {
-    const v = P && this.heroViews.get(P.pid); if (!v) return; const eq = P.equip || {}, m = this.lib.build(P.cls.model); v.bare = null; v.drawn = 0; this.crosses.delete(P.pid);
+    const v = P && this.heroViews.get(P.pid); if (!v) return; const eq = P.equip || {}, m = this.lib.build(P.cls.model); v.drawn = 0; this.crosses.delete(P.pid);
     for (const [slot, id] of Object.entries(eq)) this.lib.attachItem(m, slot, this.data.items[id] || null); v.model = m; v.eqInfo = equipInfo(this.data, eq);
   }
 
   /** v36, v42: a shield or bow carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
   drawBack(P, v, sk, hold) {
-    if (v.bare) return; // (v49: the cross is not there)
     if (!P.backSk || !sk || !P.backSk.has(sk.id)) { if (v.drawn > 0 && sk && !sk.active && !sk.movement) this.putBack(P, v); return; } // (a normal attack: back to the weapon in hand)
     const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], bow = it && (it.kind === 'bow' || it.kind === 'cross'), use = bow ? { mainHand: eq.quiver } : { ...eq, offHand: eq.quiver };
     if (!(v.drawn > 0)) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'mainHand', D.items[use.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[use.offHand] || null); v.eqInfo = equipInfo(D, use); }
     v.drawn = hold;
   }
   putBack(P, v) {
-    if (v.bare) return; const eq = P.equip || {}, D = this.data; v.drawn = 0;
+    const eq = P.equip || {}, D = this.data; v.drawn = 0;
     for (const k of ['mainHand', 'offHand', 'quiver']) this.lib.attachItem(v.model, k, D.items[eq[k]] || null); v.eqInfo = equipInfo(D, eq);
   }
 
@@ -1599,7 +1598,7 @@ export class Scene {
       const hgt = (v.model.height || 1.6) * v.scale + 0.3 + (v.fly ? v.fly.height : 0);
       const [sx, sy] = this.prj(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
-      if (e.boss || (!e.def.portal && this.outOfSight(v))) continue;
+      if ((e.boss && !e.extra) || (!e.def.portal && this.outOfSight(v))) continue; // (v64: the boss of a Challenger's Stone has a small bar like the others)
       if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
       const bw = 26 + v.scale * 10;
       this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');
@@ -1607,7 +1606,7 @@ export class Scene {
     // bosses: a big bar at the top
     let by = 82;
     for (const v of this.enemyViews.values()) {
-      if (!v.e.boss) continue;
+      if (!v.e.boss || v.e.extra) continue;
       const bw = Math.min(460, r.cssW * 0.5), x = (r.cssW - bw) / 2;
       this.bar(ctx, x, by, bw, 10, v.e.hp / v.e.maxHp, '#c0392b');
       ctx.font = font(13); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)';
@@ -1675,6 +1674,7 @@ export class Scene {
       ctx.font = font(13); ctx.fillStyle = '#ff6b5a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, 1);
       ctx.restore(); ctx.textBaseline = 'alphabetic';
     }
+    this.flungPointer(ctx); // v64
     if (this.gfx.gateArrows !== false && (w.waveState.phase === 'break' || w.waveState.phase === 'spawning')) {
       for (const g of w.gates) {
         if (!g.active) continue;

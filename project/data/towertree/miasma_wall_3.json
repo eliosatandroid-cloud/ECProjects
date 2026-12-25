@@ -1,0 +1,28 @@
+{
+ "id": "miasma_wall_3",
+ "tree": "miasma_wall",
+ "name": "Bellows",
+ "icon": "art/icons/set/wind.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_wait",
+   "mode": "add",
+   "perPoint": -0.03
+  }
+ ],
+ "description": "It is ready again 3% sooner per point.",
+ "requires": [
+  "miasma_wall_1"
+ ],
+ "maxPoints": 15,
+ "branch": "miasma_wall_1"
+}

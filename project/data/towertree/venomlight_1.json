@@ -1,0 +1,24 @@
+{
+ "id": "venomlight_1",
+ "tree": "venomlight",
+ "name": "Sickly Glow",
+ "icon": "art/icons/set/flask.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_gain",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Another 4% of the arcane damage is dealt as poison, per point.",
+ "branch": "venomlight_1"
+}

@@ -9,7 +9,7 @@
  "icon": "art/icons/set/venom_drop.svg",
  "color": "#8aff70",
  "model": "tower_blightbolt",
- "cost": 620,
+ "cost": 155,
  "hp": 700,
  "description": "A burst of green lightning strikes everyone in front of it. Whoever is hit is always weakened and hits for less.",
  "attack": {

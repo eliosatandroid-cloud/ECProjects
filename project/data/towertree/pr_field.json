@@ -1,0 +1,26 @@
+{
+ "id": "pr_field",
+ "tree": "prestige",
+ "name": "Masterwork",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  5,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "heal",
+   "mode": "mult",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "+5% power per point: everything this tower gives or takes away is that much stronger.",
+ "branch": "pr_works",
+ "needs": "power",
+ "ownGem": true
+}

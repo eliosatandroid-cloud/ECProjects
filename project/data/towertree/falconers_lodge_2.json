@@ -1,0 +1,27 @@
+{
+ "id": "falconers_lodge_2",
+ "tree": "falconers_lodge",
+ "name": "Treasure Hunter",
+ "icon": "art/icons/set/coin.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_more",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "Gold that it brings is worth 4% more per point.",
+ "requires": [
+  "falconers_lodge_1"
+ ],
+ "branch": "falconers_lodge_1"
+}

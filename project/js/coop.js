@@ -5,6 +5,7 @@ import { NET_VERSION, RoomHost, joinRoom, directInvite, directReply } from './ne
 import { KIND, Changes, packRows, packMain, unpack, addSample, sampleAt } from './netpack.js';
 import { $t, $x, say, toEnglish } from './lang.js';
 import { weaponNeed } from './profile.js';
+import { useStones } from './mapstones.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -134,17 +135,17 @@ export class HostSession {
   allReady() { return [...this.links.values()].every((L) => L.ready); }
 
   /** Start the game for everyone. */
-  start(regionId, difficulty, extraEnch, rogue = true, night = false) {
+  start(regionId, difficulty, extraEnch, rogue = true, night = false, picked = null) {
     const G = this.game, P = G.profile;
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
-    const seed = (Math.random() * 1e9) | 0;
+    const seed = (Math.random() * 1e9) | 0, stones = useStones(G.data, P, picked); // v64: the host's map stones, for everybody
     this.inGame = true;
     this.moved = { e: new Changes(), m: new Changes(), p: new Changes(8), t: new Changes(20) };
     for (const L of this.links.values()) Object.assign(L, { sec: {}, sent: { enemies: new Set(), projs: new Set(), towers: new Map() }, ev: [], cd: {}, inQ: 0, ack: 0, ackAt: 0 });
-    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, ro: rogue ? 1 : 0, nt: night ? 1 : 0, players, you: L.pid }); }
+    for (const L of this.links.values()) { L.ready = false; L.link.send({ t: 'start', seed, region: regionId, difficulty, xe: extraEnch || {}, ro: rogue ? 1 : 0, nt: night ? 1 : 0, st: stones, players, you: L.pid }); }
     // the host plays with its full profile (its gems stay its own)
     players[0].profile = P;
-    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, rogue, night, me: 'p1', coop: true });
+    G.beginRun({ players, seed, regionId, difficulty, extraEnch: extraEnch || {}, rogue, night, stones, me: 'p1', coop: true });
     this.snapT = 0;
   }
 
@@ -214,7 +215,7 @@ export class HostSession {
     { const d = w.drops.filter((q) => q.owner === P.pid); put('d', d.map((q) => [q.id, q.mat, q.amount, r2(q.x), r2(q.z), r2(q.age)]), d.map((q) => [q.id, r1(q.x), r1(q.z)])); }
     // monsters, shots and towers: what they are the first time; and who is gone
     const en = [], rm = [];
-    for (const e of w.enemies.values()) if (!S.enemies.has(e.id)) { S.enemies.add(e.id); en.push([e.id, e.type, Math.round(e.maxHp), r2(e.r), r2(e.scale), e.boss ? 1 : 0, e.elite ? 1 : 0, r2(e.speed), e.ench || 0, r2(e.x), r2(e.z), r2(e.face)]); }
+    for (const e of w.enemies.values()) if (!S.enemies.has(e.id)) { S.enemies.add(e.id); en.push([e.id, e.type, Math.round(e.maxHp), r2(e.r), r2(e.scale), e.extra ? 2 : e.boss ? 1 : 0, e.elite ? 1 : 0, r2(e.speed), e.ench || 0, r2(e.x), r2(e.z), r2(e.face)]); }
     for (const id of S.enemies) if (!w.enemies.has(id)) { S.enemies.delete(id); rm.push(id); }
     const pn = [], rp = [], live = new Set();
     for (const p of w.projs) {
@@ -318,7 +319,7 @@ export class ClientSession {
     const G = this.game;
     this.inGame = true; this.ready = false;
     const players = m.players.map((p) => (p.pid === m.you ? { ...p, profile: G.profile } : p));
-    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, rogue: m.ro !== 0, night: !!m.nt, me: m.you, coop: true, remote: true });
+    G.beginRun({ players, seed: m.seed, regionId: m.region, difficulty: m.difficulty, extraEnch: m.xe || {}, rogue: m.ro !== 0, night: !!m.nt, stones: m.st || null, me: m.you, coop: true, remote: true });
     this.tick = 1 / ((G.data.game.coop && G.data.game.coop.snapshotRate) || 20);
     this.shots = new Map(); this.trail = []; this.inQ = 0; this.stay = 0;
     this.clock = { list: [], base: 0, want: this.tick * 2, delay: this.tick * 2, at: 0, last: 0 };
@@ -370,7 +371,7 @@ export class ClientSession {
     // monsters
     for (const [id, type, maxHp, rr, scale, boss, elite, speed, ench, x, z, face] of r.en || []) {
       const def = G.data.monsters[type]; if (!def) continue;
-      w.enemies.set(id, { id, def, type, maxHp, hp: maxHp, r: rr, scale, boss: !!boss, elite: !!elite, speed, ench: ench || null, x, z, face, sm: [], moving: 0, frozenUntil: 0, slowUntil: 0, stunUntil: 0, markUntil: 0, burnUntil: 0, shockUntil: 0, weakUntil: 0, disruptUntil: 0, windup: 0, windupMax: 0, flash: 0, armour: def.armour || 0 });
+      w.enemies.set(id, { id, def, type, maxHp, hp: maxHp, r: rr, scale, boss: !!boss, extra: boss === 2, elite: !!elite, speed, ench: ench || null, x, z, face, sm: [], moving: 0, frozenUntil: 0, slowUntil: 0, stunUntil: 0, markUntil: 0, burnUntil: 0, shockUntil: 0, weakUntil: 0, disruptUntil: 0, windup: 0, windupMax: 0, flash: 0, armour: def.armour || 0 });
     }
     for (const id of r.rm || []) w.enemies.delete(id);
     // towers
@@ -485,7 +486,7 @@ export class ClientSession {
       if (!h.block) h.face = Math.atan2(inp.mz, inp.mx);
     }
     if (h.block) w.guardTurn(h, dt);
-    const mv = this.game.data.skills[P.moveSkill], stays = h.cross || (mv && (mv.type === 'sanctuary' || mv.type === 'beastrage' || mv.type === 'qiburst') && h.mana >= w.skillCost(P, mv) && !weaponNeed(this.game.data, P.profile, P.classId, mv)); // (v49: a dodge that stays on the spot)
+    const mv = this.game.data.skills[P.moveSkill], stays = h.cross || (mv && (mv.type === 'sanctuary' || mv.type === 'beastrage' || mv.type === 'qiburst') && h.mana >= w.skillCost(P, mv) && !weaponNeed(this.game.data, w.gearOf(P), P.classId, mv)); // (v49: a dodge that stays on the spot)
     if (inp.dash && stays) { if (!(h.cd.dash > 0)) h.cd.dash = 0.4; }
     else if (inp.dash && !(h.cd.dash > 0)) {
       const sk = this.game.data.skills.dash || { distance: 5, duration: 0.2 };

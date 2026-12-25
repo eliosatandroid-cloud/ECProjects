@@ -1,0 +1,24 @@
+{
+ "id": "veil_wall_1",
+ "tree": "veil_wall",
+ "name": "Bright Mirror",
+ "icon": "art/icons/set/mirror.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_mirror",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "4% of the damage of a stopped shot goes back to whoever shot it, per point.",
+ "branch": "veil_wall_1"
+}

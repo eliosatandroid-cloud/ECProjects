@@ -1,0 +1,21 @@
+{
+ "id": "stone_volley",
+ "name": "Volley Stone",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_volley",
+ "mapStone": {
+  "shooters": true,
+  "gem": 0.001,
+  "most": 1,
+  "color": "#8fe06a"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "Only monsters that shoot come to this battle (bosses are as always). Every monster has a 0.1% chance of an extra random gem. Only one of these can work at a time."
+}

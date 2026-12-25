@@ -1,0 +1,27 @@
+{
+ "id": "plasma_forge_3",
+ "tree": "plasma_forge",
+ "name": "Long Tongues",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The ball strikes 4% further per point.",
+ "requires": [
+  "plasma_forge_1"
+ ],
+ "branch": "plasma_forge_1"
+}

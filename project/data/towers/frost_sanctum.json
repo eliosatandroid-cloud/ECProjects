@@ -9,7 +9,7 @@
  "icon": "art/icons/set/frozen.svg",
  "color": "#c0f0ff",
  "model": "tower_frost_sanctum",
- "cost": 580,
+ "cost": 145,
  "hp": 740,
  "description": "When a tower in its range would fall, ice closes round it instead: nothing can hurt it for 3 s, and it comes back at half health. The same tower can be saved again after 75 s. It cannot save itself.",
  "attack": {
@@ -68,7 +68,9 @@
   {
    "name": "Comes back with",
    "key": "back",
-   "unit": "%"
+   "unit": "%",
+   "by": "power",
+   "most": 0.9
   },
   {
    "name": "Again after",

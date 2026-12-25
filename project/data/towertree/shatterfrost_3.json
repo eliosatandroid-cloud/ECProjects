@@ -1,0 +1,28 @@
+{
+ "id": "shatterfrost_3",
+ "tree": "shatterfrost",
+ "name": "Biting Cold",
+ "icon": "art/icons/set/flake.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_slow",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "It slows another 1% per point.",
+ "requires": [
+  "shatterfrost_1"
+ ],
+ "maxPoints": 25,
+ "branch": "shatterfrost_1"
+}

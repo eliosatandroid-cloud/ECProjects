@@ -1,0 +1,27 @@
+{
+ "id": "plague_catapult_3",
+ "tree": "plague_catapult",
+ "name": "Lingering Stench",
+ "icon": "art/icons/set/cloud.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.3
+  }
+ ],
+ "description": "The puddles stay 0.3 s longer per point.",
+ "requires": [
+  "plague_catapult_1"
+ ],
+ "branch": "plague_catapult_1"
+}

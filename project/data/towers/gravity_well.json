@@ -9,7 +9,7 @@
  "icon": "art/icons/set/orb.svg",
  "color": "#b08aff",
  "model": "tower_gravity_well",
- "cost": 580,
+ "cost": 145,
  "hp": 760,
  "description": "Lifts up to four monsters off the ground, draws them together and drops them. The heavier the monster, the harder it falls.",
  "attack": {

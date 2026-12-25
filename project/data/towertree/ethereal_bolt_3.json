@@ -1,0 +1,27 @@
+{
+ "id": "ethereal_bolt_3",
+ "tree": "ethereal_bolt",
+ "name": "Echo of the Bow",
+ "icon": "art/icons/set/twin.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "extraProjChance",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point to shoot a second arrow at another monster.",
+ "requires": [
+  "ethereal_bolt_1"
+ ],
+ "branch": "ethereal_bolt_1"
+}

@@ -1,0 +1,25 @@
+{
+ "id": "lightning_rods_1",
+ "tree": "lightning_rods",
+ "name": "Rooted Rods",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_last",
+   "mode": "add",
+   "perPoint": 0.4
+  }
+ ],
+ "description": "The rods stand 0.4 s longer per point.",
+ "maxPoints": 20,
+ "branch": "lightning_rods_1"
+}

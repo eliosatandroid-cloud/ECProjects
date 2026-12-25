@@ -1,0 +1,24 @@
+{
+ "id": "citadel_1",
+ "tree": "citadel",
+ "name": "Mason's Guild",
+ "icon": "art/icons/set/wrench.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_mend",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The walls mend 6% faster per point.",
+ "branch": "citadel_1"
+}

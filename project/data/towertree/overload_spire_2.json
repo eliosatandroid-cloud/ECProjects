@@ -1,0 +1,27 @@
+{
+ "id": "overload_spire_2",
+ "tree": "overload_spire",
+ "name": "Rising Charge",
+ "icon": "art/icons/set/burst.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_per",
+   "mode": "add",
+   "perPoint": 0.015
+  }
+ ],
+ "description": "Every linked monster makes the blast another 1.5% stronger, per point.",
+ "requires": [
+  "overload_spire_1"
+ ],
+ "branch": "overload_spire_1"
+}

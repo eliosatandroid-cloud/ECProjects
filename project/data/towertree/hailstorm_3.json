@@ -1,0 +1,27 @@
+{
+ "id": "hailstorm_3",
+ "tree": "hailstorm",
+ "name": "Wide Front",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The storm is 4% wider per point.",
+ "requires": [
+  "hailstorm_1"
+ ],
+ "branch": "hailstorm_1"
+}

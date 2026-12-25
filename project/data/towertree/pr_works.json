@@ -1,0 +1,26 @@
+{
+ "id": "pr_works",
+ "tree": "prestige",
+ "name": "Masterwork",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  5,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "damage",
+   "mode": "mult",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "+6% damage per point.",
+ "branch": "pr_works",
+ "needs": "damage",
+ "ownGem": true
+}

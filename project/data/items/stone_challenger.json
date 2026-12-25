@@ -1,0 +1,20 @@
+{
+ "id": "stone_challenger",
+ "name": "Challenger's Stone",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_challenger",
+ "mapStone": {
+  "boss": 1,
+  "most": 4,
+  "color": "#c98bff"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "Every 5th wave brings one more boss, out of any area that you have cleared. It drops an extra gem, but no items. Two of these stones: every 3rd wave, three: every 2nd wave, four: every wave. More than four do not work."
+}

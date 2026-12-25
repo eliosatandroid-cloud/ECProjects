@@ -1,0 +1,25 @@
+{
+ "id": "shatterfrost_1",
+ "tree": "shatterfrost",
+ "name": "Brittle Core",
+ "icon": "art/icons/set/shatter.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_splinters",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "+0.2 splinters per point (a fraction is a chance of one more).",
+ "maxPoints": 25,
+ "branch": "shatterfrost_1"
+}

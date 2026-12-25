@@ -1,0 +1,27 @@
+{
+ "id": "thunder_drum_2",
+ "tree": "thunder_drum",
+ "name": "Rolling Thunder",
+ "icon": "art/icons/set/storm.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_bolt",
+   "mode": "add",
+   "perPoint": 0.07
+  }
+ ],
+ "description": "The lightning of the fourth beat is 7% stronger per point.",
+ "requires": [
+  "thunder_drum_1"
+ ],
+ "branch": "thunder_drum_1"
+}

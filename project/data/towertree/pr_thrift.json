@@ -1,0 +1,26 @@
+{
+ "id": "pr_thrift",
+ "tree": "prestige",
+ "name": "Fair Price",
+ "icon": "art/icons/set/coin.svg",
+ "pos": [
+  10,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "buildCost",
+   "mode": "mult",
+   "perPoint": -0.04
+  }
+ ],
+ "description": "This tower costs 4% less to build per point.",
+ "maxPoints": 20,
+ "branch": "pr_thrift",
+ "thrift": true
+}

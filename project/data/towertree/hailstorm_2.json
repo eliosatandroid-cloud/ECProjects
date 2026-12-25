@@ -1,0 +1,28 @@
+{
+ "id": "hailstorm_2",
+ "tree": "hailstorm",
+ "name": "Frozen Fingers",
+ "icon": "art/icons/set/flake.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_slow",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "It slows another 1% per point.",
+ "requires": [
+  "hailstorm_1"
+ ],
+ "maxPoints": 25,
+ "branch": "hailstorm_1"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "citadel_2",
+ "tree": "citadel",
+ "name": "Great Keep",
+ "icon": "art/icons/set/tower.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "hp",
+   "mode": "mult",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "+10% health per point.",
+ "requires": [
+  "citadel_1"
+ ],
+ "branch": "citadel_1"
+}

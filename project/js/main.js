@@ -16,6 +16,8 @@ import * as Sfx from './sfx.js';
 import * as Music from './music.js';
 import { iconText, setIconStyle } from './icon.js';
 import { $t, $x, useLang, andList, tips } from './lang.js';
+import { growPrestigeTrees } from './prestigetree.js';
+import { useStones } from './mapstones.js';
 
 const $ = (id) => document.getElementById(id);
 /** v46: the loading bar. Each step of boot() moves it, then lets the browser draw it before the next piece of work. */
@@ -28,6 +30,7 @@ class Game {
     if (this.data.warnings.length) console.warn('[data]', this.data.warnings.join('\n'));
     this.dataHash = hashData(this.data); // co-op: both devices must have the same game data
     useLang(this.data); // v45: names and descriptions in the player's language (after the hash: co-op players may use different languages)
+    growPrestigeTrees(this.data); // v64
     if (!window.__tip) { const T = tips(); if (T.length) $('boot-tip').append(Object.assign(document.createElement('b'), { textContent: $t('Tip') }), T[Math.floor(Math.random() * T.length)]); } // (the website's loader shows it earlier)
     await step(0.7);
     this.mode = 'solo'; this.session = null;
@@ -183,7 +186,8 @@ class Game {
     this.state = 'play'; this.input.enabled = true; this.last = performance.now();
   }
 
-  startRun(regionId, difficulty, extraEnch, rogue = true, night = false) {
+  /** picked: the map stones to use (their uids in the bag). */
+  startRun(regionId, difficulty, extraEnch, rogue = true, night = false, picked = null) {
     const r = this.data.regions[regionId];
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
@@ -192,8 +196,9 @@ class Game {
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
     this.lastRun = { region: regionId, difficulty, extraEnch, rogue, night };
+    const stones = useStones(this.data, this.profile, picked); // v64
     this.mode = 'solo';
-    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {}, rogue, night });
+    this.beginRun({ players: [{ pid: 'p1', name: this.profile.name, classId: this.profile.classId, profile: this.profile }], regionId, difficulty, me: 'p1', extraEnch: extraEnch || {}, rogue, night, stones });
   }
 
   /** Start a run: solo, or co-op (host or joined device). */
@@ -201,7 +206,7 @@ class Game {
     const r = this.data.regions[o.regionId];
     this.lastRun = { region: o.regionId, difficulty: o.difficulty, extraEnch: o.extraEnch, rogue: o.rogue !== false, night: !!o.night };
     this.ui.closePortals(); this.ui.closeLevelUp(true); this.ui.lvKey = ''; this.ui.lvLater = false; $('lv-pill').classList.add('hidden');
-    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {}, rogue: o.rogue !== false, night: !!o.night });
+    this.world = new World(this.data, o.players, { regionId: o.regionId, difficulty: o.difficulty, seed: o.seed, me: o.me, coop: !!o.coop, remote: !!o.remote, extraEnch: o.extraEnch || {}, rogue: o.rogue !== false, night: !!o.night, stones: o.stones || null });
     this.scene.setWorld(this.world);
     this.scene.menu = false;
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
@@ -283,7 +288,7 @@ class Game {
     this.state = 'paused';
     this.input.reset();
     const w = this.world;
-    $('pause-info').textContent = $t('{0}{1} · difficulty {2} · wave {3}', w.region.name, w.night ? ` ${$t('at night')}` : '', w.difficulty, w.run.wave) + (this.mode !== 'solo' ? (' ' + $t('· co-op: the game goes on!')) : '');
+    $('pause-info').textContent = (w.stones.length ? `🪨 ${this.ui.stoneNames(w.stones)} · ` : '') + $t('{0}{1} · difficulty {2} · wave {3}', w.region.name, w.night ? ` ${$t('at night')}` : '', w.difficulty, w.run.wave) + (this.mode !== 'solo' ? (' ' + $t('· co-op: the game goes on!')) : '');
     $('quit-btn').textContent = w.village ? $t('Leave the village (title screen)') : this.mode === 'host' ? $t('End the game for everyone (keep gems)') : this.mode === 'client' ? $t('Leave the game (keep gems)') : $t('End run (keep gems)');
     $('pause').classList.remove('hidden');
   }
@@ -532,7 +537,7 @@ class Game {
     }
     for (const e of ev) {
       if (e.k === 'hurt' && (e.pid || w.me) === w.me && this.pads && this.pads.connected) this.pads.rumble(0.45, 120);
-      if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? $t('Wave {0} — BOSS!', e.wave) : $t('Wave {0}', e.wave), `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}`); }
+      if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? $t('Wave {0} — BOSS!', e.wave) : $t('Wave {0}', e.wave), `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}${e.extra ? ` · ${$t('and another boss from far away')}` : ''}`); }
       if (e.k === 'break' && e.boss) this.ui.toast($t('A boss is coming next wave'), $t('Get your towers ready'), 3);
       if (e.k === 'portalsOpen') setTimeout(() => { if (this.world === w && !w.over && !w.clearing) this.ui.showPortals(e.n, w); }, 900);
       if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast($t('{0} destroyed: +1 {1}', nm, m.name || e.mat), e.left ? $t('{0} left. Leave one standing if you want to fight on.', e.left) : $t('That was the last one!'), 3); }

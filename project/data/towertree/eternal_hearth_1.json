@@ -1,0 +1,24 @@
+{
+ "id": "eternal_hearth_1",
+ "tree": "eternal_hearth",
+ "name": "Blessed Embers",
+ "icon": "art/icons/set/flame.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_share",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The fire on weapons is 4% stronger per point.",
+ "branch": "eternal_hearth_1"
+}

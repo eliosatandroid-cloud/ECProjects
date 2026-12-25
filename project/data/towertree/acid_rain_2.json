@@ -1,0 +1,27 @@
+{
+ "id": "acid_rain_2",
+ "tree": "acid_rain",
+ "name": "Biting Acid",
+ "icon": "art/icons/set/broken.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_shred",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "The rain eats armour 8% faster per point.",
+ "requires": [
+  "acid_rain_1"
+ ],
+ "branch": "acid_rain_1"
+}

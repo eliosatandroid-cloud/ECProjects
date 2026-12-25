@@ -9,7 +9,7 @@
  "icon": "art/icons/set/fist.svg",
  "color": "#d8b27a",
  "model": "tower_ramshot",
- "cost": 340,
+ "cost": 70,
  "hp": 1500,
  "description": "A squat, strong keep that is hard to break. Its thick arrows throw back whoever they hit.",
  "attack": {

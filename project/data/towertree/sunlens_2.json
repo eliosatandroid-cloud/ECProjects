@@ -1,0 +1,27 @@
+{
+ "id": "sunlens_2",
+ "tree": "sunlens",
+ "name": "High Noon",
+ "icon": "art/icons/set/sun.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_heat",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "It heats up 6% faster per point.",
+ "requires": [
+  "sunlens_1"
+ ],
+ "branch": "sunlens_1"
+}

@@ -1,7 +1,8 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
 import { prestigeMethods, prestigeStats } from './prestige.js';
-import { prestigeOpen, weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
+import { stoneMethods } from './mapstones.js';
+import { prestigeOpen, towerPrice, weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
@@ -93,6 +94,7 @@ export class World {
     this.nPlayers = n;
     this.dmgMult = 1 + (C.damagePerPlayer === undefined ? 0.1 : C.damagePerPlayer) * (n - 1);
     this.breakMult = Math.max(0.2, 1 - (C.breakPerPlayer === undefined ? 0.2 : C.breakPerPlayer) * (n - 1));
+    this.setStones(opts.stones); // v64
     // extra enchanted monsters chosen on the mission screen: { fire: 1, ... }, at most difficulty / 100 in all
     const xe = opts.extraEnch || {}, allow = Math.floor(this.difficulty / 100);
     this.extraEnch = {}; let used = 0;
@@ -534,7 +536,7 @@ export class World {
     let budget = (B.base + B.perWave * (w - 1)) * Math.pow(B.growth || 1, w - 1);
     const RT = R.waveTuning || {}; // v16: per mission (the Den: more monsters, faster, the boss alone)
     budget = Math.ceil(budget * (RT.budget || 1) * (this.budgetMult || 1) * (this.mods ? this.mods.count : 1)); // co-op: +50% monsters per extra player (rounded up)
-    const pool = [...(R.monsters || []), ...(this.nightGuest ? [this.nightGuest] : [])].filter((m) => this.data.monsters[m.type] && (m.minWave || this.data.monsters[m.type].minWave || 0) <= w);
+    const pool = [...(R.monsters || []), ...(this.nightGuest ? [this.nightGuest] : [])].filter((m) => this.data.monsters[m.type] && this.stoneLets(m.type) && (m.minWave || this.data.monsters[m.type].minWave || 0) <= w);
     const list = [];
     let guard = 0;
     while (budget > 0 && pool.length && guard++ < 400) {
@@ -570,9 +572,10 @@ export class World {
       q.push({ type: pick.type, ench: t, gate: gates[Math.floor(Math.random() * gates.length)], at: rnd(0.2, 0.9) * dur });
       ench++;
     }
+    const XB = this.stoneBoss(w); if (XB) q.push({ ...XB, gate: gates[Math.floor(Math.random() * gates.length)], at: dur * 0.75 }); // v64: Challenger's Stone
     q.sort((a, b) => a.at - b.at);
     if (BG && q.some((e) => e.gate === BG) && !gates.includes(BG)) gates.push(BG);
-    return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss, ench };
+    return { wave: w, pattern: pat.name, gates: gates.map((g) => g.id), queue: q, boss: isBoss, ench, extra: !!XB };
   }
 
   /** A damage type for an enchanted monster, weighted by the region's gems (each gem belongs to one type). */
@@ -599,7 +602,7 @@ export class World {
     for (const P of this.players.values()) P.run.wave = plan.wave;
     ws.phase = 'spawning'; ws.queue = plan.queue; ws.elapsed = 0; ws.cur = plan; ws.next = null;
     this.markGates(plan);
-    this.emit({ k: 'wave', wave: plan.wave, pattern: plan.pattern, boss: plan.boss, gates: plan.gates });
+    this.emit({ k: 'wave', wave: plan.wave, pattern: plan.pattern, boss: plan.boss, gates: plan.gates, ...(plan.extra ? { extra: 1 } : {}) });
   }
 
   callEarlyBonus() { const W = this.G.waves || {}; return Math.round(this.waveState.timer * (W.callEarlyGoldPerSecond || 1) * (1 + 0.1 * this.wave)); }
@@ -637,7 +640,7 @@ export class World {
 
   /** v47: "bossStream": { "every": 5, "count": [2, 3] }: as long as a boss lives, small packs keep coming out of the other portals. */
   streamMinions(dt, maxAlive) {
-    const S = this.region.bossStream; let boss = false; for (const e of this.enemies.values()) if (e.boss) { boss = true; break; } if (!boss) { this.streamT = S.every || 5; return; }
+    const S = this.region.bossStream; let boss = false; for (const e of this.enemies.values()) if (e.boss && !e.extra) { boss = true; break; } if (!boss) { this.streamT = S.every || 5; return; }
     this.streamT = (this.streamT === undefined ? S.every || 5 : this.streamT) - dt; if (this.streamT > 0 || this.enemies.size >= maxAlive * 0.7) return; this.streamT = S.every || 5;
     const gates = this.liveGates().filter((g) => g.id !== this.region.bossGate), pool = (this.region.monsters || []).filter((m) => this.data.monsters[m.type] && (m.minWave || 0) <= this.wave); if (!gates.length || !pool.length) return;
     const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = Math.ceil(rndInt(c[0], c[1]) * (this.budgetMult || 1)); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
@@ -681,7 +684,7 @@ export class World {
     const W = this.G.waves || {}, Dif = this.G.difficulty || {}, w = this.wave, d = this.difficulty - 1;
     const el = q.elite ? (W.elite || {}) : null;
     const En = q.ench ? (this.G.enchanted || {}) : null, eh = En ? En.hp || 2.4 : 1, ed = En ? En.damage || 1.3 : 1, eg = En ? En.gold || 3 : 1, ex = En ? En.xp || 3 : 1, es = En ? En.scale || 1.15 : 1;
-    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh * ((this.mods && this.mods.hp) || 1) * (q.hpMult || 1) * (this.night ? this.G.night.monsterHp || 1 : 1);
+    const hpM = this.waveMult(W.hp, w) * (1 + (Dif.hp || 0) * d) * (el ? el.hp || 3 : 1) * (this.hpMult || 1) * eh * ((this.mods && this.mods.hp) || 1) * (q.hpMult || 1) * (this.night ? this.G.night.monsterHp || 1 : 1) * (def.portal ? 1 : this.stoneHp());
     const MD = this.mods || newRunMods();
     const dmgM = this.waveMult(W.damage, w) * (1 + (Dif.damage || 0) * d) * (el ? el.damage || 1.4 : 1) * ed * (this.dmgMult || 1) * MD.dmg * (q.dmgMult || 1) * (this.night ? this.G.night.monsterDamage || 1 : 1);
     const spM = Math.min((W.speed && W.speed.max) || 1.3, 1 + ((W.speed && W.speed.perWave) || 0) * (w - 1));
@@ -689,7 +692,7 @@ export class World {
     const g = q.gate, spread = this.tile * 0.7;
     const side = (Math.random() - 0.5) * 2 * spread;
     const e = {
-      id: this.nextId++, def, type: q.type, boss: !!q.boss, elite: !!q.elite, wave: this.wave,
+      id: this.nextId++, def, type: q.type, boss: !!q.boss, extra: !!q.extra, elite: !!q.elite, wave: this.wave,
       x: g.sx - g.dir[1] * side, z: g.sz + g.dir[0] * side, face: Math.atan2(g.dir[1], g.dir[0]),
       r: (def.radius || 0.45) * (el ? el.scale || 1.25 : 1) * es, scale: (def.scale || 1) * (el ? el.scale || 1.25 : 1) * es,
       hp: def.hp * hpM, maxHp: def.hp * hpM, dmgM, speed: (def.speed || 2.5) * spM * MD.speed, armour: (def.armour || 0) + MD.armour,
@@ -877,11 +880,13 @@ export class World {
       if (!h.act && !h.block) h.face = Math.atan2(mz, mx);
     }
     if (input && input.dash && !(h.cd.dash > 0)) { this.endBlock(P); this.heroDodge(P, input); }
-    this.updateBlock(P, !!(input && input.block), dt); // v43
+    const busy = this.planting(P); // v64: both hands are on the cross until it stands
+    this.updateBlock(P, !!(input && input.block) && !busy, dt); // v43
     // potions: each flask refills a point a second (Quick Brew: faster); drink one when it is full, 5 s apart
     this.updateFlasks(P, dt);
     if (input && input.potion) for (const [k, kind] of [[0, 'hp'], [1, 'mana']]) if (input.potion[k]) this.drinkPotion(P, kind);
 
+    if (busy) { this.pushOutOfEnemies(h); return; }
     // active skills (six of them: three buttons on a ring, keys 1-6): need mana, and some need a weapon
     for (let s = 0; s < SKILL_SLOTS; s++) {
       if (!(input && input.skill && input.skill[s])) continue;
@@ -1410,7 +1415,7 @@ export class World {
     let dx = input.mx || 0, dz = input.mz || 0;
     if (Math.hypot(dx, dz) < 0.05) { dx = Math.cos(h.face); dz = Math.sin(h.face); }
     const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    let why = sk ? (h.flung && sk.type === 'sanctuary' ? $x('Not while your weapon is away') : weaponNeed(data, this.gearOf(P), P.classId, sk)) : 'none';
+    let why = sk ? weaponNeed(data, this.gearOf(P), P.classId, sk) : 'none';
     const cost = sk ? this.skillCost(P, sk) : 0;
     if (!why && h.mana < cost) why = $x('Not enough mana');
     if (why) { if (sk && !(h.noDodgeAt > this.t - 4)) { h.noDodgeAt = this.t; this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: $x('{0}: sidestep', why) }); } return this.heroDash(P, { mx: dx, mz: dz }); }
@@ -1953,7 +1958,7 @@ export class World {
   targetAlive(tg) { if (!tg) return false; if (tg.kind === 'minion') return this.minions.has(tg.id); if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return !!h && !h.dead; } return tg.kind === 'cavern' ? (tg.c || this.cavern).hp > 0 : this.towers.has(tg.id); }
 
   updateEnemies(dt) {
-    const N = this.N, heroes = this.heroes().filter((q) => !q.dead);
+    const N = this.N, shy = this.stoneFx.shy, heroes = shy ? [] : this.heroes().filter((q) => !q.dead); // (v64: Stone of Shadows: they do not even look at heroes)
     const list = [...this.enemies.values()];
     for (const e of list) {
       const def = e.def, A = def.attack || {};
@@ -2021,7 +2026,7 @@ export class World {
           if (m.down || (this.heights && !this.sameLevel(e.x, e.z, m.x, m.z))) continue; // a fainted mercenary is not worth hitting
           const d = Math.hypot(m.x - e.x, m.z - e.z);
           if (m.taunt && d < m.taunt) { if (!mt || !mt.taunt || d < md) { mt = m; md = d; } continue; }
-          if (mt && mt.taunt) continue;
+          if (shy || (mt && mt.taunt)) continue;
           if (d < aggro && d < heroD && d < md) { mt = m; md = d; }
         }
         if (mt) { tg = { kind: 'minion', id: mt.id }; e.chasing = false; }
@@ -2459,11 +2464,11 @@ export class World {
   killEnemy(e) {
     this.enemies.delete(e.id);
     if (e.def.portal) { this.portalDown(e); return; }
-    if (e.boss) { // v16: the wave's boss beaten (all of them, if there were two): campaign areas open on this
+    if (e.boss && !e.extra) { // v16: the wave's boss beaten (all of them, if there were two): campaign areas open on this
       let left = false;
-      for (const o of this.enemies.values()) if (o.boss && o.wave === e.wave) { left = true; break; }
+      for (const o of this.enemies.values()) if (o.boss && !o.extra && o.wave === e.wave) { left = true; break; }
       const ws = this.waveState;
-      if (!left && ws && ws.queue && ws.cur && ws.cur.wave === e.wave && ws.queue.some((q) => q.boss)) left = true;
+      if (!left && ws && ws.queue && ws.cur && ws.cur.wave === e.wave && ws.queue.some((q) => q.boss && !q.extra)) left = true;
       if (!left && e.wave > (this.bossWave || 0)) { this.bossWave = e.wave; this.emit({ k: 'bossBeaten', wave: e.wave }); this.openPortals(e.wave); }
     }
     this.kills++;
@@ -2492,7 +2497,7 @@ export class World {
     }
     // drops: each player gets their own (in co-op a share of the gold; gems and stones as often as alone)
     const Dr = this.G.drops || {}, Dif = this.G.difficulty || {}, rew = 1 + (Dif.rewards || 0) * (this.difficulty - 1);
-    const S = Dr.energy_stone || {}, En = this.G.enchanted || {};
+    const S = Dr.energy_stone || {}, En = this.G.enchanted || {}; this.stoneDrops(e); // v64
     const killer = e.lastTower && this.towers.get(e.lastTower), bounty = 1 + ((killer && killer.S && killer.S.bounty) || 0); // the tower that landed the last hit
     for (const P of this.players.values()) {
       const st = P.stats;
@@ -2505,7 +2510,7 @@ export class World {
       const ns = roll(S, st.stoneFind || 1);
       for (let i = 0; i < ns; i++) this.addDrop('energy_stone', 1, e.x, e.z, P.pid);
       // bosses can drop an item (game.json itemDrops): base chance + 1% per difficulty above 1 + 1% per wave
-      if (e.boss) {
+      if (e.boss && !e.extra) {
         const I = this.G.itemDrops || {}, ch = (I.bossBase === undefined ? 0.3 : I.bossBase) + (I.perDifficulty === undefined ? 0.01 : I.perDifficulty) * (this.difficulty - 1) + (I.perWave === undefined ? 0.01 : I.perWave) * this.wave;
         // co-op: +100% chance per extra player (over 100%: one for sure and the rest is the chance of another)
         const nItems = this.rollCount(ch * (this.nPlayers || 1) * ((this.mods && this.mods.loot) || 1));
@@ -2598,8 +2603,7 @@ export class World {
   /** v17: discounts (%, flat) against the creep that power points add (+1% per point in a tower's tree, +1 gold per point in
    *  the all-towers tree); never below 1 gold. */
   buildCost(def, pid = this.me) {
-    const m = towerTreeMods(this.data, this.playerOf(pid).profile, def.id);
-    return Math.max(1, Math.round(def.cost * factor(m.mult.buildCost) * (1 + (m.add.buildCostPct || 0)) + (m.add.buildCostFlat || 0)));
+    return towerPrice(this.data, this.playerOf(pid).profile, def);
   }
 
   build(towerId, i, j, pid = this.me) {
@@ -3207,4 +3211,9 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods);
+/** v64: the numbers of one tower as it would stand in a battle now, without gold or stones (for the menus). */
+export function towerNumbers(data, profile, id) {
+  const def = data.towers[id], t = { def, mods: towerTreeMods(data, profile, id), levels: {}, specials: {}, hp: 0, maxHp: 0 }; World.prototype.recalcTower.call({ data, G: data.game }, t, true); return t;
+}
+
+Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods);

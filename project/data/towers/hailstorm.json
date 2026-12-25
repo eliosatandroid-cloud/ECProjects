@@ -9,7 +9,7 @@
  "icon": "art/icons/set/hail.svg",
  "color": "#b8e0ff",
  "model": "tower_hailstorm",
- "cost": 560,
+ "cost": 140,
  "hp": 680,
  "description": "Calls a hailstorm down on a spot. Everyone under it is badly chilled.",
  "attack": {

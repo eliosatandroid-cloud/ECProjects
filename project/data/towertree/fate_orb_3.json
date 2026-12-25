@@ -1,0 +1,27 @@
+{
+ "id": "fate_orb_3",
+ "tree": "fate_orb",
+ "name": "Two Coins",
+ "icon": "art/icons/set/twin.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "extraProjChance",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point to throw a second orb at another monster.",
+ "requires": [
+  "fate_orb_1"
+ ],
+ "branch": "fate_orb_1"
+}

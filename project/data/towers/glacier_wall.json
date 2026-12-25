@@ -9,7 +9,7 @@
  "icon": "art/icons/set/ice.svg",
  "color": "#a8e4ff",
  "model": "tower_glacier_wall",
- "cost": 300,
+ "cost": 75,
  "hp": 1400,
  "wall": true,
  "description": "When this wall breaks, it freezes everything around it. After 12 s it grows back at half health, if its place is free.",

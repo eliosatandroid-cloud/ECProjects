@@ -1,0 +1,27 @@
+{
+ "id": "eternal_hearth_2",
+ "tree": "eternal_hearth",
+ "name": "Warm Blankets",
+ "icon": "art/icons/set/sleep.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_wake",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Fallen mercenaries near it get up another 10% faster per point.",
+ "requires": [
+  "eternal_hearth_1"
+ ],
+ "branch": "eternal_hearth_1"
+}

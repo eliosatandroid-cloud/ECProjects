@@ -1,0 +1,128 @@
+{
+ "id": "item_stone_challenger",
+ "note": "v64: a map stone (tools/gen_mapstones.py).",
+ "parts": [
+  {
+   "name": "slab",
+   "shape": "cylinder",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.3,
+   "radiusBottom": 0.33,
+   "height": 0.1,
+   "detail": 7,
+   "color": "#9a92ad"
+  },
+  {
+   "name": "rim",
+   "shape": "cylinder",
+   "pos": [
+    -0.03,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.34,
+   "radiusBottom": 0.33,
+   "height": 0.06,
+   "detail": 7,
+   "color": "#4a4650"
+  },
+  {
+   "name": "sign0",
+   "pos": [
+    0.055,
+    0.19999999999999998,
+    0
+   ],
+   "color": "#c98bff",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.07,
+    0.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign1",
+   "pos": [
+    0.055,
+    0.32,
+    0.12
+   ],
+   "color": "#c98bff",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.2,
+    0.05
+   ],
+   "rot": [
+    -14,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign2",
+   "pos": [
+    0.055,
+    0.33999999999999997,
+    0
+   ],
+   "color": "#c98bff",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.24,
+    0.05
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign3",
+   "pos": [
+    0.055,
+    0.32,
+    -0.12
+   ],
+   "color": "#c98bff",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.2,
+    0.05
+   ],
+   "rot": [
+    14,
+    0,
+    0
+   ]
+  }
+ ]
+}

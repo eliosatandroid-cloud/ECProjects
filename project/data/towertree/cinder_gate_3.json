@@ -1,0 +1,27 @@
+{
+ "id": "cinder_gate_3",
+ "tree": "cinder_gate",
+ "name": "Twin Gates",
+ "icon": "art/icons/set/twin.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "extraProjChance",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point that another ball rolls at another monster.",
+ "requires": [
+  "cinder_gate_1"
+ ],
+ "branch": "cinder_gate_1"
+}

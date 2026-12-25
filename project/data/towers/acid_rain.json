@@ -9,7 +9,7 @@
  "icon": "art/icons/set/rain.svg",
  "color": "#a8e8a0",
  "model": "tower_acid_rain",
- "cost": 500,
+ "cost": 125,
  "hp": 680,
  "description": "Sends up a cloud of cold acid rain: poison and cold damage to everyone under it, and it eats their armour.",
  "attack": {

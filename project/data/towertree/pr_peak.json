@@ -1,0 +1,36 @@
+{
+ "id": "pr_peak",
+ "tree": "prestige",
+ "name": "Crowning Glory",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  5,
+  3
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 4,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "damage",
+   "mode": "mult",
+   "perPoint": 0.05
+  },
+  {
+   "stat": "armourPierce",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Capstone. +5% damage, and 2% of monster armour is ignored, per point.",
+ "requires": [
+  "pr_giant",
+  "pr_last"
+ ],
+ "maxPoints": 25,
+ "branch": "pr_works",
+ "needs": "damage",
+ "ownGem": true
+}

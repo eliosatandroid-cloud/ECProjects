@@ -1,0 +1,24 @@
+{
+ "id": "dynamo_shrine_1",
+ "tree": "dynamo_shrine",
+ "name": "High Voltage",
+ "icon": "art/icons/set/bolt.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_boost",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The charge is 4% stronger per point.",
+ "branch": "dynamo_shrine_1"
+}

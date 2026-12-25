@@ -1,0 +1,28 @@
+{
+ "id": "snaring_2",
+ "tree": "snaring",
+ "name": "Old Roots",
+ "icon": "art/icons/set/thorn.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_hold",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "The vines hold 3% longer per point.",
+ "requires": [
+  "snaring_1"
+ ],
+ "maxPoints": 25,
+ "branch": "snaring_1"
+}

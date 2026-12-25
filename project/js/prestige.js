@@ -14,7 +14,8 @@ const offLine = (x, z, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, l 
 /** The numbers of a prestige tower, after gold, stones, trees and cards (from recalcTower). */
 export function prestigeStats(S, t, { sp, add, mult, card, bonus }) {
   const A = t.def.attack || t.def.power || {}, p = S.p = {}; S.way = A.way;
-  for (const [k, v] of Object.entries(A.p || {})) p[k] = v * (1 + (sp['m_' + k] || 0)) + (sp['p_' + k] || 0);
+  for (const [k, v] of Object.entries(A.p || {})) p[k] = v * Math.max(0.15, 1 + (sp['m_' + k] || 0) + (add['m_' + k] || 0)) + (sp['p_' + k] || 0) + (add['p_' + k] || 0); // (v64: its own tree uses the same names as the stones)
+  if (A.type === 'field' && (add.auraRate || add.auraDamage)) S.aura = { rate: add.auraRate || 0, damage: add.auraDamage || 0, range: 0, crit: 0 };
   S.power = (1 + bonus('power')) * Math.sqrt(factor(mult.damage) * card('damage')) * factor(mult.heal); // (fields: the damage points of the trees count for half)
   S.also = A.also || null; if (A.stun) { S.stun += A.stun; S.stunDur += (A.stunDur || 0.8) - 0.8; } S.lasting = { dur: (sp.groundDuration || 0) + (add.groundDuration || 0), dps: (1 + (sp.groundDps || 0)) * factor(mult.groundDps) };
   if (!S.damage && A.damage) S.damage = A.damage * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage) * card('damage'); // (walls)
@@ -238,6 +239,7 @@ export const prestigeMethods = {
     if (!any) { if (this.pf) { for (const t of this.towers.values()) t.cit = null; for (const h of this.heroes()) h.hearth = 0; for (const m of this.minions.values()) m.hearth = 0; } this.pf = null; return; }
     this.pf = F; const within = (t, o) => dist(o, t) <= t.S.range + 0.4;
     for (const t of F.hour) for (const e of this.enemiesNear(t.x, t.z, t.S.range)) if (!e.def.portal && within(t, e)) { const s = this.sand(t) * (e.boss ? 0.6 : 1); this.slowEnemy(e, s, BEAT * 2); e.cd += BEAT * s; }
+    for (const t of F.venom) if (t.S.p.weak > 0) for (const e of this.enemiesNear(t.x, t.z, t.S.range)) if (!e.def.portal && within(t, e)) this.weakenEnemy(e, t.S.p.weak, BEAT * 2);
     const warm = (o) => { let v = 0; for (const t of F.hearth) if (within(t, o)) v = Math.max(v, t.S.p.share * t.S.power); return v; };
     for (const h of this.heroes()) h.hearth = h.dead ? 0 : warm(h);
     for (const m of this.minions.values()) { m.hearth = warm(m); if (m.down && m.hearth && m.downUntil) for (const t of F.hearth) if (within(t, m)) { m.downUntil -= BEAT * t.S.p.wake; break; } }
@@ -249,7 +251,7 @@ export const prestigeMethods = {
 
   /** Something hits a monster (damageEnemy): what the fields add to it. comps: [[type, share], ...]. */
   fieldAdds(e, hit, comps, opts) {
-    const F = this.pf; if (opts.dot) return;
+    const F = this.pf; for (const t of F.garden) if (t.S.p.rot > 0 && dist(e, t) <= t.S.range + e.r) { for (const c of comps) if (c[0] === 'poison') c[1] *= 1 + t.S.p.rot; break; } if (opts.dot) return;
     if (F.hearth.length && hit.src === 'hero') { const P = this.players.get(hit.pid), o = hit.merc ? [...this.minions.values()].find((m) => m.owner === hit.pid && m.merc) : P && P.hero; if (o && o.hearth > 0) { comps.push(['fire', o.hearth]); } }
     if (F.venom.length) { let g = 0; for (const t of F.venom) if (dist(e, t) <= t.S.range + e.r) g = Math.max(g, t.S.p.gain * t.S.power); if (g > 0) for (const [ty, share] of [...comps]) if (ty === 'arcane') comps.push(['poison', share * g]); }
   },

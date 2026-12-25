@@ -9,7 +9,7 @@
  "icon": "art/icons/set/toxic.svg",
  "color": "#9ac850",
  "model": "tower_miasma_wall",
- "cost": 320,
+ "cost": 90,
  "hp": 1500,
  "wall": true,
  "description": "A wall full of foul air. When it is hit, a cloud of poison pours out. It needs 7 s to fill up again.",

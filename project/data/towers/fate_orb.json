@@ -9,7 +9,7 @@
  "icon": "art/icons/set/clover.svg",
  "color": "#ffd0f0",
  "model": "tower_fate_orb",
- "cost": 620,
+ "cost": 155,
  "hp": 780,
  "description": "Throws a ball of energy that is another element every time. Any friend it falls on gets a random gift instead: health, a shield, strength, or speed for a tower.",
  "attack": {

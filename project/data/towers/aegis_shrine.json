@@ -9,7 +9,7 @@
  "icon": "art/icons/set/shield_gold.svg",
  "color": "#c8b0ff",
  "model": "tower_aegis_shrine",
- "cost": 680,
+ "cost": 170,
  "hp": 740,
  "description": "Every few seconds a pulse shields heroes, mercenaries and towers near it: 8% of their health, for 8 s.",
  "attack": {

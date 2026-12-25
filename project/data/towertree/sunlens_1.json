@@ -1,0 +1,24 @@
+{
+ "id": "sunlens_1",
+ "tree": "sunlens",
+ "name": "Flawless Glass",
+ "icon": "art/icons/set/lens.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_max",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "The ray can grow another 20% stronger per point.",
+ "branch": "sunlens_1"
+}

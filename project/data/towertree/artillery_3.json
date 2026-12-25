@@ -1,0 +1,28 @@
+{
+ "id": "artillery_3",
+ "tree": "artillery",
+ "name": "Short Fuse",
+ "icon": "art/icons/set/target.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "deadZone",
+   "mode": "add",
+   "perPoint": -0.1
+  }
+ ],
+ "description": "It can hit what is 0.1 m closer to it, per point.",
+ "requires": [
+  "artillery_1"
+ ],
+ "maxPoints": 15,
+ "branch": "artillery_1"
+}

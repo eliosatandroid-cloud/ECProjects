@@ -1,0 +1,28 @@
+{
+ "id": "cinder_gate_4",
+ "tree": "cinder_gate",
+ "name": "Long Burn",
+ "icon": "art/icons/set/clock.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 3,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "groundDuration",
+   "mode": "add",
+   "perPoint": 0.2
+  }
+ ],
+ "description": "The trail burns 0.2 s longer per point.",
+ "requires": [
+  "cinder_gate_2",
+  "cinder_gate_3"
+ ],
+ "branch": "cinder_gate_1"
+}

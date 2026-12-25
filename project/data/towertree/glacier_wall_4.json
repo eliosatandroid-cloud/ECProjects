@@ -1,0 +1,28 @@
+{
+ "id": "glacier_wall_4",
+ "tree": "glacier_wall",
+ "name": "Cold Breath",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 3,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "It freezes 4% further around per point.",
+ "requires": [
+  "glacier_wall_2",
+  "glacier_wall_3"
+ ],
+ "branch": "glacier_wall_1"
+}

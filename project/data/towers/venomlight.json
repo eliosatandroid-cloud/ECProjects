@@ -9,7 +9,7 @@
  "icon": "art/icons/set/crown.svg",
  "color": "#b8f06a",
  "model": "tower_venomlight",
- "cost": 600,
+ "cost": 150,
  "hp": 700,
  "description": "A field of sick light. In it, all arcane damage of heroes, mercenaries and towers is dealt once more as poison.",
  "attack": {
@@ -18,7 +18,8 @@
   "range": 5.5,
   "color": "#b0f060",
   "p": {
-   "gain": 1
+   "gain": 1,
+   "weak": 0
   }
  },
  "upgrades": {

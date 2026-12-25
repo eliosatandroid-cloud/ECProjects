@@ -1,0 +1,27 @@
+{
+ "id": "siege_ballista_3",
+ "tree": "siege_ballista",
+ "name": "Wide Crater",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The shock at the end reaches 4% further per point.",
+ "requires": [
+  "siege_ballista_1"
+ ],
+ "branch": "siege_ballista_1"
+}

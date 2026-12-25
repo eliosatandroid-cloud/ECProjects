@@ -40,9 +40,9 @@ export const holyFxMethods = {
     if (!EFFECTS.has(e.k)) return false; const w = this.world, P = e.pid && w.players.get(e.pid), h = P && P.hero, guest = w.remote;
     switch (e.k) {
       case 'crossPlant': {
-        if (guest && h) { h.cross = { mode: 'up', x: e.x, z: e.z, back: e.back }; w.armed(P, false, e.back, !!e.arm); h.drawnUntil = 0; }
-        const it = this.data.items[e.item], v = this.heroViewFor(P); (this.crosses || (this.crosses = new Map())).set(e.pid, { x: e.x, z: e.z, face: e.face, r: e.r, model: it ? this.lib.build(it.model) : null, t: 0, fly: false, spin: 0, glow: 1, back: e.back });
-        this.bareHands(P, v, e.back); const c = [1, 0.9, 0.6];
+        if (guest && h) { h.cross = { mode: 'up', x: e.x, z: e.z, slot: e.slot, busy: 0 }; w.armed(P, false, e.slot); h.drawnUntil = 0; }
+        const it = this.data.items[e.item], v = this.heroViewFor(P); (this.crosses || (this.crosses = new Map())).set(e.pid, { x: e.x, z: e.z, face: e.face, r: e.r, model: it ? this.lib.build(it.model) : null, t: 0, fly: false, spin: 0, glow: 1 });
+        this.dressHands(P, v); const c = [1, 0.9, 0.6];
         this.breathe(e.x, e.z, 2.6, c, 0.6); this.burst(e.x, 0.3, e.z, [0.8, 0.72, 0.55], 16, 4.5, 0.55, 0.2); this.cloud(e.x, 0.15, e.z, 4, 0.4, { speed: 2.6, r0: 0.1, r1: 0.24, dur: 0.8, c0: [1, 0.97, 0.88], c1: [0.85, 0.8, 0.75], from: 0.25 });
         Sfx.play('thunder', { x: e.x, z: e.z, vol: 0.45 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.9 }); this.shake = Math.max(this.shake, other ? 0.12 : 0.36); break;
       }
@@ -54,7 +54,7 @@ export const holyFxMethods = {
       }
       case 'crossFly': { if (guest && h && h.cross) { h.cross.mode = 'fly'; h.cross.speed = e.speed; } const C = this.crosses && this.crosses.get(e.pid); if (C) C.fly = true; this.recallPose(P); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); this.burst(e.x, 1, e.z, [1, 0.92, 0.7], 14, 3, 0.5, 0.15); break; }
       case 'crossHome': {
-        if (guest && h) { h.cross = null; w.armed(P, true); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.bare = null; this.putBack(P, v); if (v.act && v.act.recall) v.act = null; const F = !e.lost && !P.hero.dead && e.fling, a = this.data.animations[F ? (e.back ? 'cross_fling_back' : 'cross_fling') : e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; if (F) { if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], 1.2); v.fling = { from: this.time + F.at, until: this.time + F.at + F.spin, r: F.r, far: F.far, face: e.face || 0, other }; } } // v51: its weight throws her back a little
+        if (guest && h) { h.cross = null; w.armed(P, true, e.slot); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; const F = !e.lost && !P.hero.dead && e.fling, a = this.data.animations[F ? (e.back ? 'cross_fling_back' : 'cross_fling') : e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; if (F) { if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], 1.2); v.fling = { from: this.time + F.at, until: this.time + F.at + F.spin, r: F.r, far: F.far, face: e.face || 0, other }; } } // v51: its weight throws her back a little
         if (!e.lost) this.catchBoom(e, other); break;
       }
       case 'holyNova': {
@@ -120,10 +120,10 @@ export const holyFxMethods = {
     Sfx.play(e.sound || 'thud', { x: e.x, z: e.z, vol: (e.heavy === 'chop' ? 0.85 : 0.6) * (other ? 0.6 : 1) });
   },
 
-  /** Her hands (or her back) without the cross. */
-  bareHands(P, v, back) {
-    const eq = P.equip || {}, D = this.data; v.bare = back ? 'back' : 'hands'; v.drawn = 0;
-    this.lib.attachItem(v.model, 'mainHand', D.items[eq.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[eq.offHand] || null); this.lib.attachItem(v.model, 'quiver', back ? null : D.items[eq.quiver] || null); v.eqInfo = equipInfo(D, { mainHand: eq.mainHand || null, offHand: eq.offHand }); // (v54: eq.mainHand: what came from her back)
+  /** What the hero holds now, with one or two weapons out, or all of them home again (P.equip knows). */
+  dressHands(P, v) {
+    const eq = P.equip || {}, D = this.data; v.drawn = 0; for (const k of ['mainHand', 'offHand', 'quiver']) this.lib.attachItem(v.model, k, D.items[eq[k]] || null);
+    v.eqInfo = equipInfo(D, P.out ? { mainHand: eq.mainHand || null, offHand: eq.offHand } : eq);
   },
   /** An arm stretched out towards the cross, until it is there. */
   recallPose(P) { const v = P && this.heroViewFor(P), a = this.data.animations.cross_recall; if (v && a) v.act = { anim: a, t: 0, dur: 0.5, hold: true, recall: true }; },
@@ -137,7 +137,7 @@ export const holyFxMethods = {
       if (h.pureView > w.t && Math.random() < dt * 9 * k) { const a = this.time * 3 + Math.random() * 0.5; this.emit(h.x + Math.cos(a) * 0.55, 0.3 + Math.random() * 1.4, h.z + Math.sin(a) * 0.55, 0, 0.6, 0, 0.6, 0.09, [0.85, 0.97, 1], 0); }
     }
     for (const [pid, C] of this.crosses || []) {
-      const P = w.players.get(pid), R = P && P.hero.cross; if (!R) { this.crosses.delete(pid); const v = P && this.heroViews.get(pid); if (v && v.bare) { v.bare = null; this.putBack(P, v); } continue; }
+      const P = w.players.get(pid), R = P && P.hero.cross; if (!R) { this.crosses.delete(pid); const v = P && this.heroViews.get(pid); if (v) this.dressHands(P, v); continue; }
       C.t += dt; C.glow = Math.max(0, C.glow - dt * 1.4);
       if (w.remote && R.mode === 'fly') { const dx = P.hero.x - R.x, dz = P.hero.z - R.z, d = Math.hypot(dx, dz), s = (R.speed || 16) * dt; if (d > s + 0.3) { R.x += (dx / d) * s; R.z += (dz / d) * s; } }
       C.x = R.x; C.z = R.z; C.fly = R.mode === 'fly';

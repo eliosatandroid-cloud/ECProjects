@@ -1,0 +1,28 @@
+{
+ "id": "pr_stone",
+ "tree": "prestige",
+ "name": "Tempered Stone",
+ "icon": "art/icons/set/shield.svg",
+ "pos": [
+  8,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "resistAll",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+2% resistance to every damage type per point (resistances stop at 90%).",
+ "requires": [
+  "pr_frame"
+ ],
+ "maxPoints": 20,
+ "branch": "pr_frame"
+}

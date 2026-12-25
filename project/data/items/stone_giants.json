@@ -1,0 +1,20 @@
+{
+ "id": "stone_giants",
+ "name": "Stone of Giants",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_giants",
+ "mapStone": {
+  "heroHp": 0.2,
+  "gem": 0.001,
+  "color": "#ff6b5a"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "Monsters have 20% more health for every hero in play. Every monster has a 0.1% chance of an extra random gem. Any number of these can work at once."
+}

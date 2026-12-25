@@ -1,0 +1,24 @@
+{
+ "id": "plague_catapult_1",
+ "tree": "plague_catapult",
+ "name": "Rotten Load",
+ "icon": "art/icons/set/toxic.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_pool",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "The puddles are 8% stronger per point.",
+ "branch": "plague_catapult_1"
+}

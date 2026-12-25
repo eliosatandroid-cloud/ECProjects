@@ -1,0 +1,28 @@
+{
+ "id": "falconers_lodge_3",
+ "tree": "falconers_lodge",
+ "name": "Hunter's Eye",
+ "icon": "art/icons/set/eye.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_low",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "It finishes off monsters with 1% more health left, per point.",
+ "requires": [
+  "falconers_lodge_1"
+ ],
+ "maxPoints": 20,
+ "branch": "falconers_lodge_1"
+}

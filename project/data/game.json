@@ -132,9 +132,14 @@
     "evolutionGate": 20,
     "buildRange": 12,
     "prestige": {
-      "_readme": "v63: prestige towers (data/towers/*.json with \"prestige\": [parent, parent]). gems: how many must be spent in the trees of EACH parent. share: how much of each parent's tree counts for it (0.5: the middle of the two); the All towers tree counts in full.",
+      "_readme": "v63: prestige towers (data/towers/*.json with \"prestige\": [parent, parent]). gems: how many must be spent in the trees of EACH parent. share: how much of each parent's tree counts for it (0.5: the middle of the two); the All towers tree counts in full. v64: price: a prestige tower costs as much as both its parents together, times this. creep: how much dearer every point in its own tree makes it (to build, to upgrade).",
       "gems": 50,
-      "share": 0.5
+      "share": 0.5,
+      "price": 1,
+      "creep": {
+        "build": 0.02,
+        "upgrade": 0.01
+      }
     }
   },
   "pathing": {
@@ -535,7 +540,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.63.0",
+  "version": "0.64.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -634,6 +639,19 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.64.0",
+      "title": "Map Stones",
+      "notes": [
+        "Bosses always drop a map stone. Before a battle you can put stones in: five kinds, each makes the battle harder and pays with more gems.",
+        "Each of the 36 prestige towers has a skill tree of its own: tap a tower to open it, the Close tab slides it back to the side.",
+        "A prestige tower now costs as much as both its parents together. Every point in its own tree makes it dearer; one branch makes it cheaper.",
+        "Nun: while she rams the heavy cross into the ground she cannot attack or use skills. With two heavy crosses, Sanctuary and Hurl Weapon now work side by side.",
+        "A pointer shows where your thrown weapon lies, and the buttons of Sanctuary and Hurl Weapon show the call-back sign while the weapon is out.",
+        "The tabs of the Towers page can be pushed sideways.",
+        "Co-op: both players need this version."
+      ]
+    },
     {
       "version": "0.63.0",
       "title": "Prestige Towers",
@@ -1425,7 +1443,7 @@
     }
   },
   "itemDrops": {
-    "_readme": "Bosses can drop one item for each player: chance = bossBase + perDifficulty x (difficulty - 1) + perWave x wave. The item is any item with minDropLevel up to wave + 2 x difficulty (items with \"dropWeight\": 0 never drop).",
+    "_readme": "Bosses can drop one item for each player: chance = bossBase + perDifficulty x (difficulty - 1) + perWave x wave. The item is any item with minDropLevel up to wave + 2 x difficulty (items with \"dropWeight\": 0 never drop). v64: every boss of a wave also drops one map stone for each player (js/mapstones.js, data/items/stone_*.json).",
     "bossBase": 0.3,
     "perDifficulty": 0.01,
     "perWave": 0.01

@@ -1,0 +1,27 @@
+{
+ "id": "snaring_3",
+ "tree": "snaring",
+ "name": "Thorn Whips",
+ "icon": "art/icons/set/web.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "gainPoisonPhysical",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "5% of its poison damage is dealt once more as physical damage, per point.",
+ "requires": [
+  "snaring_1"
+ ],
+ "branch": "snaring_1"
+}

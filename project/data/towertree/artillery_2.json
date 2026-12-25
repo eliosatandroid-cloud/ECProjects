@@ -1,0 +1,27 @@
+{
+ "id": "artillery_2",
+ "tree": "artillery",
+ "name": "Carpet of Fire",
+ "icon": "art/icons/set/flame.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "m_r",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "The arrows fall over a 4% wider spot per point.",
+ "requires": [
+  "artillery_1"
+ ],
+ "branch": "artillery_1"
+}

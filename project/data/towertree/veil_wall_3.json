@@ -1,0 +1,28 @@
+{
+ "id": "veil_wall_3",
+ "tree": "veil_wall",
+ "name": "Living Light",
+ "icon": "art/icons/set/spark.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "regenCombat",
+   "mode": "add",
+   "perPoint": 0.003
+  }
+ ],
+ "description": "It mends itself by 0.3% of its health a second, also in battle, per point.",
+ "requires": [
+  "veil_wall_1"
+ ],
+ "maxPoints": 20,
+ "branch": "veil_wall_1"
+}

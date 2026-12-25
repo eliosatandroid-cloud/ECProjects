@@ -9,7 +9,7 @@
  "icon": "art/icons/set/sun.svg",
  "color": "#ffd23c",
  "model": "tower_sunlens",
- "cost": 620,
+ "cost": 155,
  "hp": 680,
  "description": "A ray of light that grows hotter the longer it stays on one monster: up to five times as strong. The answer to bosses.",
  "attack": {

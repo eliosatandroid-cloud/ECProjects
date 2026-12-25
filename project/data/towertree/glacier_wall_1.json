@@ -1,0 +1,25 @@
+{
+ "id": "glacier_wall_1",
+ "tree": "glacier_wall",
+ "name": "Bitter End",
+ "icon": "art/icons/set/frozen.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_freeze",
+   "mode": "add",
+   "perPoint": 0.08
+  }
+ ],
+ "description": "It freezes 0.08 s longer per point.",
+ "maxPoints": 25,
+ "branch": "glacier_wall_1"
+}

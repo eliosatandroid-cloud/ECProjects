@@ -6,6 +6,7 @@ import json, os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 I = lambda n: f'art/icons/set/{n}.svg'
 C = {'arrow': '#d9c08a', 'rock': '#b8a58a', 'fire': '#ff7a2a', 'poison': '#7dff4d', 'arcane': '#b36bff', 'lightning': '#fff36b', 'ice': '#8fd8ff', 'healer': '#5fe08a', 'wall': '#a89f90'}
+BASE = {t: json.load(open(os.path.join(D, 'towers', t + '.json')))['cost'] for t in C}
 T = {}; ORDER = ['arrow', 'rock', 'fire', 'poison', 'arcane', 'lightning', 'ice', 'healer', 'wall']
 UPN = {'damage': 'Damage', 'range': 'Range', 'rate': 'Firing rate', 'power': 'Power', 'hp': 'Thickness'}
 def up(k, cost, name=None):
@@ -14,8 +15,9 @@ def up(k, cost, name=None):
 def sp(id_, name, icon, desc, cost=3, growth=1.5, **eff): return {'id': id_, 'name': name, 'icon': I(icon), 'description': desc, 'cost': {'base': cost, 'growth': growth}, 'effects': {k: v for k, v in eff.items() if k != 'max'}, **({'max': eff['max']} if 'max' in eff else {})}
 def tower(id_, name, pair, cost, hp, icon, color, desc, attack, ups, specials, show=(), power=None, **k):
     a, b = pair; n = sum(9 - i - 1 for i in range(ORDER.index(a))) + ORDER.index(b) - ORDER.index(a)
-    T[id_] = {'id': id_, 'order': 100 + n, 'prestige': [a, b], 'name': name, 'icon': I(icon), 'color': color, 'model': 'tower_' + id_, 'cost': cost, 'hp': hp, **k, 'description': desc, 'attack': attack, **({'power': power} if power else {}),
-              'upgrades': {u: up(u, cost) for u in ups}, 'specials': specials, 'show': [dict(zip(('name', 'key', 'unit', 'by'), s)) for s in show]}
+    price = BASE[a] + BASE[b] # v64: as much as both its parents together (the game works it out from their prices of the moment; here it only shows)
+    T[id_] = {'id': id_, 'order': 100 + n, 'prestige': [a, b], 'name': name, 'icon': I(icon), 'color': color, 'model': 'tower_' + id_, 'cost': price, 'hp': hp, **k, 'description': desc, 'attack': attack, **({'power': power} if power else {}),
+              'upgrades': {u: up(u, cost) for u in ups}, 'specials': specials, 'show': [dict(zip(('name', 'key', 'unit', 'by', 'most'), s)) for s in show]}
 def shoots(type_, way, dt, dmg, rate, rng, color, sound, p, crit=.07, **k): return {'type': type_, 'way': way, 'damage': dmg, 'damageType': dt, 'rate': rate, 'range': rng, 'critChance': crit, 'critMultiplier': 1.6, 'sound': sound, 'hitSound': 'hit', 'color': color, 'p': p, **k}
 def field(way, rng, color, p, **k): return {'type': 'field', 'way': way, 'range': rng, 'color': color, 'p': p, **k}
 AL = lambda t, s: {'type': t, 'share': s}
@@ -112,7 +114,7 @@ tower('blazing_palisade', 'Blazing Palisade', ('fire', 'wall'), 320, 1250, 'logs
 
 # ------------------------------------------------------------------ Venom Tower and ...
 tower('venomlight', 'Venomlight Spire', ('poison', 'arcane'), 600, 700, 'crown', '#b8f06a', 'A field of sick light. In it, all arcane damage of heroes, mercenaries and towers is dealt once more as poison.',
-    field('venomlight', 5.5, '#b0f060', {'gain': 1}), ('power', 'range'),
+    field('venomlight', 5.5, '#b0f060', {'gain': 1, 'weak': 0}), ('power', 'range'),
     [sp('purer', 'Purer Venom', 'flask', 'Another 10% of the arcane damage is dealt as poison, per rank.', p_gain=.1), sp('reach', 'Longer Light', 'range', 'Raises the limit of the Range bonus by +25% per rank.', cost=2, growth=1.6, rangeCap=.25)],
     [('Arcane as poison', 'gain', '%', 'power')])
 tower('blightbolt', 'Blightbolt Tower', ('poison', 'lightning'), 620, 700, 'venom_drop', '#8aff70', 'A burst of green lightning strikes everyone in front of it. Whoever is hit is always weakened and hits for less.',
@@ -124,7 +126,7 @@ tower('acid_rain', 'Acid Rain Tower', ('poison', 'ice'), 500, 680, 'rain', '#a8e
     [sp('long_rain', 'Steady Rain', 'clock', 'The rain falls 0.7 s longer per rank.', p_last=.7), sp('wide_cloud', 'Wider Cloud', 'cloud', 'The cloud is 12% wider per rank.', m_r=.12)],
     [('Rains for', 'last', 's'), ('Area', 'r', 'm', 'aoe')])
 tower('blood_garden', 'Blood Garden', ('poison', 'healer'), 640, 740, 'leaf', '#ff7a8a', 'Part of all poison damage in its range comes back as health for towers, heroes and mercenaries near it.',
-    field('garden', 6.5, '#ff8a9a', {'share': .14}), ('power', 'range'),
+    field('garden', 6.5, '#ff8a9a', {'share': .14, 'rot': 0}), ('power', 'range'),
     [sp('rich_soil', 'Rich Soil', 'sprout', '15% more health from the poison per rank.', m_share=.15), sp('reach', 'Long Roots', 'range', 'Raises the limit of the Range bonus by +25% per rank.', cost=2, growth=1.6, rangeCap=.25)],
     [('Poison turned to health', 'share', '%', 'power')])
 tower('miasma_wall', 'Miasma Wall', ('poison', 'wall'), 320, 1500, 'toxic', '#9ac850', 'A wall full of foul air. When it is hit, a cloud of poison pours out. It needs 7 s to fill up again.',
@@ -168,7 +170,7 @@ tower('tesla_fence', 'Tesla Fence', ('lightning', 'wall'), 340, 1300, 'plug', '#
 tower('frost_sanctum', 'Frost Sanctum', ('ice', 'healer'), 580, 740, 'frozen', '#c0f0ff', 'When a tower in its range would fall, ice closes round it instead: nothing can hurt it for 3 s, and it comes back at half health. The same tower can be saved again after 75 s. It cannot save itself.',
     field('sanctum', 6, '#c0f0ff', {'back': .5, 'ice': 3, 'again': 75}), ('range',),
     [sp('kind_ice', 'Kind Ice', 'heart', 'Saved towers come back with 5% more health per rank (90% at most).', p_back=.05, max=8), sp('second_winter', 'Second Winter', 'clock', 'A tower can be saved again 8% sooner per rank.', m_again=-.08, max=9)],
-    [('Comes back with', 'back', '%'), ('Again after', 'again', 's')])
+    [('Comes back with', 'back', '%', 'power', .9), ('Again after', 'again', 's')])
 tower('glacier_wall', 'Glacier Wall', ('ice', 'wall'), 300, 1400, 'ice', '#a8e4ff', 'When this wall breaks, it freezes everything around it. After 12 s it grows back at half health, if its place is free.',
     None, ('damage', 'hp'),
     [sp('deep_cold', 'Deep Cold', 'frozen', 'It freezes 0.25 s longer per rank.', p_freeze=.25), sp('spring', 'Living Ice', 'sprout', 'It grows back 8% sooner and with 4% more health per rank.', m_regrow=-.08, p_back=.04, max=9)],

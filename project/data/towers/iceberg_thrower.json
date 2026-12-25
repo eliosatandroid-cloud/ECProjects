@@ -9,7 +9,7 @@
  "icon": "art/icons/set/mountain.svg",
  "color": "#b0e4ff",
  "model": "tower_iceberg_thrower",
- "cost": 480,
+ "cost": 120,
  "hp": 780,
  "description": "Slowly throws a huge block of ice. It stays stuck in the ground for a while: nobody walks through it and no shot flies through it. The stronger the tower, the tougher the ice. Three blocks at most.",
  "attack": {

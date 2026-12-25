@@ -1,0 +1,52 @@
+/* v64: map stones. Bosses drop them; before a battle the player may put some in, and they change that one battle, then they are gone.
+ * Each stone is an item (data/items/stone_*.json, written by tools/gen_mapstones.py) with "mapStone": what it does, and "most": how many can work at once (left out: no limit).
+ * "rest": time between waves, times this. "heroHp": more monster health for every hero in play. "boss": an extra boss (1 stone: every 5th wave, 2: every 3rd, 3: every 2nd, 4: every wave).
+ * "shooters": only monsters that shoot. "shy": monsters leave heroes alone. "gem": the chance of an extra random gem from every monster. Everything else adds up. */
+import { ensureInventory, discardItem, saveProfile } from './profile.js';
+
+const EVERY = [0, 5, 3, 2, 1]; // extra bosses: how many stones -> every how many waves
+
+/** The stones in this hero's bag: [{ it, base }]. */
+export function stonesIn(data, profile) { return ensureInventory(data, profile).bag.map((it) => ({ it, base: data.items[it.base] })).filter((q) => q.base && q.base.mapStone); }
+/** What a set of stones does together. ids: item ids, one for each stone. */
+export function stoneSum(data, ids) {
+  const S = { rest: 1, heroHp: 0, boss: 0, shooters: false, shy: false, gem: 0 };
+  for (const id of ids || []) { const m = (data.items[id] || {}).mapStone; if (!m) continue; if (m.rest) S.rest *= m.rest; S.heroHp += m.heroHp || 0; S.boss += m.boss || 0; S.shooters = S.shooters || !!m.shooters; S.shy = S.shy || !!m.shy; S.gem += m.gem || 0; }
+  S.every = EVERY[Math.min(4, S.boss)]; return S;
+}
+/** The stones are used up (picked: their uids in the bag; more than can work at once stay there). Returns what the battle needs: { ids, areas: where the extra bosses may come from }, or null. */
+export function useStones(data, profile, picked) {
+  const ids = [], n = {}; for (const { it, base } of stonesIn(data, profile)) { if (!(picked || []).includes(it.uid)) continue; n[base.id] = (n[base.id] || 0) + 1; if (n[base.id] > (base.mapStone.most || 1e9)) continue; ids.push(base.id); discardItem(data, profile, it.uid); }
+  if (!ids.length) return null; saveProfile(profile);
+  return { ids, areas: [...new Set(Object.entries(profile.cleared || {}).filter(([, w]) => w > 0).map(([k]) => k.split(/[~:]/)[0]))].filter((id) => ((data.regions[id] || {}).bosses || []).length) };
+}
+/** One stone, any of them ("weight" in "mapStone" makes one rarer or more common). */
+export function rollStone(data) { const L = Object.values(data.items).filter((b) => b.mapStone); let u = Math.random() * L.reduce((a, b) => a + (b.mapStone.weight || 1), 0); for (const b of L) if ((u -= b.mapStone.weight || 1) <= 0) return b.id; return L.length ? L[0].id : null; }
+
+const shoots = (m) => !!m && (m.attack || {}).type === 'projectile';
+
+/** Methods of the World (js/world.js). */
+export const stoneMethods = {
+  /** Called once, before the first wave. */
+  setStones(o) {
+    this.stones = (o && o.ids) || []; this.stoneAreas = (o && o.areas) || []; const S = this.stoneFx = stoneSum(this.data, this.stones); this.breakMult *= S.rest; if (!S.shooters) return;
+    const D = this.data.monsters, R = this.region, L = (R.monsters || []).filter((m) => shoots(D[m.type])), from = (m) => m.minWave || D[m.type].minWave || 0, first = Math.min(...L.map(from));
+    if (L.length) this.region = { ...R, monsters: L.map((m) => ({ ...m, minWave: from(m) <= first ? 0.5 : from(m) })) }; // (the first of them come at once)
+  },
+  /** May this kind of monster come? */
+  stoneLets(type) { return !this.stoneFx.shooters || shoots(this.data.monsters[type]); },
+  /** Everybody's health: more for every hero in play. */
+  stoneHp() { return 1 + this.stoneFx.heroHp * this.players.size; },
+  /** The extra boss of this wave, if one is due: out of an area that the player has cleared. */
+  stoneBoss(w) {
+    const n = this.stoneFx.every; if (!n || w % n) return null; const A = this.stoneAreas.length ? this.stoneAreas : [this.region.id], L = ((this.data.regions[A[Math.floor(Math.random() * A.length)]] || {}).bosses || []).filter((id) => this.data.monsters[id]);
+    return L.length ? { type: L[Math.floor(Math.random() * L.length)], boss: true, extra: true } : null;
+  },
+  /** A monster fell: what the stones add. */
+  stoneDrops(e) {
+    for (const P of this.players.values()) {
+      const n = (e.extra ? 1 : 0) + this.rollCount(this.stoneFx.gem); for (let i = 0; i < n; i++) this.addDrop(this.pickGem(), 1, e.x, e.z, P.pid);
+      if (e.boss && !e.extra) { const id = rollStone(this.data); if (id) { (P.run.items = P.run.items || []).push(id); this.emit({ k: 'itemDrop', pid: P.pid, item: id, x: e.x, z: e.z }); } }
+    }
+  },
+};

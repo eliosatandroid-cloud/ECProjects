@@ -9,7 +9,7 @@
  "icon": "art/icons/set/leaf.svg",
  "color": "#ff7a8a",
  "model": "tower_blood_garden",
- "cost": 640,
+ "cost": 160,
  "hp": 740,
  "description": "Part of all poison damage in its range comes back as health for towers, heroes and mercenaries near it.",
  "attack": {
@@ -18,7 +18,8 @@
   "range": 6.5,
   "color": "#ff8a9a",
   "p": {
-   "share": 0.14
+   "share": 0.14,
+   "rot": 0
   }
  },
  "upgrades": {

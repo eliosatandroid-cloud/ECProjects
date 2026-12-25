@@ -228,7 +228,8 @@ export function canLearn(data, profile, treeKey, node) {
   const rank = ranks[node.id] || 0;
   const cost = nodeCost(node, rank), gem = node.cost.gem;
   if (rank >= maxOf(node)) return { ok: false, reason: $x('Maxed'), cost, gem };
-  const table = treeKey === 'hero' ? data.skilltree : data.towertree;
+  const table = treeKey === 'hero' ? data.skilltree : data.towertree, whose = treeKey === 'towers' && data.towers[node.tree];
+  if (whose && whose.prestige && !prestigeOpen(data, profile, whose)) return { ok: false, reason: $x('First unlock this tower: {0} gems in the tree of each of its two parents', prestigeNeed(data)), cost, gem, gate: true }; // v64
   if (treeKey === 'towers' && node.evolution) {
     const need = evolutionGate(data), have = primaryPoints(data, profile, node.tree);
     if (have < need) return { ok: false, reason: $x('Opens at {0} points in the {1} tree ({2}/{3})', need, towerName(data, node.tree), have, need), cost, gem, gate: true };
@@ -513,7 +514,7 @@ export function rollItem(data, level, opts = {}) {
   const b = opts.base ? data.items[opts.base] : pickW(Object.values(data.items).filter((x) => (x.minDropLevel || 1) <= lvl && !x.noDrop), (x) => x.dropWeight || 10);
   if (!b) return null;
   const it = { uid: '', base: b.id, ilvl: lvl, mods: [] };
-  if (!opts.plain) {
+  if (!opts.plain && !b.mapStone) {
     gemsToMods(data, it, rollGems(data, diff), lvl);
     if (!it.mods.length && diff > (D.sureAbove === undefined ? 5 : D.sureAbove)) { const can = gemKinds(data).filter((g) => modPool(data, it, g, lvl).length); if (can.length) gemsToMods(data, it, { [can[Math.floor(Math.random() * can.length)]]: 1 }, lvl); }
   }
@@ -1020,24 +1021,31 @@ export function treeGems(data, profile, towerId) {
 export const prestigeNeed = (data) => ((data.game.towers || {}).prestige || {}).gems || 50;
 /** May this player build it? Ordinary towers: always. */
 export function prestigeOpen(data, profile, def) { return !def.prestige || !!(profile.settings || {}).unlockAll || def.prestige.every((id) => treeGems(data, profile, id) >= prestigeNeed(data)); }
+/** What it costs to build one. v64: a prestige tower costs as much as both its parents cost this player (game.json towers.prestige.price: times this), and its own tree makes that more or less. */
+export function towerPrice(data, profile, def) {
+  const two = def.prestige, m = towerTreeMods(data, profile, def.id, !!two), base = two ? two.reduce((a, id) => a + towerPrice(data, profile, data.towers[id]), 0) * (((data.game.towers || {}).prestige || {}).price ?? 1) : def.cost;
+  return Math.max(1, Math.round(base * factor(m.mult.buildCost) * (1 + (m.add.buildCostPct || 0)) + (m.add.buildCostFlat || 0)));
+}
 /** Everything this player can build, in the order of the building panel. */
 export function buildList(data, profile) { return Object.values(data.towers).filter((t) => !t.hidden && prestigeOpen(data, profile, t)).sort((a, b) => (a.order || 0) - (b.order || 0)); }
 
 /** Permanent tower bonuses from the tower trees: { add: {...}, mult: {...}, evo } for one tower type. */
-export function towerTreeMods(data, profile, towerId) {
-  const two = (data.towers[towerId] || {}).prestige;
+/** own: only the tree of this very tower, without what it learns from others (v64). */
+export function towerTreeMods(data, profile, towerId, own) {
+  const two = !own && (data.towers[towerId] || {}).prestige;
   if (two) { // v63: a prestige tower learns from both its parents: a share of each (game.json towers.prestige.share); the "All towers" tree counts in full
     const k = ((data.game.towers || {}).prestige || {}).share || 0.5, all = towerTreeMods(data, profile, ''), out = { add: { ...all.add }, mult: { ...all.mult }, evo: 0 };
     for (const id of two) { const m = towerTreeMods(data, profile, id); for (const part of ['add', 'mult']) for (const [s, v] of Object.entries(m[part])) out[part][s] = (out[part][s] || 0) + (v - (all[part][s] || 0)) * k; out.evo += m.evo * k; }
-    out.evo = Math.round(out.evo); return out;
+    const me = towerTreeMods(data, profile, towerId, true); for (const part of ['add', 'mult']) for (const [s, v] of Object.entries(me[part])) out[part][s] = (out[part][s] || 0) + v; // v64: and all of its own tree
+    out.evo = Math.round(out.evo + me.evo); return out;
   }
   const add = {}, mult = {};
   let evo = 0;
   const open = primaryPoints(data, profile, towerId) >= evolutionGate(data); // evolution points only count while the gate is met
   for (const [id, rank] of Object.entries(profile.towers || {})) {
     const n = data.towertree[id];
-    if (!n || !(rank > 0) || (n.tree !== 'all' && n.tree !== towerId)) continue;
-    if (n.evolution) { if (!open) continue; evo += rank; }
+    if (!n || !(rank > 0) || (n.tree !== towerId && (own || n.tree !== 'all'))) continue;
+    if (n.evolution) { if (!open) continue; evo += rank; } else if (own) evo += rank * 0.5;
     for (const e of n.effects || []) {
       if (e.mode === 'mult') mult[e.stat] = (mult[e.stat] || 0) + e.perPoint * rank;
       else add[e.stat] = (add[e.stat] || 0) + e.perPoint * rank;

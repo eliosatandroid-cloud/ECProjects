@@ -9,7 +9,7 @@
  "icon": "art/icons/set/spear.svg",
  "color": "#e8c98a",
  "model": "tower_siege_ballista",
- "cost": 460,
+ "cost": 115,
  "hp": 800,
  "description": "One giant bolt pins the biggest monster in range to the ground, goes on through everything behind it, and shakes the ground where it stops.",
  "attack": {

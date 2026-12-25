@@ -1,0 +1,29 @@
+{
+ "id": "pr_sight",
+ "tree": "prestige",
+ "name": "Watchman",
+ "icon": "art/icons/set/scope.svg",
+ "pos": [
+  5,
+  1
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 2,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "range",
+   "mode": "mult",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% range per point.",
+ "requires": [
+  "pr_works",
+  "pr_field"
+ ],
+ "branch": "pr_works",
+ "needs": "range"
+}

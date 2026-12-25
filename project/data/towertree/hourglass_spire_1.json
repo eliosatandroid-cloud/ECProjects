@@ -1,0 +1,25 @@
+{
+ "id": "hourglass_spire_1",
+ "tree": "hourglass_spire",
+ "name": "Slow Sand",
+ "icon": "art/icons/set/hourglass.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "p_slow",
+   "mode": "add",
+   "perPoint": 0.01
+  }
+ ],
+ "description": "Time runs another 1% slower per point (75% at most).",
+ "maxPoints": 30,
+ "branch": "hourglass_spire_1"
+}

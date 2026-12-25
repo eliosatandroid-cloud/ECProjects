@@ -9,7 +9,7 @@
  "icon": "art/icons/set/logs.svg",
  "color": "#ff9040",
  "model": "tower_blazing_palisade",
- "cost": 320,
+ "cost": 95,
  "hp": 1250,
  "wall": true,
  "description": "A wooden wall soaked in oil. When it is attacked it catches fire for 5 s and burns everyone around it. After that it needs 8 s to soak again.",

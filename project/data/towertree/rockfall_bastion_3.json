@@ -1,0 +1,27 @@
+{
+ "id": "rockfall_bastion_3",
+ "tree": "rockfall_bastion",
+ "name": "Spiked Wall",
+ "icon": "art/icons/set/thorn.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 2,
+  "growth": 1.4
+ },
+ "effects": [
+  {
+   "stat": "reflect",
+   "mode": "add",
+   "perPoint": 0.04
+  }
+ ],
+ "description": "4% of the damage of melee blows goes back to whoever struck it, per point.",
+ "requires": [
+  "rockfall_bastion_1"
+ ],
+ "branch": "rockfall_bastion_1"
+}
