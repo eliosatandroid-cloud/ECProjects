@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_crimson_guard_heal",
+ "merc": "battlewitch",
+ "branch": "crimson_guard",
+ "name": "Blood Toll",
+ "icon": "art/icons/set/blood.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "mskill_crimson_guard_heal",
+   "mode": "add",
+   "perPoint": 1
+  }
+ ],
+ "description": "Crimson Guard: each blow she blocks gives 1 health more per point (no limit).",
+ "skill": "crimson_guard"
+}

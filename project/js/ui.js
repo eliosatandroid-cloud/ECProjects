@@ -1279,7 +1279,7 @@ export class UI {
     const cards = types.map((t) => `<div class="merc-card${t.id === sel ? ' mine' : ''}" data-mt="${t.id}"><b>${iconHtml(t.icon, '')} ${esc(t.name)} <small class="muted">${esc(t.title || '')}</small></b>${t.id === sel ? '<div class="preview-box" id="tav-preview"></div>' : ''}<div class="desc">${esc(t.description || '')}</div><div class="muted">${$t('Uses: {0} · starts with {1}', esc((t.weapons || []).map((k) => $t(k)).join(', ')), esc((t.startItems || []).map((x) => (D.items[x] || {}).name || x).join(', ')))}</div>${t.id === sel ? `<button class="btn primary" id="tav-hire"${(P.gold || 0) < price ? ' disabled' : ''}>${$t('Hire for 🪙{0}', price)}</button>` : ''}</div>`).join('');
     $('tavern-body').innerHTML = `<div class="trade-col"><h3>${$t('Your mercenary')}</h3>${mine}<h3>${$t('For hire')}</h3><div class="merc-cards">${cards}</div></div>`;
     $('tavern-body').querySelectorAll('[data-mt]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; this.tavSel = el.dataset.mt; this.renderTavern(); }));
-    const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model);
+    const td = D.mercenaries[sel]; if (td && $('tav-preview')) this.game.preview.show($('tav-preview'), 'model', td.model, Object.fromEntries((td.startItems || []).map((x) => [(D.items[x] || {}).slot, x]).filter(([k]) => k === 'mainHand' || k === 'offHand')));
     const hb = $('tav-hire'); if (hb) hb.addEventListener('click', () => {
       if ((P.gold || 0) < price) return;
       if (P.merc && !confirm($t('Send {0} away and hire a new {1}? Their gear goes back to your bag, but every gem spent on their skill tree is lost.', P.merc.name, td.name.toLowerCase()))) return;
@@ -1314,7 +1314,7 @@ export class UI {
     if (!def) { col.innerHTML = ''; view.innerHTML = ''; info.innerHTML = `<div class="muted">${$t('No mercenary yet. Hire one at the 🍺 Tavern in Haven.')}</div>`; return; }
     const nodes = mercNodes(D, P), skills = mercSkillList(D, P);
     const branches = [{ id: 'general', name: $t('General'), icon: pic('star'), sub: $t('Health, armour, speed') }, { id: 'basic', name: def.basic.name, icon: def.basic.icon, sub: $t('Basic attack') },
-      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? $t('Song') : k.kind === 'bless' ? $t('Blessing') : k.kind === 'heal' ? $t('Heal') : $t('Skill'), emp: k.empowered })),
+      ...skills.map((k) => ({ id: k.key, name: k.name, icon: k.icon, sub: k.kind === 'song' ? $t('Song') : k.kind === 'bless' ? $t('Blessing') : k.kind === 'heal' ? $t('Heal') : k.kind === 'guard' ? $t('Stance') : $t('Skill'), emp: k.empowered })),
       ...M.elements.map((el) => ({ id: 'el_' + el, name: typeName(D, el), icon: typeIconRaw(D, el) || '✦', sub: $t('Damage type') }))];
     if (!branches.some((b) => b.id === this.mercBranch)) this.mercBranch = 'general';
     const pts = (b) => mercBranchPoints(D, M, b);
@@ -1347,10 +1347,10 @@ export class UI {
       const emp = (k.spec.empower || {});
       ih += `<div class="form-card"><b>${iconHtml(k.icon, '')} ${esc(k.name)}</b>${k.empowered ? ` <span class="using-tag">${$t('🌟 Empowered')}</span>` : ''}<div class="desc">${esc(k.description || '')}</div>` +
         (!k.empowered && emp.name ? `<div class="muted">${$t('🌟 With 12 points in this branch: becomes')} <b>${esc(emp.name)}</b>: ${esc(emp.description || '')}</div>` : '') +
-        (k.sk ? `<div class="muted">${$t('{0} · {1} base damage · {2}s recharge', esc($t(k.sk.damageType || 'physical')), k.sk.damage || 0, k.sk.cooldown)}</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
+        (k.sk ? `<div class="muted">${k.sk.charges ? $t('{0} · {1} base damage · {2} uses, back after her stance', esc($t(k.sk.damageType || 'physical')), k.sk.damage || 0, k.sk.charges) : $t('{0} · {1} base damage · {2}s recharge', esc($t(k.sk.damageType || 'physical')), k.sk.damage || 0, k.sk.cooldown)}</div>` + this.skillTagsHtml(k.sk) : '') + '</div>';
     } else if (this.mercBranch === 'basic') ih += `<div class="form-card"><b>${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</b><div class="desc">${esc(def.basic.description || '')}</div></div>`;
     else if (this.mercBranch.startsWith('el_')) { const el = this.mercBranch.slice(3); ih += `<div class="form-card"><b>${$t('{0} {1} damage', typeIcon(D, el), esc(typeName(D, el)))}</b><div class="desc">${$t('{0} has a gift for {1}: points here add {2} damage to the basic attack and to every skill, like your own element branches.', esc(M.name), esc(typeName(D, el).toLowerCase()), esc(typeName(D, el).toLowerCase()))}</div></div>`; }
-    else ih += `<div class="form-card"><b>${$t('{0} knows', esc(M.name))}</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">${$t('Gifts: {0}', M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', '))}</div><div class="muted">${$t('The two skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.')}</div></div>`;
+    else ih += `<div class="form-card"><b>${$t('{0} knows', esc(M.name))}</b><div class="merc-skills">${[`<span class="msk">${iconHtml(def.basic.icon, '')} ${esc(def.basic.name)}</span>`, ...skills.map((x) => `<span class="msk${x.empowered ? ' emp' : ''}">${iconHtml(x.icon, '')} ${esc(x.name)}${x.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">${$t('Gifts: {0}', M.elements.map((el) => `${typeIcon(D, el) || ''} ${esc(typeName(D, el))}`).join(', '))}</div><div class="muted">${$t('The skills and the two damage gifts are rolled when you hire. Gems spent here are lost if you dismiss this mercenary.')}</div></div>`;
     const n = this.selMercNode && D.merctree[this.selMercNode];
     if (n) {
       const rk = M.tree[n.id] || 0, c = mercCanLearn(D, P, n), gem = D.materials[n.cost.gem] || {};

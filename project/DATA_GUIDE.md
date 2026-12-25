@@ -612,6 +612,15 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v60 additions
+
+* **A mercenary with a stance** (the BattleWitch): `data/mercenaries/battlewitch.json`. `"always"`: skills everyone of that type knows, next to `"randomSkills"` drawn from `"pool"`. `"weapons"` lists what the main hand may hold ("empty hands" is only shown). `"attack": { "anim": [..] }`: the movement of the basic attack with nothing in the main hand.
+* A skill with `"guard": true` is the stance: `duration`, `reduce` (0.6 = blows 60% weaker, up to `maxReduce`), `heal` (health for each blow), `pace` (how fast she steps back), `safe` (how far, metres), `idle` (seconds without a fight until everything is ready), `burst` (the skill of its stronger form). Tree stats: `mskill_<key>_heal`, `_duration`, `_reduce`.
+* Her spells are `data/skills/witch_*.json` (`"type": "witch"`, `"witch": "flame" | "ice" | "storm" | "spear" | "ribbon" | "burst"`). `charges`: uses before the stance; `useRange`: how near a monster must be; `busy`: seconds she stands still; `"opener": true`: always first, recharges by itself (`cooldown`). Tree stats: `skill_m_battlewitch_<key>_damage`, `_area`, `_count`, `_uses`, `_duration`, `_wound`.
+* Written by `tools/gen_battlewitch_class.py` (numbers, tree, movements, `fx_*` shapes) and `tools/gen_battlewitch.py` (her model). Rules: `js/witch.js`; pictures: `js/witchfx.js`.
+* The Monk's guard: `gaits.martial.main` and `.off` in `data/motion.json` (`arm`: out, inwards, forwards; `elbow`).
+* `rebody(..., lift=)` in `tools/base_body.py`: thick clothes, what is sewn on them comes out with them.
+
 ## v59 additions
 
 * **The heroes stand on the base bodies**: `tools/base_body.py` has both bodies as numbers (`T L A F` the man, `W LW AW FW` and `CUP` the woman) and `rebody()`, which moves a finished hero onto them with everything that lies on the skin. Each hero's generator calls it last. A change to a base body reaches the heroes when their generators run again (`python3 tools/gen_ranger.py` and so on, then `node tools/build.js`). The hired archer, bard and cleric still have the older bodies.

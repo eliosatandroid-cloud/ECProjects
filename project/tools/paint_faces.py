@@ -95,6 +95,7 @@ FACES = {
     'merc_bard': dict(skin='#fbdcc8', iris=('#2a2120', '#574a47', '#a59389'), lash='#231819', brow='#4b352e', brows='soft', dy=-8, browdy=-13, tall=1.06, wide=1.05, iw=19.5, hair=.36, mouth=-73, nose=-39, chin=-107, blush=.26),
     'merc_archer': dict(skin='#fbdcc8', iris=('#301c18', '#70422f', '#c98a68'), lash='#231819', brow='#45302a', brows='firm', dy=-10, browdy=-15, tall=1.05, wide=1.05, iw=19.5, mouth=-75, nose=-42, chin=-109, blush=.24),
     'nun': dict(skin='#fde1d3', iris=('#2d2836', '#625874', '#b3a7c8'), lash='#241b20', brow='#b08f5c', brows='thin', dy=-11, browdy=-10, mouth=-76.5, nose=-45, chin=-109, blush=.62, warm='#f0a094', hair=.28),  # v49, v51
+    'merc_battlewitch': dict(skin='#fbdccb', iris=('#2b2433', '#5d5270', '#b4a6c6'), lash='#231c26', brow='#8d8292', brows='thin', dy=-8, browdy=-9),
     'merc_cleric': dict(skin='#fbdcca', iris=('#2f1d1b', '#6d4238', '#c39480'), lash='#241719', brow='#55392f', brows='thin', dy=-11, browdy=-10, mouth=-77, nose=-45, chin=-109, blush=.5),
 }
 if __name__ == '__main__':

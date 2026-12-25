@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_stormcall_power",
+ "merc": "battlewitch",
+ "branch": "stormcall",
+ "name": "Empower",
+ "icon": "art/icons/set/bolt.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_stormcall_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Stormcall: +10% damage per point (no limit).",
+ "skill": "stormcall"
+}

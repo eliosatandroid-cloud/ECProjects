@@ -1,0 +1,29 @@
+{
+ "id": "m_battlewitch_stormcall_uses",
+ "merc": "battlewitch",
+ "branch": "stormcall",
+ "name": "Deep Reserves",
+ "icon": "art/icons/set/cycle.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 6,
+  "growth": 2
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_stormcall_uses",
+   "mode": "add",
+   "perPoint": 1
+  }
+ ],
+ "description": "Stormcall: one more use per point before she must take her stance.",
+ "maxPoints": 2,
+ "requires": [
+  "m_battlewitch_stormcall_power"
+ ],
+ "skill": "stormcall"
+}

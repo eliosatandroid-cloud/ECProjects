@@ -1,0 +1,29 @@
+{
+ "id": "m_battlewitch_glacial_spikes_uses",
+ "merc": "battlewitch",
+ "branch": "glacial_spikes",
+ "name": "Deep Reserves",
+ "icon": "art/icons/set/cycle.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 6,
+  "growth": 2
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_glacial_spikes_uses",
+   "mode": "add",
+   "perPoint": 1
+  }
+ ],
+ "description": "Glacial Spikes: one more use per point before she must take her stance.",
+ "maxPoints": 2,
+ "requires": [
+  "m_battlewitch_glacial_spikes_power"
+ ],
+ "skill": "glacial_spikes"
+}

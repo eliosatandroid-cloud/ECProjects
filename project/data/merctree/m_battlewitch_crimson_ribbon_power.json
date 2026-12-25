@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_crimson_ribbon_power",
+ "merc": "battlewitch",
+ "branch": "crimson_ribbon",
+ "name": "Empower",
+ "icon": "art/icons/set/ribbon.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_crimson_ribbon_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Crimson Ribbon: +10% damage per point (no limit).",
+ "skill": "crimson_ribbon"
+}

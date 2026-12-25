@@ -1,0 +1,35 @@
+{
+ "id": "witch_flame",
+ "name": "Arcane Flame",
+ "icon": "art/icons/set/flame.svg",
+ "type": "witch",
+ "mercOnly": true,
+ "school": "spell",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "cooldown": 0,
+ "charges": 2,
+ "witch": "flame",
+ "damage": 4.2,
+ "damageType": "fire",
+ "also": {
+  "type": "arcane",
+  "share": 0.45
+ },
+ "range": 3.9,
+ "useRange": 2.9,
+ "arc": 80,
+ "duration": 1.5,
+ "tick": 0.2,
+ "color": "#ff8a3a",
+ "anim": [
+  "witch_flame"
+ ],
+ "tags": [
+  "Spell",
+  "Fire",
+  "Arcane",
+  "Area"
+ ],
+ "description": "Fire and arcane light stream from her right hand and burn everything in an arc before her."
+}

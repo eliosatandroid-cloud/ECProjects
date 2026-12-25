@@ -1,0 +1,39 @@
+{
+ "id": "witch_ice",
+ "name": "Glacial Spikes",
+ "icon": "art/icons/set/icicle.svg",
+ "type": "witch",
+ "mercOnly": true,
+ "school": "spell",
+ "critChance": 0.06,
+ "critMultiplier": 1.6,
+ "cooldown": 0,
+ "charges": 2,
+ "witch": "ice",
+ "damage": 20,
+ "damageType": "cold",
+ "also": {
+  "type": "physical",
+  "share": 0.5
+ },
+ "range": 4.2,
+ "useRange": 3,
+ "arc": 84,
+ "delay": 0.3,
+ "busy": 0.75,
+ "slow": {
+  "amount": 0.35,
+  "duration": 2.5
+ },
+ "color": "#a8e4ff",
+ "anim": [
+  "witch_ice"
+ ],
+ "tags": [
+  "Spell",
+  "Cold",
+  "Chill",
+  "Area"
+ ],
+ "description": "Spikes of ice break out of the ground before her: cold and physical damage, and whatever they hit is slowed."
+}

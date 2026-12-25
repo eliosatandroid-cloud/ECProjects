@@ -1,0 +1,24 @@
+{
+ "id": "witch_burst",
+ "name": "Crimson Bastion",
+ "icon": "art/icons/set/crimson_shield.svg",
+ "type": "witch",
+ "mercOnly": true,
+ "school": "spell",
+ "critChance": 0.06,
+ "critMultiplier": 1.6,
+ "cooldown": 0,
+ "charges": 0,
+ "witch": "burst",
+ "damage": 36,
+ "damageType": "arcane",
+ "range": 3.8,
+ "knockback": 1.6,
+ "color": "#e0525c",
+ "tags": [
+  "Spell",
+  "Arcane",
+  "Nova"
+ ],
+ "description": "The stance begins with a wave of crimson light: it strikes everything around her and throws it back."
+}

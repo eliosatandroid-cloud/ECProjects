@@ -1,0 +1,252 @@
+{
+ "id": "fx_ethereal_spear",
+ "note": "The BattleWitch's spear of light (v60). +X is the way it points; her hand is at 0.",
+ "merge": true,
+ "parts": [
+  {
+   "name": "shaft",
+   "pos": [
+    0.55,
+    0,
+    0
+   ],
+   "shape": "cylinder",
+   "color": "#a9c6ff",
+   "radiusTop": 0.018,
+   "radiusBottom": 0.024,
+   "height": 2.5,
+   "detail": 6,
+   "rot": [
+    0,
+    0,
+    -90
+   ],
+   "glow": 0.8
+  },
+  {
+   "name": "head",
+   "pos": [
+    2.05,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#eaf2ff",
+   "radius": 1,
+   "scale": [
+    0.42,
+    0.1,
+    0.035
+   ],
+   "glow": 1
+  },
+  {
+   "name": "headCore",
+   "pos": [
+    1.98,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#ffffff",
+   "radius": 1,
+   "scale": [
+    0.26,
+    0.04,
+    0.05
+   ],
+   "glow": 1
+  },
+  {
+   "name": "barbA",
+   "shape": "lock",
+   "color": "#eaf2ff",
+   "points": [
+    [
+     1.72,
+     0,
+     0,
+     0.05,
+     0.02
+    ],
+    [
+     1.62,
+     0.1,
+     0,
+     0.06,
+     0.02
+    ],
+    [
+     1.74,
+     0.2,
+     0,
+     0.035,
+     0.014
+    ],
+    [
+     1.92,
+     0.25,
+     0,
+     0.004,
+     0.004
+    ]
+   ],
+   "facet": true,
+   "side": [
+    0,
+    0,
+    1
+   ],
+   "detail": 4,
+   "smooth": 1,
+   "glow": 1
+  },
+  {
+   "name": "barbB",
+   "shape": "lock",
+   "color": "#eaf2ff",
+   "points": [
+    [
+     1.72,
+     0,
+     0,
+     0.05,
+     0.02
+    ],
+    [
+     1.62,
+     -0.1,
+     0,
+     0.06,
+     0.02
+    ],
+    [
+     1.74,
+     -0.2,
+     0,
+     0.035,
+     0.014
+    ],
+    [
+     1.92,
+     -0.25,
+     0,
+     0.004,
+     0.004
+    ]
+   ],
+   "facet": true,
+   "side": [
+    0,
+    0,
+    1
+   ],
+   "detail": 4,
+   "smooth": 1,
+   "glow": 1
+  },
+  {
+   "name": "wingA",
+   "shape": "lock",
+   "color": "#a9c6ff",
+   "points": [
+    [
+     1.6,
+     0,
+     0,
+     0.035,
+     0.014
+    ],
+    [
+     1.46,
+     0.08,
+     0,
+     0.04,
+     0.014
+    ],
+    [
+     1.3,
+     0.11,
+     0,
+     0.004,
+     0.004
+    ]
+   ],
+   "facet": true,
+   "side": [
+    0,
+    0,
+    1
+   ],
+   "detail": 4,
+   "smooth": 1,
+   "glow": 1
+  },
+  {
+   "name": "wingB",
+   "shape": "lock",
+   "color": "#a9c6ff",
+   "points": [
+    [
+     1.6,
+     0,
+     0,
+     0.035,
+     0.014
+    ],
+    [
+     1.46,
+     -0.08,
+     0,
+     0.04,
+     0.014
+    ],
+    [
+     1.3,
+     -0.11,
+     0,
+     0.004,
+     0.004
+    ]
+   ],
+   "facet": true,
+   "side": [
+    0,
+    0,
+    1
+   ],
+   "detail": 4,
+   "smooth": 1,
+   "glow": 1
+  },
+  {
+   "name": "collar",
+   "pos": [
+    1.62,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#eaf2ff",
+   "radius": 0.055,
+   "glow": 1
+  },
+  {
+   "name": "foot",
+   "pos": [
+    -0.74,
+    0,
+    0
+   ],
+   "shape": "octa",
+   "color": "#eaf2ff",
+   "radius": 1,
+   "scale": [
+    0.13,
+    0.035,
+    0.035
+   ],
+   "glow": 1
+  }
+ ]
+}

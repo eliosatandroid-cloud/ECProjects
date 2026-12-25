@@ -1,0 +1,18 @@
+{
+ "id": "merc_battlewitch_town",
+ "note": "Village decoration: the same figure with her shield. \"base\" is the figure, \"hold\" what it carries.",
+ "merge": true,
+ "base": "merc_battlewitch",
+ "hold": [
+  {
+   "at": "gripL",
+   "model": "item_tower_shield",
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  }
+ ],
+ "parts": []
+}

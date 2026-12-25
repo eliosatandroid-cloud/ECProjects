@@ -1,0 +1,31 @@
+{
+ "id": "witch_storm",
+ "name": "Stormcall",
+ "icon": "art/icons/set/bolt.svg",
+ "type": "witch",
+ "mercOnly": true,
+ "school": "spell",
+ "critChance": 0.06,
+ "critMultiplier": 1.6,
+ "cooldown": 0,
+ "charges": 2,
+ "witch": "storm",
+ "damage": 24,
+ "damageType": "lightning",
+ "range": 7,
+ "useRange": 4.5,
+ "count": 4,
+ "delay": 0.42,
+ "busy": 0.85,
+ "high": true,
+ "color": "#fff08a",
+ "anim": [
+  "witch_storm"
+ ],
+ "tags": [
+  "Spell",
+  "Lightning",
+  "Multi-hit"
+ ],
+ "description": "Lightning strikes a few monsters around her from the sky."
+}

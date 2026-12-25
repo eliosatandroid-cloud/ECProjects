@@ -48,7 +48,7 @@ export const gearMethods = {
     this.minions.delete(old.id); if (!P.profile.merc) { this.emit({ k: 'minionGone', id: old.id, x: old.x, z: old.z, quiet: true }); return; }
     const seen = new Set(this.minions.keys()); this.spawnMerc(P); const m = [...this.minions.values()].find((q) => q.merc && !seen.has(q.id)); if (!m) return;
     if (this.events.length && this.events[this.events.length - 1].k === 'minionSpawn') this.events.pop(); // (nobody new: no puff)
-    if (old.mercType !== m.mercType) return; Object.assign(m, { x: old.x, z: old.z, face: old.face, hp: m.maxHp * Math.min(1, old.hp / old.maxHp), cd: Math.max(old.cd || 0, 0.5), down: old.down, downUntil: old.downUntil });
+    if (old.mercType !== m.mercType) return; Object.assign(m, { x: old.x, z: old.z, face: old.face, hp: m.maxHp * Math.min(1, old.hp / old.maxHp), cd: Math.max(old.cd || 0, 0.5), down: old.down, downUntil: old.downUntil }); if (old.witch && m.witch) { const W = m.witch, O = old.witch; Object.assign(W, { until: O.until, last: O.last, armed: O.armed, rest: O.rest, next: this.t + 0.3 }); for (const s of W.spells) { const q = O.spells.find((x) => x.key === s.key); if (q) s.left = Math.min(s.max, Math.max(0, s.max - (q.max - q.left))); } if (W.opener && O.opener) W.opener.cd = O.opener.cd; }
     for (const s of m.skills) { const q = (old.skills || []).find((x) => x.key === s.key); if (q) s.cd = q.cd; }
   },
 };

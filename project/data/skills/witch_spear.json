@@ -1,0 +1,35 @@
+{
+ "id": "witch_spear",
+ "name": "Ethereal Spear",
+ "icon": "art/icons/set/spear.svg",
+ "type": "witch",
+ "mercOnly": true,
+ "school": "spell",
+ "critChance": 0.08,
+ "critMultiplier": 1.6,
+ "cooldown": 0,
+ "charges": 2,
+ "witch": "spear",
+ "damage": 38,
+ "damageType": "physical",
+ "range": 4.4,
+ "useRange": 2.9,
+ "width": 1.1,
+ "radius": 2.4,
+ "blast": 0.75,
+ "delay": 0.24,
+ "fuse": 0.5,
+ "busy": 0.95,
+ "knockback": 0.25,
+ "color": "#eef4ff",
+ "anim": [
+  "witch_thrust"
+ ],
+ "tags": [
+  "Spell",
+  "Melee",
+  "Seismic",
+  "Area"
+ ],
+ "description": "A spear of white light appears in her hand: a strong thrust through everything in a line. While she holds it there, it breaks and shakes the ground: seismic damage."
+}

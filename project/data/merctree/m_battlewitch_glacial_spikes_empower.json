@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_glacial_spikes_empower",
+ "merc": "battlewitch",
+ "branch": "glacial_spikes",
+ "name": "Frozen Garden",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Glacial Spikes into Frozen Garden: The spikes grow all around her, and some monsters freeze. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_glacial_spikes_power"
+ ],
+ "empower": "glacial_spikes",
+ "gateBranch": 12,
+ "skill": "glacial_spikes"
+}

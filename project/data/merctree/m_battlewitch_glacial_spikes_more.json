@@ -1,0 +1,29 @@
+{
+ "id": "m_battlewitch_glacial_spikes_more",
+ "merc": "battlewitch",
+ "branch": "glacial_spikes",
+ "name": "Wider Ice",
+ "icon": "art/icons/set/area.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "emerald",
+  "base": 1,
+  "growth": 1.3
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_glacial_spikes_area",
+   "mode": "add",
+   "perPoint": 0.05
+  }
+ ],
+ "description": "Glacial Spikes: reach 5% further per point.",
+ "maxPoints": 10,
+ "requires": [
+  "m_battlewitch_glacial_spikes_power"
+ ],
+ "skill": "glacial_spikes"
+}

@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_crimson_guard_empower",
+ "merc": "battlewitch",
+ "branch": "crimson_guard",
+ "name": "Crimson Bastion",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Crimson Guard into Crimson Bastion: The stance begins with a wave of crimson light: it strikes everything around her and throws it back. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_crimson_guard_heal"
+ ],
+ "empower": "crimson_guard",
+ "gateBranch": 12,
+ "skill": "crimson_guard"
+}

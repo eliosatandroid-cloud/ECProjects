@@ -2,6 +2,7 @@
 that stand in the village with their weapons (..._town):   python3 tools/gen_mercs.py [bard|archer|cleric]
 It replaces edits made to these files in the Model editor. Metres; +X forward, +Z the character's right, +Y up."""
 from anime_kit import *
+from base_body import rebody
 import sys
 SK = '#fbdcc8'; HAIR, HAIR2, HAIR3 = '#57403a', '#6a5049', '#402d29'
 def boot_foot(n, o, c, c2, sole, trim, gemc=None, heel=.03):
@@ -71,6 +72,9 @@ def bard():
               loft(n + 'Ruffle', SHIRT, [[-.34, .062, .06], [-.3, .054, .052], [-.27, .044, .044]], detail=12, facet=True, smooth=1, wave=[5, .009], below=True), *glove_bits(n, o, A, '#3c3436', BOOT2, GOLD_, S)]
         return part(n, 'loft', SK, (0, 1.448, o * .148), anim=n, rot=[-o * 16, 0, 0], detail=12, glow=.25, rings=sided(M_ARM, o), children=ch)
     P += [arm('L'), arm('R')]
+    P = rebody(P, SK, 'm', body=M_TORSO, legs=(.36, .86), chin=10, lift=.0075)  # v60: on the base man
+    for q in P: # (the shoulder pieces lie on the fuller shoulders)
+        if q['name'].startswith('epaulet'): o = 1 if q['name'].endswith('R') else -1; a = q.get('pos', [0, 0, 0]); q['pos'] = [a[0] + .004, a[1] + .016, a[2] + o * .016]
     return dict(id='merc_bard', note="Mercenary: the bard in a dark long coat with a treble clef on its back (v37), made by tools/gen_mercs.py. He plays the instrument he is given.", rig={'knee': .36, 'elbow': .262}, quiverSocket={'pos': [-.24, 1.25, .1], 'rot': [-18, 0, 8]}, parts=P)
 # ================================================================== the archer: a feathered hat, a red cape with golden borders
 def archer():
@@ -94,7 +98,7 @@ def archer():
     # dark collar, the capelet over the shoulders (longer on his left), a brooch
     P += high_collar('collar', VEST, VEST2, GOLD_, 1.482, 1.575, (.056, .084, .072), (.088, .116, .092), 30)
     C = [[1.29, .185, .29, -.03, 0, .225], [1.345, .172, .27, -.028, 0, .208], [1.4, .15, .256, -.024, 0, .18], [1.45, .118, .22, -.018, 0, .145], [1.488, .088, .176, -.014, 0, .114], [1.512, .062, .112, -.012, 0, .086]]; CR = Rings(C); wv = lambda a, y=1.291, d=.002: CR.on(y, a, d); A_ = [24 + 312 * i / 36 for i in range(37)]
-    P += [loft('capelet', RED_, C, detail=20, smooth=1, facet=True, arc=[24, 336]), loft('capeletIn', REDD, [[r[0] + .003, r[1] - .008, r[2] - .008, r[3], 0, r[5] - .008] for r in C], detail=18, smooth=1, arc=[24, 336]), cord('capeletHem', GOLD_, [wv(a) for a in A_], .0075, detail=4, smooth=1), cord('capeletLine', GOLD2_, [wv(a, 1.318, .004) for a in A_[2:-2]], .0045, detail=4, smooth=1)]
+    P += [loft('capelet', RED_, C, detail=20, smooth=1, facet=True, arc=[24, 336]), loft('capeletIn', REDD, [[r[0] + .003, r[1] - .008, r[2] - .008, r[3], 0, r[5] - .008] for r in C], detail=18, smooth=1, arc=[24, 336]), cord('capeletHem', GOLD_, [wv(a) for a in A_], .0075, detail=4, smooth=1), cord('capeletLine', GOLD2_, [wv(a, 1.318, .004) for a in A_[4:-4]], .0045, detail=4, smooth=1)]
     for i, (a, ln) in enumerate(((62, .07), (96, .1), (130, .06), (-62, .1), (-96, .13), (-130, .07))): # the hem runs out in points at the arms
         c, q = math.cos(math.radians(a)), math.sin(math.radians(a)); p0, p1 = wv(a, 1.291, -.002), wv(a, 1.291, .012); P += leaf(f'capeletPoint{i}', RED_, [[p0[0], 1.31, p0[2], .15], [p1[0], 1.28, p1[2], .13], [p1[0], 1.28 - ln, p1[2] * 1.02, .004]], [-q * .8, 0, c], GOLD_, .01, .013)
     P += [cord(f'capeletCurl{i}', GOLD_, [wv(a - 9, 1.345, .006), wv(a - 3, 1.37, .006), wv(a + 2, 1.35, .006), wv(a - 1, 1.338, .006), wv(a + 6, 1.34, .006), wv(a + 11, 1.36, .006)], .005, detail=4, smooth=2) for i, a in enumerate((44, 74, 104, -44, -74, -104, 140, -140))]
@@ -126,6 +130,7 @@ def archer():
         return part(n, 'loft', SK, (0, 1.448, o * .148), anim=n, rot=[-o * 16, 0, 0], detail=12, glow=.25, rings=sided(M_ARM, o), children=ch)
     P += [arm('L'), arm('R')]
     hang(P, ['plumeA', 'plumeQuill', 'barb0', 'barb1', 'barb2', 'barb3'], .35, 'plume', hangMax=26, hangUp=True)
+    P = rebody(P, SK, 'm', body=M_TORSO, legs=(.36, .86), chin=10, lift=.0075)  # v60: on the base man
     return dict(id='merc_archer', note='Mercenary: the archer with a feathered hat and a red cape with golden borders (v37), made by tools/gen_mercs.py. He holds the bow and quiver he is given.', rig={'knee': .36, 'elbow': .262}, quiverSocket={'pos': [-.27, 1.32, .06], 'rot': [-22, 0, 10]}, parts=P)
 # ================================================================== the cleric: white and gold, a tall mitre, long brown hair
 def cleric():
@@ -194,7 +199,8 @@ def cleric():
     P += [arm('L'), arm('R')]
     P = fuller(P, F_TORSO, ((.06, 1.38, .056), (.0575, .054, .0585)), SK_)  # a healthy figure: chest, ribs, back
     for s in 'LR': hang(P, 'strandA' + s, .3, hangMax=28); hang(P, [f'arm{s}Drop', f'arm{s}DropRim'], .4)
-    return dict(id='merc_cleric', note='Mercenary: the cleric in white and gold with a tall mitre (v37), made by tools/gen_mercs.py. She holds the weapon she is given (a mace at first).', rig={'knee': .4, 'elbow': .262, 'heels': True}, quiverSocket={'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, parts=P)
+    P = rebody(P, SK_, body=F_TORSO, cup=((.06, 1.38, .056), (.0575, .054, .0585)), legs=(.4, .735), side=False, chin=10)  # v60: on the base woman
+    return dict(id='merc_cleric', note='Mercenary: the cleric in white and gold with a tall mitre (v37), made by tools/gen_mercs.py. She holds the weapon she is given (a mace at first).', rig={'knee': .4, 'elbow': .262, 'heels': True, 'waist': .96}, quiverSocket={'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, parts=P)
 # ------------------------------------------------------------------ write them, and the villagers' versions holding their weapon
 TOWN = {'bard': [(None, 'item_lute', (-.27, 1.2, .04), (28, 180, 0))], 'archer': [('gripL', 'item_bow', (0, 0, 0), (0, 0, 0)), (None, 'item_quiver', (-.27, 1.32, .06), (-22, 0, 10))], 'cleric': [('gripR', 'item_mace', (0, 0, 0), (0, 0, -70))]}
 for name, make in (('bard', bard), ('archer', archer), ('cleric', cleric)):

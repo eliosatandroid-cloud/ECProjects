@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_crimson_ribbon_empower",
+ "merc": "battlewitch",
+ "branch": "crimson_ribbon",
+ "name": "Blood Banquet",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Crimson Ribbon into Blood Banquet: Ribbons for three monsters at once, and the blood they lose heals her. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_crimson_ribbon_power"
+ ],
+ "empower": "crimson_ribbon",
+ "gateBranch": 12,
+ "skill": "crimson_ribbon"
+}

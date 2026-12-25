@@ -56,7 +56,7 @@ for a, b in (((-11.4, 12.6), (-10, 11)), ((-18.4, 18.4), (-17, 17)), ((12.4, -1.
 put('town_signpost', 2.2, 5.6, rot=30)
 # ------------------------------------------------------------------ left: the tavern, your house, the wizard behind them
 station('tavern', -20.6, 7.8, (-12.4, 3)); put('torch', -15.4, 6.4); put('town_barrels', -23.8, 3.8, r=.7, rot=10); put('town_crates', -17.4, 12, r=.7, rot=60)
-for m, u, v, to in (('merc_cleric_town', -14, 7.6, (-11, 3)), ('merc_archer_town', -15.2, 8.8, (-11, 4)), ('merc_bard_town', -17.8, 2.4, (-13, 0))): put(m, u, v, to, r=.35); T[-1]['blocks'] = False
+for m, u, v, to in (('merc_cleric_town', -14, 7.6, (-11, 3)), ('merc_archer_town', -15.2, 8.8, (-11, 4)), ('merc_bard_town', -17.8, 2.4, (-13, 0)), ('merc_battlewitch_town', -12.2, 9.0, (-9.6, 4))): put(m, u, v, to, r=.35); T[-1]['blocks'] = False
 put('house_slate', -26.6, -3, (-21, -7.4), 2.1); station('stash', -21.2, -5.6, (-14, -4), stationName='Shared Stash'); put('town_garden', -25.6, -8, r=1.2, rot=turn(-25.6, -8, -20, -8) + 90); put('town_woodpile', -27.4, .8, r=.6, rot=60); put('town_doghouse', -22.6, -1, (-18, -2.4), .45)
 put('wizard_hut', -12.6, 23.8, (-13, 16), 2.3); station('wizard', -10.6, 18.6, (-12, 10))
 for m, u, v, r, s in (('crystal_violet', -16.4, 21.6, .5, .8), ('crystal_violet', -8.4, 24.2, .5, .65), ('standing_stone', -16.6, 25.4, .5, 1), ('mushroom_giant', -7.8, 21.4, .6, .8)): put(m, u, v, r=r, scale=s)

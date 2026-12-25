@@ -15,6 +15,7 @@ import { foeMethods } from './foes.js';
 import { holyMethods } from './holy.js';
 import { gearMethods } from './gear.js';
 import { monkMethods } from './monk.js';
+import { witchMethods } from './witch.js';
 import { $x } from './lang.js';
 
 const TAU = Math.PI * 2;
@@ -990,14 +991,16 @@ export class World {
 
   damageMinion(m, d, type) {
     if (!this.minions.has(m.id) || m.down) return; // a fainted mercenary is left alone
+    if (m.witch) d = this.witchBlock(m, d); // v60: a stance behind the shield
     { const ar = (m.armour || 0) + ((m.auraFx && m.auraFx.armour) || 0); if (ar > 0) d *= 50 / (50 + ar); } // mercenaries wear armour; auras add some
     m.hp -= d; m.flash = 0.15;
     this.emit({ k: 'minionHurt', id: m.id, x: m.x, z: m.z, d: Math.round(d), type });
+    if (m.witch) this.witchHeal(m);
     if (m.hp <= 0) this.minionDie(m);
   }
   minionDie(m) {
     if (m.merc) { // v17: a mercenary faints where it stands (stars over its head) and gets back up later
-      m.down = true; m.hp = 0; m.tgt = 0; m.moving = 0; m.downUntil = this.t + (m.downTime || 10);
+      if (m.witch) this.witchReset(m); m.down = true; m.hp = 0; m.tgt = 0; m.moving = 0; m.downUntil = this.t + (m.downTime || 10);
       this.emit({ k: 'mercDown', pid: m.owner, id: m.id, name: m.name, x: m.x, z: m.z, t: Math.round(m.downTime || 10) });
       return;
     }
@@ -1044,6 +1047,7 @@ export class World {
       m.hitExtra = ex; m.hitCe = hx.ce; m.crit = critOf(st, 0.05 + (st.critChance || 0)); m.critMul = 1.5 + (st.critDamage || 0); m.pierceArm = st.armourPierce || 0; m.pierceFlat = st.armourPierceFlat || 0;
     }
     for (const s of m.skills) if (s.sk) for (const [k, v] of Object.entries(s.stats || {})) m.pstats[`skill_${s.sk.id}_${k}`] = (m.pstats[`skill_${s.sk.id}_${k}`] || 0) + v; // empowered
+    this.witchInit(m); // v60
     this.collide(m, false);
     this.minions.set(m.id, m);
     this.emit({ k: 'minionSpawn', id: m.id, kind: m.kind, x: m.x, z: m.z, color: m.color });
@@ -1072,7 +1076,7 @@ export class World {
   /** A minion's (or mercenary's) own attack: a swing, or a homing shot, when ready. */
   minionStrike(m, tg) {
     if (m.cd > 0) return;
-    m.cd = 1 / m.rate; m.act = 0.3;
+    m.cd = 1 / m.rate; m.act = 0.3; if (m.witch) m.witch.last = this.t;
     const AF = m.auraFx || {}, dmg = m.dmg * (1 + (AF.damage || 0));
     const hit = { mainShare: 1, dmg, type: m.type, crit: m.crit || 0.05, critMul: m.critMul || 1.5, kb: m.ranged ? 0 : 0.15, src: 'minion', pid: m.owner, pierceArm: m.pierceArm || 0, pierceFlat: m.pierceFlat || 0, extra: m.hitExtra ? m.hitExtra.slice() : [], ce: m.hitCe };
     for (const t of TYPES) { const f = AF[t + 'Flat']; if (!f) continue; if (t === m.type) hit.dmg += f; else hit.extra.push({ type: t, share: f / Math.max(1, dmg) }); } // songs and auras (v18)
@@ -1096,6 +1100,7 @@ export class World {
   }
   /** The mercenary's two rolled skills: cast when ready and there is something to use them on (v16). */
   mercSkills(m, P, tg, dt) {
+    if (m.witch) { this.witchSkills(m, P, tg, dt); return; } // v60: js/witch.js
     const st = m.mst || {};
     for (const s of m.skills || []) {
       s.cd -= dt;
@@ -1192,6 +1197,7 @@ export class World {
       } else if (m.ranged && !tg.def.portal && this.t >= (m.lookT || 0) && !this.minionSees(m, tg)) { // v41: its target went behind a rock: another one that it can hit?
         m.lookT = this.t + 0.3; const q = this.enemyInSight(m.x, m.z, m.range + 1, (e) => e.inside && !(m.skip && m.skip.get(e.id) > this.t)); if (q) { tg = q; m.tgt = q.id; }
       }
+      if (m.witch && this.witchMove(m, h, dh, tg, dt)) continue; // v60
       let dx = 0, dz = 0;
       if (m.merc && !tg && m.abCd <= 0 && m.ability && m.ability.type === 'heal') this.mercAbility(m, null);
       if (dh > 30 && !h.dead && !(m.merc && P.mercStance === 'defend')) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } // far behind: catch up at once
@@ -1725,6 +1731,7 @@ export class World {
       case 'crescent': this.crescentKick(P, sk, hit, area, face); break;
       case 'taichi': this.taichiSpin(P, sk, hit, area); break;
       case 'sway': this.willowSway(P, sk, hit); break;
+      case 'witch': this.witchSpell(P, sk, hit, area, face); break; // v60: the BattleWitch's spells
       case 'healnova': this.healingLight(P, sk, area); break;
       case 'cleanse': this.purifyNova(P, sk, area); break;
       case 'counter': this.counterWave(P, sk, hit, area, face); break; // v43
@@ -3164,4 +3171,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods);

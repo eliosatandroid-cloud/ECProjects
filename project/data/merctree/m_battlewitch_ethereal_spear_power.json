@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_ethereal_spear_power",
+ "merc": "battlewitch",
+ "branch": "ethereal_spear",
+ "name": "Empower",
+ "icon": "art/icons/set/spear.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_ethereal_spear_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Ethereal Spear: +10% damage per point (no limit).",
+ "skill": "ethereal_spear"
+}

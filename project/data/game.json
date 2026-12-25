@@ -530,7 +530,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.59.0",
+  "version": "0.60.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -629,6 +629,20 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.60.0",
+      "title": "The BattleWitch",
+      "notes": [
+        "New mercenary: the BattleWitch. Armour on her left, red ribbons on her right, a great shield and an empty hand. Hire her at the tavern.",
+        "She knows three of five spells: Arcane Flame, Glacial Spikes, Stormcall, Ethereal Spear and Crimson Ribbon. She casts each one twice, then takes her stance.",
+        "Crimson Guard, her stance (5 seconds): every blow is 60% weaker, each one she blocks gives her 2 health, and she slowly steps back to a safe distance. When it ends, all her spells are ready again. She also uses it when she drops below half her health.",
+        "After ten quiet seconds she shines for a moment: her spells are ready without the stance.",
+        "She has a skill tree of her own: a longer, harder stance, more health for each block, and a stronger form of every spell.",
+        "The Archer, the Bard and the Cleric have the new bodies; the Cleric walks in high heels, with their sound.",
+        "The Monk holds his hands higher and further forward when he stands and walks, one ahead of the other.",
+        "Co-op: both players need this version."
+      ]
+    },
     {
       "version": "0.59.0",
       "title": "Head to Heel",

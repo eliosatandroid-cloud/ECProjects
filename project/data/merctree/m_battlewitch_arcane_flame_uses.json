@@ -1,0 +1,29 @@
+{
+ "id": "m_battlewitch_arcane_flame_uses",
+ "merc": "battlewitch",
+ "branch": "arcane_flame",
+ "name": "Deep Reserves",
+ "icon": "art/icons/set/cycle.svg",
+ "pos": [
+  0,
+  1
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 6,
+  "growth": 2
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_arcane_flame_uses",
+   "mode": "add",
+   "perPoint": 1
+  }
+ ],
+ "description": "Arcane Flame: one more use per point before she must take her stance.",
+ "maxPoints": 2,
+ "requires": [
+  "m_battlewitch_arcane_flame_power"
+ ],
+ "skill": "arcane_flame"
+}

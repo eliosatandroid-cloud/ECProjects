@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_ethereal_spear_empower",
+ "merc": "battlewitch",
+ "branch": "ethereal_spear",
+ "name": "Worldbreaker",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Ethereal Spear into Worldbreaker: A longer spear, and it breaks with twice the force over a wider area. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_ethereal_spear_power"
+ ],
+ "empower": "ethereal_spear",
+ "gateBranch": 12,
+ "skill": "ethereal_spear"
+}

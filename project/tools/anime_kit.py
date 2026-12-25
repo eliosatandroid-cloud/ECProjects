@@ -181,13 +181,13 @@ def ease(t, keys):
     for (a, x), (b, y) in zip(keys, keys[1:]):
         if t <= b: u = (t - a) / (b - a); u = u * u * (3 - 2 * u); return x + (y - x) * u
     return keys[-1][1]
-def long_hair(cols, dark, top=1.71, ends=(1.04, 1.02, .98, 1.02, .955, .975, 1.01, .97, 1.02, 1.05), curl=.3, k0=1, w=.078, low=1.05, fade=None, name=''):
+def long_hair(cols, dark, top=1.71, ends=(1.04, 1.02, .98, 1.02, .955, .975, 1.01, .97, 1.02, 1.05), curl=.3, k0=1, w=.078, low=1.05, fade=None, name='', wavy=1.0):
     """Long wavy hair down the back: an inner layer and ten locks over it, in four swaying groups."""
     def one(n, c, a, end, k, w, wave, th=.034):
         a = math.radians(a); pts = []
         for i in range(9):
-            t = i / 8; g = t ** .8; b = a + math.sin(i * 1.75 + wave) * curl * g; bk = ease(t, [(0, .15), (.25, .175), (.55, .225), (.82, .285), (1, .27)]) * k; sd = ease(t, [(0, .14), (.35, .17), (.7, .185), (1, .16)]) * k; q = math.sin(i * 1.75 + wave * 1.7) * .05 * g; ww = w * (.85 + .3 * math.sin(math.pi * min(1, t * 1.2)))
-            pts.append([-.015 - (bk + q) * max(.12, math.cos(b)), (end - top) * t, sd * math.sin(b) * (1.03 + .16 * g * math.sin(i * 1.75 + wave * 1.3)), ww if i < 8 else .003, th * (1 - .35 * t) if i < 8 else .003])
+            t = i / 8; g = t ** .8; b = a + math.sin(i * 1.75 + wave) * curl * g; bk = ease(t, [(0, .15), (.25, .175), (.55, .225), (.82, .285), (1, .27)]) * k; sd = ease(t, [(0, .14), (.35, .17), (.7, .185), (1, .16)]) * k; q = math.sin(i * 1.75 + wave * 1.7) * .05 * g * wavy; ww = w * (.85 + .3 * math.sin(math.pi * min(1, t * 1.2)))
+            pts.append([-.015 - (bk + q) * max(.12, math.cos(b)), (end - top) * t, sd * math.sin(b) * (1.03 + .16 * wavy * g * math.sin(i * 1.75 + wave * 1.3)), ww if i < 8 else .003, th * (1 - .35 * t) if i < 8 else .003])
         x0, z0 = pts[0][0], pts[0][2]; return lock(n, c, [[q[0] - x0, q[1], q[2] - z0, *q[3:]] for q in pts], (x0, 0, z0), out=[-x0, None, -z0], smooth=2, detail=4 if n[0] == 'u' else 6, **(fade or {}))
     under = [one(f'under{i}', dark, a, low + abs(a) * .001, .88 * k0, w * 1.4, i * 1.3) for i, a in enumerate((-66, -42, -20, 0, 20, 42, 66))]
     over = [one(f'over{i}', cols[i % 2], a, ends[i] + abs(a) * .0008, k0, w, i * 2.1) for i, a in enumerate((-86, -66, -46, -27, -9, 9, 27, 46, 66, 86))]

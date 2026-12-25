@@ -52,7 +52,7 @@ export const mercFxMethods = {
         }
         Sfx.play('heal', { x: e.x, z: e.z, vol: 0.4 * vol }); break;
       }
-      default:
+      default: this.witchFx(e, other); // v60
     }
   },
 

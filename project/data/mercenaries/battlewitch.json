@@ -1,0 +1,166 @@
+{
+ "id": "battlewitch",
+ "order": 4,
+ "name": "BattleWitch",
+ "title": "Shield and spell",
+ "icon": "art/icons/set/witch_helm.svg",
+ "model": "merc_battlewitch",
+ "color": "#e0525c",
+ "description": "She fights up close with an empty hand and a great shield. She casts each of her spells twice, then stands behind her shield until they are ready again. Always knows Crimson Guard, and three of five spells (a different three for every BattleWitch).",
+ "weapons": [
+  "empty hands",
+  "claw",
+  "dagger",
+  "sword",
+  "wand"
+ ],
+ "startItems": [
+  "tower_shield",
+  "chainmail"
+ ],
+ "stats": {
+  "maxHp": 135,
+  "armour": 6,
+  "moveSpeed": 5.5,
+  "damage": 1,
+  "attackSpeed": 1.1
+ },
+ "perLevel": {
+  "maxHp": 12,
+  "armour": 0.6,
+  "damage": 0.03
+ },
+ "attack": {
+  "ranged": false,
+  "damage": 9,
+  "damageType": "physical",
+  "range": 1.7,
+  "rate": 1.2,
+  "anim": [
+   "witch_palm"
+  ]
+ },
+ "names": [
+  "Sigrun",
+  "Morwen",
+  "Ravenna",
+  "Isolde",
+  "Brynja",
+  "Hekate"
+ ],
+ "basic": {
+  "name": "Iron Palm",
+  "icon": "art/icons/set/hand.svg",
+  "description": "Quick blows with her open hand at whatever stands before her."
+ },
+ "always": [
+  "crimson_guard"
+ ],
+ "pool": [
+  "arcane_flame",
+  "glacial_spikes",
+  "stormcall",
+  "ethereal_spear",
+  "crimson_ribbon"
+ ],
+ "randomSkills": 3,
+ "skills": {
+  "crimson_guard": {
+   "guard": true,
+   "name": "Crimson Guard",
+   "icon": "art/icons/set/crimson_shield.svg",
+   "duration": 5,
+   "reduce": 0.6,
+   "maxReduce": 0.9,
+   "heal": 2,
+   "pace": 0.38,
+   "safe": 7,
+   "idle": 10,
+   "burst": "witch_burst",
+   "description": "She holds her shield before her for 5 seconds and slowly steps back: every blow is 60% weaker, and each one she blocks gives her 2 health. When it ends, all her other skills are ready again. She uses it when her spells are spent, and when she drops below half her health.",
+   "empower": {
+    "name": "Crimson Bastion",
+    "description": "The stance begins with a wave of crimson light: it strikes everything around her and throws it back."
+   }
+  },
+  "arcane_flame": {
+   "base": "witch_flame",
+   "name": "Arcane Flame",
+   "icon": "art/icons/set/flame.svg",
+   "description": "Fire and arcane light stream from her right hand and burn everything in an arc before her.",
+   "empower": {
+    "name": "Dragon's Breath",
+    "description": "The flames last half as long again and sweep a far wider arc.",
+    "set": {
+     "arc": 130
+    },
+    "stats": {
+     "duration": 0.5
+    }
+   }
+  },
+  "glacial_spikes": {
+   "base": "witch_ice",
+   "name": "Glacial Spikes",
+   "icon": "art/icons/set/icicle.svg",
+   "description": "Spikes of ice break out of the ground before her: cold and physical damage, and whatever they hit is slowed.",
+   "empower": {
+    "name": "Frozen Garden",
+    "description": "The spikes grow all around her, and some monsters freeze.",
+    "set": {
+     "arc": 360,
+     "freeze": {
+      "chance": 0.35,
+      "duration": 1.4
+     }
+    }
+   }
+  },
+  "stormcall": {
+   "base": "witch_storm",
+   "name": "Stormcall",
+   "icon": "art/icons/set/bolt.svg",
+   "description": "Lightning strikes a few monsters around her from the sky.",
+   "empower": {
+    "name": "Thunder Judgement",
+    "description": "Four more bolts, and each one stuns for a moment.",
+    "set": {
+     "stun": 0.5
+    },
+    "stats": {
+     "count": 4
+    }
+   }
+  },
+  "ethereal_spear": {
+   "base": "witch_spear",
+   "name": "Ethereal Spear",
+   "icon": "art/icons/set/spear.svg",
+   "description": "A spear of white light appears in her hand: a strong thrust through everything in a line. While she holds it there, it breaks and shakes the ground: seismic damage.",
+   "empower": {
+    "name": "Worldbreaker",
+    "description": "A longer spear, and it breaks with twice the force over a wider area.",
+    "set": {
+     "blast": 1.5
+    },
+    "stats": {
+     "area": 0.35
+    }
+   }
+  },
+  "crimson_ribbon": {
+   "base": "witch_ribbon",
+   "name": "Crimson Ribbon",
+   "icon": "art/icons/set/ribbon.svg",
+   "description": "Red silk flies from her right side into a monster: it is wounded for 10 seconds and loses blood. She always begins with it. It recharges by itself.",
+   "empower": {
+    "name": "Blood Banquet",
+    "description": "Ribbons for three monsters at once, and the blood they lose heals her.",
+    "set": {
+     "count": 3,
+     "drain": 0.35
+    }
+   }
+  }
+ }
+}

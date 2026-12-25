@@ -755,8 +755,8 @@ function mercWear(data, profile, uid, slot) {
 
 /** Two skills from the type's pool, at random (each mercenary is a little different). */
 export function rollMercSkills(def) {
-  const pool = (def.pool || []).slice(), out = [];
-  while (out.length < (def.randomSkills || 2) && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const pool = (def.pool || []).slice(), out = (def.always || []).slice(), n = out.length + (def.randomSkills || 2); // (v60: "always": skills everyone of this type knows)
+  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
 }
 const MERC_ELEMENTS = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane', 'seismic'];
@@ -816,7 +816,7 @@ export function mercSkillList(data, profile) {
     const spec = def.skills[key]; if (!spec) continue;
     const empowered = Object.values(data.merctree || {}).some((n) => n.merc === M.type && n.empower === key && (M.tree[n.id] || 0) > 0);
     const emp = spec.empower || {};
-    const kind = spec.song ? 'song' : spec.bless ? 'bless' : spec.heal ? 'heal' : 'cast';
+    const kind = spec.guard ? 'guard' : spec.song ? 'song' : spec.bless ? 'bless' : spec.heal ? 'heal' : 'cast';
     let sk = null;
     if (kind === 'cast' && data.skills[spec.base]) {
       sk = { ...data.skills[spec.base] };

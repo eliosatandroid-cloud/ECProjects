@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_glacial_spikes_power",
+ "merc": "battlewitch",
+ "branch": "glacial_spikes",
+ "name": "Empower",
+ "icon": "art/icons/set/icicle.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "sapphire",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_glacial_spikes_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Glacial Spikes: +10% damage per point (no limit).",
+ "skill": "glacial_spikes"
+}

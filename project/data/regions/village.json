@@ -159,6 +159,7 @@
     {"model": "merc_cleric_town", "x": -15.27, "z": 4.53, "rot": 11.9, "radius": 0.35, "blocks": false},
     {"model": "merc_archer_town", "x": -16.97, "z": 4.53, "rot": 3.8, "radius": 0.35, "blocks": false},
     {"model": "merc_bard_town", "x": -14.28, "z": 10.89, "rot": -18.5, "radius": 0.35, "blocks": false},
+    {"model": "merc_battlewitch_town", "x": -14.99, "z": 2.26, "rot": 17.6, "radius": 0.35, "blocks": false},
     {"model": "house_slate", "x": -16.69, "z": 20.93, "rot": -6.9, "radius": 2.1, "night": "house_slate_lit"},
     {"model": "town_garden", "x": -12.45, "z": 23.76, "rot": 45.0, "radius": 1.2},
     {"model": "town_woodpile", "x": -19.94, "z": 18.81, "rot": 60, "radius": 0.6},

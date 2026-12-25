@@ -89,7 +89,7 @@ def _leg_f(knee, ankle):
     to = [(-.4, -knee), (-.89, -ankle)]; return [[r[0] if r[0] > -.05 else -.05 + (r[0] + .05) * (knee - .05) / .35 if r[0] > -.4 else to[0][1] + (r[0] + .4) * (ankle - knee) / .49, *r[1:]] for r in LW]
 HUG = ('cup', 'halter', 'yoke', 'side', 'suit', 'corset', 'panel', 'hem', 'lace', 'pipe', 'wrap', 'seam', 'belly', 'back', 'longCord', 'waist')
 # (for the men, body is the outline the clothes were made on; chest and shoulders grow to the base man's)
-def rebody(P, SK, sex='f', body=None, cup=None, amount=1.0, drop=(), top=None, head=None, dy=0.0, legs=None, rigid=(), chin=None, plate=None, waist=None, rim=None, side=True, low=1.303):
+def rebody(P, SK, sex='f', body=None, cup=None, amount=1.0, drop=(), top=None, head=None, dy=0.0, legs=None, rigid=(), chin=None, plate=None, waist=None, rim=None, side=True, low=1.303, lift=0.0):
     """Put a finished hero on the base body. body, cup, amount: what fuller() was given; drop: old skin parts that go;
     top: the upper edge of the cups as (angle, height) where no cord marks it; legs: (knee, ankle) below the hip."""
     by = {p['name']: p for p in P}; H = by['head']; hy = H['pos'][1]; woman = sex == 'f'; base = Rings([[r[0] + dy, *r[1:]] for r in (W if woman else T)])
@@ -119,7 +119,8 @@ def rebody(P, SK, sex='f', body=None, cup=None, amount=1.0, drop=(), top=None, h
         if l < .004: b = base.at(max(Y_, .945 + dy)); return [b[3] - o[3], Y_ - y, 0]
         c, s = (x - o[3]) / l, z / l; q, R0, cloth = surface(y_, c, s); gx, gz = goal(max(Y_, .945 + dy), c, s); g = min(1, l / (.6 * R0)); e = d + (CUP_D if cloth else 0)
         ox, oz = q[3] + R0 * c, R0 * s; b = base.at(max(Y_, .945 + dy)); sx = b[3] - o[3]
-        if l > .75 * R0 and name.startswith(HUG): e += max(.0025 + (CUP_D if cloth else 0), min(.0125, l - R0 + e)) - (l - R0 + e) # (cords and cloth that lie on the body: neither in it nor in the air)
+        if lift: e += lift if l > .75 * R0 else 0 # (v60: thick clothes: what is sewn on them comes out with them)
+        elif l > .75 * R0 and name.startswith(HUG): e += max(.0025 + (CUP_D if cloth else 0), min(.0125, l - R0 + e)) - (l - R0 + e) # (cords and cloth that lie on the body: neither in it nor in the air)
         k = _sm((y - .975 - dy) / .08) if woman else 1; return [((gx + e * c - ox) * g + sx * (1 - g)) * k, Y_ - y if y > 1.1 else 0, (gz + e * s - oz) * g * k]
     def body_ring(r, name=''):
         y = r[0]; Y_ = _pl(up, y) if y > 1.1 or not woman else y; a, b = old.at(max(y, .92 + dy)), base.at(max(Y_, .9 + dy)); k = _sm((y - .975) / .08) if woman else 1; b = [b[0]] + [u + (v - u) * k for u, v in zip(a[1:], b[1:])]; q = [Y_, max(.004, r[1] + b[1] - a[1]), max(.004, r[2] + b[2] - a[2]), r[3] + b[3] - a[3], r[4], max(.004, r[5] + b[5] - a[5])]

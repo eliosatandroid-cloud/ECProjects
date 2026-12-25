@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_arcane_flame_empower",
+ "merc": "battlewitch",
+ "branch": "arcane_flame",
+ "name": "Dragon's Breath",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Arcane Flame into Dragon's Breath: The flames last half as long again and sweep a far wider arc. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_arcane_flame_power"
+ ],
+ "empower": "arcane_flame",
+ "gateBranch": 12,
+ "skill": "arcane_flame"
+}

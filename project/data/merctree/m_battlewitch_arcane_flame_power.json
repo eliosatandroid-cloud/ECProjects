@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_arcane_flame_power",
+ "merc": "battlewitch",
+ "branch": "arcane_flame",
+ "name": "Empower",
+ "icon": "art/icons/set/flame.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "ruby",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "skill_m_battlewitch_arcane_flame_damage",
+   "mode": "add",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Arcane Flame: +10% damage per point (no limit).",
+ "skill": "arcane_flame"
+}

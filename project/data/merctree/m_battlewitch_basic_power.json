@@ -1,0 +1,24 @@
+{
+ "id": "m_battlewitch_basic_power",
+ "merc": "battlewitch",
+ "branch": "basic",
+ "name": "Heavy Palm",
+ "icon": "art/icons/set/hand.svg",
+ "pos": [
+  0,
+  0
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.25
+ },
+ "effects": [
+  {
+   "stat": "basicDamage",
+   "mode": "mult",
+   "perPoint": 0.1
+  }
+ ],
+ "description": "Iron Palm: +10% damage per point."
+}

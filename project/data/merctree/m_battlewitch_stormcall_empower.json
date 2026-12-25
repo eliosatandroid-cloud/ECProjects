@@ -1,0 +1,25 @@
+{
+ "id": "m_battlewitch_stormcall_empower",
+ "merc": "battlewitch",
+ "branch": "stormcall",
+ "name": "Thunder Judgement",
+ "icon": "art/icons/set/star.svg",
+ "pos": [
+  1,
+  2
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 8,
+  "growth": 1
+ },
+ "effects": [],
+ "description": "Turns Stormcall into Thunder Judgement: Four more bolts, and each one stuns for a moment. Opens once 12 points are spent in this branch.",
+ "maxPoints": 1,
+ "requires": [
+  "m_battlewitch_stormcall_power"
+ ],
+ "empower": "stormcall",
+ "gateBranch": 12,
+ "skill": "stormcall"
+}

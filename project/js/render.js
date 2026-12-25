@@ -12,6 +12,7 @@ import { highGround } from './heights.js';
 import { smokeMethods } from './smoke.js';
 import { holyFxMethods } from './holyfx.js';
 import { monkFxMethods } from './monkfx.js';
+import { witchFxMethods } from './witchfx.js';
 import { mercFxMethods } from './mercfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
@@ -148,7 +149,7 @@ export class Scene {
     this.world = w;
     this.setLight(w);
     this.enemyViews.clear(); this.towerViews.clear();
-    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.myBuffs = new Map();
+    this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.iceSpikes = []; this.silks = []; this.myBuffs = new Map();
     // the ground and the props are cut into square chunks: only the chunks on screen are drawn (big maps stay quick on phones)
     for (const ch of this.chunks || []) { if (ch.ground) this.r.freeGeometry(ch.ground); if (ch.props) this.r.freeGeometry(ch.props); }
     if (this.wallGeo) this.r.freeGeometry(this.wallGeo); if (this.cliffShade) { this.r.freeGeometry(this.cliffShade); this.cliffShade = null; }
@@ -543,7 +544,7 @@ export class Scene {
   }
 
   updateParticles(dt) {
-    this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt);
+    this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
     this.fx.update(dt);
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
@@ -600,7 +601,7 @@ export class Scene {
         case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} fainted ({1} s)', e.name || $t('Mercenary'), e.t), color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
         case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} is back up!', e.name || $t('Mercenary')), color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
-        case 'minionAtk': { const v = this.minionViews.get(e.id); if (v) { v.atk = 0; if (v.swing) v.act = { anim: v.swing, t: 0, dur: Math.max(0.3, Math.min(v.swing.duration, 0.6)) }; } if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
+        case 'minionAtk': { const v = this.minionViews.get(e.id); if (v && !(v.act && v.act.hold)) { v.atk = 0; if (v.swing) v.act = { anim: v.swing, t: 0, dur: Math.max(0.3, Math.min(v.swing.duration, 0.6)) }; } if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
         case 'minionHurt': { const v = this.minionViews.get(e.id); if (v) v.flash = 0.12; break; }
         case 'hit': {
           const v = this.enemyViews.get(e.id);
@@ -986,7 +987,7 @@ export class Scene {
         const built = this.lib.build(model);
         if (md) { if (mk[2] && this.data.items[mk[2]]) this.lib.attachItem(built, 'mainHand', this.data.items[mk[2]]); if (mk[3] && this.data.items[mk[3]]) this.lib.attachItem(built, 'offHand', this.data.items[mk[3]]); }
         v = { id: mn.id, kind: mn.kind, model: built, merc: !!md, name: mn.name, x: mn.x, z: mn.z, face: mn.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, scale: mn.decoy ? 1 : (def.scale || 1), fly: def.fly ? { height: 0.2, bob: 0.15 } : null, decoy: !!mn.decoy, col: hexToRgb((md && md.color) || sk.color || '#b6ff9a') };
-        if (md) { const eq = { mainHand: mk[2] || null, offHand: mk[3] || null }, w0 = this.data.items[mk[2]] || this.data.items[mk[3]]; v.swing = resolveAnim(this.data, (w0 && w0.attack && this.data.skills[w0.attack]) || { anim: ['cast_thrust'] }, equipInfo(this.data, eq)); } // v30: mercenaries swing, shoot and play like heroes do
+        if (md) { const eq = { mainHand: mk[2] || null, offHand: mk[3] || null }, w0 = this.data.items[mk[2]] || this.data.items[mk[3]]; v.swing = resolveAnim(this.data, (w0 && w0.attack && this.data.skills[w0.attack]) || { anim: (md.attack || {}).anim || ['cast_thrust'] }, equipInfo(this.data, eq)); } // v30: mercenaries swing, shoot and play like heroes do
         this.minionViews.set(mn.id, v);
       }
       const ox = v.x, oz = v.z;
@@ -996,7 +997,7 @@ export class Scene {
       v.move += (clamp(sp / 3, 0, 1) - v.move) * Math.min(1, dt * 10);
       v.walk += sp * dt * 2.6;
       if (v.atk >= 0) { v.atk += dt / 0.3; if (v.atk >= 1) v.atk = -1; }
-      if (v.act) { v.act.t += dt / v.act.dur; if (v.act.t >= 1) v.act = null; }
+      if (v.act) { v.act.t += dt / v.act.dur; if (v.act.hold && v.act.t > 0.5) v.act.t = 0.5; if (v.act.t >= 1) v.act = null; }
       v.flash = Math.max(0, (v.flash || 0) - dt);
       v.lie = (v.lie || 0) + ((mn.down ? 1 : 0) - (v.lie || 0)) * Math.min(1, dt * 7); // v17: a fainted mercenary lies on the ground
       if (mn.down) { v.move = 0; v.atk = -1; v.act = null; }
@@ -1247,7 +1248,7 @@ export class Scene {
         const W = v.model.root.world, hy = 1.45, hx = W[4] * hy + W[12], hz = W[6] * hy + W[14], top = W[5] * hy + W[13] + 0.35;
         for (let k = 0; k < 4; k++) { const a = this.time * 3.2 + k * 1.571; this.emit(hx + Math.cos(a) * 0.5, top - this.gy(hx, hz) + Math.sin(a * 2) * 0.06, hz + Math.sin(a) * 0.5, 0, 0, 0, 0.08, 0.16, [1, 0.9, 0.35], 0); }
       }
-      const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? null : v.col.map((c) => c * 0.12);
+      const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
     this.crossActors(actors); // v49
@@ -1441,6 +1442,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
+    this.drawWitchFx(m); // v60: the BattleWitch's shields, spear, ice and silk
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1694,4 +1696,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods);

@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v59
+Heroes, Towers, Monsters (HTM) v60
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -323,3 +323,11 @@ New in v59, Head to Heel:
   Model editor: the shape "torso". The woman's "bodySkin" is one now, chest included, and shows every change at once.
   Both co-op players need v59.
   Everything in detail: project/DATA_GUIDE.md, "v59 additions".
+
+New in v60, The BattleWitch:
+  A fourth mercenary for hire at the tavern: a melee caster with a great shield and an empty hand. Three of five spells,
+  each used twice; then her stance, Crimson Guard, brings them back (or ten quiet seconds).
+  The hired Archer, Bard and Cleric stand on the new bodies, in battle and in the village.
+  The Monk holds his hands higher and further forward when he stands and walks.
+  Both co-op players need v60.
+  Everything in detail: project/DATA_GUIDE.md, "v60 additions".
