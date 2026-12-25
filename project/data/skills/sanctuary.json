@@ -34,6 +34,17 @@
   "flyKb": 0.8,
   "dazeTime": 0.8,
   "catchTime": 1.5,
+  "fling": {
+    "at": 0.24,
+    "spin": 0.72,
+    "radius": 3.6,
+    "damage": 1.1,
+    "seismic": 0.7,
+    "perPoint": 0.1,
+    "perMetre": 0.08,
+    "most": 20,
+    "kb": 1.3
+  },
   "invuln": 0.9,
   "school": "spell",
   "tags": [

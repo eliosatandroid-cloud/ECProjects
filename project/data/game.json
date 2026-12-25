@@ -530,7 +530,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.60.0",
+  "version": "0.61.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -629,6 +629,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.61.0",
+      "title": "Wheel of Judgement",
+      "notes": [
+        "Nun: a new passive, Wheel of Judgement (opens at 20 points in the Sanctuary tree). When the heavy cross comes back she flings it round in a full circle before she holds it again: strong physical and seismic damage to everything near. The further the cross came, the harder it hits.",
+        "A second building panel: only the models of the towers in a grid, the name and the price of the one you picked on top, a scroll bar on the right. Turn it on in Settings > Gameplay > Building panel as a grid.",
+        "Cold Steel: the tower you picked in the building panel has a bright outline.",
+        "Footsteps are quieter, and high heels sound heavier.",
+        "Co-op: both players need this version."
+      ]
+    },
     {
       "version": "0.60.0",
       "title": "The BattleWitch",

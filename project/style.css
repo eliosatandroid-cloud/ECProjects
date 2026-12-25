@@ -326,6 +326,17 @@ body.touch .key { display: none; }
 body.panel-open .side-btns { right: calc(min(330px, 46vw) + 18px + var(--safe-r)); }
 .tower-opt.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(var(--goldrgb, 255, 207, 90), 0.3) inset; }
 .tower-opt .tc.poor { color: #c98a70; }
+/* v61: the building panel as a grid: a bar with the name and the price, the models three in a row, the scroll bar on the right */
+.panel.grid { overflow: hidden; padding: 8px; gap: 6px; }
+.bg-top { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 2px 6px 6px; border-bottom: 2px solid rgba(var(--goldrgb, 255, 207, 90), 0.4); flex: 0 0 auto; }
+.bg-name { font-family: var(--display); font-size: 18px; line-height: 1.1; color: var(--title, #f4ead2); min-width: 0; }
+.bg-top .tc { margin-left: auto; color: var(--gold); font-weight: 800; white-space: nowrap; } .bg-top .tc.poor { color: #ff8f78; }
+.bg-wrap { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; }
+.bg-box { flex: 1 1 auto; min-width: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; padding: 2px; touch-action: pan-y; } .bg-box::-webkit-scrollbar { display: none; }
+.bg-cell { position: relative; aspect-ratio: 1.1; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: radial-gradient(ellipse at 50% 78%, rgba(var(--goldrgb, 255, 207, 90), 0.14), rgba(var(--deep, 10, 12, 18), 0.55)); cursor: pointer; display: grid; place-items: center; font-size: 30px; }
+.bg-cell img { position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; pointer-events: none; } .bg-cell .ic-img { position: static; width: 34px; height: 34px; }
+.bg-cell.poor img { opacity: 0.6; filter: grayscale(0.55); }
+.bg-cell.sel { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: -2px; background: radial-gradient(ellipse at 50% 60%, rgba(var(--goldrgb, 255, 207, 90), 0.42), rgba(var(--goldrgb, 255, 207, 90), 0.1)); }
 .row2 { display: flex; gap: 6px; }
 .row2 .btn { flex: 1; font-size: 13px; padding: 6px 8px; }
 .row2 .btn.gold { background: linear-gradient(var(--p1, #f2c255), var(--p2, #c98d2a)); color: var(--ptext, #2a1a05); }

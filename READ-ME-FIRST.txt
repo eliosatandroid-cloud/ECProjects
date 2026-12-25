@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v60
+Heroes, Towers, Monsters (HTM) v61
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -331,3 +331,11 @@ New in v60, The BattleWitch:
   The Monk holds his hands higher and further forward when he stands and walks.
   Both co-op players need v60.
   Everything in detail: project/DATA_GUIDE.md, "v60 additions".
+
+New in v61, Wheel of Judgement:
+  Nun: a new passive in the Sanctuary tree (opens at 20 points): the heavy cross goes once round with her before she
+  holds it again. The further it came, the harder it hits.
+  The building panel as a grid of models: Settings > Gameplay > Building panel as a grid.
+  Cold Steel: a bright outline round the tower you picked. Quieter footsteps, heavier heels.
+  Both co-op players need v61.
+  Everything in detail: project/DATA_GUIDE.md, "v61 additions".

@@ -1,0 +1,37 @@
+{
+  "id": "mv_sanct_fling",
+  "branch": "sanctuary",
+  "name": "Wheel of Judgement",
+  "icon": "art/icons/set/cycle.svg",
+  "pos": [
+    3,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_fling",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Opens at 20 points in the Sanctuary tree. When the cross comes back, she does not just catch it: she flings it round in a full circle first, 3.6 m to every side, and turns its weight into a blow of physical and seismic damage. 8% harder for every metre it came (20 m at most), and 10% harder for each point after the first. Each point: the Sanctuary costs and drains 4% more mana.",
+  "requires": [
+    "mv_sanct_home"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true,
+  "gateBranch": 20
+}

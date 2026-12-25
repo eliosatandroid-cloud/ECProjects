@@ -1282,7 +1282,9 @@
     "Needs empty hands": "需要空手",
     "Unarmed": "空手",
     "Stance": "架勢",
-    "{0} · {1} base damage · {2} uses, back after her stance": "{0} · 基本傷害 {1} · 可用 {2} 次，架勢之後回復"
+    "{0} · {1} base damage · {2} uses, back after her stance": "{0} · 基本傷害 {1} · 可用 {2} 次，架勢之後回復",
+    "Building panel as a grid": "建塔面板用格仔顯示",
+    "Shows only the models of the towers, side by side, with the name and the price of the one you picked on top. Off: a list with descriptions.": "只顯示塔嘅模型，一格格排好，揀咗嗰座嘅名同價錢喺最頂。熄咗：有說明嘅清單。"
   },
   "data": {
     "classes.bard.name": "吟遊詩人",
@@ -4861,9 +4863,21 @@
     "merctree.m_battlewitch_crimson_ribbon_more.name": "更多絲帶",
     "merctree.m_battlewitch_crimson_ribbon_more.description": "緋紅絲帶：每點多三分一條絲帶（3 點 = 多一隻怪）。",
     "merctree.m_battlewitch_crimson_ribbon_deep.name": "深層傷口",
-    "merctree.m_battlewitch_crimson_ribbon_deep.description": "緋紅絲帶：每點令受傷嘅怪更易被暴擊 6%。"
+    "merctree.m_battlewitch_crimson_ribbon_deep.description": "緋紅絲帶：每點令受傷嘅怪更易被暴擊 6%。",
+    "skilltree.mv_sanct_fling.name": "審判之輪",
+    "skilltree.mv_sanct_fling.description": "喺聖域技能樹使夠 20 點就會開放。十字架飛返嚟嗰陣，佢唔只係接住：會先順勢將佢掄一個大圈，四面 3.6 米，將佢嘅重量變成物理同地震傷害。飛返嚟每遠一米，傷害高 8%（最多 20 米）；第一點之後，每點再高 10%。每點：聖域嘅消耗同吸取嘅魔力多 4%。"
   },
   "notes": {
+    "0.61.0": {
+      "title": "審判之輪",
+      "notes": [
+        "修女新被動「審判之輪」（聖域技能樹使夠 20 點）：重十字架飛返嚟，佢會順勢掄一個大圈，造成強力物理同地震傷害。十字架由越遠飛返嚟，傷害越高。",
+        "新建塔面板：塔嘅模型一格格排好，名同價錢喺最頂，右邊有捲軸。喺「設定」>「遊戲」>「建塔面板用格仔顯示」開啟。",
+        "冷鋼主題：揀咗嘅塔有明顯嘅紅色外框。",
+        "腳步聲細聲咗；高踭鞋聲沉實咗，有返重量。",
+        "合作模式：兩位玩家都要用呢個版本。"
+      ]
+    },
     "0.60.0": {
       "title": "戰鬥女巫",
       "notes": [

@@ -612,6 +612,13 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v61 additions
+
+* `"gateBranch": 20` works in `data/skilltree` too: the node opens once 20 points are spent in the same branch (its own do not count). A refund that drops the branch below that takes the node along.
+* **Wheel of Judgement** (`mv_sanct_fling`): numbers under `"fling"` in `data/skills/sanctuary.json`: `at` and `spin` (seconds: when the turn starts, how long it takes), `radius`, `damage` (times one blow with the cross), `seismic` (share on top), `perPoint`, `perMetre`, `most` (metres that count), `kb`. The movements are `cross_fling` and `cross_fling_back`; both turn from .148 to .593 of their length, change them together with `at` and `spin`.
+* The building panel as a grid: setting `buildGrid`; `buildGridHtml` in `js/ui.js`, pictures from `ItemIcons.tower()` in `js/preview.js`, looks under `.bg-` in `style.css`. A new tower in `data/towers` shows up by itself.
+* Cold Steel: `mark` in `tools/gen_themes.py` is the outline of the tower that is picked.
+
 ## v60 additions
 
 * **A mercenary with a stance** (the BattleWitch): `data/mercenaries/battlewitch.json`. `"always"`: skills everyone of that type knows, next to `"randomSkills"` drawn from `"pool"`. `"weapons"` lists what the main hand may hold ("empty hands" is only shown). `"attack": { "anim": [..] }`: the movement of the basic attack with nothing in the main hand.
