@@ -1,0 +1,110 @@
+{
+ "id": "plasma_forge",
+ "order": 118,
+ "prestige": [
+  "fire",
+  "lightning"
+ ],
+ "name": "Plasma Forge",
+ "icon": "art/icons/set/swirl.svg",
+ "color": "#ff9af0",
+ "model": "tower_plasma_forge",
+ "cost": 640,
+ "hp": 700,
+ "description": "Lets out a slow ball of plasma that drifts towards the monsters and strikes three of those near it, twice a second. Then it bursts.",
+ "attack": {
+  "type": "projectile",
+  "way": "plasma",
+  "damage": 17,
+  "damageType": "lightning",
+  "rate": 0.14,
+  "range": 8,
+  "critChance": 0.07,
+  "critMultiplier": 1.6,
+  "sound": "zap",
+  "hitSound": "hit",
+  "color": "#ff9af0",
+  "p": {
+   "arcs": 3,
+   "r": 3.2,
+   "life": 7,
+   "speed": 1.8
+  },
+  "also": [
+   {
+    "type": "fire",
+    "share": 0.5
+   }
+  ],
+  "turnSpeed": 160
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 64,
+    "growth": 1.14
+   }
+  },
+  "range": {
+   "name": "Range",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 64,
+    "growth": 1.14
+   }
+  },
+  "rate": {
+   "name": "Firing rate",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 64,
+    "growth": 1.14
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "more_arcs",
+   "name": "More Arcs",
+   "icon": "art/icons/set/trident.svg",
+   "description": "The ball strikes one more monster at a time per rank.",
+   "cost": {
+    "base": 4,
+    "growth": 1.65
+   },
+   "effects": {
+    "p_arcs": 1
+   }
+  },
+  {
+   "id": "stable",
+   "name": "Stable Plasma",
+   "icon": "art/icons/set/infinity.svg",
+   "description": "The ball lives 1 s longer per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_life": 1
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Strikes at once",
+   "key": "arcs",
+   "unit": ""
+  },
+  {
+   "name": "Ball lives",
+   "key": "life",
+   "unit": "s"
+  }
+ ]
+}

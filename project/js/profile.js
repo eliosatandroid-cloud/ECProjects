@@ -1010,8 +1010,27 @@ export function evolutionPoints(data, profile, towerId) {
   return n;
 }
 
+/** v63: gems spent in one tower's trees (the primary and the evolution one). */
+export function treeGems(data, profile, towerId) {
+  let n = 0;
+  for (const [id, rank] of Object.entries(profile.towers || {})) { const nd = data.towertree[id]; if (nd && nd.tree === towerId) for (let r = 0; r < rank; r++) n += nodeCost(nd, r); }
+  return n;
+}
+/** v63: gems that a prestige tower asks for in the trees of each of its two parents (game.json towers.prestige). */
+export const prestigeNeed = (data) => ((data.game.towers || {}).prestige || {}).gems || 50;
+/** May this player build it? Ordinary towers: always. */
+export function prestigeOpen(data, profile, def) { return !def.prestige || !!(profile.settings || {}).unlockAll || def.prestige.every((id) => treeGems(data, profile, id) >= prestigeNeed(data)); }
+/** Everything this player can build, in the order of the building panel. */
+export function buildList(data, profile) { return Object.values(data.towers).filter((t) => !t.hidden && prestigeOpen(data, profile, t)).sort((a, b) => (a.order || 0) - (b.order || 0)); }
+
 /** Permanent tower bonuses from the tower trees: { add: {...}, mult: {...}, evo } for one tower type. */
 export function towerTreeMods(data, profile, towerId) {
+  const two = (data.towers[towerId] || {}).prestige;
+  if (two) { // v63: a prestige tower learns from both its parents: a share of each (game.json towers.prestige.share); the "All towers" tree counts in full
+    const k = ((data.game.towers || {}).prestige || {}).share || 0.5, all = towerTreeMods(data, profile, ''), out = { add: { ...all.add }, mult: { ...all.mult }, evo: 0 };
+    for (const id of two) { const m = towerTreeMods(data, profile, id); for (const part of ['add', 'mult']) for (const [s, v] of Object.entries(m[part])) out[part][s] = (out[part][s] || 0) + (v - (all[part][s] || 0)) * k; out.evo += m.evo * k; }
+    out.evo = Math.round(out.evo); return out;
+  }
   const add = {}, mult = {};
   let evo = 0;
   const open = primaryPoints(data, profile, towerId) >= evolutionGate(data); // evolution points only count while the gate is met

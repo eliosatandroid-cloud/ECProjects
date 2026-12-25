@@ -6,6 +6,7 @@
  */
 import { program } from './gl/program.js';
 import { hexToRgb } from './gl/math.js';
+import { GROUNDS } from './prestigefx.js';
 
 const TAU = Math.PI * 2, MAX = 1500, F = 13, R = Math.random;
 const S = { line: 0, star: 1, slash: 2, bubble: 3, burst: 4, note: 5, scorch: 6, shard: 7, circle: 8, plus: 9, cracks: 10, dot: 11, frost: 12, flake: 13, wave: 14, dust: 15 };
@@ -214,6 +215,7 @@ export class FxLayer {
     for (const q of sc.falls) if (!q.fxLine && q.t < q.dur) { q.fxLine = 1; for (let i = 0; i < 2; i++) { const x = q.x + rnd(-0.15, 0.15), z = q.z + rnd(-0.15, 0.15), h = rnd(1.4, 3.2); this.add({ s: S.line, mode: 'line', x, y: h + 1.4, z, bx: x, by: 0.3, bz: z, w: 0.05, c: [1, 1, 1], a: 0.5, add: 0.25, dur: 0.36, delay: 0.12, shrink: 1 }); } }
     // burning, poisoned, frozen ground
     for (const g of w.grounds) {
+      if (GROUNDS[g.kind]) continue; // v63
       g.fxT = (g.fxT || 0) + dt;
       const step = 1 / (C.poison.rate * Math.max(0.5, g.r * 0.6));
       while (g.fxT > step) {

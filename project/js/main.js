@@ -1,6 +1,6 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems, shopNight } from './profile.js';
+import { buildList, loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems, shopNight } from './profile.js';
 import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
@@ -435,8 +435,8 @@ class Game {
   toggleBuild() {
     if (this.state !== 'play') return;
     if (this.ui.panelSel && this.ui.panelSel.build) { this.ui.closePanel(); return; }
-    const first = Object.values(this.data.towers).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0))[0];
-    this.buildMode = { type: (this.lastBuild && this.data.towers[this.lastBuild]) ? this.lastBuild : first.id };
+    const L = buildList(this.data, this.world.P.profile);
+    this.buildMode = { type: L.some((t) => t.id === this.lastBuild) ? this.lastBuild : L[0].id };
     this.ui.openPanel({ build: true });
     this.scene.select = null;
   }
@@ -481,7 +481,7 @@ class Game {
     if (hp && !document.body.classList.contains('touch')) {
       const tile = this.tileAt(hp.x, hp.y);
       let hv = tile ? this.selFor(tile.i, tile.j) : null;
-      if (hv && this.buildMode && this.buildMode.type && !hv.tower) { const d = this.data.towers[this.buildMode.type]; const A = d.attack; hv = { ...hv, ghost: d.id, range: A ? A.range : 0 }; }
+      if (hv && this.buildMode && this.buildMode.type && !hv.tower) { const d = this.data.towers[this.buildMode.type]; const A = d.attack; hv = { ...hv, ghost: d.id, range: A ? A.range : 0 }; } if (hv && this.buildMode && this.buildMode.type === 'tesla_fence' && !hv.tower) hv.range = this.data.towers.tesla_fence.power.p.link;
       this.scene.hover = hv && (this.buildMode || hv.tower) ? hv : null;
     } else this.scene.hover = null;
     this.scene.building = !!this.buildMode;

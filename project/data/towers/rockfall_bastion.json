@@ -1,0 +1,113 @@
+{
+ "id": "rockfall_bastion",
+ "order": 115,
+ "prestige": [
+  "rock",
+  "wall"
+ ],
+ "name": "Rockfall Bastion",
+ "icon": "art/icons/set/rock.svg",
+ "color": "#b8a88e",
+ "model": "tower_rockfall_bastion",
+ "cost": 340,
+ "hp": 1700,
+ "wall": true,
+ "description": "A wall with a load of rocks on top. It drops them on whoever stands next to it, then needs a while to load again.",
+ "attack": null,
+ "power": {
+  "way": "rockfall",
+  "damage": 130,
+  "damageType": "physical",
+  "also": [
+   {
+    "type": "seismic",
+    "share": 0.7
+   }
+  ],
+  "rate": 0.17,
+  "color": "#d9b98a",
+  "p": {
+   "loads": 1,
+   "r": 1.8
+  }
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 34,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 28,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "second_load",
+   "name": "Second Load",
+   "icon": "art/icons/set/crate.svg",
+   "description": "It can keep one more load of rocks ready per rank (three at most).",
+   "cost": {
+    "base": 5,
+    "growth": 2
+   },
+   "effects": {
+    "p_loads": 1
+   },
+   "max": 3
+  },
+  {
+   "id": "fast_hands",
+   "name": "Bigger Rocks",
+   "icon": "art/icons/set/rock.svg",
+   "description": "The rocks strike a 12% wider spot per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_r": 0.12
+   }
+  },
+  {
+   "id": "mortar",
+   "name": "Hard Mortar",
+   "icon": "art/icons/set/shield.svg",
+   "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
+   "cost": {
+    "base": 2,
+    "growth": 1.5
+   },
+   "effects": {
+    "resistAll": 0.04
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Damage",
+   "key": "@damage",
+   "unit": ""
+  },
+  {
+   "name": "Loads",
+   "key": "loads",
+   "unit": ""
+  },
+  {
+   "name": "Area",
+   "key": "r",
+   "unit": "m",
+   "by": "aoe"
+  }
+ ]
+}

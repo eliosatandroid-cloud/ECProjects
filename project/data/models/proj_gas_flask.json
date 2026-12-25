@@ -1,0 +1,9 @@
+{
+  "id": "proj_gas_flask",
+  "note": "A flask of gas (Gasworks).",
+  "parts": [
+    {"shape":"ico","pos":[0,0,0],"radius":0.24,"detail":1,"glow":0.7,"color":"#c8d84a"},
+    {"shape":"cylinder","pos":[0,0.26,0],"radiusTop":0.07,"radiusBottom":0.09,"height":0.16,"detail":6,"color":"#d08040"},
+    {"shape":"torus","pos":[0,0,0],"rot":[90,0,0],"radius":0.25,"tube":0.03,"detail":10,"color":"#b96a30"}
+  ]
+}

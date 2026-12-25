@@ -10,10 +10,10 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** What other devices need of a profile to work out this player's hero and tower bonuses. */
-export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, aura2: P.aura2 || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: {}, backArm: (P.settings || {}).backArm !== false, free: { hero: 0, towers: 0 } }; }
+export function publicProfile(P) { return { hero: { ...(P.hero || {}) }, towers: { ...(P.towers || {}) }, attackForm: { ...(P.attackForm || {}) }, skillOrder: { ...(P.skillOrder || {}) }, levelUpPicks: { ...(P.levelUpPicks || {}) }, aura: P.aura || null, aura2: P.aura2 || null, auraOn: P.auraOn, inventory: P.inventory ? { equip: { ...P.inventory.equip }, bag: P.inventory.bag.filter((x) => Object.values(P.inventory.equip).includes(x.uid) || Object.values((P.merc && P.merc.equip) || {}).includes(x.uid)) } : null, merc: P.merc ? { ...P.merc, equip: { ...(P.merc.equip || {}) } } : null, gems: {}, settings: (P.settings || {}).unlockAll ? { unlockAll: true } : {}, backArm: (P.settings || {}).backArm !== false, free: { hero: 0, towers: 0 } }; }
 
 /** Events that are only for show: the first to go when a connection is choked. */
-const COSMETIC = new Set(['hit', 'shot', 'boom', 'swing', 'zap', 'matk', 'minionAtk', 'spikes', 'puff', 'status', 'drop', 'mark', 'streak', 'fizzle', 'towerHit', 'mercFx']);
+const COSMETIC = new Set(['beam', 'arc', 'link', 'fence', 'rodArc', 'rammed', 'shatterHit', 'garden', 'towerSafe', 'missed', 'hit', 'shot', 'boom', 'swing', 'zap', 'matk', 'minionAtk', 'spikes', 'puff', 'status', 'drop', 'mark', 'streak', 'fizzle', 'towerHit', 'mercFx']);
 
 /* ================================================================ host */
 

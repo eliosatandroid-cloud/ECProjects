@@ -1,0 +1,79 @@
+{
+ "id": "citadel",
+ "order": 136,
+ "prestige": [
+  "healer",
+  "wall"
+ ],
+ "name": "Citadel",
+ "icon": "art/icons/set/tower.svg",
+ "color": "#d8f0c0",
+ "model": "tower_citadel",
+ "cost": 440,
+ "hp": 2200,
+ "wall": true,
+ "description": "All walls joined to it, side by side or corner to corner, share one pool of health and mend each other, also in battle. They only fall together.",
+ "attack": null,
+ "power": {
+  "way": "citadel",
+  "color": "#c0f0b0",
+  "p": {
+   "mend": 0.006
+  }
+ },
+ "upgrades": {
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 37,
+    "growth": 1.12
+   }
+  },
+  "power": {
+   "name": "Power",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 44,
+    "growth": 1.14
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "masons",
+   "name": "Masons",
+   "icon": "art/icons/set/wrench.svg",
+   "description": "The walls mend 15% faster per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_mend": 0.15
+   }
+  },
+  {
+   "id": "mortar",
+   "name": "Hard Mortar",
+   "icon": "art/icons/set/shield.svg",
+   "description": "+4% resistance to every damage type per rank, for the Citadel itself (resistances stop at 90%).",
+   "cost": {
+    "base": 2,
+    "growth": 1.5
+   },
+   "effects": {
+    "resistAll": 0.04
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Mends per second",
+   "key": "mend",
+   "unit": "%.",
+   "by": "power"
+  }
+ ]
+}

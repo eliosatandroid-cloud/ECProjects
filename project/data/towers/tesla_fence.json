@@ -1,0 +1,87 @@
+{
+ "id": "tesla_fence",
+ "order": 133,
+ "prestige": [
+  "lightning",
+  "wall"
+ ],
+ "name": "Tesla Fence",
+ "icon": "art/icons/set/plug.svg",
+ "color": "#fff080",
+ "model": "tower_tesla_fence",
+ "cost": 340,
+ "hp": 1300,
+ "wall": true,
+ "description": "Two of these posts near each other are joined by an arc of lightning. Whoever crosses it is struck and stunned for a moment. Build at least two, at most 6 m apart.",
+ "attack": null,
+ "power": {
+  "way": "tesla",
+  "damage": 26,
+  "damageType": "lightning",
+  "color": "#fff080",
+  "p": {
+   "link": 6,
+   "stun": 0.4
+  }
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 34,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 28,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "long_line",
+   "name": "Longer Line",
+   "icon": "art/icons/set/ribbon.svg",
+   "description": "It joins posts that stand 1 m further apart, per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_link": 1
+   }
+  },
+  {
+   "id": "jolt",
+   "name": "Hard Jolt",
+   "icon": "art/icons/set/stun.svg",
+   "description": "The first shock stuns 0.1 s longer per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_stun": 0.1
+   },
+   "max": 12
+  }
+ ],
+ "show": [
+  {
+   "name": "Damage",
+   "key": "@damage",
+   "unit": ""
+  },
+  {
+   "name": "Joins posts up to",
+   "key": "link",
+   "unit": "m"
+  }
+ ]
+}

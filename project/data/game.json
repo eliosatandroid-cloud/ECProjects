@@ -130,7 +130,12 @@
     "buildTime": 0.6,
     "repairCost": 0.5,
     "evolutionGate": 20,
-    "buildRange": 12
+    "buildRange": 12,
+    "prestige": {
+      "_readme": "v63: prestige towers (data/towers/*.json with \"prestige\": [parent, parent]). gems: how many must be spent in the trees of EACH parent. share: how much of each parent's tree counts for it (0.5: the middle of the two); the All towers tree counts in full.",
+      "gems": 50,
+      "share": 0.5
+    }
   },
   "pathing": {
     "interval": 1,
@@ -530,7 +535,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.62.0",
+  "version": "0.63.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -629,6 +634,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.63.0",
+      "title": "Prestige Towers",
+      "notes": [
+        "36 prestige towers, one for each pair of the nine towers. Spend 50 gems in the trees of both parents to unlock one.",
+        "Unlocked ones stand in the building panel after the other towers, with a gold corner. They are expensive, but there is no limit to how many you build.",
+        "Towers has a new tab, Prestige: all 36, what they do, and how many gems you still need.",
+        "Each has gold upgrades and energy stone upgrades of its own, and half of your points in both trees count for it.",
+        "Co-op: both players need this version."
+      ]
+    },
     {
       "version": "0.62.0",
       "title": "Six Spells and a Thrown Sword",

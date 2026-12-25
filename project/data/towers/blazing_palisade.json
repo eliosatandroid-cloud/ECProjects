@@ -1,0 +1,106 @@
+{
+ "id": "blazing_palisade",
+ "order": 121,
+ "prestige": [
+  "fire",
+  "wall"
+ ],
+ "name": "Blazing Palisade",
+ "icon": "art/icons/set/logs.svg",
+ "color": "#ff9040",
+ "model": "tower_blazing_palisade",
+ "cost": 320,
+ "hp": 1250,
+ "wall": true,
+ "description": "A wooden wall soaked in oil. When it is attacked it catches fire for 5 s and burns everyone around it. After that it needs 8 s to soak again.",
+ "attack": null,
+ "power": {
+  "way": "pyre",
+  "damage": 26,
+  "damageType": "fire",
+  "color": "#ff8a3c",
+  "p": {
+   "burn": 5,
+   "wait": 8,
+   "r": 1.1
+  }
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 32,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 27,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "more_oil",
+   "name": "More Oil",
+   "icon": "art/icons/set/flame.svg",
+   "description": "It burns 1 s longer per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_burn": 1
+   }
+  },
+  {
+   "id": "quick_soak",
+   "name": "Quick Soak",
+   "icon": "art/icons/set/clock.svg",
+   "description": "It is ready again 8% sooner per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_wait": -0.08
+   },
+   "max": 8
+  },
+  {
+   "id": "wide_fire",
+   "name": "Wide Fire",
+   "icon": "art/icons/set/area.svg",
+   "description": "The fire reaches 0.2 m further per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_r": 0.2
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Damage",
+   "key": "@damage",
+   "unit": ""
+  },
+  {
+   "name": "Burns for",
+   "key": "burn",
+   "unit": "s"
+  },
+  {
+   "name": "Ready again after",
+   "key": "wait",
+   "unit": "s"
+  }
+ ]
+}

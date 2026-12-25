@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v62
+Heroes, Towers, Monsters (HTM) v63
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -346,3 +346,11 @@ New in v62, Six Spells and a Thrown Sword:
   The tavern opens on a phone from every spot. In the grid of the building panel the towers turn slowly and are smaller.
   Both co-op players need v62.
   Everything in detail: project/DATA_GUIDE.md, "v62 additions".
+
+New in v63, Prestige Towers:
+  36 new towers, one for each pair of the nine. Spend 50 gems in the trees of both parents to unlock one.
+  They stand in the building panel after the other towers (gold corner). Towers > Prestige shows all 36 and what is missing.
+  To try them all at once: Settings > "Unlock all regions and difficulties".
+  Their numbers: project/tools/gen_prestige.py, or the Data editor.
+  Both co-op players need v63.
+  Everything in detail: project/DATA_GUIDE.md, "v63 additions".

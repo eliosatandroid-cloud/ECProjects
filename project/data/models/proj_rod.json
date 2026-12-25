@@ -1,0 +1,11 @@
+{
+  "id": "proj_rod",
+  "note": "A lightning rod, on its way.",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0,0],"rot":[0,0,90],"radiusTop":0.035,"radiusBottom":0.035,"height":1.2,"detail":5,"glow":0.3,"color":"#d9dde4"},
+    {"shape":"cone","pos":[0.696,0,0],"rot":[0,0,-90],"radius":0.08,"height":0.24,"detail":4,"glow":0.3,"color":"#fff27a"},
+    {"shape":"cylinder","pos":[-0.2,0,0],"rot":[0,0,90],"radiusTop":0.07,"radiusBottom":0.07,"height":0.05,"detail":6,"color":"#d08040"},
+    {"shape":"cylinder","pos":[-0.04,0,0],"rot":[0,0,90],"radiusTop":0.07,"radiusBottom":0.07,"height":0.05,"detail":6,"color":"#d08040"},
+    {"shape":"cylinder","pos":[0.12,0,0],"rot":[0,0,90],"radiusTop":0.07,"radiusBottom":0.07,"height":0.05,"detail":6,"color":"#d08040"}
+  ]
+}

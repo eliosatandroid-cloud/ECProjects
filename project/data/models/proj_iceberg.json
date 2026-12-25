@@ -1,0 +1,8 @@
+{
+  "id": "proj_iceberg",
+  "note": "What the Iceberg Thrower throws.",
+  "parts": [
+    {"shape":"loft","pos":[0,0,0],"rings":[[-0.51,0.306,0.34],[-0.17,0.578,0.51],[0.306,0.51,0.578],[0.646,0.204,0.272]],"detail":6,"smooth":1,"facet":true,"glow":0.35,"color":"#9fe6ff"},
+    {"shape":"cone","pos":[0.238,0.612,0.17],"radius":0.204,"height":0.51,"detail":5,"glow":0.5,"color":"#e8fbff"}
+  ]
+}

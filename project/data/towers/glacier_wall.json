@@ -1,0 +1,95 @@
+{
+ "id": "glacier_wall",
+ "order": 135,
+ "prestige": [
+  "ice",
+  "wall"
+ ],
+ "name": "Glacier Wall",
+ "icon": "art/icons/set/ice.svg",
+ "color": "#a8e4ff",
+ "model": "tower_glacier_wall",
+ "cost": 300,
+ "hp": 1400,
+ "wall": true,
+ "description": "When this wall breaks, it freezes everything around it. After 12 s it grows back at half health, if its place is free.",
+ "attack": null,
+ "power": {
+  "way": "glacier",
+  "damage": 70,
+  "damageType": "cold",
+  "color": "#b0e8ff",
+  "p": {
+   "r": 3,
+   "freeze": 2,
+   "regrow": 12,
+   "back": 0.5
+  }
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 30,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 25,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "deep_cold",
+   "name": "Deep Cold",
+   "icon": "art/icons/set/frozen.svg",
+   "description": "It freezes 0.25 s longer per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_freeze": 0.25
+   }
+  },
+  {
+   "id": "spring",
+   "name": "Living Ice",
+   "icon": "art/icons/set/sprout.svg",
+   "description": "It grows back 8% sooner and with 4% more health per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_regrow": -0.08,
+    "p_back": 0.04
+   },
+   "max": 9
+  }
+ ],
+ "show": [
+  {
+   "name": "Cold damage",
+   "key": "@damage",
+   "unit": ""
+  },
+  {
+   "name": "Freezes for",
+   "key": "freeze",
+   "unit": "s"
+  },
+  {
+   "name": "Grows back after",
+   "key": "regrow",
+   "unit": "s"
+  }
+ ]
+}

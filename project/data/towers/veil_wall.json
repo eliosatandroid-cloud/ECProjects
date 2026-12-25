@@ -1,0 +1,71 @@
+{
+ "id": "veil_wall",
+ "order": 130,
+ "prestige": [
+  "arcane",
+  "wall"
+ ],
+ "name": "Veil Wall",
+ "icon": "art/icons/set/mirror.svg",
+ "color": "#c0a8ff",
+ "model": "tower_veil_wall",
+ "cost": 300,
+ "hp": 1300,
+ "walkable": true,
+ "description": "A wall of light that anyone can walk through, but monster shots cannot. It wears down with every shot it stops.",
+ "attack": null,
+ "power": {
+  "way": "veil",
+  "damage": 1,
+  "damageType": "arcane",
+  "color": "#c8b0ff",
+  "p": {
+   "mirror": 0
+  }
+ },
+ "upgrades": {
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 25,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "mirror",
+   "name": "Mirror Veil",
+   "icon": "art/icons/set/mirror.svg",
+   "description": "10% of the damage of a stopped shot goes back to whoever shot it, per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_mirror": 0.1
+   }
+  },
+  {
+   "id": "thick_veil",
+   "name": "Thick Veil",
+   "icon": "art/icons/set/shield.svg",
+   "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
+   "cost": {
+    "base": 2,
+    "growth": 1.5
+   },
+   "effects": {
+    "resistAll": 0.04
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Sends back",
+   "key": "mirror",
+   "unit": "%"
+  }
+ ]
+}

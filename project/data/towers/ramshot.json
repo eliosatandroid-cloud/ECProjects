@@ -1,0 +1,89 @@
+{
+ "id": "ramshot",
+ "order": 108,
+ "prestige": [
+  "arrow",
+  "wall"
+ ],
+ "name": "Ramshot Tower",
+ "icon": "art/icons/set/fist.svg",
+ "color": "#d8b27a",
+ "model": "tower_ramshot",
+ "cost": 340,
+ "hp": 1500,
+ "description": "A squat, strong keep that is hard to break. Its thick arrows throw back whoever they hit.",
+ "attack": {
+  "type": "projectile",
+  "way": "ram",
+  "damage": 42,
+  "damageType": "physical",
+  "rate": 0.8,
+  "range": 7,
+  "critChance": 0.07,
+  "critMultiplier": 1.6,
+  "sound": "swing_heavy",
+  "hitSound": "hit",
+  "color": "#ffe2b0",
+  "p": {
+   "push": 1.1
+  },
+  "turnSpeed": 220
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 34,
+    "growth": 1.14
+   }
+  },
+  "rate": {
+   "name": "Firing rate",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 34,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 28,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "heavy_shafts",
+   "name": "Heavy Shafts",
+   "icon": "art/icons/set/hammer.svg",
+   "description": "Monsters are thrown 12% further per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_push": 0.12
+   }
+  },
+  {
+   "id": "oak",
+   "name": "Oak and Iron",
+   "icon": "art/icons/set/shield.svg",
+   "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
+   "cost": {
+    "base": 2,
+    "growth": 1.5
+   },
+   "effects": {
+    "resistAll": 0.04
+   }
+  }
+ ],
+ "show": []
+}

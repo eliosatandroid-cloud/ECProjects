@@ -1,0 +1,110 @@
+{
+ "id": "artillery",
+ "order": 102,
+ "prestige": [
+  "arrow",
+  "fire"
+ ],
+ "name": "Artillery Tower",
+ "icon": "art/icons/set/arrows.svg",
+ "color": "#ffa04a",
+ "model": "tower_artillery",
+ "cost": 500,
+ "hp": 700,
+ "description": "Sends volleys of burning arrows high into the air. They rain down over a wide spot in five waves. It cannot hit what stands close to it.",
+ "attack": {
+  "type": "lob",
+  "way": "artillery",
+  "damage": 26,
+  "damageType": "fire",
+  "rate": 0.28,
+  "range": 10,
+  "critChance": 0.07,
+  "critMultiplier": 1.6,
+  "sound": "bow",
+  "hitSound": "hit",
+  "color": "#ff9a3d",
+  "p": {
+   "waves": 5,
+   "r": 2.3
+  },
+  "also": [
+   {
+    "type": "physical",
+    "share": 0.35
+   }
+  ],
+  "minRange": 2.6,
+  "turnSpeed": 140
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 50,
+    "growth": 1.14
+   }
+  },
+  "range": {
+   "name": "Range",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 50,
+    "growth": 1.14
+   }
+  },
+  "rate": {
+   "name": "Firing rate",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 50,
+    "growth": 1.14
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "salvo",
+   "name": "Longer Salvo",
+   "icon": "art/icons/set/arrows.svg",
+   "description": "+0.5 waves of arrows per rank (half a wave: every other time one more).",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_waves": 0.5
+   }
+  },
+  {
+   "id": "barrage",
+   "name": "Wide Barrage",
+   "icon": "art/icons/set/area.svg",
+   "description": "The arrows fall over a 12% wider spot per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_r": 0.12
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Waves",
+   "key": "waves",
+   "unit": ""
+  },
+  {
+   "name": "Area",
+   "key": "r",
+   "unit": "m",
+   "by": "aoe"
+  }
+ ]
+}

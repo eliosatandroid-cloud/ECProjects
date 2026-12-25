@@ -1,0 +1,10 @@
+{
+  "id": "proj_ether_bolt",
+  "note": "The see-through arrow of the Ethereal Bolt Tower (drawn see-through by js/prestigefx.js).",
+  "parts": [
+    {"shape":"octa","pos":[0,0,0],"radius":0.1,"scale":[8,0.7,0.7],"glow":1,"color":"#e8d8ff"},
+    {"shape":"octa","pos":[0.75,0,0],"radius":0.2,"scale":[1.7,1,0.5],"glow":1,"color":"#ffffff"},
+    {"shape":"octa","pos":[-0.7,0,0],"radius":0.16,"scale":[1.4,1.2,0.2],"glow":1,"color":"#c08aff"},
+    {"shape":"octa","pos":[-0.7,0,0],"radius":0.16,"scale":[1.4,0.2,1.2],"glow":1,"color":"#c08aff"}
+  ]
+}

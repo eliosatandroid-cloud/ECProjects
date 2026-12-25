@@ -612,6 +612,16 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v63 additions
+
+* **Prestige towers**: `data/towers/*.json` with `"prestige": [parent, parent]`. Unlocked by gems spent in both parents' trees: `towers.prestige.gems` in `data/game.json` (50). `towers.prestige.share` (0.5) is how much of each parent's tree counts for it; the All towers tree counts in full.
+* All 36 are written by `tools/gen_prestige.py` (names, prices, numbers, upgrades) and `tools/gen_prestige_models.py` (models). Change a number there and run `python3 tools/gen_prestige.py`, then `node tools/build.js`. Or change the files in `data/towers` directly (the Data editor does that): the tool replaces such changes when it runs again.
+* `attack.way` is what the tower does (`FIRE` and `TICK` in `js/prestige.js`), `attack.p` its own numbers. Walls have them under `power` instead. `attack.type` tells how it aims: `projectile`, `lob`, `nova` (all round, does not aim), `field` (never shoots). `also`: more damage types in the same blow, `[{ "type", "share" }]`; `single`: extra shots do not count; `pick: "big"`: goes for the biggest monster.
+* A special (energy stones) raises a number of its own with `p_<name>` (adds) or `m_<name>` (a share more) in `effects`, for example `"p_vines": 1`. The names it had before (`damageCap`, `aoe`, `extraProjChance`, `resistAll` ...) work too. `upgrades.power` (gold) makes a field stronger.
+* `show`: the rows in its panel. `key` is a name from `p`, `unit` one of `s m % +% %/s x °`, `by`: `power` or `aoe` if that changes it.
+* `"walkable": true` (Veil Wall): everyone walks through it, monster shots do not pass. `data/towers/ice_block.json`: the block of an Iceberg Thrower (hidden, like `earth_wall`).
+* New kinds of ground: `gas`, `steam`, `acid`, `hail` (colours in `GROUNDS`, `js/prestigefx.js`). Pictures: `js/prestigefx.js`.
+
 ## v62 additions
 
 * **Eight skills**, written by `tools/gen_spells.py` (skills, trees, movements, models); the rules are in `js/spells.js`, the pictures in `js/spellfx.js`. New skill types:

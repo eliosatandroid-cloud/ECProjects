@@ -1,4 +1,5 @@
 /** Comic smoke and cut-aways (v21, optional): methods added to the scene; they do nothing in the Classic look. */
+import { GROUNDS } from './prestigefx.js';
 import { hexToRgb } from './gl/math.js';
 
 const TAU = Math.PI * 2;
@@ -57,6 +58,7 @@ export const smokeMethods = {
         for (let i = 0; i < 2; i++) this.puff(h.x + (Math.random() - 0.5) * 0.4, 0.3, h.z + (Math.random() - 0.5) * 0.4, { vx: -vx * 0.06, vz: -vz * 0.06, vy: 0.5, r0: 0.22, r1: 0.6 + Math.random() * 0.25, dur: 1 + Math.random() * 0.4, c0: [1, 1, 1], c1: [0.88, 0.9, 1], from: 0.25 });
       }
       for (const g of w.grounds) {
+        if (GROUNDS[g.kind]) continue; // v63
         g.puffT = (g.puffT || 0) + dt * Math.min(16, 5 * g.r);
         while (g.puffT > 1) {
           g.puffT -= 1; if (g.dur - g.t < 0.4) continue;

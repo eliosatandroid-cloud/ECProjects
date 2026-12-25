@@ -1,0 +1,33 @@
+{
+  "id": "tower_frost_sanctum",
+  "note": "Frost Sanctum: a cage of ice round a green cross. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
+  "lamp": {"color": "#a8f0e0", "r": 4.6, "power": 0.7},
+  "emitters": [{"offset": [0, 2.4, 0], "color": "#e8fbff", "rate": 5, "rise": -0.4, "life": 1.3, "size": 0.1, "spread": 1}],
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,22.5,0],"radiusTop":0.93,"radiusBottom":1.0,"height":0.3,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#9aa9b8"},
+    {"shape":"cylinder","pos":[0,0.4,0],"rot":[0,22.5,0],"radiusTop":0.78,"radiusBottom":0.86,"height":0.22,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.5,"color":"#bccbd9"},
+    {"shape":"cylinder","pos":[0,0.315,0],"rot":[0,22.5,0],"radiusTop":0.9,"radiusBottom":0.92,"height":0.05,"detail":8,"open":true,"color":"#e2b84e"},
+    {"shape":"cylinder","pos":[0.75,0.24,0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#8594a4"},
+    {"shape":"cylinder","pos":[0.75,0.5,0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[0.75,0.68,0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[-0.75,0.24,0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#8594a4"},
+    {"shape":"cylinder","pos":[-0.75,0.5,0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[-0.75,0.68,0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[-0.75,0.24,-0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#8594a4"},
+    {"shape":"cylinder","pos":[-0.75,0.5,-0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[-0.75,0.68,-0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[0.75,0.24,-0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#8594a4"},
+    {"shape":"cylinder","pos":[0.75,0.5,-0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[0.75,0.68,-0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[0,0.66,0],"radiusTop":0.72,"radiusBottom":0.8,"height":0.34,"detail":10,"color":"#dce8f2"},
+    {"pos":[0.72,0.8,0.0],"rot":[0,-0.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#9fe6ff"}]},
+    {"pos":[0.509,0.8,0.509],"rot":[0,-45.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#bdf0ff"}]},
+    {"pos":[0.0,0.8,0.72],"rot":[0,-90.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#9fe6ff"}]},
+    {"pos":[-0.509,0.8,0.509],"rot":[0,-135.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#bdf0ff"}]},
+    {"pos":[-0.72,0.8,0.0],"rot":[0,-180.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#9fe6ff"}]},
+    {"pos":[-0.509,0.8,-0.509],"rot":[0,-225.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#bdf0ff"}]},
+    {"pos":[-0.0,0.8,-0.72],"rot":[0,-270.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#9fe6ff"}]},
+    {"pos":[0.509,0.8,-0.509],"rot":[0,-315.0,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.2,0.1,0],[0.7,0.17,0.08,0.06],[1.5,0.1,0.06,-0.18],[2.0,0.01,0.01,-0.5]],"detail":5,"smooth":1,"facet":true,"glow":0.4,"color":"#bdf0ff"}]},
+    {"name":"turret","pos":[0,1.7,0],"socket":"turret","children":[{"shape":"box","pos":[0,0,0],"size":[0.17,0.66,0.17],"glow":1,"color":"#6ff0a0"},{"shape":"box","pos":[0,0.07,0],"size":[0.17,0.18,0.54],"glow":1,"color":"#6ff0a0"},{"shape":"torus","pos":[0,0.05,0],"rot":[90,0,0],"radius":0.46,"tube":0.03,"detail":14,"glow":0.9,"color":"#ffffff"}]}
+  ]
+}

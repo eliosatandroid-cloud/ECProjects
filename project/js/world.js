@@ -1,6 +1,7 @@
 // The game simulation: map, cavern, hero, monster waves, towers, projectiles, drops.
 // Everything about content comes from data/ (see DATA_GUIDE.md); this file only holds the rules.
-import { weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
+import { prestigeMethods, prestigeStats } from './prestige.js';
+import { prestigeOpen, weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
@@ -786,6 +787,7 @@ export class World {
   heroDamageMult(P, skill) {
     const lv = (this.G.hero && this.G.hero.perLevel) || {};
     let m = P.stats.damage * (1 + (lv.damage || 0) * (P.hero.level - 1)) * this.auraMult(P, 'damage') * this.wrathOf(P.hero, 'damage');
+    if (P.hero.boon && P.hero.boon.until > this.t) m *= 1 + P.hero.boon.dmg; // v63: Fate Orb
     if (P.hero.ail) m *= 1 - this.ailAmt(P.hero, 'weak'); // v49
     return m * (P.stats.attackDamage || 1);
   }
@@ -995,6 +997,7 @@ export class World {
     if (!this.minions.has(m.id) || m.down) return; // a fainted mercenary is left alone
     if (m.witch) d = this.witchBlock(m, d); // v60: a stance behind the shield
     { const ar = (m.armour || 0) + ((m.auraFx && m.auraFx.armour) || 0); if (ar > 0) d *= 50 / (50 + ar); } // mercenaries wear armour; auras add some
+    if (m.sh) { if (m.sh.until > this.t && m.sh.v > 0) { const a = Math.min(m.sh.v, d); m.sh.v -= a; d -= a; } else m.sh = null; } // v63: Aegis Shrine
     m.hp -= d; m.flash = 0.15;
     this.emit({ k: 'minionHurt', id: m.id, x: m.x, z: m.z, d: Math.round(d), type });
     if (m.witch) this.witchHeal(m);
@@ -2184,6 +2187,7 @@ export class World {
   }
 
   hitFriendly(tg, dmg, type, x, z, attacker, ranged) {
+    if (attacker && attacker.blind > this.t && Math.random() < attacker.miss) { this.emit({ k: 'missed', x: attacker.x, z: attacker.z }); return; } // v63: in the steam of a Geyser
     if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z, attacker, ranged); }
     else if (tg.kind === 'minion') { const m = this.minions.get(tg.id); if (m) this.damageMinion(m, dmg, type); }
     else if (tg.kind === 'cavern') this.damageCavern(dmg, tg.c || this.nearCavern(x, z));
@@ -2285,6 +2289,7 @@ export class World {
     const arm = Math.max(0, e.armour * (1 - (hit.pierceArm || 0)) - (hit.pierceFlat || 0) - e.shred);
     const comps = [[hit.type || 'physical', hit.mainShare === undefined ? 1 : hit.mainShare]];
     for (const g of hit.extra || []) comps.push([g.type, g.share]);
+    if (this.pf) this.fieldAdds(e, hit, comps, opts); // v63: Eternal Hearth, Venomlight Spire
     let now = 0, total = 0;
     for (const [ty, share] of comps) {
       const T = this.DT[ty] || {};
@@ -2293,9 +2298,10 @@ export class World {
       if (!(d > 0)) continue;
       total += d;
       if (T.dot && !opts.dot) this.addPoison(e, d, T.dot, hit); // poison works over time
-      else { e.hp -= d; now += d; }
+      else { e.hp -= d; now += d; if (this.pf && ty === 'poison') this.bleed(e, d); }
       if (crit && !opts.noFx) this.critEffect(e, ty, d, hit, fx, fz);
     }
+    if (this.gasN && comps.some((q) => q[0] === 'fire')) this.igniteGas(e.x, e.z); // v63: Gasworks
     e.flash = 0.12;
     if (hit.kb && fx !== undefined) {
       const res = e.def.knockbackResist || 0, a = Math.atan2(e.z - fz, e.x - fx), f = hit.kb * 9 * (1 - res);
@@ -2326,7 +2332,7 @@ export class World {
   /** Damage that ignores resistances again (it was worked out when the effect started): poison and burning ticks. */
   dealDot(e, d, type, tower) {
     if (!(d > 0) || !this.enemies.has(e.id)) return;
-    e.hp -= d;
+    e.hp -= d; if (this.pf && type === 'poison') this.bleed(e, d); if (this.gasN && type === 'fire') this.igniteGas(e.x, e.z); // v63
     if (tower) e.lastTower = tower;
     this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(d), crit: 0, type, dot: true });
     if (e.hp <= 0) this.killEnemy(e);
@@ -2569,7 +2575,7 @@ export class World {
     if (c === VOID) return $x('A sheer drop');
     if (c === CLIFF) return $x('A steep cliff');
     if (c === CAVERN) return $x('The {0} is here', (this.region.defend && this.region.defend.short) || 'cavern');
-    if (c === TOWER) return $x('A tower is here');
+    if (c === TOWER || (this.towerAt[j * this.N + i] && this.towers.has(this.towerAt[j * this.N + i]))) return $x('A tower is here'); // (a Veil Wall can be walked through)
     if (c === KEEP && this.heights && this.heights.slopeAt(this.tx(i), this.tx(j))) return $x('Keep the slope clear');
     if (c === KEEP) return this.lampCells && this.lampCells.has(j * this.N + i) ? $x('A light stands here') : $x('Keep the gate clear');
     const x = this.tx(i), z = this.tx(j), hh = this.tile / 2;
@@ -2600,6 +2606,7 @@ export class World {
     const def = this.data.towers[towerId], P = this.players.get(pid);
     if (!def) return $x('Unknown tower');
     if (!P) return $x('Not in this game');
+    if (def.hidden || !prestigeOpen(this.data, P.profile, def)) return $x('This tower is still locked');
     const why = this.canBuildAt(i, j);
     if (why) return why;
     if (!this.inBuildRange(P, i, j)) return $x('Too far away: build near your hero');
@@ -2629,7 +2636,7 @@ export class World {
 
   placeTower(t) {
     this.towers.set(t.id, t);
-    this.cells[t.j * this.N + t.i] = TOWER;
+    if (!t.def.walkable) this.cells[t.j * this.N + t.i] = TOWER;
     this.towerAt[t.j * this.N + t.i] = t.id;
     this.flowDirty = true; this.heroFieldDirty = true;
   }
@@ -2705,6 +2712,7 @@ export class World {
     S.spikes = add.spikes || 0;
     S.regenCombat = add.regenCombat || 0;
     S.reflectRanged = add.reflectRanged || 0;
+    if (def.prestige) prestigeStats(S, t, { sp, add, mult, card, bonus }); // v63
     t.evo = M.evo || 0;
     const lv = (t.levels.damage || 0) + (t.levels.range || 0) + (t.levels.rate || 0);
     const maxHp = def.hp * factor(mult.hp) * card('hp') * (1 + 0.03 * lv) * (1 + bonus('hp'));
@@ -2807,7 +2815,8 @@ export class World {
     this.cells[k] = FREE; this.towerAt[k] = 0;
     this.flowDirty = true; this.heroFieldDirty = true; this.pathT = Math.min(this.pathT || 0, 0.15); // a gap opens: paths catch up quickly
     for (const e of this.enemies.values()) if (e.blockTower === t.id) e.blockTower = 0;
-    this.emit({ k: destroyed ? 'towerDie' : 'towerSold', id: t.id, x: t.x, z: t.z });
+    this.emit({ k: destroyed ? (t.def.model === 'ice_block' || (t.S && t.S.way === 'glacier') ? 'iceDie' : 'towerDie') : 'towerSold', id: t.id, x: t.x, z: t.z });
+    if (destroyed && t.S && t.S.way === 'glacier') this.glacierFalls(t); // v63
   }
 
   /** type: damage type (resistances), attacker: the monster that hit (reflection), ranged: it was a shot. */
@@ -2824,7 +2833,8 @@ export class World {
       if (Math.random() < attacker.crit * (1 - cr)) { crit = 1; d *= 1 + (((this.G.monsterCrit && this.G.monsterCrit.multiplier) || 1.5) - 1) * (1 - cr); }
     }
     d *= 1 - ((S.resist && S.resist[type]) || 0);
-    t.hp -= d; t.lastHit = this.t; t.flash = 0.12;
+    if (t.sh || t.iced || S.way) { d = this.prestigeHurt(t, d, attacker, ranged); if (!(d > 0)) { this.emit({ k: 'towerSafe', id: t.id, x: t.x, z: t.z }); return; } } // v63
+    const joined = t.cit && this.sharedHurt(t, d); if (!joined) t.hp -= d; t.lastHit = this.t; t.flash = 0.12;
     this.wallsChanged = true;
     this.emit({ k: 'towerHit', id: t.id, x: t.x, z: t.z, d: Math.round(d), crit });
     if (S.reflect > 0 && attacker && this.enemies.has(attacker.id)) {
@@ -2832,7 +2842,7 @@ export class World {
       const share = ranged ? (S.reflectRanged > 0 ? S.reflect * Math.min(1, S.reflectRanged) : 0) : near ? S.reflect : 0; // Mirror Stone: shots bounce back too
       if (share > 0) this.damageEnemy(attacker, { dmg: d * share, type: 'physical', crit: 0, src: 'tower', tower: t.id }, t.x, t.z, { noCrit: true });
     }
-    if (t.hp <= 0) this.removeTower(t, true);
+    if (t.hp <= 0 && this.towers.has(t.id) && !this.saved(t)) this.removeTower(t, true);
   }
 
   towerRateMult() { return this.buff ? 1 + (this.buff.towerRate || 0) : 1; }
@@ -2847,6 +2857,7 @@ export class World {
     // tower auras change slowly: worked out 4 times a second, or at once when towers come or go (v14)
     this.towerAuraT = (this.towerAuraT || 0) - dt;
     if (this.towerAuraT <= 0 || this.towers.size !== this.towerAuraN) { this.towerAuraT = 0.25; this.towerAuraN = this.towers.size; this.computeTowerAuras(); }
+    this.updatePrestige(dt); // v63
     this.updateTowerList(dt, T, rm);
   }
 
@@ -2890,6 +2901,7 @@ export class World {
           if (any) this.emit({ k: 'spikes', x: t.x, z: t.z });
         }
       }
+      if (S.way && this.prestigeTick(t, dt, rm * fast)) continue; // v63
       if (!t.def.attack) continue; // Stone Walls only stand there
       if (t.def.attack.type === 'heal') { this.healPulse(t, dt, rm * fast); continue; }
       const built = this.t - t.built < ((T.buildTime) || 0.6);
@@ -2902,7 +2914,7 @@ export class World {
       if (tgt && (!this.towerSees(t, tgt, range) || (tooClose && tooClose(tgt)))) tgt = null;
       if (!tgt) {
         t.scanT -= dt;
-        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, this.heights && A.type !== 'nova' ? range * this.carryMost() : range, this.night || tooClose || this.heights ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); } // v35: towers see less far in the dark
+        if (t.scanT <= 0 || t.cd <= 0) { t.scanT = 0.2; tgt = this.nearestEnemy(t.x, t.z, this.heights && A.type !== 'nova' ? range * this.carryMost() : range, this.night || tooClose || this.heights ? (e) => (!tooClose || !tooClose(e)) && this.towerSees(t, e, range) : undefined); if (tgt && A.pick) tgt = this.biggest(t, tgt, range, (e) => !tooClose || !tooClose(e)); } // v35: towers see less far in the dark
       }
       t.target = tgt ? tgt.id : 0;
       // the turret turns at its own speed (tree: Swivel Mount ...); it fires once it points at the target
@@ -2963,16 +2975,9 @@ export class World {
   /** Whole number plus a chance of one more (over 100% = guaranteed and a chance of another). */
   rollCount(v) { return Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); }
 
-  towerFire(t, tgt) {
+  /** The main target plus extra projectiles at other enemies (chance over 100% = guaranteed + chance of one more). */
+  moreTargets(t, tgt) {
     const A = t.def.attack, S = t.S;
-    const top = t.def.attack.type === 'nova' ? 2.9 : 2.3;
-    this.emit({ k: 'shot', id: t.id, type: t.type, sound: A.sound, x: t.x, z: t.z });
-    if (A.type === 'nova') {
-      this.novaPulse(t, 1);
-      if (S.echo && Math.random() < S.echo) this.pending.push({ t: this.t + 0.35, fn: () => { if (this.towers.has(t.id)) this.novaPulse(t, 0.6); } }); // Echoing Frost
-      return;
-    }
-    // the main target plus extra projectiles at other enemies (chance over 100% = guaranteed + chance of one more)
     const targets = [tgt];
     const extra = this.rollCount(S.extraShots);
     if (extra > 0) {
@@ -2989,6 +2994,20 @@ export class World {
       });
       for (let i = 0; i < extra; i++) targets.push(near[i] || tgt);
     }
+    return targets;
+  }
+
+  towerFire(t, tgt) {
+    if (t.S.way) { this.prestigeFire(t, tgt); return; } // v63
+    const A = t.def.attack, S = t.S;
+    const top = t.def.attack.type === 'nova' ? 2.9 : 2.3;
+    this.emit({ k: 'shot', id: t.id, type: t.type, sound: A.sound, x: t.x, z: t.z });
+    if (A.type === 'nova') {
+      this.novaPulse(t, 1);
+      if (S.echo && Math.random() < S.echo) this.pending.push({ t: this.t + 0.35, fn: () => { if (this.towers.has(t.id)) this.novaPulse(t, 0.6); } }); // Echoing Frost
+      return;
+    }
+    const targets = this.moreTargets(t, tgt);
     targets.forEach((e, n) => {
       const P = A.projectile || {};
       if (A.type === 'chain') { this.zap(t, e); return; }
@@ -3045,14 +3064,15 @@ export class World {
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const p = this.projs[i];
       if (H) this.aimShot(p);
-      p.t += dt;
+      const slow = p.owner === 'enemy' && this.pf && this.pf.hour.length ? this.timeAt(p.x, p.z) : 1; // v63: Hourglass Spire
+      p.t += dt * slow; if (p.steer) p.steer(dt);
       if (p.kind === 'lob') {
         const k = Math.min(1, p.t / p.dur);
         p.x = p.sx + (p.ex - p.sx) * k; p.z = p.sz + (p.ez - p.sz) * k;
         p.y = p.sy * (1 - k) + 0.2 * k + p.arc * 4 * k * (1 - k) + (H ? p.hb + (p.ht - p.hb) * k : 0);
         if (k >= 1) {
           if (p.owner === 'enemy') { this.foeBlast(p.ex, p.ez, p.splash, p.dmg, p.type, this.enemies.get(p.shooter)); this.projs.splice(i, 1); continue; } // v39: a monster's bomb
-          this.lobImpact(p, p.ex, p.ez, p.hit, p.splash);
+          this.lobImpact(p, p.ex, p.ez, p.hit, p.splash); if (p.onLand) p.onLand();
           if (p.aftershock > 0) { // Aftershock: the ground heaves again a moment later
             const ah = { ...p.hit, dmg: p.hit.dmg * p.aftershock };
             this.pending.push({ t: this.t + 0.45, fn: () => this.lobImpact({ ...p, stun: 0, color: '#a8865a' }, p.ex, p.ez, ah, p.splash * 1.35) });
@@ -3072,9 +3092,9 @@ export class World {
         const e = this.enemies.get(p.target);
         if (e) { const a = Math.atan2(e.z - p.z, e.x - p.x); p.vx = Math.cos(a) * p.speed; p.vz = Math.sin(a) * p.speed; }
       }
-      const sx = p.vx * dt, sz = p.vz * dt;
+      const sx = p.vx * dt * slow, sz = p.vz * dt * slow;
       p.x += sx; p.z += sz; p.left -= Math.hypot(sx, sz);
-      let done = p.left <= 0; const flies = !H || this.rideShot(p, Math.hypot(sx, sz));
+      let done = p.left <= 0; const flies = !H || this.rideShot(p, Math.hypot(sx, sz)) || p.ghost;
       if (!flies) { done = true; p.x -= sx; p.z -= sz; if (p.explode && p.owner !== 'enemy') this.explode(p, p.x, p.z); this.emit({ k: 'puff', x: p.x, z: p.z, color: p.color }); } // v47: against a cliff
       else if (p.owner === 'enemy') {
         // hits a hero, a tower or the cavern
@@ -3086,12 +3106,12 @@ export class World {
         else {
           const ti = this.tileOf(p.x), tj = this.tileOf(p.z), c = this.cellAt(ti, tj);
           if (H && !this.shotLevel(p, p.x, p.z)) { /* high over it */ }
-          else if (c === TOWER) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
+          else if (c === TOWER || (c === FREE && this.towerAt[tj * this.N + ti])) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
           else if (c === CAVERN) { this.enemyProjHit(p, { kind: 'cavern' }); done = true; }
           else if (c === ROCK) done = true;
         }
       } else {
-        this.forNear(p.x, p.z, p.r + 1.5, (e) => {
+        if (!p.noHit) this.forNear(p.x, p.z, p.r + 1.5, (e) => {
           if (done || (p.hitSet && p.hitSet.has(e.id)) || (e.def.portal && p.owner === 'tower')) return;
           if (Math.hypot(e.x - p.x, e.z - p.z) > e.r + p.r || (H && !this.shotLevel(p, e.x, e.z))) return;
           if (p.hitSet) p.hitSet.add(e.id);
@@ -3102,7 +3122,7 @@ export class World {
         if (!done && p.owner === 'hero' && this.cellAt(this.tileOf(p.x), this.tileOf(p.z)) === ROCK) done = true;
         if (done && p.left <= 0 && p.explode) this.explode(p, p.x, p.z); // a fireball that reaches the end of its flight still bursts
       }
-      if (done) this.projs.splice(i, 1);
+      if (done) { this.projs.splice(i, 1); if (p.onEnd) p.onEnd(); }
     }
   }
 
@@ -3129,7 +3149,7 @@ export class World {
   }
 
   friendlyProjHit(p, e) {
-    this.damageEnemy(e, p.hit, p.x - p.vx * 0.02, p.z - p.vz * 0.02);
+    this.damageEnemy(e, p.hit, p.x - p.vx * 0.02, p.z - p.vz * 0.02); if (p.onHit) p.onHit(e);
     if (p.explode) this.explode(p, e.x, e.z, e.id); if (p.splinter > 0) this.iceSplinters(p, e);
     // arrows: split in two, or bounce on to another enemy
     if (p.owner === 'tower') {
@@ -3167,14 +3187,15 @@ export class World {
       g.t += dt; g.tick += dt;
       if (g.tick >= 0.33) {
         const step = g.tick; g.tick = 0;
-        if (g.kind === 'frost') { // Permafrost: a cold field that slows, no damage
+        if (g.fn) g.fn(g, step, this.enemiesNear(g.x, g.z, g.r).filter((e) => !e.def.portal && Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5)); // v63: rain, gas, steam
+        else if (g.kind === 'frost') { // Permafrost: a cold field that slows, no damage
           for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) this.slowEnemy(e, g.slow, 0.6);
         } else {
           const hit = { dmg: g.dps * step, type: g.type || (g.kind === 'poison' ? 'poison' : 'fire'), crit: g.crit || 0, critMul: g.critMul || 1.5, ce: g.ce, src: g.src, combust: g.combust };
           for (const e of this.enemiesNear(g.x, g.z, g.r)) if (Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * 0.5) { if (g.slow) this.slowEnemy(e, g.slow, 0.6); this.damageEnemy(e, hit, undefined, undefined, { dot: true, noCrit: !g.crit }); }
         }
       }
-      if (g.t >= g.dur) this.grounds.splice(i, 1);
+      if (g.t >= g.dur) { this.grounds.splice(i, 1); if (g.kind === 'gas') this.gasN--; }
     }
   }
 
@@ -3186,4 +3207,4 @@ export class World {
   }
 }
 
-Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods);
+Object.assign(World.prototype, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods);

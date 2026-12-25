@@ -1,0 +1,108 @@
+{
+ "id": "miasma_wall",
+ "order": 126,
+ "prestige": [
+  "poison",
+  "wall"
+ ],
+ "name": "Miasma Wall",
+ "icon": "art/icons/set/toxic.svg",
+ "color": "#9ac850",
+ "model": "tower_miasma_wall",
+ "cost": 320,
+ "hp": 1500,
+ "wall": true,
+ "description": "A wall full of foul air. When it is hit, a cloud of poison pours out. It needs 7 s to fill up again.",
+ "attack": null,
+ "power": {
+  "way": "miasma",
+  "damage": 38,
+  "damageType": "poison",
+  "color": "#a0e050",
+  "p": {
+   "r": 2.7,
+   "last": 4,
+   "wait": 7
+  }
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 32,
+    "growth": 1.14
+   }
+  },
+  "hp": {
+   "name": "Thickness",
+   "perLevel": 0.25,
+   "cost": {
+    "base": 27,
+    "growth": 1.12
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "foul",
+   "name": "Fouler Air",
+   "icon": "art/icons/set/toxic.svg",
+   "description": "The cloud is 10% wider and stays 0.4 s longer per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_r": 0.1,
+    "p_last": 0.4
+   }
+  },
+  {
+   "id": "refill",
+   "name": "Quick Fill",
+   "icon": "art/icons/set/clock.svg",
+   "description": "It is ready again 8% sooner per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_wait": -0.08
+   },
+   "max": 8
+  },
+  {
+   "id": "mortar",
+   "name": "Hard Mortar",
+   "icon": "art/icons/set/shield.svg",
+   "description": "+4% resistance to every damage type per rank (resistances stop at 90%).",
+   "cost": {
+    "base": 2,
+    "growth": 1.5
+   },
+   "effects": {
+    "resistAll": 0.04
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Poison per second",
+   "key": "@damage",
+   "unit": ""
+  },
+  {
+   "name": "Cloud",
+   "key": "r",
+   "unit": "m",
+   "by": "aoe"
+  },
+  {
+   "name": "Ready again after",
+   "key": "wait",
+   "unit": "s"
+  }
+ ]
+}

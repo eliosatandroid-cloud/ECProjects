@@ -1,0 +1,28 @@
+{
+  "id": "tower_fate_orb",
+  "note": "Fate Orb Tower: six coloured orbs turn round a white one. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
+  "lamp": {"color": "#ffe0f4", "r": 4, "power": 0.7},
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,22.5,0],"radiusTop":0.93,"radiusBottom":1.0,"height":0.3,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#b8b2a4"},
+    {"shape":"cylinder","pos":[0,0.4,0],"rot":[0,22.5,0],"radiusTop":0.78,"radiusBottom":0.86,"height":0.22,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.5,"color":"#d6d0c2"},
+    {"shape":"cylinder","pos":[0,0.315,0],"rot":[0,22.5,0],"radiusTop":0.9,"radiusBottom":0.92,"height":0.05,"detail":8,"open":true,"color":"#e2b84e"},
+    {"shape":"cylinder","pos":[0.75,0.24,0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#9d978a"},
+    {"shape":"cylinder","pos":[0.75,0.5,0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[0.75,0.68,0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[-0.75,0.24,0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#9d978a"},
+    {"shape":"cylinder","pos":[-0.75,0.5,0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[-0.75,0.68,0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[-0.75,0.24,-0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#9d978a"},
+    {"shape":"cylinder","pos":[-0.75,0.5,-0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[-0.75,0.68,-0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"cylinder","pos":[0.75,0.24,-0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#9d978a"},
+    {"shape":"cylinder","pos":[0.75,0.5,-0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
+    {"shape":"octa","pos":[0.75,0.68,-0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#6ff0a0"},
+    {"shape":"loft","pos":[0,0.5,0],"rings":[[0,0.575,0.575],[0.14,0.46,0.46],[1.19,0.3,0.3],[1.35,0.405,0.405]],"detail":8,"smooth":1,"facet":true,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.6,"color":"#e2dccb"},
+    {"shape":"cylinder","pos":[0,0.6,0],"radiusTop":0.515,"radiusBottom":0.552,"height":0.08,"detail":8,"open":true,"color":"#e2b84e"},
+    {"shape":"cylinder","pos":[0,1.83,0],"radiusTop":0.426,"radiusBottom":0.39,"height":0.07,"detail":8,"color":"#e2b84e"},
+    {"shape":"loft","pos":[0,1.85,0],"rings":[[0,0.26,0.26],[0.12,0.5,0.5],[0.26,0.62,0.62],[0.3,0.62,0.62]],"detail":10,"smooth":1,"facet":true,"color":"#ece6d6"},
+    {"shape":"cylinder","pos":[0,2.12,0],"radiusTop":0.65,"radiusBottom":0.65,"height":0.08,"detail":10,"open":true,"color":"#e2b84e"},
+    {"name":"turret","pos":[0,2.62,0],"socket":"turret","children":[{"shape":"ico","pos":[0,0,0],"radius":0.28,"detail":1,"glow":0.95,"color":"#ffffff"},{"shape":"torus","pos":[0,0,0],"rot":[60,0,0],"radius":0.52,"tube":0.025,"detail":14,"glow":0.5,"color":"#e2b84e"},{"shape":"torus","pos":[0,0,0],"rot":[-60,0,0],"radius":0.52,"tube":0.025,"detail":14,"glow":0.5,"color":"#e2b84e"},{"shape":"ico","pos":[0.56,0.158,0.0],"radius":0.1,"detail":1,"glow":0.9,"color":"#ff7a3a"},{"shape":"ico","pos":[0.28,0.279,0.485],"radius":0.1,"detail":1,"glow":0.9,"color":"#8aff5a"},{"shape":"ico","pos":[-0.28,0.121,0.485],"radius":0.1,"detail":1,"glow":0.9,"color":"#8fd8ff"},{"shape":"ico","pos":[-0.56,-0.158,0.0],"radius":0.1,"detail":1,"glow":0.9,"color":"#fff07a"},{"shape":"ico","pos":[-0.28,-0.279,-0.485],"radius":0.1,"detail":1,"glow":0.9,"color":"#c08aff"},{"shape":"ico","pos":[0.28,-0.121,-0.485],"radius":0.1,"detail":1,"glow":0.9,"color":"#e0a860"}]}
+  ]
+}

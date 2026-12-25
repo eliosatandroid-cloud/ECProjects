@@ -1,0 +1,10 @@
+{
+  "id": "proj_siege_bolt",
+  "note": "The bolt of the Siege Ballista.",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0,0],"rot":[0,0,90],"radiusTop":0.055,"radiusBottom":0.055,"height":1.7,"detail":5,"glow":0,"color":"#e9dcc0"},
+    {"shape":"cone","pos":[1.026,0,0],"rot":[0,0,-90],"radius":0.16,"height":0.44,"detail":4,"glow":0,"color":"#d8dee6"},
+    {"shape":"box","pos":[-0.75,0,0],"size":[0.3,0.26,0.02],"color":"#c23a2e"},
+    {"shape":"box","pos":[-0.75,0,0],"size":[0.3,0.02,0.26],"color":"#c23a2e"}
+  ]
+}

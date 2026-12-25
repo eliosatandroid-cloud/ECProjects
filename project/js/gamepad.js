@@ -8,6 +8,7 @@
 // Build mode: the chosen tower's ghost sits two tiles in front of the hero; A builds it there, LB / RB pick another
 //   tower, B or Back leaves build mode.
 // Menus (and the level-up grid): the left stick or D-pad moves between buttons, A presses, B goes back.
+import { buildList } from './profile.js';
 import { $t } from './lang.js';
 
 const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
@@ -96,7 +97,7 @@ export class Gamepads {
     g.input.taps.push({ x: sx, y: sy, button: 0 });
   }
   cycleTower(dir) {
-    const g = this.game, list = Object.values(g.data.towers).filter((t) => !t.hidden).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const g = this.game, list = buildList(g.data, g.world.P.profile);
     const k = Math.max(0, list.findIndex((t) => t.id === g.buildMode.type));
     const next = list[(k + dir + list.length) % list.length];
     g.buildMode = { type: next.id }; g.lastBuild = next.id;

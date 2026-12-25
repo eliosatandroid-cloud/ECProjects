@@ -1,0 +1,105 @@
+{
+ "id": "geyser",
+ "order": 119,
+ "prestige": [
+  "fire",
+  "ice"
+ ],
+ "name": "Geyser",
+ "icon": "art/icons/set/fountain.svg",
+ "color": "#c8f0ff",
+ "model": "tower_geyser",
+ "cost": 520,
+ "hp": 700,
+ "description": "Fire and frost break out of the ground in turns. A monster that has felt both bursts into steam, and those who stand in the steam miss half of their blows.",
+ "attack": {
+  "type": "lob",
+  "way": "geyser",
+  "damage": 38,
+  "damageType": "fire",
+  "rate": 0.55,
+  "range": 7,
+  "critChance": 0.07,
+  "critMultiplier": 1.6,
+  "sound": "fire",
+  "hitSound": "hit",
+  "color": "#e0f4ff",
+  "p": {
+   "r": 1.8,
+   "burst": 1.2,
+   "last": 3,
+   "miss": 0.5
+  },
+  "turnSpeed": 300
+ },
+ "upgrades": {
+  "damage": {
+   "name": "Damage",
+   "cap": 1,
+   "step": 0.07,
+   "cost": {
+    "base": 52,
+    "growth": 1.14
+   }
+  },
+  "range": {
+   "name": "Range",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 52,
+    "growth": 1.14
+   }
+  },
+  "rate": {
+   "name": "Firing rate",
+   "cap": 1,
+   "step": 0.06,
+   "cost": {
+    "base": 52,
+    "growth": 1.14
+   }
+  }
+ },
+ "specials": [
+  {
+   "id": "pressure",
+   "name": "High Pressure",
+   "icon": "art/icons/set/burst.svg",
+   "description": "The bursts of steam are 20% stronger per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "m_burst": 0.2
+   }
+  },
+  {
+   "id": "thick_steam",
+   "name": "Thick Steam",
+   "icon": "art/icons/set/cloud.svg",
+   "description": "The steam stays 0.5 s longer, and monsters in it miss 3% more often, per rank.",
+   "cost": {
+    "base": 3,
+    "growth": 1.5
+   },
+   "effects": {
+    "p_last": 0.5,
+    "p_miss": 0.03
+   }
+  }
+ ],
+ "show": [
+  {
+   "name": "Burst of steam",
+   "key": "burst",
+   "unit": "%"
+  },
+  {
+   "name": "Miss in steam",
+   "key": "miss",
+   "unit": "%"
+  }
+ ]
+}

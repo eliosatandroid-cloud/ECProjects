@@ -1,0 +1,25 @@
+{
+  "id": "tower_glacier_wall",
+  "note": "Glacier Wall: a wall of ice. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
+  "lamp": {"color": "#8fd8ff", "r": 3, "power": 0.4},
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.14,0],"rot":[0,45,0],"radiusTop":1.343,"radiusBottom":1.414,"height":0.28,"detail":4,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.5,"color":"#8fa4b8"},
+    {"shape":"box","pos":[0,0.82,0],"size":[1.74,1.14,1.74],"glow":0.22,"color":"#8fd4f0"},
+    {"shape":"box","pos":[0,1.42,0],"size":[1.92,0.13,1.92],"glow":0.2,"color":"#d8f4ff"},
+    {"shape":"box","pos":[0,1.33,0],"size":[1.86,0.05,1.86],"color":"#e2b84e"},
+    {"pos":[0.68,1.42,0.68],"rot":[6,0,-6],"children":[{"shape":"cylinder","pos":[0,0.165,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.33,"detail":6,"glow":0.4,"color":"#e8fbff"},{"shape":"cone","pos":[0,0.44,0],"radius":0.22,"height":0.22,"detail":6,"glow":0.4,"color":"#f6ffff"}]},
+    {"pos":[-0.68,1.42,0.68],"rot":[6,0,6],"children":[{"shape":"cylinder","pos":[0,0.225,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.45,"detail":6,"glow":0.4,"color":"#bdf0ff"},{"shape":"cone","pos":[0,0.6,0],"radius":0.22,"height":0.3,"detail":6,"glow":0.4,"color":"#c8feff"}]},
+    {"pos":[0.68,1.42,-0.68],"rot":[-6,0,-6],"children":[{"shape":"cylinder","pos":[0,0.205,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.41,"detail":6,"glow":0.4,"color":"#e8fbff"},{"shape":"cone","pos":[0,0.547,0],"radius":0.22,"height":0.273,"detail":6,"glow":0.4,"color":"#f6ffff"}]},
+    {"pos":[-0.68,1.42,-0.68],"rot":[-6,0,6],"children":[{"shape":"cylinder","pos":[0,0.185,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.37,"detail":6,"glow":0.4,"color":"#bdf0ff"},{"shape":"cone","pos":[0,0.493,0],"radius":0.22,"height":0.247,"detail":6,"glow":0.4,"color":"#c8feff"}]},
+    {"pos":[0,1.42,0.7],"rot":[5,0,0],"children":[{"shape":"cylinder","pos":[0,0.165,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.33,"detail":6,"glow":0.4,"color":"#e8fbff"},{"shape":"cone","pos":[0,0.44,0],"radius":0.22,"height":0.22,"detail":6,"glow":0.4,"color":"#f6ffff"}]},
+    {"pos":[0,1.42,-0.7],"rot":[-5,0,0],"children":[{"shape":"cylinder","pos":[0,0.225,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.45,"detail":6,"glow":0.4,"color":"#bdf0ff"},{"shape":"cone","pos":[0,0.6,0],"radius":0.22,"height":0.3,"detail":6,"glow":0.4,"color":"#c8feff"}]},
+    {"pos":[0.7,1.42,0],"rot":[0,0,-5],"children":[{"shape":"cylinder","pos":[0,0.205,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.41,"detail":6,"glow":0.4,"color":"#e8fbff"},{"shape":"cone","pos":[0,0.547,0],"radius":0.22,"height":0.273,"detail":6,"glow":0.4,"color":"#f6ffff"}]},
+    {"pos":[-0.7,1.42,0],"rot":[0,0,5],"children":[{"shape":"cylinder","pos":[0,0.185,0],"radiusTop":0.22,"radiusBottom":0.158,"height":0.37,"detail":6,"glow":0.4,"color":"#bdf0ff"},{"shape":"cone","pos":[0,0.493,0],"radius":0.22,"height":0.247,"detail":6,"glow":0.4,"color":"#c8feff"}]},
+    {"shape":"octa","pos":[0.88,0.8,0.3],"radius":0.2,"scale":[0.2,1.5,1],"glow":0.5,"color":"#d8f6ff"},
+    {"shape":"octa","pos":[0.88,0.6,-0.4],"radius":0.2,"scale":[0.2,1,1.3],"glow":0.5,"color":"#d8f6ff"},
+    {"shape":"octa","pos":[0.2,0.8,0.88],"radius":0.2,"scale":[1,1.5,0.2],"glow":0.5,"color":"#d8f6ff"},
+    {"shape":"octa","pos":[-0.4,0.6,0.88],"radius":0.2,"scale":[1.3,1,0.2],"glow":0.5,"color":"#d8f6ff"},
+    {"shape":"octa","pos":[-0.88,0.8,0],"radius":0.2,"scale":[0.2,1.4,1.2],"glow":0.5,"color":"#d8f6ff"},
+    {"shape":"octa","pos":[0,0.8,-0.88],"radius":0.2,"scale":[1.3,1.3,0.2],"glow":0.5,"color":"#d8f6ff"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "ice_block",
+ "hidden": true,
+ "order": 99,
+ "name": "Block of Ice",
+ "icon": "art/icons/set/ice.svg",
+ "color": "#a8e4ff",
+ "model": "ice_block",
+ "cost": 0,
+ "hp": 400,
+ "wall": true,
+ "description": "Thrown by an Iceberg Thrower. Blocks the way until it melts or is broken. Cannot be built, upgraded or sold.",
+ "attack": null,
+ "upgrades": {},
+ "specials": []
+}

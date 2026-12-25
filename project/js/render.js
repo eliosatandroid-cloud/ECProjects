@@ -14,6 +14,7 @@ import { holyFxMethods } from './holyfx.js';
 import { monkFxMethods } from './monkfx.js';
 import { witchFxMethods } from './witchfx.js';
 import { spellFxMethods } from './spellfx.js';
+import { prestigeFxMethods, GROUNDS, SHEER_SHOT } from './prestigefx.js';
 import { mercFxMethods } from './mercfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
@@ -546,7 +547,7 @@ export class Scene {
 
   updateParticles(dt) {
     this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
-    this.fx.update(dt); this.updateSpellFx(dt); // (v62: after the fx layer, which draws its circles anew every frame)
+    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); // (v62: after the fx layer, which draws its circles anew every frame)
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -594,7 +595,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other)) continue; // v49, v58, v62
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e)) continue; // v49, v58, v62, v63
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -1042,7 +1043,7 @@ export class Scene {
     }
     for (const pid of this.heroViews.keys()) if (!w.players.has(pid)) this.heroViews.delete(pid);
     // burning / poisoned ground
-    for (const g of w.grounds) if (Math.random() < dt * (8 + g.r * 6)) {
+    for (const g of w.grounds) if (!GROUNDS[g.kind] && Math.random() < dt * (8 + g.r * 6)) {
       const a = Math.random() * TAU, rr = g.r * Math.sqrt(Math.random()), fire = g.kind !== 'poison' && g.kind !== 'frost';
       if (g.kind === 'quake') { if (Math.random() < 0.6) this.emit(g.x + Math.cos(a) * rr, 0.1, g.z + Math.sin(a) * rr, (Math.random() - 0.5) * 0.6, 1.6 + Math.random(), (Math.random() - 0.5) * 0.6, 0.4, 0.12, [0.68, 0.54, 0.38], 7); continue; } // v37: split ground
       if (g.kind === 'frost') { if (Math.random() < 0.4) this.emit(g.x + Math.cos(a) * rr, 0.9 + Math.random() * 0.6, g.z + Math.sin(a) * rr, 0, -0.5, 0, 0.9, 0.11, [0.85, 0.95, 1], 0); continue; }
@@ -1215,9 +1216,9 @@ export class Scene {
       const eg = evo ? Math.min(0.3, 0.06 + evo * 0.012) : 0;
       const ef = v.flash > 0 ? [0.5, 0.2, 0.2] : eg ? (v.evoTint || (v.evoTint = hexToRgb(v.t.def.color || '#ffd36b').map((c) => c * eg))) : null;
       if (v.kit.base) statics.push({ geo: v.kit.base, m: tm, flash: ef });
-      if (v.turret) {
+      if (v.turret && !this.topless(v)) {
         const tur = v.turret.root.children[0];
-        if (tur) tur.rot[1] = -v.aim;
+        if (tur) tur.rot[1] = v.t.def.attack && v.t.def.attack.type !== 'field' ? -v.aim : v.t.def.prestige && v.t.def.attack ? this.time * 0.5 : 0; // (v63: what does not aim turns slowly)
         updateWorld(v.turret.root, tm);
         actors.push({ root: v.turret.root, flash: ef, glow: eg * 1.5 });
       }
@@ -1236,7 +1237,7 @@ export class Scene {
     for (const v of this.enemyViews.values()) {
       if (!this.inView(v.x, v.z, 120)) continue;
       this.seen++;
-      const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : 0;
+      const lift = v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : v.lifted || 0;
       this.poseMonster(v, lift);
       const ghost = v.ghost === undefined ? (v.ghost = (v.e.def.traits || []).includes('ethereal')) : v.ghost; // ethereal monsters are drawn see-through, after the solid world
       actors.push({ root: v.model.root, meshes: v.flat ? v.flat.meshes : null, flash: this.tint(v), glow: 0, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
@@ -1252,7 +1253,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); this.spellActors(actors); // v49, v62
+    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); // v49, v62, v63
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1289,6 +1290,7 @@ export class Scene {
     this.drawCritters(m, false);
     // projectiles
     for (const p of w.projs) {
+      if (p.model === SHEER_SHOT) continue; // v63: drawn see-through later
       if (p.model) {
         const im = this.model(p.model);
         const ang = p.kind === 'lob' ? Math.atan2(p.ez - p.sz, p.ex - p.sx) : Math.atan2(p.vz, p.vx);
@@ -1390,7 +1392,7 @@ export class Scene {
       r.draw(this.disc, m, [1, 0.25, 0.15], { glow: 1, alpha: 0.25 + 0.2 * k });
     }
     for (const g of w.grounds) { // burning ground / poison cloud / freezing field
-      const k = g.t / g.dur, fade = Math.min(1, g.t * 4) * (1 - k * k), col = g.kind === 'poison' ? [0.4, 1, 0.35] : g.kind === 'frost' ? [0.6, 0.85, 1] : g.kind === 'quake' ? [0.72, 0.5, 0.26] : [1, 0.45, 0.1];
+      const k = g.t / g.dur, fade = Math.min(1, g.t * 4) * (1 - k * k), col = GROUNDS[g.kind] ? GROUNDS[g.kind][0] : g.kind === 'poison' ? [0.4, 1, 0.35] : g.kind === 'frost' ? [0.6, 0.85, 1] : g.kind === 'quake' ? [0.72, 0.5, 0.26] : [1, 0.45, 0.1];
       mat4.compose(m, g.x, 0.1, g.z, 0, 0, 0, g.r, 1, g.r);
       r.draw(this.disc, m, col, { glow: 1, alpha: 0.22 * fade });
     }
@@ -1443,7 +1445,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
-    this.drawWitchFx(m); this.drawSpellFx(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
+    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1697,4 +1699,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods);

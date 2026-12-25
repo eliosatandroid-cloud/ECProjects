@@ -16,7 +16,7 @@ import { cleanCode, qrSvg, scanQR } from './net.js';
 import { $t, $n, say, notesOf, orList, andList, langList, langCode, saveLang } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
-import { addSaves } from './profile.js';
+import { addSaves, buildList, treeGems, prestigeNeed, prestigeOpen } from './profile.js';
 import { makeSave, openSave, cleanPassword } from './savefile.js'; // v46
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
@@ -706,10 +706,40 @@ export class UI {
 
   renderTowers() {
     this.refreshWallets();
-    const tabs = [{ id: 'all', name: $t('All towers') }, ...sorted(this.data.towers).map((t) => ({ id: t.id, name: t.name.replace(' Tower', '').replace(/(.)塔$/, '$1'), icon: t.icon }))];
+    const tabs = [{ id: 'all', name: $t('All towers') }, ...sorted(this.data.towers).filter((t) => !t.prestige).map((t) => ({ id: t.id, name: t.name.replace(' Tower', '').replace(/(.)塔$/, '$1'), icon: t.icon })), { id: 'prestige', name: $t('Prestige'), icon: 'art/icons/set/crown.svg' }];
     $('tower-tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === this.towerTab ? ' active' : ''}" data-tab="${t.id}">${t.icon ? iconHtml(t.icon, '') + ' ' : ''}${esc(t.name)}</button>`).join('');
     $('tower-tabs').querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; if (b.dataset.tab === 'all') this.towerEvo = false; this.renderTowers(); }));
+    const pr = this.towerTab === 'prestige'; $('prestige-box').classList.toggle('hidden', !pr); $('towers-tree').classList.toggle('prestige', pr); if (pr) { this.renderPrestige(); return; }
     this.renderTree('towers');
+  }
+
+  /* ---- v63: prestige towers */
+
+  /** A number of a prestige tower's "show" list as text. S: its worked-out numbers (none: as in its file). */
+  prestigeValue(def, q, S) {
+    const A = def.attack || def.power || {}, dmg = S ? S.damage : A.damage || 0, v = (q.key === '@damage' ? dmg : S ? S.p[q.key] : (A.p || {})[q.key]) * (S && q.by === 'power' ? S.power : S && q.by === 'aoe' ? S.aoe : 1), n = (x, k = 1) => String(Number(x.toFixed(k)));
+    switch (q.unit) { case '%': return `${n(v * 100, 0)}%`; case '%.': return `${n(v * 100, 1)}%`; case '+%': return `+${n(v * 100, 0)}%`; case '%/s': return `${n(v * dmg)}/s`; case '*': return n(v * dmg, 0); case 'x': return `×${n(v)}`; case '°': return `${n(v, 0)}°`; case 's': case 'm': return `${n(v)} ${q.unit}`; default: return n(v); }
+  }
+  /** Its rows for a table: what everybody has, then its own. */
+  prestigeRows(def, S) {
+    const A = def.attack || {}, D = this.data, rows = [], W = A.damage ? A : null; if (W) { const ty = W.damageType || 'physical'; rows.push([$t('Damage'), `${(S ? S.damage : W.damage).toFixed(1)} ${typeIcon(D, ty)} ${typeName(D, ty)}`]); }
+    const also = (A.also || (def.power || {}).also || []); if (also.length) rows.push([$t('Also deals'), also.map((g) => `${typeIcon(D, g.type)} +${Math.round(g.share * 100)}% ${typeName(D, g.type)}`).join(' · ')]);
+    const rate = S ? S.rate : A.rate || (def.power || {}).rate; if (rate) rows.push([$t('Rate'), rate < 0.5 ? $t('every {0} s', (1 / rate).toFixed(1)) : `${rate.toFixed(2)}/s`]);
+    const range = S ? (A.type === 'nova' ? S.radius : S.range) : A.range; if (range) rows.push([$t('Range'), `${range.toFixed(1)} m`]);
+    for (const q of def.show || []) rows.push([esc(q.name), this.prestigeValue(def, q, S)]); return rows;
+  }
+  /** The 36 of them side by side, the open ones bright; beside them what the picked one does and what it still asks for. */
+  renderPrestige() {
+    const D = this.data, P = this.P, L = sorted(D.towers).filter((t) => t.prestige), need = prestigeNeed(D), have = {}, box = $('prestige-box'); for (const t of sorted(D.towers)) if (!t.prestige) have[t.id] = treeGems(D, P, t.id);
+    const cur = D.towers[this.prestigeSel] || L.find((t) => prestigeOpen(D, P, t)) || L[0], bar = (id) => `<i style="width:${Math.min(100, (have[id] / need) * 100)}%;background:${D.towers[id].color}"></i>`; this.prestigeSel = cur.id;
+    const top = box.scrollTop; box.innerHTML = L.map((t) => `<button class="bg-cell${t.id === cur.id ? ' sel' : ''}${prestigeOpen(D, P, t) ? '' : ' poor'}" data-k="${t.id}" aria-label="${esc(t.name)}"><canvas></canvas><span class="pr-bars">${t.prestige.map(bar).join('')}</span><span class="pr-name">${prestigeOpen(D, P, t) ? '' : '🔒 '}${esc(t.name)}</span></button>`).join(''); box.scrollTop = top;
+    box.querySelectorAll('.bg-cell').forEach((b) => b.addEventListener('click', () => { this.prestigeSel = b.dataset.k; box.querySelectorAll('.bg-cell').forEach((q) => q.classList.toggle('sel', q === b)); this.prestigeInfo(have, need); this.game.sfx('click'); }));
+    this.prestigeInfo(have, need); this.game.preview.grid([...box.querySelectorAll('.bg-cell')].map((c) => [c.firstElementChild, c.dataset.k]));
+  }
+  prestigeInfo(have, need) {
+    const D = this.data, t = D.towers[this.prestigeSel], open = prestigeOpen(D, this.P, t), info = $('tower-node-info');
+    info.innerHTML = `<h3>${iconHtml(t.icon, '')} ${esc(t.name)}</h3><div class="desc">${esc(t.description)}</div><div class="pr-need"><b>${open ? $t('✓ Unlocked: it stands in the building panel, after the other towers.') : $t('🔒 Spend {0} gems in each of these two tower trees:', need)}</b>${t.prestige.map((id) => `<button class="pr-parent" data-tab="${id}"><span>${iconHtml(D.towers[id].icon, '')} ${esc(D.towers[id].name)}</span><span class="pr-track"><i style="width:${Math.min(100, (have[id] / need) * 100)}%;background:${D.towers[id].color}"></i></span><span>${Math.min(have[id], 9999)}/${need}</span></button>`).join('')}</div><div class="tstats">${[[$t('Price'), `🪙 ${t.cost}`], [$t('Health'), String(t.hp)], ...this.prestigeRows(t)].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><div class="muted">${$t('It learns from both trees: half of the points you have in each count for it, and all of the points in “All towers”.')}</div><div class="tower-base"><b>${$t('Energy stone upgrades (during a run):')}</b><ul>${(t.specials || []).map((s) => `<li>${iconHtml(s.icon, '')} ${esc(s.name)}: ${esc(s.description)}</li>`).join('')}</ul></div>`;
+    info.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { this.towerTab = b.dataset.tab; this.selTowerNode = null; this.towerEvo = false; this.renderTowers(); }));
   }
 
   /** Over a tower's tree: switch between its primary tree and its evolution tree. */
@@ -1071,7 +1101,7 @@ export class UI {
       ]],
       saves: [`💾 ${$t('Saved game')}`, []],
       other: [$t('Other'), [
-        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region and difficulty can be picked.')],
+        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region and difficulty can be picked, and every prestige tower can be built.')],
       ]],
     };
     const tab = TABS[this.setTab] ? this.setTab : 'gameplay';
@@ -1613,9 +1643,9 @@ export class UI {
       else {
         html += `<h3>${$t('🔨 Build')}<button class="btn round x" data-act="close">✕</button></h3>`;
         html += `<div class="preview-box" id="build-preview"></div>`;
-        for (const t of sorted(D.towers)) {
+        for (const t of buildList(D, w.P.profile)) {
           const cost = w.buildCost(t);
-          html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
+          html += `<button class="tower-opt${t.id === sel ? ' sel' : ''}${t.prestige ? ' prest' : ''}" data-act="pick" data-k="${t.id}"${gold < cost ? ' data-poor="1"' : ''}><span class="ti">${iconHtml(t.icon, '▲')}</span><span><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div></span><span class="tc${gold < cost ? ' poor' : ''}">🪙 ${cost}</span></button>`;
         }
         html += `<div class="muted">${sel ? $t('Tap free tiles to place {0}s. Tap 🔨 Build again (or ✕) to stop.', esc(D.towers[sel].name)) : $t('Pick a tower, then tap free tiles to place it.')}</div>`;
       }
@@ -1631,7 +1661,8 @@ export class UI {
       else if (t.evo) html += `<div class="owner">${$t('⚡ Evolution {0}', t.evo)}</div>`;
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
       const rows = [];
-      if (def.attack && A.type === 'heal') {
+      if (def.prestige) rows.push(...this.prestigeRows(def, S)); // v63
+      else if (def.attack && A.type === 'heal') {
         rows.push([$t('Heals'), $t('{0}% + {1} every {2} s', Math.round(S.heal * 100), Math.round(S.healFlat), (1 / S.rate).toFixed(1))], [$t('Heroes'), $t('{0}% health', Math.round(S.healHero * 100))], [$t('Range'), `${S.range.toFixed(1)} m`]);
         if (S.guard) rows.push([$t('Bulwark'), $t('-{0}% damage taken', Math.round(S.guard * 100))]);
         const au = S.aura || {};
@@ -1648,16 +1679,17 @@ export class UI {
         if (S.flight > 1.01) rows.push([$t('Time in the air'), `+${Math.round((S.flight - 1) * 100)}%`]);
         if (w.night) rows.push([$t('🌙 In the dark'), `${((A.type === 'nova' ? S.radius : S.range) * w.nightRange).toFixed(1)} m`]); // v35
       }
+      if (def.prestige && S.minRange) rows.push([$t('Dead zone'), $t('closer than {0} m', S.minRange.toFixed(1))]);
       if (S.splash) rows.push([$t('Impact area'), `${S.splash.toFixed(1)} m`]);
       if (S.explode) rows.push([$t('Explosion'), `${S.explode.toFixed(1)} m`]);
       if (S.ground) rows.push([$t('Burning'), `${S.ground.duration.toFixed(1)} s`]);
       if (S.slow) rows.push([$t('Slow'), `${Math.round(S.slow * 100)}% ${S.slowDur.toFixed(1)}s`]);
-      for (const [k, n] of [['extraShots', $t('Extra shot')], ['split', $t('Split')], ['bounce', $t('Bounce')], ['freeze', $t('Freeze')], ['stun', $t('Stun')]]) if (S[k]) rows.push([n, `${Math.round(S[k] * 100)}%`]);
-      if (S.chains) rows.push([$t('Bolt jumps'), S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
-      if (def.attack && S.crit) rows.push([$t('Crit'), `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
-      if (def.attack && A.type !== 'heal' && A.type !== 'nova') rows.push([$t('Turret turn'), `${Math.round(S.turn)}°/s`]);
+      for (const [k, n] of [['extraShots', $t('Extra shot')], ['split', $t('Split')], ['bounce', $t('Bounce')], ['freeze', $t('Freeze')], ['stun', $t('Stun')]]) if (S[k] && (!def.prestige || k === 'extraShots' ? !A.single : k === 'stun')) rows.push([n, `${Math.round(S[k] * 100)}%`]);
+      if (S.chains && !def.prestige) rows.push([$t('Bolt jumps'), S.chains % 1 ? `${Math.floor(S.chains)} + ${Math.round((S.chains % 1) * 100)}%` : `${S.chains}`]);
+      if (def.attack && A.type !== 'field' && S.crit) rows.push([$t('Crit'), `${Math.round(S.crit * 100)}% · ×${S.critMul.toFixed(2)}`]);
+      if (def.attack && A.type !== 'heal' && A.type !== 'nova' && A.type !== 'field') rows.push([$t('Turret turn'), `${Math.round(S.turn)}°/s`]);
       if (t.aura) rows.push([$t('Shrine aura'), [t.aura.rate && $t('+{0}% rate', Math.round(t.aura.rate * 100)), t.aura.damage && $t('+{0}% dmg', Math.round(t.aura.damage * 100)), t.aura.range && $t('+{0}% range', Math.round(t.aura.range * 100))].filter(Boolean).join(' · ') || '-']);
-      if (def.attack && A.type !== 'heal') rows.push([$t('Crit effect'), critEffectText(D, A.damageType || 'physical', S.ce)]);
+      if (def.attack && A.type !== 'heal' && A.type !== 'field') rows.push([$t('Crit effect'), critEffectText(D, A.damageType || 'physical', S.ce)]);
       for (const [k, n] of [['elite', $t('Vs elites/bosses')], ['execute', $t('Vs weakened (<35%)')], ['bounty', $t('Gold from kills')]]) if (S[k]) rows.push([n, `+${Math.round(S[k] * 100)}%`]);
       if (S.armourPierce) rows.push([$t('Ignores armour'), `${Math.round(S.armourPierce * 100)}%`]);
       if (S.reflect) rows.push([$t('Reflect'), `${Math.round(S.reflect * 100)}%`]);
@@ -1697,8 +1729,8 @@ export class UI {
 
   /** v61: the building panel as a grid (Settings > Gameplay): only the towers' models; the bar on top names the one that is picked and what it costs. */
   buildGridHtml(w, sel) {
-    const D = this.data, gold = w.run.gold, L = sorted(D.towers), cur = D.towers[sel] || L[0], c0 = w.buildCost(cur);
-    const cell = (t) => { const poor = gold < w.buildCost(t); return `<button class="bg-cell${t.id === sel ? ' sel' : ''}${poor ? ' poor' : ''}" data-act="pick" data-k="${t.id}"${poor ? ' data-poor="1"' : ''} title="${esc(t.name)}" aria-label="${esc(t.name)}, ${w.buildCost(t)}"><canvas></canvas></button>`; };
+    const D = this.data, gold = w.run.gold, L = buildList(D, w.P.profile), cur = D.towers[sel] || L[0], c0 = w.buildCost(cur);
+    const cell = (t) => { const poor = gold < w.buildCost(t); return `<button class="bg-cell${t.id === sel ? ' sel' : ''}${poor ? ' poor' : ''}${t.prestige ? ' prest' : ''}" data-act="pick" data-k="${t.id}"${poor ? ' data-poor="1"' : ''} title="${esc(t.name)}" aria-label="${esc(t.name)}, ${w.buildCost(t)}"><canvas></canvas></button>`; };
     return `<div class="bg-top"><span class="bg-name">${esc(cur.name)}</span><span class="tc${gold < c0 ? ' poor' : ''}">🪙 ${c0}</span><button class="btn round x" data-act="close" aria-label="${$t('Close')}">✕</button></div>`
       + `<div class="bg-wrap"><div class="bg-box" id="bg-box">${L.map(cell).join('')}</div><div class="vscroll" id="bg-bar"><button class="vs-btn up" tabindex="-1">▲</button><div class="vs-track"><div class="vs-thumb"></div></div><button class="vs-btn down" tabindex="-1">▼</button></div></div>`;
   }
