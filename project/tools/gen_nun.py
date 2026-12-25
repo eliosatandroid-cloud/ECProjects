@@ -3,6 +3,7 @@ It replaces edits made to that file in the Model editor. A black halter leotard 
 two narrow stoles, sheer sleeves that hang like water, and golden crosses everywhere. +X forward, +Z her right, +Y up."""
 from anime_kit import _lerp
 from anime_kit import *
+from base_body import rebody
 BLACK, BLACK2, BLACK3, GOLD, GOLD2, WHITE, WHITE2, WHITE3 = '#383033', '#554a4e', '#292226', '#d0a660', '#a07a42', '#f8f4f4', '#e2d9e0', '#c3b7c4'
 SHEER, SHEER2 = '#efe9f3', '#dcd2e2'; H1, H2, H3, H4 = '#efd294', '#f8e4b4', '#d6b073', '#b48c56'; SK = '#fcdfd0'; P = []; B = Rings(F_TORSO)
 def gx(n, pos, s, rot=(0, 0, 0), c=GOLD, c2=GOLD2, w=.18, **k):
@@ -168,4 +169,5 @@ def arm(sd):
 P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.06, 1.38, .056), (.0572, .054, .0585)), SK, .95)
 for s in 'LR': hang(P, ['strandA' + s], .28, 'frontLock' + s, hangMax=30); hang(P, ['strandB' + s, 'strandC' + s], .3, 'sideLock' + s, hangMax=34)
-save({'id': 'hero_nun', 'note': "The Nun (v49), made by tools/gen_nun.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .36, 'elbow': .262}, 'quiverSocket': {'pos': [-.27, 1.3, .02], 'rot': [-14, 0, 8]}, 'parts': P})
+P = rebody(P, SK, body=F_TORSO, cup=((.06, 1.38, .056), (.0572, .054, .0585)), amount=.95, rim=24, side=False, legs=(.36, .735), chin=10)  # v59
+save({'id': 'hero_nun', 'note': "The Nun (v49), made by tools/gen_nun.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .36, 'elbow': .262, 'heels': True}, 'quiverSocket': {'pos': [-.27, 1.3, .02], 'rot': [-14, 0, 8]}, 'parts': P})

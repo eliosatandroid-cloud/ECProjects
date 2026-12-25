@@ -126,12 +126,13 @@ def ribbon_tail(n, pos, pts, c, w, tip=None, sway=.6, side=(0, 0, 1), th=.006):
     kids = [lock(n + 'Cloth', c, [[*p, w * (1 if i else .7), th] for i, p in enumerate(pts)], side=list(side), detail=4, smooth=1)]
     if tip: kids.append(gem(n + 'Tip', tip, (pts[-1][0], pts[-1][1] - w * .6, pts[-1][2]), w * .85, 1.4, .7))
     return group(n, pos, kids, anim='sway', sway=sway)
-def hand(n, sd, y=-.515, skin=SKIN, glove=None):
-    """Palm, four fingers, thumb and the grip socket; y = the middle of the palm. glove: colour of a fingerless glove."""
-    o = 1 if sd == 'R' else -1; d = y + .515
-    H = [egg(n + 'Palm', glove or skin, (.004, y, 0), (.0285, .038, .0195), 12, glow=.25), *[loft(f'{n}Finger{i}', skin, [[-.038, .005, .005, .013], [-.02, .0078, .0073, .004], [.012, .0088, .0082]], (.02 - i * .0128, -.55 + d, -o * .003), detail=6, glow=.25) for i in range(4)],
-         loft(n + 'Thumb', skin, [[-.028, .0055, .0055, .005], [0, .0085, .008, .002], [.022, .009, .008]], (.031, -.512 + d, -o * .008), detail=6, glow=.25, rot=[0, 0, 24])]
-    return H + [group('grip' + sd, (0, y - .02, 0), [], anim='mainHand' if sd == 'R' else 'offHand', socket='mainHand' if sd == 'R' else 'offHand')]
+def hand(n, sd, y=-.515, skin=SKIN, glove=None, k=.88):
+    """The base bodies' relaxed hand (v59): palm, four fingers, thumb and the grip socket; y = the middle of the palm. glove: colour of a fingerless glove; k: its size (.88 a woman's, .97 a man's)."""
+    o = 1 if sd == 'R' else -1; y += .001; C = lambda n_, P_: cord(n + n_, skin, [[a * k, y + b * k, o * c * k, r * k] for a, b, c, r in P_], .008, detail=6, smooth=1, glow=.25)
+    H = [lock(n + 'Palm', glove or skin, [[.0, y + .052 * k, 0, .047 * k, .044 * k], [.001, y + .026 * k, 0, .054 * k, .043 * k], [.004, y - .008 * k, -o * .002, .066 * k, .04 * k], [.004, y - .036 * k, -o * .006, .062 * k, .031 * k]], side=[1, 0, 0], smooth=1, detail=8, facet=False, glow=.25)]
+    for i, (x, L) in enumerate(((.0245, .92), (.0085, 1.05), (-.0075, 1), (-.0225, .8))): H.append(C(f'Finger{i}', [(x, -.026, -.005, .0088), (x * 1.04, -.05, -.0075, .0086), (x * 1.03, -.05 - .022 * L, -.013, .008), (x, -.05 - .04 * L, -.021, .0072), (x * .97, -.05 - .053 * L, -.0285, .0056)]))
+    H.append(C('Thumb', [(.018, .026, -.004, .0125), (.031, .006, -.0105, .0118), (.0385, -.016, -.0165, .0098), (.0405, -.034, -.0205, .0072)]))
+    return H + [group('grip' + sd, (0, y - .021, 0), [], anim='mainHand' if sd == 'R' else 'offHand', socket='mainHand' if sd == 'R' else 'offHand')]
 
 # ---- v32: shared by the Warrior, Bard, Mage and Summoner
 class Rings:

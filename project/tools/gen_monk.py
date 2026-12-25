@@ -2,6 +2,7 @@
 It replaces edits made to that file in the Model editor. After the concept picture: black and gold over one shoulder, red cords, a wide sleeve on the right arm,
 the left one bare with a cloud tattoo. +X forward, +Z his right, +Y up."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#4a3b39', '#5e4e4a', '#352a29'
 BLACK, BLACK2, BLACK3, TRIM, TRIM2, RED, RED2, CLOUD, INK, VEIL, WOOD = '#483b39', '#5b4c49', '#352b2a', '#ab8658', '#806343', '#98343a', '#74252b', '#7a6a64', '#574649', '#968e8e', '#5b4540'
 SK = '#fadac6'; P = []; HIP = .965
@@ -82,7 +83,7 @@ def arm(sd):
     x = lambda c, q, a0: cord(n + q, c, [A.on(-.335 - .1 * i / 8, o * (a0 + 170 * i / 8), .0125) for i in range(9)], .0048, detail=4, smooth=1)
     ch = [loft(n + 'Fore', SK, FORE, detail=14, glow=.25),
           loft(n + 'Bracer', BLACK, [[-.47, .034, .033], [-.44, .036, .035], [-.36, .0425, .041], [-.318, .048, .047], [-.306, .046, .045]], detail=12, facet=True, smooth=1), ring(n + 'BracerTop', TRIM, -.309, .049, .048, .0045), x(RED, 'LaceA', -20), x(RED, 'LaceB', 150), ring(n + 'LaceTop', RED, -.334, .049, .0475, .0055), ring(n + 'LaceLow', RED, -.446, .0385, .0375, .0055), ring(n + 'LaceLow2', TRIM2, -.458, .037, .036, .004), egg(n + 'LaceKnot', RED, A.on(-.334, 62 * o, .02), (.011, .009, .011), 6),
-          loft(n + 'Glove', BLACK, [[-.5, .0255, .0245], [-.462, .031, .03]], detail=12, facet=True, smooth=1), *hand(n, sd, -.52, SK, BLACK)]
+          loft(n + 'Glove', BLACK, [[-.5, .0255, .0245], [-.462, .031, .03]], detail=12, facet=True, smooth=1), *hand(n, sd, -.52, SK, BLACK, 0.97)]
     if sd == 'L': # bare, with the clouds
         spiral = [[.023 * (1 - .8 * i / 16) * math.cos(1.2 + i * .72), .023 * (1 - .8 * i / 16) * math.sin(1.2 + i * .72)] for i in range(17)]; at = lambda x_, y_: U.on(-.06 + y_, -90 + math.degrees(x_ / .042), .0012)
         ch += [cord(n + 'Swirl', INK, [at(*q) for q in spiral], .0058, detail=5, smooth=1), cord(n + 'SwirlOut', INK, [at(.034 * math.cos(a), .034 * math.sin(a)) for a in [2.6 + i * .42 for i in range(11)]], .0048, detail=4, smooth=1), *[cord(f'{n}Tat{i}', INK, [at(a, b) for a, b in Q], .0045, detail=4, smooth=2) for i, Q in enumerate((((-.03, -.03), (-.012, -.05), (.01, -.044), (.006, -.034)), ((.032, -.026), (.026, -.05), (.004, -.06), (-.014, -.072), (-.004, -.082)), ((.03, .012), (.05, .0), (.046, -.022), (.034, -.012)), ((-.034, .008), (-.052, -.006), (-.044, -.028)), ((-.024, -.058), (-.03, -.076), (-.012, -.09), (.012, -.084))))],
@@ -98,4 +99,5 @@ def arm(sd):
                         anim='sway', sway=.55, hangLoose=True, hangMax=120, hangSpring=.9, below=True))
     return part(n, 'loft', SK, (0, 1.45, o * .162), anim=n, rot=[-o * 15, 0, 0], detail=14, glow=.25, rings=sided(ARM, o), children=ch)
 P += [arm('L'), arm('R')]
+P = rebody(P, SK, 'm', body=TORSO, drop=('pecL',), legs=(.36, .852), chin=10)  # v59
 save({'id': 'hero_monk', 'note': "The Monk (v58), made by tools/gen_monk.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .36, 'elbow': .262, 'gait': 'martial'}, 'quiverSocket': {'pos': [-.25, 1.27, .06], 'rot': [-18, 0, 8]}, 'parts': P})

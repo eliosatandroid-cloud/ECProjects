@@ -496,6 +496,12 @@ export class Scene {
   /* ------------------------------------------------------------ camera */
 
   rotate(dir) { this.yawTarget += dir * (Math.PI / 2); }
+  /** v59: back to the usual angle, the short way round. When it is there already: back to the usual zoom. */
+  resetView() {
+    if (this.viewMoved(true)) { const T = Math.PI * 2, y = Math.PI / 4; this.yawTarget = y + Math.round((this.r.yaw - y) / T) * T; this.tilt = CLASSIC; this.tiltRaw = undefined; } else this.zoom = ((this.data.game && this.data.game.camera) || {}).zoom || 9.5;
+  }
+  /** Is the view turned or tilted (or, unless angle is true, zoomed)? */
+  viewMoved(angle) { return Math.abs(Math.sin((this.yawTarget - Math.PI / 4) / 2)) > 0.01 || Math.abs(this.tilt - CLASSIC) > 1e-3 || (!angle && Math.abs(this.zoom - (((this.data.game && this.data.game.camera) || {}).zoom || 9.5)) > 0.02); }
   zoomBy(f) { const C = (this.data.game && this.data.game.camera) || {}; this.zoom = clamp(this.zoom * f, C.minZoom || 6, C.maxZoom || 17); }
   /** v57: the camera higher (+) or lower, in radians; it rests a little at the classic height. */
   tiltBy(d) { const C = (this.data.game && this.data.game.camera) || {}, deg1 = Math.PI / 180; this.tiltRaw = clamp((this.tiltRaw === undefined ? this.tilt : this.tiltRaw) + d, (C.minTilt || 20) * deg1, (C.maxTilt || 75) * deg1); this.tilt = Math.abs(this.tiltRaw - CLASSIC) < 0.045 ? CLASSIC : this.tiltRaw; }
@@ -1022,7 +1028,7 @@ export class Scene {
       hv.x = h.x; hv.z = h.z;
       hv.face += angDiff(h.face, hv.face) * Math.min(1, dt * 18);
       hv.move += (clamp(sp / 4, 0, 1) * (h.dashT > 0 || h.pdash > 0 ? 0 : 1) - hv.move) * Math.min(1, dt * 10);
-      hv.walk += Math.min(sp, 8) * dt * STRIDE;
+      { const n = Math.floor(hv.walk / Math.PI); hv.walk += Math.min(sp, 8) * dt * STRIDE; if (Math.floor(hv.walk / Math.PI) !== n && hv.move > 0.35 && !h.dead) this.footfall(hv, h.x, h.z, P.pid === w.me ? 0.5 : 0.3); }
       if (hv.act) { hv.act.t += dt / hv.act.dur; if (hv.act.hold && hv.act.t > 0.5) hv.act.t = 0.5; if (hv.act.t >= 1) hv.act = null; }
       if (hv.wrath > this.time && Math.random() < dt * 26) this.emit(hv.x + (Math.random() - 0.5) * 0.8, 0.3 + Math.random() * 1.2, hv.z + (Math.random() - 0.5) * 0.8, 0, 1.6, 0, 0.5, 0.14, [1, 0.32, 0.18], 0); // v44: Wounded Beast
       if (hv.guard) hv.guard.hit = Math.max(0, hv.guard.hit - dt * 5);
@@ -1040,6 +1046,13 @@ export class Scene {
       if (g.kind === 'frost') { if (Math.random() < 0.4) this.emit(g.x + Math.cos(a) * rr, 0.9 + Math.random() * 0.6, g.z + Math.sin(a) * rr, 0, -0.5, 0, 0.9, 0.11, [0.85, 0.95, 1], 0); continue; }
       this.emit(g.x + Math.cos(a) * rr, 0.15, g.z + Math.sin(a) * rr, 0, fire ? 1.4 + Math.random() : 0.5, 0, fire ? 0.5 : 0.9, fire ? 0.16 : 0.26, fire ? [1, 0.45 + Math.random() * 0.35, 0.1] : [0.45, 1, 0.4], 0);
     }
+  }
+
+  /** v59: a foot comes down: the click of a heel, or a boot. The left and the right foot differ a little. */
+  footfall(v, x, z, vol) {
+    if (this.photo || this.menu || this.steps === false) return;
+    if (v.shoe === undefined) { const S = v.model && v.model.spec, g = (S && S.rig) || {}; v.shoe = g.heels ? 'step_heels' : 'step_boots'; v.soft = g.gait === 'dancer' ? 0.55 : 1; }
+    v.foot = !v.foot; Sfx.play(v.shoe, { x, z, vol: vol * v.soft * (v.foot ? 1 : 0.84) });
   }
 
   /** v47: is somebody at this spot hidden from the viewer by high ground? */

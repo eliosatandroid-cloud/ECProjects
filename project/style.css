@@ -171,6 +171,8 @@ button { font: inherit; color: inherit; }
 .corner { position: absolute; top: calc(4px + var(--safe-t)); width: 54px; height: 54px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(var(--pan, 20, 24, 33), 0.72); color: var(--title, #f4ead2); font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-direction: column; line-height: 1; }
 .corner.left { left: calc(4px + var(--safe-l)); border-radius: 6px 22px 22px 22px; }
 .corner.right { right: calc(4px + var(--safe-r)); border-radius: 22px 6px 22px 22px; }
+.corner.cam { right: calc(8px + var(--safe-r)); top: calc(64px + var(--safe-t)); width: 46px; height: 46px; border-radius: 16px; opacity: 0.55; } /* v59: brighter once the view is turned or tilted */
+.corner.cam.on { opacity: 1; }
 .corner:active { background: rgba(60, 70, 90, 0.9); }
 .key { font-size: 9px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 body.touch .key { display: none; }
@@ -305,6 +307,7 @@ body.touch .key { display: none; }
   .topbar h2 { font-size: 19px; }
   .region p { font-size: 11.5px; }
   .corner { width: 46px; height: 46px; font-size: 22px; }
+  .corner.cam { top: calc(55px + var(--safe-t)); right: calc(6px + var(--safe-r)); width: 42px; height: 42px; }
   .hud-top { left: calc(56px + var(--safe-l)); right: calc(56px + var(--safe-r)); }
   .actions { transform: scale(calc(0.85 * var(--hud-scale, 1))); transform-origin: right bottom; }
   .panel { top: calc(54px + var(--safe-t)); }
@@ -416,7 +419,7 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .minimap-tab { position: absolute; inset: auto; left: auto; bottom: auto; top: calc(52px + var(--safe-t)); right: calc(70px + var(--safe-r)); width: 44px; height: 44px; padding: 0; border-radius: 12px; background: rgba(var(--deep, 10, 12, 18), 0.55); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 20px; cursor: pointer; touch-action: none; }
 .minimap-tab.hidden { display: none; }
 @media (max-height: 520px) { .minimap { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); width: 92px; height: 92px; } .minimap.big { width: 190px; height: 190px; } .minimap.over { top: 0; right: 0; width: 100%; height: 100%; } .minimap-tab { top: calc(44px + var(--safe-t)); right: calc(60px + var(--safe-r)); } }
-@media (max-height: 380px) { .minimap { right: calc(76px + var(--safe-r)); } }
+@media (max-height: 380px) { .corner.cam { top: calc(46px + var(--safe-t)); right: calc(174px + var(--safe-r)); width: 38px; height: 38px; } .minimap { right: calc(76px + var(--safe-r)); } }
 .learn-row { display: flex; gap: 6px; }
 .learn-row .btn { flex: 1; }
 @media (max-height: 520px), (max-width: 700px) { .node { width: 54px; height: 54px; margin: -27px 0 0 -27px; font-size: 21px; } }

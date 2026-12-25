@@ -307,6 +307,31 @@ export function head(o, seg = 40, steps = 3) {
   });
   return grid(P, true, false, false, [0, P.length - 1]);
 }
+/** v59: an upper body in one piece of skin: rings as in a loft, and a chest melted into them with one long slope up to the collar bones.
+ *  chestAt [forward, height, to the side], chestSize [depth, height, width] (as an egg's radii), rise = how far it reaches up, lean = how much it leans back on the way. */
+export function torso(o, seg = 40, rows = 36) {
+  const S = o.rings.map((r) => [r[0], r[1], r[2], r[3] || 0, r[4] || 0, r[5] === undefined ? r[1] : r[5]]).sort((a, b) => a[0] - b[0]), n = S.length, y0 = S[0][0], y1 = S[n - 1][0], { chestAt: C, chestSize: Z, rise = 0.108, lean = 0.36 } = o;
+  const slope = (i, k) => (S[i + 1][k] - S[i][k]) / (S[i + 1][0] - S[i][0]), tan = (j, i, k) => { if (!j || j === n - 1) return slope(i, k); const u = slope(j - 1, k), v = slope(j, k); return u * v <= 0 ? 0 : (2 * u * v) / (u + v); };
+  const ringAt = (y) => { let i = 0; while (i < n - 2 && y > S[i + 1][0]) i++; const a = S[i], b = S[i + 1], h = b[0] - a[0], t = (y - a[0]) / h, t2 = t * t, t3 = t2 * t; return a.map((v, k) => (k ? v * (2 * t3 - 3 * t2 + 1) + b[k] * (3 * t2 - 2 * t3) + h * (tan(i, i, k) * (t3 - 2 * t2 + t) + tan(i + 1, i, k) * (t3 - t2)) : y)); };
+  const P = [], yl = C ? C[1] - Z[1] : 0; // (most rows from the chest up)
+  for (let i = 0; i <= rows; i++) {
+    const v = i / rows, y = C && yl > y0 && yl < y1 ? (v < 0.3 ? y0 + ((yl - y0) * v) / 0.3 : yl + ((y1 - yl) * (v - 0.3)) / 0.7) : y0 + (y1 - y0) * v, q = ringAt(y), row = [], u = C ? y - C[1] : 0, t = Math.max(0, Math.min(1, (u + 0.03) / 0.09)), K = 0.006 + 0.013 * t * t * (3 - 2 * t), cx = C ? C[0] - q[3] - (u > 0 ? lean * (Math.sqrt(u * u + 0.0004) - 0.02) : 0) : 0, h = C ? u / (u > 0 ? rise : Z[1]) : 0;
+    for (let j = 0; j < seg; j++) {
+      const a = (j / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), R0 = 1 / Math.hypot(c / (c > 0 ? q[1] : q[5]), s / q[2]); let R = R0;
+      if (C && c > -0.2 && Math.abs(h) < 1.6) { // where the ray from the middle leaves ribs and chest, softly joined
+        let lo = R0 * 0.98, hi = R0 + 0.12;
+        for (let k = 0; k < 16; k++) {
+          const r = (lo + hi) / 2, x = r * c, z = r * s, e = (w) => (Math.sqrt(((x - cx) / Z[0]) ** 2 + h * h + ((z - w) / Z[2]) ** 2) - 1) * Z[0], F = [r - R0, e(C[2]), e(-C[2])], m = Math.min(...F);
+          if (m - K * Math.log(F.reduce((v, f) => v + Math.exp((m - f) / K), 0)) < 0) lo = r; else hi = r;
+        }
+        R = lo;
+      }
+      row.push([q[3] + R * c, y, q[4] + R * s]);
+    }
+    P.push(row);
+  }
+  return grid(P, true, false, false, [0, P.length - 1]);
+}
 /** The same shape with one flat shade per triangle ("facet": true): the cut-paper look of low-poly art. */
 function facet(g) {
   for (let i = 0; i < g.count; i += 3) {
@@ -340,6 +365,7 @@ function shapeOf(p) {
     case 'patch': { const q = Array.isArray(p.points) && p.points.length > 1 ? p.points : [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]], o = Array.isArray(p.on) && p.on.length === 6 ? p.on : [0, 0, 0, 0.12, 0.19, 0.115], l = num(p.lift, 0.003), s = num(p.smooth, 3), d = Math.max(1, num(p.detail, 3)); return { key: `patch:${JSON.stringify(q)}:${o}:${l}:${s}:${d}`, make: () => patch(q, o, l, s, d) }; }
     case 'sheet': { const q = Array.isArray(p.rows) && p.rows.length > 1 && p.rows.every((o) => Array.isArray(o) && o.length === p.rows[0].length && o.length > 1) ? p.rows : [[[0, 0.1, -0.1], [0, 0.1, 0.1]], [[0, -0.1, -0.1], [0, -0.1, 0.1]]]; return { key: `sheet:${JSON.stringify(q)}`, make: () => grid(q, false, true, false) }; } // v34.1: cloth cut to any shape: rows of points, seen from both sides
     case 'head': { const o = {}; if (Array.isArray(p.rings) && p.rings.length > 3) o.rings = p.rings; for (const k of ['chin', 'eyes', 'nose', 'mouth', 'size', 'wide', 'jaw', 'sharp']) if (typeof p[k] === 'number') o[k] = p[k]; const d = num(p.detail, 40), s = num(p.smooth, 3); return { key: `head:${JSON.stringify(o)}:${d}:${s}`, make: () => head(o, d, s) }; } // v34
+    case 'torso': { const o = { rings: Array.isArray(p.rings) && p.rings.length > 2 ? p.rings : [[0, 0.09, 0.13], [0.25, 0.08, 0.1], [0.5, 0.05, 0.05]] }, v = (q) => Array.isArray(q) && q.length === 3 && q.every((k) => k > 0); if (v(p.chestAt) && v(p.chestSize)) { o.chestAt = p.chestAt; o.chestSize = p.chestSize; } for (const k of ['rise', 'lean']) if (typeof p[k] === 'number') o[k] = p[k]; const d = num(p.detail, 40), n = num(p.across, 36); return { key: `torso:${JSON.stringify(o)}:${d}:${n}`, make: () => torso(o, d, n) }; }
     default: return null;
   }
 }

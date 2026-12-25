@@ -2,6 +2,7 @@
 It replaces edits made to that file in the Model editor.
 The sizes were measured on the concept picture (1.92 m from the soles to the top of the hair)."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#543a34', '#664840', '#3b2824'
 P = []
 # ------------------------------------------------------------------ legs: short shorts, bare legs with straps, high heels
@@ -131,4 +132,5 @@ P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.062, 1.386, .0555), (.053, .054, .0545)), SKIN, .95, under='bandeau')  # a healthy figure: chest, ribs, back
 hang(P, 'heartTassel', .6)
 for s in 'LR': hang(P, f'leg{s}TasselB', .5); hang(P, f'leg{s}CalfTassel', .4); hang(P, 'bangC' + s, .3, hangMax=26)
-save({'id': 'hero_beastmaster2', 'note': "The anime Beastmaster, made by tools/gen_beastmaster2.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .425, 'elbow': .262}, 'quiverSocket': {'pos': [-.24, 1.3, .1], 'rot': [-22, 0, 8]}, 'parts': P})
+P = rebody(P, SKIN, body=F_TORSO, cup=((.062, 1.386, .0555), (.053, .054, .0545)), amount=.95, drop=('chest',), side=False, legs=(.425, .735), chin=9)  # v59
+save({'id': 'hero_beastmaster2', 'note': "The anime Beastmaster, made by tools/gen_beastmaster2.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .425, 'elbow': .262, 'heels': True, 'gait': 'prowl'}, 'quiverSocket': {'pos': [-.24, 1.3, .1], 'rot': [-22, 0, 8]}, 'parts': P})

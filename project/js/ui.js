@@ -111,7 +111,7 @@ export class UI {
     $('v-merc').addEventListener('click', () => this.game.openVillageScreen('mercs'));
     $('vprompt').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.interact(); });
     $('rot-left').addEventListener('click', () => this.game.rotate(-1));
-    $('rot-right').addEventListener('click', () => this.game.rotate(1));
+    $('rot-right').addEventListener('click', () => this.game.rotate(1)); $('cam-reset').addEventListener('click', () => this.game.scene.resetView());
     $('next-wave').addEventListener('click', () => this.game.callEarly());
     $('dash-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); this.game.input.dashQueued = true; });
     { const b = $('attack-ind'), off = () => { this.game.input.blockBtn = false; }; // v43: held to block
@@ -1059,6 +1059,7 @@ export class UI {
       audio: [$t('Audio'), [
         ['sound', $t('Sound volume'), 'range', 0, 1, 0.05],
         ['music', $t('Music volume'), 'range', 0, 1, 0.05],
+        ['steps', $t('Footsteps'), 'check', '', $t('You hear the heroes walk: boots thump, high heels click.')],
       ]],
       controls: [$t('Controls'), [
         ['gamepad', $t('Controller'), 'check', '', $t('Use a connected game controller (Xbox, PlayStation, Switch Pro and most others).')],
@@ -1400,7 +1401,7 @@ export class UI {
     this.teamHtml = '';
     const K = this.P.settings.keys, kn = (k) => (k === ' ' ? $t('Space') : (k || '').toUpperCase());
     $('build-key').textContent = kn(K.build); $('repair-key').textContent = kn(K.repair);
-    $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight);
+    $('rot-left').querySelector('.key').textContent = kn(K.rotLeft); $('rot-right').querySelector('.key').textContent = kn(K.rotRight); $('cam-reset').querySelector('.key').textContent = kn(K.camReset || '');
     $('dash-btn').querySelector('.key').textContent = kn(K.dash);
     $('bag-btn').querySelector('.key').textContent = kn(K.bag); $('pot-hp').querySelector('.key').textContent = kn(K.potionHp); $('pot-mana').querySelector('.key').textContent = kn(K.potionMana); $('aura-btn').querySelector('.key').textContent = kn(K.aura || 'v'); $('stance-btn').querySelector('.key').textContent = kn(K.stance || 'g');
         for (let i = 1; i <= 6; i++) { const b = $('skill-' + i); b.querySelector('.key').textContent = kn(K['skill' + i]); b.dataset.over = ''; delete b.dataset.keyTxt; }

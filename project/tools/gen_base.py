@@ -2,6 +2,7 @@
 CAREFUL: it replaces what was changed there. They are not a part of the game ("editorOnly"). Grown-up bodies with the proportions of the heroes, widths and depths measured
 on the picture. The hair is one part ("hair") of its own: hide it in the editor to work on the head. +X forward, +Z the right side, +Y up."""
 from anime_kit import *
+from base_body import T, L, A, F, W, LW, AW, FW, CUP, BW, ring_at, over, torso_skin, hip_skin
 CLOTH, CLOTH2, TRIM = '#d9d2cc', '#bfb6b0', '#6d5f5b'; H1, H2, H3 = '#5f4641', '#74574f', '#4a3532'
 NOTE = "A plain body for the Model editor (made by tools/gen_base.py): hide 'hair', change the head (part headShape: the sliders, or 'Shape it row by row'), the neck, the body, and send the file back. +X is forward, +Z is the character's right, +Y is up."
 def body(id_, P, knee): save({'id': id_, 'note': NOTE, 'editorOnly': True, 'merge': True, 'rig': {'knee': knee, 'elbow': .262}, 'parts': P})
@@ -35,8 +36,8 @@ def arm(sd, SK, LINE, up, fore, y, side, palm, out, size):
 def head(face, y, hair): return group('head', (-.013, y, 0), painted_head(face) + hair, rot=[0, 0, 8], anim='head')
 # ------------------------------------------------------------------ the man
 SK, LN = '#fadac6', '#e8c1ad'
-T = [[.885, .05, .055, 0, 0, .062], [.92, .078, .105, 0, 0, .094], [.96, .096, .142, 0, 0, .116], [1.01, .103, .152, 0, 0, .117], [1.06, .1, .143, 0, 0, .107], [1.12, .094, .13, .004, 0, .089], [1.18, .094, .127, .007, 0, .0805], [1.24, .101, .136, .005, 0, .0825], [1.3, .111, .149, .001, 0, .089], [1.355, .118, .159, -.002, 0, .088], [1.4, .115, .163, -.005, 0, .085], [1.445, .096, .169, -.01, 0, .076], [1.468, .08, .162, -.014, 0, .067], [1.483, .069, .14, -.017, 0, .061], [1.498, .06, .104, -.02, 0, .056], [1.516, .052, .073, -.021, 0, .052], [1.54, .046, .053, -.02, 0, .049], [1.6, .0435, .047, -.015, 0, .047], [1.63, .043, .046, -.012, 0, .046]]; B = Rings(T)
-L = [[.07, .06, .058, 0, -.01, .07], [.04, .084, .08, 0, -.004, .096], [-.02, .098, .092, 0, 0, .108], [-.09, .1, .094, 0, .002, .106], [-.18, .092, .087, 0, .004, .096], [-.27, .08, .076, -.002, .006, .084], [-.35, .066, .064, -.005, .008, .068], [-.41, .06, .0585, -.009, .009, .06], [-.47, .054, .0575, -.013, .01, .063], [-.54, .0525, .062, -.018, .011, .073], [-.6, .05, .0595, -.021, .01, .071], [-.67, .044, .049, -.021, .008, .058], [-.74, .038, .0395, -.02, .006, .046], [-.8, .035, .0355, -.018, .005, .0405], [-.88, .0345, .035, -.016, .004, .0395]]
+B = Rings(T)
+
 def shorts(n, G, o):
     r = lambda y, d, w=0: [y, *[v + d for v in G.at(y)[1:3]], G.at(y)[3], G.at(y)[4], G.at(y)[5] + d]
     hem = r(-.118, .0205)
@@ -65,32 +66,20 @@ def tie(n, p, s=1.0):
 M = [skin('bodySkin', SK, T, 28), *[soft('pec' + s, LN, lay(B, -.0002, ((1.352, o * 8), (1.338, o * 24), (1.342, o * 40), (1.366, o * 54)))) for o, s in ((-1, 'L'), (1, 'R'))], *[soft('collarBone' + s, LN, lay(B, .0004, ((1.486, o * 14), (1.476, o * 34), (1.466, o * 56), (1.462, o * 72))), .003) for o, s in ((-1, 'L'), (1, 'R'))],
      soft('midLine', LN, lay(B, -.0004, ((1.3, 0), (1.24, 0), (1.17, 0)))), egg('navel', LN, [B.on(1.135, 0, -.0025)[0], 1.135, 0], (.004, .0075, .0035), 8, glow=.2), soft('spine', LN, lay(B, -.0004, ((1.42, 180), (1.32, 180), (1.2, 180), (1.12, 180)))), *[soft('blade' + s, LN, lay(B, .0004, ((1.425, o * 158), (1.38, o * 149), (1.335, o * 147), (1.315, o * 155)))) for o, s in ((-1, 'L'), (1, 'R'))],
      gusset(B, .013), hips('shorts', CLOTH, B, L, .965, .084, 8, (1.078, 1.055, 1.03, 1.005, .98, .958, .94), .0165), B.shell('waistband', TRIM, (1.066, 1.096), .0205, 26), *tie('cord', B.on(1.07, 0, .024), 1.15)]
-A = [[.03, .01, .01, 0, -.012], [.02, .028, .027, 0, -.007], [-.002, .041, .04, 0, -.002], [-.04, .0445, .045, 0, 0], [-.09, .0425, .0415, 0, 0], [-.15, .039, .0375, 0, 0], [-.21, .0355, .0345, 0, 0], [-.262, .0345, .0335, 0, 0]]; F = [[-.262, .0345, .0335], [-.31, .0385, .0365], [-.36, .0365, .0335], [-.42, .0305, .0275], [-.475, .0255, .0225], [-.5, .0245, .0215], [-.512, .012, .011]]
 hair_m = group('hair', (0, 0, 0), spiky_hair(H1, H2, H3, seed=2))
 body('base_male', [*[leg(s, SK, LN, L, .965, .084, 8, -.41, -.868, 1.0, shorts) for s in 'LR'], *M, head('monk', 1.65, [hair_m]), *[arm(s, SK, LN, A, F, 1.45, .166, -.535, 17, 1.0) for s in 'LR']], .41)
 # ------------------------------------------------------------------ the woman: a grown figure, waist and hips as in the picture, in a sports top and briefs
 SK, LN = '#f8d3bc', '#e6b8a2'
-W = [[.885, .04, .05, 0, 0, .06], [.915, .066, .096, 0, 0, .094], [.955, .088, .146, 0, 0, .124], [1.0, .0985, .17, 0, 0, .136], [1.045, .101, .168, 0, 0, .13], [1.095, .097, .15, 0, 0, .112], [1.15, .088, .129, .004, 0, .088], [1.205, .082, .1165, .007, 0, .0765], [1.255, .083, .118, .006, 0, .076], [1.305, .091, .1285, .003, 0, .077], [1.36, .097, .139, 0, 0, .077], [1.405, .095, .1435, -.004, 0, .073], [1.443, .082, .15, -.01, 0, .065], [1.464, .069, .143, -.013, 0, .059], [1.479, .06, .121, -.016, 0, .054], [1.493, .053, .088, -.018, 0, .05], [1.51, .0455, .059, -.019, 0, .047], [1.535, .04, .0445, -.018, 0, .0445], [1.6, .038, .0395, -.013, 0, .042], [1.63, .038, .0395, -.011, 0, .042]]; BW = Rings(W)
-LW = [[.075, .055, .06, 0, -.012, .072], [.045, .08, .083, 0, -.006, .102], [-.01, .096, .096, 0, 0, .115], [-.08, .0985, .0965, 0, .002, .111], [-.17, .0915, .088, -.001, .005, .1], [-.26, .08, .0755, -.003, .008, .086], [-.34, .067, .063, -.007, .01, .07], [-.4, .0595, .0565, -.011, .011, .061], [-.46, .053, .0545, -.015, .012, .062], [-.53, .0505, .058, -.02, .013, .07], [-.59, .0475, .055, -.023, .012, .068], [-.67, .041, .0445, -.023, .009, .0545], [-.75, .0345, .0355, -.022, .007, .043], [-.82, .032, .0325, -.02, .006, .0385], [-.9, .032, .032, -.018, .005, .038]]
-CUP = ((.0585, 1.372, .0575), (.0665, .062, .062))
-def over(y, a, d=0.0):
-    """The outline of ribs and chest together at a height and an angle (0 = front): what a garment lies on."""
-    q = BW.at(y); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); r = [q[1] if c > 0 else q[5], q[2]]; R0 = 1 / math.sqrt((c / r[0]) ** 2 + (s / r[1]) ** 2); far = [R0]
-    for o in (-1, 1): # where the ray leaves the egg
-        (cx, cy, cz), (rx, ry, rz) = CUP; cx -= q[3]; k = 1 - ((y - cy) / (ry if y < cy else .094)) ** 2 # (cloth falls straighter above)
-        if k <= 0: continue
-        A2 = (c / rx) ** 2 + (s / rz) ** 2; B2 = -2 * (c * cx / rx ** 2 + s * o * cz / rz ** 2); C2 = (cx / rx) ** 2 + (cz / rz) ** 2 - k; D = B2 * B2 - 4 * A2 * C2
-        if D > 0: far.append((-B2 + math.sqrt(D)) / (2 * A2))
-    m = max(far); e = sum(math.exp((v - m) / .0055) for v in far); R1 = m + .0055 * math.log(e) * .6 + d; return [q[3] + R1 * c, y, R1 * s] # (soft where they meet)
+
+
 _s = lambda t: (lambda q: q * q * (3 - 2 * q))(max(0, min(1, t)))
 def up(a): # the upper edge: a scoop in front, straps, armholes, a shallow scoop behind
     a = abs((a + 180) % 360 - 180)
     return 1.392 + .044 * _s(a / 30) if a < 34 else 1.436 - .05 * _s((a - 40) / 30) if a < 90 else 1.386 + .05 * _s((a - 108) / 30) if a < 145 else 1.436 - .024 * _s((a - 152) / 28)
 from anime_kit import _lerp as _top
 AN = [3 * i for i in range(121)]; YS = [i / 9 for i in range(10)]; at = lambda t, a, d=.0052: over(1.283 + (up(a) - 1.283) * t, a, d + .0012)
-IN_, OUT_ = ((1.436, 28), (1.45, 31), (1.466, 40), (1.481, 60), (1.487, 90), (1.482, 124), (1.468, 143), (1.452, 151), (1.436, 154)), ((1.436, 42), (1.4425, 47), (1.452, 57), (1.461, 72), (1.465, 90), (1.464, 110), (1.456, 125), (1.446, 134), (1.436, 138))
-def lie(y, a, d): # on the body, or on the chest where that stands further out
-    p, q = BW.on(y, a, d), over(y, a, d); return q if y < 1.466 and p[0] > 0 and math.hypot(q[0], q[2]) > math.hypot(p[0], p[2]) else p
+IN_, OUT_ = ((1.436, 28), (1.45, 31), (1.466, 40), (1.481, 60), (1.487, 90), (1.482, 124), (1.468, 143), (1.452, 151), (1.436, 154)), ((1.436, 42), (1.4425, 47), (1.453, 57), (1.465, 72), (1.4705, 90), (1.469, 110), (1.458, 125), (1.446, 134), (1.436, 138))
+def lie(y, a, d): return over(y, a, d + .0026)
 def trims(d=.0078):
     e = lambda a: at(1, a, .0056); f = lambda o, L: [lie(y, o * a, d) for y, a in L]; K = []
     K.append(cord('neckline', TRIM, [e(a) for a in range(-24, 25, 3)] + f(1, IN_) + [e(a) for a in range(159, 202, 3)] + f(-1, IN_[::-1]) + [e(-24)], .003, detail=5, smooth=2))
@@ -100,10 +89,9 @@ top = [sheet('top', CLOTH, [[at(t, a) for a in AN] for t in YS[::-1]]), *trims()
 def briefs(n, G, o):
     r = lambda y, d: [y, *[v + d for v in G.at(y)[1:3]], G.at(y)[3], G.at(y)[4], G.at(y)[5] + d]; e = r(-.085, .0055)
     return [loft(n + 'Brief', CLOTH, [e, r(-.06, .0045), r(-.03, .0038), r(.0, .0036), r(.03, .0034), r(.055, .003), r(.073, .002)], detail=22, smooth=2), ring(n + 'Hem', TRIM, e[0], e[1], e[2], .0032, cx=e[3], cz=e[4], back=e[5], seg=20)]
-N = [skin('bodySkin', SK, W, 28), *[egg('chest' + s, SK, (CUP[0][0], CUP[0][1], o * CUP[0][2]), CUP[1], 18, glow=.25) for o, s in ((-1, 'L'), (1, 'R'))], *[egg('chestTop' + s, SK, (.036, 1.41, o * .064), (.043, .055, .05), 16, glow=.25, rot=[0, 0, 24]) for o, s in ((-1, 'L'), (1, 'R'))], *[soft('collarBone' + s, LN, lay(BW, .0004, ((1.483, o * 16), (1.473, o * 36), (1.463, o * 58), (1.459, o * 74))), .0027) for o, s in ((-1, 'L'), (1, 'R'))],
+N = [hip_skin(SK, 28), torso_skin('bodySkin', SK, 56, 48), *[soft('collarBone' + s, LN, [over(y, o * a, .0022) for y, a in ((1.486, 15), (1.479, 26), (1.472, 38), (1.467, 50), (1.464, 62), (1.462, 74))], .0027) for o, s in ((-1, 'L'), (1, 'R'))],
      soft('midLine', LN, lay(BW, -.0006, ((1.265, 0), (1.215, 0), (1.17, 0)))), egg('navel', LN, [BW.on(1.13, 0, -.0025)[0], 1.13, 0], (.004, .008, .0033), 8, glow=.2), soft('spine', LN, lay(BW, -.0006, ((1.27, 180), (1.2, 180), (1.13, 180)))),
      gusset(BW, .0065), hips('briefs', CLOTH, BW, LW, .975, .087, 7.4, (1.062, 1.04, 1.015, .99, .968, .948, .932), .0082, .009), BW.shell('waistband', TRIM, (1.054, 1.076), .0095, 26), *top]
-AW = [[.027, .009, .009, 0, -.011], [.018, .025, .0245, 0, -.006], [-.002, .036, .0355, 0, -.002], [-.04, .0385, .0385, 0, 0], [-.09, .0365, .0358, 0, 0], [-.15, .0335, .0325, 0, 0], [-.21, .031, .03, 0, 0], [-.262, .03, .0292, 0, 0]]; FW = [[-.262, .03, .0292], [-.31, .0335, .0318], [-.36, .0315, .0292], [-.42, .0262, .024], [-.475, .0218, .0194], [-.5, .021, .0185], [-.512, .01, .009]]
 def curls():
     """Long wavy hair to the waist, parted in the middle, thin curls standing off at the sides."""
     P_ = long_hair((H1, H2), H3, top=1.85, ends=(1.19, 1.13, 1.1, 1.08, 1.07, 1.07, 1.09, 1.1, 1.14, 1.18), curl=.26, k0=1.09, w=.086, low=1.16)
@@ -115,5 +103,6 @@ def curls():
     S = [curl(f'curl{i}{s}', c, o, x, z, y0, y1, w, ph + o) for o, s in ((-1, 'L'), (1, 'R')) for i, (c, x, z, y0, y1, w, ph) in enumerate(((H2, -.02, .135, 1.66, 1.2, .046, 0), (H1, -.07, .145, 1.6, 1.13, .048, 2), (H2, -.12, .14, 1.55, 1.1, .044, 4), (H1, .035, .13, 1.62, 1.3, .026, 1)))]
     return P_ + S
 hair_f = group('hair', (0, 0, 0), closer(parted_hair(H1, H2, H3)))
-body('base_female', [*[leg(s, SK, LN, LW, .975, .087, 7.4, -.4, -.89, .92, briefs, 8) for s in 'LR'], *N, group('hairLong', (-.013, -.045, 0), curls()), head('beastmaster', 1.65, [hair_f]), *[arm(s, SK, LN, AW, FW, 1.448, .15, -.53, 17, .88) for s in 'LR']], .4)
+hf = head('beastmaster', 1.65, [hair_f]); next(c for c in hf['children'] if c['name'] == 'headShape')['nose'] = -.036 # (the user's own)
+body('base_female', [*[leg(s, SK, LN, LW, .975, .087, 7.4, -.4, -.89, .92, briefs, 8) for s in 'LR'], *N, group('hairLong', (-.013, -.045, 0), curls()), hf, *[arm(s, SK, LN, AW, FW, 1.448, .15, -.53, 17, .88) for s in 'LR']], .4)
 print('base_male, base_female')

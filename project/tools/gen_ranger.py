@@ -2,6 +2,7 @@
 It replaces edits made to that file in the Model editor.
 Measured on the concept picture: 1.92 m from the soles to the top of the hair."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#d9d5de', '#eeebf2', '#b3adbd'
 GREEN, GREEN2, OLIVE, OLIVE2, CREAM, LEA, LEA2, GOLD, GOLD2, SOCK, JADE = '#3b5a42', '#2b4331', '#7a8450', '#4c4c36', '#d6c9a6', '#3b2a26', '#54403a', '#b4904f', '#8c6c38', '#3a2b2c', '#2f9468'
 SK = '#fadbca'; P = []
@@ -149,4 +150,5 @@ hang(P, 'featherFan', .3, hangMax=22, hangUp=True); hang(P, 'legLGarterCord', .3
 for s in 'LR': hang(P, 'bangC' + s, .32, hangMax=26)
 for q, w in (('Front', lambda x, z: x > .08), ('Right', lambda x, z: z > .08), ('Left', lambda x, z: z < -.08), ('Back', lambda x, z: True)): # the leaves of the skirt, in four bunches
     L_ = [p for p in P if p['name'].startswith('skirt') and w(p['points'][0][0], p['points'][0][2])]; hang(P, [p['name'] for p in L_], .2, 'leaves' + q, [sum(p['points'][0][i] for p in L_) / len(L_) for i in range(3)])
-save({'id': 'hero_ranger', 'note': "The anime Ranger, made by tools/gen_ranger.py. The quiver (an item) hangs at her right hip. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262}, 'quiverSocket': {'pos': [-.11, 1.1, .2], 'rot': [24, 0, 14], 'scale': .62}, 'parts': P})
+P = rebody(P, SK, body=F_TORSO, cup=((.058, 1.383, .055), (.0555, .053, .056)), amount=.9, low=1.318, waist=(LEA, 1.075, 1.135), legs=(.4, .735), chin=10)  # v59: on the base woman
+save({'id': 'hero_ranger', 'note': "The anime Ranger, made by tools/gen_ranger.py. The quiver (an item) hangs at her right hip. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262, 'waist': .96, 'heels': True}, 'quiverSocket': {'pos': [-.11, 1.1, .2], 'rot': [24, 0, 14], 'scale': .62}, 'parts': P})

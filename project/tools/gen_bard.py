@@ -1,6 +1,7 @@
 """Writes data/models/hero_bard.json (the anime Bard):   python3 tools/gen_bard.py
 It replaces edits made to that file in the Model editor. Measured on the concept picture: 1.91 m to the top of the hat."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2 = '#4f382f', '#664a3e'
 GREEN, GREEN2, CREAM, BROWN, BROWN2, GOLD, GOLD2, WHITE, WHITE2, BOOT, BOOT2, JADE = '#4a5c42', '#33432d', '#d8bf8f', '#4b3530', '#5e453c', '#bd9553', '#8f6c3a', '#f4efea', '#ddd3cf', '#573f36', '#6b4f43', '#2f9468'
 SK = '#fbdcc8'; P = []
@@ -81,9 +82,10 @@ P.append(group('head', (0, 1.655, 0), hd, rot=[0, 0, 13], anim='head'))
 def arm(sd):
     o = 1 if sd == 'R' else -1; n = 'arm' + sd; S = face_side(o); A = Rings([[-.49, .022, .021, 0, 0, .022], [-.39, .03, .029, 0, 0, .03], [-.315, .034, .033, 0, 0, .034], [-.26, .032, .032, 0, 0, .032]])
     ch = [loft(n + 'Fore', SK, [[-.26, .031, .031], [-.315, .033, .032], [-.39, .029, .028], [-.49, .0215, .0205]], detail=14, glow=.25), loft(n + 'Sleeve', WHITE, [[-.225, .05, .049], [-.19, .064, .062], [-.12, .062, .06], [-.05, .054, .052], [.0, .046, .044], [.03, .028, .028]], detail=10, facet=True, smooth=1), loft(n + 'Cuff', WHITE2, [[-.258, .05, .049], [-.25, .055, .054], [-.222, .055, .054], [-.214, .049, .048]], detail=10, facet=True, smooth=1), cord(n + 'Fold', WHITE2, [[.05, -.03, o * .02], [.062, -.09, o * .012], [.058, -.16, o * .02]], .004, detail=4),
-          A.shell(n + 'Bracer', BROWN, (-.485, -.44, -.39, -.34, -.305), .009, 12, facet=True, smooth=1, below=True), *leaf(n + 'BracerPeak', BROWN2, [[0, -.36, o * .034, .05], [0, -.315, o * .042, .062], [0, -.27, o * .054, .004]], [1, 0, 0], GOLD, .016, .008, below=True), ring(n + 'BracerTop', GOLD, -.306, .0435, .0425, .004, detail=4), *A.strap(n + 'BracerStrap', BROWN2, -.425, .03, .014, GOLD2), star(n + 'BracerStar', (0, -.345, o * .046), 1.0, S, GOLD, GOLD2), star(n + 'StrapStar', (.004, -.41, o * .046), .9, S, GOLD, GOLD2), ring(n + 'BracerLow', GOLD2, -.484, .032, .031, .004, detail=4), *hand(n, sd, -.52, SK, BROWN)]
+          A.shell(n + 'Bracer', BROWN, (-.485, -.44, -.39, -.34, -.305), .009, 12, facet=True, smooth=1, below=True), *leaf(n + 'BracerPeak', BROWN2, [[0, -.36, o * .034, .05], [0, -.315, o * .042, .062], [0, -.27, o * .054, .004]], [1, 0, 0], GOLD, .016, .008, below=True), ring(n + 'BracerTop', GOLD, -.306, .0435, .0425, .004, detail=4), *A.strap(n + 'BracerStrap', BROWN2, -.425, .03, .014, GOLD2), star(n + 'BracerStar', (0, -.345, o * .046), 1.0, S, GOLD, GOLD2), star(n + 'StrapStar', (.004, -.41, o * .046), .9, S, GOLD, GOLD2), ring(n + 'BracerLow', GOLD2, -.484, .032, .031, .004, detail=4), *hand(n, sd, -.52, SK, BROWN, 0.94)]
     if o < 0: ch += [*[q for q in Rings([[-.2, .06, .06, 0, 0, .06], [-.1, .058, .058, 0, 0, .058]]).strap(n + 'Band', BROWN, -.17, .03, .006, GOLD2)]]
     return part(n, 'loft', SK, (0, 1.42, o * .142), anim=n, rot=[-o * 16, 0, 0], detail=12, glow=.25, rings=[[.03, .01, .01, 0, -o * .01], [.0, .034, .033], [-.08, .035, .034], [-.16, .033, .032], [-.26, .031, .031]], children=ch)
 P += [arm('L'), arm('R')]
 hang(P, ['plumeA', 'plumeQuill', 'barb1', 'barb2', 'barb3', 'barb4'], .4, 'plume', hangMax=30, hangUp=True); hang(P, 'plumeB', .35, hangMax=24, hangUp=True); hang(P, 'plumeC', .3, hangMax=20, hangUp=True)
+P = rebody(P, SK, 'm', body=B.rows, dy=-.028, legs=(.345, .825), chin=11)  # v59
 save({'id': 'hero_bard', 'note': "The anime Bard, made by tools/gen_bard.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .345, 'elbow': .262}, 'quiverSocket': {'pos': [-.24, 1.22, .1], 'rot': [-18, 0, 8]}, 'parts': P})

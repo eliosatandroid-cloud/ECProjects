@@ -1257,6 +1257,10 @@
     "Lower the camera (hold)": "鏡頭降低（撳住）",
     "Raise the camera (hold)": "鏡頭升高（撳住）",
     "Tilt the camera": "傾斜鏡頭",
+    "Restore the camera angle": "回復鏡頭角度",
+    "Restore the camera angle (H)": "回復鏡頭角度（H）",
+    "Footsteps": "腳步聲",
+    "You hear the heroes walk: boots thump, high heels click.": "聽到英雄行路：靴砰砰聲，高踭鞋咯咯聲。",
     "Two fingers up or down (apart or together: zoom). Mouse: hold the wheel and move, or Shift and the wheel. Keys: see below.": "兩隻手指一齊向上或者向下掃（分開或者合埋就係縮放）。滑鼠：撳住滾輪再移動，或者 Shift 加滾輪。按鍵喺下面。",
     "🎒 Inventory": "🎒 物品欄",
     "📷 Photo mode": "📷 影相模式",
@@ -4765,6 +4769,7 @@
     "skilltree.atk_monk_master.description": "每點普通攻擊傷害 +4%，速度 +2%。每點：普通攻擊魔力消耗 +0.05。"
   },
   "notes": {
+    "0.59.0": {"title": "由頭到腳踭", "notes": ["十位英雄全部換晒新身形：背脊更挺、頸短咗、膊頭同胸口更順滑、對腳更結實，仲有真正嘅手掌同手指。啲衫都重新度身改過。", "高踭鞋而家着得似樣：修女、召喚師、戰士、游俠、馴獸師同僱傭嘅牧師，企定嗰陣兩隻鞋踭都貼地，行路步幅細啲，落腳更平。馴獸師依然係潛行嘅步姿。", "而家聽到英雄行路嘅聲：靴會砰砰聲，高踭鞋會咯咯聲。想熄就去「設定」→「聲音」→「腳步聲」。", "右邊箭嘴下面多咗個掣（或者撳 H），可以將鏡頭轉返去平時嘅角度。再撳一次就回復平時嘅遠近。", "模型編輯器：新形狀「torso」，成個上半身連胸口都係一塊順滑嘅皮膚，一改就即刻睇到。"]},
     "0.58.0": {
       "title": "空手",
       "notes": [

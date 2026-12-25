@@ -1,6 +1,7 @@
 """Writes data/models/hero_warrior.json (the anime Warrior):   python3 tools/gen_warrior.py
 It replaces edits made to that file in the Model editor. Measured on the concept picture: 1.92 m to the top of the hair."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#393435', '#524c4e', '#292526'
 BLACK, BLACK2, SIL, SIL2, SIL3, BRASS, WHITE, WHITE2, SOCK = '#2d282b', '#423b3f', '#a39f9f', '#cdcaca', '#6b6566', '#8b7a62', '#f3f0f6', '#d2cbda', '#dcd6e2'
 SK = '#fadbca'; P = []; B = Rings(F_TORSO)
@@ -97,4 +98,5 @@ def arm(sd):
 P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.06, 1.378, .056), (.0565, .053, .0575)), SK)  # a healthy figure: chest, ribs, back
 for s in 'LR': hang(P, 'sideLock' + s, .3, hangMax=28); hang(P, [f'arm{s}Feather{i}' for i in range(6)], .3, f'arm{s}Feathers', [0, -.05, 0])
-save({'id': 'hero_warrior', 'note': "The anime Warrior, made by tools/gen_warrior.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})
+P = rebody(P, SK, body=F_TORSO, cup=((.06, 1.378, .056), (.0565, .053, .0575)), top=((3, 1.392), (18, 1.425), (35, 1.44), (60, 1.442), (85, 1.426), (104, 1.41)), waist=(BLACK, 1.075, 1.12), plate=SIL, legs=(.4, .755), chin=10)  # v59
+save({'id': 'hero_warrior', 'note': "The anime Warrior, made by tools/gen_warrior.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262, 'waist': .96, 'heels': True}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})

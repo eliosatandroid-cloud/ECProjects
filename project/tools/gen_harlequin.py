@@ -2,6 +2,7 @@
 It replaces edits made to that file in the Model editor. Measured on the concept picture: 1.9 m from the tips of her pointe shoes to the top
 of the hair. She has the body and the head all heroines share (anime_kit), and always stands on her toes: she comes from the circus."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#dc7f94', '#eb97a8', '#b9607a'
 BLACK, BLACK2, RED, RED2, WINE, GOLD, GOLD2, CREAM, CREAM2 = '#362b31', '#4b3d44', '#a51d36', '#bb2c46', '#641a2b', '#c79a57', '#e3c083', '#f3eae8', '#d8c9cb'
 PALE, PALE2, DARK, DARK2 = '#f0e7e7', '#d6c9cd', '#4b3b40', '#2f2429'
@@ -153,4 +154,5 @@ def arm(sd):
 P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.06, 1.378, .056), (.0565, .053, .0575)), SK, .95)  # a healthy figure: chest, ribs, back
 for s in 'LR': hang(P, 'sideLock' + s, .28, hangMax=28)
-save({'id': 'hero_harlequin', 'note': "The anime Harlequin, made by tools/gen_harlequin.py. She stands en pointe. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .32, 'gait': 'dancer', 'elbow': .262, 'ankle': .64}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})
+P = rebody(P, SK, body=F_TORSO, cup=((.06, 1.378, .056), (.0565, .053, .0575)), amount=.95, low=1.329, legs=(.32, .64), chin=10)  # v59
+save({'id': 'hero_harlequin', 'note': "The anime Harlequin, made by tools/gen_harlequin.py. She stands en pointe. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .32, 'gait': 'dancer', 'elbow': .262, 'waist': .96, 'ankle': .64}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})

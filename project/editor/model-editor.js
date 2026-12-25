@@ -15,7 +15,7 @@ import { source, autoLoad, rebuildBundle, gameFolder, folderError, readArt } fro
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch', 'head', 'sheet'];
+const SHAPES = ['box', 'sphere', 'cylinder', 'cone', 'ico', 'octa', 'torus', 'loft', 'ellipsoid', 'ribbon', 'tube', 'lock', 'patch', 'head', 'sheet', 'torso'];
 const ANIMS = ['', 'legL', 'legR', 'armL', 'armR', 'weapon', 'mainHand', 'offHand', 'head', 'sway'];
 const SHAPE_FIELDS = {
   box: [['size', 3, [1, 1, 1], 0.01]],
@@ -32,19 +32,21 @@ const SHAPE_FIELDS = {
   tube: [['radius', 1, 0.04, 0.002], ['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   lock: [['detail', 1, 6, 1], ['smooth', 1, 3, 1]],
   patch: [['lift', 1, 0.003, 0.0005], ['smooth', 1, 3, 1], ['detail', 1, 3, 1]],
+  torso: [['chestAt', 3, [0.0585, 1.372, 0.0575], 0.002], ['chestSize', 3, [0.08, 0.062, 0.062], 0.002], ['rise', 1, 0.108, 0.004], ['lean', 1, 0.36, 0.02], ['detail', 1, 40, 1], ['across', 1, 36, 1]], // v59: a woman's upper body in one skin; heights and radii in metres
   sheet: [], // (its rows of points: see the JSON tab)
   head: [['size', 1, 1, 0.02], ['chin', 1, -0.1, 0.002], ['mouth', 1, -0.066, 0.002], ['nose', 1, -0.034, 0.002], ['eyes', 1, 0.004, 0.002], ['wide', 1, 1, 0.02], ['jaw', 1, 1, 0.02], ['sharp', 1, 1, 0.1], ['detail', 1, 40, 1], ['smooth', 1, 3, 1]], // v34: heights in metres; the rest are factors
 };
 /** Rows of numbers: key, column names, columns that may be left out (what they are then), a starter. */
 const LISTS = {
   loft: { key: 'rings', title: 'Rings', cols: ['height', 'front', 'side', 'shift X', 'shift Z', 'back'], need: 3, def: (r) => [0, 0, 0, 0, 0, r[1]], start: [[-0.25, 0.1, 0.1], [0, 0.15, 0.15], [0.25, 0.1, 0.1]], note: 'Each row is one ring of the body: its height, then how far it reaches to the front, to the sides and to the back.' },
+  torso: { key: 'rings', title: 'Rings of the ribs', cols: ['height', 'front', 'side', 'shift X', 'shift Z', 'back'], need: 3, def: (r) => [0, 0, 0, 0, 0, r[1]], start: [[1.06, 0.093, 0.155, 0, 0, 0.118], [1.205, 0.082, 0.106, 0.007, 0, 0.077], [1.36, 0.097, 0.139, 0, 0, 0.077], [1.464, 0.069, 0.143, -0.013, 0, 0.059], [1.6, 0.038, 0.04, -0.013, 0, 0.042]], note: 'v59: the upper body in one piece of skin. Each row is one ring, as in a loft. The chest above (where it is, how big) melts into the rings by itself: rise = how far it reaches up to the collar bones, lean = how much it leans back on the way.' },
   head: { key: 'rings', title: 'Shape of the head', cols: ['height', 'front', 'back', 'middle', 'half width'], need: 5, def: () => [0, 0.1, -0.12, 0, 0.09], start: HEAD, own: true, note: 'v58: each row is one slice of the head, chin first, crown last: its height, how far it reaches to the front and to the back (below 0), where it is widest, and half its width there. Heights below 0.01 are stretched to the chin above.' },
   ribbon: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width'], need: 3, def: () => [0, 0, 0, 0.1], start: [[0, 0.2, 0, 0.15], [0, 0, 0, 0.15], [0, -0.2, 0, 0.1]], note: 'The strip of cloth or hair runs through these points.' },
   lock: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'width', 'thick'], def: (r) => [0, 0, 0, 0.06, (r[3] === undefined ? 0.06 : r[3]) * 0.4], start: [[0, 0.2, 0, 0.1, 0.04], [0.02, 0, 0, 0.08, 0.035], [0, -0.2, 0, 0.004, 0.004]], note: 'A chunk of hair runs through these points. Width and thickness near 0 on the last row make a pointed tip.' },
   patch: { key: 'points', title: 'Points', cols: ['side', 'height', 'width'], def: () => [0, 0, 0], start: [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], note: 'A flat detail on the face (eyes, mouth). Without widths the points are an outline; with widths they are a line. Give every row a width, or none.' },
   tube: { key: 'points', title: 'Points', cols: ['X', 'Y', 'Z', 'radius'], need: 3, def: (r, p) => [0, 0, 0, typeof p.radius === 'number' ? p.radius : 0.04], start: [[0, -0.2, 0], [0.05, 0, 0], [0, 0.2, 0]], note: 'The cord runs through these points.' },
 };
-const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift', 'chin', 'mouth', 'nose', 'eyes', 'wide', 'jaw', 'sharp', 'wrap', 'rows'];
+const ALL_SHAPE_KEYS = ['size', 'radius', 'radiusTop', 'radiusBottom', 'height', 'detail', 'tube', 'rings', 'points', 'radii', 'side', 'bend', 'across', 'smooth', 'arc', 'wave', 'check', 'out', 'on', 'lift', 'chin', 'mouth', 'nose', 'eyes', 'wide', 'jaw', 'sharp', 'wrap', 'rows', 'chestAt', 'chestSize', 'rise', 'lean'];
 
 /* ------------------------------------------------------------------ state */
 
@@ -621,6 +623,7 @@ function renderMotion(pane) {
   const M = st.motion, num = (o, k, i) => { const get = () => (i === undefined ? o[k] : o[k][i]), e = el('input', { type: 'number', step: Math.abs(get() || 0) < 1 && i === undefined ? 0.01 : 1, value: get() === undefined ? 0 : get() }); e.oninput = () => { const v = parseFloat(e.value); if (!isFinite(v)) return; if (i === undefined) o[k] = v; else o[k][i] = v; st.motionDirty = true; if (model && model.rig) model.rig.sMain = null; $('status').textContent = 'motion.json unsaved'; }; return e; };
   pane.append(el('h4', { textContent: 'How heroes stand and walk' }), el('p', { className: 'hint', textContent: 'For every hero and mercenary (data/motion.json). Choose "Stand" or "Walk" under the view and what the hands hold; changes show at once.' }));
   for (const [g, [title, names]] of Object.entries(MOTION)) { const box = el('div', { className: 'grid2' }); M[g] = M[g] || {}; for (const k in names) box.append(...field(names[k], num(M[g], k))); pane.append(el('b', { textContent: title }), box); }
+  for (const g of ['stand', 'walk']) if (M.heels) { const F = (M.heels.feet = M.heels.feet || {}), box = el('div', { className: 'grid2' }), H = (M.heels[g] = M.heels[g] || {}), Q = (F[g] = F[g] || {}); for (const k in H) box.append(...field(MOTION[g][1][k] || k, num(H, k))); for (const k in Q) box.append(...field({ heel: 'rear heel up (°)', toeUp: 'toes up on landing (°)', pushOff: 'heel up behind (°, below 0)' }[k] || k, num(Q, k))); pane.append(el('b', { textContent: g === 'stand' ? 'Standing in high heels' : 'Walking in high heels' }), box); } // v59
   const kind = (id) => { const it = st.items[id]; return it ? it.kind + (it.twoHanded ? '2' : '') : 'none'; }, of = (T, id) => { const k = kind(id); return T[k] ? k : st.items[id] && T[st.items[id].kind] ? st.items[id].kind : 'default'; };
   const mk = of(M.main, st.eq.mainHand), ok = of(M.off, st.eq.offHand), free = !st.eq.offHand && M.main[mk].free;
   for (const [title, P] of [[`Main hand (${mk})`, M.main[mk]], [free ? `Off hand (free, with ${mk})` : `Off hand (${ok})`, free || M.off[ok]]]) {
@@ -698,7 +701,7 @@ function dupPart(mirror) {
     if (Array.isArray(q.rot)) { q.rot[0] = -q.rot[0]; q.rot[1] = -q.rot[1]; }
     if (Array.isArray(q.blockRot)) { q.blockRot[0] = -q.blockRot[0]; q.blockRot[1] = -q.blockRot[1]; }
     // smooth shapes: their points are mirrored too
-    if (q.shape === 'loft') { for (const r of q.rings || []) if (r[4]) r[4] = -r[4]; if (Array.isArray(q.arc)) q.arc = [-q.arc[1], -q.arc[0]]; }
+    if (q.shape === 'loft' || q.shape === 'torso') { for (const r of q.rings || []) if (r[4]) r[4] = -r[4]; if (Array.isArray(q.arc)) q.arc = [-q.arc[1], -q.arc[0]]; }
     if (q.shape === 'patch') { for (const r of q.points || []) r[0] = -r[0]; if (Array.isArray(q.on)) q.on[2] = -q.on[2]; }
     if (q.shape === 'lock') { if (Array.isArray(q.out)) q.out[2] = -q.out[2]; else { const s = q.side || [0, 0, 1]; q.side = [-s[0], -s[1], s[2]]; } }
     if (q.shape === 'ribbon' || q.shape === 'tube' || q.shape === 'lock') for (const r of q.points || []) r[2] = -r[2];

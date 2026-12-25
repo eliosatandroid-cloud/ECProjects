@@ -530,7 +530,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.58.0",
+  "version": "0.59.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -629,6 +629,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.59.0",
+      "title": "Head to Heel",
+      "notes": [
+        "All ten heroes have new bodies: a straighter back, a shorter neck, smooth shoulders and chest, fuller legs and real hands. Their clothes were fitted to them again.",
+        "High heels are worn properly now: the Nun, Summoner, Warrior, Ranger, Beastmaster and the hired Cleric stand with both heels on the ground, take shorter steps and set their feet down flat. The Beastmaster still prowls.",
+        "You can hear the heroes walk: boots thump, high heels click. Settings, Audio, Footsteps turns it off.",
+        "A new button under the right arrow (or H) turns the camera back to its usual angle. Press it again for the usual zoom.",
+        "Model editor: a new shape, \"torso\", makes an upper body in one smooth skin, chest included, and shows every change at once."
+      ]
+    },
     {
       "version": "0.58.0",
       "title": "Empty Hands",

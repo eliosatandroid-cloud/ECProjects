@@ -1,6 +1,7 @@
 """Writes data/models/hero_summoner.json (the anime Summoner):   python3 tools/gen_summoner.py
 It replaces edits made to that file in the Model editor. Measured on the concept picture: 1.92 m to the top of the hair."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3, TIP = '#8a1f2c', '#a62c36', '#5f1620', '#e8463a'
 BLACK, BLACK2, WINE, EMBER, GOLD, GOLD2, RUBY, HORN, HORN2, TATTOO, HOSE = '#2b1d20', '#3d2529', '#5c1c26', '#e24a32', '#b48a5c', '#84603c', '#d8232f', '#31262b', '#4a3a40', '#c8423f', '#6f3f3a'
 SK = '#fadbca'; P = []; B = Rings(F_TORSO)
@@ -71,4 +72,7 @@ def arm(sd):
 P += [arm('L'), arm('R')]
 P = fuller(P, F_TORSO, ((.06, 1.38, .056), (.0575, .054, .0585)), SK)  # a healthy figure: chest, ribs, back
 for s in 'LR': hang(P, 'strandA' + s, .3, hangMax=28)
-save({'id': 'hero_summoner', 'note': "The anime Summoner, made by tools/gen_summoner.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})
+for q in P:
+    if q['name'].startswith('cupEmber'): q['points'] = [[a, b - .016, c] for a, b, c in q['points']]
+P = rebody(P, SK, body=F_TORSO, cup=((.06, 1.38, .056), (.0575, .054, .0585)), legs=(.4, .735), chin=10)  # v59
+save({'id': 'hero_summoner', 'note': "The anime Summoner, made by tools/gen_summoner.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'knee': .4, 'elbow': .262, 'waist': .96, 'heels': True}, 'quiverSocket': {'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, 'parts': P})

@@ -91,6 +91,7 @@ class Game {
     Sfx.setVolume(S.sound); Sfx.setEnabled(S.sound > 0);
     Music.setVolume(S.music); Music.setEnabled(S.music > 0);
     this.scene.setGfx({ shadows: S.shadows, renderScale: S.renderScale, particles: S.particles, damageNumbers: S.damageNumbers, showGrid: S.showGrid, northArrow: S.northArrow !== false, gateArrows: S.gateArrows !== false, critters: S.critters !== false, healthBars: S.healthBars !== false, skyShadows: S.skyShadows !== false, lamps: S.lamps !== false });
+    this.scene.steps = S.steps !== false; // v59
     const got = this.scene.setLook(S.look || 'comic', S.effects === 'full', S.lines, S.brightness); // v21
     if (got !== (S.look || 'comic')) { S.look = got; if (this.ui) this.ui.toast($t('Comic graphics are not available'), $t('This device lacks a feature they need, so Classic is used.'), 4); }
     this.input.keymap = S.keys;
@@ -383,6 +384,7 @@ class Game {
       const K = this.profile.settings.keys;
       if (k === K.rotLeft) this.rotate(-1);
       else if (k === K.rotRight) this.rotate(1);
+      else if (k === K.camReset) this.scene.resetView();
       else if (k === K.nextWave) this.callEarly();
       else if (k === K.build) this.toggleBuild();
       else if (k === K.repair) this.repairAll();
@@ -507,7 +509,7 @@ class Game {
     this.autoQuality(dt);
     let inp = { mx: 0, mz: 0, dash: false, skill: [false, false, false, false], autoAttack: this.profile.settings.autoAttack };
     if (!coopPaused) {
-      this.handleTaps(); { const q = this.input.keys, K = this.profile.settings.keys, d = (q.has(K.tiltHigh) ? 1 : 0) - (q.has(K.tiltLow) ? 1 : 0); if (d) sc.tiltBy(d * dt * 0.9); } // v57
+      this.handleTaps(); { const q = this.input.keys, K = this.profile.settings.keys, d = (q.has(K.tiltHigh) ? 1 : 0) - (q.has(K.tiltLow) ? 1 : 0); if (d) sc.tiltBy(d * dt * 0.9); const m = sc.viewMoved(); if (m !== this.camOn) { this.camOn = m; $('cam-reset').classList.toggle('on', m); } } // v57, v59
       const mv = this.input.moveVector(), ax = sc.axes();
       // screen up = -y
       inp = { mx: ax.right[0] * mv.x - ax.up[0] * mv.y, mz: ax.right[1] * mv.x - ax.up[1] * mv.y, dash: this.input.dashQueued, skill: this.input.skillQueued.slice(), potion: this.input.potionQueued.slice(), aura: this.input.auraQueued, stance: this.input.stanceQueued, block: this.input.blocking(), autoAttack: this.profile.settings.autoAttack };

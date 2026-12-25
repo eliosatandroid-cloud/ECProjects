@@ -194,7 +194,7 @@ def cleric():
     P += [arm('L'), arm('R')]
     P = fuller(P, F_TORSO, ((.06, 1.38, .056), (.0575, .054, .0585)), SK_)  # a healthy figure: chest, ribs, back
     for s in 'LR': hang(P, 'strandA' + s, .3, hangMax=28); hang(P, [f'arm{s}Drop', f'arm{s}DropRim'], .4)
-    return dict(id='merc_cleric', note='Mercenary: the cleric in white and gold with a tall mitre (v37), made by tools/gen_mercs.py. She holds the weapon she is given (a mace at first).', rig={'knee': .4, 'elbow': .262}, quiverSocket={'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, parts=P)
+    return dict(id='merc_cleric', note='Mercenary: the cleric in white and gold with a tall mitre (v37), made by tools/gen_mercs.py. She holds the weapon she is given (a mace at first).', rig={'knee': .4, 'elbow': .262, 'heels': True}, quiverSocket={'pos': [-.26, 1.28, .06], 'rot': [-18, 0, 8]}, parts=P)
 # ------------------------------------------------------------------ write them, and the villagers' versions holding their weapon
 TOWN = {'bard': [(None, 'item_lute', (-.27, 1.2, .04), (28, 180, 0))], 'archer': [('gripL', 'item_bow', (0, 0, 0), (0, 0, 0)), (None, 'item_quiver', (-.27, 1.32, .06), (-22, 0, 10))], 'cleric': [('gripR', 'item_mace', (0, 0, 0), (0, 0, -70))]}
 for name, make in (('bard', bard), ('archer', archer), ('cleric', cleric)):

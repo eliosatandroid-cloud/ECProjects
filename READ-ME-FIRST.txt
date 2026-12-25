@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v58.2
+Heroes, Towers, Monsters (HTM) v59
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -310,3 +310,16 @@ New in v58.1:
 
 New in v58.2:
   Base bodies: shorter necks (most of all on the woman), a straight upper back, the head above the shoulders. The shorts now stay whole when a leg swings. The game itself is the same as v58.
+
+New in v58.3:
+  Base body of the woman: your own torso and nose, with one smooth skin from the collar bones over the chest; the top follows it, and the briefs stay whole when she walks. The game itself is the same as v58.
+  Her chest and shoulders are now the part "chestSkin". It covers "chestL", "chestR" and the upper rows of "bodySkin": change those if you like and send the file, and the skin is fitted to them again.
+
+New in v59, Head to Heel:
+  All ten heroes stand on the new base bodies: straighter backs, shorter necks, smooth chests, fuller legs, real hands.
+  High heels have their own way of standing and walking (Nun, Summoner, Warrior, Ranger, Beastmaster, hired Cleric).
+  Footsteps: boots thump, heels click (Settings > Audio > Footsteps).
+  A button under the right arrow, or H, restores the camera angle; once more: the usual zoom.
+  Model editor: the shape "torso". The woman's "bodySkin" is one now, chest included, and shows every change at once.
+  Both co-op players need v59.
+  Everything in detail: project/DATA_GUIDE.md, "v59 additions".

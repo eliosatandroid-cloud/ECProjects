@@ -123,7 +123,7 @@ export function rigModel(lib, Node, model) {
   for (const k of LIMBS) { L[k] = find(model.root.children, k); if (!L[k]) return; L[k].rigged = true; }
   const R = model.rig = { L, base: {}, main: null, off: null };
   // legs: with a hip high enough for knees, or only feet under a robe
-  R.gait = own.gait || ''; const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
+  R.gait = own.gait || ''; R.heels = !!own.heels; const hip = L.legL.pos[1]; R.hip = hip; R.robe = hip < 0.45;
   for (const s of ['L', 'R']) {
     const leg = L['leg' + s], box = !!leg.part && leg.part.shape === 'box', down = [0, -1, 0]; let foot = null;
     if (!R.robe) {
@@ -171,12 +171,12 @@ function wholeBody(anim, fresh) {
   return anim._whole;
 }
 
-/** Where a foot is at phase u (0..1) of a step: [forward -1..1, height 0..1, toe angle in degrees]. */
-function step(u, duty) {
+/** Where a foot is at phase u (0..1) of a step: [forward -1..1, height 0..1, toe angle in degrees]. up: toes up on landing, off: heel up when it pushes off (v59: far less in high heels). */
+function step(u, duty, up = 14, off = -38) {
   u -= Math.floor(u);
-  if (u < duty) { const k = u / duty; return [1 - 2 * k, k > 0.62 ? smooth((k - 0.62) / 0.38) * 0.22 : 0, k < 0.18 ? 14 * (1 - k / 0.18) : k > 0.62 ? -38 * smooth((k - 0.62) / 0.38) : 0]; }
+  if (u < duty) { const k = u / duty; return [1 - 2 * k, k > 0.62 ? smooth((k - 0.62) / 0.38) * 0.22 : 0, k < 0.18 ? up * (1 - k / 0.18) : k > 0.62 ? off * smooth((k - 0.62) / 0.38) : 0]; }
   const k = (u - duty) / (1 - duty);
-  return [-1 + 2 * smooth(k), 0.22 * (1 - k) + Math.sin(Math.PI * Math.pow(k, 0.8)), lerp(-38, 14, smooth(Math.min(1, k * 1.15)))];
+  return [-1 + 2 * smooth(k), 0.22 * (1 - k) + Math.sin(Math.PI * Math.pow(k, 0.8)), lerp(off, up, smooth(Math.min(1, k * 1.15)))];
 }
 
 const _m = [mat4.create(), mat4.create(), mat4.create()]; const _c = [mat4.create(), mat4.create(), mat4.create(), mat4.create()];
@@ -211,7 +211,7 @@ function stanceOf(R, M) {
   const key = (it) => (it ? it.kind + (it.twoHanded ? '2' : '') : 'none'), pick = (T, it) => T[key(it)] || (it && T[it.kind]) || T.default || ARM0;
   R.sMain = pick(M.main, R.main);
   R.sOff = R.off ? pick(M.off, R.off) : R.sMain.free || M.off.none || ARM0;
-  const g = (M.gaits && M.gaits[R.gait]) || {}; R.gaitStand = { ...M.stand, ...g.stand }; R.gaitWalk = { ...M.walk, ...g.walk }; // v35: a way of walking of its own ("rig": { "gait": "prowl" } in the model)
+  const g = (M.gaits && M.gaits[R.gait]) || {}, h = (R.heels && M.heels) || {}, f = h.feet || {}; R.gaitStand = { ...M.stand, ...h.stand, ...g.stand, ...f.stand }; R.gaitWalk = { ...M.walk, ...h.walk, ...g.walk, ...f.walk }; R.kick = f.kick === undefined ? -30 : f.kick; // v35: a way of walking of its own ("rig": { "gait": "prowl" } in the model)
   if (g.main && !R.main && !R.off) { R.sMain = g.main; R.sOff = g.off || g.main; } // v58: empty hands on guard
   R.motion = M;
 }
@@ -235,9 +235,9 @@ export function poseRig(model, st, motion) {
   let sink = lerp(lerp(S.sink || 0.03, W.sink || 0.045, mv), 0.15, ds) - (br * (Q.rise || 0.015) * 0.35), D0 = R.robe ? 1 : R.ankle;
   const F = R._f || (R._f = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] });
   for (const s of ['L', 'R']) {
-    const f = F[s], sg = s === 'L' ? front : -front, g = step(u + (s === 'L' ? 0 : 0.5), duty), len = (W.stride || 0.5) * (R.robe ? 0.42 : 1), o = act && !whole ? at('leg' + s) : null, lg = o ? env * (1 - 0.85 * mv) : 0;
+    const f = F[s], sg = s === 'L' ? front : -front, g = step(u + (s === 'L' ? 0 : 0.5), duty, W.toeUp, W.pushOff), len = (W.stride || 0.5) * (R.robe ? 0.42 : 1), o = act && !whole ? at('leg' + s) : null, lg = o ? env * (1 - 0.85 * mv) : 0;
     let x = lerp(sg > 0 ? (S.ahead || 0.17) : -(S.behind || 0.16), g[0] * len * fwd, mv), h = g[1] * (W.lift || 0.2) * mv, sd = (g[0] * len * side * (W.sideways === undefined ? 0.8 : W.sideways) * mv) + (1 - mv) * (s === 'L' ? -1 : 1) * (S.wide || 0), p = lerp(sg > 0 ? 0 : -(S.heel || 0), g[2] * (fwd < 0 ? -0.4 : 1), mv);
-    if (ds > 0) { x = lerp(x, sg > 0 ? 0.42 : -0.5, ds); h = lerp(h, sg > 0 ? 0 : 0.1, ds); p = lerp(p, sg > 0 ? 0 : -45, ds); } // rushing: one long stride
+    if (ds > 0) { x = lerp(x, sg > 0 ? 0.42 : -0.5, ds); h = lerp(h, sg > 0 ? 0 : 0.1, ds); p = lerp(p, sg > 0 ? 0 : (W.pushOff || -38) - 7, ds); } // rushing: one long stride
     let sx = Math.atan2(sd, D0) * -1;
     if (o) { x = lerp(x, D0 * Math.sin(clamp(o[2], -60, 60) * deg), lg); sx = lerp(sx, o[0] * deg, lg); p *= 1 - lg; const r = D0 * (Math.abs(o[0]) > 10 ? 0.998 : 0.985); sink = Math.max(sink, lg * (D0 - Math.sqrt(Math.max(0.1, r * r - x * x)) * Math.cos(sx))); }
     // a raised heel rolls over the toes, a leaning leg without a foot over its edge: neither goes into the ground
@@ -252,7 +252,7 @@ export function poseRig(model, st, motion) {
       n.pos[1] = B['leg' + s].pos[1] + f[1] * 0.7 + sink - bob; setRot(n, B['leg' + s].rot[0], 0, B['leg' + s].rot[2] + f[3] * deg * 0.7); continue; }
     legTo(R, s, f[0], Math.max(0.2, (H - f[1]) / Math.max(0.6, Math.cos(f[2]))), f[2], f[3]);
     const o = whole ? at('leg' + s) : null;
-    if (o) { n.rot[2] = lerp(n.rot[2], B['leg' + s].rot[2] + o[2] * deg, env); n.rot[0] = lerp(n.rot[0], B['leg' + s].rot[0] + o[0] * deg, env); const k = at('knee' + s); L['knee' + s].rot[2] = lerp(L['knee' + s].rot[2], (k ? k[2] : -22) * deg, env); if (L['ankle' + s]) L['ankle' + s].rot[2] = lerp(L['ankle' + s].rot[2], -30 * deg, env); }
+    if (o) { n.rot[2] = lerp(n.rot[2], B['leg' + s].rot[2] + o[2] * deg, env); n.rot[0] = lerp(n.rot[0], B['leg' + s].rot[0] + o[0] * deg, env); const k = at('knee' + s); L['knee' + s].rot[2] = lerp(L['knee' + s].rot[2], (k ? k[2] : -22) * deg, env); if (L['ankle' + s]) L['ankle' + s].rot[2] = lerp(L['ankle' + s].rot[2], R.kick * deg, env); }
   }
   model.bodyLift = H - D0 + (lift && lift[1] > 0 ? lift[1] : 0); model.bodyRot = kind && root ? [whole ? root[0] * deg : 0, root[1] * deg, whole ? root[2] * deg : 0] : null;
 

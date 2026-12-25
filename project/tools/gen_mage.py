@@ -1,6 +1,7 @@
 """Writes data/models/hero_mage.json (the anime Mage):   python3 tools/gen_mage.py
 It replaces edits made to that file in the Model editor. Measured on the concept picture: 1.95 m to the top of the hat."""
 from anime_kit import *
+from base_body import rebody
 HAIR, HAIR2, HAIR3 = '#d8d3da', '#efebf1', '#b9b2be'
 NAVY, NAVY2, BLUE, BLUE2, GREY, GREY2, PALE, GOLD, GOLD2, STONE, BELT, SHOE = '#2a3152', '#20253f', '#3f5285', '#334472', '#b1aeba', '#85849a', '#d2ccd6', '#cdb68c', '#9a8258', '#4aa0ea', '#34313c', '#2b2a35'
 SK = '#fadbca'; P = []; C360 = [math.radians(i * 15) for i in range(25)]
@@ -82,7 +83,7 @@ def arm(sd):
           cord(n + 'Hem', GREY, [pt(LO[0], a, .001) for a in range(0, 361, 24)], .012, detail=5, smooth=1, below=True), cord(n + 'Line', PALE, [pt(Rings(LO).at(-.415), a, .004) for a in range(0, 361, 24)], .004, detail=4, smooth=1, below=True), cord(n + 'LineB', GREY, [pt(Rings(LO).at(-.325), a, .004) for a in range(0, 361, 24)], .008, detail=4, smooth=1, below=True),
           lock(n + 'Drop', '#98a0b8', [[-.2, -.41, 0, .18, .012], [-.24, -.48, 0, .14, .012], [-.275, -.57, 0, .004, .004]], side=[0, 0, 1], smooth=1, detail=4, below=True), lock(n + 'DropRim', GREY, [[-.202, -.41, 0, .2, .007], [-.243, -.485, 0, .162, .007], [-.282, -.595, 0, .004, .004]], side=[0, 0, 1], smooth=1, detail=4, below=True)]
     ch += [star(f'{n}Star{i}', pt(Rings(UP).at(y), a * o, .006), s, (0, -a * o, 0), PALE, GOLD) for i, (y, a, s) in enumerate(((-.12, 90, .8), (-.19, 60, .6), (-.2, 125, .7)))] + [star(n + 'Clasp', pt(Rings(UP).at(-.235), 90 * o, .01), 1.6, (0, -90 * o, 0), GOLD, GOLD2, STONE)]
-    return part(n, 'loft', NAVY, (0, 1.355, o * .15), anim=n, rot=[-o * 17, 0, 0], detail=12, rings=[[.03, .02, .02, 0, -o * .01], [0, .036, .036], [-.1, .037, .036], [-.26, .034, .034]], children=ch + hand(n, sd, -.5, SK))
+    return part(n, 'loft', NAVY, (0, 1.355, o * .15), anim=n, rot=[-o * 17, 0, 0], detail=12, rings=[[.03, .02, .02, 0, -o * .01], [0, .036, .036], [-.1, .037, .036], [-.26, .034, .034]], children=ch + hand(n, sd, -.5, SK, None, 0.94))
 P += [arm('L'), arm('R')]
 def calm(L):
     for p in L:
@@ -90,4 +91,5 @@ def calm(L):
         calm(p.get('children', []))
 calm(P)
 for s in 'LR': hang(P, [f'arm{s}Drop', f'arm{s}DropRim'], .4)
+P = rebody(P, SK, 'm', body=[[r[0] - .092, *r[1:]] for r in M_TORSO], dy=-.095, head=1.585, chin=11)  # v59
 save({'id': 'hero_mage', 'note': "The anime Mage, made by tools/gen_mage.py. +X is forward, +Z is the character's right, +Y is up.", 'merge': True, 'rig': {'elbow': .262, 'waist': 1.03}, 'quiverSocket': {'pos': [-.3, 1.2, .1], 'rot': [-18, 0, 8]}, 'parts': P})

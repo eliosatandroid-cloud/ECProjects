@@ -88,6 +88,9 @@ export const SOUNDS = {
   blade_land: (o, t, p) => { tone(o, t, { type: 'triangle', f0: 1500 * p, f1: 1450 * p, dur: 0.3, gain: 0.08, attack: 0.002 }); tone(o, t, { f0: 110 * p, f1: 50, dur: 0.15, gain: 0.35 }); noise(o, t, { dur: 0.12, type: 'lowpass', f0: 1500, f1: 300, gain: 0.35 }); },
   footstep: (o, t, p) => noise(o, t, { dur: 0.06, type: 'lowpass', f0: 700 * p, f1: 250, gain: 0.18, attack: 0.004 }),
   footstep_heavy: (o, t, p) => { noise(o, t, { dur: 0.16, type: 'lowpass', f0: 500 * p, f1: 90, gain: 0.5 }); tone(o, t, { f0: 60 * p, f1: 32, dur: 0.22, gain: 0.45 }); },
+  // v59: the heroes' own steps: a boot (a soft thump, then the sole), and a high heel (a sharp click, then the toe)
+  step_boots: (o, t, p) => { noise(o, t, { dur: 0.085, type: 'lowpass', f0: 520 * p, f1: 130, gain: 0.3, attack: 0.004 }); tone(o, t, { f0: 105 * p, f1: 52, dur: 0.075, gain: 0.2 }); noise(o, t + 0.035, { dur: 0.05, f0: 1500 * p, f1: 900, q: 0.8, gain: 0.05, attack: 0.012 }); },
+  step_heels: (o, t, p) => { noise(o, t, { dur: 0.016, f0: 3100 * p, q: 2.4, gain: 0.3, attack: 0.001 }); tone(o, t, { type: 'triangle', f0: 1450 * p, f1: 980 * p, dur: 0.032, gain: 0.085, attack: 0.001 }); tone(o, t, { f0: 260 * p, f1: 150, dur: 0.04, gain: 0.09, attack: 0.002 }); noise(o, t + 0.052, { dur: 0.026, f0: 1250 * p, f1: 700, q: 1.1, gain: 0.09, attack: 0.003 }); },
   coin: (o, t, p) => { tone(o, t, { type: 'square', f0: 1320 * p, dur: 0.07, gain: 0.06 }); tone(o, t + 0.07, { type: 'square', f0: 1760 * p, dur: 0.14, gain: 0.06 }); },
   pickup: (o, t, p) => { [523, 659, 784].forEach((f, i) => tone(o, t + i * 0.06, { type: 'triangle', f0: f * p, dur: 0.12, gain: 0.12 })); },
   levelup: (o, t) => { [523, 659, 784, 1047].forEach((f, i) => tone(o, t + i * 0.1, { type: 'triangle', f0: f, dur: 0.35, gain: 0.16, attack: 0.01 })); },

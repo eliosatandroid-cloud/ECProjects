@@ -3,6 +3,12 @@
  "stand": { "ahead": 0.19, "behind": 0.17, "wide": 0.015, "sink": 0.045, "heel": 14, "lean": 7, "turn": 12 },
  "breathe": { "time": 3.2, "rise": 0.026, "chest": 1, "arms": 1.6 },
  "walk": { "stride": 0.46, "ground": 0.46, "lift": 0.2, "bob": 0.04, "sink": 0.055, "lean": 11, "twist": 8, "arms": 30, "elbow": 45, "narrow": 0.6, "sideways": 0.5 },
+ "heels": {
+  "_readme": "v59: for models in high heels (model file: \"rig\": { \"heels\": true }). stand and walk change any of the numbers above; a gait of the model's own goes over them; feet goes over everything: heel = the rear heel stays on the ground, toeUp = toes up on landing, pushOff = how far the heel comes up behind (flat shoes: 14 and -38), kick = how far the foot is stretched in a kick (flat: -30).",
+  "stand": { "ahead": 0.155, "behind": 0.12, "wide": 0, "sink": 0.032, "turn": 14 },
+  "walk": { "stride": 0.41, "lift": 0.165, "sink": 0.048, "lean": 9, "twist": 11, "narrow": 0.85 },
+  "feet": { "stand": { "heel": 0 }, "walk": { "toeUp": 2, "pushOff": -17 }, "kick": -6 }
+ },
  "gaits": {
   "_readme": "v35: ways of walking for single models (model file: \"rig\": { \"gait\": \"prowl\" }). Each may change any number of \"stand\" and \"walk\". narrow: 0..1, how far the legs come in from the wide stance of the model; sideways: how far the feet step to the side when walking sideways. main / off (v58): how the hands are held when both are empty.",
   "dancer": { "walk": { "narrow": 1, "sideways": 0.8 } },
