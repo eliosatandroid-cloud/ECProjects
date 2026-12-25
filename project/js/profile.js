@@ -4,6 +4,7 @@
 import { HERO_TYPE_DEFAULTS, mastery } from './dmg.js';
 import { LEGACY_COSTS, LEGACY_HERO_V5 } from './legacy.js';
 import { $t, $n, $x } from './lang.js';
+import { layOut, tidy, putDown, freePlace, under, cover, emptyBag, sizeOf, stashTabs } from './bag.js';
 
 const KEY = 'towerdefense.profile.v1'; // v1-v6: the one save (moved into the save list on first load)
 const SAVES_KEY = 'towerdefense.saves'; // { current, list: [{ id, name, classId, created, last }] }
@@ -102,7 +103,7 @@ export function addSaves(g, replace, p) {
   for (const e of gone) ls.del(SAVE_PREFIX + e.id);
   if (replace && g.settings && typeof g.settings === 'object') ls.set(SETTINGS_KEY, g.settings);
   let stash = 0; if (Array.isArray(g.stash)) { // v54: the stash: takes the place of the one here, or what is not in it yet comes to it (a file from before v54 has none: nothing changes)
-    const here = replace ? [] : stashItems(), more = g.stash.filter((x) => x && x.base && x.uid && !here.some((y) => y.uid === x.uid)).slice(0, STASH_SIZE - here.length); if ((replace || more.length) && ls.set(STASH_KEY, { items: [...here, ...more] })) stash = more.length;
+    const here = replace ? [] : stashItems(), more = g.stash.filter((x) => x && x.base && x.uid && !here.some((y) => y.uid === x.uid)).slice(0, 600); if ((replace || more.length) && ls.set(STASH_KEY, { items: [...here, ...more] })) stash = more.length;
   }
   if (gone.length) locked = true;
   return { added: fresh.length, same, stash, reload: gone.length > 0 };
@@ -377,7 +378,6 @@ export function heroAttack(data, profile, classId) {
 /** Equipment slots: [id, name, the item "slot" values it takes]. One-handed melee weapons ("offHand": true) also fit the off hand. */
 export const EQUIP_SLOTS = [['mainHand', $n('Main hand'), ['mainHand']], ['offHand', $n('Off hand'), ['offHand']], ['head', $n('Head'), ['head']], ['body', $n('Body'), ['body']], ['hands', $n('Hands'), ['hands']], ['feet', $n('Feet'), ['feet']], ['quiver', $n('Back'), ['quiver']],
   ['ring1', $n('Ring'), ['ring']], ['ring2', $n('Ring'), ['ring']], ['charm1', $n('Charm'), ['charm']], ['charm2', $n('Charm'), ['charm']], ['charm3', $n('Charm'), ['charm']]];
-export const BAG_SIZE = 40;
 
 /** Make sure the save has an inventory: the class's starting gear, equipped (v54: and nothing else; the shopkeeper sells the rest). */
 export function ensureInventory(data, profile) {
@@ -584,44 +584,93 @@ export function buySecret(data, profile, uid) {
   profile.gold -= s.price; if (s === T.secret) T.secret = null; else T.kept = T.kept.filter((x) => x !== s); saveProfile(profile); return { item };
 }
 
-/* ------------------------------------------------- the shared stash (v54): one chest for every hero on this device */
+/* ------------------------------------------------- the bag (v55): items take up room (js/bag.js has the arithmetic) */
 
-const STASH_KEY = 'towerdefense.stash'; // { items: [item, with "by": who put it in] }
-export const STASH_SIZE = 120;
-/** Read from the browser every time: another tab, or another hero, may have been at it. */
-export function stashItems() { const S = ls.get(STASH_KEY); return S && Array.isArray(S.items) ? S.items.filter((x) => x && x.base && x.uid) : []; }
-const stashUid = () => 'x' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-/** From the bag into the stash. Returns '' or why not. */
-export function stashPut(data, profile, uid) {
-  const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), L = stashItems(); if (!it) return $x('Unknown item');
-  if (Object.values(inv.equip).includes(uid) || mercWears(profile, uid)) return $x('Take it off first'); if (L.length >= STASH_SIZE) return $x('The stash is full');
-  if (!ls.set(STASH_KEY, { items: [...L, { ...it, uid: stashUid(), by: profile.name || '' }] })) return $x('The browser has no room to keep it');
-  inv.bag = inv.bag.filter((x) => x.uid !== uid); saveProfile(profile); return '';
+/** The bag as it lies there: { items: those that are not worn, G: the squares, left: those that wait beside it because there is no room }.
+ *  Old saves (and anything new) get their places here. Worn gear takes no room. */
+export function bagNow(data, profile) {
+  const inv = ensureInventory(data, profile), worn = new Set([...Object.values(inv.equip), ...Object.values((profile.merc && profile.merc.equip) || {})]), items = [];
+  for (const it of inv.bag) if (worn.has(it.uid)) { delete it.x; delete it.y; delete it.over; } else items.push(it);
+  const { G, left } = layOut(data, items); for (const it of left) it.over = true; for (const it of items) if (it.x !== undefined) delete it.over;
+  return { items, G, left };
 }
-/** From the stash into the bag. Returns '' or why not. */
-export function stashTake(data, profile, uid) {
-  const L = stashItems(), it = L.find((x) => x.uid === uid); if (!it) return $x('Another hero has taken it'); const inv = ensureInventory(data, profile);
-  if (inv.bag.length >= BAG_SIZE) return $x('Your bag is full'); const own = { ...it }; delete own.by; refreshItem(data, own); if (!ls.set(STASH_KEY, { items: L.filter((x) => x.uid !== uid) })) return $x('The browser has no room to keep it');
-  bagAdd(data, profile, own); saveProfile(profile); return '';
+const waitingMax = (data) => ((data.game.items || {}).bag || {}).waiting ?? 12;
+/** Do something that takes gear off or swaps it: what comes off goes to the place of what was put on, else to a free one, else (swap) beside the bag. Without room for it nothing changes. */
+function withRoom(data, profile, fn, swap) {
+  const inv = ensureInventory(data, profile), n0 = bagNow(data, profile), M = profile.merc, was = [{ ...inv.equip }, M && { ...M.equip }, inv.bag.map((it) => [it, it.x, it.y, it.over])], had = new Set(n0.items);
+  const undo = (why) => { inv.equip = was[0]; if (M) M.equip = was[1]; for (const [it, x, y, over] of was[2]) { delete it.x; delete it.y; delete it.over; if (x !== undefined) { it.x = x; it.y = y; } if (over) it.over = true; } return why; };
+  const why = fn(); if (why) return undo(why);
+  const worn = new Set([...Object.values(inv.equip), ...Object.values((M && M.equip) || {})]), put = n0.items.find((it) => worn.has(it.uid) && it.x !== undefined), off = inv.bag.filter((it) => !worn.has(it.uid) && !had.has(it));
+  if (put) { const at = [put.x, put.y]; for (const it of off) { const rest = inv.bag.filter((q) => !worn.has(q.uid) && q !== it && q.x !== undefined), G = emptyBag(data); for (const q of rest) cover(data, G, q); const [w, h] = sizeOf(data, it.base), hit = under(G, at[0], at[1], w, h); if (hit && !hit.length) { [it.x, it.y] = at; break; } } }
+  const now = bagNow(data, profile); if (now.left.some((it) => off.includes(it)) && (!swap || now.left.length > waitingMax(data))) return undo($x('No room in the bag for what you take off'));
+  return '';
 }
+/** Put an item of the bag (or one that waits beside it) at a square. One item in the way changes places with it. Returns '' or why not. */
+export function bagMove(data, profile, uid, x, y) {
+  const { items } = bagNow(data, profile), it = items.find((q) => q.uid === uid); if (!it) return $x('Unknown item'); return putDown(data, items, it, x, y) ? $x('No room there') : '';
+}
+/** Tidy the bag; what waits beside it comes in if it fits then. */
+export function bagSort(data, profile) { const { items } = bagNow(data, profile), ok = tidy(data, items); bagNow(data, profile); return ok; }
+/** How many squares are taken, and of how many. */
+export function bagUse(data, profile) { const { G } = bagNow(data, profile); return [G.sq.filter(Boolean).length, G.sq.length]; }
 
-/** Put a rolled item into the bag (it gets an id). False when the bag is full. */
-export function bagAdd(data, profile, it) {
-  const inv = ensureInventory(data, profile);
-  if (inv.bag.length >= BAG_SIZE) return false;
+/** Put a rolled item into the bag (it gets an id). False when there is no room for it. beside: then it waits beside the bag, however many do. */
+export function bagAdd(data, profile, it, beside) {
+  const inv = ensureInventory(data, profile), { G } = bagNow(data, profile), p = freePlace(data, G, it.base); if (!p && !beside) return false;
+  delete it.x; delete it.y; delete it.t; delete it.over; if (p) [it.x, it.y] = p; else it.over = true;
   it.uid = 'i' + inv.next++; inv.bag.push(it); return true;
 }
-/** Room left in the bag. Items found in a run go here (a full bag loses them). */
+/** Items found in a run go into the bag; without room they wait beside it, and when too many wait already they are sold on the way home. Returns { got, sold, gold }. */
 export function addItems(data, profile, bases, level = 1, difficulty = 1) {
-  const inv = ensureInventory(data, profile), got = [], lost = [];
+  const got = [], sold = []; let gold = 0;
   for (const x of bases) {
     const it = typeof x === 'string' ? (data.items[x] ? rollItem(data, level, { base: x, difficulty }) : null) : x; // v13: found items are rolled
     if (!it || !data.items[it.base]) continue;
-    if (inv.bag.length >= BAG_SIZE) { lost.push(it.base); continue; }
-    it.uid = 'i' + inv.next++; inv.bag.push(it); got.push(it);
+    if (bagAdd(data, profile, it, bagNow(data, profile).left.length < waitingMax(data))) got.push(it); else { sold.push(it); gold += sellPrice(data, it); }
   }
-  return { got, lost };
+  profile.gold = (profile.gold || 0) + gold; return { got, sold, gold };
 }
+
+/* ------------------------------------------------- the shared stash (v54): one chest for every hero on this device; v55: tabs, each as big as a bag */
+
+const STASH_KEY = 'towerdefense.stash'; // { items: [item, with "by": who put it in, and its place: t (tab), x, y] }
+/** Read from the browser every time: another tab, or another hero, may have been at it. */
+export function stashItems() { const S = ls.get(STASH_KEY); return S && Array.isArray(S.items) ? S.items.filter((x) => x && x.base && x.uid) : []; }
+const stashUid = () => 'x' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+/** The stash as it lies there: { items, tabs: how many there are }. Items without a good place get one; more came than fits (an old save, an import)? Then there are more tabs than usual. */
+export function stashNow(data) {
+  const L = stashItems(), items = L.filter((x) => data.items[x.base]), n = stashTabs(data); let todo = items.filter((x) => !(x.t >= 0)), t = 0;
+  for (; t < 60 && (t < n || todo.length || items.some((x) => x.t > t)); t++) { const mine = [...items.filter((x) => x.t === t), ...todo]; for (const x of mine) delete x.over; const { left } = layOut(data, mine); for (const x of mine) if (x.x !== undefined) x.t = t; todo = left; }
+  for (const x of todo) delete x.t; return { items, all: L, tabs: t };
+}
+const stashSave = (all) => (ls.set(STASH_KEY, { items: all }) ? '' : $x('The browser has no room to keep it'));
+const inTab = (S, t) => S.items.filter((x) => x.t === t);
+/** The first free place for this kind of thing, from this tab on: [t, x, y] or null. */
+function stashPlace(data, S, base, t0 = 0) { const n = stashTabs(data); for (let k = 0; k < n; k++) { const t = (t0 + k) % n, G = emptyBag(data); for (const x of inTab(S, t)) cover(data, G, x); const p = freePlace(data, G, base); if (p) return [t, ...p]; } return null; }
+/** From the bag into the stash, to a square of a tab ({ t, x, y }) or the first free place from tab t on. Returns '' or why not. */
+export function stashPut(data, profile, uid, at = {}) {
+  const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), S = stashNow(data); if (!it) return $x('Unknown item');
+  if (Object.values(inv.equip).includes(uid) || mercWears(profile, uid)) return $x('Take it off first');
+  const own = { ...it, uid: stashUid(), by: profile.name || '' }; delete own.x; delete own.y; delete own.over;
+  if (at.x !== undefined) { if (putDown(data, inTab(S, at.t), own, at.x, at.y)) return $x('No room there'); own.t = at.t; } else { const p = stashPlace(data, S, it.base, at.t || 0); if (!p) return $x('The stash is full'); [own.t, own.x, own.y] = p; }
+  const why = stashSave([...S.all, own]); if (why) return why;
+  inv.bag = inv.bag.filter((x) => x.uid !== uid); saveProfile(profile); return '';
+}
+/** From the stash into the bag, to a square or the first free place. Returns '' or why not. */
+export function stashTake(data, profile, uid, at) {
+  const S = stashNow(data), it = S.items.find((x) => x.uid === uid); if (!it) return $x('Another hero has taken it'); const { items, G } = bagNow(data, profile), was = items.map((q) => [q, q.x, q.y]);
+  const own = { ...it }; for (const k of ['by', 't', 'x', 'y', 'over']) delete own[k]; refreshItem(data, own);
+  if (at) { if (putDown(data, items, own, at.x, at.y)) return $x('No room there'); } else { const p = freePlace(data, G, own.base); if (!p) return $x('Your bag is full'); [own.x, own.y] = p; }
+  const why = stashSave(S.all.filter((x) => x.uid !== uid)); if (why) { for (const [q, x, y] of was) if (x !== undefined) { q.x = x; q.y = y; } return why; }
+  const inv = profile.inventory; own.uid = 'i' + inv.next++; inv.bag.push(own); saveProfile(profile); return '';
+}
+/** Move something inside the stash: to a square, or to another tab. */
+export function stashMove(data, uid, at) {
+  const S = stashNow(data), it = S.items.find((x) => x.uid === uid); if (!it) return $x('Another hero has taken it');
+  if (at.x !== undefined) { const list = inTab(S, at.t); if (putDown(data, list, it, at.x, at.y)) return $x('No room there'); it.t = at.t; } else { const G = emptyBag(data); for (const x of inTab(S, at.t)) if (x !== it) cover(data, G, x); const p = freePlace(data, G, it.base); if (!p) return $x('No room there'); it.t = at.t; [it.x, it.y] = p; }
+  return stashSave(S.all);
+}
+export function stashSort(data, t) { const S = stashNow(data); return tidy(data, inTab(S, t)) && !stashSave(S.all); }
 
 /** What the hero has equipped: { slot: item base id }. */
 export function heroEquip(data, profile, classId) {
@@ -657,7 +706,8 @@ export function fromBack(data, profile, classId, sk) {
 }
 
 /** Equip a bag item (uid) in a slot (or the best one for it). Two-handed weapons empty the off hand. Returns '' or why not. */
-export function equipItem(data, profile, uid, slot) {
+export function equipItem(data, profile, uid, slot) { return withRoom(data, profile, () => wear(data, profile, uid, slot), true); }
+function wear(data, profile, uid, slot) {
   const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), base = it && data.items[it.base];
   if (!base) return $x('Unknown item');
   const ok = slotsFor(data, it.base);
@@ -671,12 +721,17 @@ export function equipItem(data, profile, uid, slot) {
   if (slot === 'mainHand' && base.twoHanded) delete inv.equip.offHand;
   return '';
 }
-export function unequipItem(data, profile, slot) { const inv = ensureInventory(data, profile); delete inv.equip[slot]; }
+/** Take something off, into the bag: to a square ({ x, y }) if given, else to a free place. Returns '' or why not. */
+export function unequipItem(data, profile, slot, at) { const inv = ensureInventory(data, profile), uid = inv.equip[slot]; return takeOff(data, profile, uid, () => { delete inv.equip[slot]; }, at); }
+/** The same for the mercenary's gear. */
+export function mercUnequip(data, profile, uid, at) { return takeOff(data, profile, uid, () => mercTakeOff(profile, uid), at); }
+function takeOff(data, profile, uid, fn, at) { return withRoom(data, profile, () => { fn(); if (!at || !uid) return ''; const it = profile.inventory.bag.find((x) => x.uid === uid), rest = profile.inventory.bag.filter((x) => x.x !== undefined); return it && putDown(data, rest, it, at.x, at.y) ? $x('No room there') : ''; }, false); }
 /* mercenaries (v13): their gear is items from the same bag, worn in profile.merc.equip */
 export function mercWears(profile, uid) { return !!(profile.merc && profile.merc.equip && Object.values(profile.merc.equip).includes(uid)); }
 export function mercTakeOff(profile, uid) { if (!profile.merc || !profile.merc.equip) return; for (const [k, u] of Object.entries(profile.merc.equip)) if (u === uid) delete profile.merc.equip[k]; }
 export const MERC_SLOTS = [['mainHand', $n('Main hand'), ['mainHand']], ['offHand', $n('Off hand'), ['offHand']], ['head', $n('Head'), ['head']], ['body', $n('Body'), ['body']], ['hands', $n('Hands'), ['hands']], ['feet', $n('Feet'), ['feet']], ['ring1', $n('Ring'), ['ring']]];
-export function mercEquip(data, profile, uid, slot) {
+export function mercEquip(data, profile, uid, slot) { return withRoom(data, profile, () => mercWear(data, profile, uid, slot), true); }
+function mercWear(data, profile, uid, slot) {
   const inv = ensureInventory(data, profile), it = inv.bag.find((x) => x.uid === uid), b = it && data.items[it.base], M = profile.merc;
   if (!M) return $x('Hire a mercenary at the tavern first');
   if (!b) return $x('Unknown item');

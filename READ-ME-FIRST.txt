@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v54
+Heroes, Towers, Monsters (HTM) v55
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -269,3 +269,10 @@ New in v54, The Shopkeeper's Secret:
   The shared stash lies in the browser beside the saves. It goes along when you export (Settings > Saved game).
   Shape of the great crosses: project/tools/gen_crosses.py. How mercenaries' skills look: project/js/mercfx.js.
   Everything in detail: project/DATA_GUIDE.md, "v54 additions".
+
+New in v55, A Place for Everything:
+  Items take up room in the bag (8 x 14 squares) and in the stash (five tabs). Old saves are laid out by themselves; nothing is lost.
+  Do not go back to v54 afterwards: it still works, but it lets a bag hold 40 things again and forgets their places.
+  Sizes, the bag's size and the number of tabs: "items" > "bag" in project/data/game.json. "size" in an item's own file changes just that one.
+  Both co-op players need v55.
+  Everything in detail: project/DATA_GUIDE.md, "v55 additions".

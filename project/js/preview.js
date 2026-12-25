@@ -87,7 +87,7 @@ export class ItemIcons {
     this.canvas = document.createElement('canvas'); this.canvas.width = 112; this.canvas.height = 112;
     try {
       this.r = new Renderer(this.canvas, { alpha: true, preserve: true });
-      this.r.setLight({ sky: [0.7, 0.74, 0.8], bounce: [0.35, 0.32, 0.28], sun: [0.95, 0.9, 0.78], dir: [-0.5, 0.85, 0.45], shadow: 0 });
+      this.light = { sky: [0.7, 0.74, 0.8], bounce: [0.35, 0.32, 0.28], sun: [0.95, 0.9, 0.78], dir: [-0.5, 0.85, 0.45], shadow: 0 }; this.r.setLight(this.light);
       this.r.resize(112, 112, 1);
       this.lib = new ModelLibrary(this.r); this.lib.merge = true; this.lib.setData(data.models, '');
     } catch (e) { this.r = null; }
@@ -118,5 +118,24 @@ export class ItemIcons {
     }
     this.cache.set(id, url);
     return url;
+  }
+
+  /** v55: the same for the bag, w x h squares: the thing stands upright and fills its squares. Drawn big once, cut out and shrunk. */
+  tall(id, w, h) {
+    const key = id + ':' + w + 'x' + h; if (this.cache.has(key)) return this.cache.get(key); const it = this.data.items[id], N = 256, Q = 64; let url = null;
+    if (this.r && it && it.model) {
+      try {
+        const model = this.lib.build(it.model), r = this.r, face = it.kind === 'shield', flat = it.kind === 'cross', long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
+        this.big = this.big || Object.assign(document.createElement('canvas'), { width: N, height: N }); this.cut = this.cut || document.createElement('canvas');
+        r.resize(N, N, 1); r.setLight({ sky: [0.52, 0.55, 0.62], bounce: [0.3, 0.28, 0.25], sun: [0.72, 0.68, 0.58], dir: [-0.5, 0.85, 0.45], shadow: 0 }); mat4.compose(this.m, 0, 0, 0, 0, Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, 1, 1, 1); updateWorld(model.root, this.m);
+        const H = Math.max(0.35, model.height || 1); r.camY = H * (face ? 0.02 : 0.4); r.yaw = Math.PI / 4; r.setCamera(0, 0, H * 1.05); r.begin();
+        const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); }; walk(model.root);
+        const g = this.big.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, N, N); g.drawImage(this.canvas, 0, 0, N, N); const px = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 >= x0) { const c = this.cut, bw = x1 - x0 + 1, bh = y1 - y0 + 1; c.width = w * Q; c.height = h * Q; const s = Math.min((c.width * 0.86) / bw, (c.height * 0.9) / bh), g2 = c.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(this.big, x0, y0, bw, bh, (c.width - bw * s) / 2, (c.height - bh * s) / 2, bw * s, bh * s); url = c.toDataURL('image/png'); }
+      } catch (e) { url = null; }
+      this.r.resize(112, 112, 1); this.r.setLight(this.light);
+    }
+    this.cache.set(key, url); return url;
   }
 }

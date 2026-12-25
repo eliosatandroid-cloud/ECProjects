@@ -2,13 +2,15 @@
 import { SkillRing } from './ring.js';
 import { mapArt, VIEW } from './worldmap.js';
 import { outline } from './shape.js';
-import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercTakeOff, mercEquip, mercStats, MERC_SLOTS, plainStock, shopToday, keepPrice, keepSecret, buySecret, stashItems, stashPut, stashTake, STASH_SIZE, itemName } from './profile.js';
+import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, mercStats, MERC_SLOTS, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, mercUnequip, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
-import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, BAG_SIZE, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
+import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
+import { sizeOf } from './bag.js';
+import { bagUiMethods } from './bagui.js';
 const typeIcon = (D, t) => { const i = typeIconRaw(D, t); return i ? iconHtml(i) : ''; };
 import { cleanCode, qrSvg, scanQR } from './net.js';
 import { $t, $n, say, notesOf, orList, andList, langList, langCode, saveLang } from './lang.js';
@@ -542,14 +544,14 @@ export class UI {
   /** An item's card (inventory, shop, wizard): name in its colour, its own bonuses (with boosts) and its modifiers. v42 */
   itemCardHtml(it, extra = '') {
     const D = this.data, b = D.items[it.base] || {}, R = rarityOf(D, it.rarity), spent = this.gemsFor(it), F = itemShare(D, it, spent), L = itemLevels(D, it);
-    const pic = this.itemPic(b), atk = b.attack && D.skills[b.attack];
+    const big = this.game.itemIcons && b.id && this.game.itemIcons.tall(b.id, ...sizeOf(D, b.id)), pic = big ? `<img src="${big}" alt="" draggable="false">` : this.itemPic(b), atk = b.attack && D.skills[b.attack];
     const slotNames = slotsFor(D, b.id).map((x) => $t((EQUIP_SLOTS.find((q) => q[0] === x) || [, x])[1]));
     const part = (g) => (F[g] < 1 ? ` <span class="low">${$t('works at {0}%', Math.round(F[g] * 100))}</span>` : '');
     const own = (b.stats || []).map((x) => { const lv = isDrawback(x) ? 0 : (it.boost || {})[x.stat] || 0, g = lv ? statGem(D, x.stat) : null; const free = noPenalty(D.classes[this.P.classId], b, x) && !(it.uid && mercWears(this.P, it.uid)); return `<div${free ? ' class="freed"' : isDrawback(x) ? ' class="bad"' : ''}>${esc(this.fxText(g ? { ...x, value: x.value + boostStep(D, x.stat) * lv } : x))}${g ? ` <small>${$t('{0} boost {1}{2}', this.gemIcon(g), lv, part(g))}</small>` : ''}${free ? ` <small>${$t('not for a {0}', esc((D.classes[this.P.classId] || {}).name))}</small>` : ''}</div>`; }).join('');
     const mods = (it.mods || []).map((m) => { const g = (D.modifiers[m.id] || {}).gem; return `<div>${this.gemIcon(g)} ${this.modText(m)} <small>${$t('lv {0}{1}', m.lv, part(g))}</small></div>`; }).join('');
     const need = Object.entries(L).map(([g, n]) => `<span class="nd${F[g] < 1 ? ' low' : ''}" title="${esc($t('{0} {1} levels in this item, {2} {3} gems spent', n, this.gemName(g), spent[g] || 0, this.gemName(g)))}">${this.gemIcon(g)}${n}${F[g] < 1 ? ` <small>(${spent[g] || 0}: ${Math.round(F[g] * 100)}%)</small>` : ''}</span>`).join('');
     const low = Object.keys(L).filter((g) => F[g] < 1);
-    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? (' ' + $t('· two-handed')) : ''}</div><div class="desc">${esc(b.description || '')}</div>` +
+    return `<div class="inv-pic">${pic}</div><h3 style="color:${R.color}">${esc(it.name || b.name || it.base)}</h3><div class="muted">${esc(R.label)} · ${esc([...new Set(slotNames)].join(' / '))}${b.twoHanded ? (' ' + $t('· two-handed')) : ''} · ▦ ${sizeOf(D, it.base).join('×')}</div><div class="desc">${esc(b.description || '')}</div>` +
       (own ? `<div class="mods base">${own}</div>` : '') + (mods ? `<div class="mods gemmed">${mods}</div>` : '') +
       (need ? `<div class="needs"><b>${$t('Needs')}</b> ${need}</div>${low.length ? `<div class="muted low">${$t('Spend more {0} in your hero tree: until then those gem levels work only in part.', esc(low.map((g) => this.gemName(g)).join(', ')))}</div>` : ''}` : '') +
       (atk ? `<div class="desc">${$t('Attack:')} <b>${iconHtml(atk.icon, '')} ${esc(atk.name)}</b> (${esc($t(atk.damageType || 'physical'))})</div>` : '') +
@@ -583,12 +585,8 @@ export class UI {
       const it = itemOf(eq[slot]), b = it && D.items[it.base];
       slots += `<div style="grid-area:${AREA[slot] || 'auto'}" class="slot${slot === 'quiver' && b && b.kind !== 'quiver' ? ' slung' : ''}${b ? ' filled' : ''}${sel && sel.slot === slot && !sel.merc ? ' sel' : ''}" data-slot="${slot}"${b ? ` data-uid="${it.uid}" style="border-color:${rc(it)}"` : ''} title="${esc(b ? it.name || b.name : name)}">${b ? this.itemPic(b) : `<span class="ic ghost">${HINT[slot] || '＋'}</span>`}<span class="nm">${b ? esc(b.name) : name}</span></div>`;
     }
-    let bag = '';
-    for (let i = 0; i < BAG_SIZE; i++) {
-      const it = inv.bag[i], b = it && D.items[it.base], on = it && Object.values(eq).includes(it.uid), mw = it && mercWears(P, it.uid);
-      bag += it && b ? `<div class="bag-cell${on ? ' eq' : ''}${mw ? ' meq' : ''}${sel && sel.uid === it.uid ? ' sel' : ''}" data-uid="${it.uid}" data-bag="1" title="${esc(it.name || b.name)}" style="border-color:${rc(it)}">${this.itemPic(b)}<small style="color:${rc(it)}">${esc(b.name)}</small></div>` : '<div class="bag-cell empty" data-bag="1"></div>';
-    }
-    let info = `<div class="muted">${$t('Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items are found with gems in them; the wizard can set more. Your mercenary\'s gear is in the pull-out tab on the right.')}</div>`;
+    const B = bagNow(D, P), selUid = sel && sel.uid && B.items.some((x) => x.uid === sel.uid) ? sel.uid : null;
+    let info = `<div class="muted">${$t('Tap an item to see it, or drag it onto a slot (the slots it fits light up). Two taps put it on or take it off. Items take up room in the bag; what you wear does not. Items are found with gems in them; the wizard can set more. Your mercenary\'s gear is in the pull-out tab on the right.')}</div>`;
     const pick = sel && (sel.uid ? itemOf(sel.uid) : sel.merc ? itemOf(((M || {}).equip || {})[sel.slot]) : itemOf(eq[sel.slot]));
     const pb = pick && D.items[pick.base];
     if (pb) {
@@ -608,19 +606,17 @@ export class UI {
       merc = `<div class="merc-head"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small>${esc(md.name)} · ${esc(md.title || '')}</small></div><div class="preview-box" id="merc-preview"></div><div class="equip-grid">${ms}</div><div class="muted">${$t('Health {0} · armour {1} (at level 1; grows with your level). Uses: {2}.', Math.round(st.maxHp || 0), Math.round(st.armour || 0), esc((md.weapons || []).map((k) => $t(k)).join(', ')))}</div>`;
     } else merc = `<div class="muted">${$t('No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.')}</div>`;
     const keepScroll = $('inv-bag') ? $('inv-bag').scrollTop : 0;
-    $('hero-inv').innerHTML = `<div class="inv-left"><div class="doll"><div class="preview-box" id="inv-preview" style="grid-area:prev"></div>${slots}</div></div><div class="inv-mid"><div class="muted">${$t('Bag {0} / {1}', inv.bag.length, BAG_SIZE)}</div><div class="bag-wrap"><div class="bag" id="inv-bag">${bag}</div><div class="vscroll" id="inv-bag-scroll" title="${$t('Scroll the bag')}"><button class="vs-btn up" aria-label="${$t('Scroll up')}">▲</button><div class="vs-track"><i class="vs-thumb"></i></div><button class="vs-btn down" aria-label="${$t('Scroll down')}">▼</button></div></div></div><div class="inv-info">${info}</div>` +
+    $('hero-inv').innerHTML = `<div class="inv-left"><div class="doll"><div class="preview-box" id="inv-preview" style="grid-area:prev"></div>${slots}</div></div><div class="inv-mid">${this.bagHead('inv-sort')}${this.gridHtml('inv-bag', 'bag', B.items, selUid, this.waitHtml(B.left, selUid))}</div><div class="inv-info">${info}</div>` +
       `<div class="merc-drawer${this.mercOpen ? ' open' : ''}" id="merc-drawer"><button class="merc-tab" id="merc-tab">${iconHtml(md && md.icon, '🗡')}<span>${$t('Mercenary')}</span></button><div class="merc-body">${merc}</div></div>`;
     const done = (err) => { if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); } this.renderInventory(); };
     const be = $('inv-equip'); if (be) be.addEventListener('click', () => done(equipItem(D, P, pick.uid)));
     const bb = $('inv-back'); if (bb) bb.addEventListener('click', () => done(equipItem(D, P, pick.uid, 'quiver')));
-    const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); if (on) unequipItem(D, P, on[0]); done(''); });
+    const bu = $('inv-unequip'); if (bu) bu.addEventListener('click', () => { const on = Object.entries(eq).find(([, u]) => u === pick.uid); done(on ? unequipItem(D, P, on[0]) : ''); });
     const bm = $('inv-mequip'); if (bm) bm.addEventListener('click', () => { this.mercOpen = true; done(mercEquip(D, P, pick.uid)); });
-    const bmu = $('inv-munequip'); if (bmu) bmu.addEventListener('click', () => { mercTakeOff(P, pick.uid); done(''); });
+    const bmu = $('inv-munequip'); if (bmu) bmu.addEventListener('click', () => { done(mercUnequip(D, P, pick.uid)); });
     const bt = $('inv-trash'); if (bt) bt.addEventListener('click', () => { if (!confirm($t('Throw away {0} for good?', pick.name || pb.name))) return; this.invSel = null; done(discardItem(D, P, pick.uid)); });
     $('merc-tab').addEventListener('click', () => { this.mercOpen = !this.mercOpen; $('merc-drawer').classList.toggle('open', this.mercOpen); if (this.mercOpen && md) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); });
-    this.wireInventoryDrag(inv);
-    $('inv-bag').scrollTop = keepScroll;
-    this.scrollbar($('inv-bag'), $('inv-bag-scroll'));
+    this.fitGrid('inv-bag', keepScroll); this.wireInventory(inv);
     this.game.preview.show($('inv-preview'), 'class', P.classId, heroEquip(D, P, P.classId));
     if (this.mercOpen && md) setTimeout(() => { if ($('merc-preview')) this.mercPreview().show($('merc-preview'), 'model', md.model, this.mercLook()); }, 0);
   }
@@ -652,47 +648,6 @@ export class UI {
     bar.querySelector('.vs-btn.down').addEventListener('click', () => step(1));
     if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(box); } // a new view: the old observer goes with the old box
     requestAnimationFrame(sync); sync();
-  }
-
-  /** Drag and drop: hold an item (bag or slot) and drop it on a slot to equip it (yours or the mercenary's), or on the bag to take it off. A tap selects. */
-  wireInventoryDrag(inv) {
-    const D = this.data, P = this.P, root = $('hero-inv');
-    root.querySelectorAll('[data-uid], .slot').forEach((el) => el.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
-      const uid = el.dataset.uid, fromSlot = el.classList.contains('slot') ? (el.dataset.slot || el.dataset.mslot) : null, fromMerc = !!el.dataset.mslot;
-      const x0 = e.clientX, y0 = e.clientY; let ghost = null, over = null;
-      const it = uid && inv.bag.find((x) => x.uid === uid), base = it && D.items[it.base];
-      const fits = base ? slotsFor(D, base.id) : [];
-      const mfits = base ? MERC_SLOTS.filter(([, , t]) => t.includes(base.slot) || (base.offHand && false)).map((s) => s[0]) : [];
-      const move = (ev) => {
-        if (!ghost) {
-          if (!base || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
-          ghost = el.cloneNode(true); ghost.className = 'drag-ghost'; document.body.append(ghost);
-          root.querySelectorAll('.slot[data-slot]').forEach((s) => s.classList.toggle('can-drop', fits.includes(s.dataset.slot)));
-          root.querySelectorAll('.slot[data-mslot]').forEach((s) => s.classList.toggle('can-drop', mfits.includes(s.dataset.mslot)));
-          if (fromSlot) $('inv-bag').classList.add('can-drop');
-        }
-        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
-        const t = document.elementFromPoint(ev.clientX, ev.clientY);
-        over = t && (t.closest('.slot') || t.closest('#inv-bag'));
-        root.querySelectorAll('.drop-over').forEach((q) => q.classList.remove('drop-over'));
-        if (over) over.classList.add('drop-over');
-      };
-      const up = () => {
-        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-        if (!ghost) { this.invSel = fromSlot ? { slot: fromSlot, merc: fromMerc } : uid ? { uid } : null; this.renderInventory(); return; }
-        ghost.remove();
-        let err = '';
-        if (over && over.dataset.mslot) { if (over.dataset.mslot !== fromSlot || !fromMerc) err = mercEquip(D, P, uid, over.dataset.mslot); }
-        else if (over && over.classList.contains('slot')) { if (over.dataset.slot !== fromSlot || fromMerc) err = equipItem(D, P, uid, over.dataset.slot); }
-        else if (over && over.id === 'inv-bag' && fromSlot) { if (fromMerc) mercTakeOff(P, uid); else unequipItem(D, P, fromSlot); }
-        else { this.renderInventory(); return; }
-        this.invSel = { uid };
-        if (err) { this.toast(err, '', 1.8); this.game.sfx('warning'); } else { saveProfile(P); this.game.sfx('click'); }
-        this.renderInventory();
-      };
-      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    }));
   }
 
   /* ------------------------------------------------------------ heroes (save files) */
@@ -1252,7 +1207,7 @@ export class UI {
     }
     $('shop-body').innerHTML = `<div class="trade-col"><h3>${$t('Secret item of the day')}</h3><div class="trade-grid" id="shop-secrets">${secrets.map((x) => `<div class="trade-item secret${x.today ? '' : ' kept'}${sec && sec.item.uid === x.item.uid ? ' sel' : ''}" data-tuid="${x.item.uid}"><span class="ic">🎁</span><small>${x.today ? $t('Secret item') : $t('Kept for you')}</small><span class="price">🪙${x.price}</span></div>`).join('')}</div>${T.secret ? '' : `<div class="muted">${$t('Today\'s item is taken. He finds a new one after your next mission past wave 10.')}</div>`}` +
       `<h3>${$t('Plain gear')}</h3>${this.sortTabs('shopSort')}<div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(this.sorted(stock, 'shopSort'), sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div>` +
-      `<h3>${$t('Your bag ({0} / {1})', inv.bag.length, BAG_SIZE)}</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
+      `<h3>${$t('Your bag: {0} of {1} squares', ...bagUse(D, P))}</h3><div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(inv.bag, sel && sel.side === 'sell' ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : '🪙' + sellPrice(D, it)), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
     const again = () => this.renderShop(), full = () => this.toast($t('Your bag is full'), $t('Sell something, or put it in the stash'), 1.8); document.querySelector('#shop-body .trade-col').scrollTop = keep;
     for (const [id, side] of [['shop-secrets', 'secret'], ['shop-buy-grid', 'buy'], ['shop-sell-grid', 'sell']]) $(id).querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { this.shopSel = { side, uid: el.dataset.tuid }; again(); }));
     this.wireSorts($('shop-body'), again);
@@ -1268,19 +1223,6 @@ export class UI {
       inv.bag = inv.bag.filter((x) => x.uid !== pick.uid); P.gold = (P.gold || 0) + pr;
       saveProfile(P); this.shopSel = null; this.game.sfx('coin'); this.toast($t('Sold {0}', pick.name || pick.base), `+🪙${pr}`, 1.4); again();
     });
-  }
-
-  /** v54: the shared stash: what lies in it, every hero on this device can take. */
-  renderStash() {
-    const D = this.data, P = this.P, inv = ensureInventory(D, P), L = stashItems().filter((x) => D.items[x.base]), box = $('stash-body'), cols = box.querySelectorAll('.trade-col'), keep = [...cols].map((c) => c.scrollTop);
-    for (const it of L) it.name = itemName(D, it); const sel = this.stashSel, from = sel && sel.side === 'stash', pick = sel && (from ? L : inv.bag).find((x) => x.uid === sel.uid), worn = pick && !from && this.wornBy(pick.uid);
-    const info = pick ? this.itemCardHtml(pick, `${from && pick.by ? `<div class="muted">${$t('Put in by {0}.', esc(pick.by))}</div>` : ''}${worn ? `<div class="muted">${$t('Worn by {0}: take it off first.', worn === 'you' ? $t('you') : $t('your mercenary'))}</div>` : `<div class="learn-row"><button class="btn primary" id="stash-move">${from ? $t('Take it') : $t('Put it in the stash')}</button></div>`}`)
-      : `<div class="muted">${$t('What you put in here, every hero on this device can take out again. Tap an item to see it; tap it twice to move it at once.')}</div>`;
-    box.innerHTML = `<div class="trade-col"><h3>${$t('Shared stash ({0} / {1})', L.length, STASH_SIZE)}</h3>${this.sortTabs('stashSort')}<div class="trade-grid" id="stash-grid">${this.tradeGrid(this.sorted(L, 'stashSort'), from ? sel.uid : null)}</div></div><div class="trade-col"><h3>${$t('Your bag ({0} / {1})', inv.bag.length, BAG_SIZE)}</h3><div class="trade-grid" id="stash-bag">${this.tradeGrid(inv.bag, sel && !from ? sel.uid : null, (it) => (this.wornBy(it.uid) ? $t('worn') : ''), (it) => !!this.wornBy(it.uid))}</div></div><div class="trade-info">${info}</div>`;
-    box.querySelectorAll('.trade-col').forEach((c, i) => { c.scrollTop = keep[i] || 0; }); const by = new Map(L.map((x) => [x.uid, x.by])); $('stash-grid').querySelectorAll('[data-tuid]').forEach((el) => { const w = by.get(el.dataset.tuid); if (w) { const q = document.createElement('span'); q.className = 'by'; q.textContent = w; el.append(q); } });
-    const move = (side, uid) => { const why = side === 'stash' ? stashTake(D, P, uid) : stashPut(D, P, uid); this.game.sfx(why ? 'warning' : 'click'); if (why) this.toast(why, '', 1.8); else this.stashSel = null; this.renderStash(); };
-    for (const [id, side] of [['stash-grid', 'stash'], ['stash-bag', 'bag']]) $(id).querySelectorAll('[data-tuid]').forEach((el) => el.addEventListener('click', () => { const uid = el.dataset.tuid, t = performance.now(), twice = this.stashTap && this.stashTap.uid === uid && t - this.stashTap.t < 380; this.stashTap = { uid, t }; if (twice) { this.stashTap = null; move(side, uid); return; } this.stashSel = { side, uid }; this.renderStash(); }));
-    this.wireSorts(box, () => this.renderStash()); if ($('stash-move')) $('stash-move').addEventListener('click', () => move(sel.side, sel.uid)); $('stash-gear').onclick = () => { this.heroTab = 'inv'; this.show('hero'); };
   }
 
   /** v42: the wizard sets gems into items: new modifiers, more levels for them and for the item's own bonuses; and takes them off again. */
@@ -1335,7 +1277,7 @@ export class UI {
       P.gold -= price;
       const names = td.names || [td.name];
       P.merc = { type: td.id, name: names[Math.floor(Math.random() * names.length)], equip: {}, skills: rollMercSkills(td), elements: rollMercElements(td), tree: {} }; // two skills and two damage types at random
-      for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, plain: true }); if (it && bagAdd(D, P, it)) mercEquip(D, P, it.uid); }
+      for (const b of td.startItems || []) { const it = rollItem(D, 1, { base: b, plain: true }); if (it && bagAdd(D, P, it, true)) mercEquip(D, P, it.uid); }
       saveProfile(P); this.game.sfx('levelup'); this.toast($t('{0} the {1} joins you!', P.merc.name, td.name), $t('Knows {0}. Train them under 🛡 Mercenary.', andList(mercSkillList(D, P).map((k) => k.name))), 3.2); this.renderTavern(); this.updateMercButtons();
     });
     const dg = $('tav-gear'); if (dg) dg.addEventListener('click', () => { this.heroTab = 'inv'; this.mercOpen = true; this.show('hero'); });
@@ -1786,7 +1728,7 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>${$t('Note')}</span><span>${esc(say(over.why))}</span>` : '') + `<span>${$t('Region')}</span><span>${$t('{0}{1} · difficulty {2}', esc(D.regions[over.region].name), over.night ? ` ${$t('at night')}` : '', over.difficulty)}</span><span>${$t('Wave reached')}</span><span>${over.wave}${record ? ` <span class="record">${$t('New record!')}</span>` : ''}</span><span>${$t('Monsters slain')}</span><span>${over.kills}</span><span>${$t('Time')}</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>${$t('Team')}</span><span>${Object.values(over.per).map((q) => $t('{0} (level {1})', esc(q.name), q.level)).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${(over.itemsLost || []).length ? ` <span class="warn">${$t('(bag full: some were lost)')}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${over.itemsWait ? ` <span class="warn">${$t('(no room in the bag: {0} waiting beside it)', over.itemsWait)}</span>` : ''}${over.itemsSold ? ` <span class="warn">${$t('({0} sold for 🪙{1}: too many are waiting already)', over.itemsSold, over.itemsGold)}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
     if (over.newSecret && D.regions.village) $('over-gems').innerHTML += `<span class="gem">🎁 ${$t('The shopkeeper has a new secret item')}</span>`;
     $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? $t('🏠 Back to the village') : $t('Main menu');
     $('over').classList.remove('hidden');
@@ -1930,3 +1872,5 @@ export class UI {
     S.start(this.coopRegion, this.coopDiff, this.enchFor(this.coopEnch, this.coopDiff), this.coopRogue === true, this.coopNightOn());
   }
 }
+
+Object.assign(UI.prototype, bagUiMethods); // v55: js/bagui.js

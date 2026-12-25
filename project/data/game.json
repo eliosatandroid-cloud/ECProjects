@@ -528,7 +528,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.54.0",
+  "version": "0.55.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -627,6 +627,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.55.0",
+      "title": "A Place for Everything",
+      "notes": [
+        "Your bag has squares now, 8 wide and 14 high, and everything takes up its own room: a two-handed weapon 2 by 3, a sword 1 by 3, a shield, helmet, gloves or boots 2 by 2, a ring or charm just one. What you and your mercenary wear takes no room.",
+        "Drag things where you want them. Green squares are free, on yellow ones two things change places, on red ones there is no room. Two taps put something on or take it off, and Tidy up packs the whole bag.",
+        "What you find when the bag is full waits beside it, up to 12 things. Anything beyond that is sold on the way home. Nothing is lost any more.",
+        "The shared stash has five tabs, each as big as a bag. Drag things across, or drop them on a number to put them in that tab.",
+        "Old saves are packed into the new bag and stash for you. Everything you own is still there."
+      ]
+    },
     {
       "version": "0.54.0",
       "title": "The Shopkeeper's Secret",
@@ -2266,6 +2277,55 @@
       }
     },
     "maxPerGem": 2,
+    "bag": {
+      "_readme": "v55: items take up room. columns x rows: the size of the bag and of every stash tab. sizes: [columns, rows] by slot; twoHanded goes before mainHand; \"size\": [w, h] in an item's own file goes before both. waiting: how many items may lie beside a full bag (what is found beyond that is sold on the way home).",
+      "columns": 8,
+      "rows": 14,
+      "stashTabs": 5,
+      "waiting": 12,
+      "sizes": {
+        "twoHanded": [
+          2,
+          3
+        ],
+        "mainHand": [
+          1,
+          3
+        ],
+        "quiver": [
+          1,
+          3
+        ],
+        "offHand": [
+          2,
+          2
+        ],
+        "body": [
+          2,
+          3
+        ],
+        "head": [
+          2,
+          2
+        ],
+        "hands": [
+          2,
+          2
+        ],
+        "feet": [
+          2,
+          2
+        ],
+        "ring": [
+          1,
+          1
+        ],
+        "charm": [
+          1,
+          1
+        ]
+      }
+    },
     "drop": {
       "perDifficulty": 5,
       "chance": 0.6,

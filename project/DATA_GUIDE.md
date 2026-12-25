@@ -591,3 +591,9 @@ Each file has three parts:
 * **The weapon on her back** during Sanctuary: `backArm` in `js/holy.js`, setting `backArm`. Anything that has an attack and may be carried on the back works.
 * **The shape of the great crosses**: `CY` (height of the crossing), `arm` (half the span) and `w` (breadth) in `heavy()` of `tools/gen_crosses.py`. Reach and damage are in the items and skills.
 * **How mercenaries' skills look**: `js/mercfx.js`; the rules report each use as the event `mercFx`. `SONGS`: colour and sparks of every song, `TRAILS`: what flying things leave behind, by model. The models (ice and venom arrows, hailstone, boulder, holy bolt) are written by `tools/gen_shots.py`; `"low"` in a model file draws it that much lower than it flies. A skill of type `rain` may have a `"model"` for what falls.
+
+## v55 additions
+
+* **The bag with squares** (`items.bag` in `data/game.json`): `columns` x `rows` is the size of the bag and of every stash tab, `stashTabs` how many tabs the stash has, `waiting` how many things may lie beside a full bag (what is found beyond that is sold). `sizes`: [columns, rows] by slot; `twoHanded` goes before `mainHand`. `"size": [2, 4]` in an item's own file goes before both. After a change every bag lays itself out again: things keep their place where they can.
+* **Where it is**: `js/bag.js` is only the arithmetic (places, tidying, swapping), `js/profile.js` keeps bag and stash with it, `js/bagui.js` draws them and does the dragging. None of it runs during a battle. In a save an item has `x`, `y` (its top left square), `over` when it waits beside the bag, and `t` (the tab) in the stash.
+* **Pictures**: `tall()` in `js/preview.js` draws an item once to fill its squares.

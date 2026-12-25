@@ -298,8 +298,8 @@ class Game {
     // v12: the gold you did not spend comes home with you (pays for skill refunds, later the village)
     { const left = Math.max(0, Math.floor(((w.P && w.P.run ? w.P.run.gold : w.run && w.run.gold) || 0) * ((this.data.game.refund || {}).keepGold ?? 1))); o.goldKept = left; P.gold = (P.gold || 0) + left; }
     const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
-    o.items = found; o.itemsLost = []; o.itemsGot = [];
-    if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1)), o.difficulty || 1); o.itemsLost = r.lost; o.itemsGot = r.got; } // v13; v42: with gems, by difficulty
+    o.items = found; o.itemsGot = [];
+    if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1)), o.difficulty || 1); o.itemsSold = r.sold.length; o.itemsGold = r.gold; o.itemsWait = r.got.filter((x) => x.over).length; o.itemsGot = r.got; } // v13; v42: with gems, by difficulty
     const key = `${o.region}${o.night ? '~night' : ''}:${o.difficulty}`; // v35: nights have their own records
     if (o.reason === 'cleared') (P.conquered || (P.conquered = {}))[key] = (P.conquered[key] || 0) + 1; // every portal destroyed
     const record = o.wave > (P.best[key] || 0);

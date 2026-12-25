@@ -488,7 +488,6 @@
     "Grants:": "附帶技能：",
     "Can be carried on your": "可以揹喺",
     ": no bonuses from there, but {0} skills work at full strength. You draw it for them and walk slower until it is put away.": "：喺嗰度冇加成，不過{0}技能一樣發揮全力。用嗰陣會拎出嚟，收返之前行得慢啲。",
-    "Tap an item to see it, or drag it onto a slot (the slots it fits light up). Drag an equipped item back into the bag to take it off. Items are found with gems in them; the wizard can set more. Your mercenary's gear is in the pull-out tab on the right.": "撳物品睇詳情，或者拖去裝備格（啱嘅格會着燈）。將裝備拖返入袋就會除低。執到嘅物品自帶寶石，巫師可以加多啲。傭兵嘅裝備喺右邊拉出嚟嗰版。",
     "Lets you use: {0}": "可以用：{0}",
     "Take off": "除低",
     "Take it off the mercenary": "喺傭兵身上除低",
@@ -498,7 +497,6 @@
     "Throw it away": "掉咗佢",
     "Health {0} · armour {1} (at level 1; grows with your level). Uses: {2}.": "生命 {0} · 裝甲 {1}（1 級計；隨你嘅等級上升）。可以用：{2}。",
     "No mercenary yet. Hire one at the tavern in the village: they fight beside you in every battle and wear gear from your bag.": "未有傭兵。去村入面嘅酒館請一個：佢每場都會同你並肩作戰，仲可以着你袋入面嘅裝備。",
-    "Bag {0} / {1}": "背包 {0} / {1}",
     "Scroll the bag": "捲動背包",
     "Scroll up": "向上捲",
     "Scroll down": "向下捲",
@@ -713,7 +711,6 @@
     "you": "你",
     "your mercenary": "你嘅傭兵",
     "Sell for 🪙{0}": "賣 🪙{0}",
-    "Your bag ({0} / {1})": "你嘅背包（{0} / {1}）",
     "worn": "着緊",
     "Your bag is full": "你個袋滿咗",
     "Bought {0}": "買咗{0}",
@@ -973,7 +970,6 @@
     "{0} (level {1})": "{0}（{1} 級）",
     "🪙 +{0} gold kept": "🪙 +{0} 金幣留低",
     "No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.": "今次冇寶石。附魔怪會跌寶石；冇附魔怪嘅一波清咗都有一粒。",
-    "(bag full: some were lost)": "（袋滿咗：有啲冇咗）",
     "🏠 Back to the village": "🏠 返村莊",
     "Main menu": "主選單",
     "Set up your hero first, then scan the invite again": "先設定好英雄，再掃多次個邀請",
@@ -1227,11 +1223,8 @@
     "Sell something, or put it in the stash": "賣咗啲嘢，或者放入儲物箱",
     "It is: {0}!": "原來係：{0}！",
     "Put in by {0}.": "由{0}放入。",
-    "Worn by {0}: take it off first.": "{0}着緊：除咗先。",
     "Take it": "攞走",
     "Put it in the stash": "放入儲物箱",
-    "What you put in here, every hero on this device can take out again. Tap an item to see it; tap it twice to move it at once.": "放喺呢度嘅嘢，呢部機上面每個英雄都可以攞返出嚟。撳一下睇詳情，連撳兩下就即刻搬。",
-    "Shared stash ({0} / {1})": "共用儲物箱（{0} / {1}）",
     "The shopkeeper has a new secret item": "店主有件新嘅神秘物品",
     "Shopkeeper": "店主",
     "Shared Stash": "共用儲物箱",
@@ -1240,7 +1233,19 @@
     "On key {0}": "放咗喺 {0} 鍵",
     "Skill 4": "技能 4",
     "The whole map in the corner. Tap it to make it bigger.": "角落顯示成張地圖。撳一下放大。",
-    "Minimap (tap to make it bigger)": "小地圖（撳一下放大）"
+    "Minimap (tap to make it bigger)": "小地圖（撳一下放大）",
+    "Bag": "背包",
+    "{0} of {1} squares": "{0} / {1} 格",
+    "Tidy up": "執好",
+    "📦 No room in the bag for these. Drag them in, sell them or put them in the stash.": "📦 背包放唔落呢啲。可以拖入去、賣咗，或者放入儲物箱。",
+    "What you put in here, every hero on this device can take out again. Drag things across, or tap them twice. Drop something on a number to put it in that tab.": "放喺呢度嘅嘢，呢部機上面每個英雄都可以攞返出嚟。拖過去，或者連撳兩下就搬。拖去數字上面就放入嗰一頁。",
+    "No room in the bag for what you take off": "背包唔夠位放除低嘅裝備",
+    "No room there": "嗰度唔夠位",
+    "Tap an item to see it, or drag it onto a slot (the slots it fits light up). Two taps put it on or take it off. Items take up room in the bag; what you wear does not. Items are found with gems in them; the wizard can set more. Your mercenary's gear is in the pull-out tab on the right.": "撳物品睇詳情，或者拖去裝備格（啱嘅格會着燈）。連撳兩下就着上或者除低。物品喺背包入面佔位，着緊嘅就唔佔。執到嘅物品自帶寶石，巫師可以加多啲。傭兵嘅裝備喺右邊拉出嚟嗰版。",
+    "Your bag: {0} of {1} squares": "你嘅背包：{0} / {1} 格",
+    "(no room in the bag: {0} waiting beside it)": "（背包滿咗：{0} 件放咗喺旁邊等）",
+    "({0} sold for 🪙{1}: too many are waiting already)": "（賣咗 {0} 件，得 🪙{1}：旁邊已經太多嘢等緊）",
+    "Drag things across, or tap them twice.": "拖過去，或者連撳兩下。"
   },
   "data": {
     "classes.bard.name": "吟遊詩人",
@@ -4547,6 +4552,16 @@
     "regions.village.placed.4.stationName": "巫師"
   },
   "notes": {
+    "0.55.0": {
+      "title": "物歸其位",
+      "notes": [
+        "背包而家有格仔，闊 8 格、高 14 格，每樣嘢都佔自己嘅位：雙手武器 2×3，劍 1×3，盾、頭盔、手套、鞋 2×2，戒指同護符淨係佔 1 格。你同傭兵着緊嘅嘢唔佔位。",
+        "想放邊就拖去邊。綠色係有位，黃色係兩件嘢對調，紅色係唔夠位。連撳兩下就着上或者除低，「執好」會幫你執齊成個背包。",
+        "背包滿咗嗰陣執到嘅嘢會喺旁邊等，最多 12 件，再多嘅就會喺返屋企路上賣咗。以後唔會再唔見嘢。",
+        "共用儲物箱有五頁，每頁同背包一樣大。可以直接拖過去，或者拖去數字上面放入嗰一頁。",
+        "舊存檔嘅嘢會自動執入新背包同儲物箱，你有嘅嘢一件都唔會少。"
+      ]
+    },
     "0.54.0": {
       "title": "店主嘅秘密",
       "notes": [
