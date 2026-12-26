@@ -13,7 +13,7 @@ export const gearMethods = {
     const D = this.data, p = P.profile, c = P.classId;
     P.stats = heroStats(D, p, c);
     P.equip = heroEquip(D, p, c); // what the hero holds (the inventory)
-    P.onBack = onBack(D, p, c); // v42: a shield or bow on the back, drawn for its skills
+    P.onBack = onBack(D, p, c); // v42: what hangs on the back, drawn for its skills
     P.backSk = new Set(P.onBack ? Object.values(D.skills).filter((s) => fromBack(D, p, c, s)).map((s) => s.id) : []);
     P.skills = P.actives = heroActives(D, p, c); // active skills on buttons 1-6
     P.attack = heroAttack(D, p, c); // the weapon's attack, or the form picked in the Basic Attack branch

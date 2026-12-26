@@ -238,10 +238,10 @@ export class Scene {
     for (const [slot, id] of Object.entries(eq)) this.lib.attachItem(m, slot, this.data.items[id] || null); v.model = m; v.eqInfo = equipInfo(this.data, eq);
   }
 
-  /** v36, v42: a shield or bow carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
+  /** v36, v42, v67: what is carried on the back is drawn for a skill that needs it and goes back a moment later; what the hands held waits meanwhile. */
   drawBack(P, v, sk, hold) {
     if (!P.backSk || !sk || !P.backSk.has(sk.id)) { if (v.drawn > 0 && sk && !sk.active && !sk.movement) this.putBack(P, v); return; } // (a normal attack: back to the weapon in hand)
-    const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], bow = it && (it.kind === 'bow' || it.kind === 'cross'), use = bow ? { mainHand: eq.quiver } : { ...eq, offHand: eq.quiver };
+    const eq = P.equip || {}, D = this.data, it = D.items[eq.quiver], use = it && it.slot === 'mainHand' ? (it.twoHanded ? { mainHand: eq.quiver } : { ...eq, mainHand: eq.quiver }) : { ...eq, offHand: eq.quiver };
     if (!(v.drawn > 0)) { this.lib.attachItem(v.model, 'quiver', null); this.lib.attachItem(v.model, 'mainHand', D.items[use.mainHand] || null); this.lib.attachItem(v.model, 'offHand', D.items[use.offHand] || null); v.eqInfo = equipInfo(D, use); }
     v.drawn = hold;
   }

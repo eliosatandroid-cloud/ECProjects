@@ -1,4 +1,4 @@
-/* v64: map stones. Bosses drop them; before a battle the player may put some in, and they change that one battle, then they are gone.
+/* v64: mystic stones. Bosses drop them; before a battle the player may put some in, and they change that one battle, then they are gone.
  * Each stone is an item (data/items/stone_*.json, written by tools/gen_mapstones.py) with "mapStone": what it does, and "most": how many can work at once (left out: no limit).
  * "rest": time between waves, times this. "heroHp": more monster health for every hero in play. "boss": an extra boss (1 stone: every 5th wave, 2: every 3rd, 3: every 2nd, 4: every wave).
  * "shooters": only monsters that shoot. "shy": monsters leave heroes alone. "gem": the chance of an extra random gem from every monster. Everything else adds up. */

@@ -2,7 +2,7 @@
  * Mixed into World.prototype (js/world.js). Numbers live in data/skills/{sanctuary,healing_light,purify,white_fire}.json, data/skilltree/*.json
  * and data/game.json ("monsterCrit", "heroAilments"). */
 import { hitExtras, mastery, typeDamageStat } from './dmg.js';
-import { factor, heroStats, heroAttack, onTheBack, critOf } from './profile.js';
+import { factor, heroStats, heroAttack, critOf } from './profile.js';
 
 export const AILMENTS = ['burn', 'poison', 'chill', 'shock', 'weak'];
 
@@ -137,7 +137,7 @@ export const holyMethods = {
     P.stats = S; if (this.remote) return; const off = D.items[hold.offHand]; P.attack = arm || (off && off.attack) || !D.skills.bare_hands ? heroAttack(D, P.bareProfile, P.classId) : 'bare_hands';
   },
   /** v54: is there a weapon on the back that can fight while the other one is out? A setting (Gameplay) can turn that off; a guest's comes with its profile. */
-  backArm(P) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.fullEquip || P.equip || {}).quiver]; return on !== false && onTheBack(it) && !!it.attack; },
+  backArm(P) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.fullEquip || P.equip || {}).quiver]; return on !== false && !!it && it.slot === 'mainHand' && !!it.attack; },
   /** Where the weapon belongs that this skill uses now: on the back, or in the hands (which may hold the one from the back). */
   slotNow(P, sk) { return (P.backSk && P.backSk.has(sk.id)) || P.bareArm ? 'quiver' : 'mainHand'; },
   /** What this hero holds right now, for "needs a ..." (see weaponNeed). */

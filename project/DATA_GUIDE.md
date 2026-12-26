@@ -42,7 +42,7 @@ data/music/        .mid files
 * `statusRules`: damage taken per type while `chilled`, `frozen` or `burning`.
 * `enchanted`: `perDifficulty`, `perWave` (chance per wave = perDifficulty × difficulty + perWave × wave; over 1 = that many for sure plus a chance),
   `hp, damage, gold, xp, scale` (×), `resistOwn` (own element damage taken), `opposite` + `oppositeTakes`, `burst { radius, windup, cooldown, damage }`
-  (its elemental slam), `gems` (dropped), `waveReward` (gems to everyone for a wave without an enchanted monster). The element is picked by the
+  (its elemental slam), `gems` (dropped), `waveReward` (random gems to everyone for every cleared wave). The element is picked by the
   region's `gems` weights (each gem has an `element`).
 * `hero`: pick-up radius, magnet speed, `autoCollectAfter`, `xp {base, growth}`, `perLevel {damage, maxHp, maxMana, manaRegen}`, `damageTaken`, `regenOutOfCombat`,
   `weakAttack` (damage share of an attack made without enough mana, 0.4), `manaCostPerPoint` (used by tools/gen_hero_tree.py), `maxDodge`.
@@ -484,7 +484,7 @@ The drawing under the world map is `js/worldmap.js`.
 * `mode`: `add` = on top of the hero's base number (for damage, speed, range ... the base is 1, so 0.05 = 5%); `mult` = joins the percentages of the hero tree. Move speed, health and armour in percent have to be `mult`.
 * `convertPhysicalFire` and the like: conversions add up to 1 (all of it); one item alone may go over: 1.2 = all of it, and a fifth more.
 * `armourPierceFlat`: armour points ignored (after the share of `armourPierce`).
-* `hero.back` in `game.json`: `slow`, `time`, `min` for a shield or bow drawn from the back; `backGrip` in an item file places it there.
+* `hero.back` in `game.json`: `slow`, `time`, `min` for what is drawn from the back (v67: everything that goes into a hand); `backGrip` in an item file places it there, else `backPlace` in `js/gl/model.js` does.
 
 ## v43 additions
 
@@ -612,9 +612,27 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v67 additions
+
+* **Gems for waves**: `enchanted.waveReward` in `data/game.json` now counts for every cleared wave, for every player. Each enchanted monster drops its own gem (`enchanted.gems`) besides.
+* **The back**: `onTheBack` in `js/profile.js` allows everything whose `slot` is `mainHand` or `offHand`. A skill whose `weapon` list fits what hangs there draws it. `backPlace` (`SLUNG`) in `js/gl/model.js` places it; `"backGrip": { "pos", "rot" }` in an item file overrides that.
+* **Mystic stones** are the former map stones. The files and the key `"mapStone"` keep their names, so old saves go on working.
+
+## v66 additions
+
+* **Metal that swings**: a part with `"anim": "sway"` can also have `"hangStiff": true` (it does not bend along its length), `"hangDamp"` (below 0.34 = it swings on for longer), `"hangIn"` (how far it may fall towards the body, in degrees; usually 7) and `"hangThigh"` (how thick the thighs are, in metres: they lift the part as she walks; only for what hangs from the body, not from a leg or an arm). See the plates `strip..Swing` in `merc_battlewitch.json`.
+* **High heels**: `tools/heels.py` makes a foot and the shoe on it. `gen_nun.py`, `gen_summoner.py`, `gen_beastmaster2.py` and `gen_battlewitch.py` use it: `foot`, `upper` (the leather), `sole`, `heel`, `strap`, `line`, `patch`. Everything is placed by its section along the foot and its angle round it, so it always lies on the foot.
+* **Hair**: `silk_hair` in `tools/anime_kit.py` makes the long smooth hair of the Nun, the Summoner and the Beastmaster.
+
+## v65 additions
+
+* **The mercenary's page** (`#mercs` in `index.html`): three tabs as on the hero's page. `js/mercui.js` has the overview and the gear; the skill tree stays in `js/ui.js` (`renderMercTree`). The bag on both gear pages is the same code (`js/bagui.js`, `wireInventory(inv, 'merc')`). A new kind of bonus for mercenaries needs a line in `mercSkillRows` or `renderMercInfo` to be listed.
+* **Turning items**: `js/spin.js` (setting `spinItems`). Every element with `data-b="<item id>"` inside `.squares`, `.wait-row`, `.doll` or an `.inv-pic` turns once `ui.spin(root)` was called for the page. All of them are drawn in one pass on the canvas of the item pictures. Nothing to set for a new item: its size is measured the first time it is seen.
+* **Settings, Performance**: the options that cost speed, in `TABS.speed` of `renderSettings`.
+
 ## v64 additions
 
-* **Map stones**: items `data/items/stone_*.json` with `"mapStone"`, written by `tools/gen_mapstones.py` (names, numbers, texts, models). What they can do: `rest` (time between waves, times this), `heroHp` (more monster health for every hero in play), `boss` (extra bosses: one stone every 5th wave, two every 3rd, three every 2nd, four every wave), `shooters` (only monsters whose attack is a `projectile`), `shy` (monsters ignore heroes and mercenaries; a taunt still works), `gem` (chance of an extra random gem from every monster), `most` (how many can work at once; left out: no limit), `weight` (how often it drops, 1 if left out). The rules are in `js/mapstones.js`. Every boss of a wave drops one for each player. In co-op the host's stones are used, for everybody.
+* **Mystic stones**: items `data/items/stone_*.json` with `"mapStone"`, written by `tools/gen_mapstones.py` (names, numbers, texts, models). What they can do: `rest` (time between waves, times this), `heroHp` (more monster health for every hero in play), `boss` (extra bosses: one stone every 5th wave, two every 3rd, three every 2nd, four every wave), `shooters` (only monsters whose attack is a `projectile`), `shy` (monsters ignore heroes and mercenaries; a taunt still works), `gem` (chance of an extra random gem from every monster), `most` (how many can work at once; left out: no limit), `weight` (how often it drops, 1 if left out). The rules are in `js/mapstones.js`. Every boss of a wave drops one for each player. In co-op the host's stones are used, for everybody.
 * **Extra bosses** are monsters with `boss` and `extra`: they come out of an area the player has cleared, drop a gem but no items, have a small health bar, and do not count as the wave's boss.
 * **Trees of the prestige towers**: `tools/gen_prestige_trees.py` writes them. `data/towertree/<tower>_<n>.json`: what only this tower can learn; effects `p_<name>` and `m_<name>` raise its own numbers (`attack.p`), like its energy stone upgrades do. `data/towertree/pr_*.json` (`"tree": "prestige"`): written once, copied for every prestige tower that can use them (`needs`: `damage`, `power`, `range` or `rate`) by `js/prestigetree.js` when the game starts; the copies are called `<tower>-<name>`.
 * **Price of a prestige tower**: both parents' prices as this player pays them, together, times `towers.prestige.price` in `data/game.json` (1). Every point in its own tree makes it dearer: `towers.prestige.creep` (`build` 0.02, `upgrade` 0.01), except nodes with `"thrift": true`. The `cost` in a prestige tower's own file is only shown in the editor.

@@ -586,7 +586,6 @@ export class World {
     return M[pickWeighted(opts, (g) => gems[g])].element;
   }
 
-  /** A random gem by the region's weights (the reward for a wave without an enchanted monster). */
   /** The wave reward: any gem, each as likely (the region's weights only decide which enchanted monsters show up). */
   pickGem() {
     const ids = Object.values(this.data.materials).filter((m) => m.kind === 'gem' && m.element).map((m) => m.id);
@@ -659,8 +658,8 @@ export class World {
     const maxAlive = W.maxAlive || 70;
     while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0)) this.spawnEnemy(ws.queue.shift());
     if (!ws.queue.length) {
-      // a wave without an enchanted monster: every player gets one random gem, once all its monsters are defeated
-      if (ws.cur && !ws.cur.ench) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
+      // v67: every wave: every player gets one random gem, once all its monsters are defeated (each enchanted monster drops its own gem besides)
+      if (ws.cur) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
       ws.phase = 'break';
       ws.timer = (W.breakTime || 15) * (this.breakMult || 1); // co-op: 20% shorter breaks per extra player
       ws.next = this.planWave(this.wave + 1);
@@ -1404,7 +1403,7 @@ export class World {
 
   /* =============================================================== class dodge skills (v10): the dodge button */
 
-  /** v42: a shield or bow comes off the back into the hands. */
+  /** v42: what hangs on the back comes into the hands. */
   drawBack(h) { if (!(h.drawnUntil > this.t)) h.drawnAt = this.t; h.drawnUntil = this.t + (((this.G.hero || {}).back || {}).time || 1.5); }
   backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1) * (h.flung && h.flung.pace ? h.flung.pace : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
 
@@ -2520,7 +2519,7 @@ export class World {
       }
       // a monster that stole a cache's gem drops it again
       if (e.carry && this.data.materials[e.carry]) this.addDrop(e.carry, 1, e.x, e.z, P.pid);
-      // gems come only from enchanted monsters: the gem of their damage type (Gem Hunter: a chance of one more)
+      // every enchanted monster drops the gem of its damage type, besides the one for the wave (Gem Hunter: a chance of one more)
       if (e.ench) {
         const gem = (this.DT[e.ench] || {}).gem;
         const ng = (En.gems || 1) + this.rollCount(Math.max(0, (st.gemFind || 1) - 1));

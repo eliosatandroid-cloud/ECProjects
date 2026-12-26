@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v64
+Heroes, Towers, Monsters (HTM) v67
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -363,3 +363,28 @@ New in v64, Map Stones:
   Fixed: Sanctuary and Hurl Weapon with two heavy crosses; no attacks while the cross goes into the ground.
   Both co-op players need v64.
   Everything in detail: project/DATA_GUIDE.md, "v64 additions".
+
+New in v65, The Mercenary's Page:
+  Mercenary (main menu or village) now has three tabs like the hero: numbers and all bonuses, skill tree, inventory.
+  The pull-out tab beside the hero's inventory is gone. In a battle: the button at the top right of the bag.
+  Shopkeeper: Buy and Sell at the top.
+  Items turn slowly; switch it off under Settings > Performance.
+  Co-op with v64 does not work: both players need v65.
+  Everything in detail: project/DATA_GUIDE.md, "v65 additions".
+
+New in v66, New Heels:
+  New high heels for the Nun, the Summoner and the Beastmaster, on a properly shaped foot (tools/heels.py).
+  Smooth long hair for the Summoner and the Beastmaster; cleaner legs, hips and clothes for all three.
+  The metal plates of the BattleWitch's skirt swing one by one; she has new shoes too.
+  The rules of the game did not change, but in co-op both players need the same version.
+  Everything in detail: project/DATA_GUIDE.md, "v66 additions".
+
+New in v67, Mystic Stones:
+  Every cleared wave gives every player a random gem; every enchanted monster drops one more of its own kind.
+  To change that: project/data/game.json, "enchanted" > "waveReward" and "gems", then node tools/build.js.
+  Everything for the main hand or the off hand can hang on the back.
+  Map stones are called mystic stones now. Old saves keep their stones.
+  Fixed: empty skill trees of the prestige towers after looking at an evolution tree.
+  Fuller feet and new heels (Nun, Summoner, Beastmaster, BattleWitch); smooth silver hair for the BattleWitch.
+  Both co-op players need v67.
+  Everything in detail: project/DATA_GUIDE.md, "v67 additions".

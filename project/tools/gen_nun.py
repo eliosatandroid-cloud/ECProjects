@@ -4,6 +4,7 @@ two narrow stoles, sheer sleeves that hang like water, and golden crosses everyw
 from anime_kit import _lerp
 from anime_kit import *
 from base_body import rebody
+import heels as H
 BLACK, BLACK2, BLACK3, GOLD, GOLD2, WHITE, WHITE2, WHITE3 = '#383033', '#554a4e', '#292226', '#d0a660', '#a07a42', '#f8f4f4', '#e2d9e0', '#c3b7c4'
 SHEER, SHEER2 = '#efe9f3', '#dcd2e2'; H1, H2, H3, H4 = '#efd294', '#f8e4b4', '#d6b073', '#b48c56'; SK = '#fcdfd0'; P = []; B = Rings(F_TORSO)
 def gx(n, pos, s, rot=(0, 0, 0), c=GOLD, c2=GOLD2, w=.18, **k):
@@ -28,45 +29,24 @@ def fall(n, pos, pts, side, sway, cloth, lining, tip=None, lin=0.0, crosses=(), 
     yaw = math.degrees(math.atan2(-m[2], m[0])); K += [gx(f'{n}Cross{i}', at(t, u, .008), z, (0, yaw, math.degrees(math.atan2(end[0] * m[0] + end[2] * m[2], -end[1])))) for i, (t, u, z) in enumerate(crosses)]
     if lin: K += [gx(f'{n}CrossIn{i}', at(t, u, -.024), z, (0, yaw + 180, 0)) for i, (t, u, z) in enumerate(crosses)]
     return group(n, pos, K, anim='sway', sway=sway, **k)
-# ------------------------------------------------------------------ the court shoes (v50): a pointed toe, an arched sole, a slim high heel with a golden spine
-FL = -.2335  # the floor below the ankle
-def shoe(n):
-    """In the ankle group. Rows from the tip of the toe to the back of the heel: x, height of the sole, height of the edge, half width, how far it closes over the foot (1 = shut)."""
-    T = [(.196, .001, .007, .0015, 1), (.188, .0, .016, .0095, 1), (.172, .0, .0275, .023, 1), (.152, .0, .041, .037, 1), (.132, .0, .0515, .0475, 1), (.116, .0, .058, .0525, 1), (.103, .0, .0615, .0535, .9), (.088, .001, .0615, .0535, .4), (.066, .004, .062, .0505, .14), (.04, .014, .069, .043, .05), (.014, .036, .084, .0355, .02), (-.012, .066, .11, .0315, 0), (-.034, .093, .141, .029, 0), (-.052, .111, .186, .0275, 0), (-.0655, .118, .222, .0225, 0), (-.0735, .124, .2355, .0125, 0), (-.0755, .128, .2365, .002, 0)]
-    KEEL = [[.0, 0], [.03, .003], [.066, .015], [.09, .025], [.116, .03], [.135, .027], [.155, .018], [.175, .0085], [.19, .002]]  # how much higher the sole's edge lies than its middle
-    N = 9; rows = []
-    def at(r, v, e=0.0):
-        x, a, b, w, c = r; q = abs(v); o = 1 if v > 0 else -1
-        u = _lerp(KEEL, x)
-        if q < .4: z, y = w * .84 * q / .4, a + u * (q / .4) ** 1.15
-        else: k = (q - .4) / .6; z = w * (.84 + .16 * math.sin(math.pi * min(1, k * 1.25))) * (1 - c * k ** 2.4) ; y = a + u + (b - a - u) * (math.sin(k * math.pi / 2) if c > .5 else k)
-        x += .036 * max(0, min(1, (y - .135) / .1)) ** 1.2 * max(0, min(1, -x / .07))  # (the back hugs the ankle)
-        return [x, FL + y + (e if q >= .4 else -e), o * (z + e)]
-    V = [-1 + 2 * i / (2 * N) for i in range(2 * N + 1)]
-    edge = lambda o: [at(r, o, .0008) for r in T[6:]]
-    K = [sheet(n + 'Shoe', BLACK, [[at(r, v) for v in V] for r in T]), sheet(n + 'Sole', BLACK3, [[at(r, v * .42, .0012) for v in (-1, -.5, 0, .5, 1)] for r in T[1:]]),
-         cord(n + 'Rim', BLACK2, edge(1) + edge(-1)[::-1][1:], .0021, detail=4, smooth=1), cord(n + 'RimToe', BLACK2, [at(T[6], 1, .0008), [T[6][0] + .003, FL + .063, 0], at(T[6], -1, .0008)], .0021, detail=4)]
-    H = [(-.056, .122, .0205, .0165), (-.0585, .104, .0145, .0125), (-.0572, .08, .0098, .0092), (-.0545, .05, .0072, .0072), (-.0522, .02, .0062, .0064), (-.0515, .0, .006, .0062)]  # height, half depth, half width
-    K += [sheet(n + 'Heel', BLACK, [[[x + dx * math.cos(b), FL + y, dz * math.sin(b)] for b in [2 * math.pi * k / 8 for k in range(9)]] for x, y, dx, dz in H]),
-          lock(n + 'Spine', GOLD, [[x - dx * .93, FL + y, 0, dz * 1.15, .005] for x, y, dx, dz in [(-.0625, .137, .0145, .0125)] + H[1:5]] + [[-.0575, FL + .012, 0, .003, .003]], side=[0, 0, 1], detail=4, smooth=2, facet=False),
-          gx(n + 'HeelCross', (-.0665, FL + .186, 0), .056, (0, 180, 14), w=.2), gx(n + 'ToeCross', (.126, FL + .0585, 0), .088, (0, 0, 58), w=.21)]
-    # the foot in its stocking runs on from the leg: the instep, then the ball under the shoe
-    Q = [(-.002, .012, .0284, .0305), (-.001, -.008, .0288, .0325), (.004, -.035, .0302, .0335), (.014, -.068, .0328, .0325), (.031, -.104, .0372, .03), (.054, -.138, .0425, .0262), (.078, -.166, .046, .021), (.1, -.187, .0455, .012), (.114, -.197, .04, .005)]  # x, height, half width, half thickness across the instep
-    F = []
-    for i, (x, y, w, h) in enumerate(Q):
-        a, b = Q[max(0, i - 1)], Q[min(len(Q) - 1, i + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy); F.append([[x - dy / l * h * math.cos(c), y + dx / l * h * math.cos(c), w * math.sin(c)] for c in [2 * math.pi * k / 18 for k in range(18, -1, -1)]])
-    K += [sheet(n + 'Foot', WHITE, F, glow=.12)]
-    K += [egg(n + 'HeelIn', WHITE, (-.022, -.066, 0), (.036, .072, .0265), 14), cord(n + 'Strap', GOLD, [[-.002 + .0345 * math.cos(b), .008 - .006 * math.cos(b), .0312 * math.sin(b)] for b in [2 * math.pi * k / 18 for k in range(19)]], .0034, detail=5, smooth=1), gem(n + 'Buckle', GOLD2, (-.002, .008, .032), .006, 1.2, .8)]
+# ------------------------------------------------------------------ the court shoes (v66, cut on the foot: tools/heels.py): black, a golden spine down the heel, a cross at the back and on the toe
+def shoe(n, o):
+    """In the ankle group."""
+    K = [H.foot(n + 'Foot', WHITE, 9.12, glow=.12)]
+    K += H.upper(n, BLACK, WHITE3, rim=BLACK2, rimr=.002) + H.sole(n, BLACK3, edge=BLACK2) + H.heel(n, BLACK, BLACK3)
+    K += H.spine(n, GOLD, 1.15)
+    p, r = H.seat(2.55, 0, .0075); K.append(gx(n + 'HeelCross', p, .062, (0, 180, 20), w=.22)); p, r = H.seat(9.7, 180, .0075); K.append(gx(n + 'ToeCross', p, .082, (0, 0, r[2]), w=.21))
+    K += [*H.strap(n + 'Strap', GOLD, [(.8, -180 + 30 * i) for i in range(13)], .0085, .0016, .002, 36), gem(n + 'Buckle', GOLD2, H.at(.8, 90 * o, .005), .0068, 1.25, .8), gx(n + 'StrapCross', H.at(1.12, 180, .0055), .036, (0, 0, 8), w=.2)]
     return K
 def leg(sd):
-    o = 1 if sd == 'R' else -1; n = 'leg' + sd; G = Rings(sided([r for r in F_LEG if r[0] > -.6] + [[-.62, .038, .039, -.021, .0175, .0475], [-.68, .0325, .0325, -.0215, .0155, .039], [-.72, .0295, .0295, -.022, .0145, .0345], [-.76, .029, .0288, -.022, .014, .0335]], o)); top = -.135
-    foot = shoe(n)
-    ch = [G.shell(n + 'Thigh', SK, (top - .01, -.09, -.05, 0, .04, .06), .0022, 18, glow=.25), *G.strap(n + 'Band', BLACK, top - .006, .022, .0055, GOLD), gx(n + 'BandCross', G.on(top - .012, o * 22, .012), .078, (0, -22 * o, 0)), gx(n + 'BandCrossB', G.on(top - .012, o * 118, .012), .06, (0, -118 * o, 0)),
+    o = 1 if sd == 'R' else -1; n = 'leg' + sd; G = Rings(sided(THIGH + [r for r in F_LEG if -.1 > r[0] > -.6] + ANKLE, o)); top = -.135
+    foot = shoe(n, o)
+    ch = [G.shell(n + 'Thigh', SK, (top - .01, -.09, -.06, -.02, .01, .042, .067, .083, .09), .0022, 18, glow=.25), *G.strap(n + 'Band', BLACK, top - .006, .022, .0055, GOLD), gx(n + 'BandCross', G.on(top - .012, o * 22, .012), .078, (0, -22 * o, 0)), gx(n + 'BandCrossB', G.on(top - .012, o * 118, .012), .06, (0, -118 * o, 0)),
           group(n + 'FootPart', (-.02, -.735, o * .014), foot, rot=[o * 7, -o * 7, 0])]
-    return part(n, 'loft', WHITE, (0, .98, o * .086), anim=n, rot=[-o * 7.2, 0, 0], detail=18, glow=.12, rings=[r for r in G.rows if r[0] > -.75][::-1] + [[-.737, *G.at(-.737)[1:]]], children=ch)
+    return part(n, 'loft', WHITE, (0, .98, o * .086), anim=n, rot=[-o * 7.2, 0, 0], detail=18, glow=.12, rings=G.rows[::-1], children=ch)
 P += [leg('L'), leg('R')]
 # ------------------------------------------------------------------ body: the leotard, open at the sides, laced with gold
-HP = [[.928, .046, .05, 0, 0, .07], [.965, .087, .13, 0, 0, .114], [1.02, .1065, .171, 0, 0, .137], [1.075, .1065, .164, 0, 0, .129], [1.105, .102, .15, 0, 0, .12]]; HR = Rings(HP)
+HP = [[.93, .046, .07, 0, 0, .07], [.968, .083, .135, 0, 0, .112], [1.02, .1055, .1705, 0, 0, .136], [1.075, .1065, .164, 0, 0, .129], [1.105, .102, .15, 0, 0, .12]]; HR = Rings(HP)
 P += [loft('hips', SK, HP, detail=22, glow=.25), loft('bodySkin', SK, F_TORSO, detail=24, glow=.25), loft('neck', SK, [[1.5, .038, .046, -.006], [1.545, .0325, .0345, -.004], [1.63, .034, .035, .004]], detail=14, glow=.25)]
 FRONT = [(1.345, 66), (1.3, 64), (1.25, 60), (1.2, 61), (1.15, 72), (1.112, 84), (1.0905, 88)]; LOW = [(1.105, 84), (1.075, 74), (1.045, 60), (1.01, 44), (.975, 32), (.945, 30), (.93, 46)]
 BACK = [(1.21, 56), (1.17, 66), (1.135, 80), (1.112, 88), (1.0905, 92)]; LOWB = [(1.105, 90), (1.075, 84), (1.045, 70), (1.01, 53), (.975, 40), (.945, 42), (.93, 70)]
@@ -82,30 +62,11 @@ for o, s in ((-1, 'L'), (1, 'R')):
     P += [egg('cup' + s, BLACK, (.06, 1.38, o * .056), (.0572, .054, .0585), 16, facet=False), cord('cupTop' + s, GOLD, [[.093, 1.379, o * .004], [.1135, 1.412, o * .026], [.108, 1.431, o * .058], [.08, 1.437, o * .092], [.046, 1.428, o * .118]], .0036, detail=4, smooth=1), cord('cupSeam' + s, BLACK2, [[.092, 1.335, o * .05], [.114, 1.362, o * .06], [.116, 1.392, o * .063], [.104, 1.424, o * .066]], .0024, detail=3, smooth=1)]
     Y = [(1.514, 2, 80), (1.488, 3, 60), (1.465, 10, 58), (1.44, 20, 60), (1.415, 34, 66)]; P += [wrap(B, 'yoke' + s, BLACK, [(y, o * a, o * b) for y, a, b in Y], .0065, 6), cord('yokeIn' + s, GOLD, [B.on(y, o * a, .009) for y, a, b in Y], .0034, detail=4, smooth=1), cord('yokeOut' + s, GOLD, [B.on(y, o * b, .008) for y, a, b in Y], .0034, detail=4, smooth=1)]
     # a bow on each hip, from which a strap with a cross hangs
-    a = o * 66; q = HR.on(1.07, a, .014); P += [bow('hipBow' + s, q, .72, BLACK, BLACK2, (0, -a, 0), .6), gem('hipStone' + s, GOLD, HR.on(1.07, a, .034), .013, 1.2, .7), fall('hipStrap' + s, HR.on(1.06, a, .012), [[0, 0, 0, .02], [.003, -.07, o * .006, .025], [.002, -.15, o * .008, .022]], (math.sin(math.radians(-a)), 0, math.cos(math.radians(a))), .4, BLACK, None, .012, crosses=((.45, 0, .034),), sag=0, hem=.0036, mid=3, hangMax=50),
+    a = o * 66; q = HR.on(1.07, a, .014); P += [bow('hipBow' + s, q, .72, BLACK, BLACK2, (0, -a, 0), .6), gem('hipStone' + s, GOLD, HR.on(1.07, a, .034), .013, 1.2, .7), fall('hipStrap' + s, HR.on(1.06, a, .012), [[0, 0, 0, .02], [.003, -.07, o * .006, .025], [.002, -.15, o * .008, .022]], (math.sin(math.radians(-a)), 0, math.cos(math.radians(a))), .4, BLACK, None, .028, crosses=((.45, 0, .034),), sag=0, hem=.0036, mid=3, hangMax=50),
         ]
 P += [loft('collar', BLACK, [[1.505, .046, .056, -.006], [1.53, .041, .046, -.005], [1.582, .0425, .0445, -.002]], detail=14, smooth=1), ring('collarTop', GOLD, 1.582, .0435, .0455, .0036, cx=-.002, detail=4), ring('collarLow', GOLD, 1.508, .048, .058, .0036, cx=-.006, detail=4), gx('collarCross', (.062, 1.508, 0), .082, (0, 0, 10)), gx('chestCross', (.112, 1.437, 0), .088, (0, 0, 4)), cord('chestCord', GOLD2, [[.068, 1.485, 0], [.098, 1.462, 0], [.111, 1.45, 0]], .0026, detail=3, smooth=1)]
 # ------------------------------------------------------------------ hair: long and golden, parted in the middle
-def fall_of_hair():
-    """Down her back to the hips: one mass of long strands that wave together (not a heap of locks), a little lighter below, the ends curling outwards. In four parts, each swinging from the crown."""
-    MID = mix(H1, H3, .4); TOP = 1.80; prof = [(0, .12), (.1, .158), (.22, .165), (.42, .182), (.62, .205), (.8, .232), (1, .25)]; wide = [(0, .085), (.12, .118), (.3, .148), (.55, .166), (.8, .186), (1, .192)]
-    def strand(n, c, u, end, w, k=1.0, th=.02, ph=0.0, curl=0.0, fade=None, amp=1.0, N=13):
-        L = TOP - end; pts = []
-        for i in range(N):
-            t = i / (N - 1); d = t * L / .86; a = u * 1.28; q = max(0, min(1, (t - .12) * 1.6)) ** 1.2 * amp; f = d * 2 * math.pi * 1.72 + .55 * u + ph  # (all strands follow the same wave, a little later towards one side)
-            z = ease(d, wide) * math.sin(a) * k + .05 * q * math.sin(f); x = -(ease(d, prof) * (.3 + .7 * math.cos(a)) * k + .028 * q * math.cos(f + .8)); b = max(0, t - .8) / .2
-            z += curl * .075 * b ** 1.6; x -= .035 * abs(curl) * b * b
-            pts.append([x, TOP - 1.8 - L * t + .05 * abs(curl) * b ** 2.4, z, (w * (.72 + .5 * math.sin(math.pi * min(1, .12 + t * .92))) * (1 if t < .72 else 1 - ((t - .72) / .28) ** 1.6 * .95)) if i < N - 1 else .002, th * (1 - .55 * t) if i < N - 1 else .002])
-        return lock(n, c, pts, out=[.05, None, 0], smooth=2, detail=6, facet=False, **({'fade': fade, 'fadeAt': [.25, .95]} if fade else {}))
-    U = [strand(f'under{i}', H4, u, 1.02 - .05 * math.cos(u * 1.5) + .02 * (i % 2), .1, .9, .02, .25, 0, H3) for i, u in enumerate((-.98, -.66, -.33, 0, .33, .66, .98))]
-    # (position across the back, lower end, curl of the end, width, colour, shift of the wave: neighbours move together, in tresses)
-    main = [(-1.08, 1.06, .7, .062, H3, 0), (-.9, .97, .95, .07, H1, .1), (-.7, .995, -.35, .054, MID, .2), (-.52, .925, .7, .074, H1, .75), (-.3, .96, -.5, .06, H2, .85), (-.12, .9, .5, .07, H1, .95), (.06, .945, -.65, .056, MID, .15), (.24, .905, .45, .074, H1, .25), (.45, .965, .75, .058, H2, .3), (.62, .92, -.7, .068, H1, .9), (.84, .985, .5, .06, MID, 1.0), (1.05, 1.04, -.8, .062, H3, 1.1)]
-    O = [strand(f'over{i}', c, u, e, w, 1.0 + .02 * (i % 2), .026, ph, cu, mix(c, H2, .6)) for i, (u, e, cu, w, c, ph) in enumerate(main)]
-    fine = [(-1.0, 1.02, 1.1, .3), (-.6, .99, .8, 1.1), (-.4, 1.03, -.7, .4), (-.03, .97, .9, 1.3), (.33, 1.0, -.9, .6), (.55, .99, .9, .2), (.93, 1.03, 1.0, .7)]
-    X = [strand(f'fine{i}', H2 if i % 2 else MID, u, e, .026, 1.07, .013, ph, cu * .6, None, 1.2) for i, (u, e, cu, ph) in enumerate(fine)]
-    g = lambda n, K, sw: group(n, (0, TOP, 0), K, anim='sway', sway=sw, hangMax=62)
-    return [g('hairUnder', U, .24), g('hairL', O[:3] + X[:2], .33), g('hairM', O[3:9] + X[2:5], .29), g('hairR', O[9:] + X[5:], .33)]
-P += fall_of_hair()
+P += silk_hair(H1, H2, H3, H4)
 # ------------------------------------------------------------------ head: the fringe, a white band, the black veil in two long pieces
 from anime_kit import _lerp
 R4 = lambda v: round(v, 4)
@@ -119,6 +80,7 @@ closer(hd)
 for q in hd:
     if q.get('shape') == 'lock': q['facet'] = False; q['smooth'] = 3; q['detail'] = 8; q.setdefault('fade', H2 if q['color'] != H2 else H1)
     elif q['name'] in ('crown', 'fringeShade', 'nape'): q['facet'] = False
+    if q.get('shape') == 'lock' and q['name'][:-1] in ('strandA', 'strandB', 'strandC', 'bangB'): q['points'] = [[R4(p[0]), R4(p[1]), R4(p[2] * (1 - .1 * u)), p[3], R4(p[4] * (1 - .35 * u))] for p in q['points'] for u in [max(0, min(1, (p[1] + .02) / .09))]]  # (v66: under the veil, not through it)
     if q.get('shape') == 'lock' and q['name'][:4] in ('bang', 'tip', 'tipL', 'tipR'): q['points'] = [[R4(p[0] * (1 - .34 * u)), R4(p[1] - .012 * u), R4(p[2] * (1 - .2 * u)), *p[3:]] for p in q['points'] for u in [max(0, min(1, (p[1] - .15) / .03))]]
     if q['name'] == 'crown':
         for r in q['rings']: r[1] *= .9; r[2] *= .9; r[5] *= .86
@@ -151,8 +113,8 @@ P.append(group('head', (0, 1.695, 0), hd, rot=[0, 0, 11], anim='head'))
 # ------------------------------------------------------------------ arms: a black band with a cross, then sheer sleeves that fall to the knee
 def arm(sd):
     o = 1 if sd == 'R' else -1; n = 'arm' + sd; look = {'alpha': .5}; r = lambda y, x, z, b=None: [y, x, z, 0, 0, b or x]
-    ch = [loft(n + 'Fore', SK, F_FORE, detail=14, glow=.25), *band(n + 'Band', BLACK, -.118, -.066, .043, .0445, .042, .0435), gx(n + 'BandCross', (.0, -.088, o * .052), .085, face_side(o)), gx(n + 'BandCrossF', (.05, -.09, 0), .06),
-          loft(n + 'SleeveUp', SHEER, [r(-.262, .062, .058, .068), r(-.2, .055, .052, .058), r(-.112, .043, .042)], detail=14, smooth=1, **look), loft(n + 'SleeveLow', SHEER, [r(-.4, .08, .06, .1), r(-.33, .07, .06, .082), r(-.262, .062, .058, .068)], detail=14, smooth=1, below=True, **look)]
+    ch = [loft(n + 'Fore', SK, [[-.244, .0245, .0245]] + F_FORE, detail=14, glow=.25), *band(n + 'Band', BLACK, -.118, -.066, .043, .0445, .042, .0435), gx(n + 'BandCross', (.0, -.088, o * .052), .085, face_side(o)), gx(n + 'BandCrossF', (.05, -.09, 0), .06),
+          loft(n + 'SleeveUp', SHEER, [r(-.262, .062, .058, .068), r(-.2, .055, .052, .058), r(-.112, .043, .042)], detail=14, smooth=1, **look), loft(n + 'SleeveLow', SHEER, [r(-.357, .073, .06, .088), r(-.31, .068, .059, .077), r(-.262, .062, .058, .068)], detail=14, smooth=1, below=True, **look)]
     # the wide end of the sleeve: one cloth all the way round, short over the hand and long behind, swinging from the forearm
     def cloth(name, pos, x0, x1, z0, z1, short, long, waves, sway, c, hem=True, ex=1.4, rows=5, seg=30):
         T = [i / rows for i in range(rows + 1)]

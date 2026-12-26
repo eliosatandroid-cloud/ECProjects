@@ -1,9 +1,9 @@
 {
   "id": "tower_lightning_rods",
   "note": "Lightning Rods: a ballista for metal rods between four tall ones. The part with \"socket\": \"turret\" turns to face the target (+X = forward).",
-  "lamp": {"color": "#fff08a", "r": 3.8, "power": 0.5},
+  "lamp": {"color":"#fff08a","r":3.8,"power":0.5},
   "parts": [
-    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,22.5,0],"radiusTop":0.93,"radiusBottom":1.0,"height":0.3,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#5c6070"},
+    {"shape":"cylinder","pos":[0,0.15,0],"rot":[0,22.5,0],"radiusTop":0.93,"radiusBottom":1,"height":0.3,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.55,"color":"#5c6070"},
     {"shape":"cylinder","pos":[0,0.4,0],"rot":[0,22.5,0],"radiusTop":0.78,"radiusBottom":0.86,"height":0.22,"detail":8,"texture":"art/textures/stone.svg","texScale":0.8,"texStrength":0.5,"color":"#737889"},
     {"shape":"cylinder","pos":[0,0.315,0],"rot":[0,22.5,0],"radiusTop":0.9,"radiusBottom":0.92,"height":0.05,"detail":8,"open":true,"color":"#e2b84e"},
     {"shape":"cylinder","pos":[0.75,0.24,0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#494d5b"},
@@ -18,7 +18,7 @@
     {"shape":"cylinder","pos":[0.75,0.24,-0.75],"radiusTop":0.13,"radiusBottom":0.18,"height":0.48,"detail":5,"color":"#494d5b"},
     {"shape":"cylinder","pos":[0.75,0.5,-0.75],"radiusTop":0.17,"radiusBottom":0.15,"height":0.06,"detail":5,"color":"#e2b84e"},
     {"shape":"octa","pos":[0.75,0.68,-0.75],"radius":0.12,"scale":[1,1.4,1],"glow":0.8,"color":"#fff07a"},
-    {"shape":"cylinder","pos":[0,1.2,0],"rot":[0,45,0],"radiusTop":0.571,"radiusBottom":0.672,"height":1.4,"detail":4,"texture":"art/textures/planks.svg","texScale":1.0,"texStrength":0.8,"color":"#7a6a58"},
+    {"shape":"cylinder","pos":[0,1.2,0],"rot":[0,45,0],"radiusTop":0.571,"radiusBottom":0.672,"height":1.4,"detail":4,"texture":"art/textures/planks.svg","texScale":1,"texStrength":0.8,"color":"#7a6a58"},
     {"shape":"box","pos":[0.416,1.2,0.416],"size":[0.14,1.5,0.14],"color":"#4e3520"},
     {"shape":"box","pos":[-0.416,1.2,0.416],"size":[0.14,1.5,0.14],"color":"#4e3520"},
     {"shape":"box","pos":[-0.416,1.2,-0.416],"size":[0.14,1.5,0.14],"color":"#4e3520"},

@@ -5,6 +5,8 @@
 // How far a part goes: its "sway" (0..1) in the model file. The numbers for all of them: "hang" in data/motion.json. "hangMax": the
 // furthest it may turn, in degrees; "hangUp": true = stands up by itself (a plume), so gravity does not pull it down.
 // v48: "hangLoose": true = a ribbon that swings freely all round and comes to rest straight down, its end sliding over the floor; "hangSpring": below 1 = slower.
+// v66: plates of metal (the BattleWitch's fringe): "hangStiff": true = it does not bend along its length; "hangDamp": below 0.34 = it swings on for longer;
+// "hangIn": how far it may fall towards the body, in degrees; "hangThigh": how thick the thighs are, in metres: they lift it as she walks.
 import { mat4, clamp } from './math.js';
 
 const REST = { spring: 8.5, tip: 0.62, damp: 0.34, gravity: 0.75, left: 0.85, air: 0.105, flutter: 1, breeze: 1, max: 74, inward: 7, turn: 0.45, ahead: 34 };
@@ -39,7 +41,7 @@ export function findHangs(model, updateWorld) {
     if (n.anim === 'sway' && up) {
       const M = up.world, s = scaleOf(M), box = [0, 0, 0, 0], pts = [], meshes = [];
       const R0 = to3(n.world, scaleOf(n.world)), look = (q, own) => {
-        if (q.mesh) { if (own && q.pos[0] === 0 && q.pos[1] === 0 && q.pos[2] === 0 && q.rot[0] === 0 && q.rot[1] === 0 && q.rot[2] === 0 && q.scl[0] === 1 && q.scl[1] === 1 && q.scl[2] === 1) meshes.push(q.mesh);
+        if (q.mesh) { if (own && !(n.part && n.part.hangStiff) && q.pos[0] === 0 && q.pos[1] === 0 && q.pos[2] === 0 && q.rot[0] === 0 && q.rot[1] === 0 && q.rot[2] === 0 && q.scl[0] === 1 && q.scl[1] === 1 && q.scl[2] === 1) meshes.push(q.mesh);
           const g = q.mesh.geo, P = g.pos, st = Math.max(1, Math.floor(g.count / 160)); if (P) for (let i = 0; i < g.count; i += st) { const w = mat4.transform(q.world, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), d = [w[0] - n.world[12], w[1] - n.world[13], w[2] - n.world[14]]; pts.push(d); box[0] += d[0]; box[1] += d[1]; box[2] += d[2]; box[3]++; } }
         for (const c of q.children) if (c.anim !== 'sway') look(c, own && q === n);
       };
@@ -53,7 +55,7 @@ export function findHangs(model, updateWorld) {
         const h = { n, up, L: L / s, d0: back(M, ax, s), down0: back(M, [0, -1, 0], s), out: back(M, out, s), stands, legs, sway: n.sway === undefined ? 1 : n.sway, max: n.part && n.part.hangMax, phase: H.length * 1.7, B: null, v: [0, 0, 0],
           a: { q: [0, 0, 0], v: [0, 0, 0], r: [0, 0, 0] }, b: { q: [0, 0, 0], v: [0, 0, 0], r: [0, 0, 0] }, bends: [] };
         for (const m of meshes) { m.bend = { r: [0, 0, 0], a: back3(R0, ax), k: 1 / L }; h.bends.push(m.bend); } // (these curve along their length: see the vertex shader)
-        h.R0 = R0; h.loose = !!(n.part && n.part.hangLoose); h.free = under === 'arm' || h.loose; if (h.loose) h.out = back(M, [R0[0], R0[1], R0[2]], s); /* (its own front: away from the leg) */ h.slow = (n.part && n.part.hangSpring) || 1; H.push(h);
+        h.R0 = R0; h.loose = !!(n.part && n.part.hangLoose); h.free = under === 'arm' || h.loose; if (h.loose) h.out = back(M, [R0[0], R0[1], R0[2]], s); /* (its own front: away from the leg) */ h.slow = (n.part && n.part.hangSpring) || 1; const w = n.part || REST; h.stiff = !!w.hangStiff; h.damp = w.hangDamp; h.inw = w.hangIn; h.thigh = under === 'hips' || !under ? w.hangThigh : 0; H.push(h);
       }
     }
     for (const c of n.children) walk(c, n, n.anim === 'hips' ? 'hips' : /^(arm|elbow)/.test(n.anim || '') ? 'arm' : /^(leg|knee)/.test(n.anim || '') ? 'leg' : under, owner);
@@ -95,7 +97,7 @@ export function hang(model, time, updateWorld, conf, wind, floor = 0) {
       const k = 1 - num('turn'); for (const p of [s.a, s.b]) { const W = to(M, p.l), V = to(M, p.u); for (let i = 0; i < 3; i++) { p.q[i] += (W[i] * s.L - p.q[i]) * k; p.v[i] += (V[i] * s.L - p.v[i]) * k; } }
     }
     if (dt > 0) {
-      const f = 1 - Math.exp(-dt / 0.035), dv = [0, 0, 0], w0 = num('spring') * s.slow / Math.pow(clamp(len, 0.12, 1.2) / 0.5, 0.35), dmp = num('damp'), left = num('left') * Math.min(1, 0.35 + sway) * (s.loose ? 0.45 : 1);
+      const f = 1 - Math.exp(-dt / 0.035), dv = [0, 0, 0], w0 = num('spring') * s.slow / Math.pow(clamp(len, 0.12, 1.2) / 0.5, 0.35), dmp = s.damp || num('damp'), left = num('left') * Math.min(1, 0.35 + sway) * (s.loose ? 0.45 : 1);
       for (let i = 0; i < 3; i++) { const v = clamp((B[i] - s.B[i]) / dt, -22, 22) * (i === 1 ? 0.4 : 1), nv = s.v[i] + (v - s.v[i]) * f; dv[i] = (nv - s.v[i]) / n; s.v[i] = nv; s.B[i] = B[i]; }
       // the air it moves through pushes it back, and makes it flutter
       const air = [s.v[0] - (wind ? wind[0] : 0), 0, s.v[2] - (wind ? wind[2] : 0)], sp = Math.min(9, Math.hypot(air[0], air[2])), gust = num('flutter') * sp * 0.012 * Math.sin(time * 11 + s.phase) + num('breeze') * 0.012 * Math.sin(time * 1.7 + s.phase * 0.6), pull = -num('air') * (s.loose ? 2.2 : 1) * len * sway * (sp > 0.01 ? sp / Math.hypot(air[0], air[2]) : 0);
@@ -103,8 +105,8 @@ export function hang(model, time, updateWorld, conf, wind, floor = 0) {
       for (let i = 0; i < n; i++) { swing(s.a, t, w0, dmp, left, dv, wa, h); swing(s.b, t, w0 * num('tip'), dmp, left, dv, wa, h); }
     }
     // keep its length, out of the body, off the floor, and not too far round
-    const far = Math.min(s.max === undefined ? num('max') : s.max, s.max === undefined ? 24 + 90 * sway : 180) * Math.PI / 180, push = s.legs ? Math.max(0, s.legs * thigh[0], s.legs * thigh[1]) * 0.75 : 0, inward = s.free ? 1 : push > 0.12 ? -Math.sin(push) : Math.sin(num('inward') * Math.PI / 180);
-    const ahead = Math.sin(num('ahead') * Math.PI / 180);
+    const far = Math.min(s.max === undefined ? num('max') : s.max, s.max === undefined ? 24 + 90 * sway : 180) * Math.PI / 180, push = s.legs ? Math.max(0, s.legs * thigh[0], s.legs * thigh[1]) * 0.75 : 0, inward = s.free ? 1 : push > 0.12 ? -Math.sin(push) : Math.sin((s.inw === undefined ? num('inward') : s.inw) * Math.PI / 180);
+    const ahead = Math.sin((s.thigh ? 60 : num('ahead')) * Math.PI / 180), legs = s.thigh && L && !rig.robe ? [L.legL, L.legR] : null, out = legs && unit(to(M, s.out));
     for (const p of [s.a, s.b]) {
       if (s.loose) { // with too little room to hang, its end curls over the floor; the upper half only gives way when that is not enough
         const v = unit(p.q), c = clamp((B[1] - floor - 0.012) / (p === s.a ? len * 0.5 : len), 0, 1), w = Math.min(1.45, Math.acos(c) * (p === s.a ? 1 : 1.45)); if (c < 1 && -v[1] > Math.cos(w)) { let x = v[0], z = v[2]; if (Math.hypot(x, z) < 0.02) { const o = to(M, s.out); x = o[0]; z = o[2]; } const k = Math.sin(w) / (Math.hypot(x, z) || 1); p.q = [x * k * len, -Math.cos(w) * len, z * k * len]; }
@@ -115,13 +117,22 @@ export function hang(model, time, updateWorld, conf, wind, floor = 0) {
       if (!s.free) { const f = l[0] - s.d0[0], lim = Math.max(ahead, push > 0 ? Math.sin(push) : 0); if (f > lim) { l = unit([l[0] - f + lim, l[1], l[2]]); held = true; } } // (less far to the front than behind)
       turnTo(s.d0, l, p.r); const a = len3(p.r);
       if (a > far) { const k = far / a; p.r[0] *= k; p.r[1] *= k; p.r[2] *= k; const S = spinOf(p.r, _s), q = s.d0; l = [S[0] * q[0] + S[3] * q[1] + S[6] * q[2], S[1] * q[0] + S[4] * q[1] + S[7] * q[2], S[2] * q[0] + S[5] * q[1] + S[8] * q[2]]; held = true; }
+      if (legs) { // a thigh under it pushes it outwards
+        const f = p === s.a ? 0.62 : 1, D = to(M, l); let k = 0;
+        for (const g of legs) {
+          const w = g.world, gs = scaleOf(w), up = Math.hypot(w[4], w[5], w[6]) || 1, ax = [-w[4] / up, -w[5] / up, -w[6] / up], d = [0, 1, 2].map((i) => B[i] + D[i] * s.L * f + out[i] * k - w[12 + i]), t = clamp(dot(d, ax), 0, 0.42 * gs), R = s.thigh * gs;
+          for (let i = 0; i < 3; i++) d[i] -= ax[i] * t;
+          const q = dot(d, d) - R * R; if (q < 0) { const c = dot(d, out); k += Math.sqrt(c * c - q) - c; }
+        }
+        if (k > 0) { l = unit(back(M, [0, 1, 2].map((i) => D[i] * s.L * f + out[i] * k), sc)); turnTo(s.d0, l, p.r); held = true; }
+      }
       const W = to(M, l), was = p.q; p.q = [W[0] * s.L, W[1] * s.L, W[2] * s.L];
       p.l = l;
       if (held && dt > 0 && !s.loose) for (let i = 0; i < 3; i++) p.v[i] += clamp((p.q[i] - was[i]) / dt, -9, 9) * 0.5; // (a soft stop)
     }
     for (const p of [s.a, s.b]) { const u = back(M, p.v, sc); p.u = [u[0] / s.L / sc, u[1] / s.L / sc, u[2] / s.L / sc]; } // (its speed as the body sees it)
     // the root takes half of the swing, the rest curves the strand
-    const root = s.bends.length ? 0.5 : 0.85, r = _r; for (let i = 0; i < 3; i++) r[i] = s.a.r[i] * root;
+    const root = s.bends.length ? 0.5 : s.stiff ? 1 : 0.85, r = _r; for (let i = 0; i < 3; i++) r[i] = s.a.r[i] * root;
     spinOf(r, s.n.spin);
     for (const b of s.bends) b.r = back3(s.R0L || (s.R0L = localRest(s)), [s.b.r[0] - r[0], s.b.r[1] - r[1], s.b.r[2] - r[2]]);
     updateWorld(s.n, M);

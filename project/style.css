@@ -574,15 +574,9 @@ body.playing .screen.show ~ #hud, body.menu-open #hud { visibility: hidden; }
 .wallet .gem.gold { color: var(--tgold, #ffd56a); }
 
 
-/* v13: rolled items, mercenary drawer */
+/* v13: rolled items */
 .mods { margin: 6px 0; font-size: 13px; line-height: 1.45; } .mods.base { color: #d8dde8; } .mods div::before { content: '◆ '; opacity: 0.6; font-size: 10px; }
 #hero-inv { position: relative; overflow: hidden; }
-.merc-drawer { position: absolute; top: 0; bottom: 0; right: 0; width: min(330px, 78vw); transform: translateX(100%); transition: transform 0.3s ease; z-index: 5; display: flex; }
-.merc-drawer.open { transform: translateX(0); }
-.merc-tab { position: absolute; left: -38px; top: 40%; width: 38px; padding: 10px 0; border-radius: 10px 0 0 10px; background: linear-gradient(var(--b1, #3a4560), var(--b2, #252c3e)); border: 1px solid var(--line); border-right: 0; color: var(--title, #f4ead2); font-size: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.merc-tab span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
-.merc-body { flex: 1; background: rgba(var(--pan, 16, 19, 28), 0.97); border-left: 1px solid var(--line); padding: 10px; overflow: auto; display: flex; flex-direction: column; gap: 8px; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5); }
-.merc-body .preview-box { height: 150px; }
 .merc-head { display: flex; flex-direction: column; } .merc-head small { color: var(--muted); }
 
 /* v13: the village */
@@ -722,7 +716,7 @@ body.village .vprompt.hidden { display: none; }
 .doll .slot .ic.ghost { opacity: 0.28; filter: grayscale(1); }
 .doll .slot .nm { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doll .slot[style*="grid-area:head"], .doll .slot[style*="grid-area:back"] { border-style: solid; border-color: var(--edge, #565f78); }
-.doll .slot.slung::before { content: 'on the back'; position: absolute; top: 1px; left: 0; right: 0; font-size: 8.5px; color: #ffcf5a; }
+.doll .slot.slung::before { content: attr(data-note); position: absolute; top: 1px; left: 0; right: 0; font-size: 8.5px; color: #ffcf5a; }
 .doll .slot { position: relative; }
 @media (max-height: 520px), (max-width: 700px) { .doll { grid-template-rows: repeat(5, minmax(40px, 1fr)); gap: 3px; } .doll .slot .nm { display: none; } .doll .slot .ic { font-size: 17px; } }
 
@@ -859,7 +853,7 @@ body.village .vprompt.hidden { display: none; }
 .pot.bag { height: 44px; border-radius: 12px; }
 .pot.bag .ic { font-size: 22px; }
 @media (max-height: 520px) { .potions { top: 17%; } .pot.bag { height: 40px; } }
-body.bag #hero-tabs, body.bag #hero-wallet { display: none; }
+body.bag #hero-tabs, body.bag #hero-wallet, body.bag #merc-tabs, body.bag #mercs-wallet { display: none; } .bag-swap { display: none; } body.bag .bag-swap:not(.hidden) { display: inline-block; margin-left: auto; }
 .pause-row { width: 100%; justify-content: center; } .pause-row .btn { flex: 1; white-space: nowrap; }
 #photo { position: fixed; inset: 0; z-index: 30; }
 body.photo #hud, body.photo #lv-pill, body.photo #overlay { display: none; } body.photo #dim { opacity: 0; }
@@ -893,10 +887,18 @@ body.photo #hud, body.photo #lv-pill, body.photo #overlay { display: none; } bod
 .pr-track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; } .pr-track i { display: block; height: 100%; }
 .bg-cell.prest::after, .tower-opt.prest::after { content: ''; position: absolute; right: 0; top: 0; border: 9px solid transparent; border-top-color: var(--gold); border-right-color: var(--gold); border-top-right-radius: 9px; pointer-events: none; } .tower-opt.prest { position: relative; }
 #prestige-box .bg-cell { background-color: rgba(12, 15, 22, 0.8); } #prestige-box .bg-cell.poor canvas { opacity: 0.6; }
-/* v64: map stones: the question before a battle, and the window with all of them */
+/* v64: mystic stones: the question before a battle, and the window with all of them */
 #stones { z-index: 60; } .stones-box { width: min(760px, 94vw); } .stones-ask { display: flex; align-items: center; gap: 14px; } .stones-ask p { margin: 0; font-size: 16px; } .stones-fan { display: flex; } .stones-fan img { width: 52px; height: 52px; margin-right: -14px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); } .stones-fan img:last-child { margin-right: 0; }
 .stones-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; } .stones-row { display: flex; gap: 12px; width: 100%; min-height: 0; } @media (max-width: 620px) { .stones-row { flex-direction: column; } }
 .stones-list { flex: 1; min-width: 0; max-height: min(56vh, 460px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; } .stones-list::-webkit-scrollbar { display: none; }
 .st-kind { border: 1px solid var(--line); border-left: 4px solid var(--sc); border-radius: 8px; padding: 6px 10px; background: rgba(var(--deep, 10, 12, 18), 0.45); flex: none; } .st-text { font-size: 12.5px; color: var(--text2, #cfc6b2); } .st-text b { font-size: 14px; color: var(--sc); } .st-text small { color: var(--muted); } .st-set { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .st-one { width: 50px; height: 50px; padding: 3px; border: 2px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, 0.35); cursor: pointer; } .st-one img { width: 100%; height: 100%; } .st-one.on { border-color: var(--sc); box-shadow: 0 0 10px var(--sc); background: rgba(255, 255, 255, 0.1); } .st-one:disabled { opacity: 0.35; cursor: default; }
 .stones-sum { width: min(230px, 30%); flex: none; max-height: min(56vh, 460px); overflow-y: auto; scrollbar-width: none; font-size: 12.5px; line-height: 1.25; display: flex; flex-direction: column; gap: 6px; } .stones-sum div:not(.muted) { color: var(--gold); } @media (max-width: 620px) { .stones-sum { width: 100%; } }
+/* v65: the mercenary's page like the hero's; items that turn (js/spin.js) */
+#mercs-inv { position: relative; } .doll.merc { grid-template-rows: minmax(50px, 0.8fr) repeat(2, minmax(50px, 1fr)); max-height: 330px; grid-template-areas: "main head off" "body prev hands" "ring1 prev feet"; }
+.spin-cv { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); } .doll, .wait-row, .inv-pic { position: relative; } .gi.spun img, .slot.spun img, .inv-pic.spun img { opacity: 0; }
+
+/* v67: four buttons under an item (equip, on the back, give, throw away) go into two rows on a narrow card */
+.inv-info .learn-row { flex-wrap: wrap; }
+.inv-info .learn-row .btn { flex: 1 1 42%; min-width: 0; white-space: normal; }
+.inv-info .learn-row > .muted { flex: 1 1 100%; }

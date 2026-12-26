@@ -226,7 +226,7 @@ function renderRules(box) {
   s.append(st2);
 
   const EN = g.enchanted = g.enchanted || {};
-  s.append(el('h3', {}, 'Enchanted monsters'), el('p', { className: 'muted' }, 'Chance per wave = perDifficulty × difficulty + perWave × wave (over 1 = that many for sure plus the rest as a chance). Each drops "gems" of its element\'s gem; a wave without one gives "waveReward" random gem(s).'));
+  s.append(el('h3', {}, 'Enchanted monsters'), el('p', { className: 'muted' }, 'Chance per wave = perDifficulty × difficulty + perWave × wave (over 1 = that many for sure plus the rest as a chance). Each drops "gems" of its element\'s gem; besides that, every cleared wave gives everyone "waveReward" random gem(s).'));
   const ew = el('div', { style: 'display:flex;flex-wrap:wrap;gap:10px' });
   for (const k of Object.keys(EN)) if (typeof EN[k] === 'number') ew.append(el('label', {}, k + ' ', numIn(EN, k, 60)));
   if (EN.burst) for (const k of Object.keys(EN.burst)) if (typeof EN.burst[k] === 'number') ew.append(el('label', {}, 'burst.' + k + ' ', numIn(EN.burst, k, 60)));

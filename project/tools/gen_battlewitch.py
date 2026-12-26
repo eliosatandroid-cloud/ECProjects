@@ -3,6 +3,7 @@ Her left side is armoured, her right side is bound with red ribbons; a winged he
 It replaces edits made to that file in the Model editor. +X forward, +Z her right, +Y up; o = 1 for the right side, -1 for the left."""
 from anime_kit import *
 from base_body import rebody
+import heels as H
 H1, H2, H3 = '#b0a8b6', '#c0b9c6', '#8b8393'
 DK, DK2, DK3, BR, BR2, BLK = '#454247', '#58545a', '#302d32', '#b8976a', '#87694a', '#262328'
 RB, RB2, GF, GF2, RUB, W1, W2 = '#b02e36', '#86222b', '#d2aa62', '#a47d42', '#d2333c', '#e9e5ea', '#c9c3cd'
@@ -18,15 +19,16 @@ def winding(n, G, y0, y1, a0, a1, w=.02, d=.005, c=RB, m=9, **k): return ribbon(
 def tail(n, at, pts, w=.03, sway=.6, c=RB, side=(0, 0, 1)): return ribbon_tail(n, at, pts, c, w, None, sway, side, .005)
 # ------------------------------------------------------------------ legs
 def shoe(n, o, plated):
-    F = [loft(n + 'FootTop', BLK, [[-.165, .03, .034, .045, 0, .02], [-.13, .05, .037, .026, 0, .04], [-.085, .05, .037, .01, 0, .046], [-.03, .04, .0375, 0, 0, .042], [.03, .0385, .038, 0, 0, .0415]], detail=12, facet=True, smooth=1) if plated else part(n + 'Foot', 'tube', SK, points=[[-.002, .05, 0, .029], [.002, -.01, 0, .0305], [.02, -.07, 0, .0315], [.047, -.125, 0, .029], [.076, -.178, 0, .023]], radius=.03, detail=12, glow=.25),
-        lock(n + 'Shoe', DK, [[-.046, -.03, 0, .03, .03], [-.05, -.055, 0, .06, .04], [-.034, -.088, 0, .068, .052], [-.004, -.128, 0, .07, .05], [.03, -.168, 0, .076, .054], [.066, -.192, 0, .076, .05], [.104, -.206, 0, .062, .038], [.144, -.216, 0, .034, .022], [.178, -.2215, 0, .004, .006]], side=[0, 0, 1], smooth=1, detail=8, facet=True),
-        cord(n + 'Heel', DK3, [[-.045, -.085, 0, .024], [-.054, -.125, 0, .0165], [-.053, -.18, 0, .0095], [-.049, -.2275, 0, .0065]], .02, detail=8), lock(n + 'Sole', BLK, [[-.05, -.09, 0, .05, .01], [-.018, -.135, 0, .056, .01], [.026, -.19, 0, .07, .01], [.068, -.219, 0, .078, .01], [.116, -.2265, 0, .06, .008], [.176, -.2275, 0, .01, .006]], side=[0, 0, 1], smooth=2, detail=6),
-        *leaf(n + 'ToeA', DK2, [[.1, -.178, 0, .036], [.124, -.19, 0, .04], [.15, -.204, 0, .024], [.178, -.217, 0, .003]], [0, 0, 1], BR, .012, .007), *leaf(n + 'ToeB', DK2, [[.058, -.146, 0, .05], [.084, -.165, 0, .058], [.11, -.183, 0, .04], [.134, -.196, 0, .003]], [0, 0, 1], BR, .013, .007), *leaf(n + 'ToeC', DK, [[.026, -.1, 0, .05], [.052, -.13, 0, .062], [.074, -.152, 0, .044], [.096, -.17, 0, .003]], [0, 0, 1], BR, .013, .007)]
-    if plated: F += [loft(n + 'AnkleBand', DK, [[-.03, .047, .0455, 0, 0, .05], [.004, .045, .044, 0, 0, .0475], [.03, .054, .052, 0, 0, .057]], detail=8, smooth=1, facet=True), ring(n + 'AnkleRim', BR, .031, .0545, .0525, .005, back=.0575, seg=10, detail=4), *leaf(n + 'AnkleBack', DK2, [[-.046, -.03, 0, .04], [-.053, .01, 0, .05], [-.06, .045, 0, .03], [-.074, .085, 0, .003]], [0, 0, 1], BR, .012, .007)]
-    else: F += [loft(n + 'AnkleBand', DK, [[-.044, .046, .044, 0, 0, .05], [-.014, .043, .0425, 0, 0, .0465]], detail=8, smooth=1, facet=True), ring(n + 'AnkleRim', BR, -.013, .0435, .043, .0048, back=.047, seg=10, detail=4)]
-    return F + leaf(n + 'Instep', DK2, [[.036, -.03, 0, .048], [.046, -.066, 0, .06], [.06, -.1, 0, .046], [.082, -.138, 0, .004]], [0, 0, 1], BR, .013, .008)
+    F = [H.foot(n + 'Foot', BLK if plated else SK, 9.12, **({} if plated else {'glow': .25})), *H.upper(n, DK, DK3, rim=BR, rimr=.0024), *H.sole(n, BLK, edge=BR2), *H.heel(n, DK3, BR2), # (v66: the foot and the shoe of tools/heels.py under her plates)
+        *H.spine(n + 'Heel', BR, .8)]
+    for i, (s0, s1, w) in enumerate(((9.2, 12.7, 58), (6.7, 10.1, 60), (4.0, 7.6, 60), (.9, 4.9, 62))): # plates over the instep, one above the other, each with a point
+        X = lambda t: (s0 + (s1 - s0) * t, w * (1 if t < .55 else 1 - ((t - .55) / .45) ** 1.5)); T = [j / 9 for j in range(10)]; d = lambda t: .0045 + .0045 * t
+        F += [sheet(f'{n}Plate{i}', DK2 if i % 2 else DK, [[H.at(X(t)[0], 180 + X(t)[1] * u, d(t) + .0035 * (1 - abs(u))) for u in (-1, -.5, 0, .5, 1)] for t in T], facet=True), cord(f'{n}PlateRim{i}', BR, [H.at(X(t)[0], 180 - X(t)[1], d(t)) for t in T] + [H.at(X(t)[0], 180 + X(t)[1], d(t)) for t in T[-2::-1]], .0026, detail=4)]
+    if plated: F += [loft(n + 'AnkleBand', DK, [[-.03, .049, .0465, 0, 0, .0615], [.004, .046, .045, 0, 0, .052], [.03, .054, .052, 0, 0, .057]], detail=8, smooth=1, facet=True), ring(n + 'AnkleRim', BR, .031, .0545, .0525, .005, back=.0575, seg=10, detail=4), *leaf(n + 'AnkleBack', DK2, [[-.046, -.03, 0, .04], [-.053, .01, 0, .05], [-.06, .045, 0, .03], [-.074, .085, 0, .003]], [0, 0, 1], BR, .012, .007)]
+    else: F += [loft(n + 'AnkleBand', DK, [[-.034, .0465, .0435, 0, 0, .0625], [-.004, .0425, .0415, 0, 0, .0505]], detail=8, smooth=1, facet=True), ring(n + 'AnkleRim', BR, -.003, .043, .042, .0048, back=.051, seg=10, detail=4)]
+    return F
 def leg(sd):
-    o = 1 if sd == 'R' else -1; n = 'leg' + sd; G = Rings(sided(F_LEG, o)); foot = group(n + 'FootPart', (-.02, -.755, o * .014), shoe(n, o, sd == 'L'), rot=[o * 7, 0, 0])
+    o = 1 if sd == 'R' else -1; n = 'leg' + sd; G = Rings(sided([r for r in F_LEG if r[0] > -.6] + [[y - .02, *q] for y, *q in ANKLE], o)); foot = group(n + 'FootPart', (-.02, -.755, o * .014), shoe(n, o, sd == 'L'), rot=[o * 7, 0, 0])
     if sd == 'L': # plates from the thigh to the foot
         def lame(q, y0, y1, d, out, tip): # one ring of plate, wider at its top, with a bronze edge that rises to a point in front
             a, b = G.at(y0, d), G.at(y1, d + out); return [loft(n + q, DK, [a, G.at((y0 + y1) / 2, d + out * .3), b], detail=10, smooth=1, facet=True), ring(n + q + 'Rim', BR, y1, b[1] + .001, b[2] + .001, .0052, cx=b[3], cz=b[4], back=b[5] + .001, seg=12, detail=4),
@@ -64,23 +66,23 @@ P += [loft('collar', DK, [[1.488, .062, .082, -.01, 0, .07], [1.51, .05, .062, -
 BL = [[1.072, .122, .182, 0, 0, .147], [1.105, .112, .163, 0, 0, .133], [1.14, .104, .143, 0, 0, .116]]; Q = Rings(BL)
 P += [loft('belt', DK, BL, detail=16, smooth=1, facet=True), ring('beltHi', BR, 1.141, .1055, .1445, .0065, back=.1175, seg=20, detail=4), ring('beltLo', BR, 1.073, .1235, .1835, .0065, back=.1485, seg=20, detail=4)] + [cord(f'beltLine{i}', BR2, [Q.on(1.09, a - 15, .003), Q.on(1.117, a, .003), Q.on(1.09, a + 15, .003)], .0042, detail=4) for i, a in enumerate((52, 92, 132, 180, 228, 268, 308))]
 P += [knot('beltFlower', (.128, 1.1, 0), 2.1), star('beltStar', (.122, 1.1, 0), 2.6, (0, 0, 0), BR, BR2)]
-def strips(lo, hi, x0, z0):
+def strips(): # (v66: every plate hangs from its own hinge under the belt and swings by itself: js/gl/hang.js)
     out = []
-    for r, (cnt, y0, L, sp, w, off) in enumerate(((13, 1.062, .185, .062, .072, 13.8), (13, 1.066, .215, .045, .07, 0))): # an outer row, and one below it that shows between
+    for r, (cnt, y0, L, sp, w, off) in enumerate(((13, 1.066, .215, .045, .07, 0), (13, 1.062, .185, .062, .072, 13.8))): # an inner row that shows between the plates of the outer one
         for i in range(cnt):
-            a = (off + i * 360 / cnt) % 360
-            if not (lo <= a < hi or lo <= a - 360 < hi): continue
-            c, q = math.cos(a * D2R), math.sin(a * D2R); f = 1 - .16 * max(0, c) ** 2; k = .006 if r == 0 else -.003; X = lambda t, d=0: [((.124 if c > 0 else .146) + k + d + sp * t) * c - x0, y0 - L * f * t - 1.06, ((.178) + k + d + sp * t) * q - z0]
-            S_ = [-q, 0, c]; out += leaf(f'strip{r}_{i}', DK if r == 0 else DK3, [X(0) + [w * .8], X(.4) + [w * .92], X(.82) + [w * .9], X(1) + [.004]], S_, BR if r == 0 else BR2, .009, .011)
-            if r == 0: out += [part(f'stripStud{i}', 'octa', BR, X(.72, .009), radius=.0125, scale=[.8, 1.5, .8])]
+            a = (off + i * 360 / cnt) % 360; c, q = math.cos(a * D2R), math.sin(a * D2R); f = 1 - .16 * max(0, c) ** 2; k = .008 if r else -.003; n = f'strip{1 - r}_{i}'
+            at = [((.124 if c > 0 else .146) + k) * c, y0, (.178 + k) * q]; X = lambda t, d=0: [d + sp * t, -L * f * t, 0]
+            K = leaf(n, DK if r else DK3, [X(0) + [w * .8], X(.4) + [w * .92], X(.82) + [w * .9], X(1) + [.004]], [0, 0, 1], BR if r else BR2, .009, .011)
+            if r: K += [part(f'stripStud{i}', 'octa', BR, X(.72, .009), radius=.0125, scale=[.8, 1.5, .8]), egg(n + 'Hinge', BR2, (0, .002, 0), (.009, .008, w * .36), 8)]
+            out.append(group(n + 'Swing', at, K, rot=[0, -a, 0], anim='sway', sway=.95 if r else .85, hangStiff=True, hangDamp=.2, hangSpring=.92 if r else 1, hangMax=64, hangIn=16, hangThigh=(.103 if r else .097) + (.013 if q < -.1 else 0)))
     return out
-for n, lo, hi, x0, z0 in (('F', -45, 45, .12, 0), ('R', 45, 135, 0, .17), ('B', 135, 225, -.14, 0), ('L', 225, 315, 0, -.17)): P.append(group('skirt' + n, (x0, 1.06, z0), strips(lo, hi, x0, z0), anim='sway', sway=.3))
+P += strips()
 # ------------------------------------------------------------------ head: silver hair under a winged helm
 hd = painted_head('merc_battlewitch') + parted_hair(H1, H2, H3)
 for o, s in ((-1, 'L'), (1, 'R')):
     L = lambda n, c, pts: lock(n + s, c, [[q[0], q[1], o * q[2], *q[3:]] for q in pts], out=(0, 0, 0))
     hd += [L('strandA', H2, [[.034, .07, .136, .05, .03], [.026, -.01, .146, .05, .028], [.034, -.1, .138, .042, .022], [.05, -.19, .128, .032, .016], [.056, -.29, .13, .003, .003]]), L('strandB', H1, [[-.004, .08, .142, .06, .03], [-.014, -.01, .156, .058, .03], [-.008, -.12, .15, .05, .024], [.006, -.23, .156, .036, .014], [.0, -.34, .162, .003, .003]])]
-closer(hd)
+closer(hd); soft_locks(hd, H1, '#d8d2de')
 for q in hd: # (the hair lies flat under the helm)
     if q.get('points'): q['points'] = [[p_[0] * (1 - .12 * min(1, max(0, (p_[1] - .115) / .04))), p_[1] - .5 * max(0, p_[1] - .19), p_[2] * (1 - .1 * min(1, max(0, (p_[1] - .115) / .04))), *p_[3:]] for p_ in q['points']]
 def rim(a): # how low the helm reaches: a point between the eyes, high over them, down in front of the ears, straight behind
@@ -103,7 +105,7 @@ for o, s in ((-1, 'L'), (1, 'R')):
     W += [fea(f'wingIn{s}{i}', '#d9d4dc', ln, th, .046, .01, .013) for i, (ln, th) in enumerate(((.17, 20), (.155, 42), (.125, 66), (.095, 90)))]
     hel += [group('wing' + s, c0, W), *leaf('wingPlate' + s, DK2, [[.045, .02, o * .17, .05], [.045, .07, o * .184, .066], [.045, .12, o * .186, .044], [.045, .18, o * .184, .003]], [1, 0, 0], BR, .014, .009), *leaf('cheek' + s, DK2, [[.04, .075, o * .176, .046], [.042, .02, o * .177, .054], [.04, -.03, o * .17, .036], [.034, -.085, o * .16, .003]], [1, 0, 0], BR, .012, .008), knot('helmFlower' + s, (.044, .05, o * .192), 1.6, (0, -74 * o, 0)), knot('helmFlowerB' + s, (.06, .0, o * .183), 1.0, (0, -68 * o, 0))]
 hd.append({'name': 'hat', 'pos': [0, 0, 0], 'rot': [0, 0, 0], 'children': hel}); P.append(group('head', (0, 1.695, 0), hd, rot=[0, 0, 11], anim='head'))
-P += long_hair((H1, H2), H3, 1.7, (.98, .94, .9, .93, .87, .89, .93, .89, .95, .99), .12, .95, .092, .98, wavy=.3)
+P += silk_hair('#bcb5c4', '#d8d2de', '#a39bac', '#7d7588', up=-.03, wide_=1.02, wave=.62, curls=.8)  # v67: smooth silver hair, as the Nun has it
 # ------------------------------------------------------------------ arms
 def arm(sd):
     o = 1 if sd == 'R' else -1; n = 'arm' + sd; A = Rings([[*r, *([0] * (5 - len(r))), r[1]] for r in F_FORE]); U = Rings([[-.26, .029, .029, 0, 0, .029], [-.16, .0325, .032, 0, 0, .0325], [-.08, .0365, .0355, 0, 0, .0365], [-.02, .038, .0375, 0, 0, .038]])

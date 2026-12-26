@@ -12,7 +12,7 @@ export const bagUiMethods = {
   /** One item, as big as its squares. */
   tileHtml(it, sel) {
     const D = this.data, b = D.items[it.base], [w, h] = sizeOf(D, it.base), url = this.game.itemIcons && this.game.itemIcons.tall(b.id, w, h), c = rarityOf(D, it.rarity).color, at = it.x === undefined ? '' : `left:calc(var(--c)*${it.x});top:calc(var(--c)*${it.y});`;
-    return `<div class="gi${sel === it.uid ? ' sel' : ''}${it.rarity && it.rarity !== 'common' ? ' fine' : ''}" data-uid="${it.uid}" title="${esc(it.name || b.name)}" style="${at}--w:${w};--h:${h};--q:${c}">${url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`}</div>`;
+    return `<div class="gi${sel === it.uid ? ' sel' : ''}${it.rarity && it.rarity !== 'common' ? ' fine' : ''}" data-uid="${it.uid}" data-b="${b.id}" title="${esc(it.name || b.name)}" style="${at}--w:${w};--h:${h};--q:${c}">${url ? `<img src="${url}" alt="" draggable="false">` : `<span class="ic">${iconHtml(b.icon, '◆')}</span>`}</div>`;
   },
   /** Squares with items in them, and a scroll bar. id: of the box that scrolls; name: what the drag code calls it; before: what stands above the squares. */
   gridHtml(id, name, items, sel, before = '') {
@@ -64,11 +64,11 @@ export const bagUiMethods = {
   twice(uid) { const t = performance.now(), L = this.lastTap, yes = !!(uid && L && L.uid === uid && t - L.t < TWICE); this.lastTap = yes ? null : { uid, t }; return yes; },
 
   /** The inventory: drag an item to a slot to wear it (yours or the mercenary's), to other squares, or from a slot into the bag. A tap selects, two taps put on or take off. */
-  wireInventory(inv) {
-    const D = this.data, P = this.P, root = $('hero-inv'), done = (why) => { if (why) this.toast(why, '', 1.8); else saveProfile(P); this.game.sfx(why ? 'warning' : 'click'); this.renderInventory(); };
+  wireInventory(inv, who) { // who: 'merc': the mercenary's page (v65)
+    const D = this.data, P = this.P, merc = who === 'merc', root = $(merc ? 'mercs-inv' : 'hero-inv'), draw = () => (merc ? this.renderMercInv() : this.renderInventory()), done = (why) => { if (why) this.toast(why, '', 1.8); else saveProfile(P); this.game.sfx(why ? 'warning' : 'click'); draw(); };
     $('inv-sort').addEventListener('click', () => { bagSort(D, P); done(''); });
     this.wireDrag(root, {
-      hits: '.slot', items: () => bagNow(D, P).items, again: () => this.renderInventory(),
+      hits: '.slot', items: () => bagNow(D, P).items, again: draw,
       find: (el) => { const it = el.dataset.uid && inv.bag.find((x) => x.uid === el.dataset.uid); return it && D.items[it.base] ? { it, slot: el.dataset.slot, mslot: el.dataset.mslot } : null; },
       begin: (d) => {
         const base = D.items[d.it.base], fits = slotsFor(D, base.id), mfits = MERC_SLOTS.filter(([, , t]) => t.includes(base.slot)).map((s) => s[0]);
@@ -76,7 +76,7 @@ export const bagUiMethods = {
       },
       tap: (el, d) => {
         const again = this.twice(d && d.it.uid); this.invSel = d ? (d.slot ? { slot: d.slot } : d.mslot ? { slot: d.mslot, merc: true } : { uid: d.it.uid }) : el.dataset.slot ? { slot: el.dataset.slot } : el.dataset.mslot ? { slot: el.dataset.mslot, merc: true } : null;
-        if (!again) { this.renderInventory(); return; } if (d.slot || d.mslot) this.invSel = { uid: d.it.uid }; done(d.slot ? unequipItem(D, P, d.slot) : d.mslot ? mercUnequip(D, P, d.it.uid) : equipItem(D, P, d.it.uid));
+        if (!again || !d) { draw(); return; } if (d.slot || d.mslot) this.invSel = { uid: d.it.uid }; done(d.slot ? unequipItem(D, P, d.slot) : d.mslot ? mercUnequip(D, P, d.it.uid) : merc ? mercEquip(D, P, d.it.uid) : equipItem(D, P, d.it.uid));
       },
       drop: (d, g) => {
         const uid = d.it.uid; let why = ''; this.invSel = { uid };
@@ -99,6 +99,7 @@ export const bagUiMethods = {
     box.querySelectorAll('.st-tab').forEach((b) => b.addEventListener('click', () => { this.stashTab = +b.dataset.tab; again(); }));
     $('stash-close').addEventListener('click', () => { this.stashSel = null; again(); }); $('stash-sort').addEventListener('click', () => { stashSort(D, tab); this.game.sfx('click'); again(); }); $('stash-bag-sort').addEventListener('click', () => { bagSort(D, P); saveProfile(P); this.game.sfx('click'); again(); });
     if ($('stash-move')) $('stash-move').addEventListener('click', () => move(sel.side, pick.uid)); $('stash-gear').onclick = () => { this.heroTab = 'inv'; this.show('hero'); };
+    this.spin(box);
     this.wireDrag(box, {
       hits: '.st-tab', items: (g) => (g === 'stash' ? mine : B.items), again, begin: () => { box.querySelector('.stash-info').classList.remove('open'); },
       find: (el) => { const side = el.closest('#stash-box') ? 'stash' : 'bag', it = (side === 'stash' ? mine : B.items).find((x) => x.uid === el.dataset.uid); return it ? { it, side } : null; },

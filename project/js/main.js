@@ -9,6 +9,7 @@ import { UI } from './ui.js';
 import { PhotoMode } from './photo.js';
 import { gearSig } from './gear.js';
 import { Preview, ItemIcons } from './preview.js';
+import { ItemSpin } from './spin.js';
 import { Minimap } from './minimap.js';
 import { Gamepads } from './gamepad.js';
 import { HostSession, ClientSession } from './coop.js';
@@ -49,6 +50,7 @@ class Game {
     this.input.onPinch = (f) => { if (this.state === 'play') this.scene.zoomBy(f); };
     await step(0.8); this.preview = new Preview(this.data);
     this.itemIcons = new ItemIcons(this.data);
+    this.itemSpin = new ItemSpin(this.itemIcons); // v65
     this.buildMode = null;
     await step(0.84); this.ui = new UI(this);
     this.minimap = new Minimap($('minimap'), this, $('minimap-tab'));
@@ -186,7 +188,7 @@ class Game {
     this.state = 'play'; this.input.enabled = true; this.last = performance.now();
   }
 
-  /** picked: the map stones to use (their uids in the bag). */
+  /** picked: the mystic stones to use (their uids in the bag). */
   startRun(regionId, difficulty, extraEnch, rogue = true, night = false, picked = null) {
     const r = this.data.regions[regionId];
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
@@ -559,7 +561,7 @@ class Game {
         this.ui.toast($t('{0} {1}-enchanted {2}!', iconText(T.icon), T.name || e.ench, def ? def.name : $t('monster')), $t('It hits with {0} and resists it. Drops {1}.', (T.name || e.ench).toLowerCase(), m ? m.name : $t('a gem')), 3);
       }
       if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`${$t('Item found: {0}', it ? `${iconText(it.icon)} ${it.name}` : e.item)}`, $t('It goes into your bag when the run ends'), 3); Sfx.play('levelup', { vol: 0.5 }); }
-      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast($t('Wave {0} cleared: +1 {1}', e.wave, m ? m.name : e.mat), $t('No rare monsters this wave, but you found a gem lying on the ground!'), 2.8); }
+      if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast($t('Wave {0} cleared: +1 {1}', e.wave, m ? m.name : e.mat), $t('You found a precious gem from your enemies!'), 2.8); }
       if (e.k === 'lvPick' && e.pid === w.me) {
         const P = this.profile; P.levelUpPicks = P.levelUpPicks || {};
         for (const id of e.ids) P.levelUpPicks[id] = (P.levelUpPicks[id] || 0) + 1;

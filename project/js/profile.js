@@ -14,7 +14,7 @@ export const PROFILE_VERSION = 3; // 2 = v5: new damage types and gems (trees re
 
 export const DEFAULT_SETTINGS = {
   sound: 0.7, music: 0.45, shadows: true, renderScale: 1, particles: 1,
-  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, theme: 'steel', themeV: 58, tilt: true, steps: true, buildGrid: false, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
+  damageNumbers: true, slowInMenus: true, autoAttack: true, backArm: true, portalNotice: true, unlockAll: false, showGrid: true, autoQuality: true, theme: 'steel', themeV: 58, tilt: true, steps: true, buildGrid: false, spinItems: true, look: 'comic', lookV: 23, skyShadows: true, critters: true, lamps: true, effects: 'basic', lines: 'soft', brightness: 1, minimap: true, minimapSize: 0, fullscreen: true, treeZoom: 1,
   northArrow: true, minimapNorth: true, gateArrows: true, menuSpeed: 0.25, levelUpPause: true, roguelike: false, hudScale: 1, healthBars: true,
   gamepad: true, padRumble: true, padDeadzone: 0.2,
   keys: { up: 'w', down: 's', left: 'a', right: 'd', dash: ' ', skill1: '1', skill2: '2', skill3: '3', skill4: '4', skill5: '5', skill6: '6', potionHp: 'z', potionMana: 'x', aura: 'v', stance: 'g', block: 'f', rotLeft: 'q', rotRight: 'e', build: 'b', repair: 'r', nextWave: 'n', map: 'm', pause: 'p', bag: 'i', photo: 'c', tiltLow: 't', tiltHigh: 'y', camReset: 'h' },
@@ -338,7 +338,7 @@ export function heroStats(data, profile, classId) {
   if (cls && cls.bonus && cls.bonus.unarmed && emptyHands(data, profile, classId)) for (const e of cls.bonus.unarmed) apply(acc, e.stat, e.mode, e.value); // v58: the Monk
   const spent = spentGems(data, profile), whole = {}; // v42
   for (const [slot, it] of Object.entries(heroEquipItems(data, profile, classId))) {
-    if (slot === 'quiver' && data.items[it.base] && data.items[it.base].kind !== 'quiver') continue; // v42: a shield or bow on the back gives nothing until it is in the hands
+    if (slot === 'quiver' && data.items[it.base] && data.items[it.base].kind !== 'quiver') continue; // v42: what hangs on the back gives nothing until it is in the hands
     const one = {}; for (const s of itemEffects(data, it, spent)) { if (noPenalty(cls, data.items[it.base], s)) continue; apply(acc, s.stat, s.mode, s.value); if (s.stat.startsWith('convert')) one[s.stat] = (one[s.stat] || 0) + s.value; }
     for (const [k, v] of Object.entries(one)) whole[k] = Math.max(whole[k] || 0, v);
   }
@@ -704,12 +704,12 @@ export function slotsFor(data, base) {
   return EQUIP_SLOTS.filter(([id, , takes]) => takes.includes(b.slot) || (id === 'offHand' && b.offHand) || (id === 'quiver' && onTheBack(b))).map((s) => s[0]);
 }
 
-/** v19, v42: a shield or a bow carried on the back (the "Back" slot, where quivers go) gives no bonus, but its skills work: the hero draws it for them,
+/** v19, v42, v67: a weapon, a shield or anything else for the hands, carried on the back (the "Back" slot, where quivers go) gives no bonus, but its skills work: the hero draws it for them,
  *  and walks slower ("back" in game.json) until it is put away again. */
 export function onBack(data, profile, classId) { const it = data.items[heroEquip(data, profile, classId).quiver]; return onTheBack(it) ? it.kind : null; }
 /** Does this skill need what is on the back (nothing in the hands will do)? */
 export function fromBack(data, profile, classId, sk) {
-  const need = (sk && sk.weapon) || [], it = need.length ? data.items[heroEquip(data, profile, classId).quiver] : null; if (!onTheBack(it) || !crossTags(it).some((t) => need.includes(t))) return false;
+  const need = (sk && sk.weapon) || [], it = need.length ? data.items[heroEquip(data, profile, classId).quiver] : null; if (!onTheBack(it) || ![...weaponTags(it)].some((t) => need.includes(t))) return false;
   const held = heldTags(data, profile, classId, true); return !need.some((t) => held.has(t));
 }
 
@@ -721,7 +721,7 @@ function wear(data, profile, uid, slot) {
   const ok = slotsFor(data, it.base);
   if (!ok.length) return $x('This item has no slot');
   if (slot && !ok.includes(slot)) return $x('It does not fit there');
-  if (!slot) { const hands = ok.filter((s) => s !== 'quiver' || ok.length === 1); slot = hands.find((s) => !inv.equip[s]) || hands[0]; } // (on the back only when asked for)
+  if (!slot) { const hands = ok.filter((s) => s !== 'quiver' || ok.length === 1); const m = data.items[(inv.bag.find((x) => x.uid === inv.equip.mainHand) || {}).base], full = !!m && !!m.twoHanded; slot = hands.find((s) => !inv.equip[s] && !(full && s === 'offHand' && hands[0] !== s)) || hands[0]; } // (on the back only when asked for)
   if (slot === 'offHand') { const m = inv.bag.find((x) => x.uid === inv.equip.mainHand); if (m && data.items[m.base] && data.items[m.base].twoHanded) return $x('Your main weapon needs both hands'); }
   for (const [k, u] of Object.entries(inv.equip)) if (u === uid) delete inv.equip[k]; // moving it from another slot
   mercTakeOff(profile, uid); // the mercenary hands it over
@@ -868,8 +868,8 @@ export function weaponTags(it) {
   if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
   if (it.twoHanded) out.add('twoHanded'); return out;
 }
-/** May this item be carried on the back? Shields, bows and (v49) the heavy crosses. */
-export const onTheBack = (it) => !!it && (it.kind === 'shield' || it.kind === 'bow' || (it.kind === 'cross' && !!it.twoHanded));
+/** May this item be carried on the back? v67: everything that goes into a hand. */
+export const onTheBack = (it) => !!it && (it.slot === 'mainHand' || it.slot === 'offHand');
 /** v58: nothing in either hand? */
 export const emptyHands = (data, profile, classId) => { const eq = heroEquip(data, profile, classId); return !data.items[eq.mainHand] && !data.items[eq.offHand]; };
 export function heldTags(data, profile, classId, hands) {
@@ -879,7 +879,7 @@ export function heldTags(data, profile, classId, hands) {
     for (const k of weaponTags(it)) out.add(k);
   }
   const off = data.items[eq.offHand]; if (off && off.kind === 'shield') out.add('shield'); // a shield has no attack of its own
-  const back = data.items[eq.quiver]; if (!hands && onTheBack(back)) for (const k of crossTags(back)) out.add(k); // v19, v42: one on the back works too
+  const back = data.items[eq.quiver]; if (!hands && onTheBack(back)) for (const k of weaponTags(back)) out.add(k); // v19, v42: one on the back works too
   if (off && off.kind === 'doll') out.add('doll'); // a voodoo doll (v12)
   if (!data.items[eq.mainHand] && !off) out.add('unarmed'); // v58: nothing in the hands (what hangs on the back does not count)
   return out;
@@ -890,7 +890,7 @@ export function weaponNeed(data, profile, classId, sk) {
   const need = (sk && sk.weapon) || [], not = (sk && sk.weaponNot) || [];
   if (!need.length && !not.length) return '';
   const held = heldTags(data, profile, classId);
-  const bad = not.find((k) => held.has(k)); if (bad) return $x('Not with a {0}', WEAPON_TAGS[bad] || bad);
+  const hands = not.length ? heldTags(data, profile, classId, true) : held, bad = not.find((k) => hands.has(k)); /* (what hangs on the back is no hindrance) */ if (bad) return $x('Not with a {0}', WEAPON_TAGS[bad] || bad);
   if (!need.length) return '';
   if (need.length === 1 && need[0] === 'unarmed') return held.has('unarmed') ? '' : $x('Needs empty hands');
   return need.some((k) => held.has(k)) ? '' : $x('Needs a {0}', need.map((k) => WEAPON_TAGS[k] || k));

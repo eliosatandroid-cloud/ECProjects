@@ -111,6 +111,18 @@ function texOf(p) {
   return { src: p.texture, face: p.wrap === 'face', scale: p.wrap === 'face' ? 1 / n(p.size, 1) : Math.max(0.01, n(p.texScale, 1)), strength: Math.min(1, Math.max(0, n(p.texStrength, 1))) };
 }
 
+/** v67: how a weapon or an off-hand item hangs on the back: { pos, rot } in the back's socket. Blades point down to the left, everything with a head
+ *  up over the right shoulder, small things lie across the small of the back. Its middle comes to the middle of the back, its flat side against it. */
+const SLUNG = { sword: { turn: 236, at: [0.0, -0.03, -0.13] }, dagger: { turn: 262, at: [0.03, -0.15, -0.13] }, claw: { turn: 200, at: [0.02, -0.09, -0.13] }, instrument: { turn: 52, at: [-0.03, -0.05, -0.13] }, torch: { turn: 56, at: [0.02, -0.03, -0.13] }, wand: { turn: 56, at: [0.03, -0.05, -0.13] }, tome: { turn: 22, at: [0, -0.13, -0.13] }, doll: { turn: 22, at: [0, -0.13, -0.13] } };
+function backPlace(base, im) {
+  const lo = [9, 9, 9], hi = [-9, -9, -9], M = mat4.create(); updateWorld(im.root, M);
+  const look = (n) => { const g = n.mesh && n.mesh.geo; if (g && g.min) for (let k = 0; k < 8; k++) { const p = mat4.transform(n.world, k & 1 ? g.max[0] : g.min[0], k & 2 ? g.max[1] : g.min[1], k & 4 ? g.max[2] : g.min[2]); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); } } for (const c of n.children) look(c); };
+  look(im.root); if (lo[0] > hi[0]) return base.grip;
+  const S = SLUNG[base.kind] || { turn: 56, at: [0, 0.01, -0.13] }, yaw = hi[2] - lo[2] < hi[0] - lo[0] ? 90 : 0, thick = Math.min(hi[2] - lo[2], hi[0] - lo[0]), rot = [S.turn, yaw, 0];
+  mat4.compose(M, 0, 0, 0, rot[0] * deg, rot[1] * deg, 0, 1, 1, 1); const c = mat4.transform(M, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
+  return { pos: [S.at[0] - Math.max(0, thick / 2 - 0.04) - c[0], S.at[1] - c[1], S.at[2] - c[2]], rot };
+}
+
 export class ModelLibrary {
   constructor(renderer) {
     this.r = renderer;
@@ -286,7 +298,7 @@ export class ModelLibrary {
     const im = this.build(base.model);
     im.root.isHeld = true;
     // v19: a shield in the Back slot hangs flat across the back ("backGrip" in the item, else a default)
-    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : slot === 'quiver' && base.kind === 'bow' ? base.backGrip || { pos: [-0.1, 0.02, -0.1], rot: [-35, 90, 0] } : slot === 'quiver' && base.kind === 'cross' ? base.backGrip || { pos: [-0.07, -0.63, -0.22], rot: [30, 0, 0] } : base.grip; // v42: a bow slung across it; v49: a heavy cross, a little tilted
+    const g = slot === 'quiver' && base.kind === 'shield' ? base.backGrip || { pos: [0.02, -0.22, -0.12], rot: [22, 180, 0] } : slot === 'quiver' && base.kind === 'bow' ? base.backGrip || { pos: [-0.1, 0.02, -0.1], rot: [-35, 90, 0] } : slot === 'quiver' && base.kind === 'cross' && base.twoHanded ? base.backGrip || { pos: [-0.07, -0.63, -0.22], rot: [30, 0, 0] } : slot === 'quiver' && base.kind !== 'quiver' ? base.backGrip || backPlace(base, im) : base.grip; // v42: a bow slung across it; v49: a heavy cross, a little tilted
     im.root.pos = g.pos.slice();
     im.root.rot = g.rot.map((d) => d * deg);
     im.root.gripRot = im.root.rot.slice(); im.root.gripPos = im.root.pos.slice(); im.root.carry = base.carry || null; im.root.sparks = (im.spec && im.spec.emitters) || null; // (carry: this item's own numbers for "carry" in motion.json)
@@ -507,4 +519,5 @@ export function animate(model, st) {
     // legacy guard pose of a single part ("blockRot" in a model file)
     if (n.blockRot && bw > 0) for (let i = 0; i < 3; i++) n.rot[i] = lerp(n.rot[i], n.blockRot[i], bw);
   }
+
 }

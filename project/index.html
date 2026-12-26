@@ -131,7 +131,7 @@
 
 <!-- hero: class + skill tree -->
 <div id="hero" class="screen">
-  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Hero</h2><div class="tabs" id="hero-tabs"><button class="tab active" data-tab="class">Hero</button><button class="tab" data-tab="tree">Skill tree</button><button class="tab" data-tab="active">Active skills</button><button class="tab" data-tab="inv">Inventory</button></div><div class="wallet small" id="hero-wallet"></div></div>
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Hero</h2><div class="tabs" id="hero-tabs"><button class="tab active" data-tab="class">Hero</button><button class="tab" data-tab="tree">Skill tree</button><button class="tab" data-tab="active">Active skills</button><button class="tab" data-tab="inv">Inventory</button></div><button class="btn bag-swap" id="bag-merc">🛡 Mercenary</button><div class="wallet small" id="hero-wallet"></div></div>
   <div class="pane" id="hero-class"></div>
   <div class="pane hidden inv-pane" id="hero-inv"></div>
   <div class="pane hidden tree-pane" id="hero-tree"><div class="branch-col" id="hero-branches"></div><div class="tree-view" id="hero-tree-view"></div><div class="node-info" id="hero-node-info"></div></div>
@@ -145,13 +145,15 @@
 
 <!-- the mercenary's skill tree (v16) -->
 <div id="mercs" class="screen">
-  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Mercenary</h2><div class="wallet small" id="mercs-wallet"></div></div>
-  <div class="pane tree-pane" id="mercs-tree"><div class="branch-col" id="merc-branches"></div><div class="tree-view" id="merc-tree-view"></div><div class="node-info" id="merc-node-info"></div></div>
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Mercenary</h2><div class="tabs" id="merc-tabs"><button class="tab active" data-tab="info">Mercenary</button><button class="tab" data-tab="tree">Skill tree</button><button class="tab" data-tab="inv">Inventory</button></div><button class="btn bag-swap" id="bag-hero">🎒 Your gear</button><div class="wallet small" id="mercs-wallet"></div></div>
+  <div class="pane" id="mercs-info"></div>
+  <div class="pane hidden inv-pane" id="mercs-inv"></div>
+  <div class="pane hidden tree-pane" id="mercs-tree"><div class="branch-col" id="merc-branches"></div><div class="tree-view" id="merc-tree-view"></div><div class="node-info" id="merc-node-info"></div></div>
 </div>
 
 <!-- the village (v13): merchant, wizard, tavern -->
 <div id="shop" class="screen">
-  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Shopkeeper</h2><div class="wallet small" id="shop-wallet"></div></div>
+  <div class="topbar"><button class="btn back" data-go="title">‹ Back</button><h2>Shopkeeper</h2><div class="tabs" id="shop-tabs"><button class="tab active" data-side="buy">🪙 Buy</button><button class="tab" data-side="sell">🎒 Sell</button></div><div class="wallet small" id="shop-wallet"></div></div>
   <div class="pane trade-pane" id="shop-body"></div>
 </div>
 <div id="stash" class="screen">

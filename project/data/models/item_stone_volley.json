@@ -1,6 +1,6 @@
 {
  "id": "item_stone_volley",
- "note": "v64: a map stone (tools/gen_mapstones.py).",
+ "note": "v64: a mystic stone (tools/gen_mapstones.py).",
  "parts": [
   {
    "name": "slab",

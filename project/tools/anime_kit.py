@@ -41,8 +41,11 @@ def face_side(o): return (0, -90 * o, 0)
 def stud(n, pos, s=1.0, rot=(0, 0, 0)):
     """A small gold diamond with a red gem."""
     return {'name': n, 'pos': R(pos), 'rot': list(rot), 'children': [part(n + 'Gold', 'octa', GOLD, radius=.014 * s, scale=[.5, 1.25, 1]), part(n + 'Gem', 'octa', CORD, (.005 * s, 0, 0), radius=.007 * s, scale=[.6, 1.25, 1])]}
-def scarf(n, pos, pts, side, sway, clouds=(), color='#b0353d', alpha=.52, bend=.07, edge='#98303a'):
+def scarf(n, pos, pts, side, sway, clouds=(), color='#b0353d', alpha=.52, bend=.07, edge='#98303a', fine=1):
     """A see-through panel with a darker hem and curling gold clouds, trailing when she walks. clouds: (place along 0..1, across -1..1, size)."""
+    wid = max(.02, min(p[3] for p in pts[1:-1]))
+    if fine > 1: # (v66: round instead of cut at every point; its lower end stays a point)
+        n_ = len(pts); C = lambda i, t: [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(n_ - 1, i + 2)])]; pts = [C(i, k / fine) for i in range(n_ - 1) for k in range(fine)] + [list(pts[-1])]
     L = math.sqrt(sum(q * q for q in side)); s = [q / L for q in side]
     def at(t, u):  # a point on the panel (the same curve the game draws)
         f = min(len(pts) - 1.0001, max(0, t * (len(pts) - 1))); i = int(f); t = f - i; b, c = pts[i], pts[i + 1]
@@ -53,7 +56,7 @@ def scarf(n, pos, pts, side, sway, clouds=(), color='#b0353d', alpha=.52, bend=.
     for u, q in ((1, 'A'), (-1, 'B')): kids.append(cord(n + 'Hem' + q, edge, [at(t / (len(pts) - 1), u) for t in range(len(pts))], .0022, detail=3, smooth=1))
     swirl = [[[-.5, -.1], [-.34, .1], [-.14, .06], [-.12, -.1], [-.24, -.12], [-.26, -.02]], [[-.14, .06], [.0, .26], [.2, .2], [.2, .02], [.07, .0], [.08, .1]], [[.2, .02], [.36, .12], [.52, -.02], [.4, -.14]], [[-.36, -.26], [-.1, -.2], [.12, -.3], [.34, -.22]]]
     for ci, (t0, u0, z) in enumerate(clouds):
-        length = sum(math.dist(pts[i][:3], pts[i + 1][:3]) for i in range(len(pts) - 1)); wid = max(.02, at(t0, 0) and min(p[3] for p in pts[1:-1]))
+        length = sum(math.dist(pts[i][:3], pts[i + 1][:3]) for i in range(len(pts) - 1))
         for i, line in enumerate(swirl): kids.append(cord(f'{n}Cloud{ci}{i}', GOLD, [at(t0 - y * z / length, max(-.92, min(.92, u0 + 2 * x * z / wid))) for x, y in line], .0036, detail=3, smooth=2))
     return group(n, pos, kids, anim='sway', sway=sway)
 
@@ -151,6 +154,8 @@ class Rings:
     def shell(s, n, c, ys, d=.004, detail=16, **k): return loft(n, c, [s.at(y, d) for y in ys], detail=detail, **k)
 F_TORSO = [[1.09, .099, .148, 0, 0, .118], [1.135, .092, .128, 0, 0, .1], [1.18, .082, .108, 0, 0, .082], [1.235, .0735, .0905, 0, 0, .067], [1.285, .076, .095, 0, 0, .067], [1.335, .084, .109, 0, 0, .074], [1.39, .087, .125, 0, 0, .081], [1.435, .077, .139, -.002, 0, .08], [1.47, .058, .12, -.005, 0, .066], [1.5, .042, .068, -.006, 0, .048], [1.522, .036, .046, -.006, 0, .04]]
 F_LEG = [[.06, .09, .083, 0, -.012, .1], [0, .096, .0885, 0, -.002, .104], [-.06, .0955, .0885, 0, 0, .098], [-.19, .084, .079, -.003, .005, .085], [-.3, .068, .066, -.008, .011, .068], [-.38, .058, .0575, -.01, .014, .058], [-.45, .053, .054, -.014, .018, .061], [-.53, .049, .052, -.019, .02, .062], [-.62, .04, .042, -.021, .018, .05], [-.7, .034, .0345, -.022, .015, .04], [-.76, .034, .034, -.022, .014, .038]]
+THIGH = [[.09, .008, .012, 0, .042, .01], [.083, .024, .03, 0, .042, .024], [.067, .048, .058, 0, .0265, .03], [.042, .0715, .077, 0, .0115, .058], [.01, .0885, .087, 0, .002, .087], [-.02, .0945, .0885, 0, 0, .0995], [-.06, .0955, .0885, 0, 0, .098]]  # its upper end: it lies against the hips where they are widest, so that no step shows (v66)
+ANKLE = [[-.62, .0405, .0412, -.021, .0175, .05], [-.68, .0352, .0355, -.0215, .0155, .0425], [-.714, .0338, .034, -.022, .0145, .04], [-.724, .0318, .032, -.0215, .0143, .037], [-.738, .0275, .028, -.021, .014, .0315], [-.75, .019, .0195, -.021, .014, .021], [-.757, .006, .006, -.021, .014, .006]]  # its lower end, round like a joint, in a high-heeled foot (tools/heels.py)
 F_ARM = [[.036, .007, .007, 0, -.014], [.028, .024, .024, 0, -.011], [.01, .035, .0345, 0, -.005], [-.022, .0385, .038], [-.08, .0365, .0355], [-.16, .0325, .032], [-.26, .029, .029]]
 F_FORE = [[-.26, .029, .029], [-.315, .0315, .031], [-.39, .0275, .0265], [-.49, .0195, .0185]]
 def sided(rows, o): return [[*r[:4], o * r[4], *r[5:]] if len(r) > 4 else r for r in rows]
@@ -181,6 +186,33 @@ def ease(t, keys):
     for (a, x), (b, y) in zip(keys, keys[1:]):
         if t <= b: u = (t - a) / (b - a); u = u * u * (3 - 2 * u); return x + (y - x) * u
     return keys[-1][1]
+def silk_hair(H1, H2, H3, H4, TOP=1.80, up=0.0, wide_=1.0, wave=1.0, curls=1.0, tip=None, hold=0):
+    """(v51, for all since v66) Down her back to the hips: one mass of long strands that wave together (not a heap of locks), a little lighter below, the ends curling outwards. In four parts, each swinging from the crown.
+    up: this much shorter; wave, curls: how much it waves and curls; tip: (colour, from, to, glow) of the ends; hold: how far it is drawn together at the nape (a clip)."""
+    MID = mix(H1, H3, .4); TOP = 1.80; prof = [(0, .12), (.1, .158), (.22, .165), (.42, .182), (.62, .205), (.8, .232), (1, .25)]; wide = [(0, .085), (.12, .118), (.3, .148), (.55, .166), (.8, .186), (1, .192)]
+    def strand(n, c, u, end, w, k=1.0, th=.02, ph=0.0, curl=0.0, fade=None, amp=1.0, N=13):
+        end += up; L = TOP - end; pts = []
+        for i in range(N):
+            t = i / (N - 1); d = t * L / .86; a = u * 1.28; q = max(0, min(1, (t - .12) * 1.6)) ** 1.2 * amp * wave; curl_ = curl * curls; f = d * 2 * math.pi * 1.72 + .55 * u + ph  # (all strands follow the same wave, a little later towards one side)
+            z = ease(d, wide) * wide_ * math.sin(a) * k * (1 - hold * math.exp(-((d - .3) / .16) ** 2)) + .05 * q * math.sin(f); x = -(ease(d, prof) * (.3 + .7 * math.cos(a)) * k + .028 * q * math.cos(f + .8)); b = max(0, t - .8) / .2
+            z += curl_ * .075 * b ** 1.6; x -= .035 * abs(curl_) * b * b
+            pts.append([x, TOP - 1.8 - L * t + .05 * abs(curl_) * b ** 2.4, z, (w * (.72 + .5 * math.sin(math.pi * min(1, .12 + t * .92))) * (1 if t < .72 else 1 - ((t - .72) / .28) ** 1.6 * .95)) if i < N - 1 else .002, th * (1 - .55 * t) if i < N - 1 else .002])
+        return lock(n, c, pts, out=[.05, None, 0], smooth=2, detail=6, facet=False, **({'fade': tip[0], 'fadeAt': [tip[1], tip[2]], 'fadeGlow': tip[3]} if tip else {'fade': fade, 'fadeAt': [.25, .95]} if fade else {}))
+    U = [strand(f'under{i}', H4, u, 1.02 - .05 * math.cos(u * 1.5) + .02 * (i % 2), .1, .9, .02, .25, 0, H3) for i, u in enumerate((-.98, -.66, -.33, 0, .33, .66, .98))]
+    # (position across the back, lower end, curl of the end, width, colour, shift of the wave: neighbours move together, in tresses)
+    main = [(-1.08, 1.06, .7, .062, H3, 0), (-.9, .97, .95, .07, H1, .1), (-.7, .995, -.35, .054, MID, .2), (-.52, .925, .7, .074, H1, .75), (-.3, .96, -.5, .06, H2, .85), (-.12, .9, .5, .07, H1, .95), (.06, .945, -.65, .056, MID, .15), (.24, .905, .45, .074, H1, .25), (.45, .965, .75, .058, H2, .3), (.62, .92, -.7, .068, H1, .9), (.84, .985, .5, .06, MID, 1.0), (1.05, 1.04, -.8, .062, H3, 1.1)]
+    O = [strand(f'over{i}', c, u, e, w, 1.0 + .02 * (i % 2), .026, ph, cu, mix(c, H2, .6)) for i, (u, e, cu, w, c, ph) in enumerate(main)]
+    fine = [(-1.0, 1.02, 1.1, .3), (-.6, .99, .8, 1.1), (-.4, 1.03, -.7, .4), (-.03, .97, .9, 1.3), (.33, 1.0, -.9, .6), (.55, .99, .9, .2), (.93, 1.03, 1.0, .7)]
+    X = [strand(f'fine{i}', H2 if i % 2 else MID, u, e, .026, 1.07, .013, ph, cu * .6, None, 1.2) for i, (u, e, cu, ph) in enumerate(fine)]
+    g = lambda n, K, sw: group(n, (0, TOP, 0), K, anim='sway', sway=sw, hangMax=62)
+    return [g('hairUnder', U, .24), g('hairL', O[:3] + X[:2], .33), g('hairM', O[3:9] + X[2:5], .29), g('hairR', O[9:] + X[5:], .33)]
+def soft_locks(hd, c, c2, names=('bang', 'tip', 'strand', 'sweep', 'hairSide')):
+    """v66: the locks round the face smooth and shaded towards their ends, as the Nun has them, instead of cut like stone."""
+    for q in hd:
+        if q.get('children'): soft_locks(q['children'], c, c2, names)
+        if q.get('shape') == 'lock' and q['name'].startswith(names): q['facet'] = False; q['smooth'] = 2; q['detail'] = 7; q.setdefault('fade', c2 if q['color'] != c2 else c)
+        elif q['name'] in ('crown', 'fringeShade', 'nape', 'crownBack'): q['facet'] = False
+    return hd
 def long_hair(cols, dark, top=1.71, ends=(1.04, 1.02, .98, 1.02, .955, .975, 1.01, .97, 1.02, 1.05), curl=.3, k0=1, w=.078, low=1.05, fade=None, name='', wavy=1.0):
     """Long wavy hair down the back: an inner layer and ten locks over it, in four swaying groups."""
     def one(n, c, a, end, k, w, wave, th=.034):

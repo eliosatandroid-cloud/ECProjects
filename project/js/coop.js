@@ -138,7 +138,7 @@ export class HostSession {
   start(regionId, difficulty, extraEnch, rogue = true, night = false, picked = null) {
     const G = this.game, P = G.profile;
     const players = [{ pid: 'p1', name: P.name, classId: P.classId, profile: publicProfile(P) }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, profile: L.profile }))];
-    const seed = (Math.random() * 1e9) | 0, stones = useStones(G.data, P, picked); // v64: the host's map stones, for everybody
+    const seed = (Math.random() * 1e9) | 0, stones = useStones(G.data, P, picked); // v64: the host's mystic stones, for everybody
     this.inGame = true;
     this.moved = { e: new Changes(), m: new Changes(), p: new Changes(8), t: new Changes(20) };
     for (const L of this.links.values()) Object.assign(L, { sec: {}, sent: { enemies: new Set(), projs: new Set(), towers: new Map() }, ev: [], cd: {}, inQ: 0, ack: 0, ackAt: 0 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v64: the map stones:   python3 tools/gen_mapstones.py   (then node tools/build.js)
+"""v64: the mystic stones:   python3 tools/gen_mapstones.py   (then node tools/build.js)
 Writes data/items/stone_*.json and data/models/item_stone_*.json. What each number does: js/mapstones.js. A flat stone that faces +X, with a sign cut into it that glows."""
 import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
@@ -24,7 +24,7 @@ def model(id_, col, stone, sign):
     for i, q in enumerate(sign):
         k, z, y = q[:3]; at = {'name': f'sign{i}', 'pos': [.055, .3 + y, z], 'color': col, 'glow': .75}
         P.append({**at, 'shape': 'box', 'size': [.03, q[4], q[3]], 'rot': [q[5], 0, 0]} if k == 'b' else {**at, 'shape': 'sphere', 'radius': q[3], 'detail': 7})
-    return {'id': 'item_' + id_, 'note': 'v64: a map stone (tools/gen_mapstones.py).', 'parts': P}
+    return {'id': 'item_' + id_, 'note': 'v64: a mystic stone (tools/gen_mapstones.py).', 'parts': P}
 for id_, name, col, stone, what, text, sign in S:
     json.dump({'id': id_, 'name': name, 'icon': '🪨', 'kind': 'mapstone', 'size': [1, 1], 'model': 'item_' + id_, 'mapStone': {**what, 'color': col}, 'noDrop': True, 'dropWeight': 0, 'noShop': True, 'description': text}, open(os.path.join(D, 'items', id_ + '.json'), 'w'), indent=1, ensure_ascii=False)
     json.dump(model(id_, col, stone, sign), open(os.path.join(D, 'models', f'item_{id_}.json'), 'w'), indent=1, ensure_ascii=False)
