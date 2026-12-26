@@ -5,7 +5,7 @@ import { outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
-import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
+import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, heroSaves, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
@@ -21,6 +21,7 @@ import { addSaves, buildList, treeGems, prestigeNeed, prestigeOpen, towerPrice }
 import { towerNumbers } from './world.js';
 import { stonesIn, stoneSum } from './mapstones.js';
 import { makeSave, openSave, cleanPassword } from './savefile.js'; // v46
+import { cloudNote, setCloudNote, cloudBlocked, loadGoogle, signIn, cloudFind, cloudRead, cloudWrite } from './cloud.js'; // v69
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
@@ -1203,15 +1204,55 @@ export class UI {
   savesHtml() {
     const busy = this.settingsReturn === 'pause', n = saveList().list.filter((e) => e.name || (e.id === this.P.saveId && this.P.name)).length;
     const pw = (id) => `<span class="sv-pw"><input id="${id}" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${$t('Password (up to 20 characters)')}"><button class="btn tiny" data-eye="${id}" title="${$t('Show or hide the password')}">👁</button></span>`;
-    return `<div class="set-row sv"><label>${$t('Export saved game')}<small>${$t('All your heroes ({0}) with their gems, trees, items and opened maps, and your settings, in one file. Keep it safe, or take it to another device. Any password works; empty means no password. A forgotten password cannot be recovered.', n)}</small></label>
+    return `${this.driveHtml(busy)}<div class="set-row sv"><label>${$t('Export saved game')}<small>${$t('All your heroes ({0}) with their gems, trees, items and opened maps, and your settings, in one file. Keep it safe, or take it to another device. Any password works; empty means no password. A forgotten password cannot be recovered.', n)}</small></label>
       <div class="sv-line">${pw('sv-pw1')}<button class="btn primary" id="sv-file">${$t('⬇ Save file')}</button><button class="btn" id="sv-copy">${$t('📋 Copy as text')}</button></div><div id="sv-lock" class="sv-lock"></div></div>
       <div class="set-row sv"><label>${$t('Import saved game')}<small>${busy ? $t('Not during a battle: do it from the title screen.') : $t('Pick a save file (or paste its text), type its password and press Open. You then choose what happens to the heroes on this device.')}</small></label>
       ${busy ? '' : `<div class="sv-line"><button class="btn" id="sv-pick">${$t('📂 Choose file')}</button><button class="btn" id="sv-paste">${$t('📋 Paste text')}</button>${pw('sv-pw2')}<button class="btn primary" id="sv-open">${$t('Open')}</button><input id="sv-in" type="file" class="hidden"></div>
       <textarea id="sv-text" class="hidden" rows="2" spellcheck="false" placeholder="${$t('Paste the text of the save here')}"></textarea><div id="sv-msg" class="sv-msg"></div>`}</div>`;
   }
 
+  /** v69: the same save in the player's own Google Drive. */
+  driveHtml(busy) {
+    if (!(this.data.game.cloud || {}).google) return '';
+    const no = cloudBlocked(), at = cloudNote().at;
+    return `<div class="set-row sv"><label>☁ Google Drive<small>${no === 'offline-file' ? $t('Only on the website: Google does not allow signing in from the offline file. Use export and import below.') : no ? $t('Google does not allow signing in inside this app. Open the game in Chrome or Safari, or use export and import below.') : $t('Keeps all your heroes, items and settings in your own Google Drive, to go on playing on another device. The game sees nothing else in your Drive. It saves only when you press the button.')}${!no && busy ? ' ' + $t('Loading is not possible during a battle.') : ''}</small></label>
+      ${no ? '' : `<div class="sv-line"><button class="btn primary" id="gd-save">${$t('Save to Drive')}</button>${busy ? '' : `<button class="btn" id="gd-load">${$t('Load from Drive')}</button>`}<button class="btn tiny" id="gd-other">${$t('Other account')}</button></div><div class="sv-lock${at ? '' : ' warn'}">${at ? $t('Last saved or loaded on this device: {0}', new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : $t('Not used on this device yet.')}</div><div id="gd-msg" class="sv-msg"></div>`}</div>`;
+  }
+
+  wireDrive() {
+    if (!$('gd-save')) return;
+    const id = this.data.game.cloud.google, box = $('gd-msg'), btns = ['gd-save', 'gd-load', 'gd-other'].map($).filter(Boolean), clear = () => { if ($('sv-msg')) $('sv-msg').innerHTML = ''; };
+    const msg = (s, bad) => { box.innerHTML = s; box.classList.toggle('warn', !!bad); box.scrollIntoView({ block: 'nearest' }); };
+    const WHY = { offline: $t('No connection to Google. Check the internet and try again.'), popup: $t('The browser held back the sign-in window. Press the button once more, or allow pop-ups for this site.'), closed: $t('The sign-in window was closed. Nothing was changed.'), denied: $t('Google was not allowed to keep the save. Try again and tick the box for the game\'s own data.'), again: $t('The sign-in has run out. Press the button once more.'), full: $t('Your Google Drive is full.'), 'api-off': $t('The Google Drive API is not switched on for this game.'), newer: $t('This save is from a newer version of the game: update the game first.'), file: $t('The save in Drive cannot be read.'), password: $t('The save in Drive cannot be read.') };
+    const run = (job, other) => async () => {
+      clear(); msg($t('Connecting to Google…')); btns.forEach((b) => { b.disabled = true; });
+      try { await signIn(id, other); await job(); } catch (e) { console.warn('Google Drive:', e); if (box.isConnected) msg(WHY[e.message] || $t('Google Drive did not answer as expected ({0}).', esc(e.message)), true); }
+      btns.forEach((b) => { b.disabled = false; });
+    };
+    const put = async (f) => {
+      msg($t('Saving…')); const text = await makeSave(this.P, this.data.game.version || '', ''); await cloudWrite(f, text, JSON.parse(text).made);
+      if (box.isConnected) this.renderSettings(); this.toast($t('Saved to Google Drive'), $t('On another device: Settings, Saved game, Load from Drive.'), 4);
+    };
+    const save = async () => {
+      if (!heroSaves(this.P).heroes.length) { msg($t('There is no hero to save yet.'), true); return; }
+      const f = await cloudFind(); if (!f || f.made === cloudNote().made) { await put(f); return; }
+      // the save there comes from somewhere else: never write over it unasked
+      let g = null; try { g = await openSave(await cloudRead(f), ''); } catch (e) { if (!['file', 'newer', 'password'].includes(e.message)) throw e; }
+      msg(`<p>${$t('There is already another save in your Drive.')}</p>${g ? this.saveListHtml(g) : `<p>${$t('It cannot be read by this version of the game.')}</p>`}<div class="sv-line"><button class="btn danger" id="gd-over">${$t('Replace it with this device')}</button>${g && $('gd-load') ? `<button class="btn primary" id="gd-take">${$t('Load it here instead')}</button>` : ''}<button class="btn" id="gd-no">${$t('Cancel')}</button></div>`);
+      $('gd-over').addEventListener('click', run(() => put(f))); $('gd-no').addEventListener('click', () => msg('')); if ($('gd-take')) $('gd-take').addEventListener('click', () => this.saveChoice(g, msg, () => setCloudNote(f.made)));
+    };
+    const load = async () => {
+      const f = await cloudFind(); if (!f) { msg($t('There is no saved game in this Google Drive yet. Press "Save to Drive" on the device you played on, with the same Google account.'), true); return; }
+      msg($t('Opening…')); const g = await openSave(await cloudRead(f), ''); this.saveChoice(g, msg, () => setCloudNote(f.made));
+    };
+    $('gd-save').addEventListener('click', run(save)); if ($('gd-load')) $('gd-load').addEventListener('click', run(load));
+    $('gd-other').addEventListener('click', run(async () => msg($t('Signed in. Now press save or load.')), true));
+    if (cloudNote().at) loadGoogle().catch(() => { /* it is tried again when a button is pressed */ });
+  }
+
   wireSaves() {
-    const root = $('settings-body'), ver = this.data.game.version || '', msg = (s, bad) => { $('sv-msg').innerHTML = s; $('sv-msg').classList.toggle('warn', !!bad); $('sv-msg').scrollIntoView({ block: 'nearest' }); };
+    this.wireDrive();
+    const root = $('settings-body'), ver = this.data.game.version || '', msg = (s, bad) => { if ($('gd-msg')) $('gd-msg').innerHTML = ''; $('sv-msg').innerHTML = s; $('sv-msg').classList.toggle('warn', !!bad); $('sv-msg').scrollIntoView({ block: 'nearest' }); };
     root.querySelectorAll('.sv-pw input').forEach((el) => el.addEventListener('input', (e) => { if (!e.isComposing && el.value !== cleanPassword(el.value)) el.value = cleanPassword(el.value); })); // (counted in characters, not in bytes)
     const lock = () => { const on = $('sv-pw1').value.length > 0; $('sv-lock').classList.toggle('warn', !on); $('sv-lock').textContent = on ? $t('🔒 Encrypted with this password: without it, neither the file nor the copied text can be read or imported.') : $t('⚠ No password: anyone who has the file or the copied text can import it.'); }; // v47
     lock(); $('sv-pw1').addEventListener('input', () => setTimeout(lock));
@@ -1245,15 +1286,17 @@ export class UI {
     $('sv-paste').addEventListener('click', async () => { const t = $('sv-text'); t.classList.remove('hidden'); try { t.value = await navigator.clipboard.readText(); open(); } catch (e) { t.focus(); this.toast($t('Paste it into the box (long-press, Paste)'), '', 2); } });
   }
 
-  /** What is in the opened save, and what to do with it. */
-  saveChoice(g, msg) {
-    const D = this.data, here = saveList().list.filter((e) => e.name || (e.id === this.P.saveId && this.P.name)).length, day = String(g.made || '').slice(0, 10);
-    msg(`<b>${$t('Saved on {0}, game version {1}:', esc(day), esc(g.version || '?'))}</b><ul>${g.heroes.map((h) => `<li>${esc(h.data.name || '?')} · ${esc((D.classes[h.data.classId] || {}).name || '?')} · ${$t('best wave {0}', Number((h.data.totals || {}).bestWave) || 0)}</li>`).join('')}</ul>
+  saveListHtml(g) { const D = this.data, d = new Date(g.made), when = isNaN(d) ? '?' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); return `<b>${$t('Saved on {0}, game version {1}:', esc(when), esc(g.version || '?'))}</b><ul>${g.heroes.map((h) => `<li>${esc(h.data.name || '?')} · ${esc((D.classes[h.data.classId] || {}).name || '?')} · ${$t('best wave {0}', Number((h.data.totals || {}).bestWave) || 0)}</li>`).join('')}</ul>`; }
+
+  /** What is in the opened save, and what to do with it. done: called when it has been taken in. */
+  saveChoice(g, msg, done) {
+    const here = saveList().list.filter((e) => e.name || (e.id === this.P.saveId && this.P.name)).length;
+    msg(`${this.saveListHtml(g)}
       <div class="sv-line"><button class="btn primary" id="sv-add">${here ? $t('Add to my heroes') : $t('Load')}</button>${here ? `<button class="btn danger" id="sv-over">${$t('Replace everything here')}</button>` : ''}</div>${here ? `<small>${$t('Add: the heroes here stay as they are. Replace: all heroes on this device ({0}) and the settings are deleted first.', here)}</small>` : ''}`);
     const go = (replace) => {
       const r = addSaves(g, replace, this.P);
       if (!r) { msg($t('There is no room for it in this browser. Nothing was changed.'), true); return; }
-      if (r.reload) { location.reload(); return; }
+      if (done) done(); if (r.reload) { location.reload(); return; }
       this.show('saves'); this.toast($t('Heroes added: {0}', r.added), r.same ? $t('{0} were here already, exactly the same.', r.same) : r.stash ? $t('Items for the stash: {0}', r.stash) : '', 4);
     };
     $('sv-add').addEventListener('click', () => go(!here));

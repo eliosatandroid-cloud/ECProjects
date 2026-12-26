@@ -64,6 +64,7 @@ async function main() {
   for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(OUT, 'icons', f));
   fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(OUT, 'manifest.webmanifest'));
   fs.copyFileSync(path.join(ROOT, 'vercel.json'), path.join(OUT, 'vercel.json'));
+  fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(OUT, 'privacy.html')); // (Google asks for it: cloud saves)
   // the co-op libraries are not packed: Vercel's build step fetches them from npm into vendor/ (see build.sh); locally they are copied
   fs.mkdirSync(path.join(OUT, 'vendor'), { recursive: true });
   const vendor = fs.readdirSync(path.join(ROOT, 'vendor')).filter((f) => f.endsWith('.js'));

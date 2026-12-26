@@ -540,7 +540,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.68.0",
+  "version": "0.69.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -639,6 +639,15 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.69.0",
+      "title": "Cloud Saves",
+      "notes": [
+        "Your saved game can live in your own Google Drive: Settings, Saved game, Save to Drive. On another device press Load from Drive there.",
+        "If the save in your Drive comes from another device, the game shows you what is in it and asks before anything is replaced.",
+        "Export and import work as before."
+      ]
+    },
     {
       "version": "0.68.0",
       "title": "Broken Ground",
@@ -2712,6 +2721,10 @@
         "keepMax": 3
       }
     }
+  },
+  "cloud": {
+    "_readme": "v69: saved games in the player's Google Drive. google: the Client ID (not secret) from console.cloud.google.com; empty = no Drive buttons",
+    "google": "556239775258-td9caf9lqlbunef4r6qan5pork26cv7t.apps.googleusercontent.com"
   },
   "tavern": {
     "_readme": "v13: mercenaries. hireCost grows with the hero's level; a fallen mercenary gets back up after reviveTime seconds in battle.",

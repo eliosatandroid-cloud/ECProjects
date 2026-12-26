@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v68
+Heroes, Towers, Monsters (HTM) v69
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -395,3 +395,11 @@ New in v68, Broken Ground:
   They need Settings > Effects: Full, like the old ones.
   Co-op: a fallen hero no longer comes back behind the fence in Defend the Village. Both players need v68.
   Everything in detail: project/DATA_GUIDE.md, "v68 additions".
+
+New in v69, Cloud Saves:
+  Settings > Saved game: Save to Drive and Load from Drive. Export and import work as before.
+  It works on the website only (not in HTM-offline.html), at the addresses listed in the Google console:
+  console.cloud.google.com > Google Auth Platform > Clients > Authorized JavaScript origins.
+  The Client ID is in project/data/game.json, "cloud". The website now contains privacy.html, which Google asks for.
+  Both co-op players need the same version.
+  Everything in detail: project/DATA_GUIDE.md, "v69 additions".

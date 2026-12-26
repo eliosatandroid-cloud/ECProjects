@@ -612,6 +612,11 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v69 additions
+
+* **Saves in Google Drive**: `cloud.google` in `data/game.json` is the Client ID from console.cloud.google.com (it is not secret; the client secret is not needed). Empty: no Drive buttons. Every address the game runs on must be listed there under "Authorized JavaScript origins". The code is `js/cloud.js`; the save is the same text as an exported file without a password, one file in the hidden folder Drive gives the game.
+* **`privacy.html`**: the privacy policy that Google asks for. It goes into the website by itself; change it when the game starts to handle data in another way.
+
 ## v68 additions
 
 * **Cracks in the ground**: `cracks` in `data/fx.json`. `color`, `edge` (the lighter side of a crack), `alpha`, `life` (seconds), `open` (seconds until the tips are reached), and `styles`: each time one is picked at random. A style has `arms` (how many), `length` (as a part of the reach), `width` (as a part of the reach), `step` (how long a straight piece is, metres), `kink` (how sharply it turns) and `forks` (0..1, how often it splits); two numbers mean "somewhere between". Add or change styles freely. The drawing is `js/cracks.js`: the shape is worked out once, all cracks together are one draw call.

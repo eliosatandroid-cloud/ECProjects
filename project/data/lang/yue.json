@@ -1326,7 +1326,36 @@
     "🪙 Buy": "🪙 買",
     "🎒 Sell": "🎒 賣",
     ": no bonuses from there.": "：喺嗰度冇加成。",
-    "on the back": "背脊"
+    "on the back": "背脊",
+    "Only on the website: Google does not allow signing in from the offline file. Use export and import below.": "只限網站版：Google 唔畀由離線檔案登入。請用下面嘅匯出同匯入。",
+    "Google does not allow signing in inside this app. Open the game in Chrome or Safari, or use export and import below.": "Google 唔畀喺呢個 app 入面登入。請用 Chrome 或者 Safari 開遊戲，或者用下面嘅匯出同匯入。",
+    "Keeps all your heroes, items and settings in your own Google Drive, to go on playing on another device. The game sees nothing else in your Drive. It saves only when you press the button.": "將你所有英雄、物品同設定放喺你自己嘅 Google 雲端硬碟，喺另一部機可以繼續玩。遊戲睇唔到你雲端硬碟嘅其他嘢。撳掣先會儲存。",
+    "Loading is not possible during a battle.": "戰鬥中唔可以載入。",
+    "Save to Drive": "儲存去雲端硬碟",
+    "Load from Drive": "由雲端硬碟載入",
+    "Other account": "用第二個帳戶",
+    "Last saved or loaded on this device: {0}": "呢部機上次儲存或者載入：{0}",
+    "Not used on this device yet.": "呢部機未用過。",
+    "No connection to Google. Check the internet and try again.": "連唔到 Google。睇下上網有冇問題，再試多次。",
+    "The browser held back the sign-in window. Press the button once more, or allow pop-ups for this site.": "瀏覽器擋住咗登入視窗。再撳多次，或者允許呢個網站彈出視窗。",
+    "The sign-in window was closed. Nothing was changed.": "登入視窗已經關咗。乜都冇改過。",
+    "Google was not allowed to keep the save. Try again and tick the box for the game's own data.": "Google 未獲准保存存檔。再試一次，記得剔選遊戲自己資料嗰一項。",
+    "The sign-in has run out. Press the button once more.": "登入已經過期。請再撳多次。",
+    "Your Google Drive is full.": "你嘅 Google 雲端硬碟滿咗。",
+    "The Google Drive API is not switched on for this game.": "呢隻遊戲未開啟 Google Drive API。",
+    "The save in Drive cannot be read.": "讀唔到雲端硬碟入面嘅存檔。",
+    "Connecting to Google…": "連緊去 Google……",
+    "Google Drive did not answer as expected ({0}).": "Google 雲端硬碟嘅回應有問題（{0}）。",
+    "Saving…": "儲存緊……",
+    "Saved to Google Drive": "已經儲存去 Google 雲端硬碟",
+    "On another device: Settings, Saved game, Load from Drive.": "喺另一部機：「設定」、「遊戲存檔」、「由雲端硬碟載入」。",
+    "There is no hero to save yet.": "仲未有英雄可以儲存。",
+    "It cannot be read by this version of the game.": "呢個版本嘅遊戲讀唔到。",
+    "Replace it with this device": "用呢部機嘅取代佢",
+    "Load it here instead": "改為載入去呢部機",
+    "There is no saved game in this Google Drive yet. Press \"Save to Drive\" on the device you played on, with the same Google account.": "呢個 Google 雲端硬碟仲未有存檔。喺你玩開嗰部機，用同一個 Google 帳戶撳「儲存去雲端硬碟」。",
+    "Signed in. Now press save or load.": "登入咗。而家可以撳儲存或者載入。",
+    "There is already another save in your Drive.": "你嘅雲端硬碟已經有另一個存檔。"
   },
   "data": {
     "classes.bard.name": "吟遊詩人",
@@ -5759,6 +5788,14 @@
     "items.stone_volley.description": "呢場戰鬥淨係有識射嘅怪物（大佬照舊）。每隻怪物有 0.1% 機會多跌一粒隨機寶石。同一時間只可以用一粒。"
   },
   "notes": {
+    "0.69.0": {
+      "title": "雲端存檔",
+      "notes": [
+        "存檔可以放喺你自己嘅 Google 雲端硬碟：「設定」入面嘅「遊戲存檔」，撳「儲存去雲端硬碟」。喺另一部機就撳「由雲端硬碟載入」。",
+        "如果雲端硬碟入面嘅存檔係由另一部機嚟，遊戲會顯示入面有乜，問過你先會取代。",
+        "匯出同匯入同以前一樣。"
+      ]
+    },
     "0.68.0": {
       "title": "大地崩裂",
       "notes": [
