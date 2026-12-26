@@ -1,0 +1,420 @@
+{
+  "id": "citadel",
+  "order": 20,
+  "campaign": 20,
+  "name": "The Black Citadel",
+  "minDifficulty": 68,
+  "music": "echoes_loop.mid",
+  "description": "The last fortress of the Eastlands. Two black walls cross its courtyard, and the great gates in them open and shut in turns, so the way is never the same for long. Behind the furthest one sits the king.",
+  "map": {
+    "x": 88,
+    "y": 15.2,
+    "label": [
+      -3.6,
+      -2.9
+    ]
+  },
+  "unlock": {
+    "region": "ruins",
+    "wave": 10
+  },
+  "size": {
+    "base": 92,
+    "max": 122,
+    "perPlayer": 8
+  },
+  "clearRadius": 3,
+  "start": [
+    0,
+    0.76
+  ],
+  "defend": {
+    "model": "war_camp",
+    "name": "War camp",
+    "short": "war camp"
+  },
+  "shape": {
+    "points": 12,
+    "jag": 0.03,
+    "turn": 15
+  },
+  "border": {
+    "set": "edge_citadel",
+    "step": 2,
+    "along": true
+  },
+  "ground": {
+    "color": "#4a4850",
+    "color2": "#57555e",
+    "edge": "#1c1a20",
+    "dirt": "#3c3a42"
+  },
+  "sky": "#2a1c22",
+  "light": {
+    "sky": "#d0bcc8",
+    "bounce": "#54383c",
+    "sun": "#ffd8c0",
+    "sunDir": [
+      -0.5,
+      0.82,
+      0.35
+    ],
+    "ambient": 0.6,
+    "sunStrength": 0.62
+  },
+  "dark": {
+    "light": 0.72,
+    "lamps": 1.35,
+    "monsters": 0.16,
+    "hero": {
+      "color": "#ffe0c0",
+      "r": 4.4,
+      "power": 0.45
+    },
+    "tower": {
+      "color": "#ffc27a",
+      "r": 3.2,
+      "power": 0.45
+    },
+    "shot": {
+      "r": 3,
+      "power": 0.9
+    }
+  },
+  "gates": {
+    "throne": {
+      "at": [
+        0,
+        -0.82
+      ]
+    },
+    "nw": [
+      -0.75,
+      -1
+    ],
+    "ne": [
+      0.75,
+      -1
+    ],
+    "w": [
+      -1,
+      -0.05
+    ],
+    "e": [
+      1,
+      -0.05
+    ]
+  },
+  "gateModel": "gate_citadel",
+  "bossGate": "throne",
+  "bossStream": {
+    "every": 6,
+    "count": [
+      2,
+      3
+    ]
+  },
+  "walls": [
+    {
+      "from": [
+        -1,
+        -0.36
+      ],
+      "to": [
+        1,
+        -0.36
+      ]
+    },
+    {
+      "from": [
+        -1,
+        0.3
+      ],
+      "to": [
+        1,
+        0.3
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        -0.58,
+        -0.36
+      ],
+      "tiles": 4,
+      "group": 0
+    },
+    {
+      "at": [
+        0,
+        -0.36
+      ],
+      "tiles": 4,
+      "group": 1
+    },
+    {
+      "at": [
+        0.58,
+        -0.36
+      ],
+      "tiles": 4,
+      "group": 0
+    },
+    {
+      "at": [
+        -0.58,
+        0.3
+      ],
+      "tiles": 4,
+      "group": 1
+    },
+    {
+      "at": [
+        0,
+        0.3
+      ],
+      "tiles": 4,
+      "group": 0
+    },
+    {
+      "at": [
+        0.58,
+        0.3
+      ],
+      "tiles": 4,
+      "group": 1
+    }
+  ],
+  "doorTimes": {
+    "hold": 20,
+    "both": 4
+  },
+  "patterns": [
+    {
+      "name": "One gate",
+      "weight": 3,
+      "mode": "random",
+      "sets": [
+        [
+          "nw"
+        ],
+        [
+          "ne"
+        ],
+        [
+          "w"
+        ],
+        [
+          "e"
+        ]
+      ]
+    },
+    {
+      "name": "Both sides",
+      "weight": 3,
+      "minWave": 2,
+      "mode": "random",
+      "sets": [
+        [
+          "w",
+          "e"
+        ],
+        [
+          "nw",
+          "ne"
+        ]
+      ]
+    },
+    {
+      "name": "Three gates",
+      "weight": 2,
+      "minWave": 5,
+      "mode": "random",
+      "pick": 3,
+      "sets": [
+        [
+          "nw",
+          "ne",
+          "w",
+          "e"
+        ]
+      ]
+    },
+    {
+      "name": "The whole guard",
+      "weight": 1,
+      "minWave": 10,
+      "mode": "random",
+      "sets": [
+        [
+          "nw",
+          "ne",
+          "w",
+          "e"
+        ]
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "type": "black_guard",
+      "weight": 3
+    },
+    {
+      "type": "hell_hound",
+      "weight": 3
+    },
+    {
+      "type": "swordsman",
+      "weight": 2
+    },
+    {
+      "type": "sorcerer",
+      "weight": 1.5
+    },
+    {
+      "type": "skeleton_archer",
+      "weight": 1.4
+    },
+    {
+      "type": "shieldbearer",
+      "weight": 1.2,
+      "minWave": 2
+    },
+    {
+      "type": "gargoyle",
+      "weight": 1.2,
+      "minWave": 2
+    }
+  ],
+  "bosses": [
+    "black_king"
+  ],
+  "gems": {
+    "ruby": 3.5,
+    "onyx": 3,
+    "amethyst": 2,
+    "diamond": 2,
+    "topaz": 1,
+    "sapphire": 1,
+    "emerald": 1
+  },
+  "critters": {
+    "bat": 2
+  },
+  "ambience": false,
+  "props": [
+    {
+      "model": "king_statue",
+      "footprint": [
+        2,
+        2
+      ],
+      "count": [
+        2,
+        2
+      ],
+      "jitter": 0.08
+    },
+    {
+      "scene": [
+        "siege",
+        "last_stand",
+        "old_battle"
+      ],
+      "count": [
+        1,
+        2
+      ]
+    },
+    {
+      "set": "citadel_things",
+      "zone": "inside",
+      "density": 0.022,
+      "blocks": true,
+      "scale": [
+        0.95,
+        1.1
+      ],
+      "jitter": 0.05,
+      "cluster": [
+        1,
+        1
+      ]
+    },
+    {
+      "set": "rocks_dark",
+      "zone": "inside",
+      "density": 0.008,
+      "blocks": true,
+      "scale": [
+        0.85,
+        1.15
+      ],
+      "jitter": 0.14,
+      "cluster": [
+        1,
+        2
+      ]
+    },
+    {
+      "model": "rubble",
+      "zone": "inside",
+      "density": 0.014,
+      "blocks": false,
+      "scale": [
+        0.85,
+        1.2
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "relics_den",
+      "zone": "inside",
+      "density": 0.014,
+      "blocks": false,
+      "scale": [
+        0.85,
+        1.2
+      ],
+      "jitter": 0.12
+    },
+    {
+      "set": "pebbles",
+      "zone": "inside",
+      "density": 0.02,
+      "blocks": false,
+      "scale": [
+        0.85,
+        1.2
+      ],
+      "jitter": 0.12,
+      "patch": [
+        1,
+        3
+      ],
+      "spread": 1.8
+    },
+    {
+      "model": "citadel_tower",
+      "zone": "outside",
+      "count": 16,
+      "scale": [
+        0.95,
+        1.3
+      ],
+      "jitter": 0.16
+    },
+    {
+      "set": "rocks_dark",
+      "zone": "outside",
+      "count": 50,
+      "scale": [
+        1,
+        1.8
+      ],
+      "jitter": 0.16
+    }
+  ]
+}

@@ -62,7 +62,7 @@ data/music/        .mid files
 ```json
 {
   "id": "woods", "order": 1, "name": "Whispering Woods", "description": "...", "music": "woods_loop.mid",
-  "size": { "base": 76, "perDifficulty": 4, "max": 116, "perPlayer": 10 },  // metres; perPlayer: extra per co-op player beyond the first (may pass max)
+  "size": { "base": 76, "max": 116, "perPlayer": 10 },  // metres at the region's lowest difficulty; "tiles": ground added per level (else game.json difficulty.mapTiles); perPlayer: extra per co-op player beyond the first (may pass max)
   "clearRadius": 3.5,                   // tiles kept free of blocking props around the cavern (room to build)
   "start": [0, 0],                      // cavern position, -1..1 (x: west→east, z: north→south). [-0.7, 0.7] = south-west corner
   "sea": "north",                       // optional: water beyond the north edge (beach)
@@ -226,7 +226,7 @@ Items are plain: `slot, model, grip, stats` (same stat list as the hero tree). N
 - Regions: `"village": true` makes a peaceful hub (no cavern, gates or waves). `placed` props can carry `"station": "board" | "shop" | "wizard" | "tavern" | "stash"` with `label` and `icon`; walking near shows the prompt.
 - `data/modifiers/<id>.json`: `text` ("+{0} flask size"), `prefix` or `suffix` (the name part, e.g. "of Alchemy"), `tags` (any, weapon, melee, ranged, spell, offhand, armour, shield, ring, charm, quiver, head, body, hands, feet), `weight`, `minLevel`, `effects` (`stat, mode, min, max`: rolled between min and max, scaled up by item level).
 - Items: armour has `kind` = `head | body | hands | feet` and `armourPiece: true`. Prices come from `game.json items` (rarities with `weight, power, value`; `maxMods`; `levelScaling`) and `items.merchant`.
-- `data/mercenaries/<id>.json`: `name, title, icon, color, description, model, weapons (tags it may hold), startItems, stats, perLevel, attack {ranged, damage, damageType, range, rate, proj, projSpeed}, ability ({type: volley | song | heal, ...}), names`. `game.json tavern {hireBase, hirePerLevel, reviveTime}`.
+- `data/mercenaries/<id>.json`: `name, title, icon, color, description, model, weapons (tags it may hold), startItems, stats, perLevel, attack {ranged, damage, damageType, range, rate, proj, projSpeed}, ability ({type: volley | song | heal, ...}), names`. `game.json tavern {hireBase, reviveTime}`.
 
 ## v14 additions
 
@@ -612,6 +612,28 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v71 changes
+
+* **Map size**: `fieldSize()` in `js/shape.js`. A region's `size.base` is its width in metres at its own `minDifficulty`; every level above that adds `difficulty.mapTiles` (game.json, 5) tiles of ground, or the region's own `size.tiles`. `size.max` still is the limit. `size.perDifficulty` is gone. The outline grows bit by bit; Saltwind Shore has no outline (square) and grows by a whole row once enough tiles have come together.
+* **Test setting "Unlock all"**: `minDifficulty(region, profile)` is 1 for every region. Bosses beaten below a region's own `minDifficulty` are not written to `cleared`, so tests open nothing.
+* **Wheel of Judgement**: `fling.time` in `data/skills/sanctuary.json` = how long she is busy (instead of `catchTime`). `at` 0 and `spin` .7: the turn is the first .53 of `cross_fling` and `cross_fling_back` (played over `time` + .12 s); change them together.
+
+## v70.1 changes
+
+* **Gold after a battle**: a hero takes home only the gold above the starting gold of that battle (`run.gold0` in `js/world.js`: `startGold`, passives such as War Chest, and the region's own `startGold`). Never less than 0. `refund.keepGold` is the share of it.
+* **Mercenaries** always cost `tavern.hireBase` (150). `hirePerLevel` is gone.
+
+## v70 additions
+
+* **Acts**: `acts` in `data/game.json` (`id`, `name`): one button each beside "World map". A region belongs to the act in its `"act"`; without one, to the first. The drawing behind the map is `js/worldmap.js`.
+* **The rest of the Eastlands**: `desert`, `marsh`, `beach`, `crags`, `frostpeak`, `ruins`, `citadel` in `data/regions/`. `minDifficulty` 36, 41, 46, 52, 57, 62, 68; each opens when wave 10 of the one before is beaten. The models come from `tools/gen_act1.py`.
+* **Great moves of bosses**: skill types `burrow`, `sweep`, `broadside`, `cage`, `avalanche`, `puppet`, `board`, and for ordinary monsters `pull`, `charge`, `stone`. All their numbers (time, radius, gaps, damage) stand in the monster's file under `skills`; the list of keys is at the top of `js/bosses.js`. `damage` is a multiple of the monster's own blow. `"rises": { "share", "after" }`: it gets up again once.
+* **Traits** `frostborn`, `sodden`, `fiery` in `data/game.json`: how much of each damage type gets through (0.35 = 35%).
+* **Walls and gates that move**: a region's `walls` (`from`, `to`, as parts of the half width) and `doors` (`at`, `group` 0 or 1, width). `doorTimes`: `hold` = seconds that one group stands open, `both` = seconds that all stand open in between. `wallModel`, `doorModel`, `gratingModel` change the look. Nothing can be built in a gateway. Code: `js/doors.js`.
+* **Outlaw's Stone**: `data/items/stone_outlaws.json`, written by `tools/gen_mapstones.py`. `"bandits": 0.2` = 20% more monsters in every wave, taken from the bandits of `bandit_lair`. A stone with `"weight": 0` is never in the common pool. A region's `"stoneDrop": { "id", "chance" }` is what its boss drops instead.
+* **Room for big monsters**: the ways are worked out once for ordinary and once for big monsters. `"pathing": { "tight": 4 }` in `data/game.json` (not there = 4) is how much a big one dislikes a narrow gap; a higher number sends it further round.
+* **Saving to Drive by itself**: `js/autosave.js`. Never during a battle; right after one, and otherwise at most once a minute when something has changed. It never writes over a save from another device, nor over one with more heroes, without asking. Google's pass lasts an hour, and only a press can get a new one: then the small cloud button appears.
+
 ## v69 additions
 
 * **Saves in Google Drive**: `cloud.google` in `data/game.json` is the Client ID from console.cloud.google.com (it is not secret; the client secret is not needed). Empty: no Drive buttons. Every address the game runs on must be listed there under "Authorized JavaScript origins". The code is `js/cloud.js`; the save is the same text as an exported file without a password, one file in the hidden folder Drive gives the game.
@@ -670,7 +692,7 @@ Each file has three parts:
 ## v61 additions
 
 * `"gateBranch": 20` works in `data/skilltree` too: the node opens once 20 points are spent in the same branch (its own do not count). A refund that drops the branch below that takes the node along.
-* **Wheel of Judgement** (`mv_sanct_fling`): numbers under `"fling"` in `data/skills/sanctuary.json`: `at` and `spin` (seconds: when the turn starts, how long it takes), `radius`, `damage` (times one blow with the cross), `seismic` (share on top), `perPoint`, `perMetre`, `most` (metres that count), `kb`. The movements are `cross_fling` and `cross_fling_back`; both turn from .148 to .593 of their length, change them together with `at` and `spin`.
+* **Wheel of Judgement** (`mv_sanct_fling`): numbers under `"fling"` in `data/skills/sanctuary.json`: `at` and `spin` (seconds: when the turn starts, how long it takes), `radius`, `damage` (times one blow with the cross), `seismic` (share on top), `perPoint`, `perMetre`, `most` (metres that count), `kb`. The movements are `cross_fling` and `cross_fling_back`; change them together with `at` and `spin` (see "v71 changes").
 * The building panel as a grid: setting `buildGrid`; `buildGridHtml` in `js/ui.js`, the turning models from `Preview.grid()` in `js/preview.js` (v62), looks under `.bg-` in `style.css`. A new tower in `data/towers` shows up by itself.
 * Cold Steel: `mark` in `tools/gen_themes.py` is the outline of the tower that is picked.
 

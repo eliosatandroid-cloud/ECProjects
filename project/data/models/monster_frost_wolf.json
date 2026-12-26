@@ -1,0 +1,9 @@
+{
+  "id": "monster_frost_wolf",
+  "note": "A wolf of the high snow.",
+  "base": "minion_wolf",
+  "recolor": {"#7fa6c6": "#b8c8d8", "#8fb6d6": "#d0dcea", "#a8c8e2": "#eaf2fa", "#e8f6ff": "#7ae8ff", "#9cbcd8": "#c4d2e2"},
+  "parts": [
+
+  ]
+}

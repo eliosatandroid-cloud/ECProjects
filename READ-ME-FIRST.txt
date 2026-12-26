@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v69
+Heroes, Towers, Monsters (HTM) v71
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -403,3 +403,25 @@ New in v69, Cloud Saves:
   The Client ID is in project/data/game.json, "cloud". The website now contains privacy.html, which Google asks for.
   Both co-op players need the same version.
   Everything in detail: project/DATA_GUIDE.md, "v69 additions".
+
+New in v70, The Eastlands:
+  Seven new missions (Ashen Dunes to the Black Citadel, difficulty 36 to 68), each with its own monsters and boss.
+  The Black Citadel has gates that open and shut in turns. The world map shows the whole east; "Eastlands" is Act 1.
+  Outlaw's Stone: 20% more monsters, all bandits; half of the time from the boss of the Bandit's Lair.
+  Big monsters find ways that are wide enough for them.
+  Google Drive can save by itself: Settings, Saved game, "Save automatically".
+  Both co-op players need the same version.
+  Everything in detail: project/DATA_GUIDE.md, "v70 additions".
+
+New in v70.1, Fair Gold:
+  Only gold above the starting amount of a battle goes home (War Chest points count as part of that amount). Never a loss.
+  A mercenary always costs 150 gold: project/data/game.json, "tavern" > "hireBase", then node tools/build.js.
+  Both co-op players need the same version.
+
+New in v71, One Smooth Turn:
+  Wheel of Judgement (Nun): she takes the returning cross straight into the turn, without catching it and swaying first.
+  Maps grow by about 5 tiles of ground for every level above a mission's lowest difficulty.
+  To change that: project/data/game.json, "difficulty" > "mapTiles", then node tools/build.js.
+  Settings, "Unlock all regions and difficulties": every mission can be played from difficulty 1.
+  Both co-op players need the same version.
+  Everything in detail: project/DATA_GUIDE.md, "v71 changes".

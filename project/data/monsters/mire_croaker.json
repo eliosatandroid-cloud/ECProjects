@@ -1,0 +1,42 @@
+{
+  "id": "mire_croaker",
+  "name": "Mire Croaker",
+  "model": "monster_mire_croaker",
+  "scale": 1.1,
+  "radius": 0.55,
+  "hp": 62,
+  "speed": 2.6,
+  "armour": 4,
+  "focus": "mixed",
+  "aggro": 9,
+  "description": "Its tongue is longer than you think: it pulls you right into the crowd.",
+  "attack": {
+    "type": "melee",
+    "damage": 12,
+    "range": 1.6,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "sound": "hit_heavy",
+    "color": "#8fc060"
+  },
+  "skills": [
+    {
+      "type": "pull",
+      "name": "Long Tongue",
+      "text": "Shoots out its tongue at a hero within 8 m and pulls them 5 m closer.",
+      "cooldown": 8,
+      "first": 2.5,
+      "windup": 0.55,
+      "color": "#ff7a8a",
+      "range": 8,
+      "force": 5,
+      "damage": 0.6
+    }
+  ],
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 13,
+  "cost": 2.4
+}

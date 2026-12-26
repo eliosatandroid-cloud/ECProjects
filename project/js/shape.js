@@ -20,6 +20,14 @@ export function outline(S, rand) {
   return { P, area: Math.abs(A) };
 }
 
+/** v71: how wide the field is (metres, for a square one) and about how many tiles of ground it has: the region's "size" at its own lowest difficulty,
+ *  and a few tiles of ground more for every level above that ("mapTiles" in game.json "difficulty", or "tiles" in the region's "size"). extra: more metres (co-op). */
+export function fieldSize(R, difficulty, G, extra = 0) {
+  const T = G.tileSize || 2, S = R.size || { base: 30 }, k = R.shape && !R.shape.line ? 0.94 * (R.shape.size || 1) : 1, more = R.village ? 0 : (S.tiles ?? (G.difficulty || {}).mapTiles ?? 5) * Math.max(0, difficulty - (R.minDifficulty || 1));
+  const size = Math.min(S.max || 999, T * Math.sqrt(((S.base || 30) / T) ** 2 + more / k)) + extra;
+  return { size, ground: Math.round(k === 1 ? Math.round(size / T) ** 2 : k * (size / T) ** 2) };
+}
+
 export const shapeMethods = {
   /** Work out the outline for a field with half its width h. */
   setShape(O, h) {

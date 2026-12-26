@@ -1,0 +1,11 @@
+{
+  "id": "edge_citadel",
+  "note": "A low wall with spikes, along the edge of the courtyard.",
+  "parts": [
+    {"shape":"box","pos":[0,0.55,0],"rot":[0,4,0],"size":[0.9,1.1,1.9],"color":"#3c3c48"},
+    {"shape":"box","pos":[0,1.2,0],"rot":[0,4,0],"size":[1.05,0.2,2.0],"color":"#2c2c36"},
+    {"shape":"cone","pos":[0,1.75,0],"radius":0.2,"height":0.95,"detail":4,"color":"#50505e"},
+    {"shape":"cone","pos":[0,1.55,-0.65],"radius":0.15,"height":0.6,"detail":4,"color":"#50505e"},
+    {"shape":"cone","pos":[0,1.55,0.65],"radius":0.15,"height":0.6,"detail":4,"color":"#50505e"}
+  ]
+}

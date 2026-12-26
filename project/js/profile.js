@@ -1065,13 +1065,13 @@ export function regionUnlocked(data, profile, region) {
   return Object.entries(profile.cleared || {}).some(([k, w]) => k.startsWith(u.region + ':') && w >= (u.wave || 10));
 }
 
-/** Where a region's difficulties begin (v48: "minDifficulty" in data/regions/<region>.json). */
-export const minDifficulty = (region) => Math.max(1, (region && region.minDifficulty) || 1);
+/** Where a region's difficulties begin (v48: "minDifficulty" in data/regions/<region>.json); v71: at 1 everywhere with the test setting "Unlock all". */
+export const minDifficulty = (region, profile) => (profile && (profile.settings || {}).unlockAll ? 1 : Math.max(1, (region && region.minDifficulty) || 1));
 
 /** Highest difficulty the player may pick in a region (difficulty n+1 opens after reaching "unlockWave" on n). */
 export function maxDifficulty(data, profile, region) {
   const levels = (data.game.difficulty && data.game.difficulty.levels) || 0; // 0: no top (v17)
-  const least = minDifficulty(region); if (profile.settings.unlockAll) return Math.max(least, levels > 0 ? levels : 999);
+  const least = minDifficulty(region); if (profile.settings.unlockAll) return levels > 0 ? levels : 999;
   const need = (data.game.difficulty && data.game.difficulty.unlockWave) || 10;
   let d = least;
   while ((levels <= 0 || d < levels) && Math.max(profile.best[`${region.id}:${d}`] || 0, profile.best[`${region.id}~night:${d}`] || 0) >= need) d++; // v35: a night there counts too

@@ -1,0 +1,50 @@
+{
+  "id": "gargoyle",
+  "name": "Gargoyle",
+  "model": "monster_gargoyle",
+  "scale": 1.1,
+  "radius": 0.5,
+  "hp": 74,
+  "traits": [
+    "armoured"
+  ],
+  "speed": 3,
+  "armour": 14,
+  "fly": {
+    "height": 0.7,
+    "bob": 0.2
+  },
+  "focus": "mixed",
+  "aggro": 9,
+  "description": "You took it for a statue. Hurt it, and it turns back into one for a while.",
+  "attack": {
+    "type": "melee",
+    "damage": 15,
+    "range": 1.7,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "sound": "stab",
+    "color": "#c0c4cc"
+  },
+  "skills": [
+    {
+      "type": "stone",
+      "name": "Stone Skin",
+      "text": "Below half its health it turns to stone once: for 3 s it takes 85% less damage and mends 25% of its health.",
+      "cooldown": 99,
+      "first": 0,
+      "windup": 0.15,
+      "color": "#b8bcc4",
+      "below": 0.5,
+      "time": 3,
+      "less": 0.85,
+      "heal": 0.25
+    }
+  ],
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 15,
+  "cost": 2.9
+}

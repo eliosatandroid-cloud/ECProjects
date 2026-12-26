@@ -1,0 +1,33 @@
+{
+  "id": "ghoul",
+  "name": "Ghoul",
+  "model": "monster_ghoul",
+  "scale": 1.1,
+  "radius": 0.45,
+  "hp": 64,
+  "speed": 3.1,
+  "armour": 2,
+  "rises": {
+    "share": 0.45,
+    "after": 2.6,
+    "color": "#9be08a"
+  },
+  "focus": "mixed",
+  "aggro": 8,
+  "description": "You have to put it down twice.",
+  "attack": {
+    "type": "melee",
+    "damage": 16,
+    "range": 1.6,
+    "cooldown": 1,
+    "windup": 0.28,
+    "sound": "stab",
+    "color": "#c8d8a0"
+  },
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 15,
+  "cost": 2.6
+}

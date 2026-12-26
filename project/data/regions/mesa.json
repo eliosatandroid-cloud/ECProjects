@@ -21,7 +21,6 @@
   "linkFrom": "rocky_plains",
   "size": {
     "base": 104,
-    "perDifficulty": 4,
     "max": 136,
     "perPlayer": 8
   },
@@ -43,7 +42,6 @@
     "set": "rocks_tan",
     "step": 2.1
   },
-  "onward": true,
   "plateau": {
     "height": 5.2,
     "size": 0.42,

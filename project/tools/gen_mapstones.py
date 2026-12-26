@@ -17,6 +17,8 @@ S = [ # id, name, colour, stone, what it does, text, sign
   [bar(-.11, -.03, .035, .22), bar(-.145, .07, .09, .032, -48), bar(-.075, .07, .09, .032, 48), bar(.11, -.03, .035, .22), bar(.075, .07, .09, .032, -48), bar(.145, .07, .09, .032, 48), bar(0, .03, .04, .26), bar(-.045, .14, .12, .036, -48), bar(.045, .14, .12, .036, 48)]),
  ('stone_shadows', 'Stone of Shadows', '#7fc8ff', '#92a0b4', {'shy': True, 'gem': .001, 'most': 1}, f'Monsters pay no attention to heroes and mercenaries: they go straight for what you defend, and for the towers in their way. {GEM} Only one of these can work at a time.',
   [bar(-.085, .055, .2, .035, -27), bar(.085, .055, .2, .035, 27), bar(-.085, -.055, .2, .035, 27), bar(.085, -.055, .2, .035, -27), dot(0, 0, .05), bar(0, 0, .4, .036, 58)]),
+ ('stone_outlaws', "Outlaw's Stone", '#ff8a4a', '#8f7a68', {'bandits': .2, 'gem': .001, 'weight': 0}, f"Word gets round: every wave brings 20% more monsters, all of them bandits as strong as the mission and the wave. {GEM} Any number of these can work at once. Only the boss of the Bandit's Lair drops it.",
+  [bar(-.02, .02, .05, .36, 38), bar(.02, .02, .05, .36, -38), bar(-.1, -.1, .15, .035, -52), bar(.1, -.1, .15, .035, 52), dot(-.125, -.135, .032), dot(.125, -.135, .032)]),
 ]
 def model(id_, col, stone, sign):
     P = [{'name': 'slab', 'shape': 'cylinder', 'pos': [0, .3, 0], 'rot': [0, 0, 90], 'radiusTop': .3, 'radiusBottom': .33, 'height': .1, 'detail': 7, 'color': stone},

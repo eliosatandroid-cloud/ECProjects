@@ -1,0 +1,9 @@
+{
+  "id": "tree_snow",
+  "note": "A pine under snow.",
+  "base": "tree_pine",
+  "recolor": {"#2f6b3a": "#4a7a6a", "#357a42": "#b4ccd6", "#3d8a4a": "#f2f8fc"},
+  "parts": [
+
+  ]
+}

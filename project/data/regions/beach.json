@@ -1,20 +1,38 @@
 {
   "id": "beach",
-  "order": 3,
+  "order": 16,
+  "campaign": 16,
   "name": "Saltwind Shore",
-  "minDifficulty": 47,
-  "description": "The cavern guards the dunes at the back of the beach. With the tide, crabs and turtles crawl out of the sea all along the shore.",
+  "minDifficulty": 46,
+  "music": "town_loop.mid",
+  "description": "Everybody who ever drowned in this bay walks out of the wrecks at high tide. The lighthouse behind the beach is all that keeps the harbour alive. Do not let it go dark.",
+  "map": {
+    "x": 75,
+    "y": 79.2,
+    "label": [
+      -1,
+      -2.7
+    ]
+  },
+  "unlock": {
+    "region": "marsh",
+    "wave": 10
+  },
   "size": {
-    "base": 78,
-    "perDifficulty": 4,
-    "max": 118,
+    "base": 84,
+    "max": 122,
     "perPlayer": 10
   },
   "clearRadius": 3.5,
   "start": [
     0,
-    0.72
+    0.7
   ],
+  "defend": {
+    "model": "lighthouse",
+    "name": "Lighthouse",
+    "short": "lighthouse"
+  },
   "sea": "north",
   "ground": {
     "color": "#cdb47a",
@@ -22,24 +40,33 @@
     "edge": "#8f7a50",
     "dirt": "#b89c66"
   },
-  "sky": "#9fd4ec",
+  "sky": "#8fbcd0",
   "water": {
-    "color": "#2f7fb5",
-    "color2": "#3c95c9",
-    "shallow": "#5fb9c9",
+    "color": "#2f6f95",
+    "color2": "#3a83a9",
+    "shallow": "#5fb0b9",
     "foam": "#eef8ff"
   },
   "light": {
-    "sky": "#dff2ff",
+    "sky": "#d8ecf6",
     "bounce": "#8a7a50",
-    "sun": "#fff6dc",
+    "sun": "#fff2d6",
     "sunDir": [
       -0.5,
       0.85,
       0.35
     ],
-    "ambient": 0.66,
-    "sunStrength": 0.82
+    "ambient": 0.64,
+    "sunStrength": 0.78
+  },
+  "wind": {
+    "dir": [
+      0.3,
+      0.95
+    ],
+    "speed": 6,
+    "rate": 12,
+    "color": "#e8f4f8"
   },
   "gates": {
     "s1": [
@@ -63,6 +90,11 @@
       -1
     ]
   },
+  "gateModel": "gate_wreck",
+  "gateName": [
+    "wreck",
+    "wrecks"
+  ],
   "patterns": [
     {
       "name": "High tide",
@@ -132,38 +164,57 @@
   ],
   "monsters": [
     {
+      "type": "drowned_sailor",
+      "weight": 4
+    },
+    {
       "type": "crab",
-      "weight": 6
+      "weight": 2.6
+    },
+    {
+      "type": "drowned_gunner",
+      "weight": 2
+    },
+    {
+      "type": "skeleton",
+      "weight": 1.5
     },
     {
       "type": "turtle",
-      "weight": 2
+      "weight": 1.2,
+      "minWave": 2
     },
     {
-      "type": "spitter",
-      "weight": 3,
-      "minWave": 1
-    },
-    {
-      "type": "grunt",
-      "weight": 2
+      "type": "shieldbearer",
+      "weight": 1,
+      "minWave": 4
     }
   ],
   "bosses": [
-    "giant_turtle"
+    "drowned_admiral"
   ],
   "gems": {
     "sapphire": 4,
-    "emerald": 2,
-    "topaz": 1,
+    "diamond": 2,
+    "emerald": 1.5,
+    "topaz": 1.5,
     "ruby": 1,
     "amethyst": 1,
-    "diamond": 1.5,
     "onyx": 1
   },
   "critters": {
-    "bird": 4,
-    "butterfly": 1
+    "bird": 4
+  },
+  "night": {
+    "props": [],
+    "placed": [],
+    "path": {
+      "model": "lantern_post_lit",
+      "from": 8,
+      "every": 11,
+      "side": 2.6,
+      "keep": 7
+    }
   },
   "props": [
     {
@@ -176,34 +227,75 @@
       ]
     },
     {
+      "scene": [
+        "last_stand",
+        "giant_bones"
+      ],
+      "count": [
+        0,
+        1
+      ]
+    },
+    {
       "model": "palm_tree",
       "zone": "inside",
-      "density": 0.03,
+      "density": 0.02,
       "blocks": true,
       "scale": [
-        0.8,
-        1.2
+        0.85,
+        1.15
       ],
-      "jitter": 0.15,
+      "jitter": 0.14,
+      "cluster": [
+        1,
+        2
+      ]
+    },
+    {
+      "model": "beach_rock",
+      "zone": "inside",
+      "density": 0.024,
+      "blocks": true,
+      "scale": [
+        0.85,
+        1.15
+      ],
+      "jitter": 0.14,
       "cluster": [
         1,
         3
       ]
     },
     {
-      "model": "beach_rock",
+      "model": "anchor",
       "zone": "inside",
-      "density": 0.03,
+      "density": 0.002,
       "blocks": true,
       "scale": [
-        0.7,
-        1.1
+        0.85,
+        1.15
       ],
-      "jitter": 0.1,
+      "jitter": 0.14,
       "cluster": [
-        2,
-        4
+        1,
+        1
       ]
+    },
+    {
+      "set": "relics_sea",
+      "zone": "inside",
+      "density": 0.035,
+      "blocks": false,
+      "scale": [
+        0.85,
+        1.2
+      ],
+      "jitter": 0.12,
+      "patch": [
+        1,
+        3
+      ],
+      "spread": 1.8
     },
     {
       "set": "dry_bits",
@@ -211,49 +303,35 @@
       "density": 0.03,
       "blocks": false,
       "scale": [
-        0.8,
-        1.1
-      ],
-      "jitter": 0.12
-    },
-    {
-      "model": "seashells",
-      "zone": "inside",
-      "density": 0.02,
-      "blocks": false,
-      "scale": [
-        0.8,
+        0.85,
         1.2
       ],
-      "jitter": 0.1
-    },
-    {
-      "model": "driftwood",
-      "zone": "inside",
-      "density": 0.01,
-      "blocks": false,
-      "scale": [
-        0.8,
-        1.2
+      "jitter": 0.12,
+      "patch": [
+        1,
+        3
       ],
-      "jitter": 0.1
+      "spread": 1.8
     },
     {
       "model": "palm_tree",
       "zone": "outside",
-      "count": 60,
+      "count": 50,
       "scale": [
         0.9,
         1.4
       ],
-      "jitter": 0.15,
-      "notSea": true
+      "jitter": 0.16
+    },
+    {
+      "model": "beach_rock",
+      "zone": "outside",
+      "count": 30,
+      "scale": [
+        0.9,
+        1.5
+      ],
+      "jitter": 0.16
     }
-  ],
-  "soon": true,
-  "map": {
-    "x": 78,
-    "y": 78
-  },
-  "campaign": 0
+  ]
 }

@@ -20,7 +20,6 @@
   },
   "size": {
     "base": 66,
-    "perDifficulty": 4,
     "max": 106,
     "perPlayer": 10
   },

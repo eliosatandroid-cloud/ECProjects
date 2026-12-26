@@ -1,7 +1,7 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { SkillRing } from './ring.js';
 import { mapArt, VIEW } from './worldmap.js';
-import { outline } from './shape.js';
+import { fieldSize, outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
@@ -21,7 +21,8 @@ import { addSaves, buildList, treeGems, prestigeNeed, prestigeOpen, towerPrice }
 import { towerNumbers } from './world.js';
 import { stonesIn, stoneSum } from './mapstones.js';
 import { makeSave, openSave, cleanPassword } from './savefile.js'; // v46
-import { cloudNote, setCloudNote, cloudBlocked, loadGoogle, signIn, cloudFind, cloudRead, cloudWrite } from './cloud.js'; // v69
+import { cloudNote, setCloudNote, cloudBlocked, loadGoogle, signIn, cloudFind, cloudRead, cloudWrite, cloudAuto, setCloudAuto, noteSig } from './cloud.js'; // v69
+import { saveSig } from './autosave.js'; // v70
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const fmt = (v) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.floor(v)));
@@ -89,9 +90,9 @@ export class UI {
     document.querySelectorAll('.lang-pick').forEach((el) => { el.innerHTML = `<span>🌐</span>${this.langSelect()}`; this.wireLang(el); });
     document.querySelectorAll('[data-saves]').forEach((b) => b.addEventListener('click', () => { this.setTab = 'saves'; this.show('settings'); }));
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
-    $('diff-minus').addEventListener('click', () => { this.diff = Math.max(minDifficulty(this.data.regions[this.regionSel]), this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
+    $('diff-minus').addEventListener('click', () => { this.diff = Math.max(minDifficulty(this.data.regions[this.regionSel], this.P), this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
-    const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(minDifficulty(r), Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
+    const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(minDifficulty(r, this.P), Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
     $('diff-max').addEventListener('click', () => stepDiff('top'));
@@ -250,15 +251,18 @@ export class UI {
   /* ------------------------------------------------------------ regions */
 
   /** v16: the notice board's world map. Missions are nodes joined by roads; locked ones say what opens them; the
-   *  east is uncharted (the old maps wait there as "coming soon"). The card beside the map shows the picked mission. */
+   *  tabs beside the title choose the act (data/game.json "acts"; a region's "act"). The card beside the map shows the picked mission. */
   renderRegions() {
     this.refreshWallets();
     const D = this.data, P = this.P;
-    const regions = sorted(D.regions).filter((r) => !r.village);
+    const acts = D.game.acts || [], act0 = (acts[0] || {}).id, actOf = (r) => r.act || act0; if (!acts.some((a) => a.id === this.act)) this.act = act0; // v70: one map for each act
+    $('acts').innerHTML = acts.map((a, i) => `<button class="tab${a.id === this.act ? ' active' : ''}" data-act="${a.id}" title="${$t('Act {0}', i + 1)}">${esc(a.name)}</button>`).join('');
+    $('acts').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.act !== this.act) { this.act = b.dataset.act; this.mapFocus = this.regionSel = null; } this.mapView = null; this.renderRegions(); }));
+    const regions = sorted(D.regions).filter((r) => !r.village && actOf(r) === this.act);
     const playable = regions.filter((r) => !r.soon);
     const L = P.last || {};
     if (this.pickSave !== P) { this.pickSave = P; this.regionSel = null; this.diff = 0; }
-    if (!this.regionSel || !D.regions[this.regionSel] || D.regions[this.regionSel].soon) this.regionSel = L.region && D.regions[L.region] && !D.regions[L.region].soon ? L.region : playable[0].id;
+    if (!this.regionSel || !D.regions[this.regionSel] || D.regions[this.regionSel].soon || actOf(D.regions[this.regionSel]) !== this.act) this.regionSel = L.region && D.regions[L.region] && !D.regions[L.region].soon && !D.regions[L.region].village && actOf(D.regions[L.region]) === this.act ? L.region : playable[0].id;
     if (!regionUnlocked(D, P, D.regions[this.regionSel])) this.regionSel = playable[0].id;
     this.mapFocus = this.mapFocus && D.regions[this.mapFocus] ? this.mapFocus : this.regionSel;
     const cleared = (r) => Math.max(0, ...Object.entries(P.cleared || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
@@ -275,9 +279,6 @@ export class UI {
       const [x0, y0] = pos(from), [x1, y1] = pos(r), open = regionUnlocked(D, P, r);
       roads += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="road${open ? ' open' : ''}${r.soon ? ' soon' : ''}"/>`;
     }
-    // the way on into the uncharted east
-    const last = withMap.find((r) => r.onward);
-    if (last) { const [x, y] = pos(last); roads += `<path d="M${x} ${y} Q ${x + 8} ${y - 6} 47 ${30}" class="road soon"/>`; }
     let nodes = '';
     for (const r of withMap) {
       const [x, y] = pos(r), open = regionUnlocked(D, P, r), cl = cleared(r) >= 10, sel = r.id === this.mapFocus;
@@ -300,7 +301,7 @@ export class UI {
       if (this.mapDragged) return; // the end of a drag, not a click
       const r = D.regions[g.dataset.id];
       this.mapFocus = r.id;
-      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.max(minDifficulty(r), Math.min(this.diff, maxDifficulty(D, P, r))); this.rememberPick(); this.game.previewRegion(r.id, this.nightOn()); }
+      if (regionUnlocked(D, P, r)) { this.regionSel = r.id; this.diff = Math.max(minDifficulty(r, this.P), Math.min(this.diff, maxDifficulty(D, P, r))); this.rememberPick(); this.game.previewRegion(r.id, this.nightOn()); }
       this.renderRegions();
     });
     // the mission card
@@ -311,11 +312,11 @@ export class UI {
     const card = $('mission-card');
     card.innerHTML = `${f.campaign ? `<div class="mc-num">${$t('Mission {0}', f.campaign)}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
       ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>${$t('At night')}</b>${$t(': {0}. Lamps and fires show the towers what is coming.', esc(this.nightNote()))}</p>` : ''}<p>${esc(f.description || '')}</p>
-      <div class="mc-meta">${f.campaign ? `<span>${$t('Difficulty {0} and up', minDifficulty(f))}</span>` : ''}<span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
+      <div class="mc-meta">${f.campaign ? `<span>${$t('Difficulty {0} and up', minDifficulty(f, this.P))}</span>` : ''}<span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.doors ? `<span class="warn">${$t('Gates that open and shut')}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
       ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : `<div class="mc-ready">${$t('Ready: set the difficulty below and press Start.')}</div>`}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
-    this.diff = Math.max(minDifficulty(D.regions[this.regionSel]), Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
+    this.diff = Math.max(minDifficulty(D.regions[this.regionSel], this.P), Math.min(this.diff || (P.last.difficulty || 1), maxDifficulty(D, P, D.regions[this.regionSel])));
     this.renderRegionFoot();
   }
 
@@ -368,9 +369,9 @@ export class UI {
   renderRegionFoot() {
     const r = this.data.regions[this.regionSel], maxD = maxDifficulty(this.data, this.P, r), D = this.data.game.difficulty || {};
     $('diff-val').textContent = this.diff;
-    $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= minDifficulty(r); $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
-    const size = Math.min(r.size.max || 99, r.size.base + (r.size.perDifficulty || 0) * (this.diff - minDifficulty(r)));
-    $('diff-note').textContent = $t('Map {0} m · Monsters +{1}% HP · Drops +{2}%', Math.round(size), Math.round((D.hp || 0) * (this.diff - 1) * 100), Math.round((D.rewards || 0) * (this.diff - 1) * 100)) + (this.diff > 1 ? ` ${$t('· Each monster: {0}% resistance spread at random over 8 kinds', this.diff)}` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` ${$t('· Reach wave {0} to unlock {1}', D.unlockWave || 10, this.diff + 1)}` : '');
+    $('diff-minus').disabled = $('diff-minus10').disabled = this.diff <= minDifficulty(r, this.P); $('diff-plus').disabled = $('diff-plus10').disabled = $('diff-max').disabled = this.diff >= maxD;
+    const field = fieldSize(r, this.diff, this.data.game);
+    $('diff-note').textContent = $t('Map {0} tiles · Monsters +{1}% HP · Drops +{2}%', fmt(field.ground), Math.round((D.hp || 0) * (this.diff - 1) * 100), Math.round((D.rewards || 0) * (this.diff - 1) * 100)) + (this.diff > 1 ? ` ${$t('· Each monster: {0}% resistance spread at random over 8 kinds', this.diff)}` : '') + (this.diff >= maxD && (!(D.levels > 0) || maxD < D.levels) ? ` ${$t('· Reach wave {0} to unlock {1}', D.unlockWave || 10, this.diff + 1)}` : '');
     { const on = this.P.settings.roguelike === true; $('rogue-tog').checked = on; $('rogue-sub').textContent = on ? $t('Run-only cards at each level') : $t('Levels only raise basic stats'); }
     { const open = nightOpen(this.data, this.P, r), on = this.nightOn(), t = $('night-tog'); t.disabled = !open; t.checked = on; t.closest('label').classList.toggle('off', !open); $('night-sub').textContent = !r.night ? $t('No night here') : !open ? `${$t('Beat the wave {0} boss first', (this.data.game.night || {}).from || 10)}` : on ? $t('Darker and harder') : $t('Play it after dark'); }
     this.renderEnchPicker($('ench-pick'), this.diff, this.P.settings.extraEnch || {}, (v) => { this.P.settings.extraEnch = v; saveProfile(this.P); this.renderRegionFoot(); });
@@ -428,6 +429,7 @@ export class UI {
     for (let i = 0; i < dens * 900; i++) { ctx.beginPath(); ctx.arc(ox + rand() * s, oy + rand() * s, 3, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore(); edge(); ctx.strokeStyle = isle ? '#8a6ae0' : 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.stroke();
     if ((r.rows || []).length) { const zz = my + (r.start || [0, 0])[1] * h; ctx.strokeStyle = '#5c3e24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, zz); ctx.lineTo(ox + s, zz); ctx.stroke(); }
+    if (r.walls) { ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = '#17151c'; for (const w of r.walls) { ctx.beginPath(); ctx.moveTo(mx + w.from[0] * h * 0.94, my + w.from[1] * h); ctx.lineTo(mx + w.to[0] * h * 0.94, my + w.to[1] * h); ctx.stroke(); } for (const d of r.doors || []) { ctx.strokeStyle = d.group ? '#c0483a' : '#e0a24a'; ctx.beginPath(); ctx.moveTo(mx + d.at[0] * h - 8, my + d.at[1] * h); ctx.lineTo(mx + d.at[0] * h + 8, my + d.at[1] * h); ctx.stroke(); } ctx.restore(); } // v70
     // where they come from, what you defend
     const pts = (r.defendPoints ? r.defendPoints.map((q) => q.at) : [r.start || [0, 0]]).map((p) => [mx + p[0] * h, my + p[1] * h]), G = Object.values(r.gates || {}).map((q) => (Array.isArray(q) ? hit(q) : hit(q.at)));
     ctx.strokeStyle = 'rgba(255,120,80,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
@@ -722,7 +724,7 @@ export class UI {
   /** What a set of stones does together, line by line. */
   stoneLines(ids) {
     const S = stoneSum(this.data, ids), L = []; if (S.rest < 1) L.push($t('{0}% less time between waves', Math.round((1 - S.rest) * 100))); if (S.heroHp) L.push($t('Monsters have {0}% more health for every hero', Math.round(S.heroHp * 100)));
-    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
+    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.bandits) L.push($t('{0}% more monsters, all of them bandits', Math.round(S.bandits * 100))); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
   }
   stoneNames(ids) { const n = {}; for (const id of ids) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => `${(this.data.items[id] || {}).name}${k > 1 ? ` ×${k}` : ''}`).join(', '); }
 
@@ -972,7 +974,7 @@ export class UI {
       const gemTxt = (pl) => Object.entries(pl.gems).map(([g, v]) => `${iconHtml((D.materials[g] || {}).icon, '♦')}${v}`).join(' ');
       const extra = all.points.length > 1 ? `<div class="muted">${$t('Also refunds {0} skill{1} that need{2} it: {3}.', all.points.length - 1, all.points.length > 2 ? 's' : '', all.points.length > 2 ? '' : 's', all.points.slice(1).map(([id]) => esc((table[id] || {}).name || id)).join(', '))}</div>` : '';
       const have = Math.floor(P.gold || 0);
-      ih += `<div class="refund-box"><b>${$t('Refund')}</b> <span class="muted">${$t('(you have 🪙{0}; gold comes from what is left at the end of a battle)', have)}</span>${extra}<div class="refund-btns">` +
+      ih += `<div class="refund-box"><b>${$t('Refund')}</b> <span class="muted">${$t('(you have 🪙{0}; after a battle, gold above your starting amount goes home with you)', have)}</span>${extra}<div class="refund-btns">` +
         (ranks[n.id] > 1 ? `<button class="btn ghost tiny" id="refund-one"${have < one.gold ? ' disabled' : ''}>${$t('1 point: back {0} for 🪙{1}', gemTxt(one), one.gold)}</button>` : '') +
         `<button class="btn ghost tiny" id="refund-all"${have < all.gold ? ' disabled' : ''}>${$t('{0}: back {1} for 🪙{2}', ranks[n.id] > 1 ? $t('All {0} points', ranks[n.id]) : $t('This skill'), gemTxt(all), all.gold)}</button></div></div>`;
     }
@@ -1006,7 +1008,7 @@ export class UI {
         const pl = rPlans[key];
         const names = pl.points.map(([id, f, t]) => `${(table[id] || {}).name || id} (${f} → ${t})`).join(', ');
         if (!confirm($t('Refund {0} for {1} gold?', names, pl.gold))) return;
-        if (!doRefund(D, P, treeKey, pl)) { this.toast($t('Not enough gold'), $t('Gold left at the end of a battle is kept for this'), 1.8); return; }
+        if (!doRefund(D, P, treeKey, pl)) { this.toast($t('Not enough gold'), $t('After a battle, gold above your starting amount goes home with you'), 1.8); return; }
         this.refreshWallets(); this.renderTree(treeKey); this.toast($t('Refunded'), `−🪙${pl.gold}`, 1.4);
       });
     }
@@ -1144,7 +1146,7 @@ export class UI {
       ]],
       saves: [`💾 ${$t('Saved game')}`, []],
       other: [$t('Other'), [
-        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region and difficulty can be picked, and every prestige tower can be built.')],
+        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region can be played, at any difficulty from 1, and every prestige tower can be built.')],
       ]],
     };
     const tab = TABS[this.setTab] ? this.setTab : 'gameplay';
@@ -1211,12 +1213,15 @@ export class UI {
       <textarea id="sv-text" class="hidden" rows="2" spellcheck="false" placeholder="${$t('Paste the text of the save here')}"></textarea><div id="sv-msg" class="sv-msg"></div>`}</div>`;
   }
 
+  /** From the small cloud button: to the page of the saved game. */
+  openSaves() { this.setTab = 'saves'; if (this.game.state === 'play') this.game.openVillageScreen('settings'); else this.show('settings'); }
+
   /** v69: the same save in the player's own Google Drive. */
   driveHtml(busy) {
     if (!(this.data.game.cloud || {}).google) return '';
     const no = cloudBlocked(), at = cloudNote().at;
-    return `<div class="set-row sv"><label>☁ Google Drive<small>${no === 'offline-file' ? $t('Only on the website: Google does not allow signing in from the offline file. Use export and import below.') : no ? $t('Google does not allow signing in inside this app. Open the game in Chrome or Safari, or use export and import below.') : $t('Keeps all your heroes, items and settings in your own Google Drive, to go on playing on another device. The game sees nothing else in your Drive. It saves only when you press the button.')}${!no && busy ? ' ' + $t('Loading is not possible during a battle.') : ''}</small></label>
-      ${no ? '' : `<div class="sv-line"><button class="btn primary" id="gd-save">${$t('Save to Drive')}</button>${busy ? '' : `<button class="btn" id="gd-load">${$t('Load from Drive')}</button>`}<button class="btn tiny" id="gd-other">${$t('Other account')}</button></div><div class="sv-lock${at ? '' : ' warn'}">${at ? $t('Last saved or loaded on this device: {0}', new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : $t('Not used on this device yet.')}</div><div id="gd-msg" class="sv-msg"></div>`}</div>`;
+    return `<div class="set-row sv"><label>☁ Google Drive<small>${no === 'offline-file' ? $t('Only on the website: Google does not allow signing in from the offline file. Use export and import below.') : no ? $t('Google does not allow signing in inside this app. Open the game in Chrome or Safari, or use export and import below.') : $t('Keeps all your heroes, items and settings in your own Google Drive, to go on playing on another device. The game sees nothing else in your Drive.')}${!no && busy ? ' ' + $t('Loading is not possible during a battle.') : ''}</small></label>
+      ${no ? '' : `<div class="sv-line"><button class="btn primary" id="gd-save">${$t('Save to Drive')}</button>${busy ? '' : `<button class="btn" id="gd-load">${$t('Load from Drive')}</button>`}<button class="btn tiny" id="gd-other">${$t('Other account')}</button></div><div class="sv-lock${at ? '' : ' warn'}">${at ? $t('Last saved or loaded on this device: {0}', new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : $t('Not used on this device yet.')}</div><label class="gd-auto"><input type="checkbox" id="gd-auto"${cloudAuto() ? ' checked' : ''}><span>${$t('Save automatically')}<small>${$t('After every battle, and in the village about once a minute when something has changed. Google wants a fresh sign-in now and then: a small ☁ button appears when it is time. This is set for each device on its own.')}</small></span></label><div id="gd-msg" class="sv-msg"></div>`}</div>`;
   }
 
   wireDrive() {
@@ -1226,11 +1231,12 @@ export class UI {
     const WHY = { offline: $t('No connection to Google. Check the internet and try again.'), popup: $t('The browser held back the sign-in window. Press the button once more, or allow pop-ups for this site.'), closed: $t('The sign-in window was closed. Nothing was changed.'), denied: $t('Google was not allowed to keep the save. Try again and tick the box for the game\'s own data.'), again: $t('The sign-in has run out. Press the button once more.'), full: $t('Your Google Drive is full.'), 'api-off': $t('The Google Drive API is not switched on for this game.'), newer: $t('This save is from a newer version of the game: update the game first.'), file: $t('The save in Drive cannot be read.'), password: $t('The save in Drive cannot be read.') };
     const run = (job, other) => async () => {
       clear(); msg($t('Connecting to Google…')); btns.forEach((b) => { b.disabled = true; });
+      const auto = this.game.autosave; for (let i = 0; auto && auto.busy && i < 100; i++) await new Promise((r) => setTimeout(r, 200)); if (auto) auto.busy = true; // (never two saves at the same time)
       try { await signIn(id, other); await job(); } catch (e) { console.warn('Google Drive:', e); if (box.isConnected) msg(WHY[e.message] || $t('Google Drive did not answer as expected ({0}).', esc(e.message)), true); }
-      btns.forEach((b) => { b.disabled = false; });
+      if (auto) auto.busy = false; btns.forEach((b) => { b.disabled = false; });
     };
     const put = async (f) => {
-      msg($t('Saving…')); const text = await makeSave(this.P, this.data.game.version || '', ''); await cloudWrite(f, text, JSON.parse(text).made);
+      msg($t('Saving…')); const q = saveSig(this.P), text = await makeSave(this.P, this.data.game.version || '', ''); await cloudWrite(f, text, JSON.parse(text).made); noteSig(q.sig, q.n);
       if (box.isConnected) this.renderSettings(); this.toast($t('Saved to Google Drive'), $t('On another device: Settings, Saved game, Load from Drive.'), 4);
     };
     const save = async () => {
@@ -1247,6 +1253,7 @@ export class UI {
     };
     $('gd-save').addEventListener('click', run(save)); if ($('gd-load')) $('gd-load').addEventListener('click', run(load));
     $('gd-other').addEventListener('click', run(async () => msg($t('Signed in. Now press save or load.')), true));
+    $('gd-auto').addEventListener('change', (e) => { setCloudAuto(e.target.checked); if (e.target.checked) run(save)(); });
     if (cloudNote().at) loadGoogle().catch(() => { /* it is tried again when a button is pressed */ });
   }
 
@@ -1392,7 +1399,7 @@ export class UI {
     const D = this.data, P = this.P, T = D.game.tavern || {};
     this.refreshWallets();
     const types = Object.values(D.mercenaries || {}).sort((a, b) => (a.order || 0) - (b.order || 0));
-    const price = Math.round((T.hireBase || 150) + (T.hirePerLevel || 25) * Math.max(0, Math.floor(((P.totals || {}).bestWave || 0) / 3)));
+    const price = Math.round(T.hireBase || 150); // v70.1: always the same: a new mercenary is a blank page
     const sel = this.tavSel && D.mercenaries[this.tavSel] ? this.tavSel : (P.merc ? P.merc.type : types[0] && types[0].id);
     const M = P.merc, md = M && D.mercenaries[M.type];
     const mine = md ? `<div class="merc-card mine"><b>${iconHtml(md.icon, '')} ${esc(M.name)}</b><small class="muted">${$t('Your {0}', esc(md.name.toLowerCase()))}</small><div class="merc-skills">${[`<span class="msk">${md.basic ? `${iconHtml(md.basic.icon, '')} ${esc(md.basic.name)}` : ''}</span>`, ...mercSkillList(D, P).map((k) => `<span class="msk${k.empowered ? ' emp' : ''}">${iconHtml(k.icon, '')} ${esc(k.name)}${k.empowered ? ' 🌟' : ''}</span>`)].join('')}</div><div class="muted">${$t('Fights beside you in every battle and walks with you in the village. Gear and skills: 🛡 Mercenary.')}</div><div class="learn-row"><button class="btn" id="tav-gear">${$t('🎒 Gear')}</button><button class="btn" id="tav-tree">${$t('🌟 Skills')}</button><button class="btn danger" id="tav-dismiss">${$t('Dismiss')}</button></div></div>` : `<div class="muted">${$t('No mercenary yet.')}</div>`;
@@ -1878,7 +1885,7 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>${$t('Note')}</span><span>${esc(say(over.why))}</span>` : '') + `<span>${$t('Region')}</span><span>${$t('{0}{1} · difficulty {2}', esc(D.regions[over.region].name), over.night ? ` ${$t('at night')}` : '', over.difficulty)}</span><span>${$t('Wave reached')}</span><span>${over.wave}${record ? ` <span class="record">${$t('New record!')}</span>` : ''}</span><span>${$t('Monsters slain')}</span><span>${over.kills}</span><span>${$t('Time')}</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>${$t('Team')}</span><span>${Object.values(over.per).map((q) => $t('{0} (level {1})', esc(q.name), q.level)).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${over.itemsWait ? ` <span class="warn">${$t('(no room in the bag: {0} waiting beside it)', over.itemsWait)}</span>` : ''}${over.itemsSold ? ` <span class="warn">${$t('({0} sold for 🪙{1}: too many are waiting already)', over.itemsSold, over.itemsGold)}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : over.gold0 ? `<span class="gem gold">${$t('🪙 +0 gold: only what is above your starting gold ({0}) goes home', fmt(over.gold0))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${over.itemsWait ? ` <span class="warn">${$t('(no room in the bag: {0} waiting beside it)', over.itemsWait)}</span>` : ''}${over.itemsSold ? ` <span class="warn">${$t('({0} sold for 🪙{1}: too many are waiting already)', over.itemsSold, over.itemsGold)}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
     if (over.newSecret && D.regions.village) $('over-gems').innerHTML += `<span class="gem">🎁 ${$t('The shopkeeper has a new secret item')}</span>`;
     $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? $t('🏠 Back to the village') : $t('Main menu');
     $('over').classList.remove('hidden');
@@ -1991,12 +1998,12 @@ export class UI {
     if (host) {
       if (!this.coopRegion || !regionUnlocked(D, this.P, D.regions[this.coopRegion])) this.coopRegion = (this.P.last.region && D.regions[this.P.last.region]) ? this.P.last.region : regions[0].id;
       const r = D.regions[this.coopRegion], maxD = maxDifficulty(D, this.P, r);
-      const minD = minDifficulty(r); this.coopDiff = Math.max(minD, Math.min(this.coopDiff || 1, maxD));
+      const minD = minDifficulty(r, this.P); this.coopDiff = Math.max(minD, Math.min(this.coopDiff || 1, maxD));
       $('lobby-settings').innerHTML = `<label>${$t('Region')} <select id="lobby-region">${regions.filter((q) => regionUnlocked(D, this.P, q)).map((q) => `<option value="${q.id}"${q.id === this.coopRegion ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><div class="diff"><span>${$t('Difficulty')}</span><button class="btn round wide" id="lobby-dm10">−10</button><button class="btn round" id="lobby-dm">−</button><b>${this.coopDiff}</b><button class="btn round" id="lobby-dp">+</button><button class="btn round wide" id="lobby-dp10">+10</button></div><div class="ench-pick" id="lobby-ench"></div><label class="rogue-tog"><input type="checkbox" id="lobby-rogue"${this.coopRogue === true ? ' checked' : ''}><span>${$t('Roguelike level ups')}</span><small>${this.coopRogue === true ? $t('For every player') : $t('Off: levels only raise basic stats')}</small></label><label class="rogue-tog${nightOpen(D, this.P, r) ? '' : ' off'}"><input type="checkbox" id="lobby-night"${this.coopNightOn() ? ' checked' : ''}${nightOpen(D, this.P, r) ? '' : ' disabled'}><span>${$t('🌙 Night')}</span><small>${nightOpen(D, this.P, r) ? this.nightNote() : `${$t('Beat the wave {0} boss here first', (D.game.night || {}).from || 10)}`}</small></label>`;
       $('lobby-night').addEventListener('change', (e) => { this.coopNight = e.target.checked; G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); this.renderLobby(); });
       $('lobby-rogue').addEventListener('change', (e) => { this.coopRogue = e.target.checked; S.broadcastLobby(); this.renderLobby(); });
       this.renderEnchPicker($('lobby-ench'), this.coopDiff, this.coopEnch || {}, (v) => { this.coopEnch = v; S.broadcastLobby(); this.renderLobby(); });
-      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; { const q = D.regions[this.coopRegion]; this.coopDiff = Math.max(minDifficulty(q), Math.min(this.coopDiff, maxDifficulty(D, this.P, q))); } G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); });
+      $('lobby-region').addEventListener('change', (e) => { this.coopRegion = e.target.value; { const q = D.regions[this.coopRegion]; this.coopDiff = Math.max(minDifficulty(q, this.P), Math.min(this.coopDiff, maxDifficulty(D, this.P, q))); } G.previewRegion(this.coopRegion, this.coopNightOn()); S.broadcastLobby(); });
       $('lobby-dm').addEventListener('click', () => { this.coopDiff = Math.max(minD, this.coopDiff - 1); S.broadcastLobby(); });
       $('lobby-dp').addEventListener('click', () => { this.coopDiff = Math.min(maxD, this.coopDiff + 1); S.broadcastLobby(); });
       $('lobby-dm10').addEventListener('click', () => { this.coopDiff = Math.max(minD, this.coopDiff - 10); S.broadcastLobby(); });

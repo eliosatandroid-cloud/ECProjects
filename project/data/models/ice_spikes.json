@@ -1,0 +1,12 @@
+{
+  "id": "ice_spikes",
+  "note": "Ice that grew upwards.",
+  "parts": [
+    {"shape":"cone","pos":[0,0.8,0],"rot":[0,0,0],"radius":0.26,"height":1.7,"detail":5,"glow":0.18,"color":"#bfe4fa"},
+    {"shape":"cone","pos":[0.4,0.5,0.2],"rot":[5.2,30,-10.4],"radius":0.2,"height":1.1,"detail":5,"glow":0.18,"color":"#8fc4e8"},
+    {"shape":"cone","pos":[-0.36,0.575,0.14],"rot":[3.64,60,9.36],"radius":0.2,"height":1.25,"detail":5,"glow":0.18,"color":"#a4d4f2"},
+    {"shape":"cone","pos":[0.1,0.4,-0.4],"rot":[-10.4,90,-2.6],"radius":0.18,"height":0.9,"detail":5,"glow":0.18,"color":"#bfe4fa"},
+    {"shape":"cone","pos":[-0.25,0.3,-0.3],"rot":[-7.8,120,6.5],"radius":0.14,"height":0.7,"detail":5,"glow":0.18,"color":"#8fc4e8"},
+    {"shape":"ico","pos":[0,0.02,0],"radius":0.7,"detail":1,"scale":[1.1,0.25,1],"color":"#eef5fb"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ghost_ship",
+  "note": "The Admiral's ship. It comes when he calls.",
+  "parts": [
+    {"shape":"loft","pos":[0,0.2,0],"rings":[[0,1.6,0.3],[0.5,2.5,0.75],[1.1,3.0,0.95],[1.5,3.2,0.98]],"detail":12,"smooth":1,"facet":true,"color":"#3c5a5a"},
+    {"shape":"loft","pos":[0,1.6,0],"rings":[[0,3.1,0.92],[0.12,3.2,0.98]],"detail":12,"smooth":1,"facet":true,"color":"#2a4242"},
+    {"shape":"box","pos":[-2.3,2.1,0],"size":[1.4,0.9,1.7],"color":"#3c5a5a"},
+    {"shape":"box","pos":[-2.3,2.6,0],"size":[1.55,0.12,1.85],"color":"#2a4242"},
+    {"shape":"box","pos":[-3.02,2.15,-0.45],"size":[0.06,0.4,0.34],"glow":0.8,"color":"#7affde"},
+    {"shape":"box","pos":[-3.02,2.15,0.45],"size":[0.06,0.4,0.34],"glow":0.8,"color":"#7affde"},
+    {"shape":"tube","pos":[0,0,0],"points":[[2.7,1.7,0,0.1],[4.4,2.5,0,0.04]],"radius":0.08,"detail":5,"smooth":1,"color":"#2a4242"},
+    {"shape":"cylinder","pos":[1.2,3.8,0],"radiusTop":0.07,"radiusBottom":0.12,"height":4.4,"detail":6,"color":"#2a4242"},
+    {"shape":"cylinder","pos":[1.2,5.208,0],"rot":[90,0,0],"radiusTop":0.05,"radiusBottom":0.05,"height":2.6,"detail":5,"color":"#2a4242"},
+    {"shape":"cylinder","pos":[1.2,3.184,0],"rot":[90,0,0],"radiusTop":0.05,"radiusBottom":0.05,"height":3.0,"detail":5,"color":"#2a4242"},
+    {"shape":"sheet","pos":[1.2,1.6,0],"rows":[[[0,3.608,-1.2],[0.42,3.52,0],[0,3.608,1.2]],[[0.3,2.64,-1.3],[0.75,2.552,0],[0.3,2.64,1.3]],[[0.05,1.584,-1.4],[0.42,1.76,0],[0.05,1.584,1.4]]],"color":"#a8d8cc"},
+    {"shape":"cylinder","pos":[-0.7,4.2,0],"radiusTop":0.07,"radiusBottom":0.12,"height":5.2,"detail":6,"color":"#2a4242"},
+    {"shape":"cylinder","pos":[-0.7,5.864,0],"rot":[90,0,0],"radiusTop":0.05,"radiusBottom":0.05,"height":2.6,"detail":5,"color":"#2a4242"},
+    {"shape":"cylinder","pos":[-0.7,3.472,0],"rot":[90,0,0],"radiusTop":0.05,"radiusBottom":0.05,"height":3.0,"detail":5,"color":"#2a4242"},
+    {"shape":"sheet","pos":[-0.7,1.6,0],"rows":[[[0,4.264,-1.2],[0.42,4.16,0],[0,4.264,1.2]],[[0.3,3.12,-1.3],[0.75,3.016,0],[0.3,3.12,1.3]],[[0.05,1.872,-1.4],[0.42,2.08,0],[0.05,1.872,1.4]]],"color":"#a8d8cc"},
+    {"shape":"cylinder","pos":[-1.4,1.15,0.95],"rot":[90,0,0],"radiusTop":0.1,"radiusBottom":0.12,"height":0.5,"detail":7,"color":"#1c2a2a"},
+    {"shape":"cylinder","pos":[-0.6,1.15,0.95],"rot":[90,0,0],"radiusTop":0.1,"radiusBottom":0.12,"height":0.5,"detail":7,"color":"#1c2a2a"},
+    {"shape":"cylinder","pos":[0.2,1.15,0.95],"rot":[90,0,0],"radiusTop":0.1,"radiusBottom":0.12,"height":0.5,"detail":7,"color":"#1c2a2a"},
+    {"shape":"cylinder","pos":[1.0,1.15,0.95],"rot":[90,0,0],"radiusTop":0.1,"radiusBottom":0.12,"height":0.5,"detail":7,"color":"#1c2a2a"},
+    {"shape":"cylinder","pos":[1.8,1.15,0.95],"rot":[90,0,0],"radiusTop":0.1,"radiusBottom":0.12,"height":0.5,"detail":7,"color":"#1c2a2a"},
+    {"shape":"octa","pos":[-1.4,1.15,1.22],"radius":0.09,"glow":1,"color":"#aefff0"},
+    {"shape":"octa","pos":[-0.6,1.15,1.22],"radius":0.09,"glow":1,"color":"#aefff0"},
+    {"shape":"octa","pos":[0.2,1.15,1.22],"radius":0.09,"glow":1,"color":"#aefff0"},
+    {"shape":"octa","pos":[1.0,1.15,1.22],"radius":0.09,"glow":1,"color":"#aefff0"},
+    {"shape":"octa","pos":[1.8,1.15,1.22],"radius":0.09,"glow":1,"color":"#aefff0"}
+  ]
+}

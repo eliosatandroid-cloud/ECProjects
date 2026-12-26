@@ -69,7 +69,7 @@ export const foeMethods = {
       case 'ward': { let n = 0; for (const q of this.foesNear(e, S.radius || 5)) if (!(this.t < q.wardUntil)) n++; return n >= (S.least || 2) && (heroD < 14 || this.towerWithin(e.x, e.z, 11)) ? {} : null; }
       case 'jam': return S.one ? (() => { const q = this.foeAim(e, S.range || 8, 'tower'); return q && q.kind === 'tower' ? q : null; })() : this.towerWithin(e.x, e.z, S.radius || 6) ? {} : null;
       case 'blink': return (this.towerWithin(e.x, e.z, S.when || 5) || e.hp < e.maxHp * 0.6) ? this.blinkSpot(e, S.tiles || 4) : null;
-      default: return null;
+      default: return this.bossWants(e, S, h, heroD);
     }
   },
 
@@ -87,7 +87,7 @@ export const foeMethods = {
   foeSkills(e, dt, h, heroD) {
     const L = e.def.skills, K = e.sk || (e.sk = L.map((S) => (S.first === undefined ? (S.cooldown || 8) * 0.5 : S.first) * (0.7 + Math.random() * 0.6)));
     if (e.cast) { e.cast.t -= dt; e.moving = 0; const at = e.cast.at; if (at && at.x !== undefined) e.face = Math.atan2(at.z - e.z, at.x - e.x); if (e.cast.t <= 0) { const c = e.cast; e.cast = null; this.foeCast(e, c.S, c.at); } return true; }
-    if (e.whirl) return this.updateWhirl(e, dt);
+    if (e.whirl) return this.updateWhirl(e, dt); if (e.big) return this.updateBig(e, dt); // (v70: bosses.js)
     if (this.t < e.disruptUntil || !e.inside || e.carry) return false;
     for (let k = 0; k < L.length; k++) { K[k] -= dt; if (K[k] > 0) continue; const S = L[k], at = this.foeWants(e, S, h, heroD); if (!at) { K[k] = 0.4; continue; }
       K[k] = (S.cooldown || 8) * (0.9 + Math.random() * 0.2); e.windup = 0; e.cast = { S, at, t: S.windup === undefined ? 0.6 : S.windup };
@@ -129,7 +129,7 @@ export const foeMethods = {
         this.emit({ k: 'foeJam', ids: L.map((t) => t.id), time: S.time || 3, color: col }); if (S.one && L[0]) this.emit({ k: 'zap', pts: [[e.x, 1.6 * (e.scale || 1), e.z], [L[0].x, 1.8, L[0].z]], color: col }); else this.emit({ k: 'nova', x: e.x, z: e.z, r: S.radius || 6, color: col }); break;
       }
       case 'root': { const P = this.players.get(at.pid), h = P && P.hero; if (!h || h.dead || h.invuln > 0 || !inR(h, e, (S.range || 7) + 2)) break; const held = !this.swaying(h) && !(h.pure > this.t) && !this.immuneTo(P, ty); if (held) h.rootUntil = this.t + (S.time || 1.4); this.damageHero(P, this.foeDamage(e, S), ty, e.x, e.z, e); if (!held) break; this.emit({ k: 'foeRoot', pid: P.pid, x: h.x, z: h.z, time: S.time || 1.4, color: col }); break; }
-      default: break;
+      default: this.bossCast(e, S, at);
     }
   },
 

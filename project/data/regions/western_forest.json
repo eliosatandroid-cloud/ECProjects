@@ -7,7 +7,6 @@
   "description": "Old forest full of still, deep pools. Nothing can wade across them, but arrows and spells fly over just fine: build on the banks and shoot across.",
   "size": {
     "base": 76,
-    "perDifficulty": 4,
     "max": 116,
     "perPlayer": 10
   },

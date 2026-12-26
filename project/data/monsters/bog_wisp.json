@@ -1,0 +1,51 @@
+{
+  "id": "bog_wisp",
+  "name": "Bog Light",
+  "model": "monster_bog_wisp",
+  "scale": 1.1,
+  "radius": 0.35,
+  "hp": 30,
+  "traits": [
+    "ethereal"
+  ],
+  "speed": 2.7,
+  "armour": 0,
+  "fly": {
+    "height": 0.6,
+    "bob": 0.25
+  },
+  "focus": "mixed",
+  "aggro": 8,
+  "description": "Ethereal. Whoever follows it does not come back.",
+  "attack": {
+    "type": "projectile",
+    "damage": 8,
+    "range": 6.5,
+    "cooldown": 1.9,
+    "windup": 0.4,
+    "model": "proj_venom_spit",
+    "color": "#b8ff6a",
+    "speed": 9,
+    "sound": "cast",
+    "damageType": "poison"
+  },
+  "skills": [
+    {
+      "type": "blink",
+      "name": "Now here, now there",
+      "text": "Jumps up to 3 tiles further along its way when a tower is near.",
+      "cooldown": 7,
+      "first": 3,
+      "windup": 0.35,
+      "color": "#c8ff8a",
+      "tiles": 3,
+      "when": 5
+    }
+  ],
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 11,
+  "cost": 1.9
+}

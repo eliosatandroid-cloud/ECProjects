@@ -7,7 +7,6 @@
   "description": "You have pitched camp in a clearing deep in the dark woods. Monsters come out of the trees on all four sides. Guard the campfire.",
   "size": {
     "base": 76,
-    "perDifficulty": 4,
     "max": 116,
     "perPlayer": 10
   },

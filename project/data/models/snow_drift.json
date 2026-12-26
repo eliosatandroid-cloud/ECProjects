@@ -1,0 +1,8 @@
+{
+  "id": "snow_drift",
+  "note": "Blown snow (looks only).",
+  "parts": [
+    {"shape":"ico","pos":[0,0.0,0],"radius":0.75,"detail":1,"scale":[1.5,0.28,1],"soft":true,"color":"#f4f9fd"},
+    {"shape":"ico","pos":[0.6,0.0,0.35],"radius":0.45,"detail":1,"scale":[1.2,0.3,1],"soft":true,"color":"#e6eff7"}
+  ]
+}

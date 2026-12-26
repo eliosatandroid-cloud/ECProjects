@@ -20,7 +20,6 @@
   },
   "size": {
     "base": 80,
-    "perDifficulty": 4,
     "max": 120,
     "perPlayer": 10
   },
@@ -362,5 +361,9 @@
       "side": 2.6,
       "keep": 7
     }
+  },
+  "stoneDrop": {
+    "id": "stone_outlaws",
+    "chance": 0.5
   }
 }

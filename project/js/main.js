@@ -14,6 +14,7 @@ import { Minimap } from './minimap.js';
 import { Gamepads } from './gamepad.js';
 import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
+import { AutoSave } from './autosave.js';
 import * as Music from './music.js';
 import { iconText, setIconStyle } from './icon.js';
 import { $t, $x, useLang, andList, tips } from './lang.js';
@@ -73,7 +74,7 @@ class Game {
     window.addEventListener('resize', () => this.scene.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && this.mode === 'solo') this.pause(); });
     window.addEventListener('pagehide', () => saveProfile(this.profile));
-    this.setupInstall();
+    this.setupInstall(); this.autosave = new AutoSave(this); // v70
     this.last = performance.now();
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -194,7 +195,7 @@ class Game {
     if (!r || !regionUnlocked(this.data, this.profile, r)) return;
     const step = this.ui.setupStep();
     if (step) { this.ui.goSetup(step); return; }
-    difficulty = Math.max(minDifficulty(r), Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
+    difficulty = Math.max(minDifficulty(r, this.profile), Math.min(difficulty, maxDifficulty(this.data, this.profile, r)));
     this.profile.last = { region: regionId, difficulty };
     saveProfile(this.profile);
     this.lastRun = { region: regionId, difficulty, extraEnch, rogue, night };
@@ -328,8 +329,8 @@ class Game {
     const mine = (o.per && o.per[w.me] && o.per[w.me].gems) || o.gems || {};
     o.gems = mine;
     for (const [g, v] of Object.entries(mine)) P.gems[g] = (P.gems[g] || 0) + v;
-    // v12: the gold you did not spend comes home with you (pays for skill refunds, later the village)
-    { const left = Math.max(0, Math.floor(((w.P && w.P.run ? w.P.run.gold : w.run && w.run.gold) || 0) * ((this.data.game.refund || {}).keepGold ?? 1))); o.goldKept = left; P.gold = (P.gold || 0) + left; }
+    // v12: the gold you did not spend comes home with you. v70.1: only what is above the gold you started with (with its passives); never less than nothing
+    { const R = (w.P && w.P.run) || w.run || {}, left = Math.max(0, Math.floor(((R.gold || 0) - (R.gold0 || 0)) * ((this.data.game.refund || {}).keepGold ?? 1))); o.goldKept = left; o.gold0 = R.gold0 || 0; P.gold = (P.gold || 0) + left; }
     const found = (o.per && o.per[w.me] && o.per[w.me].items) || o.items || [];
     o.items = found; o.itemsGot = [];
     if (found.length) { const r = addItems(this.data, P, found, Math.max(1, Math.round((o.wave || 1) / 3 + (o.difficulty || 1) / 20 + 1)), o.difficulty || 1); o.itemsSold = r.sold.length; o.itemsGold = r.gold; o.itemsWait = r.got.filter((x) => x.over).length; o.itemsGot = r.got; } // v13; v42: with gems, by difficulty
@@ -337,10 +338,10 @@ class Game {
     if (o.reason === 'cleared') (P.conquered || (P.conquered = {}))[key] = (P.conquered[key] || 0) + 1; // every portal destroyed
     const record = o.wave > (P.best[key] || 0);
     if (record) P.best[key] = o.wave;
-    if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0)) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas
+    if ((o.bossWave || 0) > ((P.cleared || {})[key] || 0) && (o.difficulty || 1) >= minDifficulty(this.data.regions[o.region])) (P.cleared || (P.cleared = {}))[key] = o.bossWave; // v16: beaten boss waves open campaign areas (v71: not a test below the region's own lowest difficulty)
     if (o.region !== 'village') o.newSecret = shopNight(this.data, P, o); // v54: a day passes at home: the shopkeeper finds something new
     P.homeNight = !!o.night; P.totals.runs++; P.totals.kills += o.kills; P.totals.waves += o.wave; P.totals.bestWave = Math.max(P.totals.bestWave, o.wave);
-    saveProfile(P);
+    saveProfile(P); this.autosave.soon();
     let unlocked = '';
     { const R = this.data.regions[o.region]; if (R && !wasNight && nightOpen(this.data, P, R)) unlocked = $t('{0} can now be played at night!', R.name); }
     for (const r of Object.values(this.data.regions)) {

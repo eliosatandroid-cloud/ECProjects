@@ -5,7 +5,7 @@
   "name": "Haven",
   "music": "woods_loop.mid",
   "description": "Your home village. Walk to the mission board to pick a battle, the shopkeeper to buy and sell, the stash to share gear between your heroes, the wizard for news of his gem studies, and the tavern to hire a mercenary.",
-  "size": {"base": 68, "perDifficulty": 0, "max": 68, "perPlayer": 0},
+  "size": {"base": 68, "max": 68, "perPlayer": 0},
   "clearRadius": 0,
   "start": [0.096, 0.096],
   "ground": {"color": "#446f37", "color2": "#547f43", "edge": "#3d5430", "dirt": "#8a6a44", "path": "#7c6748", "stone": "#a59d8c", "stone2": "#807a6e"},

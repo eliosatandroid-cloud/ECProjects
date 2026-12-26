@@ -1,0 +1,87 @@
+{
+  "id": "puppeteer",
+  "name": "The Puppeteer",
+  "tier": "boss",
+  "model": "monster_puppeteer",
+  "scale": 1.55,
+  "radius": 0.8,
+  "hp": 2850,
+  "speed": 2,
+  "armour": 14,
+  "knockbackResist": 1,
+  "focus": "mixed",
+  "aggro": 12,
+  "description": "The city fell long ago. He has kept the show going ever since.",
+  "attack": {
+    "type": "projectile",
+    "damage": 26,
+    "range": 10,
+    "cooldown": 1.6,
+    "windup": 0.5,
+    "model": "proj_hex_orb",
+    "color": "#d07aff",
+    "speed": 11,
+    "sound": "cast",
+    "damageType": "arcane",
+    "scale": 1.3
+  },
+  "skills": [
+    {
+      "type": "puppet",
+      "name": "Tower on Strings",
+      "text": "Takes over your strongest tower within 13 m for 7 s: it shoots at heroes, and at other towers. It ends at once when he dies or the tower is cleansed.",
+      "cooldown": 13,
+      "first": 4,
+      "windup": 0.9,
+      "color": "#d07aff",
+      "range": 13,
+      "time": 7,
+      "every": 0.7,
+      "reach": 11,
+      "damage": 0.55,
+      "model": "proj_hex_orb",
+      "damageType": "arcane"
+    },
+    {
+      "type": "root",
+      "name": "Dance for Me",
+      "text": "Holds a hero within 9 m on strings for 1.6 s.",
+      "cooldown": 10,
+      "first": 7,
+      "windup": 0.6,
+      "color": "#f0e0ff",
+      "range": 9,
+      "time": 1.6,
+      "damage": 0.6
+    },
+    {
+      "type": "call",
+      "name": "The Next Act",
+      "text": "Brings 3 ghouls on stage (at most 6 at once).",
+      "cooldown": 15,
+      "first": 9,
+      "windup": 0.8,
+      "color": "#d07aff",
+      "who": "ghoul",
+      "count": 3,
+      "max": 6
+    },
+    {
+      "type": "hop",
+      "name": "Bow and Exit",
+      "text": "When a hero is within 3.4 m he skips back.",
+      "cooldown": 6,
+      "first": 1,
+      "windup": 0.08,
+      "color": "#e8d0ff",
+      "near": 3.4,
+      "force": 17
+    }
+  ],
+  "gold": [
+    100,
+    125
+  ],
+  "xp": 325,
+  "cost": 0
+}

@@ -1,0 +1,20 @@
+{
+  "id": "marsh_hut",
+  "note": "A witch's hut on stilts. 2 x 2 tiles.",
+  "lamp": {"color": "#ffcf6a", "r": 5, "power": 0.8, "flicker": 0.4, "offset": [1, 1]},
+  "parts": [
+    {"shape":"cylinder","pos":[-1.1,0.5,-1.0],"radiusTop":0.08,"radiusBottom":0.1,"height":1.1,"detail":5,"color":"#463729"},
+    {"shape":"cylinder","pos":[-1.1,0.5,1.0],"radiusTop":0.08,"radiusBottom":0.1,"height":1.1,"detail":5,"color":"#463729"},
+    {"shape":"cylinder","pos":[1.1,0.5,-1.0],"radiusTop":0.08,"radiusBottom":0.1,"height":1.1,"detail":5,"color":"#463729"},
+    {"shape":"cylinder","pos":[1.1,0.5,1.0],"radiusTop":0.08,"radiusBottom":0.1,"height":1.1,"detail":5,"color":"#463729"},
+    {"shape":"box","pos":[0,1.05,0],"size":[2.7,0.14,2.5],"color":"#6a553c"},
+    {"shape":"box","pos":[0,1.85,0],"size":[2.0,1.5,1.8],"color":"#5d4a38"},
+    {"shape":"box","pos":[1.01,1.7,0.1],"size":[0.06,1.1,0.6],"color":"#241c14"},
+    {"shape":"box","pos":[1.02,2.0,-0.6],"size":[0.05,0.4,0.36],"glow":0.5,"color":"#e8c85a"},
+    {"shape":"cone","pos":[0,3.05,0],"rot":[4,45,3],"radius":1.95,"height":1.1,"detail":4,"color":"#74663a"},
+    {"shape":"ico","pos":[-0.7,3.0,0.5],"radius":0.4,"detail":0,"scale":[1.2,0.4,1],"facet":true,"color":"#5a7238"},
+    {"shape":"box","pos":[1.6,0.5,0],"rot":[0,0,-38],"size":[0.9,0.08,0.8],"color":"#6a553c"},
+    {"shape":"cylinder","pos":[0.95,2.3,0.95],"radiusTop":0.02,"radiusBottom":0.02,"height":0.5,"detail":4,"color":"#5c6068"},
+    {"shape":"ico","pos":[0.95,2.0,0.95],"radius":0.11,"detail":0,"glow":1,"color":"#ffcf6a"}
+  ]
+}

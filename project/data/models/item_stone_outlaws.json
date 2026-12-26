@@ -1,0 +1,154 @@
+{
+ "id": "item_stone_outlaws",
+ "note": "v64: a mystic stone (tools/gen_mapstones.py).",
+ "parts": [
+  {
+   "name": "slab",
+   "shape": "cylinder",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.3,
+   "radiusBottom": 0.33,
+   "height": 0.1,
+   "detail": 7,
+   "color": "#8f7a68"
+  },
+  {
+   "name": "rim",
+   "shape": "cylinder",
+   "pos": [
+    -0.03,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "radiusTop": 0.34,
+   "radiusBottom": 0.33,
+   "height": 0.06,
+   "detail": 7,
+   "color": "#4a4650"
+  },
+  {
+   "name": "sign0",
+   "pos": [
+    0.055,
+    0.32,
+    0.02
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.36,
+    0.05
+   ],
+   "rot": [
+    -38,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign1",
+   "pos": [
+    0.055,
+    0.32,
+    -0.02
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.36,
+    0.05
+   ],
+   "rot": [
+    38,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign2",
+   "pos": [
+    0.055,
+    0.19999999999999998,
+    0.1
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.035,
+    0.15
+   ],
+   "rot": [
+    52,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign3",
+   "pos": [
+    0.055,
+    0.19999999999999998,
+    -0.1
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "box",
+   "size": [
+    0.03,
+    0.035,
+    0.15
+   ],
+   "rot": [
+    -52,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sign4",
+   "pos": [
+    0.055,
+    0.16499999999999998,
+    0.125
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "sphere",
+   "radius": 0.032,
+   "detail": 7
+  },
+  {
+   "name": "sign5",
+   "pos": [
+    0.055,
+    0.16499999999999998,
+    -0.125
+   ],
+   "color": "#ff8a4a",
+   "glow": 0.75,
+   "shape": "sphere",
+   "radius": 0.032,
+   "detail": 7
+  }
+ ]
+}

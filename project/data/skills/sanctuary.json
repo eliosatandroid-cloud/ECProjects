@@ -36,8 +36,9 @@
   "dazeTime": 0.8,
   "catchTime": 1.5,
   "fling": {
-    "at": 0.24,
-    "spin": 0.72,
+    "at": 0,
+    "spin": 0.7,
+    "time": 1.2,
     "radius": 3.6,
     "damage": 1.1,
     "seismic": 0.7,

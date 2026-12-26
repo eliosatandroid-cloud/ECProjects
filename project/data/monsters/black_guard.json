@@ -1,0 +1,47 @@
+{
+  "id": "black_guard",
+  "name": "Black Guard",
+  "model": "monster_black_guard",
+  "scale": 1.12,
+  "radius": 0.5,
+  "hp": 130,
+  "traits": [
+    "armoured"
+  ],
+  "speed": 2.3,
+  "armour": 26,
+  "knockbackResist": 0.5,
+  "focus": "mixed",
+  "aggro": 9,
+  "description": "The guard of the citadel. When he lowers the halberd, step aside.",
+  "attack": {
+    "type": "melee",
+    "damage": 21,
+    "range": 2.2,
+    "cooldown": 1.5,
+    "windup": 0.4,
+    "sound": "swing_heavy",
+    "color": "#ff8a7a",
+    "arc": 110
+  },
+  "skills": [
+    {
+      "type": "charge",
+      "name": "Charge",
+      "text": "Runs at a hero within 9 m and through them: 1.4 times his damage.",
+      "cooldown": 9,
+      "first": 3,
+      "windup": 0.7,
+      "color": "#ff5a4a",
+      "range": 9,
+      "speed": 13,
+      "damage": 1.4
+    }
+  ],
+  "gold": [
+    5,
+    8
+  ],
+  "xp": 22,
+  "cost": 4.2
+}

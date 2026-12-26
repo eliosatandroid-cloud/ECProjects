@@ -4,7 +4,7 @@
 import { NET_VERSION, RoomHost, joinRoom, directInvite, directReply } from './net.js';
 import { KIND, Changes, packRows, packMain, unpack, addSample, sampleAt } from './netpack.js';
 import { $t, $x, say, toEnglish } from './lang.js';
-import { weaponNeed } from './profile.js';
+import { minDifficulty, weaponNeed } from './profile.js';
 import { useStones } from './mapstones.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -123,7 +123,7 @@ export class HostSession {
   lobbyState() {
     const G = this.game, P = G.profile;
     return {
-      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: Math.max(G.ui.coopDiff, (G.data.regions[G.ui.coopRegion] || {}).minDifficulty || 1), rogue: G.ui.coopRogue === true, night: G.ui.coopNightOn(), max: this.maxPlayers,
+      t: 'lobby', code: this.code, region: G.ui.coopRegion, difficulty: Math.max(G.ui.coopDiff, minDifficulty(G.data.regions[G.ui.coopRegion], P)), rogue: G.ui.coopRogue === true, night: G.ui.coopNightOn(), max: this.maxPlayers,
       players: [{ pid: 'p1', name: P.name, classId: P.classId, ready: true, host: true }, ...[...this.links.values()].map((L) => ({ pid: L.pid, name: L.name, classId: L.classId, ready: L.ready }))],
     };
   }
@@ -200,7 +200,7 @@ export class HostSession {
     const S = L.sent, ws = w.waveState, r = { t: 'r' }; let any = false;
     const put = (k, v, sig = v) => { const q = JSON.stringify(sig); if (L.sec[k] !== q) { L.sec[k] = q; r[k] = v; any = true; } };
     const add = (k, v) => { if (v.length) { r[k] = v; any = true; } };
-    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0);
+    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0); if (w.doors && w.doors.length) put('dr', w.doors.map((d) => (d.open ? 1 : 0)).join(''));
     { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? toEnglish(ws.cur.pattern) : '', nx: ws.next ? { w: ws.next.wave, p: toEnglish(ws.next.pattern), b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
     put('bf', w.buff ? { n: toEnglish(w.buff.name), c: w.buff.color, u: r2(w.buff.until) } : null);
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? [h.aura, h.aura2].filter(Boolean).join() : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
@@ -353,7 +353,7 @@ export class ClientSession {
     if (r.kl !== undefined) w.kills = r.kl;
     if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: say(r.ws.cur) } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: say(r.ws.nx.p), boss: r.ws.nx.b } : null; }
     if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; g.dead = r.ga[i] === '2'; });
-    if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb;
+    if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb; if (r.dr) w.doors.forEach((d, i) => w.setDoor(d, r.dr[i] === '1', true));
     if (r.bf !== undefined) w.buff = r.bf ? { name: say(r.bf.n), color: r.bf.c, until: r.bf.u } : null;
     if (r.hs) {
       const seen = new Set();

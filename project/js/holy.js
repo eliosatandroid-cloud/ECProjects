@@ -187,7 +187,8 @@ export const holyMethods = {
   },
   crossHome(P, sk) {
     const h = P.hero, C = h.cross, back = C.slot === 'quiver' && !(P.out && P.out.mainHand), hold = C && C.mode === 'fly' ? this.flingHit(P, sk, C, Math.hypot(C.fx - h.x, C.fz - h.z)) : null; h.cross = null; h.act = null; this.armed(P, true, C.slot); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
-    const time = sk.catchTime || 0, fling = this.flingCross(P, sk, hold); h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
+    const fling = this.flingCross(P, sk, hold), time = (fling && sk.fling.time) || sk.catchTime || 0; // (v71: with the Wheel she does not catch it first, and is ready sooner)
+    h.catchUntil = this.t + time; h.act = time ? { skill: 'catch', t: 0, dur: time, slow: 1 } : null;
     this.emit({ k: 'crossHome', pid: P.pid, x: h.x, z: h.z, back, slot: C.slot, face: h.face, time, ...(fling ? { fling } : {}) });
   },
   /** v61: Wheel of Judgement: how hard she flings the cross round. The way it came is measured once, when it arrives (it flies at one speed, so a longer way is also a longer flight). */

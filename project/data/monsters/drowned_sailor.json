@@ -1,0 +1,45 @@
+{
+  "id": "drowned_sailor",
+  "name": "Drowned Sailor",
+  "model": "monster_drowned_sailor",
+  "scale": 1.05,
+  "radius": 0.45,
+  "hp": 70,
+  "traits": [
+    "sodden"
+  ],
+  "speed": 2.7,
+  "armour": 8,
+  "focus": "mixed",
+  "aggro": 7,
+  "description": "Went down with his ship. He would like some company.",
+  "attack": {
+    "type": "melee",
+    "damage": 14,
+    "range": 1.6,
+    "cooldown": 1.15,
+    "windup": 0.3,
+    "sound": "swing",
+    "color": "#aefff0"
+  },
+  "skills": [
+    {
+      "type": "root",
+      "name": "Cold Grip",
+      "text": "Kelp grabs a hero within 6 m and holds them for 1.2 s.",
+      "cooldown": 11,
+      "first": 4,
+      "windup": 0.5,
+      "color": "#7fd0b0",
+      "range": 6,
+      "time": 1.2,
+      "damage": 0.5
+    }
+  ],
+  "gold": [
+    3,
+    5
+  ],
+  "xp": 13,
+  "cost": 2.5
+}

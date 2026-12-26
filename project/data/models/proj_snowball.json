@@ -1,0 +1,7 @@
+{
+  "id": "proj_snowball",
+  "parts": [
+    {"shape":"ico","pos":[0,0,0],"radius":0.22,"detail":1,"color":"#f4f9ff"},
+    {"shape":"ico","pos":[0.08,0.06,0.05],"radius":0.12,"detail":1,"color":"#d8e8f6"}
+  ]
+}

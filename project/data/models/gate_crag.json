@@ -1,0 +1,9 @@
+{
+  "id": "gate_crag",
+  "note": "A cleft in the crags.",
+  "base": "gate_valley",
+  "recolor": {"#6a6470": "#7a7672", "#5e5864": "#66625e", "#756e7c": "#8a8682"},
+  "parts": [
+
+  ]
+}

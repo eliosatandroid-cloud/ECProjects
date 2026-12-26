@@ -1,0 +1,87 @@
+{
+  "id": "stormwing",
+  "name": "Stormwing",
+  "tier": "boss",
+  "model": "monster_stormwing",
+  "scale": 1.7,
+  "radius": 1.15,
+  "hp": 2500,
+  "speed": 2.7,
+  "armour": 12,
+  "fly": {
+    "height": 0.8,
+    "bob": 0.3
+  },
+  "knockbackResist": 1,
+  "focus": "mixed",
+  "aggro": 12,
+  "description": "The thunderbird of the crags. The storm is not following it: it IS the storm.",
+  "attack": {
+    "type": "melee",
+    "damage": 34,
+    "range": 2.7,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "sound": "swing_heavy",
+    "color": "#ffe98a",
+    "arc": 130,
+    "damageType": "lightning"
+  },
+  "skills": [
+    {
+      "type": "cage",
+      "name": "Cage of Lightning",
+      "text": "A ring of lightning closes round a hero in 3.6 s and strikes in the middle for 1.3 times its damage. Leave it through the green gap, which turns, or dodge through.",
+      "cooldown": 12,
+      "first": 4,
+      "windup": 0.6,
+      "color": "#9fc8ff",
+      "range": 16,
+      "radius": 6.5,
+      "inner": 1.6,
+      "time": 3.6,
+      "gap": 64,
+      "spin": 46,
+      "damage": 1.3,
+      "damageType": "lightning"
+    },
+    {
+      "type": "rain",
+      "name": "Thunderheads",
+      "text": "Marks a spot of 3 m within 13 m; 4 bolts strike it, each for 0.6 times its damage.",
+      "cooldown": 8,
+      "first": 6,
+      "windup": 0.9,
+      "color": "#ffe98a",
+      "range": 13,
+      "radius": 3,
+      "hits": 4,
+      "damage": 0.6,
+      "damageType": "lightning",
+      "model": "proj_rod",
+      "prefer": "tower"
+    },
+    {
+      "type": "volley",
+      "name": "Storm Feathers",
+      "text": "A fan of 7 feathers over 70 degrees, each for 0.6 times its damage.",
+      "cooldown": 7,
+      "first": 3,
+      "windup": 0.5,
+      "color": "#bcd8ff",
+      "range": 11,
+      "count": 7,
+      "arc": 70,
+      "damage": 0.6,
+      "speed": 16,
+      "model": "proj_frost_arrow",
+      "damageType": "lightning"
+    }
+  ],
+  "gold": [
+    90,
+    115
+  ],
+  "xp": 295,
+  "cost": 0
+}

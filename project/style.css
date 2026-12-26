@@ -623,8 +623,12 @@ body.village .vprompt.hidden { display: none; }
 .wmap .val { fill: url(#wm-val); } .wmap .val-l { fill: none; stroke: #7d7488; stroke-width: .4; } .wmap .val-s path { fill: none; stroke: #8a8298; stroke-width: .22; } .wmap .val-s .bt { stroke: #c8b8e8; stroke-width: .25; }
 .wmap .vd path { fill: none; stroke: #d0b4ff; stroke-width: .35; opacity: .8; } .wmap .vs path { fill: #a87af4; stroke: #3a2378; stroke-width: .12; }
 .wmap .art-br .dk { fill: #c9c2b0; stroke: #5e584c; stroke-width: .18; } .wmap .art-br .tw { fill: #a8a294; stroke: #4a453c; stroke-width: .14; }
-.wmap .fogbox { fill: url(#wm-fog); stroke: #8a7a5a; stroke-width: .3; stroke-dasharray: 1 .8; }
-.wmap .unc-title { font-size: 2.4px; fill: #5a4a2e; text-anchor: middle; font-weight: 700; } .wmap .unc-sub { font-size: 1.5px; fill: #6d5d3e; text-anchor: middle; }
+/* v70: the east */
+.wmap .shore { stroke: #ead9ae; stroke-width: 1.6; } .wmap .land-snow { fill: #eef2f4; opacity: .9; } .wmap .land-marsh { fill: #8d9a62; opacity: .85; } .wmap .land-crag { fill: #a39e98; opacity: .85; } .wmap .land-ruin { fill: #b9b196; opacity: .85; } .wmap .land-black { fill: #5c525a; opacity: .8; }
+.wmap .trw { fill: #dfe9ee; stroke: #6f8a92; stroke-width: .1; } .wmap .pass { fill: none; stroke: #c3cdd4; stroke-width: 1.3; stroke-linecap: round; opacity: .8; } .wmap .ca { fill: #6f8f4a; stroke: #3f5528; stroke-width: .08; } .wmap .du { fill: #f0dba6; stroke: #b08f55; stroke-width: .1; } .wmap .dd { fill: #d3b272; }
+.wmap .ob { fill: #a07c48; stroke: #5e4522; stroke-width: .08; } .wmap .wo { fill: #a8623a; stroke: #5c2f18; stroke-width: .12; } .wmap .po { fill: #4c6658; stroke: #364a3c; stroke-width: .16; } .wmap .trm { fill: #5f7440; stroke: #38472a; stroke-width: .1; } .wmap .re { fill: none; stroke: #56683a; stroke-width: .18; }
+.wmap .lh { fill: #f4efe4; stroke: #5a4a3a; stroke-width: .08; } .wmap .lr { fill: #c2473c; } .wmap .wk { fill: #6b5540; stroke: #3a2c1c; stroke-width: .1; } .wmap .pt { fill: none; stroke: #5d7a3a; stroke-width: .22; } .wmap .cg { fill: #7c7884; stroke: #45424c; stroke-width: .12; } .wmap .cd { fill: #5c5964; } .wmap .bo { fill: none; stroke: #ffe27a; stroke-width: .28; stroke-linejoin: round; }
+.wmap .ru { fill: #a29a88; stroke: #57503f; stroke-width: .12; } .wmap .rw { fill: #4a4438; } .wmap .art-black path { fill: #23202a; stroke: #0e0c12; stroke-width: .12; } .wmap .art-black .wi { fill: #ff7a3a; stroke: none; }
 .wmap .road { stroke: #9a8866; stroke-width: .45; stroke-dasharray: .9 .7; fill: none; } .wmap .road.open { stroke: #6b4a2b; stroke-width: .55; stroke-dasharray: none; } .wmap .road.soon { stroke: #a89a7c; opacity: .7; }
 .wmap .node { cursor: pointer; } .wmap .node .hit { fill: transparent; }
 .wmap .node .ring { fill: #fff; stroke: #1d2d50; stroke-width: .75; } .wmap .node .dot { fill: #1d2d50; }
@@ -902,3 +906,9 @@ body.photo #hud, body.photo #lv-pill, body.photo #overlay { display: none; } bod
 .inv-info .learn-row { flex-wrap: wrap; }
 .inv-info .learn-row .btn { flex: 1 1 42%; min-width: 0; white-space: normal; }
 .inv-info .learn-row > .muted { flex: 1 1 100%; }
+
+/* v70: the acts beside "World map", and saving to Drive by itself */
+.acts { display: flex; gap: 6px; } .acts .tab { font-size: 15px; padding: 5px 14px; }
+.gd-auto { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .gd-auto input { width: 20px; height: 20px; flex: none; margin-top: 1px; } .gd-auto small { display: block; }
+.cloud-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(10px + var(--safe-b, 0px)); transform: translateX(-50%); font: inherit; font-size: 14px; font-weight: 700; color: #ffe2a8; background: rgba(20, 22, 28, 0.92); border: 1px solid #c79a4a; border-radius: 18px; padding: 8px 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); max-width: 90vw; }
+.cloud-chip.ok { color: #9fe0a8; border-color: #4f8a5a; pointer-events: none; } .cloud-chip.wait { opacity: 0.75; } .cloud-chip.hidden { display: none; }

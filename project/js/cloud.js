@@ -1,12 +1,20 @@
 // v69: the saved game in the player's own Google Drive (Settings > Saved game). It is the same text as a save file (savefile.js), kept as one file in the
 // hidden folder that Drive gives this game (scope drive.appdata): the game can see nothing else there. No server of ours: the browser talks to Google.
 // The key to it is "cloud.google" (the Client ID) in data/game.json; empty = no Drive buttons. Errors are thrown as Error(<short name>), see WHY in ui.js.
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata', NAME = 'htm-save.txt', API = 'https://www.googleapis.com/', NOTE = 'towerdefense.cloud';
+const SCOPE = 'https://www.googleapis.com/auth/drive.appdata', NAME = 'htm-save.txt', API = 'https://www.googleapis.com/', NOTE = 'towerdefense.cloud', PASS = 'towerdefense.cloudpass';
 let script = null, token = '', until = 0;
+try { const q = JSON.parse(localStorage.getItem(PASS)); if (q && q.until > Date.now()) { token = q.token; until = q.until; } } catch (e) { /* none */ } // v70: the pass (it opens the game's own folder only) outlives a reload, for the hour that it is good
+const keepPass = () => { try { if (token) localStorage.setItem(PASS, JSON.stringify({ token, until })); else localStorage.removeItem(PASS); } catch (e) { /* no room */ } };
+export const hasPass = () => !!token && Date.now() < until;
 
 /** What this device knows about the save in Drive: { made (of the save it last put there or fetched), at }. */
 export const cloudNote = () => { try { return JSON.parse(localStorage.getItem(NOTE)) || {}; } catch (e) { return {}; } };
-export const setCloudNote = (made) => { try { localStorage.setItem(NOTE, JSON.stringify({ made, at: Date.now() })); } catch (e) { /* no room: it asks once more next time */ } };
+const write = (o) => { try { localStorage.setItem(NOTE, JSON.stringify(o)); } catch (e) { /* no room: it asks once more next time */ } };
+export const setCloudNote = (made) => write({ auto: cloudNote().auto, made, at: Date.now() });
+/** v70: what was saved last (autosave.js), and whether this device saves by itself. */
+export const noteSig = (sig, n) => write({ ...cloudNote(), sig, n });
+export const cloudAuto = () => !!cloudNote().auto;
+export const setCloudAuto = (on) => write({ ...cloudNote(), auto: !!on });
 
 /** Why Drive cannot be used here: '' (it can), 'offline-file' (Google signs in on websites only), 'in-app' (nor inside another app's browser). */
 export function cloudBlocked() {
@@ -22,7 +30,7 @@ export function loadGoogle() {
   return script;
 }
 
-/** Signs in (a window of Google's, at most once an hour) and keeps the pass in memory only. other: choose another account. */
+/** Signs in (a window of Google's, at most once an hour) and keeps the pass for that hour. other: choose another account. */
 export async function signIn(id, other) {
   if (other) token = '';
   if (token && Date.now() < until) return;
@@ -30,7 +38,7 @@ export async function signIn(id, other) {
   await new Promise((res, rej) => {
     O.initTokenClient({
       client_id: id, scope: SCOPE, prompt: other ? 'select_account' : '',
-      callback: (r) => { if (!r || r.error || !r.access_token) { rej(new Error(r && r.error === 'access_denied' ? 'denied' : 'sign-in')); return; } if (!O.hasGrantedAllScopes(r, SCOPE)) { rej(new Error('denied')); return; } token = r.access_token; until = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000; res(); },
+      callback: (r) => { if (!r || r.error || !r.access_token) { rej(new Error(r && r.error === 'access_denied' ? 'denied' : 'sign-in')); return; } if (!O.hasGrantedAllScopes(r, SCOPE)) { rej(new Error('denied')); return; } token = r.access_token; until = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000; keepPass(); res(); },
       error_callback: (e) => rej(new Error(e && e.type === 'popup_failed_to_open' ? 'popup' : e && e.type === 'popup_closed' ? 'closed' : 'sign-in')),
     }).requestAccessToken();
   });
@@ -42,10 +50,10 @@ async function call(path, opt = {}) {
     let r; try { r = await fetch(API + path, { ...opt, cache: 'no-store', signal: stop.signal, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + token } }); } catch (e) { throw new Error('offline'); }
     if (r.ok) { try { return await r.text(); } catch (e) { throw new Error('offline'); } }
     let why = ''; try { const e = (await r.json()).error; why = ((e.errors || [])[0] || {}).reason || e.status || ''; } catch (e) { /* no reason given */ }
-    if (r.status === 401) { token = ''; throw new Error('again'); }
+    if (r.status === 401) { token = ''; keepPass(); throw new Error('again'); }
     if (/storageQuota/i.test(why)) throw new Error('full');
     if (/accessNotConfigured|SERVICE_DISABLED/i.test(why)) throw new Error('api-off');
-    if (/insufficient/i.test(why)) { token = ''; throw new Error('denied'); }
+    if (/insufficient/i.test(why)) { token = ''; keepPass(); throw new Error('denied'); }
     throw new Error('google ' + r.status + (why ? ' ' + why : ''));
   } finally { clearTimeout(t); }
 }

@@ -1,0 +1,53 @@
+{
+  "id": "snow_yeti",
+  "name": "Snow Yeti",
+  "model": "monster_snow_yeti",
+  "scale": 1.25,
+  "radius": 0.75,
+  "hp": 150,
+  "traits": [
+    "frostborn"
+  ],
+  "speed": 2,
+  "armour": 8,
+  "knockbackResist": 0.6,
+  "focus": "mixed",
+  "aggro": 9,
+  "description": "Throws snowballs. They are not the friendly kind.",
+  "attack": {
+    "type": "melee",
+    "damage": 22,
+    "range": 2,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "sound": "swing_heavy",
+    "color": "#eaf6ff",
+    "arc": 130,
+    "damageType": "cold"
+  },
+  "skills": [
+    {
+      "type": "bomb",
+      "name": "Snowball",
+      "text": "Throws a snowball the size of a barrel up to 10 m: 1.8 m wide, for 0.8 times its damage.",
+      "cooldown": 7,
+      "first": 2.5,
+      "windup": 0.6,
+      "color": "#dff2ff",
+      "range": 10,
+      "radius": 1.8,
+      "damage": 0.8,
+      "speed": 11,
+      "model": "proj_snowball",
+      "scale": 1.9,
+      "damageType": "cold",
+      "prefer": "hero"
+    }
+  ],
+  "gold": [
+    6,
+    9
+  ],
+  "xp": 23,
+  "cost": 4.6
+}

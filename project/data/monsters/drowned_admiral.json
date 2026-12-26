@@ -1,0 +1,84 @@
+{
+  "id": "drowned_admiral",
+  "name": "The Drowned Admiral",
+  "tier": "boss",
+  "model": "monster_drowned_admiral",
+  "scale": 1.5,
+  "radius": 0.85,
+  "hp": 2450,
+  "traits": [
+    "sodden"
+  ],
+  "speed": 2.1,
+  "armour": 20,
+  "knockbackResist": 1,
+  "focus": "mixed",
+  "aggro": 10,
+  "description": "He never gave up his ship. She never gave up on him.",
+  "attack": {
+    "type": "melee",
+    "damage": 36,
+    "range": 2.7,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "sound": "swing_heavy",
+    "color": "#aefff0",
+    "arc": 140,
+    "anim": [
+      "brute_swing"
+    ]
+  },
+  "skills": [
+    {
+      "type": "broadside",
+      "name": "Broadside",
+      "text": "His ghost ship fires two rows of 7 cannonballs across the field, one after another, each 1.2 times his damage within 2 m. Red circles show where.",
+      "cooldown": 12,
+      "first": 5,
+      "windup": 0.8,
+      "color": "#7affde",
+      "range": 18,
+      "shots": 7,
+      "rows": 2,
+      "gap": 3.3,
+      "radius": 2,
+      "warn": 1.2,
+      "damage": 1.2,
+      "damageType": "seismic",
+      "model": "proj_bomb"
+    },
+    {
+      "type": "jam",
+      "name": "Fog Horn",
+      "text": "Towers within 8 m shoot 55% slower for 4 s.",
+      "cooldown": 14,
+      "first": 9,
+      "windup": 0.8,
+      "color": "#9fd8d0",
+      "radius": 8,
+      "slow": 0.55,
+      "time": 4
+    },
+    {
+      "type": "call",
+      "name": "All Hands on Deck",
+      "text": "Calls 3 of his crew (at most 6 at once).",
+      "cooldown": 16,
+      "first": 8,
+      "windup": 0.8,
+      "color": "#7affde",
+      "who": [
+        "drowned_sailor",
+        "drowned_gunner"
+      ],
+      "count": 3,
+      "max": 6
+    }
+  ],
+  "gold": [
+    85,
+    110
+  ],
+  "xp": 285,
+  "cost": 0
+}

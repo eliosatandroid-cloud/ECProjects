@@ -1,0 +1,9 @@
+{
+  "id": "tree_snow_tall",
+  "note": "A tall pine under snow.",
+  "base": "tree_pine_tall",
+  "recolor": {"#285f36": "#3f6c60", "#2c683a": "#8fb0b8", "#31703f": "#c8dce4", "#367944": "#dfeaf0", "#3a8248": "#f6fbfe"},
+  "parts": [
+
+  ]
+}

@@ -46,10 +46,10 @@ Title screen → **👥 Co-op**. There is no game server: the host's device runs
 ## How a run works
 
 * The **region** decides the map look, where the cavern starts (centre, corner, back of a beach ...), its gates and the **spawn patterns** (one side, pincer, corner rush, high tide, rotating pass, raid ...). Before every wave the gates that will open glow and arrows point at them.
-* **Big maps** (about 76–120 m across, 2× v3): room to run around and fight out in the field, not just at the cavern. The map grows with difficulty and by 10 m for every extra co-op player. Rocks and trees stand in **clumps that give cover**: monster shots and hero shots stop on them (tower shots fly over).
+* **Big maps** (about 76–120 m across, 2× v3): room to run around and fight out in the field, not just at the cavern. The map grows a little with difficulty (about 5 tiles of ground a level) and by 10 m for every extra co-op player. Rocks and trees stand in **clumps that give cover**: monster shots and hero shots stop on them (tower shots fly over).
 * **Minimap** (top right): the whole field turned like the camera, with towers, monsters (elites orange, bosses big red), heroes, the gates about to open and treasure caches (✦). Tap it to make it bigger. It can be turned off in Settings.
 * **Treasure caches:** a chest or two turns up somewhere on the map at the start and in most wave breaks. Walk up to one to open it: gold and often energy stones (in co-op the loot is the opener's).
-* The map grows with difficulty. Difficulty *n + 1* opens after reaching wave 10 on difficulty *n*; the next region opens after wave 10 in the previous one (Settings → "Unlock all" for testing).
+* The map grows a little with every difficulty. Difficulty *n + 1* opens after reaching wave 10 on difficulty *n*; the next region opens after wave 10 in the previous one (Settings → "Unlock all" for testing).
 * **Waves** come on a timer after a short build break; "Call wave" starts the next one at once for bonus gold. Every wave has more and tougher monsters; every 10th wave brings a boss (slam attack with a red warning circle).
 * Monsters drop **gold** (towers, gold upgrades) and **energy stones** (tower specials). Drops fly to the hero when close, or by themselves after a few seconds.
 * **Gems** (the permanent trees) only come from **enchanted monsters**: glowing, bigger, tougher monsters of one element (fire, cold, poison,
@@ -383,7 +383,7 @@ Everything here is optional (Settings, Display). With *Graphics: Classic* and *E
 
 - **Summoner** class: voodoo doll in the off hand (grants Summon Skeleton), Hex Bolt with an empty main hand, Effigy dodge.
 - **Minions**: summon skills (`type: "summon"`, a `minion` block) call minions that follow you, fight, and draw monsters; Legion / Endless Horde raise the cap (gated by summoning points spent). Poison spells: Venom Bolt, Plague Cloud, Hex of Rot.
-- **Gold** you don't spend in a battle is kept (title wallet). **Refunds** are per skill and cost gold (game.json `refund`).
+- **Gold** above your starting amount goes home after a battle (title wallet). **Refunds** are per skill and cost gold (game.json `refund`).
 - **Controller** support (js/gamepad.js), **settings tabs**, **north markers**, three skill buttons, aura button next to the attack icon, title suffix from your top tower tree.
 
 ## New in v11

@@ -1,0 +1,9 @@
+{
+  "id": "monster_hell_hound",
+  "note": "The hounds of the citadel.",
+  "base": "minion_wolf",
+  "recolor": {"#7fa6c6": "#2c2428", "#8fb6d6": "#3a2e32", "#a8c8e2": "#5a2a24", "#e8f6ff": "#ff6a2a", "#9cbcd8": "#463438"},
+  "parts": [
+
+  ]
+}
