@@ -188,8 +188,17 @@
     "life": 0.26
   },
   "cracks": {
-    "color": "#2c2230",
-    "life": 5
+    "color": "#0b080d",
+    "edge": "#4a3d46",
+    "alpha": 0.94,
+    "life": 5,
+    "open": 0.2,
+    "styles": [
+      { "name": "star", "arms": [7, 9], "length": [0.5, 1], "width": [0.07, 0.12], "step": [0.5, 0.75], "kink": [0.3, 0.7], "forks": 0.4 },
+      { "name": "bolts", "arms": [4, 5], "length": [0.75, 1.05], "width": [0.11, 0.17], "step": [0.5, 0.8], "kink": [0.4, 0.8], "forks": 0.75 },
+      { "name": "split", "arms": [5, 7], "length": [0.35, 1.05], "width": [0.08, 0.2], "step": [0.6, 1], "kink": [0.35, 0.75], "forks": 0.55 },
+      { "name": "shatter", "arms": [9, 12], "length": [0.3, 1], "width": [0.05, 0.1], "step": [0.45, 0.7], "kink": [0.25, 0.65], "forks": 0.3 }
+    ]
   },
   "auras": {
     "_note": "symbol: note or sparkle. The colour is the skill's own unless given here.",

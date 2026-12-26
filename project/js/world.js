@@ -458,6 +458,15 @@ export class World {
     }
   }
 
+  /** v68: where a fallen hero stands up again: somewhere round the cavern, on free ground on the side the gates (and the monsters) are on, never behind a fence. */
+  backSpot() {
+    const N = this.N, c = this.cavern, seen = new Uint8Array(N * N), q = this.gates.map((g) => g.j * N + g.i), ok = []; for (const k of q) seen[k] = 1;
+    for (let n = 0; n < q.length; n++) { const i = q[n] % N, j = (q[n] / N) | 0; for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = b * N + a; if (this.inGrid(a, b) && !seen[k] && (!this.solid(a, b) || this.cells[k] === TOWER)) { seen[k] = 1; q.push(k); } } } // (towers can be built all round: they do not count)
+    const at = (a, d) => [c.x + Math.cos(a) * d, c.z + Math.sin(a) * d], a0 = Math.random() * TAU;
+    for (let d = c.half + 1.2; !ok.length && d < c.half + 8; d += 1) for (let i = 0; i < 24; i++) { const p = at(a0 + (i / 24) * TAU, d), s = this.tileOf(p[0]), t = this.tileOf(p[1]); if (this.inGrid(s, t) && seen[t * N + s] && !this.solid(s, t)) ok.push(p); }
+    return ok.length ? ok[(Math.random() * ok.length) | 0] : at(c.face || 0, c.half + 1.2);
+  }
+
   /** Tiles a hero can walk to from where the heroes are (or from in front of the defended spot): 1 = reachable. */
   heroReach() {
     const N = this.N, out = new Uint8Array(N * N), q = [];
@@ -831,8 +840,7 @@ export class World {
       if (this.coop) { // co-op: back at the cavern after a while
         h.respawn -= dt;
         if (h.respawn <= 0) {
-          const c = this.cavern, a = Math.random() * TAU;
-          h.dead = false; h.hp = h.maxHp; h.invuln = 2.5; h.x = c.x + Math.cos(a) * (c.half + 1.2); h.z = c.z + Math.sin(a) * (c.half + 1.2);
+          h.dead = false; h.hp = h.maxHp; h.invuln = 2.5; [h.x, h.z] = this.backSpot();
           this.collide(h, false);
           this.emit({ k: 'respawn', pid: P.pid, x: h.x, z: h.z });
         }
@@ -1209,7 +1217,7 @@ export class World {
       if (m.witch && this.witchMove(m, h, dh, tg, dt)) continue; // v60
       let dx = 0, dz = 0;
       if (m.merc && !tg && m.abCd <= 0 && m.ability && m.ability.type === 'heal') this.mercAbility(m, null);
-      if (dh > 30 && !h.dead && !(m.merc && P.mercStance === 'defend')) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; } // far behind: catch up at once
+      if (dh > 30 && !h.dead && !(m.merc && P.mercStance === 'defend')) { m.x = h.x - Math.cos(h.face) * 1.5; m.z = h.z - Math.sin(h.face) * 1.5; if (!m.fly && this.solid(this.tileOf(m.x), this.tileOf(m.z))) { m.x = h.x; m.z = h.z; } } // far behind: catch up at once (v68: not into a fence)
       if (m.ranged && !m.fly) {
         // v17, as in the original game: stay close to the hero, back away from monsters that come up to it, and step
         // closer only when the target is out of reach; it keeps shooting while it moves

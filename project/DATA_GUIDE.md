@@ -612,6 +612,11 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v68 additions
+
+* **Cracks in the ground**: `cracks` in `data/fx.json`. `color`, `edge` (the lighter side of a crack), `alpha`, `life` (seconds), `open` (seconds until the tips are reached), and `styles`: each time one is picked at random. A style has `arms` (how many), `length` (as a part of the reach), `width` (as a part of the reach), `step` (how long a straight piece is, metres), `kink` (how sharply it turns) and `forks` (0..1, how often it splits); two numbers mean "somewhere between". Add or change styles freely. The drawing is `js/cracks.js`: the shape is worked out once, all cracks together are one draw call.
+* **Coming back in co-op**: `backSpot` in `js/world.js`: round the cavern, only on ground that the gates of the map lead to (towers in the way do not count).
+
 ## v67 additions
 
 * **Gems for waves**: `enchanted.waveReward` in `data/game.json` now counts for every cleared wave, for every player. Each enchanted monster drops its own gem (`enchanted.gems`) besides.

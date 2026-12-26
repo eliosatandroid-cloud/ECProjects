@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v67
+Heroes, Towers, Monsters (HTM) v68
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -388,3 +388,10 @@ New in v67, Mystic Stones:
   Fuller feet and new heels (Nun, Summoner, Beastmaster, BattleWitch); smooth silver hair for the BattleWitch.
   Both co-op players need v67.
   Everything in detail: project/DATA_GUIDE.md, "v67 additions".
+
+New in v68, Broken Ground:
+  Shockwaves split the ground: black, forked cracks from the middle outwards, different every time.
+  Colours, how long they stay and the styles: project/data/fx.json, "cracks", then node tools/build.js.
+  They need Settings > Effects: Full, like the old ones.
+  Co-op: a fallen hero no longer comes back behind the fence in Defend the Village. Both players need v68.
+  Everything in detail: project/DATA_GUIDE.md, "v68 additions".

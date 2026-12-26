@@ -540,7 +540,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.67.0",
+  "version": "0.68.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -639,6 +639,15 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.68.0",
+      "title": "Broken Ground",
+      "notes": [
+        "Shockwaves now split the ground: black, forked cracks run out from the middle like lightning, and no two are the same.",
+        "Ground Slam tears its cracks forwards, along the line of the blow.",
+        "Co-op: a fallen hero no longer comes back behind the fence in Defend the Village."
+      ]
+    },
     {
       "version": "0.67.0",
       "title": "Mystic Stones",

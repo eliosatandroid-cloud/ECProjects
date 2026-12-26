@@ -7,9 +7,10 @@
 import { program } from './gl/program.js';
 import { hexToRgb } from './gl/math.js';
 import { GROUNDS } from './prestigefx.js';
+import { CrackLayer } from './cracks.js';
 
 const TAU = Math.PI * 2, MAX = 1500, F = 13, R = Math.random;
-const S = { line: 0, star: 1, slash: 2, bubble: 3, burst: 4, note: 5, scorch: 6, shard: 7, circle: 8, plus: 9, cracks: 10, dot: 11, frost: 12, flake: 13, wave: 14, dust: 15 };
+const S = { line: 0, star: 1, slash: 2, bubble: 3, burst: 4, note: 5, scorch: 6, shard: 7, circle: 8, plus: 9, dot: 11, frost: 12, flake: 13, wave: 14, dust: 15 };
 const rnd = (a, b) => a + R() * (b - a), pick = (v) => (Array.isArray(v) ? rnd(v[0], v[1]) : v);
 
 const VS = `
@@ -48,7 +49,6 @@ void main(){
     for(int i=0;i<2;i++){ float o=float(i)*3.14159; for(int j=0;j<3;j++){ float b=o+float(j)*2.0944; d=min(d,max(abs(dot(p,vec2(cos(b),sin(b)))-0.37)-0.010,r-0.74)); } }
     a=edge(d,0.018)+ (1.0-smoothstep(0.55,0.98,r))*0.05; }
   else if (s<9.5) { vec2 q=abs(p); float d=max(min(q.x,q.y)-0.26,max(q.x,q.y)-0.82); a=edge(d-0.12,0.05); col=mix(col*0.35,mix(col,vec3(1.0),0.35),edge(d,0.05)); }
-  else if (s<10.5) { float an=atan(p.y,p.x)/6.28318*9.0; float zz=r*6.0+h(vec2(floor(an+0.5),x.y+3.0))*4.0; an+=(abs(fract(zz)-0.5)-0.25)*0.9*(0.4+r); float id=floor(an+0.5), L=0.5+0.5*h(vec2(id,x.y)); a=edge(abs(an-id)*r*0.7-0.050*(1.0-r/L),0.02)*step(r,L); }
   else if (s<11.5) { a=edge(r-0.55,0.25); col=mix(vec3(1.0),col,smoothstep(0.0,0.5,r)); a=max(a,(1.0-smoothstep(0.3,1.0,r))*0.35); }
   else if (s>12.5&&s<13.5) { // a snowflake: one arm, folded six ways
     float an=mod(atan(p.y,p.x)+0.5236,1.0472)-0.5236; vec2 q=abs(vec2(cos(an),sin(an))*r); float d=max(q.y-0.055,q.x-0.92);
@@ -66,15 +66,15 @@ void main(){
 
 export class FxLayer {
   constructor(scene) {
-    this.s = scene; this.on = false; this.L = []; this.data = new Float32Array(MAX * 6 * F); this.n = 0;
+    this.s = scene; this.on = false; this.L = []; this.data = new Float32Array(MAX * 6 * F); this.n = 0; this.cracks = new CrackLayer(scene);
   }
 
   setOn(on) {
     const gl = this.s.r.gl;
-    if (on && !this.prog) { this.prog = program(gl, VS, FS, ['a_pos', 'a_uv', 'a_col', 'a_x']); this.buf = gl.createBuffer(); }
+    if (on && !this.prog) { this.prog = program(gl, VS, FS, ['a_pos', 'a_uv', 'a_col', 'a_x']); this.buf = gl.createBuffer(); this.cracks.start(gl); }
     this.on = on; this.clear();
   }
-  clear() { this.L.length = 0; this.dustN = new Map(); this.dustAll = 0; this.marks = new Map(); this.circles = []; }
+  clear() { this.L.length = 0; this.dustN = new Map(); this.dustAll = 0; this.marks = new Map(); this.circles = []; this.cracks.clear(); }
   get cfg() { return this.s.data.fx || {}; }
 
   /** o: s (shape), x y z, vx vy vz, g (gravity), drag, s0 s1 (size from, to), h (height / width), c, a, add, dur, delay, rot, vr, mode: undefined (faces you) | 'up' (stands) | 'flat', grow, flick */
@@ -111,7 +111,7 @@ export class FxLayer {
     else if (st === 'fire') { this.sparkRing(e.x, e.z, r, c); this.embers(e.x, e.z, r * 0.8, this.cfg.fire.embers * 2, this.cfg.fire.rise); }
     else if (st === 'poison') { this.add({ s: S.wave, mode: 'flat', x: e.x, y: 0.12, z: e.z, s0: 0.4, s1: r * 1.05, c, dur: 0.6, hold: 1 }); for (let i = 0; i < 22; i++) { const q = R() * TAU, u = Math.sqrt(R()) * r; if (!this.few) this.bubble(e.x + Math.cos(q) * u, e.z + Math.sin(q) * u, 0.3); } }
     else if (st === 'claw') { const n = 3, a = ((e.arc || 120) * Math.PI) / 180, hv = this.s.heroViews && this.s.heroViews.get(e.pid || (this.s.world && this.s.world.me)), sw = hv && hv.act && hv.act.anim.sweep, dir = sw === 2 ? 1 : sw || (sk && sk.fxSweep) || (R() < 0.5 ? 1 : -1); if (sw && !e.ring) this.rake(e, r, a, c, sw, (sk && sk.fxDelay) || 0); else if (e.ring) for (let i = 0; i < n; i++) this.slash(e.x, e.z, R() * TAU, r * (1 - i * 0.2), Math.PI * 1.6, c, 0.7 + i * 0.25, dir); else for (let i = 0; i < n; i++) this.slash(e.x, e.z, e.face, (r + 0.25) * (1 - i * 0.19), a * (1 - i * 0.08), c, 1.12 - i * 0.2, dir, (sk && sk.fxDelay) || 0, 0.5); } // v29: three blades, three cuts
-    else if (st === 'cracks') this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: r, c: hexToRgb(this.cfg.cracks.color), a: 0.85, dur: this.cfg.cracks.life, rot: R() * TAU, slow: 1 });
+    else if (st === 'cracks') this.cracks.add({ x: e.x, z: e.z, r });
     else if (e.ring) { this.slash(e.x, e.z, R() * TAU, r, Math.PI * 1.7, c); this.slash(e.x, e.z, R() * TAU, r * 0.8, Math.PI * 1.3, c, 0.6); }
     else this.slash(e.x, e.z, e.face, r + 0.25, ((e.arc || 120) * Math.PI) / 180, c, 0.95, sk && sk.fxSweep, sk && sk.fxDelay);
   }
@@ -179,17 +179,16 @@ export class FxLayer {
         }
         break;
       }
-      case 'slamWave': { // v37: Slam: cracks open one after another along the line, splinters of rock stand up at their edges
-        const c = Math.cos(e.face), s = Math.sin(e.face), n = Math.max(3, Math.round(e.len / 1.05));
+      case 'slamWave': { // v37: Slam: cracks run out along the line, splinters of rock stand up at their edges
+        const c = Math.cos(e.face), s = Math.sin(e.face), n = Math.max(3, Math.round(e.len / 1.05)); this.cracks.add({ x: e.x, z: e.z, r: e.len, dur: C.cracks.life * 0.8, open: Math.max(0.12, e.dur), fan: { face: e.face, len: e.len, w0: e.w0, w1: e.w1 } });
         for (let i = 0; i < n; i++) {
           const f = (i + 0.35) / n, d = f * e.len, wd = e.w0 + (e.w1 - e.w0) * f, late = f * e.dur;
-          this.add({ s: S.cracks, mode: 'flat', x: e.x + c * d, y: 0.075 + i * 0.002, z: e.z + s * d, s0: wd * 0.62 + 0.25, c: hexToRgb(C.cracks.color), a: 0.85, dur: C.cracks.life * 0.8, rot: R() * TAU, slow: 1, delay: late });
           for (let j = 0; j < 4; j++) { if (this.few) continue; const o = (j % 2 ? 1 : -1) * wd * rnd(0.12, 0.5), k = rnd(0.45, 0.95) * (0.7 + 0.5 * f); this.add({ s: S.shard, mode: 'up', x: e.x + c * (d + rnd(-0.4, 0.4)) - s * o, z: e.z + s * (d + rnd(-0.4, 0.4)) + c * o, y: 0, s0: k * 0.36, h: 1.7, c: j % 3 ? [0.5, 0.45, 0.4] : [0.66, 0.58, 0.48], dur: rnd(0.45, 0.8), delay: late, rot: rnd(-0.5, 0.5), grow: 1 }); }
         }
         break;
       }
       case 'overdrive': { const c = hexToRgb(e.color); this.sparkRing(e.x, e.z, e.r, c); for (const id of e.ids) { const t = this.s.world.towers.get(id); if (t) for (let i = 0; i < 9; i++) { const q = R() * TAU; this.sparkle(t.x + Math.cos(q) * 0.9, rnd(0.2, 2), t.z + Math.sin(q) * 0.9, c, 0.24, 0.8, 1.7, 0.15 + rnd(0, 0.3)); } } break; }
-      case 'slam': this.add({ s: S.cracks, mode: 'flat', x: e.x, y: 0.075, z: e.z, s0: e.r, c: hexToRgb(C.cracks.color), a: 0.85, dur: C.cracks.life, rot: R() * TAU, slow: 1 }); break;
+      case 'slam': this.cracks.add({ x: e.x, z: e.z, r: e.r }); break;
       case 'hit': if (e.crit && !e.dot) this.add({ s: S.burst, x: e.x, y: 1.15, z: e.z, s0: C.crit.size * (0.8 + 0.25 * Math.min(3, e.crit)), pop: 1, c: e.crit > 1 ? [1, 0.5, 0.2] : hexToRgb(C.crit.color), dur: C.crit.life, rot: R() * 6 }); break;
       case 'build': case 'upgrade': case 'special': for (let i = 0; i < 12; i++) { const q = R() * TAU; this.sparkle(e.x + Math.cos(q) * 0.9, rnd(0.2, 1.8), e.z + Math.sin(q) * 0.9, [1, 0.9, 0.55], 0.22, 0.7, 1.2, rnd(0, 0.25)); } break;
       case 'cacheOpen': for (let i = 0; i < 16; i++) { const q = R() * TAU; this.sparkle(e.x + Math.cos(q) * 0.4, 0.8, e.z + Math.sin(q) * 0.4, [1, 0.85, 0.4], 0.3, 0.9, rnd(1, 3)); } break;
@@ -199,7 +198,7 @@ export class FxLayer {
   healed(x, z, a, b) { const f = this.cfg.heal; for (let i = 0; i < f.target; i++) { const q = R() * TAU; this.sparkle(x + Math.cos(q) * 0.5, rnd(0.2, 1), z + Math.sin(q) * 0.5, i % 2 ? a : b, f.size * 0.8, 0.8, rnd(1, 2), rnd(0, 0.3)); } this.add({ s: S.plus, x: x + rnd(-0.3, 0.3), y: 1.3, z, vy: 1.1, s0: 0.17, c: a, dur: 0.8 }); }
 
   update(dt) {
-    if (!this.on || !(dt > 0)) return;
+    if (!this.on || !(dt > 0)) return; this.cracks.update(dt);
     const w = this.s.world, C = this.cfg, sc = this.s; if (!w || !C.trails) return;
     // projectiles: lines of air
     for (const p of w.projs) {
@@ -223,7 +222,7 @@ export class FxLayer {
         if (g.kind === 'poison') this.bubble(x, z, sc.r.comic ? rnd(0.5, 0.9) : 0.12); else if (g.kind === 'frost') { if (R() < 0.35) this.shards(x, z, 0.1, 1, C.frost.height * 0.6, 0.5); else this.sparkle(x, 0.2, z, hexToRgb(C.frost.color2), 0.18, 0.8, 0.5); } else if (g.kind === 'quake') { if (R() < 0.25) this.add({ s: S.shard, mode: 'up', x, z, y: 0, s0: rnd(0.08, 0.16), h: 2.4, c: [0.66, 0.52, 0.38], dur: 0.5, rot: rnd(-0.5, 0.5), grow: 1 }); } else this.embers(x, z, 0.1, 1, C.fire.rise);
       }
       const mk = `${g.x.toFixed(1)},${g.z.toFixed(1)},${g.dur}`; // by place, not by object: a co-op guest gets new objects now and then
-      if (!((this.marks.get(mk) || 0) > sc.time)) { this.marks.set(mk, sc.time + g.dur - g.t + 0.1); if (this.marks.size > 200) for (const [q, t] of this.marks) if (t < sc.time) this.marks.delete(q); if (g.kind !== 'poison') this.add({ s: g.kind === 'frost' ? S.frost : g.kind === 'quake' ? S.cracks : S.scorch, mode: 'flat', x: g.x, y: 0.07, z: g.z, s0: g.r, c: g.kind === 'frost' ? hexToRgb(C.frost.color) : g.kind === 'quake' ? hexToRgb(C.cracks.color) : [0.07, 0.045, 0.05], a: 0.6, dur: g.dur + 1.5, rot: R() * 6, slow: 1 }); }
+      if (!((this.marks.get(mk) || 0) > sc.time)) { this.marks.set(mk, sc.time + g.dur - g.t + 0.1); if (this.marks.size > 200) for (const [q, t] of this.marks) if (t < sc.time) this.marks.delete(q); if (g.kind === 'quake') this.cracks.add({ x: g.x, z: g.z, r: g.r, dur: g.dur + 1.5 }); else if (g.kind !== 'poison') this.add({ s: g.kind === 'frost' ? S.frost : S.scorch, mode: 'flat', x: g.x, y: 0.07, z: g.z, s0: g.r, c: g.kind === 'frost' ? hexToRgb(C.frost.color) : [0.07, 0.045, 0.05], a: 0.6, dur: g.dur + 1.5, rot: R() * 6, slow: 1 }); }
     }
     // burning and poisoned monsters
     for (const v of sc.enemyViews.values()) { if (v.burning && R() < dt * 5) this.embers(v.x, v.z, 0.3, 1, 1.8); if (v.poisoned && R() < dt * 2.5) this.bubble(v.x + rnd(-0.3, 0.3), v.z + rnd(-0.3, 0.3), 0.8); }
@@ -265,7 +264,7 @@ export class FxLayer {
 
   /** Build this frame's shapes and draw them all. */
   draw() {
-    if (!this.on || !this.prog) return;
+    if (!this.on || !this.prog) return; this.cracks.draw();
     const r = this.s.r, V = r.view, gl = r.gl, X = [V[0], V[4], V[8]], Y = [V[1], V[5], V[9]], E = [V[2], V[6], V[10]]; this.n = 0;
     for (const [x, z, s, c, a = 0.8] of this.circles || []) this.flat({ x, y: 0.09, z, c, s: S.circle, seed: 0, add: 0.5, rot: this.at * 0.5 }, s, a, 0);
     for (const o of this.L) if (o.mode === 'flat' && o.t > 0) { const k = o.t / o.dur, s = o.s1 === undefined ? o.s0 * (o.slow ? Math.min(1, 0.55 + o.t * 4) : 1) : o.s0 + (o.s1 - o.s0) * (1 - (1 - k) * (1 - k)); this.flat(o, s, o.a * (o.slow ? Math.min(1, (1 - k) * 2.2) : o.hold ? Math.min(1, (1 - k) * 2) : 1 - k), k); }
