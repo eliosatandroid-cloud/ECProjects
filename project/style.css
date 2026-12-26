@@ -912,3 +912,11 @@ body.photo #hud, body.photo #lv-pill, body.photo #overlay { display: none; } bod
 .gd-auto { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .gd-auto input { width: 20px; height: 20px; flex: none; margin-top: 1px; } .gd-auto small { display: block; }
 .cloud-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(10px + var(--safe-b, 0px)); transform: translateX(-50%); font: inherit; font-size: 14px; font-weight: 700; color: #ffe2a8; background: rgba(20, 22, 28, 0.92); border: 1px solid #c79a4a; border-radius: 18px; padding: 8px 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); max-width: 90vw; }
 .cloud-chip.ok { color: #9fe0a8; border-color: #4f8a5a; pointer-events: none; } .cloud-chip.wait { opacity: 0.75; } .cloud-chip.hidden { display: none; }
+
+/* v73: the orders for the powder cart */
+.cav.tap { cursor: pointer; pointer-events: auto; } .cav.tap .cav-label::after { content: ' ▸'; color: #ffcf5a; }
+.panel.cartp { width: 206px; bottom: auto; max-height: calc(100% - 72px - var(--safe-t) - var(--safe-b)); padding: 8px 10px; gap: 5px; background: rgba(var(--pan, 20, 24, 33), 0.9); } .panel.cartp > * { flex-shrink: 0; } .panel.cartp .muted { font-size: 12px; line-height: 1.25; } .panel.cartp h3 { font-size: 16px; }
+body.panel-cart .side-btns { right: calc(224px + var(--safe-r)); }
+.cart-pad { display: grid; grid-template-columns: repeat(3, 54px); grid-auto-rows: 40px; gap: 4px; justify-content: center; margin: 2px 0; }
+.cart-go { display: flex; align-items: center; justify-content: center; font-size: 19px; padding: 0; min-width: 0; min-height: 0; } .cart-go svg { width: 25px; height: 25px; fill: currentColor; }
+.cart-go.on { outline: 2px solid #ffcf5a; outline-offset: -2px; color: #ffe08a; } .big-fire { width: 100%; margin-top: 2px; padding: 8px; } .big-fire[data-poor] { opacity: 0.55; }

@@ -31,7 +31,7 @@ export class Lights {
     };
     for (const p of w.props) add(p.model, p.x, p.z, p.scale || 1, (-(p.rot || 0) * Math.PI) / 180);
     for (const g of w.gates) if (!g.dead) add((w.region.gateModels && w.region.gateModels[g.id]) || w.region.gateModel || 'portal', g.x, g.z);
-    for (const c of w.village ? [] : w.caverns) add(c.model, c.x, c.z); if (w.tomb) add(w.tomb.open ? 'tomb_open' : 'tomb_closed', w.tomb.x, w.tomb.z);
+    for (const c of w.village || w.cart ? [] : w.caverns) add(c.model, c.x, c.z); if (w.chest) add('royal_chest', w.chest.x, w.chest.z); if (w.tomb) add(w.tomb.open ? 'tomb_open' : 'tomb_closed', w.tomb.x, w.tomb.z);
     this.next = 0;
   }
 
@@ -87,6 +87,7 @@ export class Lights {
       const spec = s.lib.resolve(v.t.def.model), L = (spec && spec.lamp) || D.tower; if (!L) continue;
       put(v.t.x, v.t.z, (L.r || 3.4) + Math.min(1.5, (v.t.evo || 0) * 0.05) + v.recoil, this.lampC(L, v.t.def.color), (0.75 + v.recoil * 0.8) * (L.flicker ? wob * wob : 1) * v.built);
     }
+    if (w.cart && !w.cart.gone && near(w.cavern.x, w.cavern.z)) put(w.cavern.x, w.cavern.z, w.cart.fuse ? 9 : 7, col('#ffb45e'), 0.95 * wob); // v73
     const S = D.shot || {}; for (const p of w.projs) { // arrows and stones give no light, spells do
       if (p.shines === undefined) p.shines = shines(p); if (!p.shines || !near(p.x, p.z)) continue;
       put(p.x, p.z, (S.r || 3) * (1 + Math.min(1, (p.scale || 1) - 1) * 0.5), col(p.color, '#ffd9a0'), S.power || 1);

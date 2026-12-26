@@ -4,8 +4,8 @@
   "campaign": 20,
   "name": "The Black Citadel",
   "minDifficulty": 68,
-  "music": "echoes_loop.mid",
-  "description": "The last fortress of the Eastlands. Two black walls cross its courtyard, and the great gates in them open and shut in turns, so the way is never the same for long. Behind the furthest one sits the king.",
+  "music": "battlefield_loop.mid",
+  "description": "The last fortress of the Eastlands. You bring a cart full of powder to its walls. Break the main gate, guide the cart through the courtyards, and blow open the treasure of the king. Four watchtowers call the guard: tear them down, and fewer come.",
   "map": {
     "x": 88,
     "y": 15.2,
@@ -19,29 +19,47 @@
     "wave": 10
   },
   "size": {
-    "base": 92,
-    "max": 122,
+    "base": 94,
+    "max": 124,
     "perPlayer": 8
   },
   "clearRadius": 3,
   "start": [
     0,
-    0.76
+    0.78
   ],
   "defend": {
-    "model": "war_camp",
-    "name": "War camp",
-    "short": "war camp"
+    "model": "powder_cart",
+    "name": "Powder cart",
+    "short": "powder cart"
   },
   "shape": {
-    "points": 12,
-    "jag": 0.03,
-    "turn": 15
+    "form": [
+      [
+        0.57,
+        -1
+      ],
+      [
+        0.57,
+        1
+      ],
+      [
+        -0.57,
+        1
+      ],
+      [
+        -0.57,
+        -1
+      ]
+    ]
   },
   "border": {
-    "set": "edge_citadel",
-    "step": 2,
-    "along": true
+    "set": "edge_dark",
+    "step": 1.9,
+    "wall": {
+      "to": 0.45,
+      "model": "citadel_wall"
+    }
   },
   "ground": {
     "color": "#4a4850",
@@ -82,27 +100,41 @@
     }
   },
   "gates": {
-    "throne": {
-      "at": [
-        0,
-        -0.82
-      ]
-    },
-    "nw": [
-      -0.75,
+    "fw": [
+      -0.57,
+      0.66
+    ],
+    "fe": [
+      0.57,
+      0.66
+    ],
+    "sw": [
+      -0.36,
+      1
+    ],
+    "se": [
+      0.36,
+      1
+    ],
+    "w1": [
+      -0.57,
+      0.2
+    ],
+    "e1": [
+      0.57,
+      0.2
+    ],
+    "w2": [
+      -0.57,
+      -0.22
+    ],
+    "e2": [
+      0.57,
+      -0.22
+    ],
+    "throne": [
+      0,
       -1
-    ],
-    "ne": [
-      0.75,
-      -1
-    ],
-    "w": [
-      -1,
-      -0.05
-    ],
-    "e": [
-      1,
-      -0.05
     ]
   },
   "gateModel": "gate_citadel",
@@ -118,53 +150,47 @@
     {
       "from": [
         -1,
-        -0.36
+        0.42
       ],
       "to": [
         1,
-        -0.36
+        0.42
       ]
     },
     {
       "from": [
         -1,
-        0.3
+        0
       ],
       "to": [
         1,
-        0.3
+        0
+      ]
+    },
+    {
+      "from": [
+        -1,
+        -0.42
+      ],
+      "to": [
+        1,
+        -0.42
       ]
     }
   ],
   "doors": [
     {
       "at": [
-        -0.58,
-        -0.36
-      ],
-      "tiles": 4,
-      "group": 0
-    },
-    {
-      "at": [
         0,
-        -0.36
+        0.42
       ],
       "tiles": 4,
-      "group": 1
+      "main": true
     },
     {
       "at": [
-        0.58,
-        -0.36
-      ],
-      "tiles": 4,
-      "group": 0
-    },
-    {
-      "at": [
-        -0.58,
-        0.3
+        -0.35,
+        0
       ],
       "tiles": 4,
       "group": 1
@@ -172,72 +198,172 @@
     {
       "at": [
         0,
-        0.3
+        0
       ],
       "tiles": 4,
       "group": 0
     },
     {
       "at": [
-        0.58,
-        0.3
+        0.35,
+        0
       ],
       "tiles": 4,
       "group": 1
+    },
+    {
+      "at": [
+        -0.35,
+        -0.42
+      ],
+      "tiles": 4,
+      "group": 0
+    },
+    {
+      "at": [
+        0,
+        -0.42
+      ],
+      "tiles": 4,
+      "group": 1
+    },
+    {
+      "at": [
+        0.35,
+        -0.42
+      ],
+      "tiles": 4,
+      "group": 0
     }
   ],
   "doorTimes": {
     "hold": 20,
     "both": 4
   },
+  "watchtowers": {
+    "at": [
+      [
+        -0.3,
+        0.21
+      ],
+      [
+        0.3,
+        0.21
+      ],
+      [
+        -0.3,
+        -0.21
+      ],
+      [
+        0.3,
+        -0.21
+      ]
+    ],
+    "monster": "citadel_watchtower",
+    "ruin": "watchtower_ruin",
+    "share": 0.12,
+    "rebuild": 100,
+    "shot": {
+      "range": 10,
+      "every": 2.6,
+      "speed": 10,
+      "radius": 1.5,
+      "damage": 12,
+      "type": "fire",
+      "model": "proj_fireball",
+      "color": "#ff7a3a",
+      "scale": 1.3,
+      "top": 5
+    }
+  },
   "patterns": [
     {
-      "name": "One gate",
+      "name": "Skirmish",
       "weight": 3,
       "mode": "random",
       "sets": [
         [
-          "nw"
+          "fw",
+          "se"
         ],
         [
-          "ne"
+          "fe",
+          "sw"
         ],
         [
-          "w"
+          "sw",
+          "se"
         ],
         [
-          "e"
+          "fw",
+          "fe"
         ]
       ]
     },
     {
-      "name": "Both sides",
-      "weight": 3,
-      "minWave": 2,
-      "mode": "random",
-      "sets": [
-        [
-          "w",
-          "e"
-        ],
-        [
-          "nw",
-          "ne"
-        ]
-      ]
-    },
-    {
-      "name": "Three gates",
+      "name": "From one side",
       "weight": 2,
-      "minWave": 5,
       "mode": "random",
-      "pick": 3,
       "sets": [
         [
-          "nw",
-          "ne",
-          "w",
-          "e"
+          "fw"
+        ],
+        [
+          "fe"
+        ],
+        [
+          "sw"
+        ],
+        [
+          "se"
+        ]
+      ]
+    },
+    {
+      "name": "The guard",
+      "weight": 4,
+      "minWave": 6,
+      "mode": "random",
+      "sets": [
+        [
+          "w1",
+          "e1"
+        ],
+        [
+          "w2",
+          "e2"
+        ],
+        [
+          "w1",
+          "e2"
+        ],
+        [
+          "e1",
+          "w2"
+        ]
+      ]
+    },
+    {
+      "name": "Pincer",
+      "weight": 3,
+      "minWave": 6,
+      "mode": "random",
+      "sets": [
+        [
+          "w1",
+          "fe"
+        ],
+        [
+          "e1",
+          "fw"
+        ],
+        [
+          "w2",
+          "se"
+        ],
+        [
+          "e2",
+          "sw"
         ]
       ]
     },
@@ -248,10 +374,12 @@
       "mode": "random",
       "sets": [
         [
-          "nw",
-          "ne",
-          "w",
-          "e"
+          "fw",
+          "fe",
+          "w1",
+          "e1",
+          "w2",
+          "e2"
         ]
       ]
     }
@@ -313,7 +441,7 @@
       ],
       "count": [
         2,
-        2
+        3
       ],
       "jitter": 0.08
     },
@@ -331,7 +459,7 @@
     {
       "set": "citadel_things",
       "zone": "inside",
-      "density": 0.022,
+      "density": 0.0154,
       "blocks": true,
       "scale": [
         0.95,
@@ -346,7 +474,7 @@
     {
       "set": "rocks_dark",
       "zone": "inside",
-      "density": 0.008,
+      "density": 0.0056,
       "blocks": true,
       "scale": [
         0.85,
@@ -399,7 +527,11 @@
     {
       "model": "citadel_tower",
       "zone": "outside",
-      "count": 16,
+      "count": 14,
+      "belt": [
+        -9,
+        0.4
+      ],
       "scale": [
         0.95,
         1.3
@@ -409,12 +541,112 @@
     {
       "set": "rocks_dark",
       "zone": "outside",
-      "count": 50,
+      "count": 34,
       "scale": [
         1,
         1.8
       ],
       "jitter": 0.16
+    },
+    {
+      "set": "dark_trees",
+      "zone": "outside",
+      "count": 60,
+      "belt": [
+        0.5,
+        9
+      ],
+      "scale": [
+        0.9,
+        1.3
+      ],
+      "jitter": 0.16
+    }
+  ],
+  "belt": {
+    "lean": 0
+  },
+  "inside": [
+    "w1",
+    "e1",
+    "w2",
+    "e2",
+    "throne"
+  ],
+  "cart": {
+    "step": 1.3,
+    "mainFrom": 5,
+    "chest": [
+      0,
+      -0.76
+    ],
+    "throne": [
+      0,
+      -0.87
+    ],
+    "reach": 7,
+    "boss": 10,
+    "fuse": 5,
+    "loot": {
+      "stones": 5,
+      "perDifficulty": 5,
+      "items": 1
+    },
+    "lanes": [
+      [
+        -0.09,
+        -0.72,
+        0.09,
+        1
+      ],
+      [
+        -0.5,
+        0.29,
+        0.5,
+        0.55
+      ],
+      [
+        -0.5,
+        -0.13,
+        0.5,
+        0.13
+      ],
+      [
+        -0.5,
+        -0.55,
+        0.5,
+        -0.29
+      ]
+    ]
+  },
+  "placed": [
+    {
+      "model": "citadel_tower",
+      "x": -0.615,
+      "z": 0.43,
+      "rel": true,
+      "blocks": false
+    },
+    {
+      "model": "citadel_tower",
+      "x": -0.615,
+      "z": -1.03,
+      "rel": true,
+      "blocks": false
+    },
+    {
+      "model": "citadel_tower",
+      "x": 0.615,
+      "z": 0.43,
+      "rel": true,
+      "blocks": false
+    },
+    {
+      "model": "citadel_tower",
+      "x": 0.615,
+      "z": -1.03,
+      "rel": true,
+      "blocks": false
     }
   ]
 }

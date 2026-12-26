@@ -36,7 +36,7 @@ export class Minimap {
     const ground = hex(R.color, '#556b3a'), rock = [38, 40, 46], top = w.heights ? w.heights.top : 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = j * N + i, cell = w.cells[k], o = k * 4, up = top ? w.groundY(w.tx(i), w.tx(j)) / top : 0;
-      const col = cell === ROCK ? rock : cell === 5 ? [58, 128, 180] : cell === 6 ? [18, 20, 26] : cell === 8 ? [64, 42, 32] : ground.map((v) => Math.min(255, v * ((i + j) & 1 ? 0.92 : 1) * (top ? 0.86 + 0.42 * up : 1))); // v16: water, the drop; v47: cliffs, high ground is lighter
+      const col = cell === ROCK || cell === 9 ? rock : cell === 5 ? [58, 128, 180] : cell === 6 ? [18, 20, 26] : cell === 8 ? [64, 42, 32] : ground.map((v) => Math.min(255, v * ((i + j) & 1 ? 0.92 : 1) * (top ? 0.86 + 0.42 * up : 1))); // v16: water, the drop; v47: cliffs, high ground is lighter
       img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = cell === 7 ? 0 : 255; // (v39: outside the outline)
     }
     g.putImageData(img, 0, 0);
@@ -102,6 +102,7 @@ export class Minimap {
     for (const g of w.gates) if (!g.dead) dot(g.x, g.z, g.active ? 3.2 : 2.2, g.active ? (w.waveState.phase === 'break' ? '#ff9a3d' : '#ff4a3d') : '#8a7fb0');
     // cavern (the village has none)
     if (!w.village) for (const c of w.caverns) sq(c.x, c.z, c.half, c.hp < c.maxHp * 0.35 && Math.sin(performance.now() / 160) > 0 ? '#ff5a4a' : '#ffcf5a'); if (w.tomb) sq(w.tomb.x, w.tomb.z, 2, w.tomb.open ? '#7dffd0' : '#6d8a80');
+    if (w.chest) sq(w.chest.x, w.chest.z, 2, w.chest.open ? '#8a7a50' : '#ffe14a'); // v73
     for (const d of w.doors || []) for (const k of d.tiles) sq(w.tx(k % w.N), w.tx((k / w.N) | 0), T * 0.5, d.open ? '#6fcf7a' : '#c0382c'); // v70: great gates, open or shut
     // towers
     for (const t of w.towers.values()) sq(t.x, t.z, T * 0.42, t.owner === w.me || !w.coop ? '#e8c46a' : '#6fb7ff');
@@ -124,7 +125,7 @@ export class Minimap {
       ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#ffffff'; ctx.stroke();
     }
     // monsters
-    for (const e of w.enemies.values()) if (e.def.portal) dot(e.x, e.z, 3.4 + Math.sin(performance.now() / 260) * 0.7, '#b48bff', '#ffffff'); else dot(e.x, e.z, e.carry ? 3 : e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.carry ? '#ffe066' : e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
+    for (const e of w.enemies.values()) if (e.def.gate) { if (e.def.gate === 'main') continue; dot(e.x, e.z, 2.4, '#ffcf5a', '#2a1410'); } else if (e.def.spire) dot(e.x, e.z, 3.6, '#ff7a3a', '#2a1410'); else if (e.def.portal) dot(e.x, e.z, 3.4 + Math.sin(performance.now() / 260) * 0.7, '#b48bff', '#ffffff'); else dot(e.x, e.z, e.carry ? 3 : e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.carry ? '#ffe066' : e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
     // v47: mercenaries: small and green (grey while one lies on the ground)
     for (const m of (w.minions || new Map()).values()) if (String(m.kind).startsWith('merc:')) dot(m.x, m.z, 2.1, m.down ? '#8d9a8d' : '#4dff7a', '#0b2a14');
     // heroes: team mates, then you on top

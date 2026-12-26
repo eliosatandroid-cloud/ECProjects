@@ -1,0 +1,18 @@
+{
+ "id": "citadel_watchtower",
+ "name": "Watchtower",
+ "note": "v72: a watchtower of the Black Citadel. Not a real monster: it never moves; its fire, its share of the wave and when it is built again: \"watchtowers\" in data/regions/citadel.json.",
+ "portal": true,
+ "spire": true,
+ "fixture": true,
+ "model": "citadel_watchtower",
+ "scale": 1,
+ "radius": 1.75,
+ "hp": 250,
+ "speed": 0,
+ "armour": 12,
+ "knockbackResist": 1,
+ "gold": [26, 34],
+ "xp": 25,
+ "cost": 0
+}

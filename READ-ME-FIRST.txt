@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v71
+Heroes, Towers, Monsters (HTM) v73
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -425,3 +425,19 @@ New in v71, One Smooth Turn:
   Settings, "Unlock all regions and difficulties": every mission can be played from difficulty 1.
   Both co-op players need the same version.
   Everything in detail: project/DATA_GUIDE.md, "v71 changes".
+
+New in v72, The Caravan on the Shore:
+  Saltwind Shore: a wavy shoreline, rocks and trees as its border, and a horse-drawn caravan to guard.
+  The Black Citadel: four watchtowers; each one down means 12% fewer monsters, and it is built again after 100 seconds.
+  To change that: project/data/regions/citadel.json, "watchtowers" > "share" and "rebuild", then node tools/build.js.
+  New music: battlefield_loop.mid (City Ruins, Black Citadel) and seaside_loop.mid (Saltwind Shore).
+  The test setting "Unlock all regions and difficulties" needs a password. How to set another one: top of project/js/testkey.js.
+  Both co-op players need the same version.
+  Everything in detail: project/DATA_GUIDE.md, "v72 additions".
+
+New in v73, Powder for the King:
+  The Black Citadel: guide a cart full of powder through a walled castle to the treasure beside the throne, and blow it open.
+  Tap the cart, or its bar at the top right, to give it orders.
+  Loot, speed, the wave from which the main gate can be broken, and so on: project/data/regions/citadel.json, "cart".
+  What each number means stands at the top of project/js/cart.js. After a change: node tools/build.js.
+  Both co-op players need the same version.

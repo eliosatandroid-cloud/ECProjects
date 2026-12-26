@@ -5,6 +5,7 @@ import { fieldSize, outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
+import { isTestKey, testKey } from './testkey.js';
 import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, heroSaves, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
 import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
@@ -92,6 +93,7 @@ export class UI {
     $('settings-back').addEventListener('click', () => { if (this.settingsReturn === 'pause') { this.show(null); $('pause').classList.remove('hidden'); } else this.show('title'); });
     $('diff-minus').addEventListener('click', () => { this.diff = Math.max(minDifficulty(this.data.regions[this.regionSel], this.P), this.diff - 1); this.rememberPick(); this.renderRegionFoot(); });
     $('diff-plus').addEventListener('click', () => { const r = this.data.regions[this.regionSel]; this.diff = Math.min(maxDifficulty(this.data, this.P, r), this.diff + 1); this.rememberPick(); this.renderRegionFoot(); });
+    document.querySelector('.cav').addEventListener('click', () => { const w = this.game.world; if (!w || !w.cart || w.cart.gone || this.game.state !== 'play') return; this.game.buildMode = null; if (this.panelSel && this.panelSel.cart) this.closePanel(); else this.openPanel({ cart: true }); }); // v73
     const stepDiff = (k) => { const r = this.data.regions[this.regionSel]; this.diff = Math.max(minDifficulty(r, this.P), Math.min(maxDifficulty(this.data, this.P, r), k === 'top' ? 1e9 : this.diff + k)); this.rememberPick(); this.renderRegionFoot(); };
     $('diff-minus10').addEventListener('click', () => stepDiff(-10));
     $('diff-plus10').addEventListener('click', () => stepDiff(10));
@@ -409,10 +411,11 @@ export class UI {
     ctx.fillStyle = r.shape && !isle ? g.edge || '#334' : r.sky || '#334'; ctx.fillRect(0, 0, W, H);
     const s = H * 0.84, ox = (W - s) / 2, oy = (H - s) / 2, h = s / 2, mx = ox + h, my = oy + h;
     if (isle) { ctx.fillStyle = '#c8b0ff'; for (let i = 0; i < 60; i++) ctx.fillRect((i * 97.3) % W, (i * 53.7) % H, 1.6, 1.6); }
-    if (r.sea === 'north') { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.fillRect(0, 0, W, oy + 4); }
+    if (r.sea === 'north' && !r.shape) { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.fillRect(0, 0, W, oy + 4); }
     // v39: the outline as the levels have it (an example: every battle makes its own)
     let seed = r.id.length * 97 + r.id.charCodeAt(0); const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const O = r.shape ? outline(r.shape, rand).P : [[-1, -1], [1, -1], [1, 1], [-1, 1]], edge = () => { ctx.beginPath(); O.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](mx + x * h, my + y * h)); ctx.closePath(); };
+    const OL = r.shape && outline(r.shape, rand); if (OL && OL.coast) { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.beginPath(); ctx.moveTo(0, 0); for (let x = 0; x <= W; x += 6) ctx.lineTo(x, my + OL.coast((x - mx) / h) * h); ctx.lineTo(W, 0); ctx.fill(); } // v72
+    const O = OL ? OL.P : [[-1, -1], [1, -1], [1, 1], [-1, 1]], edge = () => { ctx.beginPath(); O.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](mx + x * h, my + y * h)); ctx.closePath(); };
     const hit = (p) => { if (!r.shape || Math.hypot(p[0], p[1]) < 0.8) return [mx + p[0] * h, my + p[1] * h]; const a = Math.atan2(p[1], p[0]); let b = 1; for (let i = 0; i < O.length; i++) { const A = O[i], B = O[(i + 1) % O.length], dx = B[0] - A[0], dy = B[1] - A[1], den = Math.cos(a) * dy - Math.sin(a) * dx; if (Math.abs(den) < 1e-6) continue; const t = (A[0] * dy - A[1] * dx) / den, u = (A[0] * Math.sin(a) - A[1] * Math.cos(a)) / den; if (t > 0 && u >= 0 && u <= 1) b = t; } return [mx + Math.cos(a) * b * h, my + Math.sin(a) * b * h]; };
     for (const m of r.mountains || []) { const a = { n: [ox - 40, 0, s + 80, my - h * 0.5], s: [ox - 40, my + h * 0.5, s + 80, H], w: [0, 0, mx - h * 0.5, H], e: [mx + h * 0.5, 0, W, H] }[m.side]; if (a) { ctx.fillStyle = m.color2 || '#857c70'; ctx.fillRect(...a); } }
     ctx.save(); edge(); ctx.fillStyle = g.color || '#556'; ctx.fill(); ctx.clip();
@@ -1146,7 +1149,7 @@ export class UI {
       ]],
       saves: [`💾 ${$t('Saved game')}`, []],
       other: [$t('Other'), [
-        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region can be played, at any difficulty from 1, and every prestige tower can be built.')],
+        ['unlockAll', $t('Unlock all regions and difficulties'), 'check', '', $t('For testing: every region can be played, at any difficulty from 1, and every prestige tower can be built. It needs a password.')],
       ]],
     };
     const tab = TABS[this.setTab] ? this.setTab : 'gameplay';
@@ -1178,6 +1181,7 @@ export class UI {
     this.wireLang($('settings-body')); if (tab === 'saves') this.wireSaves();
     $('settings-body').querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
       const k = el.dataset.k;
+      if (k === 'unlockAll') { if (el.checked) { el.checked = false; this.askTestKey(el); return; } delete S.unlockKey; const box = $('test-key'); if (box) box.remove(); } // v72
       S[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && Number.isNaN(Number(el.value)) ? el.value : Number(el.value);
       saveProfile(this.P);
       this.game.applySettings();
@@ -1199,6 +1203,14 @@ export class UI {
       this.game.applySettings();
       this.renderSettings();
     });
+  }
+
+  /** v72: the test setting only goes on with its password (js/testkey.js). */
+  askTestKey(el) {
+    let box = $('test-key'); if (box) { $('test-pw').focus(); return; }
+    box = document.createElement('div'); box.id = 'test-key'; box.className = 'set-row sv'; box.innerHTML = `<label>${$t('Password for the test setting')}<small id="test-msg"></small></label><div class="sv-line"><span class="sv-pw"><input id="test-pw" type="password" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${$t('Password')}"></span><button class="btn primary" id="test-ok">${$t('Turn on')}</button></div>`;
+    el.closest('.set-row').after(box); const S = this.P.settings, go = () => { const key = testKey($('test-pw').value); if (!isTestKey(key)) { $('test-msg').textContent = $t('That is not the password.'); $('test-pw').select(); return; } S.unlockKey = key; S.unlockAll = true; saveProfile(this.P); this.game.applySettings(); this.renderSettings(); };
+    $('test-ok').addEventListener('click', go); $('test-pw').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); }); $('test-pw').focus();
   }
 
   /* ------------------------------------------------------------ v46: saved game to a file and back */
@@ -1687,6 +1699,7 @@ export class UI {
     if (this.hudT <= 0) { const rc = w.repairAllCost(), pl = rc ? w.repairPlan() : null; $('repair-cost').textContent = rc ? `${pl.mana ? `🔷${fmt(pl.mana)}` : ''}${pl.mana && pl.gold ? ' ' : ''}${pl.gold || !pl.mana ? `🪙${pl.mana ? '' : ' '}${fmt(pl.gold)}` : ''}` : $t('Repair'); $('repair-btn').classList.toggle('need', rc > 0); }
     { // v39: one bar for every defended point
       const box = document.querySelector('.cav'), key = w.caverns.map((c) => c.name).join('|'); if (this.cavKey !== key) { this.cavKey = key; box.innerHTML = w.caverns.map((c) => `<div class="cav-label">${esc(c.name)}</div><div class="cav-bar"><i></i></div>`).join(''); box.classList.toggle('two', w.caverns.length > 1); this.cavBars = [...box.querySelectorAll('i')]; }
+      box.classList.toggle('tap', !!w.cart && !w.cart.gone);
       w.caverns.forEach((c, i) => { this.cavBars[i].style.width = `${(c.hp / c.maxHp) * 100}%`; this.cavBars[i].classList.toggle('low', c.hp < c.maxHp * 0.35); });
     }
     if (this.game.minimap) this.game.minimap.update(w, dt);
@@ -1704,7 +1717,7 @@ export class UI {
       $('hud-timer').textContent = $t('{0} left to come', foes + ws.queue.length);
       $('next-wave').classList.add('hidden');
     }
-    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal) n++; const s = n ? `${$t('◈ {0}{1} {2} standing', n, d ? ` / ${n + d}` : '', n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1))}` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
+    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal && !e.def.fixture) n++; const s = !n ? w.spireLine($t) : n ? `${$t('◈ {0}{1} {2} standing', n, d ? ` / ${n + d}` : '', n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1))}` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
     const bf = $('hud-buff');
     { const mine = this.game.scene && this.game.scene.myBuffs, L = w.buff ? [`${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`] : []; if (mine) for (const [k, b] of mine) if (b.until > w.t && b.until < w.t + 600 && !w.hero.dead) L.push(`${k} ${Math.ceil(b.until - w.t)}s`); else mine.delete(k); // v29: your own roars, dodge effects and potions too
       bf.classList.toggle('hidden', !L.length); const s = L.join(' · '); if (this.lastBuffs !== s) { this.lastBuffs = s; bf.textContent = s; } }
@@ -1725,7 +1738,7 @@ export class UI {
   /* ------------------------------------------------------------ build / tower panel */
 
   openPanel(sel) { this.panelSel = sel; this.panelKey = ''; $('panel').classList.remove('hidden'); this.renderPanel(); $('build-hint').style.opacity = 0; $('build-btn').classList.toggle('on', !!sel.build); document.body.classList.add('panel-open'); }
-  closePanel() { const was = this.panelSel; this.panelSel = null; this.panelKey = ''; $('panel').classList.add('hidden'); $('build-btn').classList.remove('on'); document.body.classList.remove('panel-open'); this.game.panelClosed(was); }
+  closePanel() { const was = this.panelSel; this.panelSel = null; this.panelKey = ''; $('panel').classList.add('hidden'); $('build-btn').classList.remove('on'); document.body.classList.remove('panel-open', 'panel-cart'); this.game.panelClosed(was); }
 
   renderPanel() {
     const w = this.game.world, s = this.panelSel;
@@ -1744,6 +1757,7 @@ export class UI {
         }
         html += `<div class="muted">${sel ? $t('Tap free tiles to place {0}s. Tap 🔨 Build again (or ✕) to stop.', esc(D.towers[sel].name)) : $t('Pick a tower, then tap free tiles to place it.')}</div>`;
       }
+    } else if (s.cart) { if (!w.cart || w.cart.gone) { this.closePanel(); return; } html = this.cartHtml(w);
     } else if (s.towerId) {
       const t = w.towers.get(s.towerId);
       if (!t) { this.closePanel(); return; }
@@ -1813,13 +1827,23 @@ export class UI {
       else html += `<div class="muted">${$t('Only {0} can upgrade or sell it.', esc(t.ownerName || $t('its owner')))}</div>`;
     }
     if (html !== this.panelKey) {
-      const top = $('bg-box') ? $('bg-box').scrollTop : 0, grid = !!s.build && !!this.P.settings.buildGrid; $('panel').classList.toggle('grid', grid);
+      const top = $('bg-box') ? $('bg-box').scrollTop : 0, grid = !!s.build && !!this.P.settings.buildGrid; $('panel').classList.toggle('grid', grid); $('panel').classList.toggle('cartp', !!s.cart); document.body.classList.toggle('panel-cart', !!s.cart);
       $('panel').innerHTML = html; this.panelKey = html;
       if (grid) { const box = $('bg-box'); this.scrollbar(box, $('bg-bar')); box.scrollTop = top; const on = box.querySelector('.sel'); if (on && this.gridAt !== on.dataset.k) { this.gridAt = on.dataset.k; on.scrollIntoView({ block: 'nearest' }); } this.game.preview.grid([...box.querySelectorAll('.bg-cell')].map((c) => [c.firstElementChild, c.dataset.k])); }
       else if (s.build) { const sel = this.game.buildMode && this.game.buildMode.type; this.game.preview.show($('build-preview'), 'tower', sel || sorted(D.towers)[0].id); }
     }
+    if (s.cart && $('p-hp')) $('p-hp').style.width = `${(w.cavern.hp / w.cavern.maxHp) * 100}%`;
     const t = s.towerId && w.towers.get(s.towerId);
     if (t) { const a = $('p-hp'), b = $('p-hptxt'); if (a) a.style.width = `${(t.hp / t.maxHp) * 100}%`; if (b) b.textContent = `${Math.ceil(Math.min(t.hp, t.maxHp))}/${Math.ceil(t.maxHp)}`; }
+  }
+
+  /** v73: the orders for the cart: four ways (as they lie on the screen now), stop, and the fuse. */
+  cartHtml(w) {
+    const q = w.cart, c = w.cavern, ax = this.game.scene.axes(), o = q.order, main = w.mainGate(), L = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => { const x = di * ax.right[0] + dj * ax.right[1], y = di * ax.up[0] + dj * ax.up[1]; return { di, dj, x, y }; });
+    const spot = (l) => (l.x > 0 ? (l.y > 0 ? 3 : 9) : l.y > 0 ? 1 : 7), cells = {}; for (const l of L) cells[spot(l)] = l;
+    const btn = (n) => { const l = cells[n]; return l ? `<button class="btn cart-go${o && o[0] === l.di && o[1] === l.dj ? ' on' : ''}" data-act="cart" data-k="${l.di},${l.dj}" aria-label="${$t('Go this way')}"><svg viewBox="0 0 24 24" style="transform:rotate(${l.x > 0 ? (l.y > 0 ? 58 : 122) : l.y > 0 ? -58 : -122}deg)"><path d="M12 2.5 L20.5 12.5 H15.4 V21.5 H8.6 V12.5 H3.5 Z"/></svg></button>` : '<i></i>'; };
+    const near = w.chestNear(), sealed = w.chestSealed(), next = main && !main.broken ? (w.mainSealed() ? $t('Hold out until the main gate can be broken (after wave {0}).', (w.region.cart || {}).mainFrom ?? 5) : $t('Break the main gate with your hero.')) : sealed ? $t('Guide the cart to the treasure chest (yellow on the map) and beat the king.') : near ? $t('Light the fuse!') : $t('Guide the cart to the treasure chest (yellow on the map).');
+    return `<h3>💣 ${esc(c.name)}<button class="btn round x" data-act="close">✕</button></h3><div class="hpbar"><i id="p-hp"></i></div><div class="muted">${next}</div><div class="cart-pad">${btn(1)}<i></i>${btn(3)}<i></i><button class="btn cart-go stop${o ? '' : ' on'}" data-act="cart" data-k="0,0" aria-label="${$t('Stop')}">■</button><i></i>${btn(7)}<i></i>${btn(9)}</div><div class="muted">${q.fuse ? $t('The fuse is burning!') : o ? (q.step ? $t('The cart is moving.') : $t('Waiting for the gate')) : $t('The cart stands still.')}</div><button class="btn primary big-fire" data-act="fire"${near && !sealed && !q.fuse ? '' : ' data-poor="1"'}>🔥 ${$t('Light the fuse')}</button>${near && !sealed ? '' : `<div class="muted">${near ? $t('The seal of the king holds the chest. Beat him first!') : $t('Only beside the treasure chest.')}</div>`}`;
   }
 
   /** v61: the building panel as a grid (Settings > Gameplay): only the towers' models; the bar on top names the one that is picked and what it costs. */
@@ -1840,6 +1864,8 @@ export class UI {
     if (act === 'close') { this.closePanel(); return; }
     if (act === 'pick') { G.buildMode = { type: b.dataset.k }; if (b.dataset.poor) err = $t('Not enough gold yet'); }
     else if (act === 'repairAll') err = G.cmd('repairAll');
+    else if (act === 'cart') { const [a, b2] = b.dataset.k.split(',').map(Number); err = G.cmd('cart', a, b2); } // v73
+    else if (act === 'fire') { err = G.mode === 'client' ? (!w.chestNear() ? $t('Bring the cart to the treasure chest first') : '') || G.cmd('cartFire') : G.cmd('cartFire'); if (!err) { this.closePanel(); return; } }
     else {
       const t = w.towers.get(s.towerId);
       if (!t) return;
@@ -1885,7 +1911,7 @@ export class UI {
     $('over-stats').innerHTML = (over.why ? `<span>${$t('Note')}</span><span>${esc(say(over.why))}</span>` : '') + `<span>${$t('Region')}</span><span>${$t('{0}{1} · difficulty {2}', esc(D.regions[over.region].name), over.night ? ` ${$t('at night')}` : '', over.difficulty)}</span><span>${$t('Wave reached')}</span><span>${over.wave}${record ? ` <span class="record">${$t('New record!')}</span>` : ''}</span><span>${$t('Monsters slain')}</span><span>${over.kills}</span><span>${$t('Time')}</span><span>${m}:${String(s).padStart(2, '0')}</span>` +
       (over.per && Object.keys(over.per).length > 1 ? `<span>${$t('Team')}</span><span>${Object.values(over.per).map((q) => $t('{0} (level {1})', esc(q.name), q.level)).join(', ')}</span>` : '');
     const gems = Object.entries(over.gems).filter(([, v]) => v > 0);
-    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : over.gold0 ? `<span class="gem gold">${$t('🪙 +0 gold: only what is above your starting gold ({0}) goes home', fmt(over.gold0))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((id) => ({ base: id }))).map((x) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}</span>`; }).join(' ')}${over.itemsWait ? ` <span class="warn">${$t('(no room in the bag: {0} waiting beside it)', over.itemsWait)}</span>` : ''}${over.itemsSold ? ` <span class="warn">${$t('({0} sold for 🪙{1}: too many are waiting already)', over.itemsSold, over.itemsGold)}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
+    $('over-gems').innerHTML = (over.goldKept > 0 ? `<span class="gem gold">${$t('🪙 +{0} gold kept', fmt(over.goldKept))}</span>` : over.gold0 ? `<span class="gem gold">${$t('🪙 +0 gold: only what is above your starting gold ({0}) goes home', fmt(over.gold0))}</span>` : '') + (gems.length ? gems.map(([k, v]) => { const mm = D.materials[k] || {}; return `<span class="gem"><span style="color:${mm.color}">${iconHtml(mm.icon, '♦')}</span> +${v} ${esc(mm.name || k)}</span>`; }).join('') : `<span class="muted">${$t('No gems this time. Enchanted monsters drop them, and a cleared wave without one gives one.')}</span>`) + ((over.items || []).length ? `<div style="width:100%;text-align:center">${[...(over.itemsGot && over.itemsGot.length ? over.itemsGot : over.items.map((x) => (typeof x === 'string' ? { base: x } : x))).reduce((m, x) => { const k = (D.items[x.base] || {}).mapStone ? x.base : m.size; const q = m.get(k); if (q) q.n++; else m.set(k, { x, n: 1 }); return m; }, new Map()).values()].map(({ x, n }) => { const it = D.items[x.base] || {}; return `<span class="gem" style="color:${rarityOf(D, x.rarity).color}">${iconHtml(it.icon, '◆')} ${esc(x.name || it.name || x.base)}${n > 1 ? ` ×${n}` : ''}</span>`; }).join(' ')}${over.itemsWait ? ` <span class="warn">${$t('(no room in the bag: {0} waiting beside it)', over.itemsWait)}</span>` : ''}${over.itemsSold ? ` <span class="warn">${$t('({0} sold for 🪙{1}: too many are waiting already)', over.itemsSold, over.itemsGold)}</span>` : ''}</div>` : '') + (unlocked ? `<div class="record" style="width:100%;text-align:center">${esc(unlocked)}</div>` : '');
     if (over.newSecret && D.regions.village) $('over-gems').innerHTML += `<span class="gem">🎁 ${$t('The shopkeeper has a new secret item')}</span>`;
     $('menu-btn').textContent = this.game.mode === 'solo' && D.regions.village ? $t('🏠 Back to the village') : $t('Main menu');
     $('over').classList.remove('hidden');

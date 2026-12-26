@@ -4,7 +4,7 @@
   "campaign": 19,
   "name": "City Ruins",
   "minDifficulty": 62,
-  "music": "town_loop.mid",
+  "music": "battlefield_loop.mid",
   "description": "The capital of the Eastlands, or what is left of it. Eight broken gates ring the old square. Do not trust the dead to stay dead, and do not trust your towers either.",
   "map": {
     "x": 74.5,

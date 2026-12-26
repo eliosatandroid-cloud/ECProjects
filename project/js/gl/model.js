@@ -477,6 +477,7 @@ export function animate(model, st) {
       case 'armL': n.rot[2] = b[2] - sw * 0.6 * st.move; break;
       case 'armR': n.rot[2] = b[2] + sw * 0.6 * st.move; break;
       case 'wingL': case 'wingR': n.rot[0] = b[0] + (n.anim === 'wingR' ? -1 : 1) * (0.15 + 0.75 * Math.sin((st.time || 0) * 13)); break; // v39: a bat's wings
+      case 'wheel': n.rot[2] = b[2] - st.walk * 0.84; break; // v73: the wheels of the cart (they turn as far as it rolls)
       case 'mill': n.rot[0] = b[0] + (st.time || 0) * 0.55; break; // v38: the sails of the mill
       case 'mouth': { const o = act && act.anim.tracks.mouth ? sample(act.anim.tracks.mouth, act.t) : null, v = o ? Math.max(0.001, o[1]) : 0.001; n.scl[0] = n.scl[1] = n.scl[2] = v; break; } // v29: an open mouth, shown only while a track "mouth" ([0, how wide 0..1, 0]) opens it
       case 'sway': { const k = n.sway === undefined ? 1 : n.sway; n.rot[2] = b[2] - st.move * 0.38 * k + Math.sin(st.walk * 2 + b[1] * 3 + n.pos[2] * 9) * 0.1 * st.move * k; n.rot[0] = b[0] + Math.sin(st.walk + n.pos[2] * 7) * 0.09 * st.move * k; break; }

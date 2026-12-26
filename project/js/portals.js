@@ -5,7 +5,7 @@
 
 /** Methods of the World (see world.js). */
 export const portalMethods = {
-  liveGates() { return this.gates.filter((g) => !g.dead); },
+  liveGates() { return this.gates.filter((g) => !g.dead && !g.locked); },
 
   /** The hearts of the portals lie bare. */
   openPortals(wave) {
@@ -16,13 +16,13 @@ export const portalMethods = {
   },
 
   /** A heart just made by spawnEnemy: it stands in its gate, belongs to no wave and resists nothing. */
-  placePortal(e) { e.x = e.gate.x; e.z = e.gate.z; e.inside = true; e.wave = -1; e.dres = null; e.critRes = 0; e.slam = null; e.gold = 0; e.xp = 0; e.sk = null; },
+  placePortal(e) { if (e.def.fixture) { e.spireGold = e.gold; e.spireXp = e.xp; } e.x = e.gate.x; e.z = e.gate.z; e.inside = true; e.wave = -1; e.dres = null; e.critRes = 0; e.slam = null; e.gold = 0; e.xp = 0; e.sk = null; },
 
   /** The nearest heart in reach. asked: only one that a hero has hit in the last few seconds (minions and mercenaries join in, they never start). */
   nearestPortal(x, z, range, asked, kind) {
-    if (!this.portalsOpen) return null;
+    if (!this.portalsOpen && !this.spires.length && !this.cart) return null;
     let best = null, bd = range;
-    for (const e of this.enemies.values()) { if (!e.def.portal || (asked && !(this.t - (e.lastHeroT || -99) < 4))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d < bd * (kind ? this.carry(x, z, e.x, e.z, kind) : 1)) { bd = d; best = e; } }
+    for (const e of this.enemies.values()) { if (!e.def.portal || (asked && !(this.t - (e.lastHeroT || -99) < 4)) || (e.def.gate && !this.gateOpenTo(e, z))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d < bd * (kind ? this.carry(x, z, e.x, e.z, kind) : 1)) { bd = d; best = e; } }
     return best;
   },
 
@@ -39,7 +39,7 @@ export const portalMethods = {
     this.emit({ k: 'portalDown', x: g.x, z: g.z, gate: g.id, left });
     for (const P of this.players.values()) for (let i = 0; i < (C.gems === undefined ? 1 : C.gems); i++) { const m = this.pickGem(); P.run.gems[m] = (P.run.gems[m] || 0) + 1; this.emit({ k: 'portalGem', pid: P.pid, mat: m, left }); }
     if (this.night) this.mapLamps();
-    if (!left) { if (this.tomb && !this.tomb.open) this.openTomb(); else this.clearLevel(); return; }
+    if (!left) { if (this.tomb && !this.tomb.open) this.openTomb(); else if (this.cart && !this.cart.gone) { this.calm = true; this.sweep(); this.emit({ k: 'cartCalm' }); } else this.clearLevel(); return; } // (v73: the treasure still waits)
     // whoever was to come out of it takes another way
     const other = () => live[Math.floor(Math.random() * left)];
     for (const q of [...(ws.queue || []), ...((ws.next && ws.next.queue) || [])]) if (q.gate === g) q.gate = other();

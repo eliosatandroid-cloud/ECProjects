@@ -17,6 +17,7 @@ import { spellFxMethods } from './spellfx.js';
 import { prestigeFxMethods, GROUNDS, SHEER_SHOT } from './prestigefx.js';
 import { mercFxMethods } from './mercfx.js';
 import { foeFxMethods } from './foefx.js';
+import { cartFxMethods } from './cartfx.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
 
@@ -182,6 +183,7 @@ export class Scene {
     // cavern
     for (const q of this.cavViews || []) if (q.geo) this.r.freeGeometry(q.geo); // v16: the village gate, a campsite...; v39: there may be several
     this.cavViews = (w.village ? [] : w.caverns).map((c) => {
+      if (w.cart) return { flash: 0, geo: null }; // v73: it moves (cartfx.js)
       const spec = this.lib.resolve(c.model); for (const e of (spec && spec.emitters) || []) this.emitters.push({ x: c.x, z: c.z, s: 1, e, acc: 0, yaw: -c.face });
       return { flash: 0, geo: this.lib.bake([{ ref: c.model, matrix: mat4.compose(mat4.create(), c.x, 0, c.z, 0, -c.face, 0, 1, 1, 1), jitter: 0 }]) }; // one static mesh each
     });
@@ -351,7 +353,7 @@ export class Scene {
     const W = R.water || {}, sea = R.sea === 'north';
     const wc1 = hexToRgb(W.color || '#2f7fb5'), wc2 = hexToRgb(W.color2 || '#3c95c9'), wsh = hexToRgb(W.shallow || '#5fb9c9'), wfo = hexToRgb(W.foam || '#eef8ff');
     const T = w.tile, h = w.half, pad = 44, cell = 1;
-    const cp = hexToRgb(g.path || '#a08a66');
+    const cp = hexToRgb(g.path || '#a08a66'), IN = g.inland && hexToRgb(g.inland);
     const pave = (x, z) => clamp((0.35 - w.pathDist(x, z) - (noise(x * 0.5 + 9, z * 0.5) - 0.5) * 0.5) / 0.6, 0, 1) * 0.85;
     const colorAt = (x, z, jit) => {
       const n = noise(x * 0.12, z * 0.12) * 0.7 + noise(x * 0.45, z * 0.45) * 0.3;
@@ -370,11 +372,14 @@ export class Scene {
       // outside the walls: darker
       const out = w.outBy(x, z);
       if (out > 0) col = col.map((v, i) => lerp(v, ce[i], clamp(0.35 + out / 10, 0, 0.75)));
-      if (out > 0 && w.village) { const p = pave(x, z); if (p > 0) col = col.map((v, i) => lerp(v, cp[i] * (0.8 + 0.28 * noise(x * 0.7, z * 0.7)), p * 0.8)); } // v53: the roads go on outside
-      if (sea && z < -h - 0.6) {
-        const deep = clamp((-h - 0.6 - z) / 8, 0, 1), wn = noise(x * 0.18, z * 0.3) * 0.6 + noise(x * 0.6, z * 0.6) * 0.4;
+      if (IN) { const u = clamp((w.inland(x, z) - (g.inlandFrom === undefined ? 0.4 : g.inlandFrom)) / 0.32 + (noise(x * 0.16 + 3, z * 0.16) - 0.5) * 0.9 + clamp(out, 0, 6) * 0.06, 0, 1); if (u > 0) col = col.map((v, i) => lerp(v, IN[i] * (0.86 + 0.28 * noise(x * 0.35, z * 0.35)), u * 0.85)); } // v72: sand turns into grass
+      if (out > 0 && (w.village || w.shoreZ)) { const p = pave(x, z); if (p > 0) col = col.map((v, i) => lerp(v, cp[i] * (0.8 + 0.28 * noise(x * 0.7, z * 0.7)), p * 0.8)); }
+      if (w.shoreZ && R.paths) { const d = w.pathDist(x, z), q = clamp(1 - Math.abs(d + 0.75) / 0.42, 0, 1) * 0.5; if (q > 0) col = col.map((v, i) => lerp(v, cp[i] * 0.62, q)); } // v72: the ruts of the wheels // v53: the roads go on outside
+      const off = sea ? w.seaAt(x, z) : -99; if (off > -2.4 && off <= 0.6 && w.shoreZ) col = col.map((v) => v * (1 - 0.2 * clamp((off + 2.4) / 1.6, 0, 1))); // v72: wet sand
+      if (off > 0.6) {
+        const deep = clamp((off - 0.6) / 8, 0, 1), wn = noise(x * 0.18, z * 0.3) * 0.6 + noise(x * 0.6, z * 0.6) * 0.4;
         col = [0, 1, 2].map((i) => lerp(wsh[i], lerp(wc1[i], wc2[i], wn), deep));
-        const foam = clamp(1 - Math.abs(z + h + 0.9) / 0.8, 0, 1) * (0.6 + 0.4 * noise(x * 0.8, 3));
+        const foam = clamp(1 - Math.abs(off - 0.9) / 0.8, 0, 1) * (0.6 + 0.4 * noise(x * 0.8, 3));
         col = col.map((v, i) => lerp(v, wfo[i], foam));
       }
       return col.map((v) => v * (1 + (jit - 0.5) * 0.12));
@@ -413,7 +418,7 @@ export class Scene {
         if (fMin >= 0) continue;
       }
       const col = colorAt(mx, mz, hash2(x * 3.1, z * 1.7));
-      if (sea && z < -h) { m.poly(C, 0, C.map((p) => colorAt(p[0], p[1], 0.5))); continue; }
+      if (sea && (w.shoreZ ? w.seaAt(mx, mz) > -3.2 : z < -h)) { m.poly(C, 0, C.map((p) => colorAt(p[0], p[1], 0.5))); continue; }
       const stony = (f) => mixc(col, rockA, clamp((f + 1.1) * 0.5, 0, 0.5)); // (near the edge)
       if (vMax > 0) { // the edge of the cliff runs through here
         const cut = cutPoly(C.map((p, i) => [p[0], p[1], v[i]])); if (cut.a.length > 2) m.poly(cut.a, 0, cut.a.map((p) => stony(p[2])));
@@ -434,7 +439,7 @@ export class Scene {
     const gl = 0.035;
     for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
-      const up = HG ? w.heights.y(w.tx(i), w.tx(j)) : 0; { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7 || c === 8 || (HG && w.heights.slopeAt(w.tx(i), w.tx(j)))) continue; }
+      const up = HG ? w.heights.y(w.tx(i), w.tx(j)) : 0; { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7 || c === 8 || c === 9 || (HG && w.heights.slopeAt(w.tx(i), w.tx(j)))) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = (up ? HG.topCol(x0 + T / 2, z0 + T / 2) : colorAt(x0 + T / 2, z0 + T / 2, 0.5)).map((v) => v * (up ? 0.965 : 0.93)); // (v49: fainter on the bare rock of high ground)
       const L = [[x0 + gl, z0 + gl], [x0 + T - gl, z0 + gl], [x0 + T - gl, z0 + T - gl], [x0 + gl, z0 + T - gl]], q = [...L, [x0 + T / 2, z0 + T / 2]].map((p) => firm(p[0], p[1]));
       if (Math.max(...q) < -0.25) { mb.quad(x0 + gl, z0 + gl, x0 + T - gl, z0 + T - gl, up + 0.012, col); continue; }
@@ -549,7 +554,7 @@ export class Scene {
 
   updateParticles(dt) {
     this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
-    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); // (v62: after the fx layer, which draws its circles anew every frame)
+    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); this.updateCartView(dt); // (v62: after the fx layer, which draws its circles anew every frame)
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -597,7 +602,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e)) continue; // v49, v58, v62, v63
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e)) continue; // v49, v58, v62, v63
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -856,6 +861,13 @@ export class Scene {
           this.burst(e.x, 1.5, e.z, [0.75, 0.5, 1], 60, 8, 1.1, 0.26); this.burst(e.x, 1, e.z, [0.8, 0.78, 0.74], 26, 5, 0.9, 0.24);
           for (const [a, b] of [[8, 0.6], [5, 0.9]]) this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: a, color: [0.72, 0.45, 1], t: 0, dur: b, a: 0.95, solid: true });
           this.lights.flash(e.x, e.z, 9, [0.6, 0.35, 1], 0.9, 1.3); this.shake = 0.8; Sfx.play('explosion', { x: e.x, z: e.z, vol: 1 }); break;
+        // v72: the watchtowers of the citadel
+        case 'spireShot': this.rings.push({ x: e.tx, z: e.tz, r0: e.r, r1: e.r * 0.9, color: [1, 0.35, 0.15], t: 0, dur: e.dur, a: 0.75 }); this.burst(e.x, 5.2, e.z, [1, 0.6, 0.25], 6, 2, 0.4, 0.16); Sfx.play('fire', { x: e.x, z: e.z, vol: 0.45 }); break;
+        case 'spireUp': case 'spireDown': {
+          const up = e.k === 'spireUp', s = w.spires && w.spires[e.n]; if (s && w.remote) s.back = up ? 0 : w.t + e.time; this.cloud(e.x, 0.3, e.z, up ? 8 : 14, 1.4, { speed: up ? 1.6 : 3.6, r0: 0.3, r1: 0.9, dur: 1.3, c0: [0.5, 0.47, 0.48], c1: [0.3, 0.28, 0.3], from: 0.2 }); this.rings.push({ x: e.x, z: e.z, r0: 0.6, r1: up ? 4 : 8, color: [1, 0.5, 0.25], t: 0, dur: 0.7, a: 0.9, solid: true });
+          if (!up) { this.burst(e.x, 2.6, e.z, [1, 0.55, 0.2], 40, 7, 1, 0.26); this.burst(e.x, 1.6, e.z, [0.3, 0.3, 0.36], 30, 6, 1.1, 0.34); this.lights.flash(e.x, e.z, 9, [1, 0.5, 0.2], 0.9, 1.2); this.shake = Math.max(this.shake, Math.hypot(e.x - this.cam.x, e.z - this.cam.z) < 30 ? 0.7 : 0.1); }
+          Sfx.play(up ? 'warning' : 'explosion', { x: e.x, z: e.z, vol: up ? 0.6 : 1 }); break;
+        }
         // v39: monsters' skills
         case 'foeSkill': {
           const v = this.enemyViews.get(e.id), col = hexToRgb(e.color); if (v && e.anim) { const a = resolveAnim(data, { anim: [].concat(e.anim) }, {}); if (a) v.act = { anim: a, t: 0, dur: Math.max(a.duration, e.dur + 0.25) }; }
@@ -957,7 +969,9 @@ export class Scene {
       const ox = v.x, oz = v.z;
       v.x = e.x; v.z = e.z; v.e = e; if (v.model.rig) this.heading(v, v.x - ox, v.z - oz, e.face, dt);
       v.face += angDiff(e.face, v.face) * Math.min(1, dt * 16);
-      if (e.def.portal) { v.face = this.time * 1.1; if (Math.random() < dt * 9) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 1.6, 0.3 + Math.random() * 2, v.z + Math.sin(a) * 1.6, -Math.cos(a) * 1.5, 0.5, -Math.sin(a) * 1.5, 0.9, 0.15, [0.75, 0.5, 1], 0); } } // v35
+      if (e.def.gate) v.face = Math.PI / 2; // v73
+      else if (e.def.spire) { v.face = 0; v.sunk = Math.max(0, 1 - (this.time - (v.born === undefined ? (v.born = w.t < 2 ? -9 : this.time) : v.born)) / 1.8) * 5.4; if (Math.random() < dt * 5) this.emit(v.x + (Math.random() - 0.5) * 0.5, 5.2 - v.sunk, v.z + (Math.random() - 0.5) * 0.5, 0, 1.6, 0, 0.7, 0.16, [1, 0.5, 0.18], 1); if (v.sunk > 0 && Math.random() < dt * 30) this.emit(v.x + (Math.random() - 0.5) * 3, 0.2, v.z + (Math.random() - 0.5) * 3, 0, 1, 0, 0.8, 0.24, [0.45, 0.42, 0.42], 0); } // v72
+      else if (e.def.portal) { v.face = this.time * 1.1; if (Math.random() < dt * 9) { const a = Math.random() * TAU; this.emit(v.x + Math.cos(a) * 1.6, 0.3 + Math.random() * 2, v.z + Math.sin(a) * 1.6, -Math.cos(a) * 1.5, 0.5, -Math.sin(a) * 1.5, 0.9, 0.15, [0.75, 0.5, 1], 0); } } // v35
       const sp = Math.hypot(v.x - ox, v.z - oz) / Math.max(dt, 1e-4);
       v.move += (clamp(sp / 3, 0, 1) - v.move) * Math.min(1, dt * 10);
       v.walk += sp * dt * 2.6;
@@ -1256,7 +1270,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); // v49, v62, v63, v70
+    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); // v49, v62, v63, v70
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1604,7 +1618,8 @@ export class Scene {
       const [sx, sy] = this.prj(v.x, hgt, v.z);
       if (sx < -50 || sx > r.cssW + 50 || sy < -50 || sy > r.cssH + 50) continue;
       if ((e.boss && !e.extra) || (!e.def.portal && this.outOfSight(v))) continue; // (v64: the boss of a Challenger's Stone has a small bar like the others)
-      if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
+      if (e.def.gate === 'main' && w.mainSealed()) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; const s = $t('🔒 Main gate: after wave {0}', (w.region.cart || {}).mainFrom ?? 5); ctx.strokeText(s, sx, sy - 6); ctx.fillStyle = '#ffd9b8'; ctx.fillText(s, sx, sy - 6); continue; }
+      if (e.def.portal) { this.bar(ctx, sx - 42, sy - 6, 84, 7, e.hp / e.maxHp, e.def.fixture ? '#ff7a3a' : '#a77bff'); ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(e.def.name, sx, sy - 11); ctx.fillStyle = e.def.fixture ? '#ffd9b8' : '#e2d2ff'; ctx.fillText(e.def.name, sx, sy - 11); continue; }
       const bw = 26 + v.scale * 10;
       this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');
     }
@@ -1636,7 +1651,7 @@ export class Scene {
     this.drawChevrons(ctx);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
-      for (const c of w.caverns) { const [sx, sy] = this.prj(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
+      for (const c of w.cart && w.cart.gone ? [] : w.caverns) { const [sx, sy] = this.prj(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
     }
     // heroes: health, and the names of the other players
     for (const P of w.players.values()) {
@@ -1704,4 +1719,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods);

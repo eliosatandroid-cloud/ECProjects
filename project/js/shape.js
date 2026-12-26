@@ -3,6 +3,8 @@
 // and heroes and monsters slide along the line itself, not along the steps of the tiles.
 //   "shape": { "points": 18, "jag": 0.1, "lobes": [[3, 0.08]], "stretch": [1, 0.6], "size": 1, "outside": "void" }
 //   points: corners of the outline; jag: how far they jump in and out (0..0.3); lobes: [waves round the circle, how deep]; stretch: width and height;
+//   "form": [[x, z], ...]: corners of your own (clockwise from the right end of the shore to its left end, 1 = half the field), jumping by "jag"; "coast": { "at": -0.8, "wander": 0.06, "waves": 1.3 }: the
+//   side towards the sea (z = at) is a wavy shoreline that runs on beyond the field (v72);
 //   size: times the usual ground; outside "void": nothing there but the abyss (an island).
 // "border": { "set": "edge_forest", "step": 2 } = what stands along the line (a set of data/props.json).
 export const OUT = 7;
@@ -11,6 +13,7 @@ const TAU = Math.PI * 2;
 /** The outline round the middle: corners as [x, z] in units where the farthest one is 1 away on its axis; and the ground inside it. */
 export function outline(S, rand) {
   if (S.line) { const P = S.line.map((p) => p.slice()), m = Math.max(...P.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))), h = S.half || m; for (const p of P) { p[0] /= h; p[1] /= h; } return { P, area: 0, fixed: true }; } // v53: "line": the corners themselves, in metres ("half": half the width of the field)
+  if (S.form && S.coast) return coastOutline(S, rand); if (S.form) { const P = S.form.map((p) => p.slice()), m = Math.max(...P.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))); let A = 0; P.forEach((p) => { p[0] /= m; p[1] /= m; }); P.sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])).forEach((p, i) => { const q = P[(i + 1) % P.length]; A += (p[0] * q[1] - q[0] * p[1]) / 2; }); return { P, area: Math.abs(A) }; } // v73: straight corners of your own, without a shore
   const n = Math.max(5, S.points || 18), jag = S.jag === undefined ? 0.1 : S.jag, [sx, sz] = S.stretch || [1, 1], turn = S.turn === undefined ? rand() * TAU : S.turn, ph = (S.lobes || []).map(() => rand() * TAU), P = [];
   for (let k = 0; k < n; k++) {
     const a = turn + ((k + (rand() - 0.5) * 0.5 * Math.min(1, jag * 6)) / n) * TAU; let r = 1 + (rand() * 2 - 1) * jag; (S.lobes || []).forEach(([m, d], i) => { r += d * Math.sin(a * m + ph[i]); });
@@ -18,6 +21,16 @@ export function outline(S, rand) {
   }
   const m = Math.max(...P.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))); let A = 0; for (const p of P) { p[0] /= m; p[1] /= m; } for (let k = 0; k < n; k++) { const p = P[k], q = P[(k + 1) % n]; A += (p[0] * q[1] - q[0] * p[1]) / 2; }
   return { P, area: Math.abs(A) };
+}
+
+/** v72: a field on the sea: an outline of its own whose far side is a shoreline. coast(x): where the water begins, in the same units. */
+function coastOutline(S, rand) {
+  const C = { at: -0.8, wander: 0.06, waves: 1.3, ...(S.coast || {}) }, a = rand() * TAU, b = rand() * TAU, jag = S.jag === undefined ? 0.04 : S.jag, k = C.waves * TAU / 2;
+  const sea = (x) => C.at + C.wander * (0.62 * Math.sin(x * k + a) + 0.38 * Math.sin(x * k * 2.3 + b)), P = S.form.map(([x, z]) => [x + (rand() - 0.5) * 2 * jag, z + (rand() - 0.5) * 2 * jag]).filter(([x, z]) => z > sea(x) + 0.06);
+  const xr = P[0][0], xl = P[P.length - 1][0], n = 18; for (let i = 0; i <= n; i++) { const x = xl + (xr - xl) * (i / n); P.push([x, sea(x)]); }
+  P.sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
+  const m = Math.max(...P.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))); let A = 0; for (const p of P) { p[0] /= m; p[1] /= m; } for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; A += (p[0] * q[1] - q[0] * p[1]) / 2; }
+  return { P, area: Math.abs(A), coast: (x) => sea(x * m) / m };
 }
 
 /** v71: how wide the field is (metres, for a square one) and about how many tiles of ground it has: the region's "size" at its own lowest difficulty,
@@ -31,6 +44,7 @@ export function fieldSize(R, difficulty, G, extra = 0) {
 export const shapeMethods = {
   /** Work out the outline for a field with half its width h. */
   setShape(O, h) {
+    this.shoreZ = O && O.coast ? (x) => O.coast(x / h) * h : null; // v72
     if (!O) { this.rim = null; return; }
     const P = O.P.map(([x, z]) => [x * h, z * h]).map((p) => ({ x: p[0], z: p[1], a: Math.atan2(p[1], p[0]) })).sort((p, q) => p.a - q.a), n = P.length;
     this.rim = P.map((p, k) => { const q = P[(k + 1) % n], dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1; return { x: p.x, z: p.z, a: p.a, x2: q.x, z2: q.z, dx: dx / l, dz: dz / l, l, nx: dz / l, nz: -dx / l, d: (dz * p.x - dx * p.z) / l }; }); // n: outwards
@@ -50,6 +64,10 @@ export const shapeMethods = {
       if (d < r && d > 1e-5) { const k = (r - d) / d; o.x += dx * k; o.z += dz * k; }
     }
   },
+  /** v72: how far out in the sea a spot is, in metres (below 0: on land). */
+  seaAt(x, z) { return (this.shoreZ ? this.shoreZ(x) : -this.half) - z; },
+  /** v72: how far inland a spot lies, for borders and scenery in belts (sand and rocks at the sea, trees further in): z as a share of half the field, leaning by the region's "belt": { "lean" }. */
+  inland(x, z) { return (z + x * ((this.region.belt || {}).lean || 0)) / this.half; },
   /** Tiles whose middle lies (almost) outside the line are not part of the field. */
   cutTiles() { if (!this.rim) return; const N = this.N; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (this.outBy(this.tx(i), this.tx(j)) > -0.45) this.cells[j * N + i] = OUT; },
   /** Which side of the map (n, e, s, w) a spot belongs to. */
@@ -59,11 +77,16 @@ export const shapeMethods = {
   placeBorder(rand) {
     const R = this.region, B = R.border || (this.rim ? { set: 'edge_rocks' } : null); if (!this.rim || !B || B.none) return;
     const step = B.step || 1.9, mount = new Set((R.mountains || []).map((m) => m.side)); if ((R.shape || {}).outside === 'void') return;
+    if (B.wall) for (const e of this.rim) { // v73: a high wall round everything beyond "to" (inland), tile by tile
+      const n = Math.max(1, Math.round(e.l / 2)); for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * e.l, x = e.x + e.dx * t + e.nx * 0.75, z = e.z + e.dz * t + e.nz * 0.75; if (this.inland(x, z) > B.wall.to || this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 3)) continue; this.props.push({ model: B.wall.model || 'citadel_wall', x, z, rot: (Math.atan2(e.nz, e.nx) * 180) / Math.PI, scale: 1, jitter: 0, outside: true }); }
+    }
     for (const e of this.rim) for (let t = rand() * step * 0.4; t < e.l; t += step * (0.85 + rand() * 0.3)) {
       const o = (B.off === undefined ? 0.55 : B.off) + rand() * 0.5, x = e.x + e.dx * t + e.nx * o, z = e.z + e.dz * t + e.nz * o; if (mount.has(this.sideOf(x, z)) || this.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 4.6)) continue;
       if (this.dropSide) { const D = this.dropSide, u = D.alongZ ? z : x, v = (D.alongZ ? x : z) * D.sgn; if (v > this.dropEdge(u) - 0.6) continue; }
+      if (this.shoreZ && this.seaAt(x, z) > -1.2) continue; if (R.paths && this.pathDist(x, z) < 1.3) continue; // v72: the sea itself, and the way out of the field, need no rocks
       if (this.wetAt(x, z) > 0.05) continue; // v41: the river runs on beyond the field
-      const q = this.propPick(B, rand); this.props.push({ model: q.model, x, z, rot: B.along ? (Math.atan2(e.nz, e.nx) * 180) / Math.PI : rand() * 360, scale: q.k * (0.85 + rand() * 0.35), jitter: (rand() - 0.5) * 0.24, outside: true });
+      if (B.wall && this.inland(x, z) < B.wall.to) continue;
+      const u = B.belts && this.inland(x, z) + (rand() - 0.5) * 0.16, q = this.propPick(B.belts ? B.belts.find((b) => u < b.to) || B.belts[B.belts.length - 1] : B, rand); this.props.push({ model: q.model, x, z, rot: B.along ? (Math.atan2(e.nz, e.nx) * 180) / Math.PI : rand() * 360, scale: q.k * (0.85 + rand() * 0.35), jitter: (rand() - 0.5) * 0.24, outside: true });
     }
   },
 

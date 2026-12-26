@@ -1,6 +1,6 @@
 // Heroes, Towers, Monsters (HTM): boots the game, runs the loop, connects input, simulation, scene and UI.
 import { loadData } from './data.js';
-import { buildList, loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems, shopNight } from './profile.js';
+import { buildList, itemName, loadProfile, renameItems, saveProfile, regionUnlocked, maxDifficulty, minDifficulty, ensureInventory, addItems, shopNight } from './profile.js';
 import { nightOpen } from './night.js';
 import { World } from './world.js';
 import { Scene } from './render.js';
@@ -268,6 +268,8 @@ class Game {
       case 'repairAll': { const cost = w.repairAllCost(pid); if (!cost) return $x('Nothing to repair'); return w.repairAll(pid) ? '' : $x('Not enough gold to repair'); }
       case 'sell': return t ? (w.sell(t, pid) ? '' : $x('Not your tower')) : $x('That tower is gone');
       case 'callEarly': w.callEarly(); return '';
+      case 'cart': return w.orderCart(a[0] | 0, a[1] | 0); // v73
+      case 'cartFire': return w.lightCart();
       default: return $x('Unknown order');
     }
   }
@@ -430,6 +432,9 @@ class Game {
     return w.inGrid(i, j) ? { i, j } : null;
   }
 
+  /** v73: is this spot of the screen on the cart? (Its tiles, or its body above them.) */
+  onCart(x, y, tile) { const w = this.world, c = w.cavern; if (tile && w.cellAt(tile.i, tile.j) === 2) return true; const [sx, sy] = this.scene.prj(c.x, 1.1, c.z), k = Math.abs(this.scene.prj(c.x + 2, 1.1, c.z)[0] - sx) + 10; return Math.abs(x - sx) < Math.max(26, k * 1.1) && Math.abs(y - sy) < Math.max(26, k); }
+
   selFor(i, j) {
     const w = this.world, id = w.towerAt[j * w.N + i];
     const t = id && w.towers.get(id);
@@ -466,6 +471,7 @@ class Game {
     for (const t of this.input.takeTaps()) {
       if (t.button === 2) { this.ui.closePanel(); continue; }
       const tile = this.tileAt(t.x, t.y);
+      if (w.cart && !w.cart.gone && this.onCart(t.x, t.y, tile)) { const open = this.ui.panelSel && this.ui.panelSel.cart; this.buildMode = null; if (open) this.ui.closePanel(); else this.ui.openPanel({ cart: true }); this.scene.select = null; continue; } // v73
       const s = tile && this.selFor(tile.i, tile.j);
       // build mode: a tap on a free tile places the chosen tower (the only way to build)
       if (this.buildMode && this.buildMode.type && tile && !s.tower) {
@@ -529,7 +535,7 @@ class Game {
       if (S) { S.sendInput(inp, dt); S.advance(dt, inp); ev = S.takeEvents(); } else ev = [];
       w.events.length = 0; // the host's events come with its pictures
     } else {
-      const ts = this.mode === 'solo' && this.ui.panelSel && this.profile.settings.slowInMenus ? (this.profile.settings.menuSpeed || 0.25) : 1;
+      const ts = this.mode === 'solo' && this.ui.panelSel && !this.ui.panelSel.cart && this.profile.settings.slowInMenus ? (this.profile.settings.menuSpeed || 0.25) : 1;
       gdt = dt * ts;
       const steps = gdt > 0.034 ? 2 : 1;
       if (this.mode === 'solo' && this.ui.lvOpen && this.profile.settings.levelUpPause !== false) gdt = 0; // solo: the world waits while you choose (Settings: can be turned off)
@@ -543,6 +549,14 @@ class Game {
       if (e.k === 'wave') { Sfx.play('wave'); this.ui.toast(e.boss ? $t('Wave {0} — BOSS!', e.wave) : $t('Wave {0}', e.wave), `${e.pattern}: ${e.gates.map((g) => g.toUpperCase()).join(' · ')}${e.extra ? ` · ${$t('and another boss from far away')}` : ''}`); }
       if (e.k === 'break' && e.boss) this.ui.toast($t('A boss is coming next wave'), $t('Get your towers ready'), 3);
       if (e.k === 'portalsOpen') setTimeout(() => { if (this.world === w && !w.over && !w.clearing) this.ui.showPortals(e.n, w); }, 900);
+      if (e.k === 'mainFree') this.ui.toast($t('The main gate can be broken now'), $t('Attack it with your hero, then guide the cart inside: tap the cart.'), 4); // v73
+      if (e.k === 'gateBroken') this.ui.toast(e.main ? (e.forced ? $t('The king throws the main gate open!') : $t('The main gate is broken!')) : $t('The gate stays open'), e.main ? $t('More portals wake up inside. Tap the cart and guide it to the treasure.') : '', e.main ? 4 : 2);
+      if (e.k === 'bossBeaten' && w.cart) { w.bossWave = Math.max(w.bossWave || 0, e.wave || 0); if (!w.cart.gone) this.ui.toast($t('The seal of the king is broken'), $t('Bring the cart to the treasure chest and light the fuse.'), 4); }
+      if (e.k === 'cartCalm') this.ui.toast($t('The last portal is gone'), $t('Now bring the cart to the treasure chest and light the fuse.'), 5);
+      if (e.k === 'cartFuse') this.ui.toast($t('The fuse burns!'), $t('Get away from the cart!'), 3);
+      if (e.k === 'cartLoot' && e.pid === w.me) setTimeout(() => this.ui.toast($t('The treasure of the citadel is yours!'), `${$t('{0} mystic stones', e.n)}${e.items.map((it) => ` · ${itemName(this.data, it)}`).join('')}`, 5), 1300); // (after "the level is cleared")
+      if (e.k === 'spireDown') this.ui.toast($t('A watchtower falls!'), $t('{0}% fewer monsters until it is built again (in {1} seconds).', e.less, e.time), 3); // v72
+      if (e.k === 'spireUp') this.ui.toast($t('A watchtower stands again'), $t('It calls more monsters. Tear it down!'), 2.4);
       if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast($t('{0} destroyed: +1 {1}', nm, m.name || e.mat), e.left ? $t('{0} left. Leave one standing if you want to fight on.', e.left) : $t('That was the last one!'), 3); }
       if (e.k === 'nightGuest') { const m = this.data.monsters[e.type]; if (m) setTimeout(() => this.ui.toast($t('🌙 Something is out tonight: {0}', m.name), m.description || '', 4), 2600); } // v39
       if (e.k === 'tombOpen') { Sfx.play('wave'); this.ui.toast($t('The seal is broken: the tomb is open!'), $t('Walk up to it and take what lies inside (green mark on the minimap)'), 5); }

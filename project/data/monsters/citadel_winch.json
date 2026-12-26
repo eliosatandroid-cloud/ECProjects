@@ -1,0 +1,18 @@
+{
+ "id": "citadel_winch",
+ "name": "Gate winch",
+ "note": "v73: a gate of the Black Citadel that can be broken (js/cart.js). Not a real monster: it never moves or attacks.",
+ "portal": true,
+ "fixture": true,
+ "gate": "back",
+ "model": "citadel_winch",
+ "scale": 1,
+ "radius": 1.3,
+ "hp": 170,
+ "speed": 0,
+ "armour": 12,
+ "knockbackResist": 1,
+ "gold": [22, 30],
+ "xp": 20,
+ "cost": 0
+}

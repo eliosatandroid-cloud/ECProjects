@@ -5,6 +5,8 @@ import { stoneMethods } from './mapstones.js';
 import { prestigeOpen, towerPrice, weaponNeed, towerTreeMods, factor, mercStats, mercSkillList, mercTreeSpent, HERO_DEFAULTS, critOf } from './profile.js';
 import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
+import { spireMethods, SPIRE } from './spires.js';
+import { cartMethods } from './cart.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
 import { engineerMethods } from './engineer.js';
 import { sceneryMethods } from './scenery.js';
@@ -37,7 +39,7 @@ function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) |
 // tile kinds
 const FREE = 0, ROCK = 1, CAVERN = 2, TOWER = 3, KEEP = 4; // KEEP: walkable, never buildable (gate mouths)
 const WATER = 5, VOID = 6; // v16: pools (shots fly over) and the cliff drop: nobody walks or builds there
-const BLOCKS = (c) => c === ROCK || c === WATER || c === VOID || c === OUT || c === CLIFF; // walls for walking (towers and the cavern apart)
+const BLOCKS = (c) => c === ROCK || c === WATER || c === VOID || c === OUT || c === CLIFF || c === SPIRE; // walls for walking (towers and the cavern apart)
 
 /** v47: a shot that is copied (split, bounce) looks for its height afresh. */
 const again = (p) => (p.hb === undefined ? {} : { hb: undefined, y: p.ry });
@@ -139,7 +141,7 @@ export class World {
     this.towerAt = new Int32Array(N * N);
     const rand = mulberry(this.seed);
     this.rand = rand;
-    this.setShape(O, own ? Math.min(this.half, size / 2) : this.half); this.cutTiles(); // (v71: the outline grows bit by bit, not a whole row of tiles at a time)
+    this.setShape(O, own ? Math.min(this.half, size / 2) : this.half); this.cutTiles(); this.wayList = null; // (v71: the outline grows bit by bit, not a whole row of tiles at a time)
 
     // cavern (2x2 tiles) at the region's start position; v39: some levels have several ("defendPoints"), and losing one loses the level
     const ct = (G.cavern && G.cavern.tiles) || 2, D0 = R.defend || {};
@@ -164,8 +166,9 @@ export class World {
         continue;
       }
       if (this.rim) { // v39: on the outline, wherever the direction from the middle meets it; the way in points at the middle
-        const a = Math.atan2(p[1], p[0]), c = Math.cos(a), q = Math.sin(a); let r = this.rimHit(a) - T * 0.5; while (r > 4 && this.outBy(this.tx(this.tileOf(c * r)), this.tx(this.tileOf(q * r))) > -0.5) r -= 0.4;
-        const gi = this.tileOf(c * r), gj = this.tileOf(q * r), x = this.tx(gi), z = this.tx(gj), dir = [-c, -q], g = { id, i: gi, j: gj, x, z, dir, sx: x - dir[0] * T * 1.6, sz: z - dir[1] * T * 1.6, active: false }; this.gates.push(g);
+        const a = Math.atan2(p[1], p[0]), c = Math.cos(a), q = Math.sin(a); let r = this.rimHit(a) - T * 0.5; const wet = (this.shoreZ && this.seaAt(c * r, q * r) > -T * 2) || (R.shape.form && !this.shoreZ); // (straight in from the side it is on)
+        while (r > 4 && this.outBy(this.tx(this.tileOf(c * r)), this.tx(this.tileOf(q * r))) > -0.5) r -= 0.4;
+        const gi = this.tileOf(c * r), gj = this.tileOf(q * r), x = this.tx(gi), z = this.tx(gj), E = wet && this.rim[this.rimAt(c, q)], dir = wet ? [-E.nx, -E.nz] : [-c, -q], g = { id, i: gi, j: gj, x, z, dir, sx: x - dir[0] * T * 1.6, sz: z - dir[1] * T * 1.6, active: false }; this.gates.push(g);
         for (let i = gi - 2; i <= gi + 2; i++) for (let j = gj - 2; j <= gj + 2; j++) if (this.inGrid(i, j) && this.cells[j * N + i] === FREE && Math.hypot(this.tx(i) - x - dir[0] * T * 0.5, this.tx(j) - z - dir[1] * T * 0.5) < T * 1.5) this.cells[j * N + i] = KEEP;
         continue;
       }
@@ -186,8 +189,8 @@ export class World {
 
 
     // props: see scenery.js
-    this.props = []; this.buildWalls(); // (v70: walls and gates of the Black Citadel)
-    if (!R.village) this.placeProps(rand); // (in the village: once the houses stand)
+    this.props = []; this.buildWalls(); this.buildCart(); this.buildSpires(); // (v70: walls and gates of the Black Citadel; v72: its watchtowers)
+    if (!R.village) { this.keepLanes(true); this.placeProps(rand); this.keepLanes(false); } // (in the village: once the houses stand)
     // the village (v13): buildings at fixed spots block the tiles they stand on; some are stations you walk up to
     this.stations = [];
     for (const pl0 of this.expandPlaced(R)) {
@@ -292,10 +295,15 @@ export class World {
   isWater(i, j) { return this.cellAt(i, j) === WATER; }
   isVoid(i, j) { return this.cellAt(i, j) === VOID; }
 
+  /** v72: the walkpaths in metres: "rel": true = fractions of half the field, "camp" = the defended spot. */
+  ways() {
+    const h = this.half, c = this.cavern; return (this.region.paths || []).map((p) => (p.rel ? { ...p, points: p.points.map((q) => (q === 'camp' ? [c.x, c.z] : [q[0] * h, q[1] * h])) } : p));
+  }
+
   /** v23: how far a spot is from the edge of the nearest walkpath (region "paths": [{ points: [[x, z], ...], width }, { x, z, r }]); below 0: on it. */
   pathDist(x, z, paved) { // paved: only those with flagstones (v53: "dirt": true has none)
     let d = 99;
-    for (const p of this.region.paths || []) {
+    for (const p of this.wayList || (this.wayList = this.ways())) {
       if (paved && p.dirt) continue;
       if (p.r) { d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); continue; }
       for (let i = 1; i < p.points.length; i++) {
@@ -328,7 +336,7 @@ export class World {
       }
     }
     for (let c = 1; c < this.caverns.length; c++) { const C = this.caverns[c]; let ok = false; for (let i = C.ci - 1; i <= C.ci + n && !ok; i++) for (let j = C.cj - 1; j <= C.cj + n && !ok; j++) if (this.inGrid(i, j) && seen[j * N + i]) ok = true; if (!ok) return false; } // (v39: every defended point)
-    return this.gates.every((g) => seen[g.j * N + g.i]);
+    return this.gates.every((g) => g.locked || seen[g.j * N + g.i]);
   }
 
   /** Distance field (Dijkstra) towards goal tiles. Towers can be walked "through" at a high price: monsters break them. */
@@ -489,7 +497,7 @@ export class World {
 
   /** v68: where a fallen hero stands up again: somewhere round the cavern, on free ground on the side the gates (and the monsters) are on, never behind a fence. */
   backSpot() {
-    const N = this.N, c = this.cavern, seen = new Uint8Array(N * N), q = this.gates.map((g) => g.j * N + g.i), ok = []; for (const k of q) seen[k] = 1;
+    const N = this.N, c = this.cavern, seen = new Uint8Array(N * N), q = this.gates.filter((g) => !g.locked).map((g) => g.j * N + g.i), ok = []; for (const k of q) seen[k] = 1;
     for (let n = 0; n < q.length; n++) { const i = q[n] % N, j = (q[n] / N) | 0; for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = b * N + a; if (this.inGrid(a, b) && !seen[k] && (!this.solid(a, b) || this.cells[k] === TOWER)) { seen[k] = 1; q.push(k); } } } // (towers can be built all round: they do not count)
     const at = (a, d) => [c.x + Math.cos(a) * d, c.z + Math.sin(a) * d], a0 = Math.random() * TAU;
     for (let d = c.half + 1.2; !ok.length && d < c.half + 8; d += 1) for (let i = 0; i < 24; i++) { const p = at(a0 + (i / 24) * TAU, d), s = this.tileOf(p[0]), t = this.tileOf(p[1]); if (this.inGrid(s, t) && seen[t * N + s] && !this.solid(s, t)) ok.push(p); }
@@ -560,14 +568,15 @@ export class World {
   waveMult(block, w) { return block ? (1 + (block.perWave || 0) * (w - 1)) * Math.pow(block.growth || 1, w - 1) : 1; }
 
   planWave(w) {
+    if (this.cart) this.cartPlan(w); // v73
     const R = this.region, W = this.G.waves || {};
     const pats = (R.patterns || []).filter((p) => (p.minWave || 0) <= w);
     const pat = pats.length ? pickWeighted(pats, (p) => p.weight || 1) : { name: $x('All gates'), sets: [this.gates.map((g) => g.id)] };
     let set = pat.mode === 'cycle' ? pat.sets[(w - 1) % pat.sets.length] : pat.sets[Math.floor(Math.random() * pat.sets.length)];
     set = set.slice();
     if (pat.pick) { for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; } set = set.slice(0, pat.pick); }
-    const BG = R.bossGate && this.gates.find((g) => g.id === R.bossGate && !g.dead); // v47: only bosses come out of this one
-    let gates = this.gates.filter((g) => set.includes(g.id) && !g.dead);
+    const BG = R.bossGate && this.gates.find((g) => g.id === R.bossGate && !g.dead && !g.locked); // v47: only bosses come out of this one
+    let gates = this.gates.filter((g) => set.includes(g.id) && !g.dead && !g.locked);
     if (!gates.length) gates.push(...this.liveGates()); if (BG && gates.length > 1) gates = gates.filter((g) => g !== BG); // (v35: a destroyed portal lets nothing through)
     // the monsters: spend a budget that grows every wave
     const B = W.budget || { base: 10, perWave: 3, growth: 1.05 };
@@ -638,6 +647,7 @@ export class World {
     const plan = ws.next || this.planWave(this.wave + 1);
     this.wave = plan.wave;
     for (const P of this.players.values()) P.run.wave = plan.wave;
+    { const less = 1 - this.spireShare(); if (less > 0) this.thinQueue(plan.queue, less); } // v72: watchtowers that are down call nobody
     ws.phase = 'spawning'; ws.queue = plan.queue; ws.elapsed = 0; ws.cur = plan; ws.next = null;
     this.markGates(plan);
     this.emit({ k: 'wave', wave: plan.wave, pattern: plan.pattern, boss: plan.boss, gates: plan.gates, ...(plan.extra ? { extra: 1 } : {}) });
@@ -681,7 +691,7 @@ export class World {
     const S = this.region.bossStream; let boss = false; for (const e of this.enemies.values()) if (e.boss && !e.extra) { boss = true; break; } if (!boss) { this.streamT = S.every || 5; return; }
     this.streamT = (this.streamT === undefined ? S.every || 5 : this.streamT) - dt; if (this.streamT > 0 || this.enemies.size >= maxAlive * 0.7) return; this.streamT = S.every || 5;
     const gates = this.liveGates().filter((g) => g.id !== this.region.bossGate), pool = (this.region.monsters || []).filter((m) => this.data.monsters[m.type] && (m.minWave || 0) <= this.wave); if (!gates.length || !pool.length) return;
-    const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = Math.ceil(rndInt(c[0], c[1]) * (this.budgetMult || 1)); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
+    const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = this.rollCount(rndInt(c[0], c[1]) * (this.budgetMult || 1) * this.spireShare()); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
   }
 
   updateWaves(dt) {
@@ -695,7 +705,7 @@ export class World {
     }
     ws.elapsed += dt;
     const maxAlive = W.maxAlive || 70;
-    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0)) this.spawnEnemy(ws.queue.shift());
+    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0) + this.spires.length + (this.cart ? this.doors.length : 0)) this.spawnEnemy(ws.queue.shift());
     if (!ws.queue.length) {
       // v67: every wave: every player gets one random gem, once all its monsters are defeated (each enchanted monster drops its own gem besides)
       if (ws.cur) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
@@ -759,7 +769,9 @@ export class World {
     this.t += dt; if (this.nightGuest && !this.nightGuest.told) { this.nightGuest.told = true; this.emit({ k: 'nightGuest', type: this.nightGuest.type }); }
     this.pathT = (this.pathT || 0) - dt; // paths are worked out again about once a second, not every tick
     if (this.pathT <= 0 && !this.village) { this.pathT = (this.G.pathing && this.G.pathing.interval) || 1; if (this.flowDirty || this.wallsChanged) { this.wallsChanged = false; this.computeFlow(); } }
-    if (!this.village && !this.clearing && !(this.tomb && this.tomb.open)) this.updateWaves(dt); // (v39: once the tomb stands open nobody comes any more)
+    if (this.spires.length && !this.clearing && !this.calm) this.updateSpires(dt); // v72
+    if (this.cart) this.updateCart(); // v73
+    if (!this.village && !this.clearing && !this.calm && !(this.tomb && this.tomb.open)) this.updateWaves(dt); // (v39: once the tomb stands open nobody comes any more)
     this.updateGrid();
     this.updateAuras();
     for (const P of this.players.values()) this.updateHero(P, dt, inputs[P.pid] || P.input);
@@ -2294,7 +2306,7 @@ export class World {
    * Each damage type in the hit (the main one plus gained ones) is worked out on its own: resistances, armour, crit effect.
    */
   damageEnemy(e, hit, fx, fz, opts = {}) {
-    if (!this.enemies.has(e.id) || e.under || (e.def.portal && hit.src === 'tower')) return 0; // v35: only heroes and those who fight beside them can break a portal
+    if (!this.enemies.has(e.id) || e.under || (e.def.portal && hit.src === 'tower') || (e.def.gate && this.gateHolds(e, hit))) return 0; // v35: only heroes and those who fight beside them can break a portal
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1);
@@ -2502,7 +2514,7 @@ export class World {
 
   killEnemy(e) {
     this.enemies.delete(e.id);
-    if (e.def.portal) { this.portalDown(e); return; }
+    if (e.def.portal) { if (e.def.spire) this.spireDown(e); else if (e.def.gate) this.gateDown(e.door, e); else this.portalDown(e); return; }
     if (e.boss && !e.extra) { // v16: the wave's boss beaten (all of them, if there were two): campaign areas open on this
       let left = false;
       for (const o of this.enemies.values()) if (o.boss && !o.extra && o.wave === e.wave) { left = true; break; }
@@ -2614,7 +2626,7 @@ export class World {
   canBuildAt(i, j) {
     if (!this.inGrid(i, j)) return $x('Outside the map');
     const c = this.cells[j * this.N + i];
-    if (c === ROCK) return $x('Blocked');
+    if (c === ROCK || c === SPIRE) return $x('Blocked');
     if (c === WATER) return $x('Water');
     if (c === VOID) return $x('A sheer drop');
     if (c === CLIFF) return $x('A steep cliff');
@@ -3255,4 +3267,4 @@ export function towerNumbers(data, profile, id) {
   const def = data.towers[id], t = { def, mods: towerTreeMods(data, profile, id), levels: {}, specials: {}, hp: 0, maxHp: 0 }; World.prototype.recalcTower.call({ data, G: data.game }, t, true); return t;
 }
 
-Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods);
+Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods);

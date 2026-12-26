@@ -555,7 +555,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.71.0",
+  "version": "0.73.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -654,6 +654,26 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.73.0",
+      "title": "Powder for the King",
+      "notes": [
+        "The Black Citadel is a new kind of mission: a long castle with high walls all round, and you bring a cart full of powder barrels to its gate. Lose the cart, and it is over.",
+        "Tap the cart (or its bar at the top right) to give it orders: four directions, and stop. It rolls on until something stands in its way, and waits at a shut gate until it opens.",
+        "The main gate can be broken once wave 5 is out. The inner gates open and shut in turns; get behind a shut one and break its winch, and it stays open. If nobody has broken the main gate by wave 10, the king throws it open himself.",
+        "Beside the throne stands the treasure of the king. Beat him, bring the cart to the chest and light the fuse: that wins the mission. Every player gets 5 mystic stones, 1 more for every 5 levels of difficulty, and a random item with as many gems in it as the difficulty allows."
+      ]
+    },
+    {
+      "version": "0.72.0",
+      "title": "The Caravan on the Shore",
+      "notes": [
+        "Saltwind Shore is no longer a square: a wavy shoreline on one side, then rough sand and rocks, and trees further inland. You now guard your caravan, its horse and its campfire, and behind it runs the road you came on.",
+        "The Black Citadel has four watchtowers. They throw fire at whoever comes near, and each one calls 12% of every wave. Tear one down for gold and a smaller wave; it is built again after 100 seconds. Your towers cannot hurt them, only heroes and those who fight beside them.",
+        "New music: war drums and horns for the City Ruins and the Black Citadel, and a calm seaside tune for Saltwind Shore.",
+        "The test setting \"Unlock all regions and difficulties\" now needs a password. If it was on, turn it on once more."
+      ]
+    },
     {
       "version": "0.71.0",
       "title": "One Smooth Turn",

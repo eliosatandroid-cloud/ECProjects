@@ -612,9 +612,17 @@ Each file has three parts:
 * **Pictures of a menu style**: `art/icons/<style>/set/` and `art/icons/<style>/skills/`, with the same names as in `art/icons/set` and `art/icons/skills`. One that is missing shows the original. Those of Cold Steel are drawn by `tools/gen_icons_steel.py` (with `tools/steel_kit.py`); your own files there are left alone.
 * **Signs in texts** (the house, the coin, ...): under Cold Steel a small font, `tools/fonts/steel-emblems.woff2`, draws them; the list is `EMO` in `tools/gen_icons_steel.py`. After a change: that tool, then `python3 tools/gen_themes.py`, then `node tools/build.js`. (Needs the Python packages fonttools and brotli.)
 
+## v72 additions
+
+* **A field on the sea** (`data/regions/beach.json`): `shape.form` = corners of your own, clockwise from the right end of the shore to its left end (1 = half the field), `jag` how far they jump; `shape.coast { at, wander, waves }` = the wavy shoreline (needs `"sea": "north"`). `belt.lean` + `border.belts [{ to, set }]` + `"belt": [from, to]` on props of the zone `outside`: scenery in belts from the sea (-1) inland (1). `ground.inland`, `ground.inlandFrom`: sand turns into grass. Paths may use `"rel": true` (fractions of half the field) and the word `"camp"`.
+* **Caravan**: model `horse_caravan`, watchtowers `citadel_watchtower` and `watchtower_ruin`: all made by `tools/gen_v72.py`.
+* **Watchtowers** (`js/spires.js`): a region's `watchtowers { at, monster, ruin, share, rebuild, shot { range, every, speed, radius, damage, type } }`. `share`: of every wave, for each tower that is down. Bosses and enchanted monsters always come. Health, gold and xp: `data/monsters/citadel_watchtower.json`.
+* **Music**: `battlefield_loop.mid` and `seaside_loop.mid`, written by `tools/gen_music_v72.py`.
+* **Password of the test setting**: `js/testkey.js` holds only a fingerprint; how to set another one stands at its top. A save file never carries the setting to another device.
+
 ## v71 changes
 
-* **Map size**: `fieldSize()` in `js/shape.js`. A region's `size.base` is its width in metres at its own `minDifficulty`; every level above that adds `difficulty.mapTiles` (game.json, 5) tiles of ground, or the region's own `size.tiles`. `size.max` still is the limit. `size.perDifficulty` is gone. The outline grows bit by bit; Saltwind Shore has no outline (square) and grows by a whole row once enough tiles have come together.
+* **Map size**: `fieldSize()` in `js/shape.js`. A region's `size.base` is its width in metres at its own `minDifficulty`; every level above that adds `difficulty.mapTiles` (game.json, 5) tiles of ground, or the region's own `size.tiles`. `size.max` still is the limit. `size.perDifficulty` is gone. The outline grows bit by bit; (Saltwind Shore too, since v72.)
 * **Test setting "Unlock all"**: `minDifficulty(region, profile)` is 1 for every region. Bosses beaten below a region's own `minDifficulty` are not written to `cleared`, so tests open nothing.
 * **Wheel of Judgement**: `fling.time` in `data/skills/sanctuary.json` = how long she is busy (instead of `catchTime`). `at` 0 and `spin` .7: the turn is the first .53 of `cross_fling` and `cross_fling_back` (played over `time` + .12 s); change them together.
 

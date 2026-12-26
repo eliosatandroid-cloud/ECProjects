@@ -30,7 +30,7 @@ export const foeFxMethods = {
       case 'foeStone': if (v) v.stoneT = now + e.time; dirt(e.x, e.z, 14, 2.4); snd('clang', 0.7); break;
       case 'foeGrave': add({ kind: 'grave' }); break;
       case 'door': snd(e.open ? 'clang' : 'thud', 1); if (!e.open) { snd('clang', 0.7); this.shake = Math.max(this.shake, Math.hypot(e.x - this.cam.x, e.z - this.cam.z) < 26 ? 0.22 : 0); dirt(e.x, e.z, 18, 2.6); } break;
-      case 'doorsTurn': S.shutAt = now + ((w.region.doorTimes || {}).both || 3); S.shut = w.doors.filter((d) => d.open && d.was); break;
+      case 'doorsTurn': S.shutAt = now + ((w.region.doorTimes || {}).both || 3); S.shut = w.doors.filter((d) => d.open && d.was && !d.main && !d.broken); break;
       default: break;
     }
     return true;
@@ -40,7 +40,7 @@ export const foeFxMethods = {
   foeBigUpdate(dt) {
     const S = this.foeBig(), now = this.time, w = this.world; if (!(dt > 0)) return;
     for (const v of this.enemyViews.values()) {
-      if (v.sinkFrom === undefined && !(v.sunk > 0)) continue; const H = (v.model.height || 1.6) * v.scale + 0.3, under = v.sinkFrom !== undefined && now < v.riseAt + 0.4;
+      if (v.e.def.fixture || (v.sinkFrom === undefined && !(v.sunk > 0))) continue; const H = (v.model.height || 1.6) * v.scale + 0.3, under = v.sinkFrom !== undefined && now < v.riseAt + 0.4;
       if (v.sinkFrom !== undefined && now >= v.riseAt + 0.4) v.sinkFrom = undefined; // (the news of its coming up got lost)
       v.sunk = Math.max(0, Math.min(H, (v.sunk || 0) + (under ? H / 0.28 : -H / 0.16) * dt)); v.gone = v.sunk >= H * 0.98;
       if (under && R() < dt * 26) { const a = R() * TAU, r = v.e.r * 0.7, c = v.diveC; this.puff(v.x + Math.cos(a) * r, 0.12, v.z + Math.sin(a) * r, { vy: 0.5 + R(), r0: 0.18, r1: 0.4 + v.e.r * 0.25, dur: 0.6, c0: c, c1: c.map((q) => q * 0.7), from: 0.2 }); }
@@ -74,7 +74,7 @@ export const foeFxMethods = {
       if (R() < 0.3) this.emit(x - c * 2 + s * 0.8, 1, z - s * 2 - c * 0.8, 0, 0.5, 0, 0.9, 0.2, [0.55, 1, 0.9], 0);
     }
     for (const d of w.doors || []) {
-      if (!this.inView(d.x, d.z, 160)) continue; const L = this.gratings || (this.gratings = []), M = L[d.n] || (L[d.n] = this.lib.build(w.region.gratingModel || 'citadel_grating')), h = S.leaf.get(d.n) || 0, rattle = d.was && now < S.shutAt ? Math.sin(now * 50) * 0.03 : 0;
+      if (d.main || !this.inView(d.x, d.z, 160)) continue; const L = this.gratings || (this.gratings = []), M = L[d.n] || (L[d.n] = this.lib.build(w.region.gratingModel || 'citadel_grating')), h = S.leaf.get(d.n) || 0, rattle = d.was && !d.broken && now < S.shutAt ? Math.sin(now * 50) * 0.03 : 0;
       mat4.compose(m, d.x, h * 3.35 + rattle, d.z, 0, d.alongX ? -Math.PI / 2 : 0, 0, 1, 1, 1); updateWorld(M.root, m); actors.push({ root: M.root, flash: null });
     }
   },
@@ -99,6 +99,6 @@ export const foeFxMethods = {
           flat(x, z, 0, q.size * 0.96, q.size * 0.96, odd ? [0.96, 0.92, 0.82] : [0.1, 0.05, 0.16], 0.5, 0.12); if (hit > 0) { r.lift(false); const k = hit / 0.3; mat4.compose(m, x, this.gy(x, z) + 0.7 * (1 - k * 0.4), z, 0, 0, 0, q.size * 0.86, 1.4 * (1 - k * 0.4), q.size * 0.86); r.draw(this.cube, m, odd ? [1, 0.95, 0.8] : [0.55, 0.25, 1], { glow: 1, alpha: 0.6 * (1 - k), solidBlend: true }); r.lift(true); } else if (next) flat(x, z, 0, q.size * 0.9 * Math.min(1, odd ? (t - q.beat) / q.beat : f), q.size * 0.9 * Math.min(1, odd ? (t - q.beat) / q.beat : f), [1, 0.25, 0.2], 0.55, 0.145); }
       } else if (q.kind === 'grave') { const f = (now - q.from) / (q.until - q.from); mat4.compose(m, q.x, 0.13, q.z, 0, now * 2, 0, 0.9 * f, 1, 0.9 * f); r.draw(this.thinRing, m, q.c, { glow: 1, alpha: 0.8, solidBlend: true }); }
     }
-    if (now < S.shutAt) for (const d of w.doors || []) if (d.was && d.open && this.inView(d.x, d.z, 120)) flat(d.x, d.z, 0, d.alongX ? d.wide : 1.7, d.alongX ? 1.7 : d.wide, [1, 0.2, 0.15], 0.25 + 0.25 * Math.sin(now * 14), 0.14); // about to fall shut
+    if (now < S.shutAt) for (const d of w.doors || []) if (d.was && d.open && !d.main && !d.broken && this.inView(d.x, d.z, 120)) flat(d.x, d.z, 0, d.alongX ? d.wide : 1.7, d.alongX ? 1.7 : d.wide, [1, 0.2, 0.15], 0.25 + 0.25 * Math.sin(now * 14), 0.14); // about to fall shut
   },
 };

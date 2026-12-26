@@ -1,6 +1,7 @@
 // Permanent progress (kept in this browser): gems, the hero skill tree, the tower passive trees, unlocked regions, records.
 // Also the stat maths shared by the menus and the game: what the hero and each tower end up with.
 
+import { isTestKey } from './testkey.js';
 import { HERO_TYPE_DEFAULTS, mastery } from './dmg.js';
 import { LEGACY_COSTS, LEGACY_HERO_V5 } from './legacy.js';
 import { $t, $n, $x } from './lang.js';
@@ -79,7 +80,7 @@ export function peekSave(id) { const p = ls.get(SAVE_PREFIX + id); return p && t
 export function heroSaves(p) {
   saveProfile(p); const S = saveList(), heroes = [];
   for (const e of S.list) { const d = e.id === p.saveId ? p : peekSave(e.id); if (d && d.name) heroes.push({ id: e.id, name: d.name, classId: d.classId, created: e.created, last: e.last, data: { ...d, settings: undefined } }); }
-  return { current: S.current, heroes, settings: p.settings, stash: stashItems() }; // (v54: the shared stash goes with them)
+  return { current: S.current, heroes, settings: { ...p.settings, unlockAll: false, unlockKey: undefined }, stash: stashItems() }; // (v54: the shared stash goes with them)
 }
 /**
  * v46: puts the heroes of a save file on this device. replace: they take the place of everything here, settings too; else they come beside the
@@ -101,7 +102,7 @@ export function addSaves(g, replace, p) {
   const list = [...old.filter((e) => !gone.includes(e)), ...fresh], current = replace || blank ? cur || fresh[0].id : S.current;
   if (!ls.set(SAVES_KEY, { current, list })) { for (const w of wrote) ls.del(SAVE_PREFIX + w); return null; }
   for (const e of gone) ls.del(SAVE_PREFIX + e.id);
-  if (replace && g.settings && typeof g.settings === 'object') ls.set(SETTINGS_KEY, g.settings);
+  if (replace && g.settings && typeof g.settings === 'object') { const own = ls.get(SETTINGS_KEY) || {}; ls.set(SETTINGS_KEY, { ...g.settings, unlockAll: !!own.unlockAll, unlockKey: own.unlockKey }); } // (v72: the test setting stays as it is on this device)
   let stash = 0; if (Array.isArray(g.stash)) { // v54: the stash: takes the place of the one here, or what is not in it yet comes to it (a file from before v54 has none: nothing changes)
     const here = replace ? [] : stashItems(), more = g.stash.filter((x) => x && x.base && x.uid && !here.some((y) => y.uid === x.uid)).slice(0, 600); if ((replace || more.length) && ls.set(STASH_KEY, { items: [...here, ...more] })) stash = more.length;
   }
@@ -123,6 +124,7 @@ export function loadProfile() {
   if (!(shared.lookV >= 23) && shared.look === 'classic') delete shared.look; // v23: Comic is the default now; saves from before get it once (Classic can be picked again)
   const settings = { ...DEFAULT_SETTINGS, ...shared, keys: { ...DEFAULT_SETTINGS.keys, ...((shared && shared.keys) || {}) } };
   if (settings.keys.pause === 'escape' && !Object.values(settings.keys).includes('p')) settings.keys.pause = 'p'; // v36: P pauses (Esc always does as well)
+  if (settings.unlockAll && !isTestKey(settings.unlockKey)) { settings.unlockAll = false; delete settings.unlockKey; } // v72: the test setting needs its password
   if (!((shared && shared.keys) || {}).block && Object.entries(settings.keys).some(([k, v]) => k !== 'block' && v === settings.keys.block)) settings.keys.block = ['c', 'h', 'k', 'l', 'y', 'u'].find((c) => !Object.values(settings.keys).includes(c)) || ''; // v43: F was taken already
   for (const n of ['bag', 'photo', 'tiltLow', 'tiltHigh', 'camReset']) if (!(n in ((shared && shared.keys) || {})) && Object.entries(settings.keys).some(([k, v]) => k !== n && v === settings.keys[n])) settings.keys[n] = ''; // v57: a key that already does something else keeps doing that
   if (!p || typeof p !== 'object') return { ...base, saveId: S.current, settings };
@@ -519,6 +521,12 @@ export function rollItem(data, level, opts = {}) {
     if (!it.mods.length && diff > (D.sureAbove === undefined ? 5 : D.sureAbove)) { const can = gemKinds(data).filter((g) => modPool(data, it, g, lvl).length); if (can.length) gemsToMods(data, it, { [can[Math.floor(Math.random() * can.length)]]: 1 }, lvl); }
   }
   return refreshItem(data, it);
+}
+/** v73: a random piece of gear with as many gems in it as this difficulty can put into one (every chance of the drop rules comes true). */
+export function richItem(data, level, difficulty) {
+  const lvl = Math.max(1, Math.round(level || 1)), D = itemRules(data).drop || {}, n = Math.max(1, Math.floor((difficulty || 1) / (D.perDifficulty || 5))), kinds = gemKinds(data), b = pickW(Object.values(data.items).filter((x) => (x.minDropLevel || 1) <= lvl && !x.noDrop && !x.mapStone), (x) => x.dropWeight || 10); if (!b) return null; let best = null;
+  for (let k = 0; k < 40; k++) { const it = { uid: '', base: b.id, ilvl: lvl, mods: [] }, gems = {}; let last = null; for (let i = 0; i < n; i++) { const g = last && Math.random() < (D.again || 0) ? last : kinds[Math.floor(Math.random() * kinds.length)]; gems[g] = (gems[g] || 0) + 1; last = g; } gemsToMods(data, it, gems, lvl); if (!best || itemGems(data, it) > itemGems(data, best)) best = it; if (itemGems(data, best) >= n) break; } // (gems that find no place are lost: try again until all of them do)
+  return refreshItem(data, best);
 }
 /** Every stat an item gives: its own bonuses (with their boosts) and its modifiers. spent: the gems of whoever wears it (left out: at full strength). */
 export function itemEffects(data, it, spent) {
