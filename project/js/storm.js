@@ -31,21 +31,23 @@ export const stormMethods = {
   /** How far down the water line is (m, below the deck), as it is right now. */
   seaDeep() { return ((this.world.region.shape || {}).depth || 3.4) - (this.world.region.sailing ? 0.16 * Math.sin(this.time * 0.75) + 0.07 * Math.sin(this.time * 1.9) : 0); },
   /** The line of the hull at the water: points and the direction outwards. off: metres outwards from the edge of the deck. */
-  hullLine(off) {
-    const w = this.world, A = new Set(); for (let i = 0; i < 168; i++) A.add((i / 168) * TAU - Math.PI); for (const e of w.rim || []) A.add(e.a); const L = [];
-    for (const a of [...A].sort((p, q) => p - q)) { const c = Math.cos(a), s = Math.sin(a); let lo = 1, hi = w.half * 1.6; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (w.overEdge(c * m, s * m) > 0) hi = m; else lo = m; } const x = c * lo, z = s * lo, e = 0.6, dx = w.overEdge(x + e, z) - w.overEdge(x - e, z), dz = w.overEdge(x, z + e) - w.overEdge(x, z - e), l = Math.hypot(dx, dz) || 1; L.push({ x: x + (dx / l) * off, z: z + (dz / l) * off, nx: dx / l, nz: dz / l }); }
+  hullLine(off, w = this.world) {
+    const A = new Set(); for (let i = 0; i < 168; i++) A.add((i / 168) * TAU - Math.PI); for (const e of w.rim || []) A.add(e.a); const L = [];
+    for (const a of [...A].sort((p, q) => p - q)) { const c = Math.cos(a), s = Math.sin(a); let lo = 1, hi = w.half * 1.6; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (w.overEdge(c * m, s * m) > 0) hi = m; else lo = m; } const x = c * lo, z = s * lo, e = 0.6, dx = w.overEdge(x + e, z) - w.overEdge(x - e, z), dz = w.overEdge(x, z + e) - w.overEdge(x, z - e), l = Math.hypot(dx, dz) || 1; const q = { x, z, nx: dx / l, nz: dz / l }, p = this.hullOut(q, off); L.push({ ...q, x: p[0], z: p[1] }); }
     return L;
   },
+  /** A spot that lies `o` metres outwards of a point of the line; inwards never past the middle line (at the bow both sides meet there). */
+  hullOut(e, o) { const k = o < 0 && e.z * (e.z + e.nz * o) < 0 ? Math.abs(e.z / (e.nz * o)) : 1; return [e.x + e.nx * o * k, e.z + e.nz * o * k]; },
   /** How far outwards (below 0: inwards) the hull is, y metres below the deck. */
-  hullAt(y) { const H = this.world.region.shape.hull || [[0, 0.1], [9, -4]]; let k = 1; while (k < H.length - 1 && H[k][0] < y) k++; const a = H[k - 1], b = H[k], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))), s = t * t * (3 - 2 * t); return a[1] + (b[1] - a[1]) * (0.5 * t + 0.5 * s); },
+  hullAt(y, w = this.world) { const H = w.region.shape.hull || [[0, 0.1], [9, -4]]; let k = 1; while (k < H.length - 1 && H[k][0] < y) k++; const a = H[k - 1], b = H[k], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))), s = t * t * (3 - 2 * t); return a[1] + (b[1] - a[1]) * (0.5 * t + 0.5 * s); },
 
   /** The planks of the hull, from the deck to the keel (into the mesh of the ground: tri(a, b, c, colour, direction)). */
-  layHull(at, rgb) {
-    const S = this.world.region.shape, L = this.hullLine(0), D = S.hull[S.hull.length - 1][0], rows = 19, wood = rgb(S.wood || '#5a3b28'), wood2 = rgb(S.wood2 || '#6e4a31'), low = rgb(S.low || '#2c211f'), gilt = rgb(S.gilt || '#b8863a'), n = L.length;
+  layHull(at, rgb, w = this.world, deep = 99) {
+    const S = w.region.shape, L = this.hullLine(0, w), D = S.hull[S.hull.length - 1][0], rows = 19, wood = rgb(S.wood || '#5a3b28'), wood2 = rgb(S.wood2 || '#6e4a31'), low = rgb(S.low || '#2c211f'), gilt = rgb(S.gilt || '#b8863a'), n = L.length;
     for (let i = 0; i < n; i++) {
       const p = L[i], q = L[(i + 1) % n], M = at((p.x + q.x) / 2, (p.z + q.z) / 2); if (Math.hypot(p.x - q.x, p.z - q.z) < 0.02) continue;
       for (let k = 0; k < rows; k++) {
-        const y0 = (k / rows) * D, y1 = ((k + 1) / rows) * D, a = this.hullAt(y0), b = this.hullAt(y1), out = 0.05 * (k & 1), V = (e, o, y) => [e.x + e.nx * (o + out), -y, e.z + e.nz * (o + out)], h = Math.abs(Math.sin(k * 12.9898 + Math.floor(i / 7) * 78.233) * 43758.5) % 1;
+        const y0 = (k / rows) * D, y1 = ((k + 1) / rows) * D; if (y0 > deep) break; const a = this.hullAt(y0, w), b = this.hullAt(y1, w), out = 0.05 * (k & 1), V = (e, o, y) => { const p = this.hullOut(e, o + out); return [p[0], -y, p[1]]; }, h = Math.abs(Math.sin(k * 12.9898 + Math.floor(i / 7) * 78.233) * 43758.5) % 1;
         const c = (k === 3 ? gilt : y0 > S.depth - 0.9 ? low : mix(wood, wood2, k & 1 ? 0.25 : 0.8)).map((v) => v * (0.88 + 0.22 * h)), way = [p.nx + q.nx, 2 * (a - b) / (y1 - y0) * -0.5, p.nz + q.nz], A = V(p, a, y0), B = V(q, a, y0), C = V(q, b, y1), E = V(p, b, y1); M.tri(A, B, C, c, way, 0.35); M.tri(A, C, E, c, way, 0.35);
       }
     }

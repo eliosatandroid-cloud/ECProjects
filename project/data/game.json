@@ -560,7 +560,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.75.1",
+  "version": "0.77.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -659,6 +659,27 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.77.0",
+      "title": "Cool Heads, Hot Cannons",
+      "notes": [
+        "Cooler phones: an FPS limit (Settings, Performance). Phones now run at 60 FPS at most; choose 30 for the coolest phone. The game runs at the same speed.",
+        "While a solo game is paused, the picture stands still and costs next to nothing. Automatic quality also notices when a hot phone can no longer keep up. An unused kind of edge smoothing is gone. You can show the FPS in a small line.",
+        "Crossing the Black Sea: with every cannon broken 120% of the monsters come, and each cannon that works takes off 10%. Cannons no longer wear out by themselves, but monsters go for them first: five blows break one.",
+        "The Kraken has a 50% chance to drop the new Stone of the Deep: no towers in that battle, but every monster has a 1% chance to drop a random gem.",
+        "The Landing: the ship's cannons have ammunition instead of health. Walk onto a jetty to load them. Every hit takes 20% of a monster's full health, past armour and resistances (bosses lose less).",
+        "The Black Citadel: with all four watchtowers standing 150% of the monsters come; each one you tear down takes off 25%, down to 50%.",
+        "Fixed: the puddles on the ship's deck flickered."
+      ]
+    },
+    {
+      "version": "0.76.0",
+      "title": "The Great Ship",
+      "notes": [
+        "Crossing the Black Sea: the ship is slimmer and has the lines of a real one, with a narrow stern, curved sides and a pointed bow. It has the same length, masts, cannons and 4 places where monsters climb aboard as before.",
+        "The Landing: the same great ship now lies at the shore, down to the last plank. You cannot go aboard; stand on the jetties to repair its four cannons."
+      ]
+    },
     {
       "version": "0.75.1",
       "title": "A Narrower Ship",

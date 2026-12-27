@@ -67,7 +67,7 @@ export const bossMethods = {
             for (const P of this.players.values()) if (!P.hero.dead && on(P.hero, P.hero.r)) this.damageHero(P, dmg, ty, P.hero.x, P.hero.z, e);
             for (const t of [...this.towers.values()]) if (on(t, 0.6)) this.damageTower(t, dmg * (S.towers || 0.7), ty, e, true);
             for (const q of [...this.minions.values()]) if (!q.down && on(q, q.r)) this.damageMinion(q, dmg, ty); for (const q of this.caverns) if (on(q, q.half * 0.7)) this.damageCavern(dmg * 0.5, q);
-            for (const q of this.cannons) if (on(q, 0.9)) this.breakCannon(q);
+            for (const q of this.cannons) if (on(q, 0.9)) this.hitCannon(q, e);
           } });
         } break;
       }

@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v75.1
+Heroes, Towers, Monsters (HTM) v77
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -462,3 +462,16 @@ New in v75.1, A Narrower Ship:
   Crossing the Black Sea: 4 tiles of deck on each side of the main mast, 10 towards the bow, 8 towards the stern. Monsters come up at 4 places, near the ends of the ship.
   To move those places: "gates" in project/data/regions/black_sea.json (parts of 24 m from the main mast: x towards the bow, z towards the side), then node tools/build.js.
   Both co-op players need the same version.
+
+New in v76, The Great Ship:
+  Crossing the Black Sea: a slimmer ship with a narrow stern, curved sides and a pointed bow. Its outline: "shape" > "line" in project/data/regions/black_sea.json.
+  The Landing: the same ship lies at the shore, made from that same outline, so a change to one changes both. Where it lies: "cannons" > "ship" in project/data/regions/landing.json; what each number means: top of project/js/ship.js.
+  After a change: node tools/build.js. Both co-op players need the same version.
+
+New in v77, Cool Heads, Hot Cannons:
+  Cooler phones: Settings > Performance > "FPS limit" (phones: 60 by default, 30 is the coolest), a still picture while a solo game is paused, smarter automatic quality, "Show FPS". How it works: project/js/pace.js.
+  Crossing the Black Sea: 120% monsters with every cannon broken, 10% less for each one that works; cannons do not wear out, monsters go for them, five blows break one. "cannons" > "full", "share", "hits" in project/data/regions/black_sea.json.
+  The Landing: the ship's cannons have ammunition ("ammo", 17 shots) and take 20% of a monster's full health with every hit ("hit"; bosses: "boss"). project/data/regions/landing.json.
+  The Black Citadel: 150% monsters with four watchtowers, 25% less for each one down. "watchtowers" > "full", "share" in project/data/regions/citadel.json.
+  New: the Stone of the Deep (the Kraken drops it half of the time, "stoneDrop" in black_sea.json): no towers, 1% gem chance from every monster.
+  After a change: node tools/build.js. Both co-op players need the same version.

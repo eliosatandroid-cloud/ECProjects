@@ -2,7 +2,7 @@
  * Each stone is an item (data/items/stone_*.json, written by tools/gen_mapstones.py) with "mapStone": what it does, and "most": how many can work at once (left out: no limit).
  * "rest": time between waves, times this. "heroHp": more monster health for every hero in play. "boss": an extra boss (1 stone: every 5th wave, 2: every 3rd, 3: every 2nd, 4: every wave).
  * "bandits": so many more monsters in every wave (0.2 = 20%), all of them bandits (v70). A region's "stoneDrop": { "id", "chance" }: its boss drops this stone instead.
- * "shooters": only monsters that shoot. "shy": monsters leave heroes alone. "gem": the chance of an extra random gem from every monster. Everything else adds up. */
+ * "shooters": only monsters that shoot. "shy": monsters leave heroes alone. "noTowers": nothing can be built (v77). "gem": the chance of an extra random gem from every monster. Everything else adds up. */
 import { ensureInventory, discardItem, saveProfile } from './profile.js';
 
 const EVERY = [0, 5, 3, 2, 1]; // extra bosses: how many stones -> every how many waves
@@ -11,8 +11,8 @@ const EVERY = [0, 5, 3, 2, 1]; // extra bosses: how many stones -> every how man
 export function stonesIn(data, profile) { return ensureInventory(data, profile).bag.map((it) => ({ it, base: data.items[it.base] })).filter((q) => q.base && q.base.mapStone); }
 /** What a set of stones does together. ids: item ids, one for each stone. */
 export function stoneSum(data, ids) {
-  const S = { rest: 1, heroHp: 0, boss: 0, shooters: false, shy: false, gem: 0, bandits: 0 };
-  for (const id of ids || []) { const m = (data.items[id] || {}).mapStone; if (!m) continue; if (m.rest) S.rest *= m.rest; S.heroHp += m.heroHp || 0; S.boss += m.boss || 0; S.shooters = S.shooters || !!m.shooters; S.shy = S.shy || !!m.shy; S.gem += m.gem || 0; S.bandits += m.bandits || 0; }
+  const S = { rest: 1, heroHp: 0, boss: 0, shooters: false, shy: false, noTowers: false, gem: 0, bandits: 0 };
+  for (const id of ids || []) { const m = (data.items[id] || {}).mapStone; if (!m) continue; if (m.rest) S.rest *= m.rest; S.heroHp += m.heroHp || 0; S.boss += m.boss || 0; S.shooters = S.shooters || !!m.shooters; S.shy = S.shy || !!m.shy; S.noTowers = S.noTowers || !!m.noTowers; S.gem += m.gem || 0; S.bandits += m.bandits || 0; }
   S.every = EVERY[Math.min(4, S.boss)]; return S;
 }
 /** The stones are used up (picked: their uids in the bag; more than can work at once stay there). Returns what the battle needs: { ids, areas: where the extra bosses may come from }, or null. */

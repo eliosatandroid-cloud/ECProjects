@@ -19,6 +19,8 @@ S = [ # id, name, colour, stone, what it does, text, sign
   [bar(-.085, .055, .2, .035, -27), bar(.085, .055, .2, .035, 27), bar(-.085, -.055, .2, .035, 27), bar(.085, -.055, .2, .035, -27), dot(0, 0, .05), bar(0, 0, .4, .036, 58)]),
  ('stone_outlaws', "Outlaw's Stone", '#ff8a4a', '#8f7a68', {'bandits': .2, 'gem': .001, 'weight': 0}, f"Word gets round: every wave brings 20% more monsters, all of them bandits as strong as the mission and the wave. {GEM} Any number of these can work at once. Only the boss of the Bandit's Lair drops it.",
   [bar(-.02, .02, .05, .36, 38), bar(.02, .02, .05, .36, -38), bar(-.1, -.1, .15, .035, -52), bar(.1, -.1, .15, .035, 52), dot(-.125, -.135, .032), dot(.125, -.135, .032)]),
+ ('stone_deep', 'Stone of the Deep', '#5af0d8', '#5f7488', {'noTowers': True, 'gem': .01, 'most': 1, 'weight': 0}, 'The deep swallows every tower: none can be built in this battle. But every monster has a 1% chance to drop a random gem. Only one of these can work at a time. Only the Kraken of the Black Sea drops it.',
+  [bar(-.1, .1, .13, .035, 32), bar(.02, .1, .13, .035, -32), bar(.13, .1, .1, .035, 32), bar(-.1, 0, .13, .035, 32), bar(.02, 0, .13, .035, -32), bar(.13, 0, .1, .035, 32), bar(0, -.13, .035, .14), bar(-.045, -.17, .11, .035, 45), bar(.045, -.17, .11, .035, -45)]),
 ]
 def model(id_, col, stone, sign):
     P = [{'name': 'slab', 'shape': 'cylinder', 'pos': [0, .3, 0], 'rot': [0, 0, 90], 'radiusTop': .3, 'radiusBottom': .33, 'height': .1, 'detail': 7, 'color': stone},

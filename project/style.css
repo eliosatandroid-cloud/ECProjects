@@ -929,3 +929,4 @@ body.panel-cart .side-btns { right: calc(224px + var(--safe-r)); }
 .cart-pad { display: grid; grid-template-columns: repeat(3, 54px); grid-auto-rows: 40px; gap: 4px; justify-content: center; margin: 2px 0; }
 .cart-go { display: flex; align-items: center; justify-content: center; font-size: 19px; padding: 0; min-width: 0; min-height: 0; } .cart-go svg { width: 25px; height: 25px; fill: currentColor; }
 .cart-go.on { outline: 2px solid #ffcf5a; outline-offset: -2px; color: #ffe08a; } .big-fire { width: 100%; margin-top: 2px; padding: 8px; } .big-fire[data-poor] { opacity: 0.55; }
+#fps { position: fixed; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 30; padding: 1px 8px; border-radius: 6px; background: rgba(8, 10, 16, 0.55); color: #cfe0f0; font: 600 11px system-ui, sans-serif; white-space: nowrap; pointer-events: none; } /* v77 */

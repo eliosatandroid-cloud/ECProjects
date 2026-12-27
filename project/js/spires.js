@@ -1,7 +1,7 @@
 // v72: watchtowers of the enemy that stand inside a level (the Black Citadel). As long as one stands it throws fire at whoever comes near, and calls its share of
 // every wave; a hero can tear it down (your towers cannot, just like portals), and after a while it is built again.
 // Region file: "watchtowers": { "at": [[x, z], ...] (fractions of the field, 2 x 2 tiles each), "monster": "citadel_watchtower", "ruin": "watchtower_ruin",
-//   "share": 0.12 (of every wave, for each tower that is down), "rebuild": 100 (seconds), "shot": { range, every, speed, radius, damage, model, color, scale } }.
+//   "full": 1.5 (the size of a wave while all of them stand), "share": 0.25 (what each tower that is down takes off that; both as shares of an ordinary wave), "rebuild": 100 (seconds), "shot": { range, every, speed, radius, damage, model, color, scale } }.
 // Health, gold and xp: data/monsters/citadel_watchtower.json. Its body is a monster that never moves, so every blow and spell works on it, in co-op too.
 const FREE = 0, KEEP = 4;
 /** The tiles a watchtower stands on: nobody walks or builds there, shots pass. */
@@ -22,8 +22,12 @@ export const spireMethods = {
     }
   },
   spiresDown() { let n = 0; for (const s of this.spires || []) if (s.back > this.t) n++; return n; },
-  /** The share of a wave that still comes. */
-  spireShare() { const S = this.region.watchtowers; return S && this.spires && this.spires.length ? Math.max(0, 1 - (S.share || 0.12) * this.spiresDown()) : 1; },
+  /** v77: how big a wave is now, next to an ordinary one (1): the towers that stand call more, the ones that are down less. */
+  spireCrowd() { const S = this.region.watchtowers; return S && this.spires && this.spires.length ? Math.max(0, (S.full || 1) - (S.share || 0.12) * this.spiresDown()) : 1; },
+  /** The share of a planned wave (planned for all towers standing) that still comes. */
+  spireShare() { const S = this.region.watchtowers; return S && this.spires && this.spires.length ? this.spireCrowd() / (S.full || 1) : 1; },
+  /** v77: waves are planned for the most that can come: all watchtowers standing, all ship cannons broken. */
+  crowdFull() { const S = this.region.watchtowers, C = this.region.cannons; return (S && this.spires && this.spires.length ? S.full || 1 : 1) * (C && this.cannons && this.cannons.length ? C.full || 1 : 1); },
   /** Strike a share of the plain monsters out of a queue (bosses and enchanted ones always come). */
   thinQueue(q, share) {
     const L = q.filter((e) => !e.boss && !e.ench); let n = this.rollCount(L.length * share);
@@ -53,11 +57,11 @@ export const spireMethods = {
     const S = this.region.watchtowers, s = e.spire, ws = this.waveState; if (!s) return; const before = this.spireShare(); s.id = -1; s.back = this.t + (S.rebuild || 100);
     if (ws.phase === 'spawning' && before > 0) this.thinQueue(ws.queue, 1 - this.spireShare() / before); // (what has not come out yet of this wave)
     this.heroGainXp(e.spireXp || 0); for (const P of this.players.values()) if (e.spireGold > 0) for (let i = 0; i < 4; i++) this.addDrop('gold', Math.max(1, Math.round((e.spireGold * P.stats.goldFind * this.goldShare) / 4)), s.x + (i % 2 ? 2.6 : -2.6), s.z + (i < 2 ? 2.6 : -2.6), P.pid);
-    this.emit({ k: 'spireDown', n: s.n, x: s.x, z: s.z, time: S.rebuild || 100, less: Math.round((1 - this.spireShare()) * 100) });
+    this.emit({ k: 'spireDown', n: s.n, x: s.x, z: s.z, time: S.rebuild || 100, pct: Math.round(this.spireCrowd() * 100) });
   },
   /** The line at the top of the screen. */
   spireLine($t) {
-    if (!this.spires || !this.spires.length) return ''; const n = this.spires.length, d = this.spiresDown(); if (!d) return $t('🗼 {0} watchtowers call the full wave', n);
-    const next = Math.min(...this.spires.filter((s) => s.back > this.t).map((s) => s.back)) - this.t; return $t('🗼 {0} of {1} watchtowers · {2}% fewer monsters · next one back in {3}s', n - d, n, Math.round((1 - this.spireShare()) * 100), Math.ceil(next));
+    if (!this.spires || !this.spires.length) return ''; const n = this.spires.length, d = this.spiresDown(); if (!d) return $t('🗼 {0} watchtowers · {1}% monsters', n, Math.round(this.spireCrowd() * 100));
+    const next = Math.min(...this.spires.filter((s) => s.back > this.t).map((s) => s.back)) - this.t; return $t('🗼 {0} of {1} watchtowers · {2}% monsters · next one back in {3}s', n - d, n, Math.round(this.spireCrowd() * 100), Math.ceil(next));
   },
 };

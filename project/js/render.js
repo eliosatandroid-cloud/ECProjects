@@ -20,6 +20,7 @@ import { foeFxMethods } from './foefx.js';
 import { cartFxMethods } from './cartfx.js';
 import { cannonFxMethods } from './cannonfx.js';
 import { stormMethods } from './storm.js';
+import { shipViewMethods } from './ship.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
 
@@ -78,9 +79,9 @@ const slim = (g) => { g.pos = g.nrm = g.col = null; return g; };
 function keepIf(arr, keep) { let n = 0; for (let i = 0; i < arr.length; i++) if (keep(arr[i])) arr[n++] = arr[i]; arr.length = n; }
 
 export class Scene {
-  constructor(glCanvas, overlay) {
+  constructor(glCanvas, overlay, smooth = true) {
     this.canvas = glCanvas; this.overlay = overlay; this.ctx = overlay.getContext('2d');
-    this.r = new Renderer(glCanvas);
+    this.r = new Renderer(glCanvas, { antialias: smooth });
     this.lights = new Lights(this); // v33: lamps in dark places
     this.fx = new FxLayer(this); // v21: the optional full effects
     this.puffs = []; this.cutBuf = new Float32Array(32);
@@ -163,7 +164,7 @@ export class Scene {
     this.crosses = new Map(); this.whiteFires = []; this.gusts = []; this.mercShots = new Map(); this.mercStorms = []; this.blessed = new Map(); // v49, v50, v54
     if (this.reachMesh) this.reachMesh.key = ''; // (another map: made anew)
     this.chunks = this.buildGround(w);
-    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
+    const inst = w.props.map((p) => ({ x: p.x, z: p.z, ref: p.model, matrix: mat4.compose(mat4.create(), p.x, this.gy(p.x, p.z) + (p.y || 0), p.z, 0, -p.rot * deg, 0, p.scale, p.scale, p.scale), jitter: p.jitter, deco: p.deco }));
     // gate arches
     for (const g of w.gates) { g.gone = false;
       const ang = Math.atan2(g.dir[1], g.dir[0]), x = g.x - g.dir[0] * w.tile * 0.5, z = g.z - g.dir[1] * w.tile * 0.5;
@@ -175,7 +176,7 @@ export class Scene {
     this.tall = []; for (const q of inst) { const B = this.tallBox(q.ref); if (B) this.tall.push({ x: q.x, z: q.z, m: q.matrix, s: q.matrix[5], y: q.matrix[13], B }); } // v48
     const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
-    for (const [k, list] of byChunk) if (this.chunks[k]) { this.chunks[k].props = this.lib.bake(list, this.r.light.dir); for (const q of list) this.chunks[k].yhi = Math.max(this.chunks[k].yhi, (this.lib.resolve(q.ref) || {}).slim || 0); }
+    for (const [k, list] of byChunk) if (this.chunks[k]) { this.chunks[k].props = this.lib.bake(list, this.r.light.dir); for (const q of list) this.chunks[k].yhi = Math.max(this.chunks[k].yhi, ((this.lib.resolve(q.ref) || {}).slim || 0) + q.matrix[13]); }
     this.emitters = [];
     this.swirls = []; for (const q of inst) if (q.gate) { const sp = this.lib.resolve(q.ref) || {}, k = q.matrix[5]; for (const S of sp.swirl || []) this.swirls.push({ gate: q.gate, x: q.x, z: q.z, m: q.matrix, S: { ...S, c: S.colors.map(hexToRgb) }, p: 0 }); for (const e of sp.emitters || []) this.emitters.push({ x: q.x, z: q.z, s: k, e, acc: Math.random(), yaw: -Math.atan2(q.gate.dir[1], q.gate.dir[0]), gate: q.gate }); } // v40: the spirals in the portals
     for (const p of w.props) {
@@ -440,6 +441,7 @@ export class Scene {
     const firm = (x, z) => Math.max(w.overEdge(x, z), w.shoreAt(x, z));
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
+    this.layMoored(at, hexToRgb, hash2); // v76
     if (g.planks) this.layPlanks(w, at, hexToRgb(g.planks[0]), hexToRgb(g.planks[1]), firm, hash2); // v74: a deck
     for (let i = 0; i < w.N && !w.village && !g.planks; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
@@ -1740,4 +1742,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods, cannonFxMethods, stormMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods, cannonFxMethods, stormMethods, shipViewMethods);

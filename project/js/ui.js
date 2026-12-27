@@ -730,7 +730,7 @@ export class UI {
   /** What a set of stones does together, line by line. */
   stoneLines(ids) {
     const S = stoneSum(this.data, ids), L = []; if (S.rest < 1) L.push($t('{0}% less time between waves', Math.round((1 - S.rest) * 100))); if (S.heroHp) L.push($t('Monsters have {0}% more health for every hero', Math.round(S.heroHp * 100)));
-    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.bandits) L.push($t('{0}% more monsters, all of them bandits', Math.round(S.bandits * 100))); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
+    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.noTowers) L.push($t('No towers can be built')); if (S.bandits) L.push($t('{0}% more monsters, all of them bandits', Math.round(S.bandits * 100))); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
   }
   stoneNames(ids) { const n = {}; for (const id of ids) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => `${(this.data.items[id] || {}).name}${k > 1 ? ` ×${k}` : ''}`).join(', '); }
 
@@ -1128,7 +1128,9 @@ export class UI {
         ['fullscreen', $t('Full screen'), 'check', '', $t('Go full screen at the first tap (not on iPhone, where pages cannot; add the game to the home screen instead).')],
       ]],
       speed: [$t('Performance'), [
-        ['autoQuality', $t('Automatic quality'), 'check', '', $t('Lowers resolution and effects by itself when the game runs slowly.')],
+        ['fpsLimit', $t('FPS limit'), 'select', [['auto', $t('Automatic (60 on phones)')], [30, $t('30 FPS (coolest)')], [60, $t('60 FPS')], [0, $t('No limit')]]],
+        ['autoQuality', $t('Automatic quality'), 'check', '', $t('Lowers resolution and effects by itself when the game runs slowly or the phone gets too hot to keep up.')],
+        ['showFps', $t('Show FPS'), 'check', '', $t('A small line at the bottom: FPS, milliseconds of work, monsters, resolution.')],
         ['look', $t('Graphics'), 'select', [['comic', $t('Comic')], ['light', $t('Comic light (faster)')], ['classic', $t('Classic (fastest)')]], $t('Comic: ink outlines, painted ground, drawn smoke, and trees that open up in front of your hero.')],
         ['effects', $t('Effects'), 'select', [['basic', $t('Basic')], ['full', $t('Full')]], $t('Full: air lines behind arrows, healing sparkles, slashes, ice, embers, footstep dust and more. Works with every look.')],
         ['renderScale', $t('Resolution'), 'select', [[0.5, $t('Low (fastest)')], [0.75, $t('Medium')], [1, $t('Full')]]],

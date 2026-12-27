@@ -6,7 +6,7 @@
  "name": "The Landing",
  "minDifficulty": 80,
  "music": "landing_loop.mid",
- "description": "Land at last: the northern harbour of the elemental kingdoms, or what is left of it. Embers, frost and storm march down to the shore side by side, and nobody knows who leads them. Hold the pier. The ship lies sideways behind you: stand on a jetty until the cannon behind it is repaired, and it bombards everything near the pier.",
+ "description": "Land at last: the northern harbour of the elemental kingdoms, or what is left of it. Embers, frost and storm march down to the shore side by side, and nobody knows who leads them. Hold the pier. The ship lies sideways behind you: walk onto a jetty to load the cannon behind it, and it bombards everything near the pier until its ammunition runs out.",
  "map": {
   "x": 56,
   "y": 33,
@@ -195,11 +195,10 @@
  "cannons": {
   "mode": "shore",
   "ship": {
-   "model": "landing_ship",
+   "like": "black_sea",
    "jetty": "landing_jetty",
-   "off": 10,
-   "z": 2.9,
-   "y": 2.75,
+   "off": 15.4,
+   "y": 4.2,
    "x": [
     -11.5,
     -5.2,
@@ -208,14 +207,13 @@
    ]
   },
   "repair": 5,
-  "last": 55,
   "reach": 3.2,
   "every": 3.3,
   "range": 17,
   "radius": 2.7,
-  "hit": 0.24,
-  "tough": 0.12,
-  "boss": 0.012
+  "hit": 0.2,
+  "boss": 0.012,
+  "ammo": 17
  },
  "gates": {
   "w": [

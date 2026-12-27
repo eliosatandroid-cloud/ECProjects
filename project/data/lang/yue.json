@@ -644,7 +644,6 @@
     "Light sources": "光源",
     "Dark caves lit by camp fires, lanterns, towers and spells. Off: the caves are bright everywhere, as before.": "黑暗洞穴由營火、燈籠、塔同法術照亮。關：洞穴到處都光，同以前一樣。",
     "Automatic quality": "自動畫質",
-    "Lowers resolution and effects by itself when the game runs slowly.": "遊戲慢嗰陣自動降低解像度同特效。",
     "Resolution": "解像度",
     "Low (fastest)": "低（最快）",
     "Medium": "中",
@@ -1370,11 +1369,8 @@
     "Map {0} tiles · Monsters +{1}% HP · Drops +{2}%": "地圖 {0} 格 · 怪物生命 +{1}% · 掉落 +{2}%",
     "For testing: every region can be played, at any difficulty from 1, and every prestige tower can be built. It needs a password.": "測試用：所有地區都可以玩，難度由 1 起任揀，所有尊貴塔都起得。要輸入密碼。",
     "A watchtower falls!": "瞭望塔冧咗！",
-    "{0}% fewer monsters until it is built again (in {1} seconds).": "喺佢重建之前（{1} 秒），怪物少 {0}%。",
     "A watchtower stands again": "瞭望塔又起返",
     "It calls more monsters. Tear it down!": "佢會叫更多怪物嚟，拆咗佢！",
-    "🗼 {0} watchtowers call the full wave": "🗼 {0} 座瞭望塔叫緊成波怪物",
-    "🗼 {0} of {1} watchtowers · {2}% fewer monsters · next one back in {3}s": "🗼 瞭望塔 {0}／{1} · 怪物少 {2}% · {3} 秒後重建",
     "Password for the test setting": "測試設定嘅密碼",
     "Password": "密碼",
     "Turn on": "開啟",
@@ -1418,12 +1414,7 @@
     "A cannon is broken": "有架大炮壞咗",
     "🔧 Repairing …": "🔧 維修緊……",
     "🔧 Broken": "🔧 壞咗",
-    "💣 {0} of {1} ship cannons firing": "💣 船上 {1} 架大炮，{0} 架開緊火",
-    "💣 Cannons · port {0} · starboard {1}": "💣 大炮 · 左舷 {0} · 右舷 {1}",
-    "Repair the ship cannons": "去修理船上嘅大炮",
     "Repair the cannons": "去修理啲大炮",
-    "Stand on a marked jetty for a while: a repaired cannon bombards everything near the pier until it breaks again.": "喺有圈嘅小碼頭企一陣：修好嘅大炮會不停轟炸碼頭附近嘅怪物，直到再壞為止。",
-    "Stand beside a cannon for a while: a repaired one sinks part of the boats on its side until it breaks again.": "喺大炮隔籬企一陣：修好嘅大炮會打沉嗰邊部分嘅船，直到再壞為止。",
     "{0} is still closed": "{0}仲未開放",
     "Beat the wave {0} boss in {1} to open it.": "喺{1}打低第 {0} 波嘅頭目就會開放。",
     "Ship cannons to repair": "有大炮要修理",
@@ -1432,7 +1423,30 @@
     "Kingdom of Storms": "風暴王國",
     "The Black Sea": "黑海",
     "overrun": "已淪陷",
-    "Eastlands": "東域"
+    "Eastlands": "東域",
+    "{0} FPS · {1} ms · {2} monsters · {3}% resolution": "{0} FPS · {1} 毫秒 · {2} 隻怪物 · {3}% 解像度",
+    "Only {0}% of a wave comes until it is built again (in {1} seconds).": "重建之前（{1} 秒後）只會嚟 {0}% 怪物。",
+    "Load the ship cannons": "去幫船上嘅大炮裝彈",
+    "Walk onto a marked jetty to load the cannon behind it. It bombards everything near the pier until it runs out of ammunition.": "行上有圈嘅小碼頭，就會幫後面嘅大炮裝彈。佢會轟炸碼頭附近嘅一切，直到用完彈藥。",
+    "Stand beside a cannon for a while. Every cannon that works means 10% fewer monsters. They will attack it: five blows break it.": "喺大炮隔籬企一陣。每架開到火嘅大炮會令怪物少 10%。佢哋會攻擊大炮：打中五下就壞。",
+    "FPS limit": "FPS 上限",
+    "Automatic (60 on phones)": "自動（手機 60）",
+    "30 FPS (coolest)": "30 FPS（最涼）",
+    "60 FPS": "60 FPS",
+    "No limit": "冇上限",
+    "Lowers resolution and effects by itself when the game runs slowly or the phone gets too hot to keep up.": "遊戲慢，或者部手機太熱追唔上嗰陣，自動降低解像度同特效。",
+    "Show FPS": "顯示 FPS",
+    "A small line at the bottom: FPS, milliseconds of work, monsters, resolution.": "底部一行細字：FPS、工作毫秒、怪物數目、解像度。",
+    "🗼 {0} watchtowers · {1}% monsters": "🗼 {0} 座瞭望塔 · 怪物 {1}%",
+    "🗼 {0} of {1} watchtowers · {2}% monsters · next one back in {3}s": "🗼 瞭望塔 {0}／{1} · 怪物 {2}% · {3} 秒後重建",
+    "💣 {0} of {1} ship cannons loaded": "💣 船上 {1} 架大炮，{0} 架有彈藥",
+    "💣 {0} of {1} cannons working · {2}% monsters": "💣 大炮 {0}／{1} 開到火 · 怪物 {2}%",
+    "The Stone of the Deep: no towers in this battle": "深淵之石：呢場戰鬥唔可以起塔",
+    "Loading: it fires again!": "裝緊彈：又開到火喇！",
+    "No towers can be built": "唔可以起塔",
+    "Out of ammunition": "冇晒彈藥",
+    "💣 Loading {0} / {1}": "💣 裝彈中 {0} / {1}",
+    "💣 No ammunition": "💣 冇彈藥"
   },
   "data": {
     "classes.bard.name": "吟遊詩人",
@@ -6062,7 +6076,7 @@
     "monsters.threefold_beast.skills.2.name": "亡者之聲",
     "monsters.threefold_beast.skills.2.text": "叫 4 個亡者嚟（同時最多 8 個）。",
     "regions.black_sea.name": "橫渡黑海",
-    "regions.black_sea.description": "要去西面就只有橫渡黑海，但係黑海唔歡迎客人。守住主桅；怪物會喺船嘅兩邊爬上嚟。船上嘅大炮全部壞晒：企喺大炮隔籬直到修好，佢就會打沉嗰邊部分嘅船。",
+    "regions.black_sea.description": "要去西面就只有橫渡黑海，但係黑海唔歡迎客人。守住主桅；怪物會喺船頭同船尾爬上船。船上嘅大炮全部壞晒：企喺大炮隔籬直到修好為止。每架開到火嘅大炮都會令怪物少啲，所以佢哋會先攻擊大炮。",
     "regions.black_sea.defend.name": "主桅",
     "regions.black_sea.defend.short": "主桅",
     "regions.black_sea.gateName.0": "登船梯",
@@ -6073,7 +6087,7 @@
     "regions.black_sea.patterns.3.name": "船頭船尾",
     "regions.black_sea.patterns.4.name": "全員上甲板",
     "regions.landing.name": "登陸",
-    "regions.landing.description": "終於見到陸地：元素王國嘅北面海港，或者話，剩返低嘅海港。餘燼、寒霜同風暴並排行落岸邊，冇人知邊個帶住佢哋。守住碼頭。隻船打橫泊喺你後面：企喺小碼頭度，直到後面嘅大炮修好，佢就會轟炸碼頭附近嘅一切。",
+    "regions.landing.description": "終於見到陸地：元素王國嘅北面海港，或者話，剩返低嘅海港。餘燼、寒霜同風暴並排行落岸邊，冇人知邊個帶住佢哋。守住碼頭。隻船打橫泊喺你後面：行上小碼頭，幫後面嘅大炮裝彈，佢就會轟炸碼頭附近嘅一切，直到用晒啲彈藥。",
     "regions.landing.defend.name": "碼頭",
     "regions.landing.defend.short": "碼頭",
     "regions.landing.gateName.0": "裂隙",
@@ -6085,9 +6099,30 @@
     "regions.landing.patterns.4.name": "傾巢而出",
     "game.traits.charged.name": "帶電",
     "game.acts.1.name": "元素三國",
-    "game.acts.1.story": "黑王死咗，但冇人歡呼得耐。去西面嘅騎手，喺餘燼王國帶唔到回音，寒霜王國冇，風暴王國都冇。唔知乜嘢，一個冬天就吞咗佢哋三個。避風村將最後一隻大船交咗畀你。"
+    "game.acts.1.story": "黑王死咗，但冇人歡呼得耐。去西面嘅騎手，喺餘燼王國帶唔到回音，寒霜王國冇，風暴王國都冇。唔知乜嘢，一個冬天就吞咗佢哋三個。避風村將最後一隻大船交咗畀你。",
+    "items.stone_deep.name": "深淵之石",
+    "items.stone_deep.description": "深淵會吞噬每一座塔：呢場戰鬥唔可以起塔。但係每隻怪物有 1% 機會跌一粒隨機寶石。每次只可以用一粒。只有黑海嘅海妖克拉肯會跌。"
   },
   "notes": {
+    "0.77.0": {
+      "title": "冷靜手機，火熱大炮",
+      "notes": [
+        "手機冇咁熱：設定嘅「效能」多咗 FPS 上限。手機而家最多 60 FPS；想最涼就揀 30。遊戲速度唔變。",
+        "單人遊戲暫停嗰陣，畫面會停喺度，幾乎唔使用電。自動畫質亦都會留意到部手機太熱追唔上。取消咗一種冇用到嘅邊緣平滑。你可以顯示一行細字睇 FPS。",
+        "橫渡黑海：大炮全部壞晒嘅時候會嚟 120% 怪物，每架開到火嘅大炮減 10%。大炮唔會再自己壞，但係怪物會優先攻擊佢哋：打中五下就壞。",
+        "海妖克拉肯有 50% 機會跌新嘅「深淵之石」：嗰場戰鬥唔可以起塔，但係每隻怪物有 1% 機會跌一粒隨機寶石。",
+        "登陸：船上嘅大炮用彈藥代替耐久。行上小碼頭就可以裝彈。每炮打走怪物最大生命嘅 20%，無視護甲同抗性（頭目冇咁多）。",
+        "黑色城塞：四座瞭望塔都企喺度嘅時候會嚟 150% 怪物；每拆一座減 25%，最少剩返 50%。",
+        "修正：甲板上嘅水氹唔會再閃嚟閃去。"
+      ]
+    },
+    "0.76.0": {
+      "title": "巨船",
+      "notes": [
+        "橫渡黑海：隻船修長咗，似返隻真船：船尾窄、兩邊有弧度、船頭尖。長度、桅杆、大炮同埋怪物爬上嚟嘅 4 個位置都同之前一樣。",
+        "登陸：泊喺岸邊嘅而家係同一隻巨船，連甲板都一模一樣。你上唔到船；企喺小碼頭度就可以修理佢嘅四架大炮。"
+      ]
+    },
     "0.75.1": {
       "title": "窄啲嘅船",
       "notes": [

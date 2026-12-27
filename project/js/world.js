@@ -8,6 +8,7 @@ import { portalMethods } from './portals.js';
 import { spireMethods, SPIRE } from './spires.js';
 import { cartMethods } from './cart.js';
 import { cannonMethods } from './cannons.js';
+import { shipWorldMethods } from './ship.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
 import { engineerMethods } from './engineer.js';
 import { sceneryMethods } from './scenery.js';
@@ -583,7 +584,7 @@ export class World {
     const B = W.budget || { base: 10, perWave: 3, growth: 1.05 };
     let budget = (B.base + B.perWave * (w - 1)) * Math.pow(B.growth || 1, w - 1);
     const RT = R.waveTuning || {}; // v16: per mission (the Den: more monsters, faster, the boss alone)
-    budget = Math.ceil(budget * (RT.budget || 1) * (this.budgetMult || 1) * (this.mods ? this.mods.count : 1)); // co-op: +50% monsters per extra player (rounded up)
+    budget = Math.ceil(budget * (RT.budget || 1) * this.crowdFull() * (this.budgetMult || 1) * (this.mods ? this.mods.count : 1)); // co-op: +50% monsters per extra player (rounded up)
     const pool = [...(R.monsters || []), ...(this.nightGuest ? [this.nightGuest] : [])].filter((m) => this.data.monsters[m.type] && this.stoneLets(m.type) && (m.minWave || this.data.monsters[m.type].minWave || 0) <= w);
     const list = [];
     let guard = 0;
@@ -692,7 +693,7 @@ export class World {
     const S = this.region.bossStream; let boss = false; for (const e of this.enemies.values()) if (e.boss && !e.extra) { boss = true; break; } if (!boss) { this.streamT = S.every || 5; return; }
     this.streamT = (this.streamT === undefined ? S.every || 5 : this.streamT) - dt; if (this.streamT > 0 || this.enemies.size >= maxAlive * 0.7) return; this.streamT = S.every || 5;
     const gates = this.liveGates().filter((g) => g.id !== this.region.bossGate), pool = (this.region.monsters || []).filter((m) => this.data.monsters[m.type] && (m.minWave || 0) <= this.wave); if (!gates.length || !pool.length) return;
-    const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = this.rollCount(rndInt(c[0], c[1]) * (this.budgetMult || 1) * this.spireShare()); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
+    const g = gates[Math.floor(Math.random() * gates.length)], c = S.count || [2, 3], n = this.rollCount(rndInt(c[0], c[1]) * (this.budgetMult || 1) * this.spireCrowd()); for (let i = 0; i < n; i++) this.spawnEnemy({ type: pickWeighted(pool, (m) => m.weight || 1).type, gate: g });
   }
 
   updateWaves(dt) {
@@ -1991,6 +1992,7 @@ export class World {
     if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return h ? Math.hypot(h.x - x, h.z - z) - h.r : 1e9; }
     if (tg.kind === 'minion') { const m = this.minions.get(tg.id); return m && !m.down ? Math.hypot(m.x - x, m.z - z) - m.r : 1e9; }
     if (tg.kind === 'spot') return Math.hypot(tg.x - x, tg.z - z);
+    if (tg.kind === 'cannon') return Math.max(0, Math.hypot(tg.x - x, tg.z - z) - 0.9); // v77
     if (tg.kind === 'cavern') { const c = tg.c || this.nearCavern(x, z); return Math.max(0, Math.hypot(Math.max(0, Math.abs(x - c.x) - c.half), Math.max(0, Math.abs(z - c.z) - c.half))); }
     const t = this.towers.get(tg.id);
     if (!t) return 1e9;
@@ -2002,11 +2004,11 @@ export class World {
     if (tg.kind === 'hero') return this.heroOf(tg.pid);
     if (tg.kind === 'minion') return this.minions.get(tg.id) || null;
     if (tg.kind === 'cavern') return tg.c || this.cavern;
-    if (tg.kind === 'spot') return tg;
+    if (tg.kind === 'spot' || tg.kind === 'cannon') return tg;
     return this.towers.get(tg.id) || null;
   }
 
-  targetAlive(tg) { if (!tg) return false; if (tg.kind === 'minion') return this.minions.has(tg.id); if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return !!h && !h.dead; } return tg.kind === 'cavern' ? (tg.c || this.cavern).hp > 0 : this.towers.has(tg.id); }
+  targetAlive(tg) { if (!tg) return false; if (tg.kind === 'minion') return this.minions.has(tg.id); if (tg.kind === 'hero') { const h = this.heroOf(tg.pid); return !!h && !h.dead; } if (tg.kind === 'cannon') return this.cannons[tg.n].on; return tg.kind === 'cavern' ? (tg.c || this.cavern).hp > 0 : this.towers.has(tg.id); }
 
   updateEnemies(dt) {
     const N = this.N, shy = this.stoneFx.shy, heroes = shy ? [] : this.heroes().filter((q) => !q.dead); // (v64: Stone of Shadows: they do not even look at heroes)
@@ -2082,6 +2084,7 @@ export class World {
         }
         if (mt) { tg = { kind: 'minion', id: mt.id }; e.chasing = false; }
       }
+      if (this.cannons.length) { const q = this.cannonFor(e, tg, heroD); if (q) { tg = q; e.chasing = false; } } // v77
       if (e.blockTower && this.towers.has(e.blockTower) && !e.carry) tg = { kind: 'tower', id: e.blockTower };
       else e.blockTower = 0;
       e.target = tg;
@@ -2138,9 +2141,11 @@ export class World {
           if (gq && (!gq.flow || gq.gen !== this.heroGen)) { gq.flow = this.field([this.tileOf(gq.z) * N + this.tileOf(gq.x)], this.breakCost(false)); gq.gen = this.heroGen; }
           F = gq && gq.flow ? gq.flow : F;
         }
+        if (tg.kind === 'cannon') F = this.cannonField(tg);
         const foe = tg.kind === 'minion' ? this.minions.get(tg.id) : null; if (foe) F = this.minionField(foe);
         if (foe && !hid && (Math.hypot(foe.x - e.x, foe.z - e.z) < e.r + foe.r + 0.6 || this.openWay(e, foe.x, foe.z))) { dirx = foe.x - e.x; dirz = foe.z - e.z; }
         else if (tg.kind === 'spot' && Math.hypot(tg.x - e.x, tg.z - e.z) < this.tile * 1.5) { dirx = tg.x - e.x; dirz = tg.z - e.z; }
+        else if (tg.kind === 'cannon' && !hid && Math.hypot(tg.sx - e.x, tg.sz - e.z) < this.tile * 1.3) { dirx = tg.x - e.x; dirz = tg.z - e.z; } // (the last steps, up to its wheels)
         else if (tg.kind === 'tower' && !hid) {
           const t = this.towers.get(tg.id); dirx = t.x - e.x; dirz = t.z - e.z;
         } else if (tg.kind === 'hero' && heroD < this.tile * 1.5 && !hid && (heroD < e.r + 0.9 || this.openWay(e, h.x, h.z))) {
@@ -2164,7 +2169,7 @@ export class World {
             }
             dirx = this.tx(bi) - e.x; dirz = this.tx(bj) - e.z;
           } else if (tg.kind === 'cavern') { dirx = home.x - e.x; dirz = home.z - e.z; }
-          else { const q = foe || h; dirx = q.x - e.x; dirz = q.z - e.z; }
+          else { const q = foe || (tg.kind === 'cannon' ? tg : h) || home; dirx = q.x - e.x; dirz = q.z - e.z; }
         }
       }
       const l = Math.hypot(dirx, dirz);
@@ -2248,6 +2253,7 @@ export class World {
     if (attacker && attacker.blind > this.t && Math.random() < attacker.miss) { this.emit({ k: 'missed', x: attacker.x, z: attacker.z }); return; } // v63: in the steam of a Geyser
     if (tg.kind === 'hero') { const P = this.players.get(tg.pid); if (P) this.damageHero(P, dmg, type, x, z, attacker, ranged); }
     else if (tg.kind === 'minion') { const m = this.minions.get(tg.id); if (m) this.damageMinion(m, dmg, type); }
+    else if (tg.kind === 'cannon') this.hitCannon(this.cannons[tg.n], attacker);
     else if (tg.kind === 'cavern') this.damageCavern(dmg, tg.c || this.nearCavern(x, z));
     else { const t = this.towers.get(tg.id); if (t) this.damageTower(t, dmg, type, attacker, ranged); }
   }
@@ -2626,6 +2632,7 @@ export class World {
   /* =============================================================== towers */
 
   canBuildAt(i, j) {
+    if (this.stoneFx.noTowers) return $x('The Stone of the Deep: no towers in this battle'); // v77
     if (!this.inGrid(i, j)) return $x('Outside the map');
     const c = this.cells[j * this.N + i];
     if (c === ROCK || c === SPIRE) return $x('Blocked');
@@ -3167,6 +3174,7 @@ export class World {
           if (H && !this.shotLevel(p, p.x, p.z)) { /* high over it */ }
           else if (c === TOWER || (c === FREE && this.towerAt[tj * this.N + ti])) { this.enemyProjHit(p, { kind: 'tower', id: this.towerAt[tj * this.N + ti] }); done = true; } // a wall in the way takes the shot
           else if (c === CAVERN) { this.enemyProjHit(p, { kind: 'cavern' }); done = true; }
+          else if (c === SPIRE && this.cannons.length) { const q = this.cannons.find((k) => k.on && !k.y && Math.hypot(k.x - p.x, k.z - p.z) < 1.3); if (q) { this.enemyProjHit(p, { kind: 'cannon', n: q.n, x: q.x, z: q.z }); done = true; } } // v77
           else if (c === ROCK) done = true;
         }
       } else {
@@ -3271,4 +3279,4 @@ export function towerNumbers(data, profile, id) {
   const def = data.towers[id], t = { def, mods: towerTreeMods(data, profile, id), levels: {}, specials: {}, hp: 0, maxHp: 0 }; World.prototype.recalcTower.call({ data, G: data.game }, t, true); return t;
 }
 
-Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, cannonMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods);
+Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, cannonMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods, shipWorldMethods);

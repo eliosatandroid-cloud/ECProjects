@@ -15,6 +15,7 @@ import { Gamepads } from './gamepad.js';
 import { HostSession, ClientSession } from './coop.js';
 import * as Sfx from './sfx.js';
 import { AutoSave } from './autosave.js';
+import { Pace } from './pace.js';
 import * as Music from './music.js';
 import { iconText, setIconStyle } from './icon.js';
 import { $t, $x, useLang, andList, tips } from './lang.js';
@@ -39,7 +40,7 @@ class Game {
     this.profile = loadProfile();
     if (this.profile.started) ensureInventory(this.data, this.profile);
     renameItems(this.data, this.profile);
-    this.scene = new Scene($('gl'), $('overlay'));
+    this.pace = new Pace(); this.scene = new Scene($('gl'), $('overlay'), (this.profile.settings.look || 'comic') === 'classic'); // (v77: the comic looks smooth their edges by themselves)
     await step(0.76); this.scene.setData(this.data);
     this.scene.zoom = (this.data.game.camera && this.data.game.camera.zoom) || 9.5;
     this.input = new Input($('gl'), $('stick'));
@@ -103,7 +104,7 @@ class Game {
     this.input.keymap = S.keys;
     document.documentElement.dataset.theme = S.theme || 'steel'; setIconStyle(S.theme); this.scene.signs = S.theme === 'steel' ? '"htm-emblems", ' : ''; // v56: themes.css; v57: and its pictures
     document.documentElement.style.setProperty('--hud-scale', S.hudScale || 1); // bigger or smaller battle buttons (v12)
-    this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
+    this.pace.poke(); this.quality = { scale: 1, slow: 0, fast: 0 }; // automatic quality: starts at the chosen settings
   }
 
   setupInstall() {
@@ -411,17 +412,10 @@ class Game {
     }
   }
 
-  /** Slow device: step the resolution, particles and shadows down by itself; step back up when there is room again. */
-  autoQuality(dt) {
-    const S = this.profile.settings, q = this.quality;
-    if (!S.autoQuality || dt <= 0) return;
-    q.avg = q.avg ? q.avg * 0.95 + dt * 0.05 : dt;
-    q.slow = q.avg > 1 / 38 ? q.slow + dt : 0;
-    q.fast = q.avg < 1 / 55 ? q.fast + dt : 0;
-    let changed = false;
-    if (q.slow > 3 && q.scale > 0.5) { q.scale = Math.max(0.5, q.scale - 0.15); q.slow = 0; changed = true; }
-    if (q.fast > 12 && q.scale < 1) { q.scale = Math.min(1, q.scale + 0.15); q.fast = 0; changed = true; }
-    if (changed) this.scene.setGfx({ renderScale: S.renderScale * q.scale, particles: Math.min(S.particles, 0.3 + 0.7 * q.scale), shadows: S.shadows && q.scale > 0.7 });
+  /** Slow or hot device: step the resolution, particles and shadows down by itself; step back up when there is room again (js/pace.js). */
+  autoQuality(dt, cap) {
+    const S = this.profile.settings, q = this.quality; if (!S.autoQuality || dt <= 0 || !this.pace.steer(q, dt, cap)) return;
+    this.scene.setGfx({ renderScale: S.renderScale * q.scale, particles: Math.min(S.particles, 0.3 + 0.7 * q.scale), shadows: S.shadows && q.scale > 0.7 });
   }
 
   /* ------------------------------------------------------------ tiles */
@@ -507,6 +501,7 @@ class Game {
 
   loop(now) {
     requestAnimationFrame((t) => this.loop(t));
+    const cap = this.pace.limit(this.profile.settings, this.state === 'menu'); if (!this.pace.due(now, this.last, cap)) return; const t0 = performance.now();
     let dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (this.pads) try { this.pads.poll(dt); } catch (err) { if (!this.padErr) { this.padErr = 1; console.warn("pad", err); } }
@@ -518,9 +513,9 @@ class Game {
     }
     const coopPaused = this.state === 'paused' && this.mode !== 'solo'; // co-op never stops: the menu is just on top
     this.photo.update(dt);
-    if (this.state !== 'play' && !coopPaused) { sc.realDt = dt; sc.frame(0); return; }
+    if (this.state !== 'play' && !coopPaused) { if (sc.photo || !this.pace.still(now, this.state)) { sc.realDt = dt; sc.frame(0); } return; }
     const w = this.world;
-    this.autoQuality(dt);
+    this.pace.state = this.state; this.autoQuality(dt, cap);
     let inp = { mx: 0, mz: 0, dash: false, skill: [false, false, false, false], autoAttack: this.profile.settings.autoAttack };
     if (!coopPaused) {
       this.handleTaps(); { const q = this.input.keys, K = this.profile.settings.keys, d = (q.has(K.tiltHigh) ? 1 : 0) - (q.has(K.tiltLow) ? 1 : 0); if (d) sc.tiltBy(d * dt * 0.9); const m = sc.viewMoved(); if (m !== this.camOn) { this.camOn = m; $('cam-reset').classList.toggle('on', m); } } // v57, v59
@@ -555,8 +550,8 @@ class Game {
       if (e.k === 'cartCalm') this.ui.toast($t('The last portal is gone'), $t('Now bring the cart to the treasure chest and light the fuse.'), 5);
       if (e.k === 'cartFuse') this.ui.toast($t('The fuse burns!'), $t('Get away from the cart!'), 3);
       if (e.k === 'cartLoot' && e.pid === w.me) setTimeout(() => this.ui.toast($t('The treasure of the citadel is yours!'), `${$t('{0} mystic stones', e.n)}${e.items.map((it) => ` · ${itemName(this.data, it)}`).join('')}`, 5), 1300); // (after "the level is cleared")
-      if (e.k === 'cannonHint') this.ui.toast(e.shore ? $t('Repair the ship cannons') : $t('Repair the cannons'), e.shore ? $t('Stand on a marked jetty for a while: a repaired cannon bombards everything near the pier until it breaks again.') : $t('Stand beside a cannon for a while: a repaired one sinks part of the boats on its side until it breaks again.'), 6); // v74
-      if (e.k === 'spireDown') this.ui.toast($t('A watchtower falls!'), $t('{0}% fewer monsters until it is built again (in {1} seconds).', e.less, e.time), 3); // v72
+      if (e.k === 'cannonHint') this.ui.toast(e.shore ? $t('Load the ship cannons') : $t('Repair the cannons'), e.shore ? $t('Walk onto a marked jetty to load the cannon behind it. It bombards everything near the pier until it runs out of ammunition.') : $t('Stand beside a cannon for a while. Every cannon that works means 10% fewer monsters. They will attack it: five blows break it.'), 6); // v74
+      if (e.k === 'spireDown') this.ui.toast($t('A watchtower falls!'), $t('Only {0}% of a wave comes until it is built again (in {1} seconds).', e.pct, e.time), 3); // v72
       if (e.k === 'spireUp') this.ui.toast($t('A watchtower stands again'), $t('It calls more monsters. Tear it down!'), 2.4);
       if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast($t('{0} destroyed: +1 {1}', nm, m.name || e.mat), e.left ? $t('{0} left. Leave one standing if you want to fight on.', e.left) : $t('That was the last one!'), 3); }
       if (e.k === 'nightGuest') { const m = this.data.monsters[e.type]; if (m) setTimeout(() => this.ui.toast($t('🌙 Something is out tonight: {0}', m.name), m.description || '', 4), 2600); } // v39
@@ -591,6 +586,7 @@ class Game {
     this.ui.hudUpdate(w, dt);
     if (w.village) this.ui.villagePrompt(this.nearStation());
     this.ui.levelUpdate(w);
+    this.pace.meter(this.profile.settings.showFps, now, performance.now() - t0, (fps, ms) => $t('{0} FPS · {1} ms · {2} monsters · {3}% resolution', fps, ms, w.enemies.size, Math.round(100 * (sc.gfx.renderScale || 1))));
     if (w.over && (this.state === 'play' || this.state === 'paused')) { $('pause').classList.add('hidden'); this.photo.close(); if (this.bag) this.closeBag(); this.ui.show(null); this.finishRun(); }
   }
 }

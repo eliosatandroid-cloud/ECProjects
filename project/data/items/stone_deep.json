@@ -1,0 +1,22 @@
+{
+ "id": "stone_deep",
+ "name": "Stone of the Deep",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_deep",
+ "mapStone": {
+  "noTowers": true,
+  "gem": 0.01,
+  "most": 1,
+  "weight": 0,
+  "color": "#5af0d8"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "The deep swallows every tower: none can be built in this battle. But every monster has a 1% chance to drop a random gem. Only one of these can work at a time. Only the Kraken of the Black Sea drops it."
+}

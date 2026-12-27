@@ -324,7 +324,7 @@ export const CLASSIC = Math.asin(1 / Math.sqrt(3));
 
 export class Renderer {
   constructor(canvas, options = {}) {
-    const opts = { antialias: true, stencil: true, alpha: !!options.alpha, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.preserve };
+    const opts = { antialias: options.antialias !== false, stencil: true, alpha: !!options.alpha, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.preserve };
     this.transparent = !!options.alpha;
     const gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
     if (!gl) throw new Error('WebGL is not available in this browser.');
