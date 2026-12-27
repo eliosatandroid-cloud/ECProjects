@@ -25,8 +25,7 @@
  "upgrades": {
   "power": {
    "name": "Power",
-   "cap": 1,
-   "step": 0.06,
+   "perLevel": 0.1,
    "cost": {
     "base": 60,
     "growth": 1.14
@@ -34,8 +33,7 @@
   },
   "range": {
    "name": "Range",
-   "cap": 1,
-   "step": 0.06,
+   "perLevel": 0.1,
    "cost": {
     "base": 60,
     "growth": 1.14
@@ -60,13 +58,13 @@
    "id": "reach",
    "name": "Longer Light",
    "icon": "art/icons/set/range.svg",
-   "description": "Raises the limit of the Range bonus by +25% per rank.",
+   "description": "Every Range upgrade bought with gold counts 25% more per rank.",
    "cost": {
     "base": 2,
     "growth": 1.6
    },
    "effects": {
-    "rangeCap": 0.25
+    "rangeGold": 0.25
    }
   }
  ],

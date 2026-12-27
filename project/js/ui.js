@@ -8,7 +8,6 @@ import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemSh
 import { nightOpen } from './night.js';
 import { isTestKey, testKey } from './testkey.js';
 import { weaponTags, onTheBack, WEAPON_TAGS, canLearn, learn, nodeCost, refundPlan, doRefund, grantedSkills, summonPoints, heroStats, heroAttack, attackForms, weaponAttack, ensureInventory, heroEquip, equipItem, unequipItem, discardItem, slotsFor, EQUIP_SLOTS, weaponNeed, activeOrder, heroActives, buildTitle, heroPower, saveList, heroSaves, newSave, useSave, deleteSave, peekSave, regionUnlocked, maxDifficulty, minDifficulty, saveProfile, newProfile, DEFAULT_SETTINGS, maxOf, factor, KEY_ACTIONS, primaryPoints, evolutionPoints, evolutionGate, fromBack, noPenalty } from './profile.js';
-import { capBonus } from './world.js';
 import { TYPES, typeName, typeIcon as typeIconRaw, mastery, schoolOf } from './dmg.js';
 import { iconHtml, setIcon, pic } from './icon.js';
 import { sizeOf } from './bag.js';
@@ -1822,9 +1821,7 @@ export class UI {
       if (mine) html += `<div class="sec">${$t('Gold upgrades')}</div>`;
       for (const [k, u] of Object.entries(mine ? U : {})) {
         const lv = t.levels[k] || 0, cost = w.upgradeCost(t, k);
-        let vl;
-        if (u.perLevel) vl = `${pct(u.perLevel * lv)} → <b>${pct(u.perLevel * (lv + 1))}</b> <span class="muted">${$t('(no limit)')}</span>`;
-        else { const cap = (u.cap || 1) + (caps[`${k}Cap`] || 0); vl = `${pct(capBonus(lv, u.step, cap))} → <b>${pct(capBonus(lv + 1, u.step, cap))}</b> <span class="muted">${$t('(limit {0})', pct(cap))}</span>`; }
+        const step = (u.perLevel || 0.1) * (1 + (caps[`${k}Gold`] || 0)), vl = `+${pct(step * lv)} → <b>+${pct(step * (lv + 1))}</b>`; // (v78: always the same step, no limit)
         html += `<div class="up-row"><div><div class="nm">${esc(u.name)} <span class="muted">${$t('Lv {0}', lv)}</span></div><div class="vl">${vl}</div></div><button class="btn gold" data-act="up" data-k="${k}" ${gold < cost ? 'disabled' : ''}>🪙 ${fmt(cost)}</button></div>`;
       }
       if (mine && (def.specials || []).length) html += `<div class="sec">${$t('Energy stone specials')}</div>`;

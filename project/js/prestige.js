@@ -18,7 +18,7 @@ export function prestigeStats(S, t, { sp, add, mult, card, bonus }) {
   if (A.type === 'field' && (add.auraRate || add.auraDamage)) S.aura = { rate: add.auraRate || 0, damage: add.auraDamage || 0, range: 0, crit: 0 };
   S.power = (1 + bonus('power')) * Math.sqrt(factor(mult.damage) * card('damage')) * factor(mult.heal); // (fields: the damage points of the trees count for half)
   S.also = A.also || null; if (A.stun) { S.stun += A.stun; S.stunDur += (A.stunDur || 0.8) - 0.8; } S.lasting = { dur: (sp.groundDuration || 0) + (add.groundDuration || 0), dps: (1 + (sp.groundDps || 0)) * factor(mult.groundDps) };
-  if (!S.damage && A.damage) S.damage = A.damage * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage) * card('damage'); // (walls)
+  if (!S.damage && A.damage) S.damage = A.damage * (1 + bonus('damage', sp.damageGold || 0)) * factor(mult.damage) * card('damage'); // (walls)
   if (!S.rate && A.rate) S.rate = A.rate * (1 + bonus('rate')) * factor(mult.rate) * card('rate');
 }
 

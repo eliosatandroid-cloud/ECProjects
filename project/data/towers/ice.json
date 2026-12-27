@@ -27,8 +27,7 @@
   "upgrades": {
     "damage": {
       "name": "Damage",
-      "cap": 1,
-      "step": 0.07,
+      "perLevel": 0.1,
       "cost": {
         "base": 20,
         "growth": 1.14
@@ -36,8 +35,7 @@
     },
     "range": {
       "name": "Range",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 25,
         "growth": 1.14
@@ -45,8 +43,7 @@
     },
     "rate": {
       "name": "Pulse rate",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 25,
         "growth": 1.14
@@ -74,7 +71,7 @@
       "id": "frost_reach",
       "name": "Frost Reach",
       "icon": "art/icons/set/area.svg",
-      "description": "+15% ring size per rank (beyond the gold Range limit).",
+      "description": "+15% ring size per rank (besides the Range upgrades).",
       "cost": {
         "base": 2,
         "growth": 1.55

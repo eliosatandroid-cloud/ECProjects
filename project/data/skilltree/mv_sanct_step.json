@@ -1,0 +1,37 @@
+{
+  "id": "mv_sanct_step",
+  "branch": "sanctuary",
+  "name": "Grace Descending",
+  "icon": "art/icons/set/sun.svg",
+  "pos": [
+    3,
+    3
+  ],
+  "cost": {
+    "gem": "emerald",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_sanctuary_step",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_sanctuary_mana",
+      "mode": "add",
+      "perPoint": 0.04
+    }
+  ],
+  "description": "Opens at 20 points in the Sanctuary tree. Press your dodge button again and you go to the cross, instead of the cross to you: you vanish in holy light and come down beside it, however far it is. The landing heals friends within 3.8 m by 8% of their health + 12, and shakes the ground for heavy seismic damage; healing and damage are 10% stronger for each point after the first. You cannot move or fight until you stand again (about a second). When your mana runs out, the cross still flies back to you by itself, with the Wheel of Judgement if you know it. Each point: the Sanctuary costs and drains 4% more mana.",
+  "requires": [
+    "mv_sanct_push"
+  ],
+  "tab": "active",
+  "classes": [
+    "nun"
+  ],
+  "movement": true,
+  "gateBranch": 20
+}

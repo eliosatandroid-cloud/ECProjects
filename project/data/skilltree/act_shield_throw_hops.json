@@ -1,0 +1,32 @@
+{
+ "id": "act_shield_throw_hops",
+ "branch": "shield_throw",
+ "name": "Ricochet",
+ "icon": "art/icons/set/chain.svg",
+ "pos": [
+  2,
+  2
+ ],
+ "cost": {
+  "gem": "topaz",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_shield_throw_hops",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_shield_throw_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "+10% chance per point that the shield glances off to one more monster (over 100%: always, and the rest is a chance of yet another). Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_shield_throw_3"
+ ],
+ "tab": "active"
+}

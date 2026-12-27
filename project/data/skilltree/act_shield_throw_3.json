@@ -1,0 +1,28 @@
+{
+ "id": "act_shield_throw_3",
+ "branch": "shield_throw",
+ "name": "Long Throw",
+ "icon": "art/icons/set/range.svg",
+ "pos": [
+  2,
+  1
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_shield_throw_reach",
+   "mode": "add",
+   "perPoint": 0.06
+  }
+ ],
+ "description": "The shield flies 6% further per point (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_shield_throw"
+ ],
+ "tab": "active"
+}

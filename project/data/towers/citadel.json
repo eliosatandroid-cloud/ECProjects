@@ -24,7 +24,7 @@
  "upgrades": {
   "hp": {
    "name": "Thickness",
-   "perLevel": 0.25,
+   "perLevel": 0.1,
    "cost": {
     "base": 37,
     "growth": 1.12
@@ -32,8 +32,7 @@
   },
   "power": {
    "name": "Power",
-   "cap": 1,
-   "step": 0.06,
+   "perLevel": 0.1,
    "cost": {
     "base": 44,
     "growth": 1.14

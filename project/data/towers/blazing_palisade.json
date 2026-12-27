@@ -28,8 +28,7 @@
  "upgrades": {
   "damage": {
    "name": "Damage",
-   "cap": 1,
-   "step": 0.07,
+   "perLevel": 0.1,
    "cost": {
     "base": 32,
     "growth": 1.14
@@ -37,7 +36,7 @@
   },
   "hp": {
    "name": "Thickness",
-   "perLevel": 0.25,
+   "perLevel": 0.1,
    "cost": {
     "base": 27,
     "growth": 1.12

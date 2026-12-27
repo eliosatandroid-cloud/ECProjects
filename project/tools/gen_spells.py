@@ -1,4 +1,4 @@
-"""v62: writes six spells (Ice Lance, Storm Seal, Ring of Fire, Meteor, Arcane Infusion, Mana Shield), two attacks (Hurl Weapon, Wild Swing), their
+"""v62: writes six spells (Ice Lance, Storm Seal, Ring of Fire, Meteor, Arcane Infusion, Mana Shield), three attacks (Hurl Weapon, Shield Throw, Wild Swing), their
 trees, movements and models:   python3 tools/gen_spells.py
 It replaces edits made to these files by hand. The rules: js/spells.js, the pictures: js/spellfx.js."""
 import json, os
@@ -24,10 +24,12 @@ skill('mana_shield', 'Mana Shield', 'manashield', '#7fb0ff', ['arms_open'], 'sum
 # ------------------------------------------------------------------ attacks
 skill('hurl_weapon', 'Hurl Weapon', 'hurl', '#ffd9a0', ['hurl'], 'swing_heavy', 'Throw your weapon 7 m (not a bow). It strikes everything on its way for heavy physical damage and shakes the ground where it lands (seismic, 2.4 m). It stays there until you walk to it; meanwhile you fight with what is left. With 20 points in Spell Mastery, use the skill again to call it back: it strikes on its way home, too.',
     damage=36, damageType='physical', cooldown=2.5, mana=10, range=7, speed=19, width=1, landRadius=2.4, land=1, back=.8, pick=1.4, recall={'branch': 'spellcasting', 'points': 20}, awayIcon='art/icons/set/cycle.svg', delay=.26, cast=.55, knockback=.6, weapon=['melee', 'staff', 'wand', 'instrument'], school='attack', **CRITS, tags=['Attack', 'Projectile', 'Physical', 'Seismic', 'Area'])
+skill('shield_throw', 'Shield Throw', 'hurl', '#cfe4ff', ['shield_throw'], 'swing_heavy', 'Throw your shield 8 m, flat and spinning. It strikes everything on its way for physical damage, pushes hard, and has a 25% chance to stun for 0.7 s. At the end of its way it glances off to the nearest monster within 6 m, 80% as hard, before it comes down. It lies there until you walk to it; meanwhile you have no shield. With 20 points in Spell Mastery, use the skill again to call it back: it strikes on its way home, too.',
+    what='shield', damage=30, damageType='physical', cooldown=3, mana=10, range=8, speed=20, width=.9, landRadius=1.6, land=.5, back=.8, pick=1.4, ring=.25, hops=1, hopRange=6, hopShare=.8, recall={'branch': 'spellcasting', 'points': 20}, awayIcon='art/icons/set/cycle.svg', delay=.24, cast=.5, knockback=.9, weapon=['shield'], school='attack', **CRITS, tags=['Attack', 'Projectile', 'Shield', 'Physical', 'Area'])
 skill('wild_swing', 'Wild Swing', 'wildswing', '#ffcf8a', ['wild_swing'], 'swing_heavy', 'Raise the weapon high behind you, then bring it straight down, 2.8 m before you: heavy physical damage, and 40% to 100% of it once more as a random element, another one with every swing.',
     damage=38, damageType='physical', cooldown=4.5, mana=11, range=2.8, arc=85, wild=[.4, 1], delay=.46, cast=.82, knockback=.8, weapon=['melee', 'staff'], school='attack', **CRITS, tags=['Attack', 'Melee', 'Area', 'Physical'])
 # ------------------------------------------------------------------ trees
-IDS = ['ice_lance', 'storm_seal', 'fire_ring', 'meteor', 'arcane_infusion', 'mana_shield', 'hurl_weapon', 'wild_swing']
+IDS = ['ice_lance', 'storm_seal', 'fire_ring', 'meteor', 'arcane_infusion', 'mana_shield', 'hurl_weapon', 'wild_swing', 'shield_throw']
 for f in os.listdir(os.path.join(D, 'skilltree')):
     if f.startswith(tuple('act_' + i for i in IDS)): os.remove(os.path.join(D, 'skilltree', f))
 def branch(sid):
@@ -118,6 +120,15 @@ n('bare', 'Unburdened', 'boot', (1, 3), 'topaz', [('bare', .02)], 'You walk 2% f
 n('back', 'Homeward Edge', 'cycle', (0, 4), 'amethyst', [('back', .1)], 'Called back, the weapon strikes 10% harder per point on its way home (calling it back needs 20 points in Spell Mastery).', ['critdmg'], .02)
 master(n, 'diamond', ['critdmg', 'bare', 'stun'])
 
+n = start('shield_throw', 'Shield Throw', 'diamond', 'your shield flies through everything in a line and glances off to another monster. Walk to it to pick it up.') # v78
+power(n, 'diamond'); haste(n); crits(n, 'diamond'); focus(n)
+n('3', 'Long Throw', 'range', (2, 1), 'diamond', [('reach', .06)], 'The shield flies 6% further per point (up to 20 points).', [''], maxp=20)
+n('hops', 'Ricochet', 'chain', (2, 2), 'topaz', [('hops', .1)], '+10% chance per point that the shield glances off to one more monster (over 100%: always, and the rest is a chance of yet another).', ['3'], .02)
+n('stun', 'Ringing Blow', 'stun', (2, 3), 'onyx', [('stun', .03)], '+3% chance per point that the shield stuns what it strikes for 0.7 s (up to 20 points).', ['hops'], maxp=20)
+n('bare', 'Unburdened', 'boot', (1, 3), 'topaz', [('bare', .02)], 'You walk 2% faster per point while your shield lies somewhere (up to 20 points).', ['focus'], maxp=20)
+n('back', 'Homeward Edge', 'cycle', (0, 4), 'amethyst', [('back', .1)], 'Called back, the shield strikes 10% harder per point on its way home (calling it back needs 20 points in Spell Mastery).', ['critdmg'], .02)
+master(n, 'diamond', ['critdmg', 'bare', 'stun'])
+
 n = start('wild_swing', 'Wild Swing', 'diamond', 'raise the weapon high behind you and bring it straight down: heavy physical damage, and a random element on top.')
 power(n, 'diamond'); haste(n); crits(n, 'diamond'); focus(n)
 n('3', 'Wide Reach', 'range', (2, 1), 'diamond', [('area', .06)], 'The swing reaches 6% further per point (up to 15 points).', [''], maxp=15)
@@ -144,6 +155,10 @@ anim('infuse', 'Arcane Infusion', .78, 'the weapon is held upright before the fa
 anim('hurl', 'Hurl Weapon', .62, 'the whole body winds back, then the arm comes over and lets the weapon go at .42 of it.', {
     'armR': [(0, 0, 0, 0), (.2, -34, 0, 150), (.31, -30, 0, 166), (.42, 0, 12, 92), (.6, 0, 26, 40), (.78, 0, 24, 36), (1, 0, 0, 0)], 'elbowR': Z((0, 45), (.2, 84), (.31, 88), (.42, 4), (.6, 14), (1, 45)), 'armL': [(0, 0, 0, 0), (.2, 0, -8, 86), (.31, 0, -6, 84), (.42, 20, 0, 0), (.6, 26, 0, -36), (1, 0, 0, 0)], 'elbowL': Z((0, 45), (.2, 12), (.42, 50), (1, 45)),
     'root': [(0, 0, 0, 0), (.2, 0, -44, 15), (.31, 0, -48, 17), (.42, 0, 26, -20), (.6, 0, 40, -25), (.78, 0, 34, -20), (1, 0, 0, 0)], 'legL': Z((0, 0), (.2, 26), (.31, 30), (.42, 42), (.7, 40), (1, 0)), 'legR': Z((0, 0), (.31, -20), (.42, -34), (.7, -32), (1, 0)), 'lift': [(0, 0, 0, 0), (.31, 0, -.04, 0), (.45, 0, -.14, 0), (.7, 0, -.12, 0), (1, 0, 0, 0)], 'head': [(0, 0, 0, 0), (.31, 0, 34, -6), (.42, 0, -14, 10), (.7, 0, -20, 12), (1, 0, 0, 0)], 'mainHand': Z((0, -90), (.31, -112), (.42, -128), (1, -90))})
+anim('shield_throw', 'Shield Throw', .55, 'v78: the shield arm crosses the body and the whole body turns away with it, then it whips open and lets the shield go at .44 of it.', {
+    'armL': [(0, 0, 0, 0), (.2, 0, -62, 84), (.32, 0, -70, 82), (.44, 0, 24, 92), (.6, 0, 66, 78), (.78, 0, 60, 60), (1, 0, 0, 0)], 'elbowL': Z((0, 45), (.2, 96), (.32, 104), (.44, 4), (.6, 8), (1, 45)), 'armR': [(0, 0, 0, 0), (.32, -20, 0, -34), (.44, -30, 0, -58), (.7, -26, 0, -50), (1, 0, 0, 0)],
+    'root': [(0, 0, 0, 0), (.2, 0, -40, 4), (.32, 0, -52, 6), (.44, 0, 20, -14), (.6, 0, 38, -16), (.78, 0, 30, -10), (1, 0, 0, 0)], 'legL': Z((0, 0), (.32, 22), (.44, 40), (.7, 38), (1, 0)), 'legR': Z((0, 0), (.32, -14), (.44, -26), (.7, -24), (1, 0)), 'lift': [(0, 0, 0, 0), (.32, 0, -.08, 0), (.5, 0, -.12, 0), (.75, 0, -.09, 0), (1, 0, 0, 0)],
+    'head': [(0, 0, 0, 0), (.32, 0, 42, 0), (.44, 0, -10, 6), (.7, 0, -22, 6), (1, 0, 0, 0)], 'offHand': [(0, 0, 90, 0), (.2, 26, 0, -88), (.32, 26, 0, -88), (.44, 30, 0, -86), (.7, 30, 0, -86), (1, 0, 90, 0)]})
 anim('wild_swing', 'Wild Swing', .9, 'the weapon goes up and far back behind the head and is held there for a blink, then it comes straight down. It lands at .51 of it.', {
     'armR': [(0, 0, 0, 0), (.14, -10, 0, 70), (.3, -8, 2, 176), (.42, -8, 2, 188), (.51, 0, 10, 62), (.58, 0, 10, 50), (.8, 0, 10, 48), (1, 0, 0, 0)], 'elbowR': Z((0, 45), (.14, 80), (.3, 82), (.42, 92), (.51, 6), (.8, 10), (1, 45)), 'armL': [(0, 0, 0, 0), (.14, 0, 0, 74), (.3, 8, -2, 172), (.42, 8, -2, 184), (.51, 0, -12, 64), (.58, 0, -12, 52), (.8, 0, -12, 50), (1, 0, 0, 0)], 'elbowL': Z((0, 45), (.14, 78), (.3, 84), (.42, 94), (.51, 10), (.8, 14), (1, 45)),
     'root': Z((0, 0), (.14, -5), (.3, 14), (.42, 23), (.51, -26), (.58, -34), (.8, -31), (1, 0)), 'legL': Z((0, 0), (.14, 12), (.42, 22), (.51, 52), (.8, 50), (1, 0)), 'legR': Z((0, 0), (.42, -12), (.51, -24), (.8, -23), (1, 0)), 'lift': [(0, 0, 0, 0), (.14, 0, -.06, 0), (.42, 0, .05, 0), (.51, 0, -.16, 0), (.8, 0, -.15, 0), (1, 0, 0, 0)], 'head': Z((0, 0), (.42, 12), (.51, 6), (.8, 14), (1, 0)), 'mainHand': Z((0, -90), (.3, -82), (.42, -74), (.51, -128), (.58, -134), (.8, -132), (1, -90))})
@@ -154,4 +169,4 @@ save({'id': 'proj_ice_lance', 'note': 'Ice Lance (v62): a long, faceted lance of
     *[O(f'crown{i}', '#7fd2ff' if i % 2 else '#c9f1ff', (.24, .2 * a, .2 * b), .42, .075, (0, -28 * b, 28 * a), glow=.5) for i, (a, b) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1)))], *[O(f'tail{i}', '#8fd9ff', (-.62, .11 * a, .11 * b), .36, .06, (0, -18 * b, 18 * a), glow=.5) for i, (a, b) in enumerate(((.7, .7), (-.7, .7), (-.7, -.7), (.7, -.7)))]]})
 R = lambda n, c, at, r, **k: part(n, 'ico', c, at, radius=r, detail=0, **k)
 save({'id': 'proj_meteor', 'note': 'Meteor (v62): a black rock with glowing cracks and a burning face.', 'parts': [part('rock', 'ico', '#3a2a26', (0, 0, 0), radius=.62, detail=1, scale=[1, .92, 1.06]), part('heart', 'ico', '#ff8a2a', (.07, -.05, .03), radius=.6, detail=0, glow=1), R('lump1', '#4c3730', (.3, .24, .22), .3), R('lump2', '#2e211f', (-.32, .2, -.28), .34), R('lump3', '#57402f', (.12, -.36, -.26), .3), R('lump4', '#2e211f', (-.24, -.26, .34), .3), R('lump5', '#463029', (-.1, .42, .1), .28), R('hot1', '#ffd257', (.46, -.1, -.12), .2, glow=1), R('hot2', '#ffb03a', (.3, -.34, .24), .18, glow=1), R('hot3', '#ff6a1e', (-.02, -.02, -.52), .2, glow=1)]})
-print('8 skills, their trees, 5 movements, 2 models')
+print('9 skills, their trees, 6 movements, 2 models')

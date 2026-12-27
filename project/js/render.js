@@ -628,6 +628,7 @@ export class Scene {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
         case 'stance': { const w = this.world; if (w && w.P && w.P.pid === e.pid) w.P.mercStance = e.v; const m = w && [...w.minions.values()].find((q) => q.merc && q.owner === e.pid); if (m) this.floaters.push({ x: m.x, y: 2.4, z: m.z, text: e.v === 'defend' ? $t('Defending the base') : $t('Following'), color: '#9fd4ff', age: 0, life: 1.6, size: 13, dx: 0 }); break; }
         case 'mercDown': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} fainted ({1} s)', e.name || $t('Mercenary'), e.t), color: '#ffd36a', age: 0, life: 2.2, size: 13, dx: 0 }); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); break;
+        case 'mercLevel': for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; this.emit(e.x + Math.cos(a) * 0.45, 0.2, e.z + Math.sin(a) * 0.45, 0, 2.2, 0, 0.6, 0.12, [1, 0.88, 0.5], 0); } break; // v78
         case 'mercUp': this.floaters.push({ x: e.x, y: 2.2, z: e.z, text: $t('{0} is back up!', e.name || $t('Mercenary')), color: '#9fe0a8', age: 0, life: 1.8, size: 13, dx: 0 }); break;
         case 'minionGone': if (!e.quiet) { this.burst(e.x, 0.6, e.z, e.decoy ? [0.8, 0.75, 0.55] : [0.85, 0.85, 0.8], 14, 2.6, 0.6, 0.14); Sfx.play('thud', { x: e.x, z: e.z, vol: 0.4 }); } break;
         case 'minionAtk': { const v = this.minionViews.get(e.id); if (v && !(v.act && v.act.hold)) { v.atk = 0; if (v.swing) v.act = { anim: v.swing, t: 0, dur: Math.max(0.3, Math.min(v.swing.duration, 0.6)) }; } if (!e.ranged) Sfx.play('swing', { x: v ? v.x : 0, z: v ? v.z : 0, vol: 0.25 }); break; }
@@ -1266,6 +1267,7 @@ export class Scene {
       if (P.pid !== w.me && !this.inView(h.x, h.z, 120)) continue;
       if (hv.lookAt && this.photo && !h.dead) { const act = hv.act, mv = hv.move; hv.act = null; hv.move = 0; this.poseActor(hv, h.x, h.z, Math.PI / 2 - this.photo.yaw, hv.grow || 1); hv.act = act; hv.move = mv; } // (v57: she stops and looks at the camera)
       else this.poseActor(hv, h.x, h.z, hv.face, hv.grow || 1); if (!h.dead) this.heldSparks(hv.model, dt);
+      if (hv.gone > this.time && this.time > hv.goneFrom) continue; // v78: gone in holy light
       actors.push({ root: hv.model.root, flash: hv.flash > 0 ? [0.6, 0.1, 0.1] : h.invuln > 0 && !this.photo && !h.dead && !(hv.act && hv.act.anim.id === 'cross_plant') && Math.floor(this.time * 12) % 2 ? [0.25, 0.25, 0.3] : this.qiGlow(hv) });
     }
     for (const v of this.folk || []) if (this.inView(v.x, v.z, 120)) { this.poseActor(v, v.x, v.z, v.face, v.scale); actors.push({ root: v.model.root, flash: null }); }

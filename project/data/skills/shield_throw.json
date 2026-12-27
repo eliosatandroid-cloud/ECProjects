@@ -1,0 +1,50 @@
+{
+ "id": "shield_throw",
+ "name": "Shield Throw",
+ "icon": "art/icons/skills/shield_throw.svg",
+ "type": "hurl",
+ "active": true,
+ "color": "#cfe4ff",
+ "anim": [
+  "shield_throw"
+ ],
+ "sound": "swing_heavy",
+ "description": "Throw your shield 8 m, flat and spinning. It strikes everything on its way for physical damage, pushes hard, and has a 25% chance to stun for 0.7 s. At the end of its way it glances off to the nearest monster within 6 m, 80% as hard, before it comes down. It lies there until you walk to it; meanwhile you have no shield. With 20 points in Spell Mastery, use the skill again to call it back: it strikes on its way home, too.",
+ "what": "shield",
+ "damage": 30,
+ "damageType": "physical",
+ "cooldown": 3,
+ "mana": 10,
+ "range": 8,
+ "speed": 20,
+ "width": 0.9,
+ "landRadius": 1.6,
+ "land": 0.5,
+ "back": 0.8,
+ "pick": 1.4,
+ "ring": 0.25,
+ "hops": 1,
+ "hopRange": 6,
+ "hopShare": 0.8,
+ "recall": {
+  "branch": "spellcasting",
+  "points": 20
+ },
+ "awayIcon": "art/icons/set/cycle.svg",
+ "delay": 0.24,
+ "cast": 0.5,
+ "knockback": 0.9,
+ "weapon": [
+  "shield"
+ ],
+ "school": "attack",
+ "critChance": 0.05,
+ "critMultiplier": 1.6,
+ "tags": [
+  "Attack",
+  "Projectile",
+  "Shield",
+  "Physical",
+  "Area"
+ ]
+}

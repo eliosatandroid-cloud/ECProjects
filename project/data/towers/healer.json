@@ -22,8 +22,7 @@
   "upgrades": {
     "heal": {
       "name": "Healing",
-      "cap": 1.2,
-      "step": 0.08,
+      "perLevel": 0.1,
       "cost": {
         "base": 30,
         "growth": 1.14
@@ -31,8 +30,7 @@
     },
     "range": {
       "name": "Range",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 22,
         "growth": 1.14
@@ -40,8 +38,7 @@
     },
     "rate": {
       "name": "Pulse rate",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 30,
         "growth": 1.14
@@ -53,13 +50,13 @@
       "id": "overgrowth",
       "name": "Overgrowth",
       "icon": "art/icons/set/leaf.svg",
-      "description": "Raises the limit of the Healing bonus by +25% per rank.",
+      "description": "Every Healing upgrade bought with gold counts 25% more per rank.",
       "cost": {
         "base": 2,
         "growth": 1.6
       },
       "effects": {
-        "healCap": 0.25
+        "healGold": 0.25
       }
     },
     {

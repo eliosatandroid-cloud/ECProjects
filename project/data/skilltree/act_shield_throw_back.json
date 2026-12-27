@@ -1,0 +1,32 @@
+{
+ "id": "act_shield_throw_back",
+ "branch": "shield_throw",
+ "name": "Homeward Edge",
+ "icon": "art/icons/set/cycle.svg",
+ "pos": [
+  0,
+  4
+ ],
+ "cost": {
+  "gem": "amethyst",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_shield_throw_back",
+   "mode": "add",
+   "perPoint": 0.1
+  },
+  {
+   "stat": "skill_shield_throw_mana",
+   "mode": "add",
+   "perPoint": 0.02
+  }
+ ],
+ "description": "Called back, the shield strikes 10% harder per point on its way home (calling it back needs 20 points in Spell Mastery). Each point: the skill costs 2% more mana.",
+ "requires": [
+  "act_shield_throw_critdmg"
+ ],
+ "tab": "active"
+}

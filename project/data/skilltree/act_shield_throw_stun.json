@@ -1,0 +1,28 @@
+{
+ "id": "act_shield_throw_stun",
+ "branch": "shield_throw",
+ "name": "Ringing Blow",
+ "icon": "art/icons/set/stun.svg",
+ "pos": [
+  2,
+  3
+ ],
+ "cost": {
+  "gem": "onyx",
+  "base": 1,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_shield_throw_stun",
+   "mode": "add",
+   "perPoint": 0.03
+  }
+ ],
+ "description": "+3% chance per point that the shield stuns what it strikes for 0.7 s (up to 20 points).",
+ "maxPoints": 20,
+ "requires": [
+  "act_shield_throw_hops"
+ ],
+ "tab": "active"
+}

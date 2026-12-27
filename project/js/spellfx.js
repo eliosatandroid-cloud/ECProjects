@@ -7,14 +7,14 @@ import { iconSrc } from './icon.js';
 import { $t } from './lang.js';
 
 const TAU = Math.PI * 2, R = Math.random, WHITE = [1, 1, 1], SKY = [1, 0.94, 0.5], VIOLET = [0.72, 0.42, 1], PALE = [0.9, 0.8, 1], BLUE = [0.42, 0.66, 1], FIRE = [1, 0.5, 0.14], EMBER = [1, 0.82, 0.36], STONE = [0.6, 0.5, 0.4], GOLD = [1, 0.86, 0.5];
-const EFFECTS = new Set(['seal', 'sealEnd', 'sealBolt', 'fireRing', 'meteor', 'meteorHit', 'infuse', 'infuseBurst', 'manaShield', 'shieldHit', 'hurl', 'hurlLand', 'hurlBack', 'hurlHome', 'wildSwing']);
+const EFFECTS = new Set(['seal', 'sealEnd', 'sealBolt', 'fireRing', 'meteor', 'meteorHit', 'infuse', 'infuseBurst', 'manaShield', 'shieldHit', 'hurl', 'hurlHop', 'hurlLand', 'hurlBack', 'hurlHome', 'wildSwing']);
 
 export const spellFxMethods = {
   /** One of these events? Shows it and says so. */
   spellEvent(e, other) {
     if (!EFFECTS.has(e.k)) return false;
     const w = this.world, P = w.players.get(e.pid), h = P && P.hero, v = P && this.heroViewFor(P), guest = w.remote && h, k = Math.max(0.35, this.gfx.particles), vol = other ? 0.55 : 1, now = this.time;
-    const x = e.x, z = e.z, col = hexToRgb(e.color || '#ffffff'), snd = (id, n) => Sfx.play(id, { x, z, vol: n * vol }), shake = (n) => { this.shake = Math.max(this.shake, other ? n * 0.4 : n); }, S = this.spellViews();
+    const x = e.x, z = e.z, col = hexToRgb(e.color || '#ffffff'), snd = (id, n) => Sfx.play(id, { x, z, vol: n * vol }), shake = (n) => { this.shake = Math.max(this.shake, other ? n * 0.4 : n); }, S = this.spellViews(), fk = e.off ? `${e.pid}|s` : e.pid, hk = e.off ? 'flungOff' : 'flung'; // (v78: a weapon and a shield can both be out)
     const ring = (r0, r1, c, dur, a = 0.9, t = 0, solid = false) => this.rings.push({ x, z, r0, r1, color: c, t: -t, dur, a, solid }), flash = (r, c, t, n) => { if (this.lights.on) this.lights.flash(x, z, r, c, t, n); }, decal = (kind, r) => { if (this.fx.on) this.fx.event({ k: kind, x, z, r, color: e.color }); };
     const forget = () => { if (this.myBuffs && !other) for (const [n, b] of this.myBuffs) if (b.color === e.color) this.myBuffs.delete(n); }; // (it ended early: out of the line of buffs)
     switch (e.k) {
@@ -56,17 +56,18 @@ export const spellFxMethods = {
       }
       case 'shieldHit': { const M = v && v.manaShield; if (M) M.hit = 1; if (this.gfx.damageNumbers && e.d > 0) this.floaters.push({ x, y: 2.2, z, text: String(e.d), color: '#8fb6ff', age: 0, life: 0.8, size: 14, dx: (R() - 0.5) * 24 }); for (let i = 0; i < 5 * k; i++) { const a = R() * TAU; this.emit(x + Math.cos(a) * 0.9, 0.5 + R(), z + Math.sin(a) * 0.9, Math.cos(a) * 2, 1, Math.sin(a) * 2, 0.25, 0.1, BLUE, -3); } if (!(this.shieldNoise > now)) { this.shieldNoise = now + 0.14; snd('hit_ice', 0.3); } break; }
       case 'hurl': {
-        if (guest) { h.flung = { mode: 'fly', pace: e.pace }; w.armed(P, false, e.slot); h.drawnUntil = 0; } if (v) this.dressHands(P, v); const it = this.data.items[e.item], m = it ? this.lib.build(it.model) : null;
-        S.flung.set(e.pid, { model: m, tall: m ? Math.max(0.5, Math.min(2.2, m.height || 1)) : 1, x, z, face: e.face, left: e.d, speed: e.speed, mode: 'fly', t: 0, spin: 0, col, other }); this.lines.push({ x, z, face: e.face, len: e.d, w: 0.8, color: col, t: 0, dur: 0.35 });
+        if (guest) { h[hk] = { mode: 'fly', pace: e.pace }; w.armed(P, false, e.slot); h.drawnUntil = 0; } if (v) this.dressHands(P, v); const it = this.data.items[e.item], m = it ? this.lib.build(it.model) : null;
+        S.flung.set(fk, { pid: e.pid, shield: !!e.off, model: m, tall: m ? Math.max(0.5, Math.min(2.2, m.height || 1)) : 1, x, z, face: e.face, left: e.d, speed: e.speed, mode: 'fly', t: 0, spin: 0, col, other }); this.lines.push({ x, z, face: e.face, len: e.d, w: 0.8, color: col, t: 0, dur: 0.35 });
         const c = Math.cos(e.face), s = Math.sin(e.face); this.gust('breath', x + c, z + s, { r1: 1.8, dur: 0.35, y: 0.9, color: WHITE, a: 0.9 }); snd('dash', 0.8); shake(0.08); break;
       }
+      case 'hurlHop': { const F = S.flung.get(fk); if (F) Object.assign(F, { x, z, face: e.face, left: e.d }); ring(0.2, 1.1, WHITE, 0.22); this.burst(x, 1, z, col, Math.round(12 * k), 4, 0.3, 0.14); snd('clang', 0.6); break; }
       case 'hurlLand': {
-        if (guest && h.flung) h.flung.mode = 'down'; const F = S.flung.get(e.pid); if (F) Object.assign(F, { mode: 'down', x, z, t: 0, call: !!e.call }); ring(0.3, e.r, GOLD, 0.35, 1, 0, true); ring(0.3, e.r * 1.15, STONE, 0.5, 0.8, 0.06); this.breathe(x, z, e.r, [0.86, 0.72, 0.5], 0.6, 0.9, WHITE);
+        if (guest && h[hk]) h[hk].mode = 'down'; const F = S.flung.get(fk); if (F) Object.assign(F, { mode: 'down', x, z, t: 0, call: !!e.call }); ring(0.3, e.r, GOLD, 0.35, 1, 0, true); ring(0.3, e.r * 1.15, STONE, 0.5, 0.8, 0.06); this.breathe(x, z, e.r, [0.86, 0.72, 0.5], 0.6, 0.9, WHITE);
         this.burst(x, 0.2, z, STONE, Math.round(26 * k), 6, 0.6, 0.2); this.cloud(x, 0.12, z, 5, 0.5, { speed: 3, r0: 0.1, r1: 0.3, dur: 0.8, c0: [0.95, 0.9, 0.8], c1: [0.66, 0.58, 0.48], from: 0.22 }); decal('slam', e.r); snd('thud', 1); snd('thunder', 0.4); snd('clang', 0.35); shake(0.28); break;
       }
-      case 'hurlBack': { if (guest && h.flung) h.flung.mode = 'back'; const F = S.flung.get(e.pid); if (F) Object.assign(F, { mode: 'back', speed: e.speed, t: 0 }); this.recallPose(P); this.burst(x, 0.4, z, VIOLET, Math.round(16 * k), 3.4, 0.5, 0.15); snd('summon', 0.5); snd('dash', 0.5); break; }
+      case 'hurlBack': { if (guest && h[hk]) h[hk].mode = 'back'; const F = S.flung.get(fk); if (F) Object.assign(F, { mode: 'back', speed: e.speed, t: 0 }); this.recallPose(P); this.burst(x, 0.4, z, VIOLET, Math.round(16 * k), 3.4, 0.5, 0.15); snd('summon', 0.5); snd('dash', 0.5); break; }
       case 'hurlHome': {
-        if (guest) { h.flung = null; w.armed(P, true, e.slot); } S.flung.delete(e.pid); if (v) { this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; } if (e.lost) break; const c = e.called ? VIOLET : GOLD;
+        if (guest) { h[hk] = null; w.armed(P, true, e.slot); } S.flung.delete(fk); if (v) { this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; } if (e.lost) break; const c = e.called ? VIOLET : GOLD;
         ring(0.2, 1.3, c, 0.28); this.burst(x, 1.1, z, c, Math.round(12 * k), 3, 0.35, 0.13); snd('clang', e.called ? 0.45 : 0.3); if (e.called) { snd('thud', 0.4); shake(0.1); } break;
       }
       case 'wildSwing': {
@@ -95,9 +96,9 @@ export const spellFxMethods = {
   },
 
   /** v64: where the thrown weapon is: its skill's picture on the same oval as the north sign; once the weapon itself is well in view, the picture floats over it. */
-  flungPointer(ctx) {
-    const w = this.world, h = w.hero, S = this.spellV, F = h && !h.dead && S && S.w === w && S.flung.get(w.me); if (!F) return;
-    const r = this.r, sk = Object.values(this.data.skills).find((q) => q.type === 'hurl'), src = iconSrc(sk.icon); let im = this.flungPic; if (!im || im.of !== src) { im = this.flungPic = new Image(); im.of = src; im.src = src; }
+  flungPointer(ctx) { const w = this.world, h = w.hero, S = this.spellV; if (!h || h.dead || !S || S.w !== w) return; for (const F of S.flung.values()) if (F.pid === w.me) this.pointTo(ctx, F, h); },
+  pointTo(ctx, F, h) {
+    const r = this.r, sk = Object.values(this.data.skills).find((q) => q.type === 'hurl' && (q.what === 'shield') === !!F.shield), src = iconSrc(sk.icon), pk = F.shield ? 'flungPic2' : 'flungPic'; let im = this[pk]; if (!im || im.of !== src) { im = this[pk] = new Image(); im.of = src; im.src = src; }
     const [hx, hy] = this.prj(h.x, 0, h.z), [wx, wy] = this.prj(F.x, F.tall, F.z), rx = r.cssW / 2 - 90, ry = r.cssH / 2 - 95, dx = (wx - r.cssW / 2) / rx, dy = (wy - r.cssH / 2) / ry, near = Math.hypot(dx, dy) < 0.86;
     let a = Math.atan2(wy - hy, wx - hx), x = r.cssW / 2 + Math.cos(a) * rx, y = r.cssH / 2 + Math.sin(a) * ry; if (near) { a = Math.PI / 2; x = wx; y = wy - 30 + Math.sin(this.time * 4) * 3; }
     ctx.save(); ctx.globalAlpha = near ? 0.85 : 0.95; ctx.translate(x, y); ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(15, -6); ctx.lineTo(15, 6); ctx.closePath(); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.restore();
@@ -137,8 +138,8 @@ export const spellFxMethods = {
       const I = v.infuse; if (v.manaShield) v.manaShield.hit = Math.max(0, v.manaShield.hit - dt * 4); const A = v.act && v.act.anim.id === 'wild_swing' && v.act.t < 0.5; if (!A && !(I && I.until > now && now > I.from)) { if (I && I.until <= now) v.infuse = null; continue; }
       const L = this.heldWeapons(v), dc = (this.data.game || {}).damageColors || {}; for (const q of L) for (let n = dt * (A ? 90 : 34) * k + R(); n > 1; n--) { const W = q.world, u = q.long * (0.25 + 0.8 * R()), x = W[12] + W[4] * u, z = W[14] + W[6] * u, y = W[13] + W[5] * u - this.gy(x, z), c = A ? hexToRgb(dc[['fire', 'cold', 'lightning', 'arcane', 'poison', 'seismic'][Math.floor(R() * 6)]] || '#ffffff') : R() < 0.7 ? VIOLET : PALE; this.emit(x + (R() - 0.5) * 0.12, y, z + (R() - 0.5) * 0.12, (R() - 0.5) * 0.5, 0.5 + R() * 0.6, (R() - 0.5) * 0.5, 0.28 + R() * 0.25, A ? 0.14 : 0.1, c, 0); }
     }
-    for (const [pid, F] of S.flung) {
-      const P = w.players.get(pid), h = P && P.hero; if (!h) { S.flung.delete(pid); continue; } F.t += dt; const fly = F.mode !== 'down';
+    for (const [key, F] of S.flung) {
+      const P = w.players.get(F.pid), h = P && P.hero; if (!h) { S.flung.delete(key); continue; } F.t += dt; const fly = F.mode !== 'down';
       if (F.mode === 'fly') { const s = Math.min(F.left, F.speed * dt); F.x += Math.cos(F.face) * s; F.z += Math.sin(F.face) * s; F.left -= s; } else if (F.mode === 'back') { const dx = h.x - F.x, dz = h.z - F.z, d = Math.hypot(dx, dz), s = Math.min(d, F.speed * dt); F.face = Math.atan2(dz, dx); if (d > 0.3) { F.x += (dx / d) * s; F.z += (dz / d) * s; } }
       if (fly) { F.spin += dt * 17; const c = F.mode === 'back' ? VIOLET : F.col; for (let i = 0; i < 3 * k + R(); i++) this.emit(F.x + (R() - 0.5) * 0.9, 0.7 + R() * 0.9, F.z + (R() - 0.5) * 0.9, -Math.cos(F.face) * 3, 0.2, -Math.sin(F.face) * 3, 0.25 + R() * 0.15, 0.13, R() < 0.35 ? WHITE : c, 0); if (F.noise === undefined || (F.noise -= dt) < 0) { F.noise = 0.18; Sfx.play('swing', { x: F.x, z: F.z, vol: F.other ? 0.2 : 0.4 }); } }
       else if (R() < dt * 12 * k) { const a = R() * TAU, u = 0.25 + R() * 0.3; this.emit(F.x + Math.cos(a) * u, 0.2 + R() * F.tall, F.z + Math.sin(a) * u, 0, 0.9, 0, 0.7, 0.1, F.call ? VIOLET : GOLD, 0); }
@@ -153,7 +154,8 @@ export const spellFxMethods = {
     for (const q of S.rocks) { const f = q.t / q.dur; if (f > 1 || f < 0) continue; const [x, y, z] = this.rockAt(q, f); mat4.compose(m, x, y + this.gy(q.x, q.z), z, q.turn + q.t * 5, q.t * 3, 0, q.size, q.size, q.size); updateWorld(q.model.root, m); actors.push({ root: q.model.root, flash: [0.25, 0.08, 0], glow: 0.15 }); }
     for (const F of S.flung.values()) {
       if (!F.model || !this.inView(F.x, F.z, 160)) continue; const y = this.gy(F.x, F.z), root = F.model.root;
-      if (F.mode === 'down') { root.pos[1] = 0; const wob = Math.sin(F.t * 38) * 0.12 * Math.max(0, 1 - F.t / 0.5); mat4.compose(m, F.x - Math.cos(F.face) * 0.3, y + F.tall * 0.86, F.z - Math.sin(F.face) * 0.3, 0, -F.face, Math.PI + 0.3 + wob, 1, 1, 1); } // it sticks in the ground, head first, and still trembles
+      if (F.shield) { root.pos[1] = 0; if (F.mode === 'down') { const wob = Math.sin(F.t * 30) * 0.16 * Math.max(0, 1 - F.t / 0.6); mat4.compose(m, F.x, y + 0.34, F.z, 0, -F.face, 0.42 + wob, 1.15, 1.15, 1.15); } else mat4.compose(m, F.x, y + 1.05, F.z, 0.12, F.spin * 1.3, Math.PI / 2, 1.3, 1.3, 1.3); } // v78: flat and spinning; then it stands in the ground, leaning
+      else if (F.mode === 'down') { root.pos[1] = 0; const wob = Math.sin(F.t * 38) * 0.12 * Math.max(0, 1 - F.t / 0.5); mat4.compose(m, F.x - Math.cos(F.face) * 0.3, y + F.tall * 0.86, F.z - Math.sin(F.face) * 0.3, 0, -F.face, Math.PI + 0.3 + wob, 1, 1, 1); } // it sticks in the ground, head first, and still trembles
       else { root.pos[1] = -F.tall * 0.45; mat4.compose(m, F.x, y + 1.1, F.z, 0, -F.face, -F.spin, 1, 1, 1); }
       updateWorld(root, m); const g = F.mode === 'down' ? 0.07 + 0.07 * Math.sin(this.time * 4) : 0.14; actors.push({ root, flash: F.mode === 'back' || F.call ? [g * 0.8, g * 0.5, g * 1.2] : [g, g * 0.85, g * 0.5], glow: 0 });
     }
@@ -173,8 +175,8 @@ export const spellFxMethods = {
       const I = v.infuse; if (!I || now < I.from || now > I.until) continue; const a = Math.min(1, (now - I.from) * 3) * (I.until - now < 2 ? 0.6 + 0.4 * Math.sin(now * 14) : 1);
       for (const q of this.heldWeapons(v)) { const W = q.world, L = q.long, c = [W[12] + W[4] * L * 0.55, W[13] + W[5] * L * 0.55, W[14] + W[6] * L * 0.55]; for (const [s, al] of [[0.11, 0.55], [0.2, 0.26]]) { const T = this._iw || (this._iw = mat4.create()); for (let i = 0; i < 3; i++) { T[i] = W[i] * s; T[4 + i] = W[4 + i] * L * 0.62; T[8 + i] = W[8 + i] * s; T[12 + i] = c[i]; } T[3] = T[7] = T[11] = 0; T[15] = 1; r.lift(false); r.draw(this.octa, T, [0.66, 0.36, 1], { glow: 1, alpha: al * a, solidBlend: true }); r.lift(true); } }
     }
-    for (const [pid, F] of S.flung) {
-      if (F.mode !== 'down') continue; const c = F.call ? VIOLET : GOLD, p = 0.5 + 0.5 * Math.sin(now * 4); mat4.compose(m, F.x, 0.12, F.z, 0, 0, 0, 0.8 + 0.12 * p, 1, 0.8 + 0.12 * p); r.draw(this.thinRing, m, c, { glow: 1, alpha: 0.55 + 0.35 * p, solidBlend: true });
+    for (const F of S.flung.values()) {
+      const pid = F.pid; if (F.mode !== 'down') continue; const c = F.call ? VIOLET : GOLD, p = 0.5 + 0.5 * Math.sin(now * 4); mat4.compose(m, F.x, 0.12, F.z, 0, 0, 0, 0.8 + 0.12 * p, 1, 0.8 + 0.12 * p); r.draw(this.thinRing, m, c, { glow: 1, alpha: 0.55 + 0.35 * p, solidBlend: true });
       const h = this.heroOf(pid); if (pid !== w.me || !h || h.dead) continue; const dx = F.x - h.x, dz = F.z - h.z; if (Math.hypot(dx, dz) < 3) continue; const a = Math.atan2(dz, dx); mat4.compose(m, h.x + Math.cos(a) * 1.5, 0.2, h.z + Math.sin(a) * 1.5, 0, -a, 0, 0.8, 1, 0.8); r.draw(this.arrowGeo, m, c, { glow: 0.7, alpha: 0.5 + 0.3 * p }); // (this way to the weapon)
     }
   },

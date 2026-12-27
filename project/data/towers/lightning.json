@@ -26,8 +26,7 @@
   "upgrades": {
     "damage": {
       "name": "Damage",
-      "cap": 1,
-      "step": 0.07,
+      "perLevel": 0.1,
       "cost": {
         "base": 30,
         "growth": 1.14
@@ -35,8 +34,7 @@
     },
     "range": {
       "name": "Range",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 22,
         "growth": 1.14
@@ -44,8 +42,7 @@
     },
     "rate": {
       "name": "Firing rate",
-      "cap": 1,
-      "step": 0.06,
+      "perLevel": 0.1,
       "cost": {
         "base": 30,
         "growth": 1.14
@@ -70,13 +67,13 @@
       "id": "capacitor",
       "name": "Capacitor",
       "icon": "art/icons/set/battery.svg",
-      "description": "Raises the limit of the Damage bonus by +25% per rank.",
+      "description": "Every Damage upgrade bought with gold counts 25% more per rank.",
       "cost": {
         "base": 2,
         "growth": 1.6
       },
       "effects": {
-        "damageCap": 0.25
+        "damageGold": 0.25
       }
     },
     {

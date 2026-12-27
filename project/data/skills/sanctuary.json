@@ -47,6 +47,17 @@
     "most": 20,
     "kb": 1.3
   },
+  "step": {
+    "vanish": 0.3,
+    "fall": 0.2,
+    "time": 1.15,
+    "radius": 3.8,
+    "damage": 2.2,
+    "heal": 0.08,
+    "healFlat": 12,
+    "perPoint": 0.1,
+    "kb": 1.1
+  },
   "invuln": 0.9,
   "school": "spell",
   "tags": [

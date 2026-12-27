@@ -9,7 +9,7 @@ import { $t, $n } from './lang.js';
 const TAU = Math.PI * 2;
 const AIL = { burn: [$n('Burning'), '#ff9a4a', [1, 0.55, 0.15]], poison: [$n('Poisoned'), '#9be564', [0.5, 1, 0.3]], chill: [$n('Chilled'), '#a9dcff', [0.75, 0.93, 1]], shock: [$n('Shocked'), '#fff08a', [1, 1, 0.6]], weak: [$n('Weakened'), '#d9b8ff', [0.8, 0.6, 1]] };
 const WARD = [0.24, 0.2, 0.08]; // the glow of the small crosses round a Sanctuary
-const EFFECTS = new Set(['crossPlant', 'crossPulse', 'crossFly', 'crossHome', 'holyNova', 'whiteFire', 'ail', 'purified', 'unjam']);
+const EFFECTS = new Set(['crossPlant', 'crossPulse', 'crossFly', 'crossHome', 'crossStep', 'crossLand', 'holyNova', 'whiteFire', 'ail', 'purified', 'unjam']);
 
 export const holyFxMethods = {
   /** v50: moving air. kind 'breath': wisps that stream outwards and thin out; 'whirl': air that winds up round a spot. r0, r1: its size from .. to; bowl: how high the outside is lifted; wait: seconds until it starts. */
@@ -53,8 +53,18 @@ export const holyFxMethods = {
         Sfx.play('heal', { x: e.x, z: e.z, vol: 0.28 }); break;
       }
       case 'crossFly': { if (guest && h && h.cross) { h.cross.mode = 'fly'; h.cross.speed = e.speed; } const C = this.crosses && this.crosses.get(e.pid); if (C) C.fly = true; this.recallPose(P); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); this.burst(e.x, 1, e.z, [1, 0.92, 0.7], 14, 3, 0.5, 0.15); break; }
+      case 'crossStep': { // v78: she goes up in a pillar of holy light ...
+        if (guest && h && h.cross) h.cross.mode = 'fly'; const v = this.heroViewFor(P), g = [1, 0.93, 0.68], k = Math.max(0.35, this.gfx.particles); if (v) { v.gone = this.time + e.dur + 0.6; v.goneFrom = this.time + 0.1; } this.holyPillar(e.x, e.z, k, 1);
+        this.rings.push({ x: e.x, z: e.z, r0: 1.5, r1: 0.2, color: g, t: 0, dur: 0.3, a: 1 }); const C = this.crosses && this.crosses.get(e.pid); if (C) C.glow = 1; this.breathe(e.tx, e.tz, 2.4, g, 0.5, 0.8, [1, 1, 1]); this.whirl(e.tx, e.tz, 1.3, g, 0.7, 1.2);
+        Sfx.play('summon', { x: e.x, z: e.z, vol: 0.6 }); Sfx.play('heal', { x: e.x, z: e.z, vol: 0.4 }); if (this.lights.on) this.lights.flash(e.x, e.z, 6, g, 1.2, 0.4); break;
+      }
+      case 'crossLand': { // ... and comes down out of it beside the cross, which is hers again
+        if (guest && h) { h.cross = null; w.armed(P, true, e.slot); h.catchUntil = w.t + e.time; h.x = e.x; h.z = e.z; h.face = e.face; h.jump = true; } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P), a = this.data.animations.cross_land, g = [1, 0.93, 0.68], k = Math.max(0.35, this.gfx.particles);
+        if (v) { v.gone = 0; v.x = e.x; v.z = e.z; v.face = e.face; this.dressHands(P, v); if (a && !P.hero.dead) { v.act = { anim: a, t: 0, dur: e.time + 0.1, chain: true }; if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], e.time * 0.9); } } this.holyPillar(e.x, e.z, k, -1); if (this.lights.on) this.lights.flash(e.x, e.z, 8, g, 1.5, 0.6);
+        const at = this.time + e.fall; (this.landings || (this.landings = [])).push({ at, x: e.x, z: e.z, r: e.r, other }); Sfx.play('dash', { x: e.x, z: e.z, vol: 0.4 }); break;
+      }
       case 'crossHome': {
-        if (guest && h) { h.cross = null; w.armed(P, true, e.slot); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; const F = !e.lost && !P.hero.dead && e.fling, a = this.data.animations[F ? (e.back ? 'cross_fling_back' : 'cross_fling') : e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; if (F) { if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], ((e.time || 1.5) + 0.12) * 0.74); v.fling = { from: this.time + F.at, until: this.time + F.at + F.spin, r: F.r, far: F.far, face: e.face || 0, other }; } } // v51: its weight throws her back a little
+        if (guest && h) { h.cross = null; w.armed(P, true, e.slot); h.catchUntil = e.lost ? 0 : w.t + (e.time || 0); } if (this.crosses) this.crosses.delete(e.pid); const v = this.heroViewFor(P); if (v) { v.gone = 0; this.dressHands(P, v); if (v.act && v.act.recall) v.act = null; const F = !e.lost && !P.hero.dead && e.fling, a = this.data.animations[F ? (e.back ? 'cross_fling_back' : 'cross_fling') : e.back ? 'cross_shoulder' : 'cross_catch']; if (a && !e.lost && !P.hero.dead) v.act = { anim: a, t: 0, dur: (e.time || a.duration) + 0.12, chain: true }; if (F) { if (e.back) this.drawBack(P, v, this.data.skills[P.moveSkill], ((e.time || 1.5) + 0.12) * 0.74); v.fling = { from: this.time + F.at, until: this.time + F.at + F.spin, r: F.r, far: F.far, face: e.face || 0, other }; } } // v51: its weight throws her back a little
         if (!e.lost) this.catchBoom(e, other); break;
       }
       case 'holyNova': {
@@ -77,6 +87,23 @@ export const holyFxMethods = {
     return true;
   },
 
+  /** v78: a pillar of light with sparks that rise (up: 1) or fall (-1) in it. */
+  holyPillar(x, z, k, up) {
+    const g = [1, 0.93, 0.68], white = [1, 1, 1]; for (const [r, d, a] of [[0.9, 0.55, 0.95], [1.5, 0.75, 0.55]]) this.gust('whirl', x, z, { r0: r, r1: r * 0.8, dur: d, y: 0.1, bowl: 2.6, inner: 0.25, color: a > 0.9 ? white : g, a, speed: 2.2, glow: 0.6 });
+    const n = Math.round(70 * k); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = Math.sqrt(Math.random()) * 0.85, y = Math.random() * 3.4; this.emit(x + Math.cos(a) * u, y, z + Math.sin(a) * u, (Math.random() - 0.5) * 0.7, up * (1.8 + Math.random() * 3.4), (Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.45, 0.09 + Math.random() * 0.1, i % 3 ? g : white, 0); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + Math.random(), dx = Math.cos(a) * 0.62, dz = Math.sin(a) * 0.62; this.zaps.push({ segs: [[x + dx, 0.1, z + dz, x + dx * 0.9, 4.6, z + dz * 0.9]], color: i & 1 ? g : white, t: -i * 0.03, dur: 0.26, w: 0.4 }); }
+  },
+  /** v78: the moment her feet and the cross touch the ground. */
+  updateLandings() {
+    const L = this.landings; if (!L || !L.length) return; for (const q of L) {
+      if (this.time < q.at) continue; q.done = true; const { x, z, r } = q, g = [1, 0.9, 0.6], heal = [0.62, 1, 0.7], white = [1, 1, 1], k = Math.max(0.35, this.gfx.particles);
+      this.breathe(x, z, r, g, 0.9, 1, white); this.rings.push({ x, z, r0: 0.4, r1: r, color: g, t: 0, dur: 0.38, a: 1, solid: true }, { x, z, r0: 0.3, r1: r * 1.15, color: [0.86, 0.72, 0.5], t: -0.07, dur: 0.5, a: 0.8 }, { x, z, r0: 0.3, r1: r, color: heal, t: -0.12, dur: 0.6, a: 0.8 });
+      this.burst(x, 0.2, z, [0.62, 0.52, 0.4], Math.round(30 * k), 6.5, 0.6, 0.2); this.cloud(x, 0.12, z, 6, 0.6, { speed: 3.6, r0: 0.1, r1: 0.32, dur: 0.8, c0: [1, 0.97, 0.88], c1: [0.8, 0.74, 0.66], from: 0.22 }); if (this.fx.on) this.fx.event({ k: 'slam', x, z, r });
+      const n = Math.round(40 * k); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = r * Math.sqrt(Math.random()); this.emit(x + Math.cos(a) * u, 0.15, z + Math.sin(a) * u, 0, 1.2 + Math.random() * 1.4, 0, 0.9, 0.13, i % 3 ? heal : g, 0); }
+      this.shake = Math.max(this.shake, q.other ? 0.12 : 0.34); Sfx.play('thud', { x, z, vol: 0.9 }); Sfx.play('thunder', { x, z, vol: 0.4 }); Sfx.play('heal', { x, z, vol: 0.6 });
+    } this.landings = L.filter((q) => !q.done);
+  },
+
   /** v53: the heavy cross is caught: the air it drove along bursts past her. Only for the eye. */
   catchBoom(e, other) {
     const x = e.x, z = e.z, f = (e.face || 0) + Math.PI, c = Math.cos(f), s = Math.sin(f), gold = [1, 0.94, 0.76], white = [1, 1, 1], k = Math.max(0.35, this.gfx.particles); // (f: the way the cross was flying)
@@ -91,6 +118,7 @@ export const holyFxMethods = {
 
   /** v61: Wheel of Judgement: the cross goes round with her: a ring of torn air, stones out of the ground, light behind the head of the cross. */
   updateFlings(dt) {
+    this.updateLandings();
     for (const [pid, v] of this.heroViews) {
       const F = v.fling; if (!F || this.time < F.from) continue; const h = this.heroOf(pid); if (!h || h.dead) { v.fling = null; continue; }
       const k = Math.max(0.35, this.gfx.particles), x = h.x, z = h.z, gold = [1, 0.92, 0.66], white = [1, 1, 1], stone = [0.62, 0.52, 0.4], big = 1 + F.far * 0.6, vol = F.other ? 0.5 : 1;

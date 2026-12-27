@@ -11,7 +11,7 @@ T = {}; ORDER = ['arrow', 'rock', 'fire', 'poison', 'arcane', 'lightning', 'ice'
 UPN = {'damage': 'Damage', 'range': 'Range', 'rate': 'Firing rate', 'power': 'Power', 'hp': 'Thickness'}
 def up(k, cost, name=None):
     if k == 'hp': return {'name': UPN[k], 'perLevel': .25, 'cost': {'base': round(cost / 12), 'growth': 1.12}}
-    return {'name': name or UPN[k], 'cap': 1, 'step': .07 if k == 'damage' else .06, 'cost': {'base': round(cost / 10), 'growth': 1.14}}
+    return {'name': name or UPN[k], 'perLevel': .1, 'cost': {'base': round(cost / 10), 'growth': 1.14}}
 def sp(id_, name, icon, desc, cost=3, growth=1.5, **eff): return {'id': id_, 'name': name, 'icon': I(icon), 'description': desc, 'cost': {'base': cost, 'growth': growth}, 'effects': {k: v for k, v in eff.items() if k != 'max'}, **({'max': eff['max']} if 'max' in eff else {})}
 def tower(id_, name, pair, cost, hp, icon, color, desc, attack, ups, specials, show=(), power=None, **k):
     a, b = pair; n = sum(9 - i - 1 for i in range(ORDER.index(a))) + ORDER.index(b) - ORDER.index(a)
@@ -115,7 +115,7 @@ tower('blazing_palisade', 'Blazing Palisade', ('fire', 'wall'), 320, 1250, 'logs
 # ------------------------------------------------------------------ Venom Tower and ...
 tower('venomlight', 'Venomlight Spire', ('poison', 'arcane'), 600, 700, 'crown', '#b8f06a', 'A field of sick light. In it, all arcane damage of heroes, mercenaries and towers is dealt once more as poison.',
     field('venomlight', 5.5, '#b0f060', {'gain': 1, 'weak': 0}), ('power', 'range'),
-    [sp('purer', 'Purer Venom', 'flask', 'Another 10% of the arcane damage is dealt as poison, per rank.', p_gain=.1), sp('reach', 'Longer Light', 'range', 'Raises the limit of the Range bonus by +25% per rank.', cost=2, growth=1.6, rangeCap=.25)],
+    [sp('purer', 'Purer Venom', 'flask', 'Another 10% of the arcane damage is dealt as poison, per rank.', p_gain=.1), sp('reach', 'Longer Light', 'range', 'Every Range upgrade bought with gold counts 25% more per rank.', cost=2, growth=1.6, rangeGold=.25)],
     [('Arcane as poison', 'gain', '%', 'power')])
 tower('blightbolt', 'Blightbolt Tower', ('poison', 'lightning'), 620, 700, 'venom_drop', '#8aff70', 'A burst of green lightning strikes everyone in front of it. Whoever is hit is always weakened and hits for less.',
     shoots('projectile', 'blight', 'lightning', 40, .6, 5.8, '#9aff70', 'zap', {'arc': 70, 'weak': .25, 'last': 4}, also=[AL('poison', .7)], single=True, turnSpeed=280), DRR,
@@ -127,7 +127,7 @@ tower('acid_rain', 'Acid Rain Tower', ('poison', 'ice'), 500, 680, 'rain', '#a8e
     [('Rains for', 'last', 's'), ('Area', 'r', 'm', 'aoe')])
 tower('blood_garden', 'Blood Garden', ('poison', 'healer'), 640, 740, 'leaf', '#ff7a8a', 'Part of all poison damage in its range comes back as health for towers, heroes and mercenaries near it.',
     field('garden', 6.5, '#ff8a9a', {'share': .14, 'rot': 0}), ('power', 'range'),
-    [sp('rich_soil', 'Rich Soil', 'sprout', '15% more health from the poison per rank.', m_share=.15), sp('reach', 'Long Roots', 'range', 'Raises the limit of the Range bonus by +25% per rank.', cost=2, growth=1.6, rangeCap=.25)],
+    [sp('rich_soil', 'Rich Soil', 'sprout', '15% more health from the poison per rank.', m_share=.15), sp('reach', 'Long Roots', 'range', 'Every Range upgrade bought with gold counts 25% more per rank.', cost=2, growth=1.6, rangeGold=.25)],
     [('Poison turned to health', 'share', '%', 'power')])
 tower('miasma_wall', 'Miasma Wall', ('poison', 'wall'), 320, 1500, 'toxic', '#9ac850', 'A wall full of foul air. When it is hit, a cloud of poison pours out. It needs 7 s to fill up again.',
     None, ('damage', 'hp'),
@@ -141,7 +141,7 @@ tower('overload_spire', 'Overload Spire', ('arcane', 'lightning'), 660, 680, 'ch
     [('Links', 'links', ''), ('Blast per link', 'per', '+%')])
 tower('hourglass_spire', 'Hourglass Spire', ('arcane', 'ice'), 540, 680, 'hourglass', '#a8c8ff', 'A dome in which time runs slowly for monsters and their shots, but not for you.',
     field('hourglass', 4.6, '#a8c8ff', {'slow': .4}), ('power', 'range'),
-    [sp('fine_sand', 'Fine Sand', 'hourglass', 'Time runs another 3% slower per rank (75% at most).', p_slow=.03), sp('reach', 'Larger Dome', 'range', 'Raises the limit of the Range bonus by +25% per rank.', cost=2, growth=1.6, rangeCap=.25)],
+    [sp('fine_sand', 'Fine Sand', 'hourglass', 'Time runs another 3% slower per rank (75% at most).', p_slow=.03), sp('reach', 'Larger Dome', 'range', 'Every Range upgrade bought with gold counts 25% more per rank.', cost=2, growth=1.6, rangeGold=.25)],
     [('Time runs slower by', 'slow', '%', 'power')])
 tower('aegis_shrine', 'Aegis Shrine', ('arcane', 'healer'), 680, 740, 'shield_gold', '#c8b0ff', 'Every few seconds a pulse shields heroes, mercenaries and towers near it: 8% of their health, for 8 s.',
     field('aegis', 6.5, '#c8b0ff', {'shield': .08, 'last': 8}, rate=.16), ('power', 'range', 'rate'),

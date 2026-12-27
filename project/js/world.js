@@ -46,8 +46,6 @@ const BLOCKS = (c) => c === ROCK || c === WATER || c === VOID || c === OUT || c 
 /** v47: a shot that is copied (split, bounce) looks for its height afresh. */
 const again = (p) => (p.hb === undefined ? {} : { hb: undefined, y: p.ry });
 
-/** Bonus of a gold upgrade at a level: approaches `cap` (1 = +100%) closer and closer, never reaches it. */
-export function capBonus(level, step, cap) { return cap * (1 - Math.pow(1 - step, level)); }
 
 /** Run modifiers from level-up choices that change the monsters (see game.json "levelUp"). */
 export function newRunMods() {
@@ -1114,6 +1112,13 @@ export class World {
     this.minions.set(m.id, m);
     this.emit({ k: 'minionSpawn', id: m.id, kind: m.kind, x: m.x, z: m.z, color: m.color });
   }
+  /** v78: the hero has gained a level: the mercenary grows with him (data/mercenaries/*.json "perLevel", and 4% damage a level), and gets the new health at once. */
+  growMerc(P) {
+    const old = [...this.minions.values()].find((m) => m.merc && m.owner === P.pid); if (!old) return; const id = this.nextId, n = this.events.length; this.spawnMerc(P); const m = this.minions.get(id); if (!m) return;
+    this.minions.delete(id); this.events.length = n; const more = Math.max(0, m.maxHp - old.maxHp); // (a new one is worked out, and only its numbers are kept)
+    for (const k of ['maxHp', 'armour', 'dmg', 'crit', 'critMul', 'leech', 'mst', 'pstats', 'hitExtra', 'hitCe', 'pierceArm', 'pierceFlat']) old[k] = m[k];
+    if (old.proxy) old.proxy.stats = old.pstats; if (!old.down) { old.hp = Math.min(old.maxHp, old.hp + more); this.emit({ k: 'mercLevel', pid: P.pid, id: old.id, x: old.x, z: old.z, level: P.hero.level }); }
+  }
   /** A mercenary's special: an arrow volley, or a heal for the most hurt friend near it (the Bard's song is an aura: updateAuras). */
   mercAbility(m, tg) {
     const a = m.ability; if (!a || a.type === 'song') return;
@@ -1458,7 +1463,7 @@ export class World {
 
   /** v42: what hangs on the back comes into the hands. */
   drawBack(h) { if (!(h.drawnUntil > this.t)) h.drawnAt = this.t; h.drawnUntil = this.t + (((this.G.hero || {}).back || {}).time || 1.5); }
-  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1) * (h.flung && h.flung.pace ? h.flung.pace : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
+  backSlow(h) { return (h.drawnUntil > this.t && !h.backFree ? 1 - (((this.G.hero || {}).back || {}).slow || 0) : 1) * (h.block ? 1 - h.block.slow : 1) * (h.cross && h.cross.mode === 'fly' ? 0 : 1) * (h.flung && h.flung.pace ? h.flung.pace : 1) * (h.flungOff && h.flungOff.pace ? h.flungOff.pace : 1); } // (v43: and while blocking; v49: not a step while the cross flies home)
 
   /** The dodge: the class's own skill (Shield Charge, Power of Earth, Escape, Spinning Dance, Blast), or a plain sidestep
    *  when the hero lacks the gear for it or the mana. */
@@ -1905,6 +1910,7 @@ export class World {
         if (this.G.levelUp && this.rogue) { P.lvPending = (P.lvPending || 0) + 1; if (!P.lvChoice) this.rollLevelChoice(P); }
         need = X.base * Math.pow(X.growth, h.level - 1);
       }
+      if (h.level > (P.mercLv || 1)) { P.mercLv = h.level; this.growMerc(P); } // v78
     }
   }
 
@@ -2716,12 +2722,12 @@ export class World {
       const rk = t.specials[s.id] || 0;
       if (rk > 0) { for (const [k, v] of Object.entries(s.effects || {})) sp[k] = (sp[k] || 0) + v * rk; for (const [k, v] of Object.entries(s.base || {})) sp[k] = Math.max(sp[k] || 0, v); }
     }
-    // gold upgrades: "step"/"cap" = closer and closer to the cap; "perLevel" = a flat bonus per level, no limit
-    const bonus = (key, capAdd = 0) => { const u = U[key], lv = t.levels[key] || 0; if (!u) return 0; return u.perLevel ? u.perLevel * lv : capBonus(lv, u.step, (u.cap || 1) + capAdd); };
+    // gold upgrades (v78): the same step every time, no limit ("perLevel": 0.1 = +10%); more: a special that makes each of them count for more
+    const bonus = (key, more = 0) => { const u = U[key]; return u ? (u.perLevel || 0.1) * (t.levels[key] || 0) * (1 + more) : 0; };
     const S = {};
-    S.damage = (A.damage || 0) * (1 + bonus('damage', sp.damageCap || 0)) * factor(mult.damage) * card('damage');
-    S.range = (A.range || 0) * (1 + bonus('range', sp.rangeCap || 0)) * factor(mult.range) * card('range');
-    S.rate = (A.rate || 0) * (1 + bonus('rate', sp.rateCap || 0)) * factor(mult.rate) * card('rate');
+    S.damage = (A.damage || 0) * (1 + bonus('damage', sp.damageGold || 0)) * factor(mult.damage) * card('damage');
+    S.range = (A.range || 0) * (1 + bonus('range', sp.rangeGold || 0)) * factor(mult.range) * card('range');
+    S.rate = (A.rate || 0) * (1 + bonus('rate', sp.rateGold || 0)) * factor(mult.rate) * card('rate');
     S.aoe = (1 + (sp.aoe || 0)) * factor(mult.aoe) * card('aoe');
     S.crit = (A.critChance || 0) + (add.critChance || 0);
     S.critMul = (A.critMultiplier || 1.5) + (add.critDamage || 0);
@@ -2734,7 +2740,7 @@ export class World {
     S.slowDur = A.slow ? A.slow.duration + (sp.slowDuration || 0) + (add.slowDuration || 0) : 0;
     S.splash = (A.splash || 0) * S.aoe;
     S.explode = (A.explode || 0) * S.aoe;
-    if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe) * card('aoe'); // Frost Reach grows the ring past the gold limit
+    if (A.type === 'nova') S.radius = S.range * (1 + (sp.aoe || 0)) * factor(mult.aoe) * card('aoe'); // Frost Reach grows the ring besides the gold upgrades
     S.ground = A.ground ? { radius: A.ground.radius * S.aoe, duration: A.ground.duration + (sp.groundDuration || 0) + (add.groundDuration || 0), dps: A.ground.dps * (1 + (sp.groundDps || 0)) * factor(mult.groundDps), kind: A.ground.kind } : null;
     // resistances (Stone Walls): per damage type plus "all", never above 90%; reflection of melee damage
     const all = (sp.resistAll || 0) + (add.resistAll || 0);
@@ -2751,8 +2757,8 @@ export class World {
     S.chains = (A.chains || 0) + (sp.chains || 0) + (add.chains || 0);       // Storm Tower: extra jumps of each bolt
     S.turn = (A.turnSpeed || (this.G.towers && this.G.towers.turnSpeed) || 240) * factor(mult.turnSpeed) * (1 + (sp.turnSpeed || 0)) * card('turnSpeed'); // degrees a second the turret turns
     if (A.type === 'heal') { // Healing Tower: share of max health per pulse; evolution: an aura for the towers around it
-      S.heal = (A.heal || 0.05) * (1 + bonus('heal', sp.healCap || 0)) * factor(mult.heal) * card('damage');
-      S.healFlat = (A.healFlat || 0) * (1 + bonus('heal', sp.healCap || 0));
+      S.heal = (A.heal || 0.05) * (1 + bonus('heal', sp.healGold || 0)) * factor(mult.heal) * card('damage');
+      S.healFlat = (A.healFlat || 0) * (1 + bonus('heal', sp.healGold || 0));
       S.healHero = (A.healHeroes || 0) * (1 + (sp.heroHeal || 0)) * factor(mult.heal);
       S.guard = (sp.guard || 0) + (add.guard || 0);
       S.aura = { rate: add.auraRate || 0, damage: add.auraDamage || 0, range: add.auraRange || 0, crit: add.auraCrit || 0 };

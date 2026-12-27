@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v77
+Heroes, Towers, Monsters (HTM) v78
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -474,4 +474,12 @@ New in v77, Cool Heads, Hot Cannons:
   The Landing: the ship's cannons have ammunition ("ammo", 17 shots) and take 20% of a monster's full health with every hit ("hit"; bosses: "boss"). project/data/regions/landing.json.
   The Black Citadel: 150% monsters with four watchtowers, 25% less for each one down. "watchtowers" > "full", "share" in project/data/regions/citadel.json.
   New: the Stone of the Deep (the Kraken drops it half of the time, "stoneDrop" in black_sea.json): no towers, 1% gem chance from every monster.
+  After a change: node tools/build.js. Both co-op players need the same version.
+
+New in v78, Shield and Descent:
+  Tower upgrades bought with gold: always +10% of the basic value, no limit. "upgrades" > "perLevel" in project/data/towers/*.json (0.1 = 10%; walls had 25% before v78: wall files, "hp").
+  Levels in battle: "hero" > "perLevel" in project/data/game.json; "maxMana" is 0 now (it was 0.05).
+  Mercenaries grow with their hero in battle: "perLevel" in project/data/mercenaries/*.json.
+  Shield Throw: project/data/skills/shield_throw.json, its tree: project/data/skilltree/act_shield_throw*.json. How it works: project/js/spells.js.
+  The Nun's Grace Descending: "step" in project/data/skills/sanctuary.json, its tree node: project/data/skilltree/mv_sanct_step.json. How it works: stepToCross in project/js/holy.js.
   After a change: node tools/build.js. Both co-op players need the same version.

@@ -122,19 +122,19 @@ export const holyMethods = {
   /** v50: how much of her mana regeneration is left while the cross stands: 60% slower, Steady Breath brings that down to 30% ("regenSlow", "regenSlowLeast"). */
   crossRegen(P) { const sk = this.data.skills[P.moveSkill] || {}, s = sk.regenSlow || 0; return 1 - Math.max(Math.min(s, sk.regenSlowLeast || 0), s - this.skillMod(P, sk, 'breath')); },
 
-  /** v49, v64: a weapon leaves the hero (on: false; it stands in the ground, or was thrown) or comes home. slot: where it belongs, "mainHand" or "quiver" (the back). Both can be out at once. */
+  /** v49, v64: a weapon leaves the hero (on: false; it stands in the ground, or was thrown) or comes home. slot: where it belongs, "mainHand", "offHand" (a shield, v78) or "quiver" (the back). All of them can be out at once. */
   armed(P, on, slot) { const O = P.out || (P.out = {}); if (on) delete O[slot]; else O[slot] = true; this.handsNow(P); },
   /** What the hands hold while something is out, and the numbers that go with it: what hangs on the back comes into empty hands (v54), else the other hand or bare hands fight. */
   handsNow(P) {
     const O = P.out || {}, D = this.data;
-    if (!O.mainHand && !O.quiver) { P.out = P.bareProfile = null; P.bareArm = false; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; P.backSk = P.fullBackSk; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
+    if (!O.mainHand && !O.quiver && !O.offHand) { P.out = P.bareProfile = null; P.bareArm = false; if (!P.fullStats) return; P.stats = P.fullStats; P.equip = P.fullEquip; P.backSk = P.fullBackSk; if (!this.remote) P.attack = P.fullAttack; /* (a guest is told by the host) */ P.fullStats = P.fullEquip = P.fullAttack = null; return; }
     if (!P.fullStats) { P.fullStats = P.stats; P.fullEquip = P.equip; P.fullAttack = P.attack; P.fullBackSk = P.backSk; }
     const F = P.fullEquip || {}, inv = (P.profile || {}).inventory || {}, eq = { ...(inv.equip || {}) }, hold = { ...F }, arm = !!O.mainHand && !O.quiver && this.backArm(P);
-    for (const k of ['mainHand', 'quiver']) if (O[k]) { delete eq[k]; delete hold[k]; } if (arm) for (const q of [eq, hold]) { q.mainHand = q.quiver; delete q.quiver; }
+    for (const k of ['mainHand', 'quiver', 'offHand']) if (O[k]) { delete eq[k]; delete hold[k]; } if (arm) for (const q of [eq, hold]) { q.mainHand = q.quiver; delete q.quiver; }
     P.bareArm = arm; P.bareProfile = { ...P.profile, inventory: { ...inv, equip: eq } }; P.equip = hold; P.backSk = O.quiver || arm ? new Set() : P.fullBackSk;
-    if (!O.mainHand) { P.stats = P.fullStats; if (!this.remote) P.attack = P.fullAttack; return; } // (one from the back: the hands keep what they hold)
+    if (!O.mainHand && !O.offHand) { P.stats = P.fullStats; if (!this.remote) P.attack = P.fullAttack; return; } // (one from the back: the hands keep what they hold)
     const S = heroStats(D, P.bareProfile, P.classId); for (const id of P.lvTaken || []) this.cardStats(S, this.levelCard(id)); for (const k of ['maxHp', 'maxMana', 'cavernHp', 'cavernRegen', 'pickupRadius']) S[k] = P.fullStats[k]; // (health, mana and the camp stay as they are)
-    P.stats = S; if (this.remote) return; const off = D.items[hold.offHand]; P.attack = arm || (off && off.attack) || !D.skills.bare_hands ? heroAttack(D, P.bareProfile, P.classId) : 'bare_hands';
+    P.stats = S; if (this.remote) return; const off = D.items[hold.offHand]; P.attack = arm || hold.mainHand || (off && off.attack) || !D.skills.bare_hands ? heroAttack(D, P.bareProfile, P.classId) : 'bare_hands';
   },
   /** v54: is there a weapon on the back that can fight while the other one is out? A setting (Gameplay) can turn that off; a guest's comes with its profile. */
   backArm(P) { const F = P.profile || {}, on = F.backArm ?? (F.settings || {}).backArm, it = this.data.items[(P.fullEquip || P.equip || {}).quiver]; return on !== false && !!it && it.slot === 'mainHand' && !!it.attack; },
@@ -146,12 +146,12 @@ export const holyMethods = {
   /** Every step while the cross is away. Returns true when she must stand still (the cross is flying back to her). */
   updateCross(P, dt, input) {
     const h = P.hero, C = h.cross; if (!C) return false; const sk = this.data.skills[P.moveSkill]; if (!sk || sk.type !== 'sanctuary') { h.cross = null; this.armed(P, true, C.slot); return false; }
-    if (C.mode === 'plant') return false;
+    if (C.mode === 'plant') return false; if (C.mode === 'step') return true; // (v78: she is on her way to it)
     if (C.mode === 'up') {
       h.mana -= this.crossDrain(P, sk) * dt; C.tick += dt;
       if (C.tick >= (sk.pulse || 1)) { C.tick -= sk.pulse || 1; this.crossPulse(P, sk, C); }
       const asked = input && input.dash && !(h.cd.dash > 0); if (input && asked) input.dash = false;
-      if (h.mana <= 0.05 || asked) { h.mana = Math.max(0, h.mana); this.recallCross(P, sk); return true; }
+      if (h.mana <= 0.05 || asked) { h.mana = Math.max(0, h.mana); if (asked && h.mana > 0.05 && this.skillMod(P, sk, 'step') > 0) this.stepToCross(P, sk); else this.recallCross(P, sk); return true; }
       return false;
     }
     // flying home, straight and at one speed
@@ -185,6 +185,22 @@ export const holyMethods = {
     C.hit = { hit: this.flightHit(P, sk, C), seen: new Set(), w: (sk.flyWidth || 1.1) * (1 + this.skillMod(P, sk, 'wake')), stun: this.skillMod(P, sk, 'daze') };
     this.emit({ k: 'crossFly', pid: P.pid, x: C.x, z: C.z, speed: sk.flySpeed || 16 });
   },
+  /** v78: Grace Descending: she does not call the cross, she goes to it: gone in a flash of holy light, and down out of the light where it stands. The landing heals friends and shakes the ground.
+   *  Numbers: "step" in data/skills/sanctuary.json. (When her mana runs out the cross still flies home by itself, with the Wheel of Judgement if she knows it.) */
+  stepToCross(P, sk) {
+    const h = P.hero, C = h.cross, S = sk.step, n = this.skillMod(P, sk, 'step'), st = C.st, M = mastery(st, sk), more = 1 + S.perPoint * (n - 1); C.mode = 'step'; this.endBlock(P); h.act = { skill: 'step', t: 0, dur: 9, slow: 1 }; h.invuln = Math.max(h.invuln, S.vanish + S.fall + 0.2);
+    this.emit({ k: 'crossStep', pid: P.pid, x: h.x, z: h.z, tx: C.x, tz: C.z, dur: S.vanish });
+    this.pending.push({ t: this.t + S.vanish, fn: () => {
+      if (h.dead || h.cross !== C) return; const back = C.slot === 'quiver' && !(P.out && P.out.mainHand), r = S.radius * (1 + mastery(st, sk).area); h.x = C.x; h.z = C.z; h.face = C.face === undefined ? h.face : C.face; this.collide(h, false);
+      h.cross = null; this.armed(P, true, C.slot); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd); h.catchUntil = this.t + S.time; h.act = { skill: 'catch', t: 0, dur: S.time, slow: 1 };
+      this.emit({ k: 'crossLand', pid: P.pid, x: h.x, z: h.z, face: h.face, back, slot: C.slot, time: S.time, fall: S.fall, r });
+      this.pending.push({ t: this.t + S.fall, fn: () => {
+        if (h.dead) return; const x = h.x, z = h.z, pw = (1 + this.skillMod(P, sk, 'heal') + M.dmg) * more * (1 + 0.03 * (h.level - 1)); this.healAround(x, z, r, S.heal * pw, S.healFlat * pw);
+        const bs = this.data.skills[C.atk] || this.data.skills.holy_smite, hit = this.holyHit(P, bs, bs.damage * (st.attackDamage || 1) * S.damage * more * (1 + M.dmg), 'seismic', S.kb, st); hit.crit += st.basicCrit || 0; hit.skill = sk.id;
+        for (const e of [...this.enemiesNear(x, z, r)]) if (Math.hypot(e.x - x, e.z - z) < r + e.r && (!this.heights || this.sameLevel(x, z, e.x, e.z))) this.damageEnemy(e, hit, x, z);
+      } });
+    } });
+  },
   crossHome(P, sk) {
     const h = P.hero, C = h.cross, back = C.slot === 'quiver' && !(P.out && P.out.mainHand), hold = C && C.mode === 'fly' ? this.flingHit(P, sk, C, Math.hypot(C.fx - h.x, C.fz - h.z)) : null; h.cross = null; h.act = null; this.armed(P, true, C.slot); h.cd.dash = sk.cooldown * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd);
     const fling = this.flingCross(P, sk, hold), time = (fling && sk.fling.time) || sk.catchTime || 0; // (v71: with the Wheel she does not catch it first, and is ready sooner)
@@ -212,5 +228,5 @@ export const holyMethods = {
     return { at: F.at, spin: F.spin, r: F.radius, far: Math.round(hit.far * 100) / 100 };
   },
   /** She fell, or the battle is over: the cross is simply hers again. */
-  dropCross(P) { const h = P.hero, C = h.cross; if (!C) return; h.cross = null; if (h.act && h.act.skill === 'recall') h.act = null; this.armed(P, true, C.slot); this.emit({ k: 'crossHome', pid: P.pid, slot: C.slot, x: h.x, z: h.z, lost: true }); },
+  dropCross(P) { const h = P.hero, C = h.cross; if (!C) return; h.cross = null; if (h.act && (h.act.skill === 'recall' || h.act.skill === 'step')) h.act = null; this.armed(P, true, C.slot); this.emit({ k: 'crossHome', pid: P.pid, slot: C.slot, x: h.x, z: h.z, lost: true }); },
 };

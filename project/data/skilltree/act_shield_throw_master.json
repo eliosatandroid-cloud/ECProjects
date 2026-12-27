@@ -1,0 +1,34 @@
+{
+ "id": "act_shield_throw_master",
+ "branch": "shield_throw",
+ "name": "Mastery",
+ "icon": "art/icons/set/crown.svg",
+ "pos": [
+  1,
+  4
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [
+  {
+   "stat": "skill_shield_throw_damage",
+   "mode": "add",
+   "perPoint": 0.06
+  },
+  {
+   "stat": "skill_shield_throw_cooldown",
+   "mode": "add",
+   "perPoint": -0.02
+  }
+ ],
+ "description": "+6% skill damage and 2% faster recharge per point.",
+ "requires": [
+  "act_shield_throw_critdmg",
+  "act_shield_throw_bare",
+  "act_shield_throw_stun"
+ ],
+ "tab": "active"
+}

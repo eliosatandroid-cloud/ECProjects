@@ -35,8 +35,7 @@
  "upgrades": {
   "damage": {
    "name": "Damage",
-   "cap": 1,
-   "step": 0.07,
+   "perLevel": 0.1,
    "cost": {
     "base": 56,
     "growth": 1.14
@@ -44,8 +43,7 @@
   },
   "range": {
    "name": "Range",
-   "cap": 1,
-   "step": 0.06,
+   "perLevel": 0.1,
    "cost": {
     "base": 56,
     "growth": 1.14
@@ -53,8 +51,7 @@
   },
   "rate": {
    "name": "Firing rate",
-   "cap": 1,
-   "step": 0.06,
+   "perLevel": 0.1,
    "cost": {
     "base": 56,
     "growth": 1.14

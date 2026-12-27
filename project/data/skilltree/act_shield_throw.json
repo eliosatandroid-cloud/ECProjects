@@ -1,0 +1,20 @@
+{
+ "id": "act_shield_throw",
+ "branch": "shield_throw",
+ "name": "Shield Throw",
+ "icon": "art/icons/skills/shield_throw.svg",
+ "pos": [
+  1,
+  0
+ ],
+ "cost": {
+  "gem": "diamond",
+  "base": 3,
+  "growth": 1.35
+ },
+ "effects": [],
+ "description": "Learn Shield Throw: your shield flies through everything in a line and glances off to another monster. Walk to it to pick it up.",
+ "maxPoints": 1,
+ "tab": "active",
+ "unlockActive": "shield_throw"
+}

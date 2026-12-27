@@ -83,7 +83,7 @@
     "perLevel": {
       "damage": 0.05,
       "maxHp": 0.06,
-      "maxMana": 0.05,
+      "maxMana": 0,
       "manaRegen": 0.04
     },
     "levelHeal": 0.35,
@@ -560,7 +560,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.77.0",
+  "version": "0.78.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -659,6 +659,17 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.78.0",
+      "title": "Shield and Descent",
+      "notes": [
+        "Tower upgrades bought with gold have no limits any more: every step adds the same 10% (damage, range, speed, healing, wall thickness). The specials that raised a limit now make each of those upgrades count 25% more per rank.",
+        "Levelling up in battle no longer raises your maximum mana. Mana still comes back a little faster with each level.",
+        "Mercenaries now grow with their hero: every level you gain in battle gives them more health, armour and damage at once.",
+        "New skill, Shield Throw: your shield flies out flat and spinning, strikes and stuns what is in its way, and glances off to another monster. Walk to it, or call it back with 20 points in Spell Mastery. It has a skill tree of its own.",
+        "New for the Nun, Grace Descending (Sanctuary tree): instead of calling the cross back, she vanishes in holy light and comes down at the cross. The landing heals friends and shakes the ground."
+      ]
+    },
     {
       "version": "0.77.0",
       "title": "Cool Heads, Hot Cannons",
