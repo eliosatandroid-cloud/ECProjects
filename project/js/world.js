@@ -7,6 +7,7 @@ import { nightRegion, nightMethods } from './night.js';
 import { portalMethods } from './portals.js';
 import { spireMethods, SPIRE } from './spires.js';
 import { cartMethods } from './cart.js';
+import { cannonMethods } from './cannons.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
 import { engineerMethods } from './engineer.js';
 import { sceneryMethods } from './scenery.js';
@@ -189,7 +190,7 @@ export class World {
 
 
     // props: see scenery.js
-    this.props = []; this.buildWalls(); this.buildCart(); this.buildSpires(); // (v70: walls and gates of the Black Citadel; v72: its watchtowers)
+    this.props = []; this.buildWalls(); this.buildCart(); this.buildSpires(); this.buildCannons(); // (v70: walls and gates of the Black Citadel; v72: its watchtowers)
     if (!R.village) { this.keepLanes(true); this.placeProps(rand); this.keepLanes(false); } // (in the village: once the houses stand)
     // the village (v13): buildings at fixed spots block the tiles they stand on; some are stations you walk up to
     this.stations = [];
@@ -705,7 +706,7 @@ export class World {
     }
     ws.elapsed += dt;
     const maxAlive = W.maxAlive || 70;
-    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0) + this.spires.length + (this.cart ? this.doors.length : 0)) this.spawnEnemy(ws.queue.shift());
+    while (ws.queue.length && ws.queue[0].at <= ws.elapsed && this.enemies.size < maxAlive + (this.portalsOpen ? this.gates.length : 0) + this.spires.length + (this.cart ? this.doors.length : 0)) { const q = ws.queue.shift(); if (!this.sunk(q)) this.spawnEnemy(q); }
     if (!ws.queue.length) {
       // v67: every wave: every player gets one random gem, once all its monsters are defeated (each enchanted monster drops its own gem besides)
       if (ws.cur) (this.waveRewards = this.waveRewards || []).push(ws.cur.wave);
@@ -771,6 +772,7 @@ export class World {
     if (this.pathT <= 0 && !this.village) { this.pathT = (this.G.pathing && this.G.pathing.interval) || 1; if (this.flowDirty || this.wallsChanged) { this.wallsChanged = false; this.computeFlow(); } }
     if (this.spires.length && !this.clearing && !this.calm) this.updateSpires(dt); // v72
     if (this.cart) this.updateCart(); // v73
+    if (this.cannons.length && !this.clearing) this.updateCannons(dt); // v74
     if (!this.village && !this.clearing && !this.calm && !(this.tomb && this.tomb.open)) this.updateWaves(dt); // (v39: once the tomb stands open nobody comes any more)
     this.updateGrid();
     this.updateAuras();
@@ -2649,7 +2651,9 @@ export class World {
     return Math.hypot(this.tx(i) - h.x, this.tx(j) - h.z) <= this.buildRange() + this.tile * 0.5;
   }
   /** Your own towers, or towers of a player who has left. */
-  canModify(t, pid = this.me) { return !t.def.hidden && (t.owner === pid || !this.players.has(t.owner)); }
+  canModify(t, pid = this.me) { return !t.def.hidden && this.isOwn(t, pid); }
+  /** v74: yours, or left behind by a player who has gone. (Blocks of ice and walls of earth can be taken away again, for nothing.) */
+  isOwn(t, pid = this.me) { return t.owner === pid || !this.players.has(t.owner); }
 
   /** v17: discounts (%, flat) against the creep that power points add (+1% per point in a tower's tree, +1 gold per point in
    *  the all-towers tree); never below 1 gold. */
@@ -2854,11 +2858,11 @@ export class World {
 
   sell(t, pid = this.me) {
     const P = this.players.get(pid);
-    if (!P || !this.canModify(t, pid)) return 0;
+    if (!P || !this.isOwn(t, pid)) return -1;
     const refund = this.sellValue(t);
     P.run.gold += refund;
     this.removeTower(t, false);
-    this.emit({ k: 'gold', pid, x: t.x, z: t.z, v: refund });
+    if (refund) this.emit({ k: 'gold', pid, x: t.x, z: t.z, v: refund });
     return refund;
   }
 
@@ -2870,7 +2874,7 @@ export class World {
     this.cells[k] = FREE; this.towerAt[k] = 0;
     this.flowDirty = true; this.heroFieldDirty = true; this.pathT = Math.min(this.pathT || 0, 0.15); // a gap opens: paths catch up quickly
     for (const e of this.enemies.values()) if (e.blockTower === t.id) e.blockTower = 0;
-    this.emit({ k: destroyed ? (t.def.model === 'ice_block' || (t.S && t.S.way === 'glacier') ? 'iceDie' : 'towerDie') : 'towerSold', id: t.id, x: t.x, z: t.z });
+    this.emit({ k: t.def.model === 'ice_block' || (destroyed && t.S && t.S.way === 'glacier') ? 'iceDie' : destroyed ? 'towerDie' : 'towerSold', id: t.id, x: t.x, z: t.z });
     if (destroyed && t.S && t.S.way === 'glacier') this.glacierFalls(t); // v63
   }
 
@@ -3267,4 +3271,4 @@ export function towerNumbers(data, profile, id) {
   const def = data.towers[id], t = { def, mods: towerTreeMods(data, profile, id), levels: {}, specials: {}, hp: 0, maxHp: 0 }; World.prototype.recalcTower.call({ data, G: data.game }, t, true); return t;
 }
 
-Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods);
+Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, cannonMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods);

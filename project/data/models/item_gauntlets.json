@@ -1,66 +1,8 @@
 {
   "id": "item_gauntlets",
+  "note": "v74: iron gauntlets with plated fingers and spiked knuckles.",
   "parts": [
-    {
-      "name": "glove",
-      "shape": "box",
-      "pos": [
-        0,
-        0.08,
-        -0.08
-      ],
-      "size": [
-        0.12,
-        0.16,
-        0.1
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "glove2",
-      "shape": "box",
-      "pos": [
-        0,
-        0.08,
-        0.08
-      ],
-      "size": [
-        0.12,
-        0.16,
-        0.1
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "cuff",
-      "shape": "box",
-      "pos": [
-        0,
-        0.18,
-        -0.08
-      ],
-      "size": [
-        0.14,
-        0.05,
-        0.12
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "cuff2",
-      "shape": "box",
-      "pos": [
-        0,
-        0.18,
-        0.08
-      ],
-      "size": [
-        0.14,
-        0.05,
-        0.12
-      ],
-      "color": "#9aa0aa"
-    }
-  ],
-  "note": "Iron Gauntlets: shown in the inventory and the shop."
+    {"pos":[0,0,0.085],"rot":[0,14,0],"children":[{"shape":"ellipsoid","pos":[0,0.075,0],"radii":[0.026,0.042,0.042],"detail":10,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,0.03,0.011],[0.006,0.022,0.032,0.01],[-0.012,-0.006,0.032,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,0.01,0.011],[0.006,0.017,0.011,0.01],[-0.012,-0.016,0.011,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,-0.01,0.011],[0.006,0.018,-0.011,0.01],[-0.012,-0.014,-0.011,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,-0.03,0.011],[0.006,0.025,-0.032,0.01],[-0.012,0.0,-0.032,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0,0.085,0.036,0.012],[0.008,0.06,0.058,0.011],[0.006,0.032,0.062,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"loft","pos":[0,0.1,0],"rings":[[0,0.034,0.038],[0.05,0.042,0.046],[0.12,0.062,0.066]],"detail":14,"smooth":1,"facet":true,"color":"#aeb6c2"},{"shape":"loft","pos":[0,0.215,0],"rings":[[0,0.063,0.067],[0.012,0.066,0.07]],"detail":14,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"loft","pos":[0,0.098,0],"rings":[[0,0.036,0.04],[0.01,0.036,0.04]],"detail":12,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"ellipsoid","pos":[0.02,0.078,0],"radii":[0.014,0.03,0.042],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.045,0.175,0],"rot":[0,0,-14],"radii":[0.014,0.036,0.022],"detail":8,"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.045,0.03],"rot":[0,0,6],"size":[0.012,0.016,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.027,0.03],"rot":[0,0,14],"size":[0.012,0.016,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.008,0.03],"rot":[0,0,22],"size":[0.012,0.016,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,0.03],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,0.01],"rot":[0,0,6],"size":[0.012,0.018,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.023,0.01],"rot":[0,0,14],"size":[0.012,0.018,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.001,0.01],"rot":[0,0,22],"size":[0.012,0.018,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,0.01],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,-0.01],"rot":[0,0,6],"size":[0.012,0.018,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.024,-0.01],"rot":[0,0,14],"size":[0.012,0.018,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.003,-0.01],"rot":[0,0,22],"size":[0.012,0.018,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,-0.01],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,-0.03],"rot":[0,0,6],"size":[0.012,0.014,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.028,-0.03],"rot":[0,0,14],"size":[0.012,0.014,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.012,-0.03],"rot":[0,0,22],"size":[0.012,0.014,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,-0.03],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"cylinder","pos":[0,0.229,0],"radiusTop":0.054,"radiusBottom":0.054,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[0.018,0.062,0.06],"size":[0.012,0.024,0.017],"color":"#aeb6c2"},{"shape":"ico","pos":[0.009,0.16,0.055],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.04,0.16,0.036],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.052,0.16,-0.0],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.04,0.16,-0.036],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.009,0.16,-0.055],"radius":0.006,"detail":0,"color":"#d9b25a"}]},
+    {"pos":[0,0,-0.085],"rot":[0,-14,0],"children":[{"shape":"ellipsoid","pos":[0,0.075,0],"radii":[0.026,0.042,0.042],"detail":10,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,-0.03,0.011],[0.006,0.022,-0.032,0.01],[-0.012,-0.006,-0.032,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,-0.01,0.011],[0.006,0.017,-0.011,0.01],[-0.012,-0.016,-0.011,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,0.01,0.011],[0.006,0.018,0.011,0.01],[-0.012,-0.014,0.011,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0.002,0.05,0.03,0.011],[0.006,0.025,0.032,0.01],[-0.012,0.0,0.032,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"tube","pos":[0,0,0],"points":[[0,0.085,-0.036,0.012],[0.008,0.06,-0.058,0.011],[0.006,0.032,-0.062,0.008]],"radius":0.011,"detail":6,"smooth":2,"color":"#343a44"},{"shape":"loft","pos":[0,0.1,0],"rings":[[0,0.034,0.038],[0.05,0.042,0.046],[0.12,0.062,0.066]],"detail":14,"smooth":1,"facet":true,"color":"#aeb6c2"},{"shape":"loft","pos":[0,0.215,0],"rings":[[0,0.063,0.067],[0.012,0.066,0.07]],"detail":14,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"loft","pos":[0,0.098,0],"rings":[[0,0.036,0.04],[0.01,0.036,0.04]],"detail":12,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"ellipsoid","pos":[0.02,0.078,0],"radii":[0.014,0.03,0.042],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.045,0.175,0],"rot":[0,0,-14],"radii":[0.014,0.036,0.022],"detail":8,"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.045,-0.03],"rot":[0,0,6],"size":[0.012,0.016,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.027,-0.03],"rot":[0,0,14],"size":[0.012,0.016,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.008,-0.03],"rot":[0,0,22],"size":[0.012,0.016,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,-0.03],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,-0.01],"rot":[0,0,6],"size":[0.012,0.018,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.023,-0.01],"rot":[0,0,14],"size":[0.012,0.018,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.001,-0.01],"rot":[0,0,22],"size":[0.012,0.018,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,-0.01],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,0.01],"rot":[0,0,6],"size":[0.012,0.018,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.024,0.01],"rot":[0,0,14],"size":[0.012,0.018,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.003,0.01],"rot":[0,0,22],"size":[0.012,0.018,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,0.01],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"box","pos":[0.014,0.045,0.03],"rot":[0,0,6],"size":[0.012,0.014,0.017],"color":"#d4dbe4"},{"shape":"box","pos":[0.014,0.028,0.03],"rot":[0,0,14],"size":[0.012,0.014,0.017],"color":"#aeb6c2"},{"shape":"box","pos":[0.014,0.012,0.03],"rot":[0,0,22],"size":[0.012,0.014,0.017],"color":"#8d96a4"},{"shape":"cone","pos":[0.03,0.056,0.03],"rot":[0,0,-80],"radius":0.008,"height":0.022,"detail":5,"color":"#d9b25a"},{"shape":"cylinder","pos":[0,0.229,0],"radiusTop":0.054,"radiusBottom":0.054,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[0.018,0.062,-0.06],"size":[0.012,0.024,0.017],"color":"#aeb6c2"},{"shape":"ico","pos":[0.009,0.16,-0.055],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.04,0.16,-0.036],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.052,0.16,0.0],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.04,0.16,0.036],"radius":0.006,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.009,0.16,0.055],"radius":0.006,"detail":0,"color":"#d9b25a"}]}
+  ]
 }

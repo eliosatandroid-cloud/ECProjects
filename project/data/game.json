@@ -467,6 +467,11 @@
       "fire": 0.6,
       "lightning": 1.35
     },
+    "charged": {
+      "name": "Charged",
+      "lightning": 0.35,
+      "seismic": 1.35
+    },
     "fiery": {
       "name": "Fiery",
       "fire": 0.35,
@@ -555,7 +560,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.73.0",
+  "version": "0.75.1",
   "heroBranches": [
     {
       "id": "attack",
@@ -654,6 +659,39 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.75.1",
+      "title": "A Narrower Ship",
+      "notes": [
+        "Crossing the Black Sea: the ship is much narrower, with 4 tiles of deck on each side of the main mast, 10 tiles towards the bow and 8 towards the stern.",
+        "Monsters no longer climb aboard beside the main mast: there are 4 places where they come up, 2 at the bow and 2 at the stern."
+      ]
+    },
+    {
+      "version": "0.75.0",
+      "title": "The Storm",
+      "notes": [
+        "Crossing the Black Sea: the ship is smaller, with 7 tiles of deck on each side of the main mast and 15 tiles towards each end. It has the same size at every difficulty.",
+        "The main mast stands on 2x2 tiles and is much taller, and two smaller masts stand on the middle line of the ship.",
+        "The hull gets narrower towards the keel, and it lies higher out of the water. The sea is see-through: under the waves there is darker water, and now and then something swims past.",
+        "A storm rages on the crossing: rain, puddles on the deck, waves that break against the hull, and lightning followed by thunder.",
+        "More things lie about on deck: loose and roped planks, racks of cannonballs, powder kegs, nets, rolled-up sails, an anchor and racks of cutlasses."
+      ]
+    },
+    {
+      "version": "0.74.0",
+      "title": "The Black Sea",
+      "notes": [
+        "Act 2 begins: The Elemental Kingdoms, on a map of its own west of the Eastlands. It opens once you beat the wave 10 boss in The Black Citadel.",
+        "Crossing the Black Sea: the whole mission takes place on a giant ship. Guard the main mast; monsters climb aboard on both sides. Stand beside a broken cannon for a few seconds and it works again: each working cannon sinks a fifth of the boats on its side (you still get their gold and experience), until it breaks again. Boss: the Kraken, whose tentacles crash down across the deck.",
+        "The Landing: hold the pier against three fallen kingdoms. The ship lies sideways behind you; repair its four cannons from the jetties and they bombard the monsters near the pier. Boss: the Threefold Beast, whose three breaths turn round it like a wheel.",
+        "Eight new monsters, two new bosses, two new pieces of music.",
+        "Every tower now shows whose it is: a blue frame and flag for your own, green for those of other players in co-op. As before, only the owner can upgrade or sell a tower, and everybody can repair it.",
+        "Blocks of ice (and the Mage's walls of earth) can be tapped like a tower and sold for 0 gold, to clear the way.",
+        "All 15 helms, coats, gloves and boots have new models, from chainmail with real rings to a wizard's bent hat.",
+        "No more word about a stranger of the night when you come home to Haven after dark."
+      ]
+    },
     {
       "version": "0.73.0",
       "title": "Powder for the King",
@@ -2790,6 +2828,13 @@
     {
       "id": "eastlands",
       "name": "Eastlands"
+    },
+    {
+      "id": "kingdoms",
+      "name": "The Elemental Kingdoms",
+      "unlock": { "region": "citadel", "wave": 10 },
+      "home": false,
+      "story": "The Black King is dead, but nobody cheers for long. Riders from the west bring no answer from the Kingdom of Embers, none from the Kingdom of Frost, none from the Kingdom of Storms. Whatever took all three of them did it in a single winter. Haven gives you its last great ship."
     }
   ],
   "cloud": {

@@ -147,7 +147,7 @@ export const sceneryMethods = {
       else if (side === 0) { x = along; z = -out; } else if (side === 1) { x = out; z = along; } else if (side === 2) { x = along; z = out; } else { x = -out; z = along; }
       if (R.sea === 'north' && this.seaAt(x, z) > (this.shoreZ ? -1.5 : 0) && pr.notSea !== false) continue; // nothing grows in the sea
       if (pr.belt) { const u = this.inland(x, z) + (rand() - 0.5) * 0.14; if (u < pr.belt[0] || u > pr.belt[1]) continue; } // v72
-      { const sd = this.rim ? this.sideOf(x, z) : ['n', 'e', 's', 'w'][side]; if ((R.mountains || []).some((m) => m.side === sd) || (R.drop && R.drop.side === sd) || (this.dropSide && (this.dropSide.alongZ ? x : z) * this.dropSide.sgn > this.dropEdge(this.dropSide.alongZ ? z : x) - 1.5) || (R.shape && R.shape.outside === 'void') || (pr.sides && !pr.sides.includes(sd))) continue; } // v16: not on a mountain or over the drop
+      { const sd = this.rim ? this.sideOf(x, z) : ['n', 'e', 's', 'w'][side]; if ((R.mountains || []).some((m) => m.side === sd) || (R.drop && R.drop.side === sd) || (this.dropSide && (this.dropSide.alongZ ? x : z) * this.dropSide.sgn > this.dropEdge(this.dropSide.alongZ ? z : x) - 1.5) || (R.shape && R.shape.outside) || (pr.sides && !pr.sides.includes(sd))) continue; } // v16: not on a mountain or over the drop
       if (R.paths && this.pathDist(x, z) < 1.2) continue; // v23: no trees on a walkpath
       if (this.riverRow && this.wetAt(x, z) > 0.02) continue; // v41
       if (this.gates.some((g) => Math.hypot(g.sx - x, g.sz - z) < 5)) continue; // keep the paths to the gates clear

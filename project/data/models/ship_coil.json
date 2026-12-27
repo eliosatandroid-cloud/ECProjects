@@ -1,0 +1,9 @@
+{
+  "id": "ship_coil",
+  "note": "v74: a coil of rope (looks only).",
+  "parts": [
+    {"shape":"torus","pos":[0,0.06,0],"rot":[90,0,0],"radius":0.42,"tube":0.06,"detail":14,"color":"#c9ac74"},
+    {"shape":"torus","pos":[0,0.15,0],"rot":[90,0,0],"radius":0.39,"tube":0.06,"detail":14,"color":"#b3965f"},
+    {"shape":"torus","pos":[0,0.24,0],"rot":[90,0,0],"radius":0.36,"tube":0.06,"detail":14,"color":"#c9ac74"}
+  ]
+}

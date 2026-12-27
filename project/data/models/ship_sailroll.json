@@ -1,0 +1,11 @@
+{
+  "id": "ship_sailroll",
+  "note": "v75: a rolled-up spare sail (looks only).",
+  "parts": [
+    {"shape":"loft","pos":[0,0.2,0],"rot":[0,0,90],"rings":[[-1.1,0.12,0.12],[-0.9,0.2,0.2],[0.9,0.2,0.2],[1.1,0.12,0.12]],"detail":9,"smooth":1,"facet":true,"color":"#e6dcc2"},
+    {"shape":"torus","pos":[-0.6,0.2,0],"rot":[0,90,0],"radius":0.205,"tube":0.03,"detail":10,"color":"#c9ac74"},
+    {"shape":"torus","pos":[0,0.2,0],"rot":[0,90,0],"radius":0.205,"tube":0.03,"detail":10,"color":"#c9ac74"},
+    {"shape":"torus","pos":[0.6,0.2,0],"rot":[0,90,0],"radius":0.205,"tube":0.03,"detail":10,"color":"#c9ac74"},
+    {"shape":"sheet","pos":[0,0,0],"rows":[[[-0.8,0.05,0.16],[0.7,0.05,0.16]],[[-0.7,0.03,0.5],[0.6,0.03,0.56]]],"color":"#cbbd9a"}
+  ]
+}

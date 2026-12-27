@@ -1,0 +1,50 @@
+{
+ "id": "siren",
+ "name": "Siren",
+ "model": "monster_siren",
+ "scale": 1.15,
+ "radius": 0.42,
+ "hp": 58,
+ "traits": [
+  "sodden"
+ ],
+ "speed": 2.2,
+ "armour": 4,
+ "focus": "mixed",
+ "aggro": 12,
+ "minWave": 2,
+ "description": "Her song makes gunners forget what they were doing.",
+ "attack": {
+  "type": "projectile",
+  "damage": 14,
+  "range": 9,
+  "cooldown": 2,
+  "windup": 0.45,
+  "model": "proj_water_orb",
+  "color": "#7affff",
+  "speed": 11,
+  "sound": "splash",
+  "damageType": "cold",
+  "scale": 0.8
+ },
+ "skills": [
+  {
+   "type": "jam",
+   "name": "Song of the Deep",
+   "text": "Towers within 7 m shoot 45% slower for 4 s.",
+   "cooldown": 12,
+   "first": 4,
+   "windup": 0.8,
+   "color": "#b08aff",
+   "radius": 7,
+   "slow": 0.45,
+   "time": 4
+  }
+ ],
+ "gold": [
+  4,
+  6
+ ],
+ "xp": 17,
+ "cost": 3
+}

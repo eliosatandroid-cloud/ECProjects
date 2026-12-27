@@ -33,8 +33,8 @@ export function setListener(x, z) { lx = x; lz = z; }
 /* ------------------------------------------------------------ building blocks */
 
 /** Filtered noise with an envelope; the filter frequency glides from f0 to f1. */
-function noise(out, t, { dur = 0.2, type = 'bandpass', f0 = 1000, f1 = f0, q = 1, gain = 0.5, attack = 0.005, curve = 1 }) {
-  const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+function noise(out, t, { dur = 0.2, type = 'bandpass', f0 = 1000, f1 = f0, q = 1, gain = 0.5, attack = 0.005, curve = 1, loop = false }) {
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = loop;
   const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   const g = ctx.createGain();
@@ -70,6 +70,7 @@ export const SOUNDS = {
   fire: (o, t, p) => { noise(o, t, { dur: 0.45, type: 'lowpass', f0: 1800 * p, f1: 400, gain: 0.45, attack: 0.02 }); tone(o, t, { f0: 110 * p, f1: 70, dur: 0.35, gain: 0.15 }); },
   ice: (o, t, p) => { noise(o, t, { dur: 0.25, type: 'highpass', f0: 3500 * p, f1: 6000, gain: 0.2, attack: 0.01 }); tone(o, t, { type: 'triangle', f0: 1300 * p, f1: 2600 * p, dur: 0.2, gain: 0.12 }); tone(o, t + 0.06, { type: 'triangle', f0: 1900 * p, f1: 3100 * p, dur: 0.18, gain: 0.08 }); },
   lightning: (o, t, p) => { for (let i = 0; i < 6; i++) noise(o, t + i * 0.03 + rnd(0, 0.015), { dur: 0.05, type: 'highpass', f0: 2500 * p, f1: 1500, gain: rnd(0.2, 0.4), attack: 0.002 }); tone(o, t, { type: 'sawtooth', f0: 180 * p, f1: 90, dur: 0.2, gain: 0.08 }); },
+  rain: (o, t, p) => { noise(o, t, { dur: 1.45, type: 'bandpass', f0: 1500 * p, f1: 1300, q: 0.4, gain: 0.05, attack: 0.55, loop: true }); noise(o, t, { dur: 1.45, type: 'highpass', f0: 5200, f1: 5000, gain: 0.018, attack: 0.55, loop: true }); }, // v75
   thunder: (o, t, p) => { noise(o, t, { dur: 0.08, type: 'highpass', f0: 2000, gain: 0.5, attack: 0.002 }); noise(o, t + 0.02, { dur: 0.9, type: 'lowpass', f0: 900 * p, f1: 80, gain: 0.7, attack: 0.02 }); },
   explosion: (o, t, p) => { noise(o, t, { dur: 0.7, type: 'lowpass', f0: 1400 * p, f1: 90, gain: 0.85, attack: 0.005 }); tone(o, t, { f0: 90 * p, f1: 35, dur: 0.5, gain: 0.45 }); },
   heal: (o, t, p) => { tone(o, t, { f0: 660 * p, dur: 0.5, gain: 0.14, attack: 0.03 }); tone(o, t + 0.08, { f0: 990 * p, dur: 0.5, gain: 0.1, attack: 0.03 }); tone(o, t + 0.16, { f0: 1320 * p, dur: 0.45, gain: 0.07, attack: 0.03 }); },

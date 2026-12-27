@@ -1,0 +1,10 @@
+{
+  "id": "ship_mop",
+  "note": "v74: somebody was in a hurry (looks only).",
+  "parts": [
+    {"shape":"box","pos":[0,0.05,0],"rot":[0,24,0],"size":[1.5,0.05,0.05],"color":"#a87c52"},
+    {"shape":"ico","pos":[0.72,0.08,-0.32],"radius":0.16,"detail":0,"scale":[1.2,0.5,1],"color":"#cbbd9a"},
+    {"shape":"cylinder","pos":[-0.5,0.16,0.4],"radiusTop":0.2,"radiusBottom":0.16,"height":0.32,"detail":8,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[-0.5,0.3,0.4],"radiusTop":0.17,"radiusBottom":0.17,"height":0.02,"detail":8,"color":"#5fb0c0"}
+  ]
+}

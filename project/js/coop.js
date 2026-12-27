@@ -200,7 +200,7 @@ export class HostSession {
     const S = L.sent, ws = w.waveState, r = { t: 'r' }; let any = false;
     const put = (k, v, sig = v) => { const q = JSON.stringify(sig); if (L.sec[k] !== q) { L.sec[k] = q; r[k] = v; any = true; } };
     const add = (k, v) => { if (v.length) { r[k] = v; any = true; } };
-    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0); if (w.doors && w.doors.length) put('dr', w.doors.map((d) => (d.open ? 1 : 0)).join(''));
+    put('wv', w.wave); put('kl', w.kills); put('ga', w.gates.map((g) => (g.dead ? 2 : g.active ? 1 : 0)).join('')); put('cm', w.caverns.map((c) => Math.round(c.maxHp))); if (w.tomb) put('tb', w.tomb.open ? 1 : 0); if (w.doors && w.doors.length) put('dr', w.doors.map((d) => (d.open ? 1 : 0)).join('')); if (w.cannons.length) put('cn', w.cannons.map((c) => (c.on ? 100 : 0) + Math.round(c.hp * 20) + (c.near ? 40 : 0)));
     { const o = { ph: ws.phase, tm: r1(ws.timer || 0), q: ws.queue.length, cur: ws.cur ? toEnglish(ws.cur.pattern) : '', nx: ws.next ? { w: ws.next.wave, p: toEnglish(ws.next.pattern), b: ws.next.boss } : null }; put('ws', o, [o.ph, o.q, o.cur, o.nx, Math.round((ws.timer || 0) + w.t)]); } // the clock runs on by itself
     put('bf', w.buff ? { n: toEnglish(w.buff.name), c: w.buff.color, u: r2(w.buff.until) } : null);
     { const hs = [...w.players.values()].map((Q) => { const h = Q.hero; return [Q.pid, Math.round(h.maxHp), h.level, r1(h.xp), h.dead ? 1 : 0, h.auraOn ? [h.aura, h.aura2].filter(Boolean).join() : 0, r1(h.respawn || 0)]; }); put('hs', hs, hs.map((q) => q.slice(0, 6))); }
@@ -353,7 +353,7 @@ export class ClientSession {
     if (r.kl !== undefined) w.kills = r.kl;
     if (r.ws) { ws.phase = r.ws.ph; ws.timer = r.ws.tm; ws.queue = { length: r.ws.q }; ws.cur = r.ws.cur ? { pattern: say(r.ws.cur) } : null; ws.next = r.ws.nx ? { wave: r.ws.nx.w, pattern: say(r.ws.nx.p), boss: r.ws.nx.b } : null; }
     if (r.ga !== undefined) w.gates.forEach((g, i) => { g.active = r.ga[i] === '1'; g.dead = r.ga[i] === '2'; });
-    if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb; if (r.dr) w.doors.forEach((d, i) => w.setDoor(d, r.dr[i] === '1', true));
+    if (r.cm) [].concat(r.cm).forEach((v, i) => { if (w.caverns[i]) w.caverns[i].maxHp = v; }); if (r.tb !== undefined && w.tomb) w.tomb.open = !!r.tb; if (r.dr) w.doors.forEach((d, i) => w.setDoor(d, r.dr[i] === '1', true)); if (r.cn) w.cannons.forEach((c, i) => { const q = r.cn[i] | 0; c.on = q >= 100; c.near = q % 100 >= 40 ? 1 : 0; c.hp = (q % 100 % 40) / 20; });
     if (r.bf !== undefined) w.buff = r.bf ? { name: say(r.bf.n), color: r.bf.c, until: r.bf.u } : null;
     if (r.hs) {
       const seen = new Set();

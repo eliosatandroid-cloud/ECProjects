@@ -1,0 +1,10 @@
+{
+  "id": "own_blue_wall",
+  "note": "v74: a frame for walls: blue.",
+  "parts": [
+    {"shape":"box","pos":[-1.015,0.07,0],"size":[0.06,0.14,2.09],"glow":0.45,"color":"#2f8dff"},
+    {"shape":"box","pos":[0,0.07,-1.015],"size":[1.97,0.14,0.06],"glow":0.45,"color":"#2f8dff"},
+    {"shape":"box","pos":[1.015,0.07,0],"size":[0.06,0.14,2.09],"glow":0.45,"color":"#2f8dff"},
+    {"shape":"box","pos":[0,0.07,1.015],"size":[1.97,0.14,0.06],"glow":0.45,"color":"#2f8dff"}
+  ]
+}

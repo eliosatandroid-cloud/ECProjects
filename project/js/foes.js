@@ -13,7 +13,7 @@ const TAU2 = Math.PI * 2;
 export const foeMethods = {
   /** v39: the stranger of the night: any monster that does not live here (no boss, nothing marked "noNight"). */
   pickNightGuest() {
-    this.nightGuest = null; const R = this.region, C = this.G.night || {}; if (!this.night || this.remote || C.guest === false || R.nightGuest === false) return;
+    this.nightGuest = null; const R = this.region, C = this.G.night || {}; if (!this.night || this.remote || this.village || C.guest === false || R.nightGuest === false) return;
     const here = new Set((R.monsters || []).map((m) => m.type)), L = Object.values(this.data.monsters).filter((m) => m.tier !== 'boss' && !m.portal && !m.noNight && !m.called && !here.has(m.id) && m.cost > 0); if (!L.length) return;
     const m = L[Math.floor(Math.random() * L.length)], W = (R.monsters || []).map((q) => q.weight || 1), avg = W.reduce((a, b) => a + b, 0) / Math.max(1, W.length);
     this.nightGuest = { type: m.id, weight: avg * (C.guestWeight || 1.2) / Math.max(1, Math.sqrt(m.cost)), minWave: Math.min(m.minWave || 1, 3) };

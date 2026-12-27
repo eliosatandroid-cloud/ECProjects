@@ -1,66 +1,8 @@
 {
   "id": "item_iron_greaves",
+  "note": "v74: greaves with knee caps and plated feet.",
   "parts": [
-    {
-      "name": "bootL",
-      "shape": "box",
-      "pos": [
-        0,
-        0.12,
-        -0.08
-      ],
-      "size": [
-        0.12,
-        0.24,
-        0.11
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "toeL",
-      "shape": "box",
-      "pos": [
-        0.07,
-        0.03,
-        -0.08
-      ],
-      "size": [
-        0.16,
-        0.07,
-        0.11
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "bootR",
-      "shape": "box",
-      "pos": [
-        0,
-        0.12,
-        0.08
-      ],
-      "size": [
-        0.12,
-        0.24,
-        0.11
-      ],
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "toeR",
-      "shape": "box",
-      "pos": [
-        0.07,
-        0.03,
-        0.08
-      ],
-      "size": [
-        0.16,
-        0.07,
-        0.11
-      ],
-      "color": "#9aa0aa"
-    }
-  ],
-  "note": "Iron Greaves: shown in the inventory and the shop."
+    {"pos":[0,0,0.075],"rot":[0,8,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0.03,0.046,0.042,0.005],[0.08,0.04,0.036],[0.165,0.044,0.042],[0.22,0.049,0.048]],"detail":12,"smooth":1,"facet":true,"color":"#343a44"},{"shape":"loft","pos":[0,0,0],"rings":[[0.012,0.1,0.044,0.02,0,0.05],[0.045,0.09,0.042,0.02,0,0.05],[0.075,0.05,0.034,0.008,0,0.044]],"detail":14,"smooth":1,"facet":true,"color":"#343a44"},{"shape":"loft","pos":[0,0,0],"rings":[[0,0.106,0.048,0.02,0,0.056],[0.014,0.104,0.047,0.02,0,0.055]],"detail":14,"smooth":1,"color":"#22262d"},{"shape":"box","pos":[-0.022,0.008,0],"size":[0.04,0.02,0.07],"color":"#22262d"},{"shape":"loft","pos":[0.004,0.07,0],"rings":[[0,0.044,0.042],[0.07,0.053,0.048],[0.14,0.058,0.054]],"detail":12,"smooth":1,"facet":true,"arc":[-100,100],"color":"#aeb6c2"},{"shape":"tube","pos":[0,0,0],"points":[[0.05,0.075,0],[0.06,0.14,0],[0.064,0.205,0]],"radius":0.006,"detail":5,"smooth":1,"color":"#d4dbe4"},{"shape":"ellipsoid","pos":[0.05,0.235,0],"radii":[0.03,0.036,0.046],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.0,0.235,-0.0],"radii":[0.05,0.024,0.058],"detail":10,"color":"#8d96a4"},{"shape":"cone","pos":[0.085,0.24,0],"rot":[0,0,-90],"radius":0.014,"height":0.04,"detail":6,"color":"#d9b25a"},{"shape":"ellipsoid","pos":[0.045,0.06,0],"radii":[0.032,0.026,0.046],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.075,0.048,0],"radii":[0.032,0.022,0.043],"detail":10,"color":"#d4dbe4"},{"shape":"ellipsoid","pos":[0.105,0.036,0],"radii":[0.032,0.018,0.04],"detail":10,"color":"#aeb6c2"},{"shape":"loft","pos":[0.004,0.068,0],"rings":[[0,0.05,0.046],[0.009,0.05,0.046]],"detail":12,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"loft","pos":[0.004,0.204,0],"rings":[[0,0.061,0.057],[0.009,0.061,0.057]],"detail":12,"smooth":1,"facet":true,"arc":[-100,100],"color":"#d9b25a"},{"shape":"cylinder","pos":[-0.02,0.222,0],"radiusTop":0.034,"radiusBottom":0.034,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[-0.03,0.11,0],"size":[0.04,0.014,0.094],"color":"#5a3319"},{"shape":"box","pos":[-0.03,0.17,0],"size":[0.04,0.014,0.094],"color":"#5a3319"},{"shape":"ico","pos":[0.03,0.11,-0.048],"radius":0.007,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.03,0.17,-0.048],"radius":0.007,"detail":0,"color":"#d9b25a"}]},
+    {"pos":[0,0,-0.075],"rot":[0,-8,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0.03,0.046,0.042,0.005],[0.08,0.04,0.036],[0.165,0.044,0.042],[0.22,0.049,0.048]],"detail":12,"smooth":1,"facet":true,"color":"#343a44"},{"shape":"loft","pos":[0,0,0],"rings":[[0.012,0.1,0.044,0.02,0,0.05],[0.045,0.09,0.042,0.02,0,0.05],[0.075,0.05,0.034,0.008,0,0.044]],"detail":14,"smooth":1,"facet":true,"color":"#343a44"},{"shape":"loft","pos":[0,0,0],"rings":[[0,0.106,0.048,0.02,0,0.056],[0.014,0.104,0.047,0.02,0,0.055]],"detail":14,"smooth":1,"color":"#22262d"},{"shape":"box","pos":[-0.022,0.008,0],"size":[0.04,0.02,0.07],"color":"#22262d"},{"shape":"loft","pos":[0.004,0.07,0],"rings":[[0,0.044,0.042],[0.07,0.053,0.048],[0.14,0.058,0.054]],"detail":12,"smooth":1,"facet":true,"arc":[-100,100],"color":"#aeb6c2"},{"shape":"tube","pos":[0,0,0],"points":[[0.05,0.075,0],[0.06,0.14,0],[0.064,0.205,0]],"radius":0.006,"detail":5,"smooth":1,"color":"#d4dbe4"},{"shape":"ellipsoid","pos":[0.05,0.235,0],"radii":[0.03,0.036,0.046],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.0,0.235,0.0],"radii":[0.05,0.024,0.058],"detail":10,"color":"#8d96a4"},{"shape":"cone","pos":[0.085,0.24,0],"rot":[0,0,-90],"radius":0.014,"height":0.04,"detail":6,"color":"#d9b25a"},{"shape":"ellipsoid","pos":[0.045,0.06,0],"radii":[0.032,0.026,0.046],"detail":10,"color":"#aeb6c2"},{"shape":"ellipsoid","pos":[0.075,0.048,0],"radii":[0.032,0.022,0.043],"detail":10,"color":"#d4dbe4"},{"shape":"ellipsoid","pos":[0.105,0.036,0],"radii":[0.032,0.018,0.04],"detail":10,"color":"#aeb6c2"},{"shape":"loft","pos":[0.004,0.068,0],"rings":[[0,0.05,0.046],[0.009,0.05,0.046]],"detail":12,"smooth":1,"facet":true,"color":"#d9b25a"},{"shape":"loft","pos":[0.004,0.204,0],"rings":[[0,0.061,0.057],[0.009,0.061,0.057]],"detail":12,"smooth":1,"facet":true,"arc":[-100,100],"color":"#d9b25a"},{"shape":"cylinder","pos":[-0.02,0.222,0],"radiusTop":0.034,"radiusBottom":0.034,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[-0.03,0.11,0],"size":[0.04,0.014,0.094],"color":"#5a3319"},{"shape":"box","pos":[-0.03,0.17,0],"size":[0.04,0.014,0.094],"color":"#5a3319"},{"shape":"ico","pos":[0.03,0.11,0.048],"radius":0.007,"detail":0,"color":"#d9b25a"},{"shape":"ico","pos":[0.03,0.17,0.048],"radius":0.007,"detail":0,"color":"#d9b25a"}]}
+  ]
 }

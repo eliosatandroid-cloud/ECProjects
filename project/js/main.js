@@ -266,7 +266,7 @@ class Game {
       case 'special': return t ? w.buySpecial(t, String(a[1]), pid) : $x('That tower is gone');
       case 'repair': return !t ? $x('That tower is gone') : a[1] === 'mana' ? (w.repairWithMana(t, pid) ? '' : $x('Not enough mana')) : w.repair(t, pid) ? '' : $x('Not enough gold');
       case 'repairAll': { const cost = w.repairAllCost(pid); if (!cost) return $x('Nothing to repair'); return w.repairAll(pid) ? '' : $x('Not enough gold to repair'); }
-      case 'sell': return t ? (w.sell(t, pid) ? '' : $x('Not your tower')) : $x('That tower is gone');
+      case 'sell': return t ? (w.sell(t, pid) >= 0 ? '' : $x('Not your tower')) : $x('That tower is gone');
       case 'callEarly': w.callEarly(); return '';
       case 'cart': return w.orderCart(a[0] | 0, a[1] | 0); // v73
       case 'cartFire': return w.lightCart();
@@ -483,7 +483,7 @@ class Game {
         continue;
       }
       // otherwise a tap on a tower opens its panel; anywhere else closes it
-      if (!s || !s.tower || ((this.world.towers.get(s.towerId) || {}).def || {}).hidden) { if (!this.buildMode) this.ui.closePanel(); continue; }
+      if (!s || !s.tower) { if (!this.buildMode) this.ui.closePanel(); continue; }
       const cur = this.ui.panelSel;
       if (cur && cur.towerId === s.towerId) { this.ui.closePanel(); continue; }
       this.buildMode = null;
@@ -555,6 +555,7 @@ class Game {
       if (e.k === 'cartCalm') this.ui.toast($t('The last portal is gone'), $t('Now bring the cart to the treasure chest and light the fuse.'), 5);
       if (e.k === 'cartFuse') this.ui.toast($t('The fuse burns!'), $t('Get away from the cart!'), 3);
       if (e.k === 'cartLoot' && e.pid === w.me) setTimeout(() => this.ui.toast($t('The treasure of the citadel is yours!'), `${$t('{0} mystic stones', e.n)}${e.items.map((it) => ` · ${itemName(this.data, it)}`).join('')}`, 5), 1300); // (after "the level is cleared")
+      if (e.k === 'cannonHint') this.ui.toast(e.shore ? $t('Repair the ship cannons') : $t('Repair the cannons'), e.shore ? $t('Stand on a marked jetty for a while: a repaired cannon bombards everything near the pier until it breaks again.') : $t('Stand beside a cannon for a while: a repaired one sinks part of the boats on its side until it breaks again.'), 6); // v74
       if (e.k === 'spireDown') this.ui.toast($t('A watchtower falls!'), $t('{0}% fewer monsters until it is built again (in {1} seconds).', e.less, e.time), 3); // v72
       if (e.k === 'spireUp') this.ui.toast($t('A watchtower stands again'), $t('It calls more monsters. Tear it down!'), 2.4);
       if (e.k === 'portalGem' && e.pid === w.me) { const m = this.data.materials[e.mat] || {}, nm = this.ui.gateName(w, 0); this.ui.toast($t('{0} destroyed: +1 {1}', nm, m.name || e.mat), e.left ? $t('{0} left. Leave one standing if you want to fight on.', e.left) : $t('That was the last one!'), 3); }

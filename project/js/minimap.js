@@ -104,8 +104,9 @@ export class Minimap {
     if (!w.village) for (const c of w.caverns) sq(c.x, c.z, c.half, c.hp < c.maxHp * 0.35 && Math.sin(performance.now() / 160) > 0 ? '#ff5a4a' : '#ffcf5a'); if (w.tomb) sq(w.tomb.x, w.tomb.z, 2, w.tomb.open ? '#7dffd0' : '#6d8a80');
     if (w.chest) sq(w.chest.x, w.chest.z, 2, w.chest.open ? '#8a7a50' : '#ffe14a'); // v73
     for (const d of w.doors || []) for (const k of d.tiles) sq(w.tx(k % w.N), w.tx((k / w.N) | 0), T * 0.5, d.open ? '#6fcf7a' : '#c0382c'); // v70: great gates, open or shut
+    for (const c of w.cannons || []) dot(c.x, c.z, 3, c.on ? '#6fe08a' : '#ffa040', '#14100c'); // v74
     // towers
-    for (const t of w.towers.values()) sq(t.x, t.z, T * 0.42, t.owner === w.me || !w.coop ? '#e8c46a' : '#6fb7ff');
+    for (const t of w.towers.values()) sq(t.x, t.z, T * 0.42, t.owner === w.me || !w.coop ? '#4aa8ff' : '#5fe07a');
     // v47: what stands in the village: the mission board, the merchant, the wizard ...
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const q of w.stations || []) {

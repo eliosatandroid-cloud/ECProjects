@@ -1,0 +1,39 @@
+{
+ "id": "storm_ray",
+ "name": "Storm Ray",
+ "model": "monster_storm_ray",
+ "scale": 1.3,
+ "radius": 0.5,
+ "hp": 46,
+ "traits": [
+  "charged"
+ ],
+ "speed": 3.6,
+ "armour": 2,
+ "fly": {
+  "height": 0.7,
+  "bob": 0.25
+ },
+ "focus": "mixed",
+ "aggro": 9,
+ "description": "It sails on the storm and spits lightning.",
+ "attack": {
+  "type": "projectile",
+  "damage": 13,
+  "range": 7,
+  "cooldown": 1.8,
+  "windup": 0.35,
+  "model": "proj_spark",
+  "color": "#8adfff",
+  "speed": 16,
+  "sound": "zap",
+  "damageType": "lightning",
+  "scale": 0.8
+ },
+ "gold": [
+  3,
+  5
+ ],
+ "xp": 14,
+ "cost": 2.3
+}

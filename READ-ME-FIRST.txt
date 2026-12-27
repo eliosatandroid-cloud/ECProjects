@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v73
+Heroes, Towers, Monsters (HTM) v75.1
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -440,4 +440,25 @@ New in v73, Powder for the King:
   Tap the cart, or its bar at the top right, to give it orders.
   Loot, speed, the wave from which the main gate can be broken, and so on: project/data/regions/citadel.json, "cart".
   What each number means stands at the top of project/js/cart.js. After a change: node tools/build.js.
+  Both co-op players need the same version.
+
+New in v74, The Black Sea:
+  Act 2, The Elemental Kingdoms: a world map of its own. It opens once the wave 10 boss of The Black Citadel is beaten.
+  Crossing the Black Sea (difficulty 74 and up): guard the main mast of a giant ship. Stand beside a broken cannon to repair it; each one that works sinks 20% of the boats on its side.
+  The Landing (difficulty 80 and up): guard the pier. Repair the ship's cannons from the jetties; they bombard the monsters near the pier.
+  Repair time, how long a cannon lasts, its share or its damage: "cannons" in project/data/regions/black_sea.json and landing.json. What each number means: top of project/js/cannons.js.
+  Every tower shows whose it is: blue = yours, green = another player's.
+  Blocks of ice and walls of earth can be tapped and sold for 0 gold. All helms, coats, gloves and boots have new models.
+  New music: blacksea_loop.mid and landing_loop.mid. After a change in project/data: node tools/build.js.
+  Both co-op players need the same version.
+
+New in v75, The Storm:
+  Crossing the Black Sea: a smaller ship of one fixed size, a taller 2x2 main mast, two smaller masts, a narrower hull, see-through water, and a storm.
+  All in project/data/regions/black_sea.json: "shape" > "line" is the outline of the deck in metres (a tile is 2 m), "depth" how far down the water is, "hull" how the hull narrows; "weather" is the rain, lightning and spray (delete it for a calm sea).
+  What each number means: top of project/js/storm.js. After a change: node tools/build.js.
+  Both co-op players need the same version.
+
+New in v75.1, A Narrower Ship:
+  Crossing the Black Sea: 4 tiles of deck on each side of the main mast, 10 towards the bow, 8 towards the stern. Monsters come up at 4 places, near the ends of the ship.
+  To move those places: "gates" in project/data/regions/black_sea.json (parts of 24 m from the main mast: x towards the bow, z towards the side), then node tools/build.js.
   Both co-op players need the same version.

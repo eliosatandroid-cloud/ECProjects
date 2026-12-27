@@ -1,0 +1,606 @@
+{
+ "id": "black_sea",
+ "order": 21,
+ "campaign": 21,
+ "act": "kingdoms",
+ "name": "Crossing the Black Sea",
+ "minDifficulty": 74,
+ "music": "blacksea_loop.mid",
+ "description": "The only way west is over the Black Sea, and the Black Sea does not like visitors. Guard the main mast; they climb aboard on both sides. The ship's cannons are broken: stand beside one until it is repaired, and it sinks part of the boats on its side.",
+ "map": {
+  "x": 77,
+  "y": 15.5,
+  "label": [
+   0,
+   4
+  ]
+ },
+ "unlock": {
+  "region": "citadel",
+  "wave": 10
+ },
+ "size": {
+  "base": 48,
+  "tiles": 0,
+  "ground": 180
+ },
+ "clearRadius": 2.5,
+ "start": [
+  0,
+  0
+ ],
+ "defend": {
+  "model": "ship_mainmast",
+  "name": "Main Mast",
+  "short": "mast"
+ },
+ "shape": {
+  "line": [
+   [
+    22.8,
+    0.9
+   ],
+   [
+    21.2,
+    3.9
+   ],
+   [
+    18.2,
+    6.7
+   ],
+   [
+    14,
+    8.9
+   ],
+   [
+    8.5,
+    10
+   ],
+   [
+    -11,
+    10
+   ],
+   [
+    -15.2,
+    8.9
+   ],
+   [
+    -18,
+    6.8
+   ],
+   [
+    -18,
+    -6.8
+   ],
+   [
+    -15.2,
+    -8.9
+   ],
+   [
+    -11,
+    -10
+   ],
+   [
+    8.5,
+    -10
+   ],
+   [
+    14,
+    -8.9
+   ],
+   [
+    18.2,
+    -6.7
+   ],
+   [
+    21.2,
+    -3.9
+   ],
+   [
+    22.8,
+    -0.9
+   ]
+  ],
+  "half": 24,
+  "outside": "sea",
+  "depth": 4.7,
+  "floor": 6.5,
+  "hull": [
+   [
+    0,
+    0.15
+   ],
+   [
+    1.1,
+    0.32
+   ],
+   [
+    2.2,
+    0.2
+   ],
+   [
+    3.6,
+    -0.4
+   ],
+   [
+    5,
+    -1.25
+   ],
+   [
+    6.8,
+    -2.5
+   ],
+   [
+    9,
+    -4.2
+   ]
+  ],
+  "wood": "#573826",
+  "wood2": "#6f4a32",
+  "low": "#2b2224",
+  "gilt": "#b8863a"
+ },
+ "border": {
+  "wall": {
+   "to": 9,
+   "model": "ship_rail"
+  }
+ },
+ "sailing": true,
+ "climb": true,
+ "ground": {
+  "color": "#8a6642",
+  "color2": "#94704a",
+  "edge": "#5a3f2a",
+  "dirt": "#7e5c3a",
+  "planks": [
+   "#8f6a45",
+   "#a67f55"
+  ]
+ },
+ "sky": "#070d14",
+ "water": {
+  "color": "#0d2433",
+  "color2": "#153849",
+  "shallow": "#2a5c6c",
+  "foam": "#c4e2ea",
+  "deep": "#03080f"
+ },
+ "light": {
+  "sky": "#9db2d0",
+  "bounce": "#4a4038",
+  "sun": "#ffe8cc",
+  "sunDir": [
+   -0.5,
+   0.82,
+   0.4
+  ],
+  "ambient": 0.6,
+  "sunStrength": 0.5
+ },
+ "dark": {
+  "light": 0.88,
+  "lamps": 1.25,
+  "monsters": 0.14,
+  "hero": {
+   "color": "#ffe2c0",
+   "r": 4.4,
+   "power": 0.4
+  },
+  "tower": {
+   "color": "#ffc27a",
+   "r": 3.2,
+   "power": 0.4
+  },
+  "shot": {
+   "r": 3,
+   "power": 0.9
+  }
+ },
+ "wind": {
+  "dir": [
+   -1,
+   0.12
+  ],
+  "speed": 13,
+  "rate": 18,
+  "color": "#c8dcec"
+ },
+ "cannons": {
+  "mode": "side",
+  "at": [
+   [
+    -0.292,
+    -0.417
+   ],
+   [
+    0.042,
+    -0.417
+   ],
+   [
+    0.375,
+    -0.413
+   ],
+   [
+    -0.292,
+    0.417
+   ],
+   [
+    0.042,
+    0.417
+   ],
+   [
+    0.375,
+    0.413
+   ]
+  ],
+  "share": 0.2,
+  "repair": 5,
+  "last": 60,
+  "reach": 3.4,
+  "every": 3.2
+ },
+ "gates": {
+  "p1": [
+   -0.592,
+   -0.382
+  ],
+  "p2": [
+   0.667,
+   -0.327
+  ],
+  "s1": [
+   -0.592,
+   0.382
+  ],
+  "s2": [
+   0.667,
+   0.327
+  ]
+ },
+ "gateModel": "gate_longboat",
+ "gateName": [
+  "boarding ladder",
+  "boarding ladders"
+ ],
+ "patterns": [
+  {
+   "name": "Port side",
+   "weight": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "p1",
+     "p2"
+    ],
+    [
+     "p1"
+    ],
+    [
+     "p2"
+    ]
+   ]
+  },
+  {
+   "name": "Starboard side",
+   "weight": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "s1",
+     "s2"
+    ],
+    [
+     "s1"
+    ],
+    [
+     "s2"
+    ]
+   ]
+  },
+  {
+   "name": "Both sides",
+   "weight": 3,
+   "minWave": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "p1",
+     "s2"
+    ],
+    [
+     "p2",
+     "s1"
+    ]
+   ]
+  },
+  {
+   "name": "Bow and stern",
+   "weight": 1.5,
+   "minWave": 4,
+   "mode": "random",
+   "sets": [
+    [
+     "p1",
+     "s1"
+    ],
+    [
+     "p2",
+     "s2"
+    ]
+   ]
+  },
+  {
+   "name": "All hands on deck",
+   "weight": 1,
+   "minWave": 10,
+   "mode": "random",
+   "sets": [
+    [
+     "p1",
+     "p2",
+     "s1",
+     "s2"
+    ]
+   ]
+  }
+ ],
+ "monsters": [
+  {
+   "type": "deep_one",
+   "weight": 4
+  },
+  {
+   "type": "storm_ray",
+   "weight": 2.4
+  },
+  {
+   "type": "drowned_gunner",
+   "weight": 1.6
+  },
+  {
+   "type": "drowned_sailor",
+   "weight": 1.4
+  },
+  {
+   "type": "siren",
+   "weight": 1.8,
+   "minWave": 2
+  },
+  {
+   "type": "barnacle_brute",
+   "weight": 1.3,
+   "minWave": 2
+  }
+ ],
+ "bosses": [
+  "kraken"
+ ],
+ "gems": {
+  "sapphire": 4,
+  "amethyst": 2,
+  "diamond": 2,
+  "topaz": 2,
+  "onyx": 1.5,
+  "emerald": 1,
+  "ruby": 1
+ },
+ "ambience": false,
+ "night": {
+  "props": [],
+  "placed": [],
+  "path": {
+   "model": "lantern_post_lit",
+   "from": 8,
+   "every": 9,
+   "side": 2.6,
+   "keep": 7
+  }
+ },
+ "props": [
+  {
+   "model": "ship_hatch",
+   "footprint": [
+    2,
+    2
+   ],
+   "count": [
+    0,
+    1
+   ]
+  },
+  {
+   "model": "ship_boat",
+   "footprint": [
+    2,
+    1
+   ],
+   "count": [
+    0,
+    1
+   ]
+  },
+  {
+   "set": "ship_things",
+   "zone": "inside",
+   "density": 0.007,
+   "blocks": true,
+   "scale": [
+    0.95,
+    1.05
+   ],
+   "jitter": 0.06,
+   "cluster": [
+    1,
+    2
+   ]
+  },
+  {
+   "set": "ship_bits",
+   "zone": "inside",
+   "density": 0.034,
+   "blocks": false,
+   "scale": [
+    0.9,
+    1.1
+   ],
+   "jitter": 0.06
+  },
+  {
+   "model": "ship_puddle",
+   "zone": "inside",
+   "density": 0.012,
+   "blocks": false,
+   "scale": [
+    0.7,
+    1.25
+   ],
+   "jitter": 0.03
+  }
+ ],
+ "placed": [
+  {
+   "model": "ship_mast",
+   "x": -11,
+   "z": 0,
+   "radius": 0.95
+  },
+  {
+   "model": "ship_mast",
+   "x": 13,
+   "z": 0,
+   "radius": 0.95
+  },
+  {
+   "model": "ship_stern",
+   "x": -18.9,
+   "z": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_bow",
+   "x": 23,
+   "z": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": -5.1,
+   "z": -9.1,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": -8.9,
+   "z": -9.0,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": 2.9,
+   "z": -9.1,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": -0.8999999999999999,
+   "z": -9.0,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": 10.9,
+   "z": -8.62,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": 7.1,
+   "z": -9.0,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": -5.1,
+   "z": 9.1,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": -8.9,
+   "z": 9.0,
+   "rot": 180,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": 2.9,
+   "z": 9.1,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": -0.8999999999999999,
+   "z": 9.0,
+   "rot": 180,
+   "blocks": false
+  },
+  {
+   "model": "ship_shotrack",
+   "x": 10.9,
+   "z": 8.62,
+   "rot": 0,
+   "blocks": false
+  },
+  {
+   "model": "ship_powder",
+   "x": 7.1,
+   "z": 9.0,
+   "rot": 180,
+   "blocks": false
+  },
+  {
+   "model": "ship_anchor",
+   "x": 20,
+   "z": 1.9,
+   "rot": 200,
+   "blocks": false
+  },
+  {
+   "model": "ship_arms",
+   "x": -17,
+   "z": 4.4,
+   "rot": 90,
+   "blocks": false
+  },
+  {
+   "model": "ship_arms",
+   "x": -17,
+   "z": -4.4,
+   "rot": 90,
+   "blocks": false
+  }
+ ],
+ "weather": {
+  "rain": 1,
+  "slant": [
+   -0.34,
+   0.07
+  ],
+  "speed": 21,
+  "flash": [
+   11,
+   24
+  ],
+  "bright": 0.6,
+  "spray": 0.5
+ }
+}

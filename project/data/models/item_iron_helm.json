@@ -1,47 +1,37 @@
 {
   "id": "item_iron_helm",
+  "note": "v74: a riveted helm with a ridge, a nose guard and cheek plates.",
   "parts": [
-    {
-      "name": "dome",
-      "shape": "sphere",
-      "pos": [
-        0,
-        0.12,
-        0
-      ],
-      "radius": 0.2,
-      "detail": 10,
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "rim",
-      "shape": "cylinder",
-      "pos": [
-        0,
-        0.03,
-        0
-      ],
-      "radiusTop": 0.23,
-      "radiusBottom": 0.23,
-      "height": 0.05,
-      "detail": 12,
-      "color": "#9aa0aa"
-    },
-    {
-      "name": "nose",
-      "shape": "box",
-      "pos": [
-        0.2,
-        0.05,
-        0
-      ],
-      "size": [
-        0.03,
-        0.14,
-        0.04
-      ],
-      "color": "#7a808a"
-    }
-  ],
-  "note": "Iron Helm: shown in the inventory and the shop."
+    {"shape":"loft","pos":[0,0,0],"rings":[[0.0,0.205,0.19],[0.1,0.212,0.196],[0.2,0.185,0.172],[0.275,0.12,0.11],[0.31,0.02,0.02]],"detail":16,"smooth":1,"facet":false,"color":"#aeb6c2"},
+    {"shape":"loft","pos":[0,-0.12,0],"rings":[[0,0.15,0.165],[0.06,0.19,0.186],[0.13,0.207,0.193]],"detail":16,"smooth":1,"facet":true,"arc":[48,312],"color":"#8d96a4"},
+    {"shape":"loft","pos":[-0.002,-0.115,0],"rings":[[0,0.14,0.155],[0.12,0.195,0.182]],"detail":12,"smooth":1,"facet":true,"arc":[50,310],"color":"#2a2622"},
+    {"shape":"loft","pos":[0,0.005,0],"rings":[[0,0.218,0.203],[0.05,0.22,0.205]],"detail":18,"smooth":1,"facet":true,"color":"#69717f"},
+    {"shape":"ico","pos":[0.222,0.03,0.0],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.203,0.03,0.084],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.149,0.03,0.154],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.069,0.03,0.197],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.023,0.03,0.206],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.111,0.03,0.179],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.18,0.03,0.122],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.217,0.03,0.043],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.217,0.03,-0.043],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.18,0.03,-0.122],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.111,0.03,-0.179],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[-0.023,0.03,-0.206],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.069,0.03,-0.197],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.149,0.03,-0.154],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0.203,0.03,-0.084],"radius":0.013,"detail":0,"color":"#d9b25a"},
+    {"shape":"loft","pos":[0,-0.15,-0.004],"rings":[[0,0.16,0.15],[0.08,0.205,0.19],[0.16,0.21,0.194]],"detail":6,"smooth":1,"facet":true,"arc":[-62,-24],"color":"#aeb6c2"},
+    {"shape":"loft","pos":[0,-0.15,0.004],"rings":[[0,0.16,0.15],[0.08,0.205,0.19],[0.16,0.21,0.194]],"detail":6,"smooth":1,"facet":true,"arc":[24,62],"color":"#aeb6c2"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.197,0.01,-0.081],[0.192,-0.07,-0.079],[0.148,-0.15,-0.068]],"radius":0.008,"detail":5,"smooth":1,"color":"#d9b25a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.197,0.01,0.081],[0.192,-0.07,0.079],[0.148,-0.15,0.068]],"radius":0.008,"detail":5,"smooth":1,"color":"#d9b25a"},
+    {"shape":"box","pos":[0.226,-0.035,0],"size":[0.022,0.15,0.042],"color":"#d4dbe4"},
+    {"shape":"box","pos":[0.236,-0.035,0],"size":[0.012,0.15,0.014],"color":"#d9b25a"},
+    {"shape":"box","pos":[0.224,0.045,0],"size":[0.02,0.05,0.08],"color":"#d4dbe4"},
+    {"shape":"sheet","pos":[0,0,0],"rows":[[[0.2,0.12,-0.012],[0.21,0.16,0],[0.2,0.12,0.012]],[[0.1,0.27,-0.014],[0.11,0.33,0],[0.1,0.27,0.014]],[[-0.05,0.3,-0.014],[-0.05,0.355,0],[-0.05,0.3,0.014]],[[-0.17,0.2,-0.012],[-0.21,0.24,0],[-0.17,0.2,0.012]]],"color":"#d4dbe4"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.17,0.13,-0.1],[0.1,0.24,-0.085],[-0.05,0.27,-0.08],[-0.17,0.16,-0.09]],"radius":0.006,"detail":4,"smooth":1,"color":"#69717f"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.17,0.13,0.1],[0.1,0.24,0.085],[-0.05,0.27,0.08],[-0.17,0.16,0.09]],"radius":0.006,"detail":4,"smooth":1,"color":"#69717f"},
+    {"shape":"ico","pos":[0,-0.02,0.206],"radius":0.022,"detail":0,"color":"#d9b25a"},
+    {"shape":"ico","pos":[0,-0.02,-0.206],"radius":0.022,"detail":0,"color":"#d9b25a"}
+  ]
 }

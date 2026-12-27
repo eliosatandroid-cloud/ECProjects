@@ -18,6 +18,8 @@ import { prestigeFxMethods, GROUNDS, SHEER_SHOT } from './prestigefx.js';
 import { mercFxMethods } from './mercfx.js';
 import { foeFxMethods } from './foefx.js';
 import { cartFxMethods } from './cartfx.js';
+import { cannonFxMethods } from './cannonfx.js';
+import { stormMethods } from './storm.js';
 import { skyMethods } from './sky.js';
 import { critterMethods } from './critters.js';
 
@@ -101,7 +103,7 @@ export class Scene {
   setData(data) {
     this.data = data;
     this.lib.clearCache();
-    this.kits = new Map();
+    this.kits = new Map(); this.marks = {};
     this.lib.setData(data.models, '', data.motion);
     this.modelCache.clear();
     this.ball = this.r.createGeometry(G.sphere(1, 8));
@@ -173,7 +175,7 @@ export class Scene {
     this.tall = []; for (const q of inst) { const B = this.tallBox(q.ref); if (B) this.tall.push({ x: q.x, z: q.z, m: q.matrix, s: q.matrix[5], y: q.matrix[13], B }); } // v48
     const byChunk = (this.propsIn = new Map()); // (kept: a destroyed portal is taken out again, v35)
     for (const q of inst) { const k = this.chunkIndex(q.x, q.z); if (!byChunk.has(k)) byChunk.set(k, []); byChunk.get(k).push(q); }
-    for (const [k, list] of byChunk) if (this.chunks[k]) this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
+    for (const [k, list] of byChunk) if (this.chunks[k]) { this.chunks[k].props = this.lib.bake(list, this.r.light.dir); for (const q of list) this.chunks[k].yhi = Math.max(this.chunks[k].yhi, (this.lib.resolve(q.ref) || {}).slim || 0); }
     this.emitters = [];
     this.swirls = []; for (const q of inst) if (q.gate) { const sp = this.lib.resolve(q.ref) || {}, k = q.matrix[5]; for (const S of sp.swirl || []) this.swirls.push({ gate: q.gate, x: q.x, z: q.z, m: q.matrix, S: { ...S, c: S.colors.map(hexToRgb) }, p: 0 }); for (const e of sp.emitters || []) this.emitters.push({ x: q.x, z: q.z, s: k, e, acc: Math.random(), yaw: -Math.atan2(q.gate.dir[1], q.gate.dir[0]), gate: q.gate }); } // v40: the spirals in the portals
     for (const p of w.props) {
@@ -386,9 +388,9 @@ export class Scene {
     };
     this.groundColor = (x, z) => { const s = HG && w.heights.slopeAt(x, z); return s ? HG.slopeCol(x, z, s) : HG && w.heights.y(x, z) > 0 ? HG.topCol(x, z) : colorAt(x, z, 0.5); }; // v21: dust takes the colour of the ground
     // v16: pools of water (sunk a little, shallow and foamy at the banks) and the cliff drop (a valley far below); v41: cut along smooth lines (terrain.js)
-    const D = R.drop, isle = R.shape && R.shape.outside === 'void'; // v39: nothing but the abyss round an island
+    const D = R.drop, ship = R.shape && R.shape.outside === 'sea', isle = ship || (R.shape && R.shape.outside === 'void'); // v39: nothing but the abyss round an island
     const wd = W.depth || 0; // v39: a river that runs deep below its banks
-    const depth = isle ? 9 : D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || (isle && g.edge) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || (isle && g.dirt) || '#655d52');
+    const depth = ship ? R.shape.depth || 3.4 : isle ? 9 : D ? D.depth || 14 : 0, rockA = hexToRgb((D && D.rock) || (isle && g.edge) || '#857a6c'), rockB = hexToRgb((D && D.rock2) || (isle && g.dirt) || '#655d52');
     const vall = hexToRgb((D && D.valley) || '#4a6a42'), mist = hexToRgb((D && D.mist) || '#c4d2de');
     const NC = Math.round((h + pad) * 2 / cell) + 1, X0 = -h - pad, fV = new Float32Array(NC * NC).fill(-99), fW = new Float32Array(NC * NC), fD = new Float32Array(NC * NC);
     for (let a = 0; a < NC; a++) for (let b = 0; b < NC; b++) { const x = X0 + a * cell, z = X0 + b * cell, k = b * NC + a; fV[k] = w.overEdge(x, z); fW[k] = w.shoreAt(x, z); if (fW[k] > -0.3) fD[k] = w.deepAt(x, z); }
@@ -408,7 +410,8 @@ export class Scene {
       const v = K.map((q) => fV[q]), vMax = Math.max(...v), vMin = Math.min(...v);
       if (vMax > 0) {
         // the valley far below, hazy with mist (or the stars below the island)
-        if (isle) { const s = Math.abs(Math.sin(mx * 127.1 + mz * 311.7) * 43758.5) % 1; if (vMin > 0 && s > 0.985) { const q = 0.05 + (s - 0.985) * 9; m.box(mx, -depth, mz, q, q, q, s > 0.993 ? [1, 0.95, 1] : [0.72, 0.55, 1]); } }
+        if (ship) { /* (v75: the sea: storm.js) */ }
+        else if (isle) { const s = Math.abs(Math.sin(mx * 127.1 + mz * 311.7) * 43758.5) % 1; if (vMin > 0 && s > 0.985) { const q = 0.05 + (s - 0.985) * 9; m.box(mx, -depth, mz, q, q, q, s > 0.993 ? [1, 0.95, 1] : [0.72, 0.55, 1]); } }
         else m.quad(x, z, x + cell, z + cell, -depth, mixc(vall.map((q) => q * (1 - 0.3 * noise(mx * 0.08, mz * 0.08))), mist, 0.45));
         if (vMin >= 0) continue;
       }
@@ -432,12 +435,13 @@ export class Scene {
         }
       } else if (vMax > -1.1) m.poly(C, 0, v.map(stony)); else m.quad(x, z, x + cell, z + cell, 0, col);
     }
-    for (const L of edgeLines(brink, 1.9)) for (let k = 1; k < L.length; k++) rockFace(at((L[k][0] + L[k - 1][0]) / 2, (L[k][1] + L[k - 1][1]) / 2), L[k - 1], L[k], CLIFF, offLand, noise, cliffCol);
+    if (ship) this.layHull(at, hexToRgb); else for (const L of edgeLines(brink, 1.9)) for (let k = 1; k < L.length; k++) rockFace(at((L[k][0] + L[k - 1][0]) / 2, (L[k][1] + L[k - 1][1]) / 2), L[k - 1], L[k], CLIFF, offLand, noise, cliffCol);
     if (HG) { HG.finish(); this.cliffShade = shade.build(this.r); }
     const firm = (x, z) => Math.max(w.overEdge(x, z), w.shoreAt(x, z));
     // subtle tile checker inside the map so building spots read clearly
     const gl = 0.035;
-    for (let i = 0; i < w.N && !w.village; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
+    if (g.planks) this.layPlanks(w, at, hexToRgb(g.planks[0]), hexToRgb(g.planks[1]), firm, hash2); // v74: a deck
+    for (let i = 0; i < w.N && !w.village && !g.planks; i++) for (let j = 0; j < w.N; j++) { // (nothing is built in the village)
       if (((i + j) & 1) === 0) continue;
       const up = HG ? w.heights.y(w.tx(i), w.tx(j)) : 0; { const c = w.cellAt(i, j); if (c === 5 || c === 6 || c === 7 || c === 8 || c === 9 || (HG && w.heights.slopeAt(w.tx(i), w.tx(j)))) continue; }
       const x0 = -h + i * T, z0 = -h + j * T, col = (up ? HG.topCol(x0 + T / 2, z0 + T / 2) : colorAt(x0 + T / 2, z0 + T / 2, 0.5)).map((v) => v * (up ? 0.965 : 0.93)); // (v49: fainter on the bare rock of high ground)
@@ -503,6 +507,20 @@ export class Scene {
     return k;
   }
 
+  /** v74: the deck of a ship: three planks to a tile, every other tile a shade darker, so that the building grid shows. */
+  layPlanks(w, at, a, b, firm, hash) {
+    const T = w.tile, h = w.half, pw = T / 3; for (let j = 0; j < w.N; j++) for (let p = 0; p < 3; p++) for (let i = -1; i <= w.N; i++) {
+      const x0 = -h + i * T, z0 = -h + j * T + p * pw, row = j * 3 + p, q = hash(row * 1.7, Math.floor((i + row * 1.37) / 3) * 2.3), k = (0.86 + 0.2 * q) * ((i + j) & 1 ? 1 : 0.94), col = [0, 1, 2].map((c) => (a[c] + (b[c] - a[c]) * ((q * 7) % 1)) * k), end = Math.floor((i + row * 1.37) / 3) !== Math.floor((i + 1 + row * 1.37) / 3) ? 0.05 : 0;
+      const L = [[x0, z0 + 0.03], [x0 + T - end, z0 + 0.03], [x0 + T - end, z0 + pw - 0.03], [x0, z0 + pw - 0.03]], f = L.map((s) => firm(s[0], s[1])); if (Math.min(...f) > 0) continue; const cell = w.cellAt(i, j); if (cell === 5) continue;
+      if (Math.max(...f) < -0.05) { at(x0 + 1, z0).poly(L, 0.012, col); continue; } const cut = cutPoly(L.map((s, n) => [s[0], s[1], f[n] + 0.05])); if (cut.a.length > 2) at(x0 + 1, z0).poly(cut.a, 0.012, col);
+    }
+  }
+  /** v74: whose tower is it? A frame round its foot and a flag: blue = yours, green = another player's (co-op). Walls only have the frame. */
+  ownMark(t) {
+    const w = this.world, k = `own_${t.owner === w.me || !w.coop || !w.players.has(t.owner) ? 'blue' : 'green'}${t.def.wall ? '_wall' : ''}`, L = this.marks || (this.marks = {});
+    return L[k] || (L[k] = this.lib.bake([{ ref: k, matrix: mat4.create(), jitter: 0 }]));
+  }
+
   /* ------------------------------------------------------------ camera */
 
   rotate(dir) { this.yawTarget += dir * (Math.PI / 2); }
@@ -554,7 +572,7 @@ export class Scene {
 
   updateParticles(dt) {
     this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
-    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); this.updateCartView(dt); // (v62: after the fx layer, which draws its circles anew every frame)
+    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); this.updateCartView(dt); this.updateCannonView(dt); // (v62: after the fx layer, which draws its circles anew every frame)
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -602,7 +620,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e)) continue; // v49, v58, v62, v63
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e) || this.cannonEvent(e)) continue; // v49, v58, v62, v63
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -800,7 +818,7 @@ export class Scene {
           if (v && e.anim) { const a = resolveAnim(data, { anim: e.anim }, {}); if (a) v.act = { anim: a, t: 0, dur: Math.max(a.duration, e.dur + 0.2) }; }
           break;
         }
-        case 'tele': { this.teles.push({ x: e.x, z: e.z, r: e.r, t: 0, dur: e.dur, color: hexToRgb(e.color || '#ff5030'), id: e.id }); Sfx.play('warning', { x: e.x, z: e.z }); break; }
+        case 'tele': { this.teles.push({ x: e.x, z: e.z, r: e.r, t: 0, dur: e.dur, color: hexToRgb(e.color || '#ff5030'), id: e.id }); if (!e.quiet) Sfx.play('warning', { x: e.x, z: e.z }); break; }
         case 'grow': { // Beast Rage: she grows, gear and all, and shrinks back (a co-op partner sees it too)
           const P = w.players.get(e.pid || w.me), hv = P && this.heroViewFor(P); if (!hv) break;
           hv.growTo = e.scale || 1; hv.growUntil = this.time + (e.dur || 0); break;
@@ -1082,6 +1100,7 @@ export class Scene {
   /** v48: the box round the part of a model that stands higher than a man's chest (null: nothing of it can hide anybody). */
   tallBox(ref) {
     const M = this.tallBoxes || (this.tallBoxes = new Map()); if (M.has(ref)) return M.get(ref);
+    if ((this.lib.resolve(ref) || {}).slim) { M.set(ref, null); return null; } // (v75: a mast hides nobody)
     let B = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, h: 0 }; for (const g of this.lib.proto(ref)) for (let i = 0, P = g.pos; i < P.length; i += 3) if (P[i + 1] > 1.1) { B.x0 = Math.min(B.x0, P[i]); B.x1 = Math.max(B.x1, P[i]); B.z0 = Math.min(B.z0, P[i + 2]); B.z1 = Math.max(B.z1, P[i + 2]); B.h = Math.max(B.h, P[i + 1]); }
     if (B.h < 1.9 || Math.max(B.x1 - B.x0, B.z1 - B.z0) < 0.9) B = null; M.set(ref, B); return B;
   }
@@ -1232,7 +1251,7 @@ export class Scene {
       mat4.compose(tm, v.t.x, this.gy(v.t.x, v.t.z), v.t.z, 0, 0, 0, grow, s * grow, grow);
       const eg = evo ? Math.min(0.3, 0.06 + evo * 0.012) : 0;
       const ef = v.flash > 0 ? [0.5, 0.2, 0.2] : eg ? (v.evoTint || (v.evoTint = hexToRgb(v.t.def.color || '#ffd36b').map((c) => c * eg))) : null;
-      if (v.kit.base) statics.push({ geo: v.kit.base, m: tm, flash: ef });
+      if (v.kit.base) statics.push({ geo: v.kit.base, m: tm, flash: ef }); if (!v.t.def.hidden) statics.push({ geo: this.ownMark(v.t), m: tm, flash: null });
       if (v.turret && !this.topless(v)) {
         const tur = v.turret.root.children[0];
         if (tur) tur.rot[1] = v.t.def.attack && v.t.def.attack.type !== 'field' ? -v.aim : v.t.def.prestige && v.t.def.attack ? this.time * 0.5 : 0; // (v63: what does not aim turns slowly)
@@ -1254,7 +1273,7 @@ export class Scene {
     for (const v of this.enemyViews.values()) {
       if (v.gone || !this.inView(v.x, v.z, 120)) continue;
       this.seen++;
-      const lift = (v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : v.lifted || 0) - (v.sunk || 0);
+      const lift = (v.fly ? v.fly.height + Math.sin(this.time * 2.1 + v.id) * v.fly.bob : v.lifted || 0) - (v.sunk || 0) - (w.region.climb ? this.climbing(v.x, v.z) : 0);
       this.poseMonster(v, lift);
       const ghost = v.ghost === undefined ? (v.ghost = (v.e.def.traits || []).includes('ethereal')) : v.ghost; // ethereal monsters are drawn see-through, after the solid world
       actors.push({ root: v.model.root, meshes: v.flat ? v.flat.meshes : null, flash: this.tint(v), glow: 0, blob: v.e.r * 1.15 * (v.fly ? 0.7 : 1) * (ghost ? 0.6 : 1), x: v.x, z: v.z, ghost });
@@ -1270,7 +1289,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); // v49, v62, v63, v70
+    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); this.cannonActors(actors); // v49, v62, v63, v70
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1368,6 +1387,7 @@ export class Scene {
     if (this.batching) r.flushMain(this.batch);
     this.batching = false;
 
+    this.drawSea(m); // v75
     if (r.comic) r.drawPuffs(this.puffs, this.lights.on ? this.dimAt || (this.dimAt = (x, z) => this.lights.at(x, z)) : null);
 
     // transparent effects
@@ -1463,7 +1483,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
-    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
+    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); this.drawCannons(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1484,6 +1504,7 @@ export class Scene {
       }
     }
     r.lift(false);
+    this.drawStorm(m); // v75
     r.effectsEnd();
     this.fx.draw();
 
@@ -1624,7 +1645,7 @@ export class Scene {
       this.bar(ctx, sx - bw / 2, sy - 5, bw, 4, e.hp / e.maxHp, e.ench ? ((this.data.game.damageColors || {})[e.ench] || '#ffffff') : e.elite ? '#ffcf4d' : '#e5484d');
     }
     // bosses: a big bar at the top
-    let by = 82;
+    let by = (w.cannons && w.cannons.length) || (w.spires && w.spires.length) ? 100 : 82; // (v74: one line more in the box above)
     for (const v of this.enemyViews.values()) {
       if (!v.e.boss || v.e.extra) continue;
       const bw = Math.min(460, r.cssW * 0.5), x = (r.cssW - bw) / 2;
@@ -1648,7 +1669,7 @@ export class Scene {
         ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
       }
     }
-    this.drawChevrons(ctx);
+    this.drawChevrons(ctx); this.cannonBars(ctx, font);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
       for (const c of w.cart && w.cart.gone ? [] : w.caverns) { const [sx, sy] = this.prj(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
@@ -1719,4 +1740,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods, cannonFxMethods, stormMethods);

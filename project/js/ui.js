@@ -1,6 +1,7 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { SkillRing } from './ring.js';
 import { mapArt, VIEW } from './worldmap.js';
+import { mapArt2 } from './worldmap2.js';
 import { fieldSize, outline } from './shape.js';
 import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
@@ -257,9 +258,11 @@ export class UI {
   renderRegions() {
     this.refreshWallets();
     const D = this.data, P = this.P;
-    const acts = D.game.acts || [], act0 = (acts[0] || {}).id, actOf = (r) => r.act || act0; if (!acts.some((a) => a.id === this.act)) this.act = act0; // v70: one map for each act
-    $('acts').innerHTML = acts.map((a, i) => `<button class="tab${a.id === this.act ? ' active' : ''}" data-act="${a.id}" title="${$t('Act {0}', i + 1)}">${esc(a.name)}</button>`).join('');
-    $('acts').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.act !== this.act) { this.act = b.dataset.act; this.mapFocus = this.regionSel = null; } this.mapView = null; this.renderRegions(); }));
+    const acts = D.game.acts || [], act0 = (acts[0] || {}).id, actOf = (r) => r.act || act0; // v70: one map for each act
+    const actOpen = (a) => !a.unlock || Object.values(D.regions).some((r) => actOf(r) === a.id && regionUnlocked(D, P, r)); // v74: a later act opens with its first mission
+    if (this.pickSave !== P) this.act = actOf(D.regions[(P.last || {}).region] || {}); if (!acts.some((a) => a.id === this.act && actOpen(a))) this.act = act0; const actNow = acts.find((a) => a.id === this.act) || {};
+    $('acts').innerHTML = acts.map((a, i) => `<button class="tab${a.id === this.act ? ' active' : ''}${actOpen(a) ? '' : ' shut'}" data-act="${a.id}" title="${$t('Act {0}', i + 1)}">${actOpen(a) ? '' : '🔒 '}${esc(a.name)}</button>`).join('');
+    $('acts').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { const a = acts.find((q) => q.id === b.dataset.act); if (a && !actOpen(a)) { this.toast($t('{0} is still closed', a.name), $t('Beat the wave {0} boss in {1} to open it.', a.unlock.wave || 10, (D.regions[a.unlock.region] || {}).name || ''), 3); return; } if (b.dataset.act !== this.act) { this.act = b.dataset.act; this.mapFocus = this.regionSel = null; } this.mapView = null; this.renderRegions(); }));
     const regions = sorted(D.regions).filter((r) => !r.village && actOf(r) === this.act);
     const playable = regions.filter((r) => !r.soon);
     const L = P.last || {};
@@ -291,9 +294,9 @@ export class UI {
     if (!this.mapView) { const [fx, fy] = pos(D.regions[this.mapFocus]), W = $('world-map').clientWidth || 900; this.mapView = { x: 0, y: 0, w: Math.max(44, Math.min(66, W / 11)) }; const V = this.mapView; this.clampMap(fx - V.w / 2, fy - V.w * this.mapRatio() / 2, V.w); } // v40: opens close to the mission you are at
     const V = this.mapView, vh = V.w * this.mapRatio();
     const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${vh}" preserveAspectRatio="xMidYMid meet" class="wmap">
-      ${mapArt()}
+      ${this.act === 'kingdoms' ? mapArt2() : mapArt()}
       <g class="roads">${roads}</g>
-      <g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">${$t('Haven')}</text></g>
+      ${actNow.home === false ? '' : `<g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">${$t('Haven')}</text></g>`}
       <g class="nodes">${nodes}</g>
       <g class="compass" transform="translate(95 57)"><circle r="2.4"/><path d="M0 -2 L0.6 0 L0 2 L-0.6 0 Z"/><text y="-2.8">N</text></g>
     </svg>`;
@@ -313,8 +316,8 @@ export class UI {
     const boss = (f.bosses || []).map((b) => (D.monsters[b] || {}).name || b).join(' or ');
     const card = $('mission-card');
     card.innerHTML = `${f.campaign ? `<div class="mc-num">${$t('Mission {0}', f.campaign)}</div>` : ''}<h3>${esc(f.name)}</h3><canvas class="mini" width="320" height="200"></canvas>
-      ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>${$t('At night')}</b>${$t(': {0}. Lamps and fires show the towers what is coming.', esc(this.nightNote()))}</p>` : ''}<p>${esc(f.description || '')}</p>
-      <div class="mc-meta">${f.campaign ? `<span>${$t('Difficulty {0} and up', minDifficulty(f, this.P))}</span>` : ''}<span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.doors ? `<span class="warn">${$t('Gates that open and shut')}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
+      ${this.nightOn(f.id) && f.id === this.regionSel ? `<p class="mc-night">🌙 <b>${$t('At night')}</b>${$t(': {0}. Lamps and fires show the towers what is coming.', esc(this.nightNote()))}</p>` : ''}<p>${esc(f.description || '')}</p>${actNow.story && f.unlock && actNow.unlock && f.unlock.region === actNow.unlock.region ? `<p class="mc-story">${esc(actNow.story)}</p>` : ''}
+      <div class="mc-meta">${f.campaign ? `<span>${$t('Difficulty {0} and up', minDifficulty(f, this.P))}</span>` : ''}<span>${Object.keys(f.gates || {}).length === 1 ? $t('1 way in') : $t('{0} ways in', Object.keys(f.gates || {}).length)}</span>${f.defendPoints ? `<span class="warn">${$t('Defend {0} points: lose one and it is over', f.defendPoints.length)}</span>` : ''}${f.doors ? `<span class="warn">${$t('Gates that open and shut')}</span>` : ''}${f.tomb ? `<span>${$t('Tomb with treasure')}</span>` : ''}${f.cannons ? `<span>${$t('Ship cannons to repair')}</span>` : ''}${boss ? `<span>${$t('Boss: {0}', esc(boss))}</span>` : ''}${best(f) ? `<span>${$t('Best wave {0}', best(f))}</span>` : ''}${cleared(f) >= 10 ? `<span class="ok">${$t('✓ Boss beaten')}</span>` : ''}${won(f.id + ':') ? `<span class="ok">${$t('✓ Portals destroyed')}</span>` : ''}${nightBest(f) ? `<span>${$t('🌙 Best wave {0}', nightBest(f))}</span>` : ''}${won(f.id + '~night:') ? `<span class="ok">${$t('✓ Night cleared')}</span>` : ''}</div>
       ${unlockTxt ? `<div class="mc-lock">${unlockTxt}</div>` : f.id !== this.regionSel ? '' : `<div class="mc-ready">${$t('Ready: set the difficulty below and press Start.')}</div>`}`;
     this.drawMini(card.querySelector('canvas'), f);
     $('start-btn').disabled = !regionUnlocked(D, P, D.regions[this.regionSel]) || this.mapFocus !== this.regionSel;
@@ -407,8 +410,8 @@ export class UI {
   }
 
   drawMini(cv, r) {
-    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, g = r.ground || {}, isle = r.shape && r.shape.outside === 'void';
-    ctx.fillStyle = r.shape && !isle ? g.edge || '#334' : r.sky || '#334'; ctx.fillRect(0, 0, W, H);
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, g = r.ground || {}, isle = r.shape && r.shape.outside === 'void', ship = r.shape && r.shape.outside === 'sea';
+    ctx.fillStyle = ship ? (r.water || {}).color || '#1c3a4c' : r.shape && !isle ? g.edge || '#334' : r.sky || '#334'; ctx.fillRect(0, 0, W, H);
     const s = H * 0.84, ox = (W - s) / 2, oy = (H - s) / 2, h = s / 2, mx = ox + h, my = oy + h;
     if (isle) { ctx.fillStyle = '#c8b0ff'; for (let i = 0; i < 60; i++) ctx.fillRect((i * 97.3) % W, (i * 53.7) % H, 1.6, 1.6); }
     if (r.sea === 'north' && !r.shape) { ctx.fillStyle = (r.water && r.water.color) || '#2f7fb5'; ctx.fillRect(0, 0, W, oy + 4); }
@@ -1717,7 +1720,7 @@ export class UI {
       $('hud-timer').textContent = $t('{0} left to come', foes + ws.queue.length);
       $('next-wave').classList.add('hidden');
     }
-    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal && !e.def.fixture) n++; const s = !n ? w.spireLine($t) : n ? `${$t('◈ {0}{1} {2} standing', n, d ? ` / ${n + d}` : '', n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1))}` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
+    { let n = 0, d = 0; for (const g of w.gates) if (g.dead) d++; for (const e of w.enemies.values()) if (e.def.portal && !e.def.fixture) n++; const s = !n ? w.spireLine($t) || w.cannonLine($t) : n ? `${$t('◈ {0}{1} {2} standing', n, d ? ` / ${n + d}` : '', n + d === 1 ? this.gateName(w, 0).toLowerCase() : this.gateName(w, 1))}` : ''; if (this.portS !== s) { this.portS = s; const el = $('hud-portals'); el.textContent = s; el.classList.toggle('hidden', !s); } } // v35
     const bf = $('hud-buff');
     { const mine = this.game.scene && this.game.scene.myBuffs, L = w.buff ? [`${w.buff.name} ${Math.ceil(w.buff.until - w.t)}s`] : []; if (mine) for (const [k, b] of mine) if (b.until > w.t && b.until < w.t + 600 && !w.hero.dead) L.push(`${k} ${Math.ceil(b.until - w.t)}s`); else mine.delete(k); // v29: your own roars, dodge effects and potions too
       bf.classList.toggle('hidden', !L.length); const s = L.join(' · '); if (this.lastBuffs !== s) { this.lastBuffs = s; bf.textContent = s; } }
@@ -1766,9 +1769,13 @@ export class UI {
       for (const sp of def.specials || []) { const rk = t.specials[sp.id] || 0; for (const [k, v] of Object.entries(sp.effects || {})) caps[k] = (caps[k] || 0) + v * rk; }
       const mine = w.canModify(t);
       html += `<h3>${iconHtml(def.icon, '')} ${esc(def.name)}<button class="btn round x" data-act="close">✕</button></h3>`;
-      if (w.coop) html += `<div class="owner${t.owner === w.me ? ' me' : ''}">${t.owner === w.me ? $t('Your tower') : $t('{0}\'s tower', esc(t.ownerName || $t('A player')))}${t.evo ? ` · ⚡ ${t.evo}` : ''}${!mine ? (' ' + $t('· you can repair it')) : !w.players.has(t.owner) ? (' ' + $t('· left behind: yours to look after')) : ''}</div>`;
+      if (w.coop) html += `<div class="owner${t.owner === w.me ? ' me' : ''}">${t.owner === w.me ? $t('Your tower') : $t('{0}\'s tower', esc(t.ownerName || $t('A player')))}${t.evo ? ` · ⚡ ${t.evo}` : ''}${!mine ? (def.hidden ? '' : ' ' + $t('· you can repair it')) : !w.players.has(t.owner) ? (' ' + $t('· left behind: yours to look after')) : ''}</div>`;
       else if (t.evo) html += `<div class="owner">${$t('⚡ Evolution {0}', t.evo)}</div>`;
       html += `<div class="hpbar"><i id="p-hp"></i></div>`;
+      if (def.hidden) { // v74: a block of ice, a wall of earth
+        html += `<p class="muted">${esc(def.description)}</p><div class="tstats"><span>${$t('Health')}</span><span id="p-hptxt"></span></div>`;
+        html += w.isOwn(t) ? `<button class="btn danger" data-act="sell" style="margin-top:6px">${$t('Sell for 🪙 {0}', 0)}</button>` : `<div class="muted">${$t('Only {0} can upgrade or sell it.', esc(t.ownerName || $t('its owner')))}</div>`;
+      } else {
       const rows = [];
       if (def.prestige) rows.push(...this.prestigeRows(def, S)); // v63
       else if (def.attack && A.type === 'heal') {
@@ -1825,6 +1832,7 @@ export class UI {
       }
       if (mine) html += `<button class="btn danger" data-act="sell" style="margin-top:6px">${$t('Sell for 🪙 {0}', w.sellValue(t))}</button>`;
       else html += `<div class="muted">${$t('Only {0} can upgrade or sell it.', esc(t.ownerName || $t('its owner')))}</div>`;
+      }
     }
     if (html !== this.panelKey) {
       const top = $('bg-box') ? $('bg-box').scrollTop : 0, grid = !!s.build && !!this.P.settings.buildGrid; $('panel').classList.toggle('grid', grid); $('panel').classList.toggle('cartp', !!s.cart); document.body.classList.toggle('panel-cart', !!s.cart);

@@ -1,0 +1,15 @@
+{
+  "id": "ship_capstan",
+  "note": "v74: it winds up the anchor. 1 tile.",
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.1,0],"radiusTop":0.78,"radiusBottom":0.84,"height":0.2,"detail":10,"color":"#6b4a2e"},
+    {"shape":"loft","pos":[0,0.2,0],"rings":[[0,0.42,0.42],[0.35,0.3,0.3],[0.7,0.36,0.36],[0.9,0.46,0.46]],"detail":10,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[0,1.12,0],"radiusTop":0.5,"radiusBottom":0.5,"height":0.12,"detail":10,"color":"#3c414b"},
+    {"shape":"box","pos":[0,0.98,0],"rot":[0,0,0],"size":[1.9,0.1,0.1],"color":"#a87c52"},
+    {"shape":"box","pos":[0,0.98,0],"rot":[0,60,0],"size":[1.9,0.1,0.1],"color":"#a87c52"},
+    {"shape":"box","pos":[0,0.98,0],"rot":[0,120,0],"size":[1.9,0.1,0.1],"color":"#a87c52"},
+    {"shape":"torus","pos":[0,0.42,0],"rot":[90,0,0],"radius":0.36,"tube":0.055,"detail":12,"color":"#c9ac74"},
+    {"shape":"torus","pos":[0,0.52,0],"rot":[90,0,0],"radius":0.36,"tube":0.055,"detail":12,"color":"#c9ac74"},
+    {"shape":"torus","pos":[0,0.62,0],"rot":[90,0,0],"radius":0.36,"tube":0.055,"detail":12,"color":"#c9ac74"}
+  ]
+}

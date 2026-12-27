@@ -9,7 +9,7 @@
   "cost": 0,
   "hp": 160,
   "wall": true,
-  "description": "Raised by the Mage's Power of Earth. Blocks the way until it crumbles or is broken. Cannot be built, upgraded or sold.",
+  "description": "Raised by the Mage's Power of Earth. Blocks the way until it crumbles or is broken. Tap it to take it away (it gives no gold).",
   "attack": null,
   "upgrades": {},
   "specials": []

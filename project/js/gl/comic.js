@@ -213,7 +213,7 @@ void main() {
   float b = sin(p.x*4.3+s)*sin(p.y*4.9+s*1.7)*sin(p.z*4.1+s*2.3) + 0.5*sin(p.x*8.1-s)*sin(p.y*7.7+s)*sin(p.z*8.9+s*1.3);
   v_n = p; v_c = a_i1; v_s = a_i2.xy;
   vec3 w = a_i0.xyz + p * a_i0.w * (1.0 + 0.26*b);
-  w.y = max(w.y, 0.04);
+  if (a_i0.y > -0.4) w.y = max(w.y, 0.04); // (v75.1: far below the deck of a ship is the sea)
   v_wp = w; gl_Position = u_viewProj * vec4(w, 1.0);
 }`;
 const FS_PUFF = `

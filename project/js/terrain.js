@@ -97,7 +97,7 @@ export const terrainMethods = {
   deepAt(x, z) { let s = 0; for (let k = 0; k < 8; k++) { const a = k * 0.785398; s += this.wetAt(x + Math.cos(a) * 2.1, z + Math.sin(a) * 2.1); } return clamp((s / 8 - 0.5) * 2.1, 0, 1); },
   /** How far past the edge of a cliff (or of an island) a spot is, in metres; below 0: on firm ground. */
   overEdge(x, z) {
-    if (((this.region.shape || {}).outside) === 'void') return this.outBy(x, z) - 0.25;
+    { const o = (this.region.shape || {}).outside; if (o === 'void') return this.outBy(x, z) - 0.25; if (o === 'sea') return this.outBy(x, z) - 0.95; } // (v74: a ship: room for the rail)
     const D = this.dropSide; if (!D) return -99; return (D.alongZ ? x : z) * D.sgn - this.dropEdge(D.alongZ ? z : x) - 1.1; // (the last tiles you can stand on reach a little past the line)
   },
 };

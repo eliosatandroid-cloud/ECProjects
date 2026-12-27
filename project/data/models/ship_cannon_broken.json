@@ -1,0 +1,20 @@
+{
+  "id": "ship_cannon_broken",
+  "note": "v74: the same cannon, in pieces.",
+  "parts": [
+    {"pos":[0.2,0.56,0.06],"rot":[8,14,-17],"children":[{"shape":"loft","pos":[-0.75,0,0],"rot":[0,0,-90],"rings":[[0,0.2,0.2],[0.12,0.26,0.26],[0.5,0.24,0.24],[1.0,0.2,0.2],[1.5,0.165,0.165],[1.62,0.22,0.22],[1.72,0.2,0.2]],"detail":12,"smooth":1,"facet":true,"color":"#3a3634"},{"shape":"ico","pos":[-0.92,0,0],"radius":0.12,"detail":0,"color":"#3a3634"},{"shape":"torus","pos":[-0.55,0,0],"rot":[0,90,0],"radius":0.25,"tube":0.032,"detail":12,"color":"#8a6a3a"},{"shape":"torus","pos":[-0.1,0,0],"rot":[0,90,0],"radius":0.235,"tube":0.032,"detail":12,"color":"#8a6a3a"},{"shape":"torus","pos":[0.4,0,0],"rot":[0,90,0],"radius":0.2,"tube":0.032,"detail":12,"color":"#8a6a3a"},{"shape":"cylinder","pos":[0.985,0,0],"rot":[0,0,90],"radiusTop":0.13,"radiusBottom":0.13,"height":0.02,"detail":10,"color":"#08080a"},{"shape":"cylinder","pos":[0,0,0],"rot":[90,0,0],"radiusTop":0.06,"radiusBottom":0.06,"height":0.8,"detail":7,"color":"#55504c"}]},
+    {"pos":[0,-0.1,0],"rot":[9,6,-6],"children":[{"shape":"box","pos":[-0.15,0.42,-0.3],"size":[1.5,0.28,0.13],"color":"#6b4a2e"},{"shape":"box","pos":[-0.15,0.42,0.3],"size":[1.5,0.28,0.13],"color":"#6b4a2e"},{"shape":"box","pos":[-0.15,0.3,0],"size":[1.3,0.12,0.56],"color":"#8a6240"},{"shape":"box","pos":[-0.6,0.62,0],"size":[0.4,0.1,0.46],"color":"#a87c52"}]},
+    {"shape":"torus","pos":[-0.65,0.24,-0.44],"radius":0.197,"tube":0.055,"detail":11,"color":"#6b4a2e"},
+    {"shape":"cylinder","pos":[-0.65,0.24,-0.44],"rot":[90,0,0],"radiusTop":0.187,"radiusBottom":0.187,"height":0.07,"detail":11,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[-0.65,0.24,-0.44],"rot":[90,0,0],"radiusTop":0.06,"radiusBottom":0.06,"height":0.16,"detail":6,"color":"#3c414b"},
+    {"shape":"torus","pos":[-0.65,0.24,0.44],"radius":0.197,"tube":0.055,"detail":11,"color":"#6b4a2e"},
+    {"shape":"cylinder","pos":[-0.65,0.24,0.44],"rot":[90,0,0],"radiusTop":0.187,"radiusBottom":0.187,"height":0.07,"detail":11,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[-0.65,0.24,0.44],"rot":[90,0,0],"radiusTop":0.06,"radiusBottom":0.06,"height":0.16,"detail":6,"color":"#3c414b"},
+    {"pos":[0.75,0.04,0.85],"rot":[84,0,20],"children":[{"shape":"torus","pos":[0,0.24,0],"radius":0.197,"tube":0.055,"detail":11,"color":"#6b4a2e"},{"shape":"cylinder","pos":[0,0.24,0],"rot":[90,0,0],"radiusTop":0.187,"radiusBottom":0.187,"height":0.07,"detail":11,"color":"#8a6240"},{"shape":"cylinder","pos":[0,0.24,0],"rot":[90,0,0],"radiusTop":0.06,"radiusBottom":0.06,"height":0.16,"detail":6,"color":"#3c414b"}]},
+    {"shape":"box","pos":[0.2,0.06,-0.8],"rot":[0,35,0],"size":[0.9,0.07,0.16],"color":"#a87c52"},
+    {"shape":"box","pos":[-0.5,0.06,0.9],"rot":[0,-25,0],"size":[0.7,0.07,0.14],"color":"#8a6240"},
+    {"shape":"sphere","pos":[0.6,0.12,-0.6],"radius":0.125,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[-0.2,0.12,1.0],"radius":0.125,"detail":8,"color":"#3c414b"},
+    {"shape":"ico","pos":[0.15,0.36,0.1],"radius":0.22,"detail":0,"scale":[1.2,0.5,1],"color":"#1c1a1a"}
+  ]
+}

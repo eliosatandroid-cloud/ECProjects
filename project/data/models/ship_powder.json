@@ -1,0 +1,16 @@
+{
+  "id": "ship_powder",
+  "note": "v75: powder, a bucket and the ramrods of a cannon (looks only).",
+  "parts": [
+    {"shape":"loft","pos":[0,0,0],"rings":[[0,0.227,0.227],[0.3,0.27,0.27],[0.6,0.227,0.227]],"detail":9,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[0,0.12,0],"radiusTop":0.262,"radiusBottom":0.262,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0,0.48,0],"radiusTop":0.262,"radiusBottom":0.262,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0,0.605,0],"radiusTop":0.2,"radiusBottom":0.2,"height":0.03,"detail":9,"color":"#6b4a2e"},
+    {"shape":"box","pos":[0,0.34,0.262],"size":[0.2,0.2,0.02],"color":"#b8352c"},
+    {"shape":"cylinder","pos":[0.5,0.14,0.1],"radiusTop":0.16,"radiusBottom":0.12,"height":0.28,"detail":8,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[0.5,0.27,0.1],"radiusTop":0.14,"radiusBottom":0.14,"height":0.02,"detail":8,"color":"#5fb0c0"},
+    {"shape":"cylinder","pos":[0.1,0.06,-0.42],"rot":[0,0,90],"radiusTop":0.035,"radiusBottom":0.035,"height":1.7,"detail":6,"color":"#a87c52"},
+    {"shape":"cylinder","pos":[0.95,0.06,-0.42],"rot":[0,0,90],"radiusTop":0.1,"radiusBottom":0.1,"height":0.22,"detail":7,"color":"#cbbd9a"},
+    {"shape":"cylinder","pos":[-0.05,0.05,-0.58],"rot":[0,6,90],"radiusTop":0.03,"radiusBottom":0.03,"height":1.5,"detail":6,"color":"#a87c52"}
+  ]
+}

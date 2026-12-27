@@ -1,0 +1,9 @@
+{
+  "id": "ship_puddle",
+  "note": "v75: rain water on the deck (looks only).",
+  "parts": [
+    {"shape":"loft","pos":[0,0,0],"rings":[[0,0.95,0.6],[0.012,0.921,0.582]],"detail":15,"wave":[5,0.06],"glow":0,"color":"#4b4a48"},
+    {"shape":"loft","pos":[0,0,0],"rings":[[0,0.86,0.52],[0.012,0.834,0.504]],"detail":15,"wave":[5,0.06],"glow":0.1,"color":"#5f7486"},
+    {"shape":"loft","pos":[0.2,0.008,-0.1],"rings":[[0,0.26,0.07],[0.01,0.25,0.06]],"detail":9,"glow":0.25,"color":"#a9c4d4"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "proj_cannonball",
+  "parts": [
+    {"shape":"sphere","pos":[0,0,0],"radius":0.24,"detail":9,"color":"#2a2d34"},
+    {"shape":"ico","pos":[-0.16,0.02,0],"radius":0.15,"detail":0,"glow":1,"color":"#ff9a3a"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "spark_hound",
+ "name": "Spark Hound",
+ "model": "monster_spark_hound",
+ "scale": 1.25,
+ "radius": 0.45,
+ "hp": 66,
+ "traits": [
+  "charged"
+ ],
+ "speed": 4.3,
+ "armour": 4,
+ "focus": "mixed",
+ "aggro": 10,
+ "description": "A hound of the Kingdom of Storms. Its bark is thunder.",
+ "attack": {
+  "type": "melee",
+  "damage": 16,
+  "range": 1.6,
+  "cooldown": 0.9,
+  "windup": 0.2,
+  "sound": "zap",
+  "color": "#ffe24a",
+  "damageType": "lightning"
+ },
+ "skills": [
+  {
+   "type": "charge",
+   "name": "Bolt",
+   "text": "Shoots forward up to 8 m and through everyone in the way (1.2 times its damage).",
+   "cooldown": 8,
+   "first": 3,
+   "windup": 0.4,
+   "color": "#ffe24a",
+   "range": 8,
+   "speed": 17,
+   "damage": 1.2,
+   "damageType": "lightning"
+  }
+ ],
+ "gold": [
+  4,
+  6
+ ],
+ "xp": 16,
+ "cost": 2.7
+}

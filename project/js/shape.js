@@ -38,6 +38,7 @@ function coastOutline(S, rand) {
 export function fieldSize(R, difficulty, G, extra = 0) {
   const T = G.tileSize || 2, S = R.size || { base: 30 }, k = R.shape && !R.shape.line ? 0.94 * (R.shape.size || 1) : 1, more = R.village ? 0 : (S.tiles ?? (G.difficulty || {}).mapTiles ?? 5) * Math.max(0, difficulty - (R.minDifficulty || 1));
   const size = Math.min(S.max || 999, T * Math.sqrt(((S.base || 30) / T) ** 2 + more / k)) + extra;
+  if (S.ground) return { size, ground: S.ground }; // (v75: a field of one size)
   return { size, ground: Math.round(k === 1 ? Math.round(size / T) ** 2 : k * (size / T) ** 2) };
 }
 

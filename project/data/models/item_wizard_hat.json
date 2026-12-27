@@ -1,47 +1,30 @@
 {
   "id": "item_wizard_hat",
+  "note": "v74: a bent, star-strewn hat with a band and a buckle.",
   "parts": [
-    {
-      "name": "brim",
-      "shape": "cylinder",
-      "pos": [
-        0,
-        0,
-        0
-      ],
-      "radiusTop": 0.3,
-      "radiusBottom": 0.3,
-      "height": 0.04,
-      "detail": 12,
-      "color": "#3d3482"
-    },
-    {
-      "name": "cone",
-      "shape": "cone",
-      "pos": [
-        0,
-        0.25,
-        0
-      ],
-      "radius": 0.18,
-      "height": 0.5,
-      "detail": 10,
-      "color": "#3d3482"
-    },
-    {
-      "name": "band",
-      "shape": "cylinder",
-      "pos": [
-        0,
-        0.05,
-        0
-      ],
-      "radiusTop": 0.185,
-      "radiusBottom": 0.185,
-      "height": 0.05,
-      "detail": 10,
-      "color": "#d9a441"
-    }
-  ],
-  "note": "Wizard Hat: shown in the inventory and the shop."
+    {"shape":"loft","pos":[0,0,0],"rings":[[-0.022,0.34,0.34],[0.004,0.27,0.27],[0.022,0.17,0.17]],"detail":24,"smooth":1,"facet":true,"wave":[3,0.05],"color":"#40378a"},
+    {"shape":"torus","pos":[0,-0.02,0],"rot":[90,0,0],"radius":0.2,"tube":0.01,"detail":16,"color":"#2f2868"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.357,-0.02,0.0],[0.34,-0.02,0.091],[0.294,-0.02,0.17],[0.232,-0.02,0.232],[0.162,-0.02,0.28],[0.085,-0.02,0.317],[0.0,-0.02,0.34],[-0.091,-0.02,0.34],[-0.178,-0.02,0.309],[-0.249,-0.02,0.249],[-0.294,-0.02,0.17],[-0.317,-0.02,0.085],[-0.323,-0.02,0.0],[-0.317,-0.02,-0.085],[-0.294,-0.02,-0.17],[-0.249,-0.02,-0.249],[-0.179,-0.02,-0.309],[-0.091,-0.02,-0.34],[-0.0,-0.02,-0.34],[0.085,-0.02,-0.317],[0.162,-0.02,-0.28],[0.232,-0.02,-0.232],[0.294,-0.02,-0.17],[0.34,-0.02,-0.091],[0.357,-0.02,-0.0]],"radius":0.01,"detail":5,"smooth":1,"color":"#e0b75a"},
+    {"shape":"loft","pos":[0,0,0],"rings":[[0,0.185,0.185],[0.1,0.155,0.155],[0.2,0.115,0.12,-0.01],[0.29,0.085,0.09,-0.035]],"detail":14,"smooth":1,"facet":true,"color":"#40378a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.035,0.28,0,0.09],[-0.07,0.38,0.0,0.064],[-0.15,0.46,0.01,0.042],[-0.24,0.47,0.02,0.024],[-0.3,0.42,0.03,0.008]],"radius":0.06,"detail":9,"smooth":3,"color":"#40378a"},
+    {"shape":"torus","pos":[-0.008,0.19,0],"rot":[90,0,0],"radius":0.124,"tube":0.007,"detail":12,"scale":[1,1,1],"color":"#2f2868"},
+    {"shape":"torus","pos":[-0.035,0.285,0],"rot":[90,0,0],"radius":0.092,"tube":0.007,"detail":12,"scale":[1,1,1],"color":"#2f2868"},
+    {"shape":"loft","pos":[0,0.03,0],"rings":[[0,0.186,0.186],[0.055,0.174,0.174]],"detail":16,"smooth":1,"facet":true,"color":"#7a2f4a"},
+    {"shape":"torus","pos":[0,0.032,0],"rot":[90,0,0],"radius":0.187,"tube":0.006,"detail":18,"color":"#e0b75a"},
+    {"shape":"torus","pos":[0,0.084,0],"rot":[90,0,0],"radius":0.175,"tube":0.006,"detail":18,"color":"#e0b75a"},
+    {"shape":"box","pos":[0.186,0.092,0],"rot":[0,0,0],"size":[0.012,0.015,0.09],"color":"#e0b75a"},
+    {"shape":"box","pos":[0.186,0.024,0],"rot":[0,0,0],"size":[0.012,0.015,0.09],"color":"#e0b75a"},
+    {"shape":"box","pos":[0.186,0.058,0.037],"size":[0.012,0.075,0.015],"color":"#e0b75a"},
+    {"shape":"box","pos":[0.186,0.058,-0.037],"size":[0.012,0.075,0.015],"color":"#e0b75a"},
+    {"shape":"box","pos":[0.19,0.058,0],"size":[0.01,0.011,0.075],"color":"#e0b75a"},
+    {"shape":"octa","pos":[0.195,0.058,0],"radius":0.024,"glow":0.6,"color":"#66e0ff"},
+    {"shape":"octa","pos":[-0.305,0.405,0.03],"radius":0.034,"glow":0.7,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[0.125,0.13,0.087],"radius":0.018,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[0.104,0.17,-0.087],"radius":0.014,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[-0.026,0.14,0.145],"radius":0.016,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[-0.026,0.13,-0.15],"radius":0.018,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[0.11,0.22,0.019],"radius":0.015,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"ico","pos":[-0.133,0.16,0.049],"radius":0.015,"detail":0,"glow":0.5,"color":"#ffe9a8"},
+    {"shape":"box","pos":[0.115,0.15,0.085],"rot":[0,-50,14],"size":[0.05,0.05,0.01],"color":"#5a4eb0"}
+  ]
 }

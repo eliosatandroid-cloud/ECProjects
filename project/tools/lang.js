@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data/lang'), SEEN = path.join(__dirname, 'lang_seen.json');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), json = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
-const FIELDS = new Set(['name', 'title', 'text', 'description', 'prefix', 'suffix', 'stationName', 'label', 'short']), LISTS = new Set(['gateName']);
+const FIELDS = new Set(['name', 'title', 'text', 'description', 'prefix', 'suffix', 'stationName', 'label', 'short', 'story']), LISTS = new Set(['gateName']);
 const TABLES = ['classes', 'skills', 'monsters', 'regions', 'towers', 'towertree', 'skilltree', 'materials', 'items', 'modifiers', 'mercenaries', 'merctree', 'game'];
 const SKIP = new Set(['stat', 'slot', 'icon', 'anim', 'music', 'patchNotes']);
 

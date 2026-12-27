@@ -1,0 +1,22 @@
+{
+  "id": "ship_barrels",
+  "note": "v74: barrels. 1 tile.",
+  "parts": [
+    {"shape":"loft","pos":[-0.38,0,-0.36],"rings":[[0,0.302,0.302],[0.43,0.36,0.36],[0.86,0.302,0.302]],"detail":9,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[-0.38,0.172,-0.36],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[-0.38,0.688,-0.36],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[-0.38,0.865,-0.36],"radiusTop":0.266,"radiusBottom":0.266,"height":0.03,"detail":9,"color":"#6b4a2e"},
+    {"shape":"loft","pos":[0.4,0,-0.3],"rings":[[0,0.302,0.302],[0.43,0.36,0.36],[0.86,0.302,0.302]],"detail":9,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[0.4,0.172,-0.3],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0.4,0.688,-0.3],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0.4,0.865,-0.3],"radiusTop":0.266,"radiusBottom":0.266,"height":0.03,"detail":9,"color":"#6b4a2e"},
+    {"shape":"loft","pos":[-0.02,0,0.42],"rings":[[0,0.302,0.302],[0.43,0.36,0.36],[0.86,0.302,0.302]],"detail":9,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[-0.02,0.172,0.42],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[-0.02,0.688,0.42],"radiusTop":0.349,"radiusBottom":0.349,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[-0.02,0.865,0.42],"radiusTop":0.266,"radiusBottom":0.266,"height":0.03,"detail":9,"color":"#6b4a2e"},
+    {"shape":"loft","pos":[0.02,0.87,-0.04],"rings":[[0,0.277,0.277],[0.38,0.33,0.33],[0.76,0.277,0.277]],"detail":9,"smooth":1,"facet":true,"color":"#8a6240"},
+    {"shape":"cylinder","pos":[0.02,1.022,-0.04],"radiusTop":0.32,"radiusBottom":0.32,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0.02,1.478,-0.04],"radiusTop":0.32,"radiusBottom":0.32,"height":0.06,"detail":9,"color":"#3c414b"},
+    {"shape":"cylinder","pos":[0.02,1.635,-0.04],"radiusTop":0.244,"radiusBottom":0.244,"height":0.03,"detail":9,"color":"#6b4a2e"}
+  ]
+}

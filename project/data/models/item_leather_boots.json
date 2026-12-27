@@ -1,66 +1,8 @@
 {
   "id": "item_leather_boots",
+  "note": "v74: laced boots with a turned cuff and a strap.",
   "parts": [
-    {
-      "name": "bootL",
-      "shape": "box",
-      "pos": [
-        0,
-        0.12,
-        -0.08
-      ],
-      "size": [
-        0.12,
-        0.24,
-        0.11
-      ],
-      "color": "#6a4428"
-    },
-    {
-      "name": "toeL",
-      "shape": "box",
-      "pos": [
-        0.07,
-        0.03,
-        -0.08
-      ],
-      "size": [
-        0.16,
-        0.07,
-        0.11
-      ],
-      "color": "#6a4428"
-    },
-    {
-      "name": "bootR",
-      "shape": "box",
-      "pos": [
-        0,
-        0.12,
-        0.08
-      ],
-      "size": [
-        0.12,
-        0.24,
-        0.11
-      ],
-      "color": "#6a4428"
-    },
-    {
-      "name": "toeR",
-      "shape": "box",
-      "pos": [
-        0.07,
-        0.03,
-        0.08
-      ],
-      "size": [
-        0.16,
-        0.07,
-        0.11
-      ],
-      "color": "#6a4428"
-    }
-  ],
-  "note": "Leather Boots: shown in the inventory and the shop."
+    {"pos":[0,0,0.075],"rot":[0,8,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0.03,0.046,0.042,0.005],[0.08,0.04,0.036],[0.15,0.044,0.042],[0.2,0.049,0.048]],"detail":12,"smooth":1,"facet":true,"color":"#7a4a28"},{"shape":"loft","pos":[0,0,0],"rings":[[0.012,0.1,0.044,0.02,0,0.05],[0.045,0.09,0.042,0.02,0,0.05],[0.075,0.05,0.034,0.008,0,0.044]],"detail":14,"smooth":1,"facet":true,"color":"#7a4a28"},{"shape":"loft","pos":[0,0,0],"rings":[[0,0.106,0.048,0.02,0,0.056],[0.014,0.104,0.047,0.02,0,0.055]],"detail":14,"smooth":1,"color":"#2c1a0e"},{"shape":"box","pos":[-0.022,0.008,0],"size":[0.04,0.02,0.07],"color":"#2c1a0e"},{"shape":"loft","pos":[0,0.175,0],"rings":[[0,0.056,0.053],[0.045,0.062,0.059]],"detail":12,"smooth":1,"facet":true,"color":"#a06a3c"},{"shape":"loft","pos":[0,0.168,0],"rings":[[0,0.058,0.055],[0.01,0.058,0.055]],"detail":12,"smooth":1,"facet":true,"color":"#5a3319"},{"shape":"loft","pos":[0,0.07,0],"rings":[[0,0.05,0.046],[0.02,0.048,0.044]],"detail":12,"smooth":1,"facet":true,"color":"#5a3319"},{"shape":"cylinder","pos":[0,0.221,0],"radiusTop":0.05,"radiusBottom":0.05,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[0.05,0.091,0],"rot":[0,0,0],"size":[0.012,0.005,0.029],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.069,0],"rot":[0,0,0],"size":[0.012,0.005,0.029],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.08,-0.012],"size":[0.012,0.024,0.005],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.08,0.012],"size":[0.012,0.024,0.005],"color":"#d9b25a"},{"shape":"box","pos":[0.054,0.08,0],"size":[0.01,0.003,0.024],"color":"#d9b25a"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.105,0.018],[0.052,0.113,0],[0.046,0.121,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.125,0.018],[0.052,0.133,0],[0.046,0.141,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.145,0.018],[0.052,0.153,0],[0.046,0.161,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.105,-0.018],[0.05,0.113,0],[0.046,0.121,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.125,-0.018],[0.05,0.133,0],[0.046,0.141,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.145,-0.018],[0.05,0.153,0],[0.046,0.161,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"ellipsoid","pos":[0.085,0.036,0],"radii":[0.036,0.024,0.04],"detail":9,"color":"#a06a3c"}]},
+    {"pos":[0,0,-0.075],"rot":[0,-8,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0.03,0.046,0.042,0.005],[0.08,0.04,0.036],[0.15,0.044,0.042],[0.2,0.049,0.048]],"detail":12,"smooth":1,"facet":true,"color":"#7a4a28"},{"shape":"loft","pos":[0,0,0],"rings":[[0.012,0.1,0.044,0.02,0,0.05],[0.045,0.09,0.042,0.02,0,0.05],[0.075,0.05,0.034,0.008,0,0.044]],"detail":14,"smooth":1,"facet":true,"color":"#7a4a28"},{"shape":"loft","pos":[0,0,0],"rings":[[0,0.106,0.048,0.02,0,0.056],[0.014,0.104,0.047,0.02,0,0.055]],"detail":14,"smooth":1,"color":"#2c1a0e"},{"shape":"box","pos":[-0.022,0.008,0],"size":[0.04,0.02,0.07],"color":"#2c1a0e"},{"shape":"loft","pos":[0,0.175,0],"rings":[[0,0.056,0.053],[0.045,0.062,0.059]],"detail":12,"smooth":1,"facet":true,"color":"#a06a3c"},{"shape":"loft","pos":[0,0.168,0],"rings":[[0,0.058,0.055],[0.01,0.058,0.055]],"detail":12,"smooth":1,"facet":true,"color":"#5a3319"},{"shape":"loft","pos":[0,0.07,0],"rings":[[0,0.05,0.046],[0.02,0.048,0.044]],"detail":12,"smooth":1,"facet":true,"color":"#5a3319"},{"shape":"cylinder","pos":[0,0.221,0],"radiusTop":0.05,"radiusBottom":0.05,"height":0.004,"detail":12,"color":"#17151b"},{"shape":"box","pos":[0.05,0.091,0],"rot":[0,0,0],"size":[0.012,0.005,0.029],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.069,0],"rot":[0,0,0],"size":[0.012,0.005,0.029],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.08,0.012],"size":[0.012,0.024,0.005],"color":"#d9b25a"},{"shape":"box","pos":[0.05,0.08,-0.012],"size":[0.012,0.024,0.005],"color":"#d9b25a"},{"shape":"box","pos":[0.054,0.08,0],"size":[0.01,0.003,0.024],"color":"#d9b25a"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.105,-0.018],[0.052,0.113,0],[0.046,0.121,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.125,-0.018],[0.052,0.133,0],[0.046,0.141,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.145,-0.018],[0.052,0.153,0],[0.046,0.161,0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.105,0.018],[0.05,0.113,0],[0.046,0.121,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.125,0.018],[0.05,0.133,0],[0.046,0.141,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"tube","pos":[0,0,0],"points":[[0.046,0.145,0.018],[0.05,0.153,0],[0.046,0.161,-0.018]],"radius":0.004,"detail":4,"smooth":1,"color":"#e8d3a4"},{"shape":"ellipsoid","pos":[0.085,0.036,0],"radii":[0.036,0.024,0.04],"detail":9,"color":"#a06a3c"}]}
+  ]
 }

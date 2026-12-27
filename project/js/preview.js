@@ -136,7 +136,7 @@ export class ItemIcons {
         // fit the model: measure its world-space height, then frame it
         const face = it.kind === 'shield'; // (v45: shields show their front, not their edge)
         const flat = it.kind === 'cross'; // (v49: a cross shows its broad side)
-        mat4.compose(this.m, 0, 0, 0, flat ? 0.6 : 0, Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), flat ? 0 : it.slot === 'mainHand' || (it.offHand && !face) ? -0.6 : 0, 1, 1, 1);
+        mat4.compose(this.m, 0, 0, 0, flat ? 0.6 : 0, Math.PI * (face ? -0.38 : flat ? -0.25 : ['head', 'body', 'hands', 'feet'].includes(it.slot) ? -0.14 : 0.25), flat ? 0 : it.slot === 'mainHand' || (it.offHand && !face) ? -0.6 : 0, 1, 1, 1);
         updateWorld(model.root, this.m);
         const H = Math.max(0.35, model.height || 1);
         r.camY = H * (face ? 0.02 : 0.45); r.yaw = Math.PI / 4;
@@ -156,7 +156,7 @@ export class ItemIcons {
     const key = id + ':' + w + 'x' + h; if (this.cache.has(key)) return this.cache.get(key); const it = this.data.items[id]; let url = null;
     if (it && it.model) {
       const face = it.kind === 'shield', flat = it.kind === 'cross' || !!it.mapStone, long = it.slot === 'mainHand' || it.slot === 'quiver' || (it.offHand && !face);
-      url = this.cutOut(it.model, { yaw: Math.PI * (face ? -0.38 : flat ? -0.25 : 0.25), roll: long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, camY: face ? 0.02 : 0.4, w: w * 64, h: h * 64 });
+      url = this.cutOut(it.model, { yaw: Math.PI * (face ? -0.38 : flat ? -0.25 : ['head', 'body', 'hands', 'feet'].includes(it.slot) ? -0.14 : 0.25), roll: long && !flat ? -(w > 1 ? 0.34 : 0.1) : 0, camY: face ? 0.02 : 0.4, w: w * 64, h: h * 64 });
     }
     this.cache.set(key, url); return url;
   }

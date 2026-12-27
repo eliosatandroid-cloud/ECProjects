@@ -1,0 +1,555 @@
+{
+ "id": "landing",
+ "order": 22,
+ "campaign": 22,
+ "act": "kingdoms",
+ "name": "The Landing",
+ "minDifficulty": 80,
+ "music": "landing_loop.mid",
+ "description": "Land at last: the northern harbour of the elemental kingdoms, or what is left of it. Embers, frost and storm march down to the shore side by side, and nobody knows who leads them. Hold the pier. The ship lies sideways behind you: stand on a jetty until the cannon behind it is repaired, and it bombards everything near the pier.",
+ "map": {
+  "x": 56,
+  "y": 33,
+  "label": [
+   0,
+   4.2
+  ]
+ },
+ "unlock": {
+  "region": "black_sea",
+  "wave": 10
+ },
+ "size": {
+  "base": 86,
+  "max": 124,
+  "perPlayer": 10
+ },
+ "clearRadius": 4,
+ "start": [
+  0,
+  -0.6
+ ],
+ "defend": {
+  "model": "landing_pier",
+  "name": "Pier",
+  "short": "pier"
+ },
+ "shape": {
+  "form": [
+   [
+    0.98,
+    -0.56
+   ],
+   [
+    1,
+    -0.3
+   ],
+   [
+    0.93,
+    -0.02
+   ],
+   [
+    0.97,
+    0.26
+   ],
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.55,
+    0.62
+   ],
+   [
+    0.36,
+    0.84
+   ],
+   [
+    0.08,
+    0.92
+   ],
+   [
+    -0.2,
+    0.82
+   ],
+   [
+    -0.46,
+    0.86
+   ],
+   [
+    -0.66,
+    0.62
+   ],
+   [
+    -0.9,
+    0.44
+   ],
+   [
+    -0.93,
+    0.12
+   ],
+   [
+    -1,
+    -0.16
+   ],
+   [
+    -0.95,
+    -0.52
+   ]
+  ],
+  "jag": 0.03,
+  "coast": {
+   "at": -0.74,
+   "wander": 0.02,
+   "waves": 1.1
+  },
+  "size": 1.05
+ },
+ "belt": {
+  "lean": 0.18
+ },
+ "border": {
+  "step": 1.8,
+  "belts": [
+   {
+    "to": -0.1,
+    "set": "edge_harbour"
+   },
+   {
+    "to": 9,
+    "set": "edge_ash"
+   }
+  ]
+ },
+ "sea": "north",
+ "ground": {
+  "color": "#a3987c",
+  "color2": "#b3a88a",
+  "edge": "#5e5a50",
+  "dirt": "#8d8268",
+  "inland": "#5f6b4a",
+  "inlandFrom": 0.02,
+  "path": "#7d7464"
+ },
+ "paths": [
+  {
+   "rel": true,
+   "points": [
+    "camp",
+    [
+     0.03,
+     -0.3
+    ],
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     0.06,
+     0.45
+    ],
+    [
+     0.04,
+     1.02
+    ],
+    [
+     0.1,
+     1.6
+    ],
+    [
+     0,
+     2.4
+    ]
+   ],
+   "width": 3
+  }
+ ],
+ "sky": "#7f8ea0",
+ "water": {
+  "color": "#1a3c50",
+  "color2": "#235068",
+  "shallow": "#4a8898",
+  "foam": "#e0f0f4"
+ },
+ "light": {
+  "sky": "#c4cedc",
+  "bounce": "#6a6250",
+  "sun": "#ffe2bc",
+  "sunDir": [
+   -0.45,
+   0.8,
+   0.45
+  ],
+  "ambient": 0.62,
+  "sunStrength": 0.72
+ },
+ "wind": {
+  "dir": [
+   0.2,
+   0.98
+  ],
+  "speed": 6,
+  "rate": 14,
+  "color": "#e8ecef"
+ },
+ "cannons": {
+  "mode": "shore",
+  "ship": {
+   "model": "landing_ship",
+   "jetty": "landing_jetty",
+   "off": 10,
+   "z": 2.9,
+   "y": 2.75,
+   "x": [
+    -11.5,
+    -5.2,
+    5.2,
+    11.5
+   ]
+  },
+  "repair": 5,
+  "last": 55,
+  "reach": 3.2,
+  "every": 3.3,
+  "range": 17,
+  "radius": 2.7,
+  "hit": 0.24,
+  "tough": 0.12,
+  "boss": 0.012
+ },
+ "gates": {
+  "w": [
+   -1,
+   -0.2
+  ],
+  "sw": [
+   -0.75,
+   0.62
+  ],
+  "s": [
+   0.06,
+   1
+  ],
+  "se": [
+   0.78,
+   0.58
+  ],
+  "e": [
+   1,
+   -0.2
+  ]
+ },
+ "gateModel": "gate_rift_fire",
+ "gateModels": {
+  "w": "gate_rift_ice",
+  "sw": "gate_rift_volt",
+  "s": "gate_rift_fire",
+  "se": "gate_rift_ice",
+  "e": "gate_rift_volt"
+ },
+ "gateName": [
+  "rift",
+  "rifts"
+ ],
+ "patterns": [
+  {
+   "name": "Along the shore",
+   "weight": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "w",
+     "e"
+    ],
+    [
+     "w"
+    ],
+    [
+     "e"
+    ]
+   ]
+  },
+  {
+   "name": "Down the harbour road",
+   "weight": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "s"
+    ],
+    [
+     "s",
+     "sw"
+    ],
+    [
+     "s",
+     "se"
+    ]
+   ]
+  },
+  {
+   "name": "Pincer",
+   "weight": 2.5,
+   "minWave": 2,
+   "mode": "random",
+   "sets": [
+    [
+     "sw",
+     "se"
+    ],
+    [
+     "w",
+     "se"
+    ],
+    [
+     "e",
+     "sw"
+    ]
+   ]
+  },
+  {
+   "name": "Three kingdoms",
+   "weight": 2,
+   "minWave": 4,
+   "mode": "random",
+   "sets": [
+    [
+     "w",
+     "s",
+     "e"
+    ],
+    [
+     "sw",
+     "s",
+     "se"
+    ]
+   ]
+  },
+  {
+   "name": "Everything they have",
+   "weight": 1,
+   "minWave": 10,
+   "mode": "random",
+   "sets": [
+    [
+     "w",
+     "sw",
+     "s",
+     "se",
+     "e"
+    ]
+   ]
+  }
+ ],
+ "monsters": [
+  {
+   "type": "cinderling",
+   "weight": 3.4
+  },
+  {
+   "type": "spark_hound",
+   "weight": 2.8
+  },
+  {
+   "type": "rime_revenant",
+   "weight": 2,
+   "minWave": 2
+  },
+  {
+   "type": "hollow_adept",
+   "weight": 1.6,
+   "minWave": 3
+  },
+  {
+   "type": "hell_hound",
+   "weight": 0.9
+  },
+  {
+   "type": "frost_wolf",
+   "weight": 0.9
+  }
+ ],
+ "bosses": [
+  "threefold_beast"
+ ],
+ "gems": {
+  "ruby": 3,
+  "sapphire": 3,
+  "topaz": 3,
+  "amethyst": 1.5,
+  "diamond": 1.5,
+  "onyx": 1,
+  "emerald": 1
+ },
+ "critters": {
+  "bird": 4
+ },
+ "night": {
+  "props": [],
+  "placed": [],
+  "path": {
+   "model": "lantern_post_lit",
+   "from": 8,
+   "every": 11,
+   "side": 2.6,
+   "keep": 7
+  }
+ },
+ "props": [
+  {
+   "scene": [
+    "shipwreck",
+    "last_stand",
+    "old_battle",
+    "siege"
+   ],
+   "count": [
+    2,
+    3
+   ]
+  },
+  {
+   "set": "kingdom_things",
+   "zone": "inside",
+   "density": 0.014,
+   "blocks": true,
+   "scale": [
+    0.95,
+    1.1
+   ],
+   "jitter": 0.08,
+   "cluster": [
+    1,
+    2
+   ]
+  },
+  {
+   "set": "rocks_high",
+   "zone": "inside",
+   "density": 0.02,
+   "blocks": true,
+   "scale": [
+    0.75,
+    1.05
+   ],
+   "jitter": 0.14,
+   "cluster": [
+    1,
+    3
+   ]
+  },
+  {
+   "model": "tree_dead",
+   "zone": "inside",
+   "density": 0.007,
+   "blocks": true,
+   "scale": [
+    0.85,
+    1.1
+   ],
+   "jitter": 0.1
+  },
+  {
+   "set": "relics_den",
+   "zone": "inside",
+   "density": 0.014,
+   "blocks": false,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "jitter": 0.12
+  },
+  {
+   "set": "relics_sea",
+   "zone": "inside",
+   "density": 0.012,
+   "blocks": false,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "jitter": 0.12
+  },
+  {
+   "set": "pebbles",
+   "zone": "inside",
+   "density": 0.03,
+   "blocks": false,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "jitter": 0.12,
+   "patch": [
+    1,
+    3
+   ],
+   "spread": 1.8
+  },
+  {
+   "set": "dry_bits",
+   "zone": "inside",
+   "density": 0.03,
+   "blocks": false,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "jitter": 0.12,
+   "patch": [
+    1,
+    3
+   ],
+   "spread": 1.8
+  },
+  {
+   "set": "edge_ash",
+   "zone": "outside",
+   "count": 120,
+   "belt": [
+    0,
+    9
+   ],
+   "scale": [
+    0.95,
+    1.4
+   ],
+   "jitter": 0.1
+  },
+  {
+   "set": "edge_harbour",
+   "zone": "outside",
+   "count": 40,
+   "belt": [
+    -0.6,
+    0
+   ],
+   "scale": [
+    0.9,
+    1.2
+   ],
+   "jitter": 0.1
+  }
+ ],
+ "placed": [
+  {
+   "model": "landing_jetty",
+   "x": 0,
+   "z": -0.6,
+   "dx": -0.98,
+   "dz": -1.7,
+   "rel": true,
+   "blocks": false
+  },
+  {
+   "model": "landing_jetty",
+   "x": 0,
+   "z": -0.6,
+   "dx": 0.98,
+   "dz": -1.7,
+   "rel": true,
+   "blocks": false
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "ship_boat",
+  "note": "v74: a rowing boat, upside down. 2x1 tiles.",
+  "parts": [
+    {"pos":[0,0.5,0],"rot":[180,0,0],"children":[{"shape":"loft","pos":[0,-0.55,0],"rings":[[0,1.55,0.24],[0.45,1.75,0.62],[0.9,1.85,0.82]],"detail":14,"smooth":1,"facet":true,"color":"#7a3a2e"}]},
+    {"shape":"box","pos":[-0.9,0.1,0],"size":[0.2,0.2,1.8],"color":"#6b4a2e"},
+    {"shape":"box","pos":[0.9,0.1,0],"size":[0.2,0.2,1.8],"color":"#6b4a2e"},
+    {"shape":"box","pos":[0,1.08,0],"size":[3.0,0.07,0.1],"color":"#a87c52"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.8,0.1,-0.9],[-0.75,0.95,-0.4],[-0.75,0.95,0.4],[-0.8,0.1,0.9]],"radius":0.035,"detail":5,"smooth":2,"color":"#c9ac74"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.8,0.1,-0.9],[0.75,0.95,-0.4],[0.75,0.95,0.4],[0.8,0.1,0.9]],"radius":0.035,"detail":5,"smooth":2,"color":"#c9ac74"}
+  ]
+}

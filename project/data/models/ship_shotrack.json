@@ -1,0 +1,20 @@
+{
+  "id": "ship_shotrack",
+  "note": "v75: a rack of cannonballs beside each cannon (looks only).",
+  "parts": [
+    {"shape":"box","pos":[0,0.1,0],"size":[1.5,0.1,0.42],"color":"#6b4a2e"},
+    {"shape":"box","pos":[0,0.24,-0.2],"size":[1.5,0.1,0.06],"color":"#a87c52"},
+    {"shape":"box","pos":[0,0.24,0.2],"size":[1.5,0.1,0.06],"color":"#a87c52"},
+    {"shape":"box","pos":[-0.75,0.2,0],"size":[0.08,0.3,0.46],"color":"#6b4a2e"},
+    {"shape":"box","pos":[0.75,0.2,0],"size":[0.08,0.3,0.46],"color":"#6b4a2e"},
+    {"shape":"sphere","pos":[-0.55,0.28,0],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[-0.275,0.28,0],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0.0,0.28,0],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0.275,0.28,0],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0.55,0.28,0],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[-0.41,0.5,0],"radius":0.13,"detail":8,"color":"#4a505c"},
+    {"shape":"sphere","pos":[-0.135,0.5,0],"radius":0.13,"detail":8,"color":"#4a505c"},
+    {"shape":"sphere","pos":[0.14,0.5,0],"radius":0.13,"detail":8,"color":"#4a505c"},
+    {"shape":"sphere","pos":[0.415,0.5,0],"radius":0.13,"detail":8,"color":"#4a505c"}
+  ]
+}

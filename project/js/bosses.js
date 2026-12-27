@@ -8,6 +8,8 @@
 //   puppet     a tower fights for the monsters for a while ("range", "time", "every")
 //   board      the ground is a chessboard: first the black squares strike, then the white ones ("squares", "size", "beat")
 //   pull       a tongue that draws a hero in ("range", "force")                charge   runs at someone and through ("range", "speed")
+//   tentacles  arms of the sea come over the edge of the field and strike along a lane ("lanes", "length", "width", "warn"); they smash ship cannons (v74)
+//   triad      three breaths of different kinds ("types", "colors") turn round the monster like the spokes of a wheel ("length", "width" in degrees, "spin" in degrees a second, "time", "warn") (v74)
 //   stone      turns to stone once it is hurt: hardly to be harmed, and it mends ("below", "time", "less", "heal")
 // "rises": { "share", "after" } in a monster's file: it gets up again once.
 const TAU = Math.PI * 2;
@@ -22,7 +24,8 @@ export const bossMethods = {
       case 'burrow': return (heroD > (S.near || 0) && hero()) || (S.towers === false ? null : this.foeAim(e, S.range || 12, 'tower'));
       case 'sweep': return this.foeAim(e, (S.length || 9) * 0.85, S.prefer || 'hero');
       case 'broadside': return this.foeAim(e, S.range || 16, S.prefer || 'hero', 'high');
-      case 'cage': return hero();
+      case 'cage': case 'tentacles': return hero() || this.foeAim(e, S.range || 18, 'tower');
+      case 'triad': return this.foeAim(e, (S.length || 9) * 0.8, 'hero');
       case 'avalanche': return hero() || this.foeAim(e, S.range || 18, 'tower');
       case 'board': return this.foeAim(e, S.range || 14, 'hero', 'high');
       case 'puppet': { let b = null, bv = 0; for (const t of this.towers.values()) { if (dist(t, e) > (S.range || 12) || !t.S || !t.S.damage || t.pure > this.t || (t.puppet && t.puppet.until > this.t)) continue; const v = t.S.damage * (t.S.rate || 1); if (v > bv) { bv = v; b = t; } } return b && { kind: 'tower', id: b.id, x: b.x, z: b.z }; }
@@ -53,6 +56,22 @@ export const bossMethods = {
         const a = Math.atan2(at.z - e.z, at.x - e.x), wide = S.wide || 30, far = S.far || 30, m = S.lanes || 2, lw = S.laneWide || 4.4, L = []; for (let k = 0; k < m; k++) L.push(((k + 0.2 + Math.random() * 0.6) / m - 0.5) * wide * 0.8);
         const o = { kind: 'slide', x: e.x - Math.cos(a) * 3, z: e.z - Math.sin(a) * 3, a, wide, far, v: S.speed || 9, t: -(S.warn || 1.5), lanes: L, lw, dmg, ty, by: e, S, hit: new Set() }; this.bigFx.push(o); say('foeSlide', { x: o.x, z: o.z, a, wide, far, v: o.v, wait: -o.t, lanes: L, lw }); break;
       }
+      case 'tentacles': {
+        const n = S.lanes || 3, len = S.length || 13, wd = S.width || 2.4, warn = S.warn || 1.3, H = this.heroes().filter((h) => !h.dead);
+        for (let i = 0; i < n; i++) {
+          const tg = i === 0 || !H.length ? at : i === 1 ? H[Math.floor(Math.random() * H.length)] : { x: at.x + (Math.random() - 0.5) * 16, z: at.z + (Math.random() - 0.5) * 10 }, tx = tg.x, tz = tg.z; let E = null, bd = 1e9;
+          for (let k = 0; k < 40; k++) { const a = (k / 40) * TAU, r = this.rimHit(a), x = Math.cos(a) * r, z = Math.sin(a) * r, d = Math.hypot(x - tx, z - tz) * (1 + (i ? Math.random() * 0.5 : 0)); if (d < bd) { bd = d; E = [x, z]; } } // (out of the sea at the nearest edge)
+          const a = Math.atan2(tz - E[1], tx - E[0]), c = Math.cos(a), s = Math.sin(a), wait = i * (S.gap || 0.45), m = Math.max(2, Math.round(len / wd)); this.pending.push({ t: this.t + wait, fn: () => { this.emit({ k: 'foeTentacle', x: E[0], z: E[1], a, len, dur: warn, color: col }); for (let k = 0; k < m; k++) this.emit({ k: 'tele', id: 0, x: E[0] + c * (k + 0.6) * wd, z: E[1] + s * (k + 0.6) * wd, r: wd * 0.55, dur: warn, color: col, quiet: k ? 1 : 0 }); } });
+          this.pending.push({ t: this.t + wait + warn, fn: () => {
+            if (this.over) return; const on = (q, r) => { const u = (q.x - E[0]) * c + (q.z - E[1]) * s, v = Math.abs((q.z - E[1]) * c - (q.x - E[0]) * s); return u > -1.5 && u < len + r && v < wd * 0.55 + r; };
+            for (const P of this.players.values()) if (!P.hero.dead && on(P.hero, P.hero.r)) this.damageHero(P, dmg, ty, P.hero.x, P.hero.z, e);
+            for (const t of [...this.towers.values()]) if (on(t, 0.6)) this.damageTower(t, dmg * (S.towers || 0.7), ty, e, true);
+            for (const q of [...this.minions.values()]) if (!q.down && on(q, q.r)) this.damageMinion(q, dmg, ty); for (const q of this.caverns) if (on(q, q.half * 0.7)) this.damageCavern(dmg * 0.5, q);
+            for (const q of this.cannons) if (on(q, 0.9)) this.breakCannon(q);
+          } });
+        } break;
+      }
+      case 'triad': e.big = { S, t: 0, T: (S.time || 4.5) + (S.warn || 1), a0: Math.atan2(at.z - e.z, at.x - e.x) + Math.PI / 3, dir: Math.random() < 0.5 ? 1 : -1, tick: 0, dmg, ty }; say('foeTriad', { a: e.big.a0, dir: e.big.dir, dur: e.big.T, wait: S.warn || 1, spin: ((S.spin || 42) * Math.PI) / 180, len: S.length || 9, wide: S.width || 26, cs: S.colors || ['#ff7a2a', '#8ae0ff', '#ffe24a'] }); break;
       case 'puppet': { const t = this.towers.get(at.id); if (!t) break; const T = S.time || 6; t.puppet = { until: this.t + T, by: e.id }; t.jam = { until: this.t + T, amt: 0.98 }; this.bigFx.push({ kind: 'puppet', t: 0, dur: T, tower: t.id, next: 0.5, S, dmg, ty, by: e, col }); say('foeStrings', { tower: t.id, dur: T }); break; }
       case 'board': {
         const n = S.squares || 7, z = S.size || 2.6, beat = S.beat || 1.3, x0 = at.x - (n * z) / 2, z0 = at.z - (n * z) / 2; say('foeBoard', { x: at.x, z: at.z, n, size: z, beat });
@@ -91,6 +110,17 @@ export const bossMethods = {
         B.tick = 0.2; const on = (q, r) => { const d = dist(q, e); return d < len + r && Math.abs(turn(Math.atan2(q.z - e.z, q.x - e.x) - a)) < half + Math.asin(Math.min(1, r / Math.max(r, d))); };
         for (const P of this.players.values()) if (!P.hero.dead && on(P.hero, P.hero.r)) { this.damageHero(P, B.dmg, B.ty, e.x, e.z, e); if (P.hero.hp > 0) this.ailHero(P, B.ty, B.dmg); }
         for (const t of [...this.towers.values()]) if (on(t, 0.9)) this.damageTower(t, B.dmg, B.ty, e, true); for (const m of [...this.minions.values()]) if (!m.down && on(m, m.r)) this.damageMinion(m, B.dmg, B.ty); for (const c of this.caverns) if (on(c, c.half)) this.damageCavern(B.dmg * 0.5, c);
+      }
+      if (end) e.big = null; return true;
+    }
+    if (S.type === 'triad') { // v74
+      const w = S.warn || 1, T = S.types || ['fire', 'cold', 'lightning'], n = T.length; if (B.t > w) {
+        const a = B.a0 + B.dir * ((S.spin || 42) * Math.PI / 180) * (B.t - w), len = S.length || 9, half = ((S.width || 26) * Math.PI) / 360; e.face = a; B.tick -= dt;
+        if (B.tick <= 0) {
+          B.tick = 0.2; const on = (q, r) => { const d = dist(q, e); if (d > len + r) return -1; const b = Math.atan2(q.z - e.z, q.x - e.x), m = half + Math.asin(Math.min(1, r / Math.max(r, d))) * 0.7; for (let i = 0; i < n; i++) if (Math.abs(turn(b - a - (i * TAU) / n)) < m) return i; return -1; };
+          for (const P of this.players.values()) if (!P.hero.dead) { const i = on(P.hero, P.hero.r); if (i >= 0) { this.damageHero(P, B.dmg, T[i], e.x, e.z, e); if (P.hero.hp > 0) this.ailHero(P, T[i], B.dmg); } }
+          for (const t of [...this.towers.values()]) { const i = on(t, 0.8); if (i >= 0) this.damageTower(t, B.dmg * (S.towers || 0.8), T[i], e, true); } for (const q of [...this.minions.values()]) if (!q.down) { const i = on(q, q.r); if (i >= 0) this.damageMinion(q, B.dmg, T[i]); } for (const c of this.caverns) if (on(c, c.half * 0.8) >= 0) this.damageCavern(B.dmg * 0.4, c);
+        }
       }
       if (end) e.big = null; return true;
     }

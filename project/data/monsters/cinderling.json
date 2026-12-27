@@ -1,0 +1,51 @@
+{
+ "id": "cinderling",
+ "name": "Cinderling",
+ "model": "monster_cinderling",
+ "scale": 1.2,
+ "radius": 0.4,
+ "hp": 62,
+ "traits": [
+  "fiery"
+ ],
+ "speed": 3.7,
+ "armour": 4,
+ "focus": "mixed",
+ "aggro": 8,
+ "description": "What the fire left of the Kingdom of Embers.",
+ "attack": {
+  "type": "melee",
+  "damage": 17,
+  "range": 1.6,
+  "cooldown": 0.95,
+  "windup": 0.22,
+  "sound": "swing",
+  "color": "#ffb050",
+  "damageType": "fire"
+ },
+ "skills": [
+  {
+   "type": "volley",
+   "name": "Handful of Embers",
+   "text": "Throws 3 embers in a fan of 30 degrees, each for 0.6 times its damage.",
+   "cooldown": 7,
+   "first": 3,
+   "windup": 0.35,
+   "color": "#ff8a3a",
+   "range": 7,
+   "count": 3,
+   "arc": 30,
+   "damage": 0.6,
+   "speed": 11,
+   "model": "proj_fireball",
+   "scale": 0.6,
+   "damageType": "fire"
+  }
+ ],
+ "gold": [
+  4,
+  6
+ ],
+ "xp": 15,
+ "cost": 2.4
+}

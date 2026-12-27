@@ -1,0 +1,11 @@
+{
+  "id": "ship_shot",
+  "note": "v74: cannonballs (looks only).",
+  "parts": [
+    {"shape":"sphere","pos":[-0.14,0.13,-0.14],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0.14,0.13,-0.14],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[-0.14,0.13,0.14],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0.14,0.13,0.14],"radius":0.13,"detail":8,"color":"#3c414b"},
+    {"shape":"sphere","pos":[0,0.33,0],"radius":0.13,"detail":8,"color":"#3c414b"}
+  ]
+}

@@ -9,7 +9,7 @@
  "cost": 0,
  "hp": 400,
  "wall": true,
- "description": "Thrown by an Iceberg Thrower. Blocks the way until it melts or is broken. Cannot be built, upgraded or sold.",
+ "description": "Thrown by an Iceberg Thrower. Blocks the way until it melts or is broken. Tap it to take it away (it gives no gold).",
  "attack": null,
  "upgrades": {},
  "specials": []

@@ -1,0 +1,33 @@
+{
+  "id": "gate_longboat",
+  "note": "v74: a black longboat with grappling hooks and a rope ladder: they climb aboard here.",
+  "lamp": {"color": "#5affc8", "r": 4.5, "power": 0.8, "flicker": 0.4},
+  "emitters": [{"offset": [-1.25, 2.8, 1.45], "color": "#7affd8", "rate": 5, "rise": 1, "life": 0.7, "size": 0.12, "spread": 0.15}],
+  "swirl": [{"pos": [-1.1, 1.0, 0], "r": [0.95, 0.95], "colors": ["#06322c", "#1f8a78", "#a8ffe8"], "speed": 0.8}],
+  "parts": [
+    {"pos":[-3.0,-3.55,0],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0,0.57,2.16],[0.385,0.817,2.7],[1.1,0.95,3.0]],"detail":14,"smooth":1,"facet":true,"color":"#2c2f38"},{"shape":"torus","pos":[0,1.1,0],"rot":[90,0,0],"radius":1,"tube":0.05,"detail":18,"scale":[0.95,3.0,1.6],"color":"#5a3a2a"},{"shape":"box","pos":[0,0.7,-1.6],"size":[1.3,0.07,0.3],"color":"#5a3a2a"},{"shape":"box","pos":[0,0.7,0],"size":[1.3,0.07,0.3],"color":"#5a3a2a"},{"shape":"box","pos":[0,0.7,1.6],"size":[1.3,0.07,0.3],"color":"#5a3a2a"},{"shape":"cylinder","pos":[0.0,2.4,1.0],"radiusTop":0.06,"radiusBottom":0.07,"height":3.6,"detail":6,"color":"#3a2a20"},{"shape":"sheet","pos":[0,0,1.0],"rows":[[[0,4.1,0],[-0.2,4.0,0.7],[0.1,3.9,1.3]],[[0,3.2,0],[-0.15,3.2,0.7],[0.1,3.3,1.2]]],"color":"#6d1f2a"},{"shape":"sphere","pos":[0.02,3.66,1.62],"radius":0.17,"detail":7,"scale":[0.5,1,1],"color":"#e8e0cc"}]},
+    {"shape":"tube","pos":[0,0,0],"points":[[-2.7,-2.6,-0.75],[-1.7,-0.6,-0.62],[-1.3,0.32,-0.58],[-0.8,0.12,-0.56]],"radius":0.045,"detail":5,"smooth":2,"color":"#c9ac74"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.8,0.12,-0.56],[-0.5,0.06,-0.56],[-0.42,0.2,-0.56],[-0.56,0.3,-0.56]],"radius":0.04,"detail":5,"smooth":2,"color":"#3c414b"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.62,0.08,-0.56],[-0.5,0.1,-0.74],[-0.6,0.24,-0.8]],"radius":0.035,"detail":5,"smooth":1,"color":"#3c414b"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-2.7,-2.6,0.75],[-1.7,-0.6,0.62],[-1.3,0.32,0.58],[-0.8,0.12,0.56]],"radius":0.045,"detail":5,"smooth":2,"color":"#c9ac74"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.8,0.12,0.56],[-0.5,0.06,0.56],[-0.42,0.2,0.56],[-0.56,0.3,0.56]],"radius":0.04,"detail":5,"smooth":2,"color":"#3c414b"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.62,0.08,0.56],[-0.5,0.1,0.74],[-0.6,0.24,0.8]],"radius":0.035,"detail":5,"smooth":1,"color":"#3c414b"},
+    {"shape":"box","pos":[-1.46,0.1,0],"size":[0.08,0.08,1.24],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-1.8,-0.52,0],"size":[0.08,0.08,1.24],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-2.14,-1.14,0],"size":[0.08,0.08,1.24],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-2.48,-1.76,0],"size":[0.08,0.08,1.24],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-2.82,-2.38,0],"size":[0.08,0.08,1.24],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-1.55,0.5,-2.05],"rot":[-14,0,0],"size":[0.22,1.0,0.22],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-1.55,0.5,2.05],"rot":[14,0,0],"size":[0.22,1.0,0.22],"color":"#6b4a2e"},
+    {"shape":"box","pos":[-1.5,0.85,-2.5],"rot":[-28,0,0],"size":[0.16,0.12,0.9],"color":"#a87c52"},
+    {"shape":"box","pos":[-1.5,0.85,2.5],"rot":[28,0,0],"size":[0.16,0.12,0.9],"color":"#a87c52"},
+    {"shape":"box","pos":[-0.3,0.05,-1.5],"rot":[0,-40,0],"size":[0.8,0.06,0.16],"color":"#a87c52"},
+    {"shape":"box","pos":[-0.3,0.05,1.5],"rot":[0,40,0],"size":[0.8,0.06,0.16],"color":"#a87c52"},
+    {"shape":"cylinder","pos":[-1.25,1.3,-1.45],"radiusTop":0.05,"radiusBottom":0.06,"height":2.6,"detail":6,"color":"#3a2a20"},
+    {"shape":"cylinder","pos":[-1.25,1.3,1.45],"radiusTop":0.05,"radiusBottom":0.06,"height":2.6,"detail":6,"color":"#3a2a20"},
+    {"shape":"ico","pos":[-1.25,2.72,-1.45],"radius":0.17,"detail":0,"glow":1,"scale":[1,1.5,1],"color":"#5affc8"},
+    {"shape":"ico","pos":[-1.25,2.72,1.45],"radius":0.17,"detail":0,"glow":1,"scale":[1,1.5,1],"color":"#5affc8"},
+    {"shape":"box","pos":[-1.25,2.52,-1.45],"size":[0.26,0.1,0.26],"color":"#3c414b"},
+    {"shape":"box","pos":[-1.25,2.52,1.45],"size":[0.26,0.1,0.26],"color":"#3c414b"}
+  ]
+}

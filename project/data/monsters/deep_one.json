@@ -1,0 +1,45 @@
+{
+ "id": "deep_one",
+ "name": "Deep One",
+ "model": "monster_deep_one",
+ "scale": 1.1,
+ "radius": 0.45,
+ "hp": 84,
+ "traits": [
+  "sodden"
+ ],
+ "speed": 2.8,
+ "armour": 10,
+ "focus": "mixed",
+ "aggro": 8,
+ "description": "They live where no light goes. The crew calls them Deep Ones.",
+ "attack": {
+  "type": "melee",
+  "damage": 17,
+  "range": 2,
+  "cooldown": 1.2,
+  "windup": 0.3,
+  "sound": "swing",
+  "color": "#a8ffe0"
+ },
+ "skills": [
+  {
+   "type": "pull",
+   "name": "Barbed Line",
+   "text": "Hooks a hero up to 8 m away and drags them closer (0.6 times its damage).",
+   "cooldown": 10,
+   "first": 3,
+   "windup": 0.5,
+   "color": "#c9ac74",
+   "range": 8,
+   "force": 5,
+   "damage": 0.6
+  }
+ ],
+ "gold": [
+  4,
+  6
+ ],
+ "xp": 17,
+ "cost": 2.9
+}

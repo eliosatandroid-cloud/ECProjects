@@ -1,0 +1,52 @@
+{
+ "id": "barnacle_brute",
+ "name": "Barnacle Brute",
+ "model": "monster_barnacle_brute",
+ "scale": 1.2,
+ "radius": 0.72,
+ "hp": 205,
+ "traits": [
+  "sodden",
+  "armoured"
+ ],
+ "speed": 1.8,
+ "armour": 24,
+ "focus": "mixed",
+ "aggro": 7,
+ "knockbackResist": 0.5,
+ "minWave": 2,
+ "description": "He was a man once. The sea has grown on him.",
+ "attack": {
+  "type": "melee",
+  "damage": 30,
+  "range": 2.3,
+  "cooldown": 1.9,
+  "windup": 0.55,
+  "sound": "swing_heavy",
+  "color": "#d8e8e0",
+  "arc": 110,
+  "anim": [
+   "brute_swing"
+  ]
+ },
+ "skills": [
+  {
+   "type": "stone",
+   "name": "Shell Up",
+   "text": "Once below half health he shuts himself into his shell for 3 s: 85% less damage, and he heals 12% of his health.",
+   "below": 0.5,
+   "time": 3,
+   "less": 0.85,
+   "heal": 0.12,
+   "cooldown": 99,
+   "windup": 0.3,
+   "color": "#a8b8b0"
+  }
+ ],
+ "gold": [
+  7,
+  10
+ ],
+ "xp": 30,
+ "cost": 5.6
+}
