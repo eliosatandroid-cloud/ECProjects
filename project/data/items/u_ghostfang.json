@@ -1,0 +1,51 @@
+{
+ "id": "u_ghostfang",
+ "name": "Ghostfang",
+ "icon": "🗡",
+ "kind": "dagger",
+ "slot": "mainHand",
+ "twoHanded": false,
+ "model": "item_u_ghostfang",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   -90
+  ]
+ },
+ "attack": "twin_slash",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": 0.2
+  },
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "value": 0.1
+  },
+  {
+   "stat": "attackRange",
+   "mode": "mult",
+   "value": -0.08
+  },
+  {
+   "stat": "ghostDagger",
+   "mode": "add",
+   "value": 11
+  }
+ ],
+ "description": "The pale double flies 8 m. It breaks into shards on the first thing it meets, each worth a third as much; without a target it fades.",
+ "minDropLevel": 12,
+ "offHand": true
+}

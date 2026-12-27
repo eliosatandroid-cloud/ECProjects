@@ -1,0 +1,55 @@
+{
+ "id": "u_serpent_coil",
+ "name": "Serpent's Coil",
+ "icon": "🐍",
+ "kind": "sword",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_serpent_coil",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   -90
+  ]
+ },
+ "attack": "slash",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "add",
+   "value": 0.5
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": -0.18
+  },
+  {
+   "stat": "attackRange",
+   "mode": "add",
+   "value": 0.25
+  },
+  {
+   "stat": "attackArc",
+   "mode": "add",
+   "value": 30
+  },
+  {
+   "stat": "gainPhysicalPoison",
+   "mode": "add",
+   "value": 0.5
+  }
+ ],
+ "description": "A living serpent of green bronze sleeps round the blade.",
+ "minDropLevel": 12
+}

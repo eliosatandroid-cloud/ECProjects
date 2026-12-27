@@ -1,0 +1,22 @@
+{
+ "id": "stone_storm",
+ "name": "Stone of the Storm",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_storm",
+ "mapStone": {
+  "storm": 1,
+  "lightning": 0.2,
+  "gem": 0.001,
+  "most": 4,
+  "color": "#ffe95a"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "A storm breaks out over the battle. Again and again lightning strikes the ground (a ring shows where, a moment before) and takes 20% of the full health of every hero, helper and monster it hits (bosses: 5%). Monsters shrug off 20% of all other lightning damage. Every monster has a 0.1% chance of an extra random gem. At most four of these work at once: more strikes, and 20% more resistance for each."
+}

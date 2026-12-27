@@ -338,10 +338,10 @@ export function heroStats(data, profile, classId) {
   const acc = { base, add: {}, mult: {}, less: {} };
   for (const e of ((cls && cls.bonus) || {}).stats || []) apply(acc, e.stat, e.mode, e.value); // v44: what only this class has
   if (cls && cls.bonus && cls.bonus.unarmed && emptyHands(data, profile, classId)) for (const e of cls.bonus.unarmed) apply(acc, e.stat, e.mode, e.value); // v58: the Monk
-  const spent = spentGems(data, profile), whole = {}; // v42
+  const spent = spentGems(data, profile), whole = {}; let orb = 0; // v42
   for (const [slot, it] of Object.entries(heroEquipItems(data, profile, classId))) {
     if (slot === 'quiver' && data.items[it.base] && data.items[it.base].kind !== 'quiver') continue; // v42: what hangs on the back gives nothing until it is in the hands
-    const one = {}; for (const s of itemEffects(data, it, spent)) { if (noPenalty(cls, data.items[it.base], s)) continue; apply(acc, s.stat, s.mode, s.value); if (s.stat.startsWith('convert')) one[s.stat] = (one[s.stat] || 0) + s.value; }
+    const one = {}; for (const s of itemEffects(data, it, spent)) { if (noPenalty(cls, data.items[it.base], s)) continue; if (s.stat === 'orbDamage') { orb = Math.max(orb, s.value); continue; } apply(acc, s.stat, s.mode, s.value); if (s.stat.startsWith('convert')) one[s.stat] = (one[s.stat] || 0) + s.value; }
     for (const [k, v] of Object.entries(one)) whole[k] = Math.max(whole[k] || 0, v);
   }
   for (const [id, rank] of Object.entries(profile.hero || {})) {
@@ -349,7 +349,7 @@ export function heroStats(data, profile, classId) {
     if (!n || !(rank > 0)) continue;
     for (const e of n.effects || []) apply(acc, e.stat, e.mode, e.perPoint * rank);
   }
-  const out = finish(acc);
+  const out = finish(acc); if (orb) out.orbDamage = orb; // (v81: a second Herald's Orbit adds nothing)
   for (const [k, v] of Object.entries(whole)) out[k] = Math.max(v, Math.min(1, out[k])); // conversions add up to 100% at most, unless one item alone gives more (then the rest comes on top)
   return out;
 }
@@ -442,7 +442,7 @@ export const gemsFor = (n) => (n * (n + 1)) / 2;
 export const statGem = (data, stat) => ((itemRules(data).boost || {})[stat] || {}).gem || null;
 export const boostStep = (data, stat) => ((itemRules(data).boost || {})[stat] || {}).perLevel || 0;
 /** Is an item's own bonus really a drawback? (Those cannot be boosted.) */
-export const isDrawback = (s) => (/^(manaCost|attackManaCost)$|[cC]ooldown$|_cooldown$/.test(s.stat) ? s.value > 0 : s.value < 0) || s.mode === 'less';
+export const isDrawback = (s) => (/^(manaCost|attackManaCost|bowMana)$|[cC]ooldown$|_cooldown$/.test(s.stat) ? s.value > 0 : s.value < 0) || s.mode === 'less';
 /** The item's own bonuses that a gem can boost: [{ stat, mode, value, gem, step, lv }]. */
 export function boostable(data, it, gem) {
   const b = data.items[it.base]; if (!b) return [];
@@ -470,7 +470,7 @@ export function itemShare(data, it, spent) { const out = {}; for (const [g, n] o
 
 /** "Brutal Sword of Vitality": after its strongest modifiers. */
 export function itemName(data, it) {
-  const b = data.items[it.base]; let pre = '', suf = '';
+  const b = data.items[it.base]; let pre = '', suf = ''; if (b && b.unique) return b.name; // (v80: it has a name of its own)
   for (const m of (it.mods || []).slice().sort((x, y) => y.lv - x.lv)) { const d = data.modifiers && data.modifiers[m.id]; if (!d) continue; if (!pre && d.prefix) pre = d.prefix; else if (!suf && d.suffix) suf = d.suffix; }
   return $t('{0} {1} {2}', pre, b ? b.name : it.base, suf).replace(/ +/g, ' ').trim(); // (languages may put them in another order)
 }
@@ -480,6 +480,7 @@ export function renameItems(data, p) { for (const it of [...((p.inventory || {})
 export function refreshItem(data, it) {
   const n = Object.values(itemLevels(data, it)).reduce((a, b) => a + b, 0); it.rarity = rarityKeys(data)[0];
   for (const k of rarityKeys(data)) if (n >= (rarityOf(data, k).levels || 0)) it.rarity = k;
+  if ((data.items[it.base] || {}).unique) it.rarity = 'unique';
   it.name = itemName(data, it); return it;
 }
 /** The modifiers of a gem that a base item can still get. lvl: only those from that item level on (left out: all). */
@@ -573,6 +574,8 @@ export function sellPrice(data, it) { return Math.max(1, Math.round(buyPrice(dat
 export function plainStock(data) {
   return Object.values(data.items).filter((b) => b.slot && !b.noShop).map((b) => refreshItem(data, { uid: 'p_' + b.id, base: b.id, ilvl: 1, mods: [] })).sort((x, y) => buyPrice(data, x) - buyPrice(data, y));
 }
+/** v80: every unique item, for 1 gold: only while the test setting is on. */
+export function uniqueStock(data) { return Object.values(data.items).filter((b) => b.unique).map((b) => refreshItem(data, { uid: 'q_' + b.id, base: b.id, ilvl: 1, mods: [] })).sort((x, y) => (data.items[x.base].kind < data.items[y.base].kind ? -1 : 1)); }
 /** The day at home: it changes after every mission that got past the wave 10 boss ("secret.wave"). Returns true when it did. */
 export function shopNight(data, profile, over) { if (!((over.bossWave || 0) >= ((shopRules(data).secret || {}).wave || 10))) return false; profile.shopDay = (profile.shopDay || 0) + 1; return true; }
 /** The shop as it is today: { day, secret: { item, price } or null when it is sold, kept: [{ item, price }] put aside for the hero }. */
@@ -874,6 +877,7 @@ const crossTags = (it) => (it.kind !== 'cross' ? [it.kind] : it.twoHanded ? ['cr
 export function weaponTags(it) {
   const out = new Set(crossTags(it)); if (it.kind === 'mace') out.add('hammer'); // v37: maces and the morning star work for hammer skills
   if (MELEE_KINDS.includes(it.kind)) { out.add('melee'); if (!it.twoHanded) out.add('oneHandMelee'); else out.add('twoHandMelee'); }
+  for (const k of it.handTags || []) out.add(k); // v80: Razorwing: a bow that is a blade as well
   if (it.twoHanded) out.add('twoHanded'); return out;
 }
 /** May this item be carried on the back? v67: everything that goes into a hand. */

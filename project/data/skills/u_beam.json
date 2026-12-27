@@ -1,0 +1,19 @@
+{
+ "id": "u_beam",
+ "name": "Seraph Light",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "lightning",
+ "color": "#dff0ff",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "spell",
+ "length": 9,
+ "width": 0.8,
+ "tick": 0.2,
+ "tags": [
+  "Spell"
+ ],
+ "description": "The beam of Seraph's Echo."
+}

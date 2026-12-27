@@ -5,7 +5,7 @@ import { factor, heroStats, heroEquip, heroEquipItems, heroAttack, heroActives, 
 const wearOf = (inv, eq) => Object.entries(eq || {}).map(([slot, uid]) => { const it = ((inv || {}).bag || []).find((x) => x.uid === uid); return it ? [slot, it.base, uid, it.mods || 0, it.boost || 0] : 0; });
 const mercSig = (p) => (p && p.merc ? JSON.stringify([p.merc.type, p.merc.name, p.merc.skills, p.merc.elements, p.merc.tree, wearOf(p.inventory, p.merc.equip)]) : '');
 /** Everything that decides those numbers, as one text: has anything changed? */
-export const gearSig = (data, p, classId) => JSON.stringify([heroEquipItems(data, p, classId), p.hero, p.attackForm, p.skillOrder, p.aura, p.aura2]) + mercSig(p);
+export const gearSig = (data, p, classId) => JSON.stringify([heroEquipItems(data, p, classId), p.hero, p.attackForm, p.skillOrder, p.aura, p.aura2, p.noStep ? 1 : 0]) + mercSig(p);
 
 export const gearMethods = {
   /** The hero's numbers, what is held, and the skills that go with it. */

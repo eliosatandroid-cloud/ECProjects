@@ -1,0 +1,44 @@
+{
+ "id": "u_fifth_blow",
+ "name": "Gauntlets of the Fifth Blow",
+ "icon": "🧤",
+ "kind": "hands",
+ "slot": "hands",
+ "twoHanded": false,
+ "model": "item_u_fifth_blow",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.08
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": 0.05
+  },
+  {
+   "stat": "fifthBlow",
+   "mode": "add",
+   "value": 26
+  }
+ ],
+ "description": "Stone fists that count. The quake reaches 2.4 m.",
+ "minDropLevel": 12
+}

@@ -1,0 +1,39 @@
+{
+ "id": "u_phoenix_ember",
+ "name": "Ember of the Phoenix",
+ "icon": "🔥",
+ "kind": "charm",
+ "slot": "charm",
+ "twoHanded": false,
+ "model": "item_u_phoenix_ember",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "fireDamage",
+   "mode": "mult",
+   "value": 0.1
+  },
+  {
+   "stat": "phoenix",
+   "mode": "add",
+   "value": 0.4
+  }
+ ],
+ "description": "It remembers how to rise. The burst of fire throws everything round you back.",
+ "minDropLevel": 12
+}

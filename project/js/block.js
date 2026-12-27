@@ -29,7 +29,7 @@ export const blockMethods = {
   updateBlock(P, held, dt) {
     const h = P.hero;
     if (!held) h.blockUsed = false;
-    if (h.block) { this.guardTurn(h, dt); if (!held || this.t >= h.block.until) this.endBlock(P, true); return; }
+    if (h.block) { this.guardTurn(h, dt); if (!held || this.t >= h.block.until) this.endBlock(P, true); else this.blockBeam(P, dt); return; }
     if (!held || h.blockUsed || this.village || h.cd.block > 0 || h.dashT > 0) return;
     h.blockUsed = true; const kind = blockKind(this.data, P.equip), no = !(P.stats.canBlock > 0) ? $x('Learn Block in the hero tree first') : !kind ? $x('Nothing to block with') : '';
     if (no) { this.emit({ k: 'skillNo', pid: P.pid, x: h.x, z: h.z, text: no }); return; }
@@ -52,7 +52,7 @@ export const blockMethods = {
   guardHit(P, amount, x, z) {
     const h = P.hero, b = h.block, perfect = this.t - b.at <= b.perfect;
     if (b.manaAt !== this.t) { b.manaAt = this.t; h.mana = Math.min(this.manaCap(P), h.mana + b.mana); } // (a hit of several damage types is one hit)
-    if (perfect && !b.won) { b.won = true; }
+    this.blockNova(P); if (perfect && !b.won) { b.won = true; } // v80
     if (perfect && b.stun > 0) { const q = this.nearestEnemy(x, z, 0.4); if (q) this.stunEnemy(q, b.stun); }
     this.emit({ k: 'blocked', pid: P.pid, x: h.x, z: h.z, face: h.face, perfect, ready: b.won && b.kind === 'dual' && P.stats.counterStrike > 0, mana: b.mana });
     return perfect;

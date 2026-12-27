@@ -1,0 +1,37 @@
+{
+  "id": "mv_charge_quake",
+  "branch": "shield_charge",
+  "name": "Rolling Thunder",
+  "icon": "art/icons/set/quake.svg",
+  "pos": [
+    2,
+    3
+  ],
+  "cost": {
+    "gem": "onyx",
+    "base": 2,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_shield_charge_quake",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_shield_charge_mana",
+      "mode": "add",
+      "perPoint": 0.03
+    }
+  ],
+  "description": "Opens at 10 points in the Shield Charge tree. Every monster you shove aside in the charge sets off a small shock: seismic damage to everything within 1.8 m, half as hard as the charge itself and 12% harder for each point after the first. Each point: the dodge costs +3% mana.",
+  "requires": [
+    "mv_charge_kb"
+  ],
+  "gateBranch": 10,
+  "tab": "active",
+  "classes": [
+    "warrior"
+  ],
+  "movement": true
+}

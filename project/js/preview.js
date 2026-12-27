@@ -142,8 +142,8 @@ export class ItemIcons {
         r.camY = H * (face ? 0.02 : 0.45); r.yaw = Math.PI / 4;
         r.setCamera(0, 0, H * (face ? 0.8 : 0.62));
         r.begin();
-        const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); };
-        walk(model.root);
+        const clear = [], walk = (n) => { if (n.mesh && n.mesh.alpha < 1) clear.push(n); else if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); };
+        walk(model.root); if (clear.length) r.sheerDraw(clear, null, 0.55); // (v80.1: what is see-through is see-through in the picture as well, but not so much that it is lost on a dark square)
         url = this.canvas.toDataURL('image/png');
       } catch (e) { url = null; }
     }
@@ -168,7 +168,7 @@ export class ItemIcons {
       this.big = this.big || Object.assign(document.createElement('canvas'), { width: N, height: N }); this.cut = this.cut || document.createElement('canvas');
       r.resize(N, N, 1); r.setLight({ sky: [0.52, 0.55, 0.62], bounce: [0.3, 0.28, 0.25], sun: [0.72, 0.68, 0.58], dir: [-0.5, 0.85, 0.45], shadow: 0 }); mat4.compose(this.m, 0, 0, 0, 0, o.yaw, o.roll, 1, 1, 1); updateWorld(model.root, this.m);
       const H = Math.max(0.35, model.height || 1); r.camY = H * o.camY; r.yaw = Math.PI / 4; r.setCamera(0, 0, H * 1.05); r.begin();
-      const walk = (n) => { if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); }; walk(model.root);
+      const clear = [], walk = (n) => { if (n.mesh && n.mesh.alpha < 1) clear.push(n); else if (n.mesh) r.draw(n.mesh.geo, n.world, n.mesh.color, { glow: Math.max(0.12, n.mesh.glow || 0), alpha: 1 }); for (const c of n.children) walk(c); }; walk(model.root); if (clear.length) r.sheerDraw(clear, null, 0.55);
       const g = this.big.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, N, N); g.drawImage(this.canvas, 0, 0, N, N); const px = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1;
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (x1 >= x0) { const c = this.cut, bw = x1 - x0 + 1, bh = y1 - y0 + 1; c.width = o.w; c.height = o.h; const s = Math.min((c.width * 0.86) / bw, (c.height * 0.9) / bh), g2 = c.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(this.big, x0, y0, bw, bh, (c.width - bw * s) / 2, (c.height - bh * s) / 2, bw * s, bh * s); url = c.toDataURL('image/png'); }

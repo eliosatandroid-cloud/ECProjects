@@ -1,0 +1,44 @@
+{
+ "id": "u_echo_crown",
+ "name": "Crown of Echoes",
+ "icon": "👑",
+ "kind": "head",
+ "slot": "head",
+ "twoHanded": false,
+ "model": "item_u_echo_crown",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "maxMana",
+   "mode": "add",
+   "value": 25
+  },
+  {
+   "stat": "spellDamage",
+   "mode": "add",
+   "value": 0.08
+  },
+  {
+   "stat": "echoCast",
+   "mode": "add",
+   "value": 0.15
+  }
+ ],
+ "description": "Whatever is said under it is said twice. For spells that strike, rain down or heal.",
+ "minDropLevel": 12
+}

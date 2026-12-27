@@ -1,0 +1,48 @@
+{
+ "id": "u_razorwing",
+ "name": "Razorwing",
+ "icon": "🏹",
+ "kind": "bow",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_razorwing",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "attack": "arrow_shot",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.25
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": -0.05
+  },
+  {
+   "stat": "bladeBow",
+   "mode": "add",
+   "value": 0.1
+  }
+ ],
+ "description": "Its limbs are blades: Spinning Strike, Dive Strike, Wild Swing and the like work with it. Holy skills and those for a hammer, a claw or another special weapon do not.",
+ "minDropLevel": 12,
+ "handTags": [
+  "melee"
+ ]
+}

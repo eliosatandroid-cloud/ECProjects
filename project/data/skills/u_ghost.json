@@ -1,0 +1,24 @@
+{
+ "id": "u_ghost",
+ "name": "Spectral Dagger",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "arcane",
+ "color": "#efeaff",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "spell",
+ "range": 8,
+ "speed": 9,
+ "turn": 7.5,
+ "wide": 0.55,
+ "shards": 5,
+ "shardShare": 0.34,
+ "shardRange": 2.6,
+ "tags": [
+  "Spell",
+  "Projectile"
+ ],
+ "description": "The pale double of Ghostfang."
+}

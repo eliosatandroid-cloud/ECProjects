@@ -157,7 +157,7 @@ export const spellFxMethods = {
       if (F.shield) { root.pos[1] = 0; if (F.mode === 'down') { const wob = Math.sin(F.t * 30) * 0.16 * Math.max(0, 1 - F.t / 0.6); mat4.compose(m, F.x, y + 0.34, F.z, 0, -F.face, 0.42 + wob, 1.15, 1.15, 1.15); } else mat4.compose(m, F.x, y + 1.05, F.z, 0.12, F.spin * 1.3, Math.PI / 2, 1.3, 1.3, 1.3); } // v78: flat and spinning; then it stands in the ground, leaning
       else if (F.mode === 'down') { root.pos[1] = 0; const wob = Math.sin(F.t * 38) * 0.12 * Math.max(0, 1 - F.t / 0.5); mat4.compose(m, F.x - Math.cos(F.face) * 0.3, y + F.tall * 0.86, F.z - Math.sin(F.face) * 0.3, 0, -F.face, Math.PI + 0.3 + wob, 1, 1, 1); } // it sticks in the ground, head first, and still trembles
       else { root.pos[1] = -F.tall * 0.45; mat4.compose(m, F.x, y + 1.1, F.z, 0, -F.face, -F.spin, 1, 1, 1); }
-      updateWorld(root, m); const g = F.mode === 'down' ? 0.07 + 0.07 * Math.sin(this.time * 4) : 0.14; actors.push({ root, flash: F.mode === 'back' || F.call ? [g * 0.8, g * 0.5, g * 1.2] : [g, g * 0.85, g * 0.5], glow: 0 });
+      updateWorld(root, m); this.modelSmoke(F.model, this.dt || 0); const g = F.mode === 'down' ? 0.07 + 0.07 * Math.sin(this.time * 4) : 0.14; actors.push({ root, flash: F.mode === 'back' || F.call ? [g * 0.8, g * 0.5, g * 1.2] : [g, g * 0.85, g * 0.5], glow: 0 });
     }
   },
   /** The see-through things: the shields of mana, the light round an infused weapon, the rocks' shadows, and the ring round a weapon that waits. */

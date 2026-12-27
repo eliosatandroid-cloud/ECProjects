@@ -1,0 +1,21 @@
+{
+ "id": "u_phoenix",
+ "name": "Phoenix Fire",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "fire",
+ "color": "#ff8a2a",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "spell",
+ "radius": 4.5,
+ "damage": 60,
+ "knockback": 1.6,
+ "rest": 120,
+ "tags": [
+  "Spell",
+  "Area"
+ ],
+ "description": "The fire of the Ember of the Phoenix."
+}

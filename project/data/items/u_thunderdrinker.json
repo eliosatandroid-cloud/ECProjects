@@ -1,0 +1,39 @@
+{
+ "id": "u_thunderdrinker",
+ "name": "Thunderdrinker Mail",
+ "icon": "🥋",
+ "kind": "body",
+ "slot": "body",
+ "twoHanded": false,
+ "model": "item_u_thunderdrinker",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "armour",
+   "mode": "add",
+   "value": 20
+  },
+  {
+   "stat": "lightningMana",
+   "mode": "add",
+   "value": 1
+  }
+ ],
+ "description": "Blue mail with a hungry stone. Only what your mana cannot hold still hurts.",
+ "minDropLevel": 12
+}

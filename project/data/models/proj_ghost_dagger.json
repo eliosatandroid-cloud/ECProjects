@@ -1,0 +1,8 @@
+{
+  "id": "proj_ghost_dagger",
+  "note": "v80: the spectral dagger; it flies along +X.",
+  "merge": true,
+  "parts": [
+    {"pos":[0,0,0],"rot":[0,0,-90],"children":[{"shape":"loft","pos":[0,0,0],"rings":[[0.02,0.014,0.06],[0.22,0.016,0.066],[0.42,0.01,0.04],[0.58,0.002,0.003]],"detail":4,"smooth":1,"facet":true,"glow":0.75,"color":"#ffffff"},{"shape":"box","pos":[0,0.0,0],"size":[0.05,0.035,0.2],"glow":0.7,"color":"#d8ccff"},{"shape":"cylinder","pos":[0,-0.1,0],"radiusTop":0.02,"radiusBottom":0.02,"height":0.18,"detail":6,"glow":0.6,"color":"#c4b8f0"}]}
+  ]
+}

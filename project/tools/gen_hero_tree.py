@@ -217,10 +217,10 @@ for s in sorted([x for x in skills.values() if x.get('aura')], key=lambda x: x['
 
 # ---- class dodge skills (v10): the dodge button. Always known (no learning); every point improves it. One branch per class,
 #      shown first in the Active tab. Stats: skill_<id>_<key> (add). Points that make it stronger also make it cost more mana.
-def mv(sid, cls, nid, name, icon, pos, gem, effs, mana, desc, req=None, maxp=None, base=1):
+def mv(sid, cls, nid, name, icon, pos, gem, effs, mana, desc, req=None, maxp=None, base=1, gate=None):
     e = list(effs) + ([(f'skill_{sid}_mana', A, mana)] if mana else [])
     d = desc + (f' Each point: the dodge costs +{mana * 100:g}% mana.' if mana else '')
-    node(nid, sid, name, icon, pos, gem, e, d, req, base=base, maxp=maxp, extra={'tab': 'active', 'classes': [cls], 'movement': True})
+    node(nid, sid, name, icon, pos, gem, e, d, req, base=base, maxp=maxp, extra={'tab': 'active', 'classes': [cls], 'movement': True, **({'gateBranch': gate} if gate else {})})
 def K(sid, key): return f'skill_{sid}_{key}'
 S = 'shield_charge'
 mv(S, 'warrior', 'mv_charge', 'Shield Charge', '🛡', (1, 0), 'diamond', [(K(S, 'damage'), A, 0.08)], 0.03, 'Your dodge button (always known; needs a shield, else a plain sidestep). +8% charge and shockwave damage per point.')
@@ -230,6 +230,9 @@ mv(S, 'warrior', 'mv_charge_wide', 'Wide Shockwave', '⭕', (2, 1), 'onyx', [(K(
 mv(S, 'warrior', 'mv_charge_far', 'Long Charge', '🏃', (0, 2), 'topaz', [(K(S, 'distance'), A, 0.06)], 0.02, '+6% charge distance per point.', ['mv_charge_cd'], maxp=15)
 mv(S, 'warrior', 'mv_charge_kb', 'Bulldoze', '🐂', (2, 2), 'onyx', [(K(S, 'kb'), A, 0.1)], 0.02, 'Monsters are thrown 10% further per point.', ['mv_charge_wide'], maxp=15)
 mv(S, 'warrior', 'mv_charge_master', 'Juggernaut', '👑', (1, 3), 'diamond', [(K(S, 'damage'), A, 0.05), (K(S, 'area'), A, 0.02), (K(S, 'cooldown'), A, -0.02)], 0.04, '+5% damage, +2% size and 2% faster recharge per point.', ['mv_charge_slam', 'mv_charge_far', 'mv_charge_kb'], base=3)
+mv(S, 'warrior', 'mv_charge_quake', 'Rolling Thunder', 'art/icons/set/quake.svg', (2, 3), 'onyx', [(K(S, 'quake'), A, 1), (K(S, 'mana'), A, 0.03)], 0, 'Opens at 10 points in the Shield Charge tree. Every monster you shove aside in the charge sets off a small shock: seismic damage to everything within 1.8 m, half as hard as the charge itself and 12% harder for each point after the first. Each point: the dodge costs +3% mana.', ['mv_charge_kb'], base=2, gate=10) # v80
+mv(S, 'warrior', 'mv_charge_ward', 'Rampart', 'art/icons/set/shield.svg', (1, 4), 'diamond', [(K(S, 'ward'), A, 1), (K(S, 'mana'), A, 0.05)], 0, 'Opens at 20 points in the Shield Charge tree. After the charge white shields turn round you for 5 seconds: every hit does 6 less damage (never more than nine tenths of it). Each further point: 2 less damage and 0.25 seconds longer. Each point: the dodge costs +5% mana.', ['mv_charge_master'], base=4, gate=20) # v80
+mv(S, 'warrior', 'mv_charge_lure', 'Come and Get Me', 'art/icons/set/target.svg', (2, 4), 'ruby', [(K(S, 'lure'), A, 1)], 0, 'Opens at 40 points in the Shield Charge tree. For as long as the white shields of Rampart turn round you, every monster in the battle goes for you and nobody else.', ['mv_charge_ward'], base=10, gate=40, maxp=1) # v80
 S = 'earth_wall'
 mv(S, 'mage', 'mv_earth', 'Power of Earth', '⛰', (1, 0), 'onyx', [(K(S, 'damage'), A, 0.08)], 0.03, 'Your dodge button (always known; needs a staff, else a plain sidestep). +8% damage per point.')
 mv(S, 'mage', 'mv_earth_hp', 'Sturdy Stone', '🪨', (0, 1), 'onyx', [(K(S, 'hp'), A, 0.15)], 0.03, 'Walls have 15% more health per point.', ['mv_earth'])

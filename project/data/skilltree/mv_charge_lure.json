@@ -1,0 +1,33 @@
+{
+  "id": "mv_charge_lure",
+  "branch": "shield_charge",
+  "name": "Come and Get Me",
+  "icon": "art/icons/set/target.svg",
+  "pos": [
+    2,
+    4
+  ],
+  "cost": {
+    "gem": "ruby",
+    "base": 10,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_shield_charge_lure",
+      "mode": "add",
+      "perPoint": 1
+    }
+  ],
+  "description": "Opens at 40 points in the Shield Charge tree. For as long as the white shields of Rampart turn round you, every monster in the battle goes for you and nobody else.",
+  "requires": [
+    "mv_charge_ward"
+  ],
+  "maxPoints": 1,
+  "gateBranch": 40,
+  "tab": "active",
+  "classes": [
+    "warrior"
+  ],
+  "movement": true
+}

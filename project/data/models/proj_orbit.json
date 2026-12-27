@@ -1,0 +1,10 @@
+{
+  "id": "proj_orbit",
+  "note": "v81: the orb of the Herald's Orbit.",
+  "merge": true,
+  "parts": [
+    {"shape":"sphere","pos":[0,0,0],"radius":0.15,"detail":10,"glow":1,"color":"#ffffff"},
+    {"shape":"sphere","pos":[0,0,0],"radius":0.23,"detail":12,"glow":1,"alpha":0.55,"color":"#b98aff"},
+    {"shape":"sphere","pos":[0,0,0],"radius":0.34,"detail":12,"glow":1,"alpha":0.22,"color":"#8a4dff"}
+  ]
+}

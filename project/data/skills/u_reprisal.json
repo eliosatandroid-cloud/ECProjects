@@ -1,0 +1,23 @@
+{
+ "id": "u_reprisal",
+ "name": "Reprisal",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "physical",
+ "color": "#d8d2c4",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "attack",
+ "radius": 2.2,
+ "count": 14,
+ "duration": 1,
+ "hitRadius": 0.75,
+ "every": 5,
+ "model": "proj_arrow",
+ "tags": [
+  "Attack",
+  "Area"
+ ],
+ "description": "The arrows of the King's Reprisal."
+}

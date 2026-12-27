@@ -1,0 +1,23 @@
+{
+ "id": "u_ember_rain",
+ "name": "Ember Rain",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "fire",
+ "color": "#ff8a2a",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "attack",
+ "radius": 2.6,
+ "count": 14,
+ "duration": 1.1,
+ "hitRadius": 0.75,
+ "every": 5,
+ "model": "proj_fire_arrow",
+ "tags": [
+  "Attack",
+  "Area"
+ ],
+ "description": "The burning arrows of the Queen's Ember."
+}

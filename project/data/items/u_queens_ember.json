@@ -1,0 +1,46 @@
+{
+ "id": "u_queens_ember",
+ "name": "The Queen's Ember",
+ "icon": "🏹",
+ "kind": "bow",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_queens_ember",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "attack": "arrow_shot",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.2
+  },
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "value": 0.05
+  },
+  {
+   "stat": "critRain",
+   "mode": "add",
+   "value": 14
+  }
+ ],
+ "description": "It was the Bandit Queen's, and it still burns for her. The arrows fall within 2.6 m of whoever you hit; they never set off a second rain.",
+ "minDropLevel": 12,
+ "dropBoss": "bandit_queen"
+}

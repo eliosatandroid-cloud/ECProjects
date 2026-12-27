@@ -560,7 +560,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.79.0",
+  "version": "0.81.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -659,6 +659,45 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.81.0",
+      "title": "Boss Treasures and a Living Map",
+      "notes": [
+        "Three new unique items that only their own boss carries. Whenever that boss drops a unique item, there is a 33% chance that it is this one. The wizard can improve all three.",
+        "The Queen's Ember (bow, from the Bandit Queen): when you land a critical hit, burning arrows rain down on the spot, at most once every 5 seconds.",
+        "The Herald's Orbit (ring, from the Void Herald): a glowing orb circles you and deals a little arcane damage to whatever it touches. It costs no mana. A second ring adds no second orb.",
+        "The King's Reprisal (armour, from the Black King): when you take a critical hit, arrows rain down on the attacker, at most once every 5 seconds.",
+        "The world map is now real terrain, built from the same huts, trees, rocks and castles as the battles: Haven with its smoking chimneys, the bandits' palisade, the forests, the snowy peaks, the void, a small Black Citadel, and the three kingdoms across the sea.",
+        "On phones held sideways, the mission screen leaves much more room for the map.",
+        "Burning arrows now trail flames."
+      ]
+    },
+    {
+      "version": "0.80.2",
+      "title": "The New Cross, Slimmer",
+      "notes": [
+        "Seraph's Echo: slimmer arms and a smaller disc, and white smoke puffs out of the open circle (not with Effects: Basic or Particles: Few)."
+      ]
+    },
+    {
+      "version": "0.80.1",
+      "title": "The New Cross",
+      "notes": [
+        "Seraph's Echo has a new shape: a round disc with an open circle where its arms meet, a see-through body, and a frame and ornaments of black steel."
+      ]
+    },
+    {
+      "version": "0.80.0",
+      "title": "Unique Items",
+      "notes": [
+        "Unique items: fifteen of them, each with its own look, name and power. Every boss has a 5% chance to drop one, every enchanted monster 1%.",
+        "The powers: skills for health, a shield that bursts into a storm when it blocks, a hammer that calls lightning, a greatsword with a snake, a spectral dagger, two very special bows, mail that drinks lightning, a cross that shines a beam, a claw that turns all damage arcane, a staff that turns mana into health, and four more. The wizard can improve most of them.",
+        "Two new mystic stones. Stone of the Few: half the monsters, each with 120% more health. Stone of the Storm: lightning strikes heroes and monsters alike.",
+        "Warrior: three new skills after Shield Charge: Rolling Thunder (every monster you shove aside sets off a shock), Rampart (white shields turn round you and soften every hit) and Come and Get Me (all monsters go for you while they do).",
+        "Nun: Grace Descending can be switched off and on in the skill tree.",
+        "The Seismic tower really throws now: the arm swings over, lets go of the stone and is winched back. So do the Plague Catapult and the Iceberg Thrower, and the Siege Ballista and Ramshot Tower kick back."
+      ]
+    },
     {
       "version": "0.79.0",
       "title": "Shadow of the Deep",
@@ -1639,6 +1678,11 @@
   },
   "itemDrops": {
     "_readme": "Bosses can drop one item for each player: chance = bossBase + perDifficulty x (difficulty - 1) + perWave x wave. The item is any item with minDropLevel up to wave + 2 x difficulty (items with \"dropWeight\": 0 never drop). v64: every boss of a wave also drops one mystic stone for each player (js/mapstones.js, data/items/stone_*.json).",
+    "unique": {
+      "boss": 0.05,
+      "enchanted": 0.01,
+      "special": 0.33
+    },
     "bossBase": 0.3,
     "perDifficulty": 0.01,
     "perWave": 0.01
@@ -2586,6 +2630,11 @@
         "label": "Epic",
         "color": "#c77dff",
         "levels": 9
+      },
+      "unique": {
+        "label": "Unique",
+        "color": "#ff9a3d",
+        "levels": 9999
       }
     },
     "maxPerGem": 2,
@@ -2825,6 +2874,74 @@
       "seismicDamage": {
         "gem": "onyx",
         "perLevel": 0.05
+      },
+      "novaSeismic": {
+        "gem": "onyx",
+        "perLevel": 3
+      },
+      "novaLightning": {
+        "gem": "topaz",
+        "perLevel": 3
+      },
+      "critBolt": {
+        "gem": "topaz",
+        "perLevel": 6
+      },
+      "gainPhysicalPoison": {
+        "gem": "emerald",
+        "perLevel": 0.05
+      },
+      "ghostDagger": {
+        "gem": "amethyst",
+        "perLevel": 2
+      },
+      "lightningMana": {
+        "gem": "sapphire",
+        "perLevel": 0.1
+      },
+      "blockBeam": {
+        "gem": "amethyst",
+        "perLevel": 3
+      },
+      "allArcane": {
+        "gem": "amethyst",
+        "perLevel": 0.01
+      },
+      "bladeBow": {
+        "gem": "diamond",
+        "perLevel": 0.05
+      },
+      "manaToHp": {
+        "gem": "ruby",
+        "perLevel": 0.1
+      },
+      "frostWake": {
+        "gem": "sapphire",
+        "perLevel": 0.3
+      },
+      "echoCast": {
+        "gem": "amethyst",
+        "perLevel": 0.015
+      },
+      "fifthBlow": {
+        "gem": "onyx",
+        "perLevel": 4
+      },
+      "critRain": {
+        "gem": "ruby",
+        "perLevel": 2
+      },
+      "orbDamage": {
+        "gem": "amethyst",
+        "perLevel": 2
+      },
+      "critAnswer": {
+        "gem": "diamond",
+        "perLevel": 2
+      },
+      "phoenix": {
+        "gem": "ruby",
+        "perLevel": 0.03
       },
       "critGuard": {
         "gem": "diamond",

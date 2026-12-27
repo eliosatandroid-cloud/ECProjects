@@ -1,0 +1,20 @@
+{
+ "id": "u_nova",
+ "name": "Stormglass Wave",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "seismic",
+ "color": "#bfe8ff",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "spell",
+ "radius": 4.5,
+ "knockback": 0.8,
+ "every": 0.25,
+ "tags": [
+  "Spell",
+  "Area"
+ ],
+ "description": "The wave of the Stormglass Aegis."
+}

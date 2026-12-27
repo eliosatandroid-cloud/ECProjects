@@ -1,0 +1,46 @@
+{
+ "id": "u_violet_eclipse",
+ "name": "Violet Eclipse",
+ "icon": "🐾",
+ "kind": "claw",
+ "slot": "mainHand",
+ "twoHanded": false,
+ "model": "item_u_violet_eclipse",
+ "grip": {
+  "pos": [
+   0,
+   0.015,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   190
+  ]
+ },
+ "attack": "claw_swipe",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "clawSkill",
+   "mode": "add",
+   "value": 0.55
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": 0.05
+  },
+  {
+   "stat": "allArcane",
+   "mode": "add",
+   "value": 1
+  }
+ ],
+ "description": "Three blades of violet glass.",
+ "minDropLevel": 12,
+ "offHand": true
+}

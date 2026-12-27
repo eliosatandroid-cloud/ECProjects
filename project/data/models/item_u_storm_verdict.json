@@ -1,0 +1,23 @@
+{
+  "id": "item_u_storm_verdict",
+  "note": "v80, a unique item: a two-handed hammer with lightning running over its heads (tools/gen_uniques.py).",
+  "merge": true,
+  "parts": [
+    {"shape":"cylinder","pos":[0,0.28,0],"radiusTop":0.034,"radiusBottom":0.04,"height":1.32,"detail":8,"color":"#3b2f3e"},
+    {"shape":"torus","pos":[0,-0.32,0],"rot":[90,0,0],"radius":0.043,"tube":0.01,"detail":9,"color":"#e2b65a"},
+    {"shape":"torus","pos":[0,0.12,0],"rot":[90,0,0],"radius":0.043,"tube":0.01,"detail":9,"color":"#e2b65a"},
+    {"shape":"torus","pos":[0,0.62,0],"rot":[90,0,0],"radius":0.043,"tube":0.01,"detail":9,"color":"#e2b65a"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.045,-0.28,0.0],[-0.008,-0.24,0.044]],"radius":0.009,"detail":4,"smooth":1,"color":"#6d5a78"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.0,-0.19,0.045],[-0.044,-0.15,-0.008]],"radius":0.009,"detail":4,"smooth":1,"color":"#6d5a78"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.045,-0.1,0.0],[0.008,-0.06,-0.044]],"radius":0.009,"detail":4,"smooth":1,"color":"#6d5a78"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.0,-0.01,-0.045],[0.044,0.03,0.008]],"radius":0.009,"detail":4,"smooth":1,"color":"#6d5a78"},
+    {"shape":"cone","pos":[0,-0.44,0],"rot":[180,0,0],"radius":0.05,"height":0.14,"detail":6,"glow":0.7,"color":"#ffe95a"},
+    {"pos":[0,0.98,0.2],"children":[{"shape":"loft","pos":[0,0,0],"rot":[90,0,0],"rings":[[-0.13,0.13,0.15],[-0.04,0.17,0.19],[0.06,0.17,0.19],[0.14,0.12,0.14]],"detail":8,"smooth":1,"facet":true,"color":"#4c5568"},{"shape":"cylinder","pos":[0,0,0.15],"rot":[90,0,0],"radiusTop":0.15,"radiusBottom":0.12,"height":0.05,"detail":8,"color":"#2f3644"},{"shape":"torus","pos":[0,0,0.02],"radius":0.185,"tube":0.016,"detail":12,"color":"#e2b65a"},{"shape":"sphere","pos":[0,0,0.175],"radius":0.06,"detail":8,"glow":1,"color":"#ffe95a"}]},
+    {"pos":[0,0.98,-0.2],"children":[{"shape":"loft","pos":[0,0,0],"rot":[-90,0,0],"rings":[[-0.13,0.13,0.15],[-0.04,0.17,0.19],[0.06,0.17,0.19],[0.14,0.12,0.14]],"detail":8,"smooth":1,"facet":true,"color":"#4c5568"},{"shape":"cylinder","pos":[0,0,-0.15],"rot":[90,0,0],"radiusTop":0.15,"radiusBottom":0.12,"height":0.05,"detail":8,"color":"#2f3644"},{"shape":"torus","pos":[0,0,-0.02],"radius":0.185,"tube":0.016,"detail":12,"color":"#e2b65a"},{"shape":"sphere","pos":[0,0,-0.175],"radius":0.06,"detail":8,"glow":1,"color":"#ffe95a"}]},
+    {"shape":"box","pos":[0,0.98,0],"size":[0.2,0.3,0.2],"color":"#2f3644"},
+    {"shape":"cone","pos":[0,1.24,0],"radius":0.07,"height":0.26,"detail":6,"color":"#e2b65a"},
+    {"shape":"sphere","pos":[0,1.13,0],"radius":0.055,"detail":8,"glow":1,"color":"#fff7b0"},
+    {"shape":"tube","pos":[0,0,0],"points":[[0.17,0.98,-0.3],[0.2,1.02,-0.12],[0.19,0.93,0.02],[0.21,1.0,0.16],[0.17,0.96,0.32]],"radius":0.011,"detail":5,"smooth":1,"glow":1,"color":"#fff36b"},
+    {"shape":"tube","pos":[0,0,0],"points":[[-0.17,0.98,-0.3],[-0.2,0.93,-0.1],[-0.19,1.02,0.05],[-0.17,0.97,0.3]],"radius":0.011,"detail":5,"smooth":1,"glow":1,"color":"#fff36b"}
+  ]
+}

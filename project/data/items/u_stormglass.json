@@ -1,0 +1,49 @@
+{
+ "id": "u_stormglass",
+ "name": "Stormglass Aegis",
+ "icon": "🛡",
+ "kind": "shield",
+ "slot": "offHand",
+ "twoHanded": false,
+ "model": "item_u_stormglass",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   90,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "armour",
+   "mode": "add",
+   "value": 20
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": -0.08
+  },
+  {
+   "stat": "novaSeismic",
+   "mode": "add",
+   "value": 20
+  },
+  {
+   "stat": "novaLightning",
+   "mode": "add",
+   "value": 20
+  }
+ ],
+ "description": "A pane of frozen storm, clear as glass. The wave is a spell and reaches 4.5 m, at most four times a second. Block has to be learned.",
+ "minDropLevel": 12
+}

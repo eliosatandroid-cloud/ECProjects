@@ -1,0 +1,8 @@
+{
+  "id": "proj_ghost_shard",
+  "note": "v80: a shard of the spectral dagger.",
+  "merge": true,
+  "parts": [
+    {"shape":"octa","pos":[0,0,0],"radius":0.13,"scale":[1.6,0.45,0.6],"glow":0.9,"color":"#efeaff"}
+  ]
+}

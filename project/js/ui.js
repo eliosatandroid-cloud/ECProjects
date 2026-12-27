@@ -1,9 +1,8 @@
 // Menus (title, regions, hero, towers, settings), the in-game HUD and the build / tower panel.
 import { SkillRing } from './ring.js';
-import { mapArt, VIEW } from './worldmap.js';
-import { mapArt2 } from './worldmap2.js';
+import { MAP } from './worldterrain.js';
 import { fieldSize, outline } from './shape.js';
-import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
+import { assignSkill, learnedActives, rollMercSkills, rollMercElements, ensureMerc, mercNodes, mercBranchPoints, mercCanLearn, mercLearn, mercTreeSpent, mercSkillList, rarityOf, rollItem, bagAdd, buyPrice, sellPrice, mercWears, mercEquip, plainStock, uniqueStock, shopToday, keepPrice, keepSecret, buySecret, bagUse, bagNow } from './profile.js';
 import { gemKinds, statGem, boostStep, isDrawback, boostable, itemLevels, itemShare, spentGems, mercGems, modPool, modsOf, modEffects, infuseNew, infuseMod, infuseStat, purifyCost, purify, critOf } from './profile.js'; // v42
 import { nightOpen } from './night.js';
 import { isTestKey, testKey } from './testkey.js';
@@ -36,6 +35,10 @@ export const WORDS = [$n('physical'), $n('fire'), $n('cold'), $n('poison'), $n('
 export const THEMES = [['steel', $n('Cold Steel')], ['original', $n('Vibrant')]];
 const STAT_NAMES = { lightRadius: $n('Light radius'), maxHp: $n('Health'), hpRegen: $n('Health regen /s'), moveSpeed: $n('Move speed'), armour: $n('Armour'), critGuard: $n('less chance for monsters to crit you'), damage: $n('Damage'), attackSpeed: $n('Basic attack speed'), critChance: $n('Crit chance (all)'), critDamage: $n('Crit damage'), maxMana: $n('Mana'), manaRegen: $n('Mana regen /s'), manaOnHit: $n('Mana per attack hit'), manaOnKill: $n('Mana per kill'), manaCost: $n('Basic attack mana cost ×'), attackManaCost: $n('Extra mana per basic attack'), attackDamage: $n('Basic attack damage'), attackRange: $n('Basic attack range'), attackPower: $n('Damage of attacks'), attackCrit: $n('Crit chance of attacks'), attackCritDamage: $n('Crit damage of attacks'), attackArea: $n('Area of attacks'), attackCooldown: $n('Recharge time of attacks'), attackCost: $n('Mana cost of attacks'), basicCrit: $n('Basic attack crit chance'), spellDamage: $n('Spell damage'), spellCrit: $n('Spell crit chance'), spellCritDamage: $n('Spell crit damage'), spellArea: $n('Spell area'), spellCooldown: $n('Spell recharge time'), spellCost: $n('Spell mana cost'), clawSkill: $n('Damage of claw skills'), woundDuration: $n('Wounded duration'), woundPower: $n('Crit chance against wounded'), woundDamage: $n('Damage to wounded'), dodge: $n('Dodge'), dashDistance: $n('Dash distance'), cooldown: $n('Dash cooldown'), pickupRadius: $n('Pick-up radius'), goldFind: $n('Gold find'), stoneFind: $n('Stone find'), gemFind: $n('Gem find'), xpGain: $n('Experience'), startGold: $n('Starting gold'), cavernHp: $n('Cavern health'), cavernRegen: $n('Cavern regen /s') };
 
+// v80: the powers of the unique items, each a line of its own ({0}: how much; js/uniques.js)
+const UNIQUE_STAT = { hpCast: $n('Skills that still recharge can be used at once, for health on top of their mana: the mana cost × the part of the recharge that is left'), novaSeismic: $n('{0} seismic damage around you when you block a hit'), novaLightning: $n('{0} lightning damage around you when you block a hit'), critBolt: $n('{0} lightning damage: lightning strikes where a basic attack crits (at most every 3 seconds)'), ghostDagger: $n('{0} arcane spell damage: a spectral dagger spirals away with every basic attack'), bowCooldown: $n('{0} shorter recharge of skills that need a bow'), bowMana: $n('{0} higher mana cost of skills that need a bow'), lightningMana: $n('{0} mana for each point of lightning damage you take, instead of losing health (while there is room for it)'), blockBeam: $n('{0} damage a second, half lightning, half arcane: a beam in front of you for as long as you block'), allArcane: $n('{0} of all your damage becomes arcane damage'), bladeBow: $n('{0} more damage with skills that need a melee weapon (they work with this bow)'), manaToHp: $n('{0} health for each point of mana that flows into you while you are hurt'), frostWake: $n('{0} s: how long the frost lies that your dodge leaves behind'), echoCast: $n('{0} chance that a spell goes off a second time, for free'), fifthBlow: $n('{0} seismic damage around the spot with every fifth basic attack'), phoenix: $n('{0} of your health: you rise with it in a burst of fire instead of dying (once every 2 minutes)'), critRain: $n('{0} fire damage from each arrow: burning arrows rain down where you land a critical hit (at most every 5 seconds)'), orbDamage: $n('{0} arcane damage: a glowing orb circles you and hits whatever it touches'), critAnswer: $n('{0} physical damage from each arrow: arrows rain down on whoever lands a critical hit on you (at most every 5 seconds)') };
+const UNIQUE_PCT = new Set(['bowCooldown', 'bowMana', 'allArcane', 'bladeBow', 'echoCast', 'phoenix']);
+
 const MASTERY_STAT = /^(basicCrit|clawSkill|wound(Duration|Power|Damage)|attack(Power|Crit|CritDamage|Area|Cooldown|Cost)|spell(Damage|Crit|CritDamage|Area|Cooldown|Cost))$/;
 
 /** A readable name for any stat (items and trees). */
@@ -67,6 +70,8 @@ function critEffectText(D, type, ce) {
   if (ce && ce.eff) txt += ` ${$t('· crits count +{0}% stronger', Math.round(ce.eff * 100))}`;
   return $t('{0} (full at {1}% of the target\'s health)', txt, Math.round((CE.full || 0.1) * 100));
 }
+
+const VIEW = { x: -7, y: -5.6, w: 107, h: 70.3 }; // the world map: 100 x 62.5 units and a little round it (js/worldterrain.js)
 
 export class UI {
   constructor(game) {
@@ -164,7 +169,7 @@ export class UI {
     if (id === 'title' && this.game.state === 'vmenu') { this.game.backToVillage(); return; } // a Back button over the village goes back to the village (v13)
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     document.body.classList.toggle('menu-open', !!id); // a menu over a paused run hides the HUD
-    this.screen = id;
+    document.body.classList.toggle('on-map', id === 'regions'); const was = this.screen; this.screen = id; if (was === 'regions' && id !== 'regions') this.game.closeMap(id); // v81
     this.updateMercButtons();
     if (id === 'title') this.renderTitle();
     if (id === 'regions') { this.mapView = null; this.renderRegions(); }
@@ -272,7 +277,7 @@ export class UI {
     const cleared = (r) => Math.max(0, ...Object.entries(P.cleared || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
     const best = (r) => Math.max(0, ...Object.entries(P.best || {}).filter(([k]) => k.startsWith(r.id + ':')).map(([, v]) => v));
     const won = (k0) => Object.keys(P.conquered || {}).some((k) => k.startsWith(k0)), nightBest = (r) => Math.max(0, ...Object.entries(P.best || {}).filter(([k]) => k.startsWith(r.id + '~night:')).map(([, v]) => v)); // v35
-    const Y = 0.625, pos = (r) => [r.map.x, r.map.y * Y];
+    const Y = 0.625, actNo = Math.max(1, acts.indexOf(actNow) + 1); this.game.openMap(actNo); const up = (x, y) => (this.game.scene.mapH ? MAP.lift(Math.min(0, this.game.scene.mapH(x, y)[0])) : 0), pos = (r) => { const y = r.map.y * Y; return [r.map.x, y - (r.map.sea ? 0 : up(r.map.x, y))]; }; // (v81: what lies in a valley is drawn a little lower)
     const withMap = regions.filter((r) => r.map);
     // roads: from the area that opens a mission (or the one it is drawn from)
     let roads = '';
@@ -287,15 +292,14 @@ export class UI {
     for (const r of withMap) {
       const [x, y] = pos(r), open = regionUnlocked(D, P, r), cl = cleared(r) >= 10, sel = r.id === this.mapFocus;
       const cls = r.soon ? 'soon' : open ? (cl ? 'done' : 'open') : 'locked';
-      nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/>${sel ? '<circle r="2.3" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}<text class="lbl" x="${(r.map.label || [0, -2.3])[0]}" y="${(r.map.label || [0, -2.3])[1]}">${esc(r.name)}</text></g>`;
+      nodes += `<g class="node ${cls}${sel ? ' picked' : ''}" data-id="${r.id}" transform="translate(${x} ${y})"><circle r="2.6" class="hit"/><g transform="scale(.62)">${sel ? '<circle r="2.5" class="halo"/>' : ''}<circle r="1.55" class="ring"/><circle r="0.75" class="dot"/>${cl ? '<text class="tick" y="0.55">✓</text>' : ''}${!open && !r.soon ? '<text class="lockic" y="0.5">🔒</text>' : ''}</g><text class="lbl" y="2.75">${esc(r.name)}</text></g>`;
     }
     const [hx, hy] = home && home.map ? pos(home) : [6, 4];
     if (!this.mapView) { const [fx, fy] = pos(D.regions[this.mapFocus]), W = $('world-map').clientWidth || 900; this.mapView = { x: 0, y: 0, w: Math.max(44, Math.min(66, W / 11)) }; const V = this.mapView; this.clampMap(fx - V.w / 2, fy - V.w * this.mapRatio() / 2, V.w); } // v40: opens close to the mission you are at
     const V = this.mapView, vh = V.w * this.mapRatio();
     const svg = `<svg viewBox="${V.x} ${V.y} ${V.w} ${vh}" preserveAspectRatio="xMidYMid meet" class="wmap">
-      ${this.act === 'kingdoms' ? mapArt2() : mapArt()}
-      <g class="roads">${roads}</g>
-      ${actNow.home === false ? '' : `<g class="home" transform="translate(${hx} ${hy})" data-home="1"><path d="M-1.6 0.4 L0 -1.3 L1.6 0.4 Z" class="roof"/><rect x="-1.1" y="0.4" width="2.2" height="1.4" class="wall"/><text class="lbl" y="4.1">${$t('Haven')}</text></g>`}
+      ${actNo === 2 ? this.mapNames() : ''}<g class="roads">${roads}</g>
+      ${actNow.home === false ? '' : `<g class="home" transform="translate(${hx} ${hy})" data-home="1"><text class="lbl" y="4.4">${$t('Haven')}</text></g>`}
       <g class="nodes">${nodes}</g>
       <g class="compass" transform="translate(95 57)"><circle r="2.4"/><path d="M0 -2 L0.6 0 L0 2 L-0.6 0 Z"/><text y="-2.8">N</text></g>
     </svg>`;
@@ -328,7 +332,16 @@ export class UI {
   setMapView(z, fx = 0.5, fy = 0.5) {
     const V = this.mapView, q = this.mapRatio(), w = Math.max(18, Math.min(Math.max(VIEW.w, VIEW.h / q), V.w / z));
     this.clampMap(V.x + V.w * fx - w * fx, V.y + V.w * q * fy - w * q * fy, w); V.w = w;
-    const svg = $('world-map').querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * q}`);
+    this.mapMoved = performance.now();
+  }
+  /** v81: puts the names and roads exactly over the terrain; called for every picture of the map. */
+  syncMap() {
+    const e = $('world-map'), V = this.mapView, svg = e && e.querySelector('svg.wmap'); if (!svg || !V) return; const b = e.getBoundingClientRect(), box = `${V.x} ${V.y} ${V.w} ${V.w * (b.height / Math.max(1, b.width))}`; if (this._mapBox !== box || !svg.dataset.set) { this._mapBox = box; svg.dataset.set = 1; svg.setAttribute('viewBox', box); }
+    this.game.scene.mapCam = MAP.cam(V, b, window.innerWidth, window.innerHeight);
+  }
+  /** What the lands of Act 2 are called. */
+  mapNames() {
+    return `<g class="k2-name">${[[17, 57, $t('Kingdom of Embers')], [50, 58.6, $t('Kingdom of Frost')], [83, 56, $t('Kingdom of Storms')], [40, 10.6, $t('The Black Sea')]].map(([x, y, s], i) => `<text class="${i === 3 ? 'sea' : ''}" x="${x}" y="${y}">${s}</text>`).join('')}${[[17, 59], [50, 60.6], [83, 58]].map(([x, y]) => `<text class="sub" x="${x}" y="${y}">${$t('overrun')}</text>`).join('')}</g><g class="k2-east" transform="translate(-8 0)"><path d="M91.6 3.4 h4.6 v-1.1 l2.4 1.9 l-2.4 1.9 v-1.1 h-4.6 Z"/><text x="94.6" y="8">${$t('Eastlands')}</text></g>`;
   }
   /** Height of the map's frame for a width of 1 (v40: the map fills all of it). */
   mapRatio() { const e = $('world-map'); return e && e.clientWidth > 40 ? Math.max(0.25, Math.min(1.6, e.clientHeight / e.clientWidth)) : 0.625; }
@@ -355,8 +368,7 @@ export class UI {
       if (moved < 6) return;
       this.mapDragged = true;
       const [, , wpx] = frac(e.clientX, e.clientY), V = this.mapView, k = V.w / wpx;
-      this.clampMap(V.x - dx * k, V.y - dy * k, V.w);
-      const svg = host.querySelector('svg.wmap'); if (svg) svg.setAttribute('viewBox', `${V.x} ${V.y} ${V.w} ${V.w * this.mapRatio()}`);
+      this.clampMap(V.x - dx * k, V.y - dy * k, V.w); this.mapMoved = performance.now();
     });
     const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) { last = null; setTimeout(() => { this.mapDragged = false; }, 0); } };
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
@@ -527,6 +539,7 @@ export class UI {
   /** One line for a stat effect: "+12% Attack speed", "+5 Armour" (modifier texts when there is one). */
   fxText(e, modId) {
     const D = this.data, PCT = new Set(['critGuard', 'critChance', 'clawSkill', 'woundDuration', 'woundPower', 'woundDamage', 'critDamage', 'dodge', 'lifeLeech', 'extraHits', 'extraProj', 'attackArea', 'attackCrit', 'attackPower', 'attackCritDamage', 'attackCooldown', 'attackCost', 'basicCrit', 'spellCost', 'spellCrit', 'spellCritDamage', 'spellArea', 'spellDamage', 'spellCooldown', 'flaskSave', 'damage', 'attackDamage', 'attackSpeed', 'attackRange', 'lightRadius', 'flaskSize', 'minionDamage', 'minionLife', ...TYPES.map((t) => t + 'Damage')]);
+    if (UNIQUE_STAT[e.stat]) { const u = Math.abs(e.value), few = (x) => +x.toFixed(2); return $t(UNIQUE_STAT[e.stat], UNIQUE_PCT.has(e.stat) ? `${few(u * 100)}%` : few(u)); } // v80
     const v = e.value, s = e.mode === 'mult' || PCT.has(e.stat) || /^skill_.+_(damage|cooldown|duration|area|mana)$|^(convert|gain)[A-Z]|CritPower$|^(armourPierce|pierce)$/.test(e.stat) ? `${Math.round(Math.abs(v) * 1000) / 10}%` : `${Math.round(Math.abs(v) * 10) / 10}`;
     const d = modId && D.modifiers && D.modifiers[modId];
     if (d && d.text && d.effects.length === 1) return d.text.replace('{0}', s);
@@ -729,7 +742,7 @@ export class UI {
   /** What a set of stones does together, line by line. */
   stoneLines(ids) {
     const S = stoneSum(this.data, ids), L = []; if (S.rest < 1) L.push($t('{0}% less time between waves', Math.round((1 - S.rest) * 100))); if (S.heroHp) L.push($t('Monsters have {0}% more health for every hero', Math.round(S.heroHp * 100)));
-    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.noTowers) L.push($t('No towers can be built')); if (S.bandits) L.push($t('{0}% more monsters, all of them bandits', Math.round(S.bandits * 100))); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
+    if (S.every) L.push(S.every > 1 ? $t('An extra boss every {0} waves', S.every) : $t('An extra boss in every wave')); if (S.shooters) L.push($t('Only monsters that shoot')); if (S.shy) L.push($t('Monsters ignore heroes')); if (S.noTowers) L.push($t('No towers can be built')); if (S.few < 1) L.push($t('{0}% of the monsters, each with {1}% more health', Math.round(S.few * 100), Math.round(S.foeHp * 100))); if (S.storm) L.push($t('Lightning strikes; monsters resist {0}% of lightning damage', Math.round(S.lightning * 100))); if (S.bandits) L.push($t('{0}% more monsters, all of them bandits', Math.round(S.bandits * 100))); if (S.gem) L.push($t('{0}% chance of an extra gem from every monster', +(S.gem * 100).toFixed(1))); return L;
   }
   stoneNames(ids) { const n = {}; for (const id of ids) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => `${(this.data.items[id] || {}).name}${k > 1 ? ` ×${k}` : ''}`).join(', '); }
 
@@ -962,8 +975,9 @@ export class UI {
         extra = `<div class="form-card"><b>${iconHtml(f.icon, '')} ${esc(f.name)}</b> <span class="muted">${$t('{0} · {1} dmg · {2}/s · 🔷{3} mana', esc($t(f.damageType || 'physical')), f.damage, (1 / f.cooldown).toFixed(1), f.mana || 0)}</span>` + this.schoolHtml(f) +
           (using ? `<div class="using-tag">${$t('✔ Your attack now')}</div>` : has ? `<button class="btn" id="use-attack">${$t('Use this attack')}</button>` : `<div class="muted">${$t('Learn it to use it.')}</div>`) + '</div>';
       }
+      let first = ''; if (n.id === 'mv_sanct_step' && rk > 0) first = `<div class="form-card">${P.noStep ? `<div class="muted">${$t('Off: when you press the dodge button again, the cross comes back to you, as before.')}</div><button class="btn" id="use-step">${$t('Use Grace Descending')}</button>` : `<div class="using-tag">${$t('✔ On: press the dodge button again and you go to the cross')}</div><button class="btn ghost" id="use-step">${$t('Do not use it')}</button>`}</div>`; // v80
       const evoNote = n.evolution ? `<div class="desc evo-note">${$t('⚡ Evolution: every point here also makes your {0}s look a little stronger.', esc((D.towers[n.tree] || {}).name || n.tree))}</div>` : '';
-      ih = `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3><div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">${$t('Points {0}{1}', rk, maxOf(n) < Infinity ? ' / ' + n.maxPoints : (' ' + $t('(no limit)')))}</div>` +
+      ih = `<h3>${iconHtml(n.icon, '')} ${esc(n.name)}</h3>${first}<div class="desc">${esc(n.description || '')}</div>${evoNote}${extra}<div class="muted">${$t('Points {0}{1}', rk, maxOf(n) < Infinity ? ' / ' + n.maxPoints : (' ' + $t('(no limit)')))}</div>` +
         (rk < maxOf(n) ? (c.free ? `<div class="cost" style="color:var(--gold)">${$t('Free starting point: costs no gems')}</div>` : `<div class="cost">${$t('Next point:')} <span style="color:${gem.color}">${iconHtml(gem.icon, '♦')} ${c.cost} ${esc(gem.name || n.cost.gem)}</span> <span class="muted">${$t('(you have {0})', P.gems[n.cost.gem] || 0)}</span></div>`) : '') +
         (c.ok ? `<div class="learn-row"><button class="btn primary" id="learn-btn">${$t('Learn')}</button>${this.learnMany(treeKey, n, 5) > 1 ? `<button class="btn" id="learn5-btn">+${this.learnMany(treeKey, n, 5)}</button>` : ''}</div>` : `<div class="why">${esc(say(c.reason))}</div>`) +
         ((n.requires || []).length ? `<div class="muted">${$t('Requires: {0}', n.requires.map((r) => esc((table[r] || {}).name || r)).join(', '))}</div>` : '');
@@ -990,6 +1004,7 @@ export class UI {
       const id = n.branch, k = +b.dataset.assign, L = assignSkill(D, P, P.classId, id, k); if (!L) return;
       this.saveSkillOrder(L); this.toast(`${D.skills[id].name}: ${$t('Button {0}', k + 1)}`, '', 1.4); this.game.sfx('click');
     }));
+    const us = info.querySelector('#use-step'); if (us) us.addEventListener('click', () => { P.noStep = !P.noStep; saveProfile(P); this.game.sfx('click'); this.renderTree(treeKey); });
     const ua = info.querySelector('#use-attack');
     if (ua) ua.addEventListener('click', () => {
       const id = n.unlockAttack || weaponAttack(D, P.classId, P);
@@ -1342,20 +1357,22 @@ export class UI {
 
   /** v54: the shopkeeper: every piece of gear, plain, and one secret item a day that he keeps for a small fee. */
   renderShop() {
-    const side = this.shopSide = this.shopSide === 'sell' ? 'sell' : 'buy'; document.querySelectorAll('#shop-tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.side === side)); // v65: buying and selling, each on its own
-    const D = this.data, P = this.P, inv = ensureInventory(D, P), T = shopToday(D, P), stock = plainStock(D), gold = P.gold || 0;
+    const test = !!(this.P.settings || {}).unlockAll, tab3 = document.querySelector('#shop-tabs [data-side="unique"]'); tab3.classList.toggle('hidden', !test); // v80: every unique item for 1 gold, only with the test setting on
+    const side = this.shopSide = this.shopSide === 'sell' ? 'sell' : this.shopSide === 'unique' && test ? 'unique' : 'buy'; document.querySelectorAll('#shop-tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.side === side)); // v65: buying and selling, each on its own
+    const D = this.data, P = this.P, inv = ensureInventory(D, P), T = shopToday(D, P), stock = side === 'unique' ? uniqueStock(D) : plainStock(D), gold = P.gold || 0;
     this.refreshWallets(); const top = document.querySelector('#shop-body .trade-col'), keep = top && top.dataset.side === side ? top.scrollTop : 0;
     const sel = this.shopSel || null, secrets = [T.secret && { ...T.secret, today: true }, ...T.kept].filter(Boolean), dear = $t('Not enough gold.');
     const pick = sel && (sel.side === 'buy' ? stock.find((x) => x.uid === sel.uid) : sel.side === 'sell' || sel.side === 'got' ? inv.bag.find((x) => x.uid === sel.uid) : null), sec = sel && sel.side === 'secret' && secrets.find((x) => x.item.uid === sel.uid);
-    let info = `<div class="muted">${side === 'buy' ? $t('Tap an item to see it. The shopkeeper sells every piece of gear, completely plain. After every mission that gets past wave 10 he has a new secret item: he does not say what it is, but the better it is, the more it costs.') : $t('Tap an item to see what he pays for it. What you or your mercenary wear is not shown: take it off first to sell it.')}</div>`;
+    const priceOf = (it) => (side === 'unique' ? 1 : buyPrice(D, it));
+    let info = `<div class="muted">${side === 'unique' ? $t('For testing: every unique item, plain, for 1 gold. This page is only here while the test setting is on.') : side === 'buy' ? $t('Tap an item to see it. The shopkeeper sells every piece of gear, completely plain. After every mission that gets past wave 10 he has a new secret item: he does not say what it is, but the better it is, the more it costs.') : $t('Tap an item to see what he pays for it. What you or your mercenary wear is not shown: take it off first to sell it.')}</div>`;
     if (sec) {
       const p = sec.price, fee = keepPrice(D, p), say1 = p < 160 ? $t('"Nothing grand. But useful, I would say."') : p < 340 ? $t('"A decent piece, this one. You will not be sorry."') : p < 700 ? $t('"I had to look twice when they brought it to me."') : $t('"Not so loud! I have never had anything like it in this shop."');
       info = `<div class="secret-card"><div class="big">🎁</div><h3>${sec.today ? $t('Today\'s secret item') : $t('Put aside for you')}</h3><p>${say1}</p><div class="learn-row"><button class="btn primary" id="shop-secret"${gold >= p ? '' : ' disabled'}>${$t('Buy for 🪙{0}', p)}</button>${sec.today ? `<button class="btn" id="shop-keep"${gold >= fee ? '' : ' disabled'}>${$t('Keep it for me: 🪙{0}', fee)}</button>` : ''}</div>${gold >= p ? '' : `<div class="muted">${dear}</div>`}<div class="muted">${sec.today ? $t('It is gone after your next mission past wave 10. For the small fee he puts it under the counter until you buy it, at the same price.') : $t('It stays here until you buy it, however long it takes.')}</div></div>`;
     } else if (pick) {
-      if (sel.side === 'buy') { const pr = buyPrice(D, pick); info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${gold >= pr ? '' : ' disabled'}>${$t('Buy for 🪙{0}', pr)}</button></div>${gold >= pr ? '' : `<div class="muted">${dear}</div>`}`); }
+      if (sel.side === 'buy') { const pr = priceOf(pick); info = this.itemCardHtml(pick, `<div class="learn-row"><button class="btn primary" id="shop-buy"${gold >= pr ? '' : ' disabled'}>${$t('Buy for 🪙{0}', pr)}</button></div>${gold >= pr ? '' : `<div class="muted">${dear}</div>`}`); }
       else { info = this.itemCardHtml(pick, `${sel.side === 'got' ? `<div class="muted">${$t('It is in your bag now.')}</div>` : ''}<div class="learn-row"><button class="btn" id="shop-sell">${$t('Sell for 🪙{0}', sellPrice(D, pick))}</button></div>`); }
     }
-    const goods = side === 'buy' ? `<h3>${$t('Secret item of the day')}</h3><div class="trade-grid" id="shop-secrets">${secrets.map((x) => `<div class="trade-item secret${x.today ? '' : ' kept'}${sec && sec.item.uid === x.item.uid ? ' sel' : ''}" data-tuid="${x.item.uid}"><span class="ic">🎁</span><small>${x.today ? $t('Secret item') : $t('Kept for you')}</small><span class="price">🪙${x.price}</span></div>`).join('')}</div>${T.secret ? '' : `<div class="muted">${$t('Today\'s item is taken. He finds a new one after your next mission past wave 10.')}</div>`}<h3>${$t('Plain gear')}</h3>${this.sortTabs('shopSort')}<div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(this.sorted(stock, 'shopSort'), sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div>` : (() => {
+    const goods = side === 'unique' ? `<h3>${$t('Unique items (testing)')}</h3>${this.sortTabs('shopSort')}<div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(this.sorted(stock, 'shopSort'), sel && sel.side === 'buy' ? sel.uid : null, () => '🪙1')}</div>` : side === 'buy' ? `<h3>${$t('Secret item of the day')}</h3><div class="trade-grid" id="shop-secrets">${secrets.map((x) => `<div class="trade-item secret${x.today ? '' : ' kept'}${sec && sec.item.uid === x.item.uid ? ' sel' : ''}" data-tuid="${x.item.uid}"><span class="ic">🎁</span><small>${x.today ? $t('Secret item') : $t('Kept for you')}</small><span class="price">🪙${x.price}</span></div>`).join('')}</div>${T.secret ? '' : `<div class="muted">${$t('Today\'s item is taken. He finds a new one after your next mission past wave 10.')}</div>`}<h3>${$t('Plain gear')}</h3>${this.sortTabs('shopSort')}<div class="trade-grid" id="shop-buy-grid">${this.tradeGrid(this.sorted(stock, 'shopSort'), sel && sel.side === 'buy' ? sel.uid : null, (it) => '🪙' + buyPrice(D, it))}</div>` : (() => {
       const L = bagNow(D, P).items.slice().sort((x, y) => sellPrice(D, y) - sellPrice(D, x));
       return `<h3>${$t('Your bag: {0} of {1} squares', ...bagUse(D, P))}</h3>${this.sortTabs('shopSort2', L.some((x) => (D.items[x.base] || {}).mapStone))}<div class="trade-grid" id="shop-sell-grid">${this.tradeGrid(this.sorted(L, 'shopSort2'), sel && sel.side === 'sell' ? sel.uid : null, (it) => '🪙' + sellPrice(D, it))}</div>`;
     })();
@@ -1365,7 +1382,7 @@ export class UI {
     this.wireSorts($('shop-body'), again); this.spin($('shop-body'));
     const on = (id, fn) => { if ($(id)) $(id).addEventListener('click', fn); };
     on('shop-buy', () => {
-      const pr = buyPrice(D, pick), it = rollItem(D, 1, { base: pick.base, plain: true }); if ((P.gold || 0) < pr) return; if (!bagAdd(D, P, it)) { full(); return; }
+      const pr = priceOf(pick), it = rollItem(D, 1, { base: pick.base, plain: true }); if ((P.gold || 0) < pr) return; if (!bagAdd(D, P, it)) { full(); return; }
       P.gold -= pr; saveProfile(P); this.game.sfx('coin'); this.toast($t('Bought {0}', it.name), `−🪙${pr}`, 1.4); again();
     });
     on('shop-secret', () => { const p = sec.price, r = buySecret(D, P, sec.item.uid); if (!r.item) { this.toast(r.why, '', 1.8); return; } this.shopSel = { side: 'got', uid: r.item.uid }; this.game.sfx('levelup'); this.toast($t('It is: {0}!', r.item.name), `${rarityOf(D, r.item.rarity).label} · −🪙${p}`, 3.2); again(); });
@@ -1388,7 +1405,7 @@ export class UI {
     if (!kinds.includes(this.wizGem) || !use(this.wizGem)) this.wizGem = kinds.find((g) => L[g]) || kinds.find(use) || kinds[0];
     const g = this.wizGem, gi = this.gemIcon(g), name = this.gemName(g), max = (D.game.items || {}).maxPerGem || 2;
     const btn = (act, arg, n, text) => `<button class="btn tiny${has(g) >= n ? ' primary' : ''}" data-wz="${act}" data-arg="${esc(arg)}"${has(g) >= n ? '' : ' disabled'}>${text} ${gi}${n}</button>`;
-    const own = boostable(D, it, g).map((s) => `<div class="wz-row"><div><b>${esc(this.fxText({ ...s, value: s.value + s.step * s.lv }))}</b><small>${$t('boost {0} · each level {1}', s.lv, esc(this.fxText({ stat: s.stat, mode: s.mode, value: s.step }).split(' ')[0]))}</small></div>${btn('stat', s.stat, s.lv + 1, $t('Boost'))}</div>`).join('');
+    const own = boostable(D, it, g).map((s) => `<div class="wz-row"><div><b>${esc(this.fxText({ ...s, value: s.value + s.step * s.lv }))}</b><small>${$t('boost {0} · each level {1}', s.lv, esc(this.fxText({ stat: s.stat, mode: s.mode, value: s.step }).split(' ')[0].replace(/^(?=\d)/, '+')))}</small></div>${btn('stat', s.stat, s.lv + 1, $t('Boost'))}</div>`).join('');
     const mods = modsOf(D, it, g), pool = modPool(D, it, g);
     const list = mods.map((m) => `<div class="wz-row"><div><b>${this.modText(m)}</b><small>${$t('level {0} · next: {1}', m.lv, this.modText({ ...m, lv: m.lv + 1 }))}</small></div>${btn('mod', m.id, m.lv + 1, $t('Raise'))}</div>`).join('');
     const fresh = mods.length >= max ? `<div class="muted">${$t('Two {0} modifiers: that is all an item can take. Raise them, or purify to start again.', esc(name))}</div>` : pool.length ? `<div class="wz-row"><div><b>${$t('New modifier')}</b><small>${$t('at random: {0}', pool.map((m) => this.modText({ id: m.id, lv: 1 })).join(' · '))}</small></div>${btn('new', '', 1, $t('Infuse'))}</div>` : `<div class="muted">${$t('No {0} modifier fits this item.', esc(name))}</div>`;
@@ -1648,10 +1665,10 @@ export class UI {
       if (!s) continue; const on = w.skillOn(h, s); // v62: it is at work (a seal, a ring, a shield; the weapon is out)
       if (b.on !== !!on || b.of !== id) { b.on = !!on; b.of = id; b.classList.toggle('working', b.on); if (on) b.style.setProperty('--work', s.color || '#ffd56a'); if (s.awayIcon) setIcon(b.querySelector('.ic'), on ? s.awayIcon : s.icon); } if (s.type === 'hurl' && this.hudT <= 0) b.classList.toggle('call', !!on && on.mode === 'down' && w.recallPoints(w.P, s) >= s.recall.points);
       const f = this.recharge(b, id, h.cd[id] || 0);
-      const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null; // (v44: a Mage may cast it early, for more mana)
-      if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need && !on); b.classList.toggle('early', early && h.mana >= need);
+      const cost = w.castCost(w.P, s), need = cost === null ? w.skillCost(w.P, s) : cost, early = f > 0 && cost !== null, blood = early ? w.castHp(w.P, s) : 0; // (v44: a Mage may cast it early, for more mana)
+      if (f === 0 && h.mana >= need) go[(i / 3) | 0] = true; b.classList.toggle('ready', f === 0 && h.mana >= need && !on); b.classList.toggle('early', early && h.mana >= need && (!blood || h.hp > blood + 1));
       b.classList.toggle('nomana', h.mana < need);
-      { const k = b.querySelector('.key'), t = early ? `🔷${Math.ceil(cost)}` : null; if (k && b.dataset.over !== (t || '')) { if (b.dataset.keyTxt === undefined || !b.dataset.over) b.dataset.keyTxt = k.textContent; k.textContent = t || b.dataset.keyTxt; b.dataset.over = t || ''; } }
+      { const k = b.querySelector('.key'), t = early ? (blood ? `❤${Math.ceil(blood)}` : `🔷${Math.ceil(cost)}`) : null; if (k && b.dataset.over !== (t || '')) { if (b.dataset.keyTxt === undefined || !b.dataset.over) b.dataset.keyTxt = k.textContent; k.textContent = t || b.dataset.keyTxt; b.dataset.over = t || ''; } }
       if (this.hudT <= 0) b.classList.toggle('noweapon', !on && !!weaponNeed(D, w.gearOf(w.P), w.P.classId, s));
     }
     [...document.querySelector('.ring-dots').children].forEach((d, k) => { if (d.go !== go[k]) { d.go = go[k]; d.classList.toggle('go', go[k]); } }); // (something is ready on the other side)

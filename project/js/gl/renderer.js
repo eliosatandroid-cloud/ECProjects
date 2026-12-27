@@ -683,9 +683,9 @@ export class Renderer {
   }
 
   /** See-through meshes (tree nodes) over a finished solid picture: the class preview and the Model editor. */
-  sheerDraw(nodes, flashOf) {
+  sheerDraw(nodes, flashOf, least = 0) {
     const gl = this.gl; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    for (const n of nodes) this.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: n.mesh.alpha, flash: flashOf ? flashOf(n) : null, bend: n.mesh.bend });
+    for (const n of nodes) this.draw(n.mesh.geo, n.world, n.mesh.color, { glow: n.mesh.glow, alpha: Math.max(least, n.mesh.alpha), flash: flashOf ? flashOf(n) : null, bend: n.mesh.bend });
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 

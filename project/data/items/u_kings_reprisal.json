@@ -1,0 +1,45 @@
+{
+ "id": "u_kings_reprisal",
+ "name": "The King's Reprisal",
+ "icon": "🥋",
+ "kind": "body",
+ "slot": "body",
+ "twoHanded": false,
+ "model": "item_u_kings_reprisal",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "armour",
+   "mode": "add",
+   "value": 28
+  },
+  {
+   "stat": "maxHp",
+   "mode": "add",
+   "value": 20
+  },
+  {
+   "stat": "critAnswer",
+   "mode": "add",
+   "value": 14
+  }
+ ],
+ "description": "The Black King's own plate. Whoever lands a critical hit on you has his archers to answer to.",
+ "minDropLevel": 12,
+ "dropBoss": "black_king"
+}

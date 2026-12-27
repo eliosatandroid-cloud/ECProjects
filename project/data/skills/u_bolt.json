@@ -1,0 +1,19 @@
+{
+ "id": "u_bolt",
+ "name": "Verdict",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "lightning",
+ "color": "#fff36b",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "both",
+ "radius": 1.6,
+ "every": 3,
+ "tags": [
+  "Attack",
+  "Spell"
+ ],
+ "description": "The bolt of the Verdict of the Storm."
+}

@@ -151,7 +151,7 @@ export const holyMethods = {
       h.mana -= this.crossDrain(P, sk) * dt; C.tick += dt;
       if (C.tick >= (sk.pulse || 1)) { C.tick -= sk.pulse || 1; this.crossPulse(P, sk, C); }
       const asked = input && input.dash && !(h.cd.dash > 0); if (input && asked) input.dash = false;
-      if (h.mana <= 0.05 || asked) { h.mana = Math.max(0, h.mana); if (asked && h.mana > 0.05 && this.skillMod(P, sk, 'step') > 0) this.stepToCross(P, sk); else this.recallCross(P, sk); return true; }
+      if (h.mana <= 0.05 || asked) { h.mana = Math.max(0, h.mana); if (asked && h.mana > 0.05 && this.skillMod(P, sk, 'step') > 0 && !(P.profile || {}).noStep) this.stepToCross(P, sk); else this.recallCross(P, sk); return true; }
       return false;
     }
     // flying home, straight and at one speed

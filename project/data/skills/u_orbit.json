@@ -1,0 +1,21 @@
+{
+ "id": "u_orbit",
+ "name": "Orbit",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "arcane",
+ "color": "#c9a8ff",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "spell",
+ "radius": 2.1,
+ "size": 0.45,
+ "turn": 3.4,
+ "every": 0.9,
+ "model": "proj_orbit",
+ "tags": [
+  "Spell"
+ ],
+ "description": "The orb of the Herald's Orbit."
+}

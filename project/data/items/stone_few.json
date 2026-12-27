@@ -1,0 +1,22 @@
+{
+ "id": "stone_few",
+ "name": "Stone of the Few",
+ "icon": "🪨",
+ "kind": "mapstone",
+ "size": [
+  1,
+  1
+ ],
+ "model": "item_stone_few",
+ "mapStone": {
+  "few": 0.5,
+  "foeHp": 1.2,
+  "gem": 0.001,
+  "most": 2,
+  "color": "#ff9fd0"
+ },
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "description": "Only half as many monsters come with every wave, but each has 120% more health (bosses and enchanted monsters always come, and bosses are no tougher). Every monster has a 0.1% chance of an extra random gem. At most two of these work at once: a quarter of the monsters, with 240% more health."
+}

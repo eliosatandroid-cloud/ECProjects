@@ -18,6 +18,8 @@ import { prestigeFxMethods, GROUNDS, SHEER_SHOT } from './prestigefx.js';
 import { mercFxMethods } from './mercfx.js';
 import { foeFxMethods } from './foefx.js';
 import { krakenFxMethods } from './krakenfx.js';
+import { uniqueFxMethods } from './uniquefx.js';
+import { mapMethods } from './worldterrain.js';
 import { cartFxMethods } from './cartfx.js';
 import { cannonFxMethods } from './cannonfx.js';
 import { stormMethods } from './storm.js';
@@ -154,7 +156,7 @@ export class Scene {
   /* ------------------------------------------------------------ world setup */
 
   setWorld(w) {
-    this.world = w;
+    this.world = w; if (!w.region.worldMap) this.mapCam = null; // (v81)
     this.setLight(w);
     this.enemyViews.clear(); this.towerViews.clear();
     this.rings = []; this.sectors = []; this.floaters = []; this.lines = []; this.teles = []; this.waves = []; this.falls = []; this.zaps = []; this.chevrons = []; this.quakes = []; this.odT = new Map(); this.parts.n = 0; this.puffs = []; this.fx.clear(); this.iceSpikes = []; this.silks = []; this.myBuffs = new Map();
@@ -308,7 +310,7 @@ export class Scene {
 
   /** Sparks from burning things in the hands (a torch). */
   heldSparks(model, dt) {
-    for (const k of ['offHand', 'mainHand']) for (const n of (model.sockets && model.sockets[k] && model.sockets[k].children) || []) for (const e of n.sparks || []) if (Math.random() < dt * (e.rate || 6)) {
+    for (const k of ['offHand', 'mainHand', 'quiver']) for (const n of (model.sockets && model.sockets[k] && model.sockets[k].children) || []) for (const e of n.sparks || []) if (e.smoke) this.itemSmoke(n.world, e, dt); else if (k !== 'quiver' && Math.random() < dt * (e.rate || 6)) {
       const p = mat4.transform(n.world, ...e.offset), q = e.spread || 0.1; this.emit(p[0] + (Math.random() - 0.5) * q, p[1] - this.gy(p[0], p[2]), p[2] + (Math.random() - 0.5) * q, 0, e.rise || 1, 0, e.life || 0.5, e.size || 0.1, hexToRgb(e.color || '#ffa63d'), 0);
     }
   }
@@ -345,6 +347,7 @@ export class Scene {
   }
 
   buildGround(w) {
+    if (w.region.worldMap) return this.buildWorldMap(w, Mesh, noise); // v81
     const R = w.region, g = R.ground || {};
     const CH = 16, hh0 = w.half + 44, n = Math.ceil((hh0 * 2) / CH);
     this.chunkGrid = { lo: -hh0, size: CH, n };
@@ -503,9 +506,12 @@ export class Scene {
     let k = this.kits.get(modelId);
     if (k) return k;
     const spec = this.lib.resolve(modelId) || { parts: [] };
-    const turret = (spec.parts || []).find((p) => p.socket === 'turret');
+    let turret = (spec.parts || []).find((p) => p.socket === 'turret');
     const rest = { ...spec, parts: (spec.parts || []).filter((p) => p !== turret), emitters: undefined };
-    k = { base: rest.parts.length ? this.lib.bake([{ ref: rest, matrix: mat4.create(), jitter: 0 }]) : null, turretSpec: turret ? { id: modelId + ':turret', merge: !/"(texture|anim|socket|alpha)"/.test(JSON.stringify({ ...turret, socket: undefined })), parts: [{ ...turret, socket: undefined }] } : null };
+    // v80: the arm of a catapult moves by itself, and so does the stone in it
+    const arm = turret && (turret.children || []).find((p) => p.name === 'arm'), load = arm && (arm.children || []).find((p) => p.name === 'load'); const alone = (id, q) => ({ id: modelId + id, merge: !/"(texture|anim|alpha)"/.test(JSON.stringify(q)), parts: [q] }), at0 = arm && { pos: turret.pos || [0, 0, 0], arm: arm.pos || [0, 0, 0], rot: ((arm.rot || [0, 0, 0])[2] * Math.PI) / 180 };
+    const armSpec = arm && alone(':arm', { ...arm, pos: [0, 0, 0], rot: [0, 0, 0], children: arm.children.filter((q) => q !== load) }), loadSpec = load && alone(':load', load), whole = turret; if (arm) turret = { ...turret, children: turret.children.filter((q) => q !== arm) };
+    k = { rest: whole === turret ? null : { at0, armSpec, loadSpec }, base: rest.parts.length ? this.lib.bake([{ ref: rest, matrix: mat4.create(), jitter: 0 }]) : null, turretSpec: turret ? { id: modelId + ':turret', merge: !/"(texture|anim|socket|alpha)"/.test(JSON.stringify({ ...turret, socket: undefined })), parts: [{ ...turret, socket: undefined }] } : null };
     this.kits.set(modelId, k);
     return k;
   }
@@ -623,7 +629,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e) || this.cannonEvent(e) || this.krakenEvent(e)) continue; // v49, v58, v62, v63
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e) || this.cannonEvent(e) || this.krakenEvent(e) || this.uniqueEvent(e)) continue; // v49, v58, v62, v63
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -694,7 +700,7 @@ export class Scene {
         case 'upgrade': case 'special': { const col = e.k === 'special' ? [0.3, 0.95, 0.85] : [1, 0.85, 0.3]; this.rings.push({ x: e.x, z: e.z, r0: 0.4, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.9, solid: true }); this.burst(e.x, 2.4, e.z, col, 14, 2, 0.8, 0.15, 1); Sfx.play('levelup', { x: e.x, z: e.z, vol: 0.5 }); break; }
         case 'shot': {
           const v = this.towerViews.get(e.id);
-          if (v) v.recoil = 1;
+          if (v) { v.recoil = 1; v.threw = this.time; }
           Sfx.play(e.sound || 'bow', { x: e.x, z: e.z, vol: 0.4 });
           break;
         }
@@ -940,7 +946,7 @@ export class Scene {
     keepIf(this.rings, (q) => q.t < q.dur);
     for (const q of this.teles) { q.t += dt; const v = this.enemyViews.get(q.id); if (v) { q.x = v.x; q.z = v.z; } }
     keepIf(this.teles, (q) => q.t < q.dur);
-    for (const f of this.falls) { f.t += dt; if (f.t >= f.dur && !f.landed) { f.landed = true; if (f.up) continue; const ice = f.model === 'proj_hailstone'; this.burst(f.x, 0.2, f.z, f.color, ice ? 9 : 4, ice ? 3.4 : 2, ice ? 0.4 : 0.3, ice ? 0.15 : 0.12); if (ice && Math.random() < 0.5) this.gust('breath', f.x, f.z, { r1: 0.9, dur: 0.4, color: f.color, a: 0.7 }); if (f.dust) this.puff(f.x, 0.1, f.z, { vy: 0.4, r0: 0.05, r1: 0.16, dur: 0.45, c0: [0.92, 0.88, 0.78], c1: [0.7, 0.64, 0.52], from: 0.2 }); } }
+    for (const f of this.falls) { f.t += dt; if (f.t >= f.dur && !f.landed) { f.landed = true; if (f.up) continue; const ice = f.model === 'proj_hailstone'; this.burst(f.x, 0.2, f.z, f.color, ice ? 9 : 4, ice ? 3.4 : 2, ice ? 0.4 : 0.3, ice ? 0.15 : 0.12); if (ice && Math.random() < 0.5) this.gust('breath', f.x, f.z, { r1: 0.9, dur: 0.4, color: f.color, a: 0.7 }); if (f.model === 'proj_fire_arrow') this.puff(f.x, 0.25, f.z, { vy: 1.1, r0: 0.16, r1: 0.42, dur: 0.5, c0: [1, 0.72, 0.2], c1: [0.85, 0.25, 0.08], from: 0.15 }); if (f.dust) this.puff(f.x, 0.1, f.z, { vy: 0.4, r0: 0.05, r1: 0.16, dur: 0.45, c0: [0.92, 0.88, 0.78], c1: [0.7, 0.64, 0.52], from: 0.2 }); } }
     keepIf(this.falls, (f) => f.t < f.dur + 0.4);
     for (const f of this.floaters) f.age += dt;
     keepIf(this.floaters, (f) => f.age < f.life);
@@ -952,6 +958,7 @@ export class Scene {
     this.syncViews(dt);
 
     if (this.photo) { const F = this.photo; this.r.tilt = F.tilt; this.r.yaw = F.yaw; this.r.camY = F.y; this.r.setCamera(F.x, F.z, F.zoom); this.lights.update(dt); this.render(dt); this.drawOverlay(); this.r.yaw = this.yawTarget; return; } // v57
+    if (this.mapCam) { const F = this.mapCam, y = this.r.yaw; this.mapLife(dt); this.r.tilt = F.tilt; this.r.yaw = 0; this.r.camY = 0; this.cam.x = F.x; this.cam.z = F.z; this.r.setCamera(F.x, F.z, F.zoom); this.lights.update(dt); this.render(dt); this.drawOverlay(); this.r.yaw = y; return; } // v81: the world map
     // camera: follow the hero, turn smoothly
     const k = 1 - Math.exp(-dt * 6);
     // building: slide the view so the hero sits in the middle of the free space left of the build panel
@@ -1048,7 +1055,7 @@ export class Scene {
     // towers
     for (const t of w.towers.values()) {
       let v = this.towerViews.get(t.id);
-      if (!v) { const k = this.towerKit(t.def.model); v = { id: t.id, kit: k, turret: k.turretSpec ? this.lib.build(k.turretSpec) : null, flash: 0, recoil: 0, aim: t.aim, built: 0 }; this.towerViews.set(t.id, v); this.clearSpot(t.x, t.z); }
+      if (!v) { const k = this.towerKit(t.def.model); v = { id: t.id, kit: k, turret: k.turretSpec ? this.lib.build(k.turretSpec) : null, arm: k.rest ? this.lib.build(k.rest.armSpec) : null, load: k.rest && k.rest.loadSpec ? this.lib.build(k.rest.loadSpec) : null, t, flash: 0, recoil: 0, aim: t.aim, built: 0 }; this.towerViews.set(t.id, v); this.clearSpot(t.x, t.z); }
       v.t = t; v.flash = Math.max(0, v.flash - dt); if (v.jamT > this.time && Math.random() < dt * 12) { const a = Math.random() * TAU; this.emit(t.x + Math.cos(a) * 0.8, 0.8 + Math.random() * 1.8, t.z + Math.sin(a) * 0.8, 0, -0.4, 0, 0.5, 0.15, v.jamC, 0); } // v39: jammed
       if (t.evo > 0 && Math.random() < dt * Math.min(6, 0.8 + t.evo * 0.35)) { // evolved towers sparkle in their colour
         const c = v.evoCol || (v.evoCol = hexToRgb(t.def.color || '#ffd36b')), a = Math.random() * TAU;
@@ -1258,9 +1265,14 @@ export class Scene {
       if (v.kit.base) statics.push({ geo: v.kit.base, m: tm, flash: ef }); if (!v.t.def.hidden) statics.push({ geo: this.ownMark(v.t), m: tm, flash: null });
       if (v.turret && !this.topless(v)) {
         const tur = v.turret.root.children[0];
+        if (tur && v.t.def.kick) { const b = v.pos0 || (v.pos0 = tur.pos.slice()), q = this.time - (v.threw ?? -99), k = q < 0.5 ? v.t.def.kick * Math.min(1, q * 25) * (1 - q / 0.5) ** 2 : 0; tur.pos[0] = b[0] - Math.cos(v.aim) * k; tur.pos[2] = b[2] - Math.sin(v.aim) * k; } // v80: a ballista kicks back
         if (tur) tur.rot[1] = v.t.def.attack && v.t.def.attack.type !== 'field' ? -v.aim : v.t.def.prestige && v.t.def.attack ? this.time * 0.5 : 0; // (v63: what does not aim turns slowly)
         updateWorld(v.turret.root, tm);
         actors.push({ root: v.turret.root, flash: ef, glow: eg * 1.5 });
+        if (v.arm) { // v80: a catapult throws
+          const A = v.kit.rest.at0, [q, full] = this.armSwing(v), am = this._am || (this._am = mat4.create()), a2 = this._am2 || (this._am2 = mat4.create()), a3 = this._am3 || (this._am3 = mat4.create()), yaw = tur ? tur.rot[1] : 0;
+          mat4.compose(am, A.pos[0], A.pos[1], A.pos[2], 0, yaw, 0, 1, 1, 1); mat4.compose(a2, A.arm[0], A.arm[1], A.arm[2], 0, 0, A.rot + q, 1, 1, 1); mat4.multiply(a3, am, a2); mat4.multiply(am, tm, a3); updateWorld(v.arm.root, am); actors.push({ root: v.arm.root, flash: ef, glow: eg * 1.5 }); if (full && v.load) { updateWorld(v.load.root, am); actors.push({ root: v.load.root, flash: ef, glow: eg * 1.5 }); }
+        }
       }
     }
     for (const P of w.players.values()) {
@@ -1294,7 +1306,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); this.cannonActors(actors); this.krakenActors(actors); // v49, v62, v63, v70
+    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); this.cannonActors(actors); this.krakenActors(actors); this.uniqueActors(actors); this.orbActors(actors); // v49, v62, v63, v70
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1351,6 +1363,7 @@ export class Scene {
       if (f.t > f.dur || f.t < 0) continue;
       const im = this.model(f.model || 'proj_arrow'), k = f.t / f.dur;
       if (f.up) { const dx = f.tx - f.x, dz = f.tz - f.z; mat4.compose(m, f.x + dx * k, 1.3 + 8 * k + this.gy(f.x, f.z), f.z + dz * k, 0, -Math.atan2(dz, dx), Math.atan2(8, Math.hypot(dx, dz)), 1, 1, 1); } else mat4.compose(m, f.x, 6 * (1 - k) + 0.3 + this.gy(f.x, f.z), f.z, 0, f.x * 7, -Math.PI / 2, 1, 1, 1); // (v54: up: the volley leaves the bow)
+      if (f.model === 'proj_fire_arrow' && !f.up && this.dt > 0 && Math.random() < this.dt * 70 * this.gfx.particles) this.emit(f.x, 6 * (1 - k) + 0.7 + this.gy(f.x, f.z), f.z, (Math.random() - 0.5) * 0.6, 1, (Math.random() - 0.5) * 0.6, 0.4, 0.26, Math.random() < 0.5 ? [1, 0.55, 0.12] : [1, 0.8, 0.25], 0); // (v81: burning arrows trail flames)
       updateWorld(im.root, m);
       this.drawTree(im.root, false);
     }
@@ -1488,7 +1501,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
-    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); this.drawCannons(m); this.drawKraken(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
+    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); this.drawCannons(m); this.drawKraken(m); this.drawUniques(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1632,7 +1645,7 @@ export class Scene {
   drawOverlay() {
     const ctx = this.ctx, r = this.r, w = this.world, h = w.hero;
     ctx.clearRect(0, 0, r.cssW, r.cssH);
-    if (this.menu || this.photo) return; // the menus (and a photo) show the map without bars and numbers
+    if (this.menu || this.photo || this.mapCam) return; // the menus (and a photo) show the map without bars and numbers
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     const font = (px, wt = 700) => `${wt} ${px}px ${this.signs || ''}system-ui, "Segoe UI", sans-serif`;
     // monsters
@@ -1745,4 +1758,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, krakenFxMethods, cartFxMethods, cannonFxMethods, stormMethods, shipViewMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, krakenFxMethods, uniqueFxMethods, mapMethods, cartFxMethods, cannonFxMethods, stormMethods, shipViewMethods);

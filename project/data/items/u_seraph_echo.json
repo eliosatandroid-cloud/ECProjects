@@ -1,0 +1,89 @@
+{
+ "id": "u_seraph_echo",
+ "name": "Seraph's Echo",
+ "icon": "✝",
+ "kind": "cross",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_seraph_echo",
+ "grip": {
+  "pos": [
+   -0.2,
+   -0.06,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   -90
+  ]
+ },
+ "attack": "holy_smite",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.2
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "less",
+   "value": 0.32
+  },
+  {
+   "stat": "attackRange",
+   "mode": "mult",
+   "value": 0.12
+  },
+  {
+   "stat": "attackArc",
+   "mode": "add",
+   "value": 20
+  },
+  {
+   "stat": "gainPhysicalArcane",
+   "mode": "add",
+   "value": 0.2
+  },
+  {
+   "stat": "spellDamage",
+   "mode": "add",
+   "value": 0.1
+  },
+  {
+   "stat": "maxMana",
+   "mode": "add",
+   "value": 15
+  },
+  {
+   "stat": "blockBeam",
+   "mode": "add",
+   "value": 26
+  }
+ ],
+ "description": "A heavy cross of clear light, framed in black steel. The beam is a spell, 9 m long; bonuses to spell area make it longer, never wider. Block has to be learned.",
+ "minDropLevel": 12,
+ "blows": [
+  {
+   "kind": "chop",
+   "anim": "cross_chop",
+   "time": 0.98,
+   "at": 0.57,
+   "arc": 70,
+   "range": 1.1,
+   "damage": 1.25
+  },
+  {
+   "kind": "sweep",
+   "anim": "cross_sweep",
+   "time": 0.95,
+   "at": 0.52,
+   "arc": 150,
+   "kb": 1.35
+  }
+ ]
+}

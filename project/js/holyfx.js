@@ -191,7 +191,7 @@ export const holyFxMethods = {
       }
       if (C.fly) { const h = this.world.players.get(pid).hero, a = Math.atan2(h.z - C.z, h.x - C.x); mat4.compose(m, C.x, y + 1.35 + (this.gy(h.x, h.z) - y) * 0.5, C.z, 0, -a, -Math.PI / 2 - 0.15 + Math.sin(C.spin) * 0.12, 1, 1, 1); root.rot[1] = C.spin; root.pos[1] = -0.75; } // it flies head first, turning about its long beam
       else { root.rot[1] = 0; root.pos[1] = 0; mat4.compose(m, C.x, y + 0.2 + (1 - sink) * 0.8, C.z, 0.06, -C.face, -0.05, 1, 1, 1); }
-      updateWorld(root, m); const g = C.glow * 0.22; actors.push({ root, flash: g > 0.01 ? [g, g * 0.9, g * 0.55] : null, glow: 0 });
+      updateWorld(root, m); this.modelSmoke(C.model, this.dt || 0); const g = C.glow * 0.22; actors.push({ root, flash: g > 0.01 ? [g, g * 0.9, g * 0.55] : null, glow: 0 });
     }
   },
 };

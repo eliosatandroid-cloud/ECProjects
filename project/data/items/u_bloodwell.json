@@ -1,0 +1,50 @@
+{
+ "id": "u_bloodwell",
+ "name": "The Bloodwell",
+ "icon": "🪄",
+ "kind": "staff",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_bloodwell",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "attack": "magic_bolt",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.15
+  },
+  {
+   "stat": "maxMana",
+   "mode": "add",
+   "value": 25
+  },
+  {
+   "stat": "manaRegen",
+   "mode": "add",
+   "value": 0.8
+  },
+  {
+   "stat": "manaToHp",
+   "mode": "add",
+   "value": 1
+  }
+ ],
+ "description": "A well of blood that is never full. It draws up to 10 mana a second.",
+ "minDropLevel": 12
+}

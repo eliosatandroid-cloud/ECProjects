@@ -1,0 +1,70 @@
+{
+ "id": "u_storm_verdict",
+ "name": "Verdict of the Storm",
+ "icon": "🔨",
+ "kind": "hammer",
+ "slot": "mainHand",
+ "twoHanded": true,
+ "model": "item_u_storm_verdict",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   -90
+  ]
+ },
+ "attack": "hammer_blow",
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "attackDamage",
+   "mode": "mult",
+   "value": 0.4
+  },
+  {
+   "stat": "attackRange",
+   "mode": "add",
+   "value": 0.48
+  },
+  {
+   "stat": "attackArc",
+   "mode": "add",
+   "value": 45
+  },
+  {
+   "stat": "attackSpeed",
+   "mode": "mult",
+   "value": -0.18
+  },
+  {
+   "stat": "manaCost",
+   "mode": "mult",
+   "value": 0.15
+  },
+  {
+   "stat": "gainPhysicalSeismic",
+   "mode": "add",
+   "value": 0.2
+  },
+  {
+   "stat": "critChance",
+   "mode": "add",
+   "value": 0.06
+  },
+  {
+   "stat": "critBolt",
+   "mode": "add",
+   "value": 48
+  }
+ ],
+ "description": "A great maul with a thunderhead inside. The bolt also hits everything within 1.6 m; whatever helps your attacks or your spells helps it.",
+ "minDropLevel": 12
+}

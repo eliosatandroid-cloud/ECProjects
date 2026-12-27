@@ -1,0 +1,44 @@
+{
+ "id": "u_frostwake",
+ "name": "Frostwake Treads",
+ "icon": "🥾",
+ "kind": "feet",
+ "slot": "feet",
+ "twoHanded": false,
+ "model": "item_u_frostwake",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "armour",
+   "mode": "add",
+   "value": 8
+  },
+  {
+   "stat": "moveSpeed",
+   "mode": "mult",
+   "value": 0.08
+  },
+  {
+   "stat": "frostWake",
+   "mode": "add",
+   "value": 2.5
+  }
+ ],
+ "description": "Ice grows where these boots have been: monsters on it are 45% slower. A dodge that stays on the spot freezes a wide circle.",
+ "minDropLevel": 12
+}

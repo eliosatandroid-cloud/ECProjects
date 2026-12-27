@@ -1,0 +1,19 @@
+{
+ "id": "u_fifth",
+ "name": "Fifth Blow",
+ "icon": "art/icons/set/star.svg",
+ "type": "unique",
+ "damageType": "seismic",
+ "color": "#ffb14a",
+ "cooldown": 0,
+ "mana": 0,
+ "critChance": 0.05,
+ "school": "attack",
+ "radius": 2.4,
+ "knockback": 0.6,
+ "tags": [
+  "Attack",
+  "Area"
+ ],
+ "description": "The quake of the Gauntlets of the Fifth Blow."
+}

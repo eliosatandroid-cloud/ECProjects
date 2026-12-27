@@ -11,10 +11,10 @@ export const perkMethods = {
 
   /* ---- Mage: a spell before it is ready, for more mana */
   /** The full recharge of an active skill. */
-  skillRecharge(P, sk) { return sk.cooldown * (P.stats.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd); }, // (heroUse: the same, and Beast Rage)
+  skillRecharge(P, sk) { return sk.cooldown * this.bowPace(P, sk) * (P.stats.cooldown || 1) * factor(this.skillMod(P, sk, 'cooldown') + mastery(P.stats, sk).cd); }, // (heroUse: the same, and Beast Rage)
   /** What this skill costs right now: null when it cannot be used yet. A spell half recharged costs half as much again, one just used twice as much. */
   castCost(P, sk) {
-    const cost = this.skillCost(P, sk), left = P.hero.cd[sk.id] || 0; if (!(left > 0)) return cost;
+    const cost = this.skillCost(P, sk), left = P.hero.cd[sk.id] || 0; if (!(left > 0) || P.stats.hpCast > 0) return cost; // (v80: The Blood Debt: the rest is paid in health, see castHp)
     const over = this.bonusOf(P).overcast; if (!over || schoolOf(sk) !== 'spell') return null;
     return cost * (1 + over * Math.min(1, left / Math.max(0.1, this.skillRecharge(P, sk))));
   },

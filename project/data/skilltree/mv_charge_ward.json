@@ -1,0 +1,37 @@
+{
+  "id": "mv_charge_ward",
+  "branch": "shield_charge",
+  "name": "Rampart",
+  "icon": "art/icons/set/shield.svg",
+  "pos": [
+    1,
+    4
+  ],
+  "cost": {
+    "gem": "diamond",
+    "base": 4,
+    "growth": 1.35
+  },
+  "effects": [
+    {
+      "stat": "skill_shield_charge_ward",
+      "mode": "add",
+      "perPoint": 1
+    },
+    {
+      "stat": "skill_shield_charge_mana",
+      "mode": "add",
+      "perPoint": 0.05
+    }
+  ],
+  "description": "Opens at 20 points in the Shield Charge tree. After the charge white shields turn round you for 5 seconds: every hit does 6 less damage (never more than nine tenths of it). Each further point: 2 less damage and 0.25 seconds longer. Each point: the dodge costs +5% mana.",
+  "requires": [
+    "mv_charge_master"
+  ],
+  "gateBranch": 20,
+  "tab": "active",
+  "classes": [
+    "warrior"
+  ],
+  "movement": true
+}

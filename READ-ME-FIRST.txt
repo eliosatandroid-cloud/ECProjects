@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v79
+Heroes, Towers, Monsters (HTM) v81
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -491,3 +491,28 @@ New in v79, Shadow of the Deep:
   Mana comes back equally fast at every level in battle: "hero" > "perLevel" > "manaRegen" in project/data/game.json (it was 0.04).
   The torch takes 1 x 2 squares: "size" in project/data/items/torch.json.
   After a change: node tools/build.js. Both co-op players need the same version.
+
+New in v80, Unique Items:
+  Fifteen unique items: project/data/items/u_*.json. A boss drops one with 5%, an enchanted monster with 1%: "itemDrops" > "unique" in project/data/game.json.
+  What each power does: top of project/js/uniques.js. What the wizard adds for each level: "items" > "boost" in project/data/game.json. The spells they set off: project/data/skills/u_*.json.
+  Shopkeeper > Unique: all of them for 1 gold, only while the test setting is on.
+  Mystic stones: project/data/items/stone_few.json and stone_storm.json; the rules: project/js/mapstones.js.
+  Warrior, after Shield Charge: mv_charge_quake, mv_charge_ward and mv_charge_lure in project/data/skilltree/.
+  Nun: Grace Descending can be switched off on its card in the skill tree.
+  Catapult arms: "name": "arm" and "load" in a tower's model make it throw; "kick" in a tower's file is how far it kicks back.
+  After a change: node tools/build.js. Both co-op players need the same version.
+
+New in v80.1:
+  Seraph's Echo, the unique heavy cross, has a new shape: a disc with an open circle where its arms meet, a see-through body, a frame and ornaments of black steel. project/data/models/item_u_seraph_echo.json, written by project/tools/gen_uniques.py.
+  Pictures of items show see-through parts as see-through. Both co-op players need the same version.
+
+New in v80.2:
+  Seraph's Echo: slimmer arms, a smaller disc, white smoke out of the open circle. The smoke: "emitters" with "smoke": true in the item's model; itemSmoke in project/js/uniquefx.js. It does not show with Effects: Basic, Particles: Few or the Classic graphics.
+  Both co-op players need the same version.
+
+New in v81:
+  Three unique items that only one boss each carries: The Queen's Ember (Bandit Queen), The Herald's Orbit (Void Herald), The King's Reprisal (Black King). When that boss drops a unique item, it is its own one in 33% of cases: "itemDrops" > "unique" > "special" in project/data/game.json; "dropBoss" in the item's file names the boss.
+  Their spells: project/data/skills/u_ember_rain.json, u_orbit.json, u_reprisal.json (arrows, circle, pause between two rains). What the wizard adds: "items" > "boost" in game.json.
+  The world map is real terrain: project/js/worldterrain.js (tables at the top: ground, hills, rivers, buildings, woods, smoke). The names, roads and missions on it still come from "map" in project/data/regions/*.json. js/worldmap.js and js/worldmap2.js are gone; if you copy the files over an older project, delete these two.
+  Phones held sideways: the rows under the map take less room.
+  Both co-op players need the same version.

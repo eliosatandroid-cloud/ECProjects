@@ -9,6 +9,7 @@ import { UI } from './ui.js';
 import { PhotoMode } from './photo.js';
 import { gearSig } from './gear.js';
 import { Preview, ItemIcons } from './preview.js';
+import { MAP, mapRegion } from './worldterrain.js';
 import { ItemSpin } from './spin.js';
 import { Minimap } from './minimap.js';
 import { Gamepads } from './gamepad.js';
@@ -116,13 +117,26 @@ class Game {
 
   /** The menus show the chosen region slowly turning in the background. */
   previewRegion(id, night = false) {
-    if (this.state !== 'menu') return;
+    if (this.state !== 'menu') return; if (this.scene.mapCam) { Music.play((this.data.regions[id] || {}).music || null); return; } // (v81: the world map is the picture)
     this.world = new World(this.data, this.profile, { regionId: id, difficulty: 1, classId: this.profile.classId, remote: true, night });
     this.scene.setWorld(this.world);
     this.scene.menu = true;
     this.scene.zoom = 13;
     const r = this.data.regions[id];
     Music.play(r.music || null);
+  }
+
+  /** v81: the world map: a terrain of its own, drawn behind the map screen (js/worldterrain.js). act: 1, 2... */
+  openMap(act) {
+    const D = this.data, sc = this.scene; if (sc.mapCam && sc.world && sc.world.region.worldMap === act) return; const acts = D.game.acts || [], of = (r) => Math.max(0, acts.findIndex((a) => a.id === r.act)) + 1;
+    const L = Object.values(D.regions).filter((r) => r.map && !r.village && of(r) === act), spot = (r) => [r.map.x, r.map.y * 0.625], home = act === 1 && D.regions.village; const nodes = L.map(spot), roads = []; if (home && home.map) nodes.push(spot(home));
+    for (const r of L) { const id = r.linkFrom || (r.unlock && r.unlock.region), from = id ? D.regions[id] : r.campaign === 1 ? home : null; if (from && from.map) roads.push([...spot(from), ...spot(r)]); }
+    const w = new World({ ...D, regions: { ...D.regions, world_map: { ...mapRegion(D, act), nodes, roads } } }, this.profile, { regionId: 'world_map', difficulty: 1, classId: this.profile.classId, remote: true }); w.hero.x = w.hero.z = 9999; this.mapWorld = w; sc.mapCam = MAP.cam({ x: 0, y: 0, w: 60 }, { left: 0, top: 0, width: 600 }, 800, 400); sc.setWorld(w);
+  }
+  /** Back from the map: the village (or the picture behind the title) again. */
+  closeMap(screen) {
+    const sc = this.scene; if (!sc.mapCam) return; sc.mapCam = null; this.mapWorld = null;
+    if (this.state !== 'menu') { if (this.world) { sc.setWorld(this.world); this.pace.poke(); } } else if (screen) this.previewRegion((this.profile.last || {}).region || Object.keys(this.data.regions)[0], this.ui.nightOn());
   }
 
   /* ------------------------------------------------------------ the village (v13) */
@@ -501,11 +515,12 @@ class Game {
 
   loop(now) {
     requestAnimationFrame((t) => this.loop(t));
-    const cap = this.pace.limit(this.profile.settings, this.state === 'menu'); if (!this.pace.due(now, this.last, cap)) return; const t0 = performance.now();
+    const map = this.scene.mapCam && this.ui.screen === 'regions', cap = this.pace.limit(this.profile.settings, map ? now - (this.ui.mapMoved || 0) > 500 : this.state === 'menu'); if (!this.pace.due(now, this.last, cap)) return; const t0 = performance.now();
     let dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (this.pads) try { this.pads.poll(dt); } catch (err) { if (!this.padErr) { this.padErr = 1; console.warn("pad", err); } }
     const sc = this.scene;
+    if (map) { this.ui.syncMap(); sc.frame(dt); return; } // v81
     if (this.state === 'menu') {
       sc.r.yaw += dt * 0.05; sc.yawTarget = sc.r.yaw;
       sc.frame(dt);
@@ -571,7 +586,8 @@ class Game {
         const D = this.data, T = (D.game.damageTypes || {})[e.ench] || {}, m = D.materials[T.gem], def = D.monsters[e.type];
         this.ui.toast($t('{0} {1}-enchanted {2}!', iconText(T.icon), T.name || e.ench, def ? def.name : $t('monster')), $t('It hits with {0} and resists it. Drops {1}.', (T.name || e.ench).toLowerCase(), m ? m.name : $t('a gem')), 3);
       }
-      if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`${$t('Item found: {0}', it ? `${iconText(it.icon)} ${it.name}` : e.item)}`, $t('It goes into your bag when the run ends'), 3); Sfx.play('levelup', { vol: 0.5 }); }
+      if (e.k === 'itemDrop' && e.unique && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast($t('✨ Unique item: {0}!', it ? it.name : e.item), $t('It goes into your bag when the run ends'), 5); Sfx.play('levelup', { vol: 0.9 }); }
+      else if (e.k === 'itemDrop' && e.pid === w.me) { const it = this.data.items[e.item]; this.ui.toast(`${$t('Item found: {0}', it ? `${iconText(it.icon)} ${it.name}` : e.item)}`, $t('It goes into your bag when the run ends'), 3); Sfx.play('levelup', { vol: 0.5 }); }
       if (e.k === 'waveGem' && e.pid === w.me) { const m = this.data.materials[e.mat]; this.ui.toast($t('Wave {0} cleared: +1 {1}', e.wave, m ? m.name : e.mat), $t('You found a precious gem from your enemies!'), 2.8); }
       if (e.k === 'lvPick' && e.pid === w.me) {
         const P = this.profile; P.levelUpPicks = P.levelUpPicks || {};

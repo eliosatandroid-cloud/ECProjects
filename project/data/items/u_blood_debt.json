@@ -1,0 +1,39 @@
+{
+ "id": "u_blood_debt",
+ "name": "The Blood Debt",
+ "icon": "💍",
+ "kind": "ring",
+ "slot": "ring",
+ "twoHanded": false,
+ "model": "item_u_blood_debt",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "hpCast",
+   "mode": "add",
+   "value": 1
+  },
+  {
+   "stat": "maxHp",
+   "mode": "add",
+   "value": 15
+  }
+ ],
+ "description": "An hourglass of blood, set in black iron. A 50 mana skill that is half recharged takes 25 health. It never takes your last health. A Mage pays this price instead of casting early for extra mana.",
+ "minDropLevel": 12
+}

@@ -1,0 +1,40 @@
+{
+ "id": "u_heralds_orbit",
+ "name": "The Herald's Orbit",
+ "icon": "💍",
+ "kind": "ring",
+ "slot": "ring",
+ "twoHanded": false,
+ "model": "item_u_heralds_orbit",
+ "grip": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "rot": [
+   0,
+   0,
+   0
+  ]
+ },
+ "unique": true,
+ "noDrop": true,
+ "dropWeight": 0,
+ "noShop": true,
+ "stats": [
+  {
+   "stat": "orbDamage",
+   "mode": "add",
+   "value": 12
+  },
+  {
+   "stat": "maxMana",
+   "mode": "add",
+   "value": 20
+  }
+ ],
+ "description": "A piece of the Void Herald's halo. The orb costs no mana and hits the same enemy about once a second. A second ring of this kind adds no second orb.",
+ "minDropLevel": 12,
+ "dropBoss": "void_herald"
+}

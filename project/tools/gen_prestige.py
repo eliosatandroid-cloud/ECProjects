@@ -27,7 +27,7 @@ DRR = ('damage', 'range', 'rate')
 tower('siege_ballista', 'Siege Ballista', ('arrow', 'rock'), 460, 800, 'spear', '#e8c98a', 'One giant bolt pins the biggest monster in range to the ground, goes on through everything behind it, and shakes the ground where it stops.',
     shoots('projectile', 'siege', 'physical', 240, .3, 10, '#ffe9a8', 'bow', {'hold': 2, 'land': .6, 'r': 2.4}, pick='big', turnSpeed=110), DRR,
     [sp('barbs', 'Barbed Head', 'hook', 'The pinned monster is held 0.3 s longer per rank.', p_hold=.3), sp('groundbreaker', 'Groundbreaker', 'quake', 'The last blow into the ground is 25% stronger and reaches 10% further per rank.', m_land=.25, m_r=.1)],
-    [('Holds the biggest', 'hold', 's'), ('Shock at the end', 'land', '%')])
+    [('Holds the biggest', 'hold', 's'), ('Shock at the end', 'land', '%')], kick=.24)
 tower('artillery', 'Artillery Tower', ('arrow', 'fire'), 500, 700, 'arrows', '#ffa04a', 'Sends volleys of burning arrows high into the air. They rain down over a wide spot in five waves. It cannot hit what stands close to it.',
     shoots('lob', 'artillery', 'fire', 26, .28, 10, '#ff9a3d', 'bow', {'waves': 5, 'r': 2.3}, also=[AL('physical', .35)], minRange=2.6, turnSpeed=140), DRR,
     [sp('salvo', 'Longer Salvo', 'arrows', '+0.5 waves of arrows per rank (half a wave: every other time one more).', p_waves=.5), sp('barrage', 'Wide Barrage', 'area', 'The arrows fall over a 12% wider spot per rank.', m_r=.12)],
@@ -54,7 +54,7 @@ tower('falconers_lodge', "Falconer's Lodge", ('arrow', 'healer'), 560, 700, 'bir
     [('Finishes off below', 'low', '%'), ('Gold it brings', 'more', '+%')])
 tower('ramshot', 'Ramshot Tower', ('arrow', 'wall'), 340, 1500, 'fist', '#d8b27a', 'A squat, strong keep that is hard to break. Its thick arrows throw back whoever they hit.',
     shoots('projectile', 'ram', 'physical', 42, .8, 7, '#ffe2b0', 'swing_heavy', {'push': 1.1}, turnSpeed=220), ('damage', 'rate', 'hp'),
-    [sp('heavy_shafts', 'Heavy Shafts', 'hammer', 'Monsters are thrown 12% further per rank.', m_push=.12), sp('oak', 'Oak and Iron', 'shield', '+4% resistance to every damage type per rank (resistances stop at 90%).', cost=2, resistAll=.04)])
+    [sp('heavy_shafts', 'Heavy Shafts', 'hammer', 'Monsters are thrown 12% further per rank.', m_push=.12), sp('oak', 'Oak and Iron', 'shield', '+4% resistance to every damage type per rank (resistances stop at 90%).', cost=2, resistAll=.04)], kick=.24)
 
 # ------------------------------------------------------------------ Seismic Tower and ...
 tower('cinder_gate', 'Cinder Gate', ('rock', 'fire'), 560, 800, 'volcano', '#ff8a3c', 'The tower opens and lets a ball of fire roll out. It rolls over everyone in its way and leaves a burning trail.',
