@@ -308,6 +308,7 @@
   ]
  },
  "gateModel": "gate_longboat",
+ "gateBroken": "ship_breach",
  "gateName": [
   "boarding ladder",
   "boarding ladders"

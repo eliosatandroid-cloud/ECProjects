@@ -1,0 +1,11 @@
+{
+  "id": "proj_ink",
+  "note": "v79: a blob of the Kraken's ink.",
+  "parts": [
+    {"shape":"sphere","pos":[0,0,0],"radius":0.36,"detail":10,"glow":0.1,"color":"#0f4a26"},
+    {"shape":"sphere","pos":[0.2,0.16,0.1],"radius":0.2,"detail":8,"glow":0.25,"color":"#1f7a3a"},
+    {"shape":"sphere","pos":[-0.24,0.05,-0.12],"radius":0.24,"detail":8,"color":"#0c3a1e"},
+    {"shape":"sphere","pos":[0.05,-0.22,0.16],"radius":0.14,"detail":7,"glow":0.3,"color":"#2f9a4a"},
+    {"shape":"sphere","pos":[-0.46,0.1,0.06],"radius":0.13,"detail":7,"color":"#0f4a26"}
+  ]
+}

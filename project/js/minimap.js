@@ -126,7 +126,7 @@ export class Minimap {
       ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#ffffff'; ctx.stroke();
     }
     // monsters
-    for (const e of w.enemies.values()) if (e.def.gate) { if (e.def.gate === 'main') continue; dot(e.x, e.z, 2.4, '#ffcf5a', '#2a1410'); } else if (e.def.spire) dot(e.x, e.z, 3.6, '#ff7a3a', '#2a1410'); else if (e.def.portal) dot(e.x, e.z, 3.4 + Math.sin(performance.now() / 260) * 0.7, '#b48bff', '#ffffff'); else dot(e.x, e.z, e.carry ? 3 : e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.carry ? '#ffe066' : e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
+    for (const e of w.enemies.values()) if (e.def.part || (e.def.sea && Math.abs(e.z) > w.half)) continue; else if (e.def.gate) { if (e.def.gate === 'main') continue; dot(e.x, e.z, 2.4, '#ffcf5a', '#2a1410'); } else if (e.def.spire) dot(e.x, e.z, 3.6, '#ff7a3a', '#2a1410'); else if (e.def.portal) dot(e.x, e.z, 3.4 + Math.sin(performance.now() / 260) * 0.7, '#b48bff', '#ffffff'); else dot(e.x, e.z, e.carry ? 3 : e.boss ? 3.4 : e.elite ? 2.2 : 1.5, e.carry ? '#ffe066' : e.boss ? '#ff2a2a' : e.elite ? '#ff9a3d' : '#ff5a4a');
     // v47: mercenaries: small and green (grey while one lies on the ground)
     for (const m of (w.minions || new Map()).values()) if (String(m.kind).startsWith('merc:')) dot(m.x, m.z, 2.1, m.down ? '#8d9a8d' : '#4dff7a', '#0b2a14');
     // heroes: team mates, then you on top

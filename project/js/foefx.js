@@ -6,7 +6,7 @@ import * as Sfx from './sfx.js';
 import { $t } from './lang.js';
 
 const TAU = Math.PI * 2, R = Math.random, SNOW = [0.93, 0.97, 1], SKY = [1, 0.95, 0.55];
-const EVENTS = new Set(['foeDive', 'foeErupt', 'foeSweep', 'foeShip', 'foeBall', 'foeCage', 'foeSlide', 'foeStrings', 'foeCut', 'foeBoard', 'foeTongue', 'foeCharge', 'foeStone', 'foeGrave', 'foeTentacle', 'foeTriad', 'door', 'doorsTurn']);
+const EVENTS = new Set(['foeDive', 'foeErupt', 'foeSweep', 'foeShip', 'foeBall', 'foeCage', 'foeSlide', 'foeStrings', 'foeCut', 'foeBoard', 'foeTongue', 'foeCharge', 'foeStone', 'foeGrave', 'foeTriad', 'door', 'doorsTurn']);
 
 export const foeFxMethods = {
   foeBig() { const w = this.world; if (!this.fbV || this.fbV.w !== w) this.fbV = { w, L: [], leaf: new Map(), shutAt: 0, from: this.time }; return this.fbV; },
@@ -29,7 +29,6 @@ export const foeFxMethods = {
       case 'foeCharge': this.lines.push({ x: e.x, z: e.z, face: e.a, len: e.len, w: 1.2, color: c, t: 0, dur: Math.max(0.35, e.dur) }); add({ kind: 'dust' }); snd('dash', 0.9); break;
       case 'foeStone': if (v) v.stoneT = now + e.time; dirt(e.x, e.z, 14, 2.4); snd('clang', 0.7); break;
       case 'foeGrave': add({ kind: 'grave' }); break;
-      case 'foeTentacle': add({ kind: 'arm', until: now + e.dur + 1.5 }); this.burst(e.x, -1, e.z, [0.75, 0.93, 1], Math.round(26 * k), 7, 0.9, 0.3); snd('splash', 1); break; // v74
       case 'foeTriad': add({ kind: 'triad', cs: e.cs.map(hexToRgb) }); snd('fireball', 0.9); snd('zap', 0.6); break;
       case 'door': snd(e.open ? 'clang' : 'thud', 1); if (!e.open) { snd('clang', 0.7); this.shake = Math.max(this.shake, Math.hypot(e.x - this.cam.x, e.z - this.cam.z) < 26 ? 0.22 : 0); dirt(e.x, e.z, 18, 2.6); } break;
       case 'doorsTurn': S.shutAt = now + ((w.region.doorTimes || {}).both || 3); S.shut = w.doors.filter((d) => d.open && d.was && !d.main && !d.broken); break;
@@ -57,8 +56,7 @@ export const foeFxMethods = {
         const v = this.enemyViews.get(q.id); if (!v) { q.until = 0; continue; } const t = now - q.from - q.wait; if (t < 0) continue; const a = q.a + q.dir * q.spin * t, h = 1.7, half = (q.wide * Math.PI) / 400;
         q.cs.forEach((c3, i) => { const b0 = a + (i * TAU) / q.cs.length; for (let n = dt * 62 * Math.max(0.4, this.gfx.particles) + R(); n > 1; n--) { const b = b0 + (R() - 0.5) * 2 * half, u = v.e.r * 0.9, sp = q.len / 0.5; this.emit(v.x + Math.cos(b) * u, h, v.z + Math.sin(b) * u, Math.cos(b) * sp, -h / 0.55, Math.sin(b) * sp, 0.5, 0.24 + R() * 0.2, c3, 0); } if (i === 2 && R() < dt * 16) { const L = q.len * (0.5 + R() * 0.5); this.jag(v.x + Math.cos(b0), h, v.z + Math.sin(b0), v.x + Math.cos(b0) * L, 0.3, v.z + Math.sin(b0) * L, c3, 0.5, 0.16, 0.14, 5); } });
         if (now > (q.snd || 0)) { q.snd = now + 0.7; Sfx.play('fireball', { x: v.x, z: v.z, vol: 0.5 }); }
-      } else if (q.kind === 'arm') { if (!q.hit && now > q.from + q.dur) { q.hit = true; this.shake = Math.max(this.shake, 0.35); Sfx.play('explosion', { x: q.x, z: q.z, vol: 0.7 }); Sfx.play('splash', { x: q.x, z: q.z, vol: 0.8 }); for (let i = 1; i < 7; i++) this.burst(q.x + Math.cos(q.a) * i * q.len / 6.5, 0.3, q.z + Math.sin(q.a) * i * q.len / 6.5, [0.75, 0.9, 1], Math.round(9 * this.gfx.particles) + 2, 5, 0.6, 0.26); } }
-      else if (q.kind === 'cage') {
+      } else if (q.kind === 'cage') {
         q.zap -= dt; if (q.zap > 0) continue; q.zap = 0.06; const f = Math.min(1, (now - q.from) / q.dur), r = q.r0 + (q.r1 - q.r0) * f * f, g = q.a + q.spin * (now - q.from), n = Math.max(8, Math.round(r * 3)), free = TAU - q.gap;
         for (let i = 0; i < n; i++) { const a = g + q.gap / 2 + (free * i) / n, b = g + q.gap / 2 + (free * (i + 1)) / n, y = 0.3 + R() * 1.9; this.jag(q.x + Math.cos(a) * r, y, q.z + Math.sin(a) * r, q.x + Math.cos(b) * r, 0.3 + R() * 1.9, q.z + Math.sin(b) * r, R() < 0.6 ? q.c : SKY, 0.35, 0.14, 0.15, 3); }
       } else if (q.kind === 'dust') { const v = this.enemyViews.get(q.id); if (v && R() < dt * 30) this.puff(v.x, 0.2, v.z, { vy: 0.5, r0: 0.2, r1: 0.6, dur: 0.5, c0: [0.8, 0.75, 0.68], c1: [0.55, 0.5, 0.45], from: 0.2 }); }
@@ -79,10 +77,6 @@ export const foeFxMethods = {
       const M = this.ghostShip || (this.ghostShip = this.lib.build('ghost_ship')), f = (now - q.from) / (q.until - q.from), c = Math.cos(q.a), s = Math.sin(q.a), u = (f - 0.5) * (q.len + 10), side = 8, x = q.x + c * u - s * side, z = q.z + s * u + c * side;
       mat4.compose(m, x, this.gy(x, z) - 2.6 * Math.max(0, 1 - Math.min(f, 1 - f) * 7) + 0.25 * Math.sin(now * 2), z, 0.05 * Math.sin(now * 1.7), -q.a, 0.04 * Math.sin(now * 2.3), 1, 1, 1); updateWorld(M.root, m); actors.push({ root: M.root, flash: [0.05, 0.16, 0.16], glow: 0.35, ghost: true });
       if (R() < 0.3) this.emit(x - c * 2 + s * 0.8, 1, z - s * 2 - c * 0.8, 0, 0.5, 0, 0.9, 0.2, [0.55, 1, 0.9], 0);
-    }
-    let an = 0; for (const q of S.L) if (q.kind === 'arm') { // v74: it rears up beside the ship, falls along its lane, lies still for a moment and slips back
-      const L = this.seaArms || (this.seaArms = []), M = L[an] || (L[an] = this.lib.build('kraken_tentacle')); an++; const t = now - q.from, up = Math.min(1, t / (q.dur * 0.7)), f = Math.max(0, Math.min(1, (t - q.dur * 0.82) / (q.dur * 0.18))), back = Math.max(0, (t - q.dur - 0.55) / 0.95), k = q.len / 13.6;
-      const pitch = (1.45 + 0.08 * Math.sin(now * 5)) * (1 - f * f) , y = -4 * (1 - up) + 0.55 * k - 5 * back * back, slide = -q.len * 0.9 * back * back; mat4.compose(m, q.x + Math.cos(q.a) * (slide - 0.6), y, q.z + Math.sin(q.a) * (slide - 0.6), 0, -q.a, pitch, k, k, k); updateWorld(M.root, m); actors.push({ root: M.root, flash: null });
     }
     for (const d of w.doors || []) {
       if (d.main || !this.inView(d.x, d.z, 160)) continue; const L = this.gratings || (this.gratings = []), M = L[d.n] || (L[d.n] = this.lib.build(w.region.gratingModel || 'citadel_grating')), h = S.leaf.get(d.n) || 0, rattle = d.was && !d.broken && now < S.shutAt ? Math.sin(now * 50) * 0.03 : 0;

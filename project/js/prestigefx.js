@@ -8,7 +8,7 @@ import { rodPairs } from './prestige.js';
 
 const TAU = Math.PI * 2, R = Math.random, WHITE = [1, 1, 1], SKY = [1, 0.94, 0.5], VIOLET = [0.72, 0.42, 1], PALE = [0.9, 0.8, 1], ICE = [0.66, 0.9, 1], FIRE = [1, 0.5, 0.14], EMBER = [1, 0.82, 0.36], GREEN = [0.5, 1, 0.62], TOXIC = [0.62, 1, 0.3], STONE = [0.6, 0.5, 0.4], GOLD = [1, 0.86, 0.5], PINK = [1, 0.6, 0.94], ROSE = [1, 0.45, 0.55], THORN = [0.36, 0.56, 0.22];
 /** Ground effects of these towers: the colour of the disc, and of its light at night. */
-export const GROUNDS = { gas: [[0.8, 0.86, 0.28], '#c8d84a'], steam: [[0.92, 0.96, 1], '#dfe8f0'], acid: [[0.62, 0.92, 0.5], '#a0e890'], hail: [[0.68, 0.88, 1], '#9fd4ff'] };
+export const GROUNDS = { gas: [[0.8, 0.86, 0.28], '#c8d84a'], steam: [[0.92, 0.96, 1], '#dfe8f0'], acid: [[0.62, 0.92, 0.5], '#a0e890'], hail: [[0.68, 0.88, 1], '#9fd4ff'], ink: [[0.1, 0.4, 0.2], '#2f9a4a'] };
 const GIFTS = { heal: ['+', GREEN], shield: ['🛡', GOLD], might: ['💪', FIRE], haste: ['⚡', SKY] };
 /** What is drawn see-through (js/render.js leaves it out of the solid pass). */
 export const SHEER_SHOT = 'proj_ether_bolt';

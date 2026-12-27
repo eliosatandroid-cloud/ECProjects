@@ -519,6 +519,9 @@ export class Renderer {
     return { pos: g.pos, nrm: g.nrm, col: g.col || null, count: g.count, shade: g.shade === undefined ? g.count : g.shade, min: g.min, max: g.max, vPos: mk(g.pos), vNrm: mk(g.nrm), vCol: g.col ? mk(g.col) : null, tex: g.tex || null, subs: g.subs || null };
   }
 
+  /** v79: other places for the same corners (the arms of the Kraken move). */
+  refill(geo, pos, nrm) { const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, geo.vPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, geo.vNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW); }
+
   freeGeometry(geo) {
     const gl = this.gl;
     gl.deleteBuffer(geo.vPos); gl.deleteBuffer(geo.vNrm); if (geo.vCol) gl.deleteBuffer(geo.vCol);

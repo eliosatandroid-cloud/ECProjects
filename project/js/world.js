@@ -8,6 +8,7 @@ import { portalMethods } from './portals.js';
 import { spireMethods, SPIRE } from './spires.js';
 import { cartMethods } from './cart.js';
 import { cannonMethods } from './cannons.js';
+import { krakenMethods } from './kraken.js';
 import { shipWorldMethods } from './ship.js';
 import { TYPES, hitExtras, typeDamageStat, gainStat, mastery, schoolOf } from './dmg.js';
 import { engineerMethods } from './engineer.js';
@@ -757,6 +758,7 @@ export class World {
     if (def.portal) this.placePortal(e); else this.rollResists(e);
     this.enemies.set(e.id, e);
     if (e.r > (this.maxR || 0)) this.maxR = e.r; // the biggest monster so far: area look-ups pad by it (v14)
+    if (def.sea || def.part) return; // (v79: it does not come in by the gate)
     this.emit({ k: 'spawn', id: e.id, x: e.x, z: e.z, boss: e.boss, elite: e.elite, ench: e.ench, type: e.type });
   }
 
@@ -2025,6 +2027,7 @@ export class World {
       this.updateStatus(e, dt);
       if (!this.enemies.has(e.id)) continue; // died of poison or burning
       if (def.portal) { e.x = e.gate.x; e.z = e.gate.z; e.kx = e.kz = 0; e.moving = 0; continue; } // v35: a portal's heart stays where it is
+      if (def.sea || def.part) { this.updateSea(e, dt); continue; } // v79: the Kraken, its arms (kraken.js)
       // knockback
       if (e.kx || e.kz) { this.moveCircle(e, e.kx * dt, e.kz * dt, true); e.kx *= Math.max(0, 1 - dt * 8); e.kz *= Math.max(0, 1 - dt * 8); if (Math.abs(e.kx) + Math.abs(e.kz) < 0.05) e.kx = e.kz = 0; }
       if (this.t < e.frozenUntil || this.t < e.stunUntil) { e.windup = 0; e.slamT = 0; e.cast = null; if (e.big && !e.under) e.big = null; e.moving = 0; continue; }
@@ -2200,7 +2203,7 @@ export class World {
     }
     // keep monsters from piling into one spot (only neighbours in the same or the next cells are compared)
     const sep = (e, f) => {
-      if (e.def.portal || f.def.portal || e.whirl || f.whirl || e.under || f.under || e.ghostUntil > this.t || f.ghostUntil > this.t) return;
+      if (e.def.portal || f.def.portal || e.def.sea || f.def.sea || e.def.part || f.def.part || e.whirl || f.whirl || e.under || f.under || e.ghostUntil > this.t || f.ghostUntil > this.t) return;
       const dx = f.x - e.x, dz = f.z - e.z, m = (e.r + f.r) * 0.85;
       if (Math.abs(dx) > m || Math.abs(dz) > m) return;
       const d = Math.hypot(dx, dz);
@@ -2216,7 +2219,7 @@ export class World {
         for (const off of [4096, 1, 4097, 4095]) { const o = this.grid.get(key + off); if (o) for (const e of c) for (const f of o) sep(e, f); } // right, down, and both diagonals: each pair once
       }
     }
-    for (const e of list) if (e.inside && !e.def.portal && !e.whirl && !e.under) this.collide(e, true);
+    for (const e of list) if (e.inside && !e.def.portal && !e.whirl && !e.under && !e.def.sea && !e.def.part) this.collide(e, true);
   }
 
   monsterAttack(e) {
@@ -2321,6 +2324,7 @@ export class World {
    */
   damageEnemy(e, hit, fx, fz, opts = {}) {
     if (!this.enemies.has(e.id) || e.under || (e.def.portal && hit.src === 'tower') || (e.def.gate && this.gateHolds(e, hit))) return 0; // v35: only heroes and those who fight beside them can break a portal
+    if (e.def.part || (e.bodies && !opts.whole)) return this.partHit(e, hit, (o) => this.damageEnemy(o, hit, fx, fz, { ...opts, whole: true })); // v79
     const k = (this.G.armour && this.G.armour.k) || 50;
     // crit chance over 100%: always a crit, and the rest is the chance of one more (115% = 1 crit + 15% for a double)
     let cc = opts.noCrit ? 0 : (hit.crit || 0) * (1 - (e.critRes || 0)) * (this.t < e.woundUntil ? 1 + e.woundAmp : 1);
@@ -2401,7 +2405,7 @@ export class World {
 
   /** Damage that ignores resistances again (it was worked out when the effect started): poison and burning ticks. */
   dealDot(e, d, type, tower) {
-    if (!(d > 0) || !this.enemies.has(e.id)) return;
+    if (!(d > 0) || !this.enemies.has(e.id)) return; if (e.def.part) { this.partHit(e, `${type}|${tower || 0}`, (o) => this.dealDot(o, d, type, tower)); return; } // v79
     e.hp -= d; if (this.pf && type === 'poison') this.bleed(e, d); if (this.gasN && type === 'fire') this.igniteGas(e.x, e.z); // v63
     if (tower) e.lastTower = tower;
     this.emit({ k: 'hit', id: e.id, x: e.x, z: e.z, d: Math.round(d), crit: 0, type, dot: true });
@@ -2518,7 +2522,7 @@ export class World {
 
   slowEnemy(e, amount, dur) { if (amount >= e.slowAmt || this.t >= e.slowUntil) e.slowAmt = Math.min(0.85, amount); e.slowUntil = Math.max(e.slowUntil, this.t + dur); }
   freezeEnemy(e, dur, scaled) { if (e.boss && !scaled) dur *= 0.35; dur = Math.max(0, dur); e.frozenUntil = Math.max(e.frozenUntil, this.t + dur); this.emit({ k: 'freeze', id: e.id, x: e.x, z: e.z }); }
-  stunEnemy(e, dur) { if (e.boss) dur *= 0.35; e.stunUntil = Math.max(e.stunUntil, this.t + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); }
+  stunEnemy(e, dur) { if (e.def.part) { e = this.enemies.get(e.partOf); if (!e) return; } if (e.boss) dur *= 0.35; e.stunUntil = Math.max(e.stunUntil, this.t + dur); this.emit({ k: 'stun', id: e.id, x: e.x, z: e.z }); }
 
   /** A random item for a player: any that the wave and difficulty (plus "luck") allow. */
   giveItem(P, x, z, luck = 0) {
@@ -2527,7 +2531,7 @@ export class World {
   }
 
   killEnemy(e) {
-    this.enemies.delete(e.id);
+    this.enemies.delete(e.id); if (e.def.sea) this.seaDown(e); // v79
     if (e.def.portal) { if (e.def.spire) this.spireDown(e); else if (e.def.gate) this.gateDown(e.door, e); else this.portalDown(e); return; }
     if (e.boss && !e.extra) { // v16: the wave's boss beaten (all of them, if there were two): campaign areas open on this
       let left = false;
@@ -3143,7 +3147,7 @@ export class World {
         p.x = p.sx + (p.ex - p.sx) * k; p.z = p.sz + (p.ez - p.sz) * k;
         p.y = p.sy * (1 - k) + 0.2 * k + p.arc * 4 * k * (1 - k) + (H ? p.hb + (p.ht - p.hb) * k : 0);
         if (k >= 1) {
-          if (p.owner === 'enemy') { this.foeBlast(p.ex, p.ez, p.splash, p.dmg, p.type, this.enemies.get(p.shooter)); this.projs.splice(i, 1); continue; } // v39: a monster's bomb
+          if (p.owner === 'enemy') { if (p.ink) this.inkPool(p); else this.foeBlast(p.ex, p.ez, p.splash, p.dmg, p.type, this.enemies.get(p.shooter)); this.projs.splice(i, 1); continue; } // v39: a monster's bomb
           this.lobImpact(p, p.ex, p.ez, p.hit, p.splash); if (p.onLand) p.onLand();
           if (p.aftershock > 0) { // Aftershock: the ground heaves again a moment later
             const ah = { ...p.hit, dmg: p.hit.dmg * p.aftershock };
@@ -3285,4 +3289,4 @@ export function towerNumbers(data, profile, id) {
   const def = data.towers[id], t = { def, mods: towerTreeMods(data, profile, id), levels: {}, specials: {}, hp: 0, maxHp: 0 }; World.prototype.recalcTower.call({ data, G: data.game }, t, true); return t;
 }
 
-Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, cannonMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods, shipWorldMethods);
+Object.assign(World.prototype, stoneMethods, nightMethods, portalMethods, spireMethods, cartMethods, cannonMethods, krakenMethods, engineerMethods, sceneryMethods, shapeMethods, terrainMethods, heightMethods, foeMethods, blockMethods, perkMethods, holyMethods, gearMethods, monkMethods, witchMethods, spellMethods, prestigeMethods, bossMethods, doorMethods, shipWorldMethods);

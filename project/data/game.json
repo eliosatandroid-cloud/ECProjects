@@ -84,7 +84,7 @@
       "damage": 0.05,
       "maxHp": 0.06,
       "maxMana": 0,
-      "manaRegen": 0.04
+      "manaRegen": 0
     },
     "levelHeal": 0.35,
     "damageTaken": 0.6,
@@ -560,7 +560,7 @@
     "gems": 1,
     "waveReward": 1
   },
-  "version": "0.78.0",
+  "version": "0.79.0",
   "heroBranches": [
     {
       "id": "attack",
@@ -659,6 +659,18 @@
     }
   ],
   "patchNotes": [
+    {
+      "version": "0.79.0",
+      "title": "Shadow of the Deep",
+      "notes": [
+        "Crossing the Black Sea: the Kraken no longer comes aboard. Its giant head rises beside the ship, now on one side, now on the other. Strike it along the glowing part of the rail, or shoot it. Repaired cannons on that side fire at it too.",
+        "Its arms come up over the rail and stay, up to four at once, and keep striking the deck until you cut them down. Every arm it loses costs the Kraken 5% of its health. The arms have a new look and bend smoothly, with no broken ends.",
+        "The Kraken spits blobs of deep green ink that leave puddles of poison for five seconds.",
+        "A destroyed boarding ladder blows up together with its boat, and a magic seal closes the gap in the rail.",
+        "Your mana now comes back at the same speed at every level in battle. For more, use gear, the skill trees and level-up cards.",
+        "The torch takes only 1 x 2 squares in your bag."
+      ]
+    },
     {
       "version": "0.78.0",
       "title": "Shield and Descent",

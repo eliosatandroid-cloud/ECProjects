@@ -1,0 +1,16 @@
+{
+ "id": "kraken_side",
+ "name": "The Kraken",
+ "note": "v79: only a body to hit: what strikes it strikes the Kraken, or the arm, that it belongs to (js/kraken.js).",
+ "part": true,
+ "model": "nothing",
+ "scale": 1,
+ "radius": 1.4,
+ "hp": 100,
+ "speed": 0,
+ "armour": 0,
+ "knockbackResist": 1,
+ "noNight": true,
+ "xp": 0,
+ "cost": 0
+}

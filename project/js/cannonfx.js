@@ -16,7 +16,7 @@ export const cannonFxMethods = {
       case 'cannonShot': {
         const y = (c ? c.y : 0) + 0.9, a = Math.atan2(e.tz - e.z, e.tx - e.x), x = e.x + Math.cos(a) * 1.3, z = e.z + Math.sin(a) * 1.3; if (v) { v.kick = 1; v.aim = a; }
         this.burst(x, y, z, [1, 0.75, 0.3], Math.round(12 * k), 5, 0.3, 0.26); this.cloud(x, y, z, Math.round(6 * k) + 2, 0.5, { speed: 2.4, r0: 0.25, r1: 0.95, dur: 1.4, c0: SMOKE, c1: SMOKE2, from: 0.1 }); this.lights.flash(x, z, 4.5, [1, 0.7, 0.3], 0.9, 0.25); snd('explosion', 0.5);
-        if (V) V.B.push({ x, y, z, tx: e.tx, tz: e.tz, t: 0, dur: e.dur, r: e.r || 0, sea: e.sea, boat: e.boat, up: 1.6 + Math.hypot(e.tx - e.x, e.tz - e.z) * 0.12 }); if (e.r) this.teles.push({ x: e.tx, z: e.tz, r: e.r, t: 0, dur: e.dur, color: [1, 0.85, 0.4], id: 0 }); break;
+        if (V) V.B.push({ x, y, z, tx: e.tx, tz: e.tz, t: 0, dur: e.dur, r: e.r || 0, sea: e.sea && e.up === undefined, high: e.up, boat: e.boat, up: 1.6 + Math.hypot(e.tx - e.x, e.tz - e.z) * 0.12 }); if (e.r) this.teles.push({ x: e.tx, z: e.tz, r: e.r, t: 0, dur: e.dur, color: [1, 0.85, 0.4], id: 0 }); break;
       }
       case 'cannonHint': break; // (main.js)
       default: return false;
@@ -35,7 +35,7 @@ export const cannonFxMethods = {
       V.B = V.B.filter((b) => {
         b.t += dt; if (b.t < b.dur) { if (R() < 0.6) { const f = b.t / b.dur; this.emit(b.x + (b.tx - b.x) * f, b.y * (1 - f) + 4 * b.up * f * (1 - f), b.z + (b.tz - b.z) * f, 0, 0.2, 0, 0.35, 0.16, [0.6, 0.58, 0.56], 0); } return true; }
         const k = Math.max(0.35, this.gfx.particles);
-        if (b.sea) { const y = -this.seaDeep(); this.burst(b.tx, y + 0.3, b.tz, WATER, Math.round(26 * k), 7, 0.8, 0.3); this.cloud(b.tx, y + 0.2, b.tz, 5, 0.8, { speed: 1.5, vy: 2, r0: 0.3, r1: 1, dur: 0.9, c0: [0.92, 0.98, 1], c1: WATER, from: 0.1 }); Sfx.play('splash', { x: b.tx, z: b.tz, vol: 0.5 }); if (b.boat) { this.burst(b.tx, y + 0.8, b.tz, [0.4, 0.27, 0.18], Math.round(20 * k), 7, 1, 0.3); this.burst(b.tx, y + 0.6, b.tz, [1, 0.6, 0.25], Math.round(14 * k), 6, 0.5, 0.3); Sfx.play('explosion', { x: b.tx, z: b.tz, vol: 0.45 }); } }
+        if (b.high !== undefined) { this.burst(b.tx, b.high, b.tz, [1, 0.62, 0.25], Math.round(18 * k), 6, 0.5, 0.32); this.burst(b.tx, b.high, b.tz, [0.75, 0.22, 0.38], Math.round(12 * k), 5, 0.7, 0.26); Sfx.play('explosion', { x: b.tx, z: b.tz, vol: 0.4 }); } else if (b.sea) { const y = -this.seaDeep(); this.burst(b.tx, y + 0.3, b.tz, WATER, Math.round(26 * k), 7, 0.8, 0.3); this.cloud(b.tx, y + 0.2, b.tz, 5, 0.8, { speed: 1.5, vy: 2, r0: 0.3, r1: 1, dur: 0.9, c0: [0.92, 0.98, 1], c1: WATER, from: 0.1 }); Sfx.play('splash', { x: b.tx, z: b.tz, vol: 0.5 }); if (b.boat) { this.burst(b.tx, y + 0.8, b.tz, [0.4, 0.27, 0.18], Math.round(20 * k), 7, 1, 0.3); this.burst(b.tx, y + 0.6, b.tz, [1, 0.6, 0.25], Math.round(14 * k), 6, 0.5, 0.3); Sfx.play('explosion', { x: b.tx, z: b.tz, vol: 0.45 }); } }
         else { if (this.fx.on) this.fx.event({ k: 'slam', x: b.tx, z: b.tz, r: b.r }); this.burst(b.tx, 0.4, b.tz, [1, 0.62, 0.25], Math.round(22 * k), 7, 0.6, 0.3); this.burst(b.tx, 0.4, b.tz, [0.75, 0.65, 0.45], Math.round(14 * k), 6, 0.8, 0.22); this.cloud(b.tx, 0.4, b.tz, Math.round(6 * k), 0.8, { speed: 3, r0: 0.35, r1: 1.2, dur: 1, c0: [1, 0.7, 0.35], c1: SMOKE2, hot0: 1, from: 0.1 }); this.rings.push({ x: b.tx, z: b.tz, r0: 0.4, r1: b.r, color: [1, 0.7, 0.3], t: 0, dur: 0.35, a: 0.9, solid: true }); this.lights.flash(b.tx, b.tz, 5, [1, 0.6, 0.25], 0.8, 0.3); this.shake = Math.max(this.shake, Math.hypot(b.tx - this.cam.x, b.tz - this.cam.z) < 14 ? 0.16 : 0); Sfx.play('explosion', { x: b.tx, z: b.tz, vol: 0.6 }); }
         return false;
       });
@@ -59,7 +59,7 @@ export const cannonFxMethods = {
       if (!this.inView(c.sx, c.sz, 40)) continue; const rr = S.reach || 3.4, on = c.on, col = on ? [0.4, 1, 0.55] : [1, 0.72, 0.25], beat = 0.5 + 0.5 * Math.sin(this.time * 3 + c.n);
       if (!on || c.near || (S.mode === 'shore' && c.hp < 0.35)) { mat4.compose(m, c.sx, 0.1, c.sz, 0, 0, 0, rr, 1, rr); r.draw(this.thinRing, m, col, { glow: 1, alpha: on ? 0.3 : 0.35 + 0.35 * beat, solidBlend: true }); if (!on) { mat4.compose(m, c.sx, 0.09, c.sz, 0, 0, 0, rr * Math.max(0.02, c.hp), 1, rr * Math.max(0.02, c.hp)); r.draw(this.disc, m, col, { glow: 1, alpha: 0.18 }); } }
     }
-    if (V.B.length) { r.lift(false); for (const b of V.B) { const f = Math.min(1, b.t / b.dur), y1 = b.sea ? -this.seaDeep() : 0.2; mat4.compose(m, b.x + (b.tx - b.x) * f, b.y + (y1 - b.y) * f + 4 * b.up * f * (1 - f) * 0.7, b.z + (b.tz - b.z) * f, 0, this.time * 6, 0, 0.5, 0.5, 0.5); r.draw(this.ball, m, [0.12, 0.13, 0.15], { glow: 0, alpha: 1, solidBlend: true }); } r.lift(true); }
+    if (V.B.length) { r.lift(false); for (const b of V.B) { const f = Math.min(1, b.t / b.dur), y1 = b.high !== undefined ? b.high : b.sea ? -this.seaDeep() : 0.2; mat4.compose(m, b.x + (b.tx - b.x) * f, b.y + (y1 - b.y) * f + 4 * b.up * f * (1 - f) * 0.7, b.z + (b.tz - b.z) * f, 0, this.time * 6, 0, 0.5, 0.5, 0.5); r.draw(this.ball, m, [0.12, 0.13, 0.15], { glow: 0, alpha: 1, solidBlend: true }); } r.lift(true); }
   },
   cannonActors(actors) {
     const w = this.world, V = this.cannonV; if (!V || V.w !== w) return; const m = this._km || (this._km = mat4.create());

@@ -1,0 +1,44 @@
+{
+ "id": "kraken_arm",
+ "name": "Arm of the Kraken",
+ "note": "v79: comes up over the rail and stays. Rules: js/kraken.js.",
+ "boss": false,
+ "model": "nothing",
+ "scale": 1,
+ "radius": 1.35,
+ "hp": 360,
+ "traits": [
+  "sodden"
+ ],
+ "speed": 0,
+ "armour": 14,
+ "knockbackResist": 1,
+ "noNight": true,
+ "attack": {
+  "type": "melee",
+  "damage": 46,
+  "range": 2,
+  "cooldown": 2
+ },
+ "sea": {
+  "wait": [
+   3.5,
+   6.5
+  ],
+  "warn": 1.35,
+  "lie": 1.5,
+  "length": 12,
+  "width": 2.5,
+  "parts": 3,
+  "r": 1.2,
+  "damage": 1,
+  "towers": 0.6,
+  "mast": 0.15
+ },
+ "gold": [
+  14,
+  20
+ ],
+ "xp": 40,
+ "cost": 0
+}

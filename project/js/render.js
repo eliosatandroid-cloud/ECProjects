@@ -17,6 +17,7 @@ import { spellFxMethods } from './spellfx.js';
 import { prestigeFxMethods, GROUNDS, SHEER_SHOT } from './prestigefx.js';
 import { mercFxMethods } from './mercfx.js';
 import { foeFxMethods } from './foefx.js';
+import { krakenFxMethods } from './krakenfx.js';
 import { cartFxMethods } from './cartfx.js';
 import { cannonFxMethods } from './cannonfx.js';
 import { stormMethods } from './storm.js';
@@ -210,7 +211,7 @@ export class Scene {
     g.gone = true;
     for (const [k, list] of this.propsIn || []) {
       const i = list.findIndex((q) => q.gate === g); if (i < 0) continue;
-      const q = list[i], cave = q.ref !== 'portal', ref = cave ? 'cave_rubble' : 'portal_broken';
+      const q = list[i], own = this.world.region.gateBroken, cave = !own && q.ref !== 'portal', ref = own || (cave ? 'cave_rubble' : 'portal_broken'); // (v79: a region can have ruins of its own)
       if (cave) list.push({ ...q, ref, gate: null }); else list[i] = { ...q, ref, gate: null };
       if (this.chunks[k].props) this.r.freeGeometry(this.chunks[k].props);
       this.chunks[k].props = this.lib.bake(list, this.r.light.dir);
@@ -574,7 +575,7 @@ export class Scene {
 
   updateParticles(dt) {
     this.updatePuffs(dt); this.updateHoly(dt); this.updateMercFx(dt); this.updateMonks(dt); this.updateWitchFx(dt);
-    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); this.updateCartView(dt); this.updateCannonView(dt); // (v62: after the fx layer, which draws its circles anew every frame)
+    this.fx.update(dt); this.updateSpellFx(dt); this.updatePrestigeFx(dt); this.foeBigUpdate(dt); this.updateCartView(dt); this.updateCannonView(dt); this.updateKraken(dt); // (v62: after the fx layer, which draws its circles anew every frame)
     const P = this.parts, hi = this.world && this.world.heights;
     for (let i = 0; i < P.n; i++) {
       P.life[i] -= dt;
@@ -622,7 +623,7 @@ export class Scene {
       if (this.lights.on) this.lights.event(e, dc);
       const other = e.pid !== undefined && e.pid !== w.me; // something that happened to another player
       if (other && (e.k === 'pick' || e.k === 'gold')) continue; // their loot is theirs
-      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e) || this.cannonEvent(e)) continue; // v49, v58, v62, v63
+      if (this.holyEvent(e, other) || this.monkEvent(e, other) || this.spellEvent(e, other) || this.prestigeEvent(e) || this.foeBigEvent(e) || this.cartEvent(e) || this.cannonEvent(e) || this.krakenEvent(e)) continue; // v49, v58, v62, v63
       if (e.k === 'mercFx') { this.mercFx(e, other); continue; } // v54
       switch (e.k) {
         case 'minionSpawn': { const col = hexToRgb(e.color || '#b6ff9a'); this.rings.push({ x: e.x, z: e.z, r0: 0.2, r1: 1.4, color: col, t: 0, dur: 0.5, a: 0.8, solid: true }); this.burst(e.x, 0.4, e.z, col, 16, 2.4, 0.6, 0.14); Sfx.play('summon', { x: e.x, z: e.z, vol: 0.5 }); break; }
@@ -646,7 +647,7 @@ export class Scene {
         }
         case 'die': {
           const v = this.enemyViews.get(e.id);
-          if (v) { v.dying = 0; this.dyingViews = this.dyingViews || []; this.dyingViews.push(v); this.enemyViews.delete(e.id); }
+          if (v && v.gone) this.enemyViews.delete(e.id); else if (v) { v.dying = 0; this.dyingViews = this.dyingViews || []; this.dyingViews.push(v); this.enemyViews.delete(e.id); }
           this.burst(e.x, 0.8, e.z, [0.9, 0.85, 0.75], e.boss ? 40 : 12, e.boss ? 6 : 3.4, 0.6, 0.22);
           this.rings.push({ x: e.x, z: e.z, r0: 0.3, r1: 1 + e.r, color: [1, 0.95, 0.8], t: 0, dur: 0.35, a: 0.5 });
           Sfx.play('monster_death', { x: e.x, z: e.z, vol: e.boss ? 1 : 0.55 });
@@ -984,7 +985,7 @@ export class Scene {
       let v = this.enemyViews.get(e.id);
       if (!v) {
         const built = this.lib.build(e.def.model); for (const [slot, q] of Object.entries(e.def.equip || {})) { const it = this.data.items[q.item || q]; if (it) this.lib.attachItem(built, slot, q.model ? { ...it, model: q.model } : it); } // v39: some hold real weapons
-        v = { id: e.id, model: built, x: e.x, z: e.z, face: e.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, dying: -1, scale: e.scale, fly: e.def.fly || null, e };
+        v = { id: e.id, model: built, x: e.x, z: e.z, face: e.face, walk: Math.random() * 6, move: 0, flash: 0, act: null, atk: -1, dying: -1, scale: e.scale, fly: e.def.fly || null, gone: !!(e.def.sea || e.def.part), e };
         this.enemyViews.set(e.id, v);
       }
       const ox = v.x, oz = v.z;
@@ -1293,7 +1294,7 @@ export class Scene {
       const fl = v.flash > 0 ? [0.5, 0.1, 0.1] : v.merc ? this.witchGlow(v) : v.col.map((c) => c * 0.12);
       actors.push({ root: v.model.root, flash: fl, glow: v.merc ? 0 : v.decoy ? 0.15 : 0.05, blob: (v.m.r || 0.4) * 1.1, x: v.x, z: v.z, ghost: v.decoy || !!v.fly });
     }
-    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); this.cannonActors(actors); // v49, v62, v63, v70
+    this.crossActors(actors); this.spellActors(actors); this.prestigeActors(actors); this.foeBigActors(actors); this.cartActors(actors); this.cannonActors(actors); this.krakenActors(actors); // v49, v62, v63, v70
     for (const v of this.dyingViews || []) {
       const s = v.scale * Math.max(0.001, 1 - v.dying / 0.4);
       this.poseActor(v, v.x, v.z, v.face, s);
@@ -1487,7 +1488,7 @@ export class Scene {
     // ethereal monsters: see-through, a faint glow of their own
     r.lift(false);
     for (const a of this.ghostActors || []) this.drawTree(a.root, false, { flash: a.flash || [0.05, 0.08, 0.12], glow: 0.35, alpha: 0.42, solid: true });
-    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); this.drawCannons(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
+    this.drawWitchFx(m); this.drawSpellFx(m); this.drawPrestigeFx(m); this.drawFoeBig(m); this.drawCannons(m); this.drawKraken(m); // v60: the BattleWitch's shields, spear, ice and silk; v62
     for (const q of this.sheers || []) r.draw(q.m.geo, q.w, q.m.color, { flash: q.flash, glow: Math.max(q.m.glow, q.glow || 0), alpha: q.m.alpha, solidBlend: true, bend: q.bend }); // scarves and veils
     r.lift(true);
     // selection: tile + range
@@ -1673,7 +1674,7 @@ export class Scene {
         ctx.strokeText(txt, rx, ry); ctx.fillStyle = '#ffe3a1'; ctx.fillText(txt, rx, ry); ctx.restore();
       }
     }
-    this.drawChevrons(ctx); this.cannonBars(ctx, font);
+    this.drawChevrons(ctx); this.cannonBars(ctx, font); this.krakenBars(ctx);
     // cavern (none in the village: its bar used to float over the empty square)
     if (!w.village) {
       for (const c of w.cart && w.cart.gone ? [] : w.caverns) { const [sx, sy] = this.prj(c.x, w.caverns.length > 1 ? 5.4 : 3.6, c.z); this.bar(ctx, sx - 40, sy - 6, 80, 6, c.hp / c.maxHp, c.hp / c.maxHp < 0.3 ? '#ff5a4a' : '#ffb347'); if (w.caverns.length > 1) { ctx.font = font(12); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,16,0.9)'; ctx.strokeText(c.name, sx, sy - 11); ctx.fillStyle = '#ffe3a1'; ctx.fillText(c.name, sx, sy - 11); } }
@@ -1744,4 +1745,4 @@ export class Scene {
   }
 }
 
-Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, cartFxMethods, cannonFxMethods, stormMethods, shipViewMethods);
+Object.assign(Scene.prototype, smokeMethods, skyMethods, critterMethods, holyFxMethods, mercFxMethods, monkFxMethods, witchFxMethods, spellFxMethods, prestigeFxMethods, foeFxMethods, krakenFxMethods, cartFxMethods, cannonFxMethods, stormMethods, shipViewMethods);

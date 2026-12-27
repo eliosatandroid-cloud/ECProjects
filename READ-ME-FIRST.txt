@@ -1,4 +1,4 @@
-Heroes, Towers, Monsters (HTM) v78
+Heroes, Towers, Monsters (HTM) v79
 
 HTM-offline.html
   The whole game in one file; it unpacks itself when you open it. Chrome, Edge, Firefox or Safari (16.4 or newer). Works with no internet.
@@ -482,4 +482,12 @@ New in v78, Shield and Descent:
   Mercenaries grow with their hero in battle: "perLevel" in project/data/mercenaries/*.json.
   Shield Throw: project/data/skills/shield_throw.json, its tree: project/data/skilltree/act_shield_throw*.json. How it works: project/js/spells.js.
   The Nun's Grace Descending: "step" in project/data/skills/sanctuary.json, its tree node: project/data/skilltree/mv_sanct_step.json. How it works: stepToCross in project/js/holy.js.
+  After a change: node tools/build.js. Both co-op players need the same version.
+
+New in v79, Shadow of the Deep:
+  Crossing the Black Sea: the Kraken stays in the water. Its head comes up on either side of the ship, its arms stay on deck until they are cut down, and it spits ink.
+  Numbers: "sea" in project/data/monsters/kraken.json (how long it is up, the ink, how many arms) and in project/data/monsters/kraken_arm.json (the blows). What each one means: top of project/js/kraken.js. The looks: project/js/krakenfx.js.
+  A destroyed boarding ladder blows up and leaves a magic seal: "gateBroken" in project/data/regions/black_sea.json.
+  Mana comes back equally fast at every level in battle: "hero" > "perLevel" > "manaRegen" in project/data/game.json (it was 0.04).
+  The torch takes 1 x 2 squares: "size" in project/data/items/torch.json.
   After a change: node tools/build.js. Both co-op players need the same version.

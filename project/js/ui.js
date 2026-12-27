@@ -1707,7 +1707,7 @@ export class UI {
       w.caverns.forEach((c, i) => { this.cavBars[i].style.width = `${(c.hp / c.maxHp) * 100}%`; this.cavBars[i].classList.toggle('low', c.hp < c.maxHp * 0.35); });
     }
     if (this.game.minimap) this.game.minimap.update(w, dt);
-    const ws = w.waveState; let foes = 0; for (const e of w.enemies.values()) if (!e.def.portal) foes++; // (portals are not counted)
+    const ws = w.waveState; let foes = 0; for (const e of w.enemies.values()) if (!e.def.portal && !e.def.part) foes++; // (portals are not counted)
     if (ws.phase === 'break') {
       $('hud-wave').textContent = !w.run.wave ? $t('Get ready') : foes ? $t('Wave {0} · {1} left', w.run.wave, foes) : $t('Wave {0} cleared', w.run.wave);
       $('hud-pattern').textContent = ws.next ? $t('Next: {0}{1}', ws.next.pattern, ws.next.boss ? (' ' + $t('· BOSS')) : '') : '';

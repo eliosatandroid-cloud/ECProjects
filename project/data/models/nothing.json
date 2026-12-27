@@ -1,0 +1,7 @@
+{
+  "id": "nothing",
+  "note": "v79: for what is drawn by the program, or not at all.",
+  "parts": [
+    {"shape":"octa","pos":[0,-50,0],"radius":0.01,"color":"#000000"}
+  ]
+}

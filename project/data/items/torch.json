@@ -4,6 +4,7 @@
  "icon": "🔥",
  "kind": "torch",
  "slot": "offHand",
+ "size": [1, 2],
  "twoHanded": false,
  "model": "item_torch",
  "grip": {
